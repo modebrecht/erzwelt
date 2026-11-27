@@ -120,9 +120,11 @@ try {
   assert.deepEqual(await page.evaluate(() => [S.tag,tempo]),[pausedAt,0]);
   await page.keyboard.press('Escape');
   assert.equal(await replay.evaluate(btn => btn === document.activeElement),true);
+  // Einstellungen noch offen: Zeit steht, läuft nach dem Schliessen im alten Tempo weiter
+  assert.deepEqual(await page.evaluate(() => [tempo, wissenTempoVorher]),[0,4]);
+  await page.locator('[data-schliessen="einst"]').click();
   assert.equal(await page.evaluate(() => tempo),4);
   await page.evaluate(() => tempoSetzen(0));
-  await page.locator('[data-schliessen="einst"]').click();
 
   // Construction and a sale out of an existing stock are separate from first production.
   await page.evaluate(() => {
