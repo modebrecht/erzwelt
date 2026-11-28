@@ -806,6 +806,34 @@ const PRODUKT = {
 };
 
 const FAB_ORTE = ["china","vietnam","mexiko","deutschland","usa","portugal"];
+/* Pro Standort jedes Produkt nur einmal. Mehr Leistung gibt es über den Ausbau
+   der Linie: jede Stufe bringt so viele Plätze dazu wie die Linie am Anfang hat
+   und kostet so viel wie früher eine zweite Linie (ohne Bauzeit). */
+const FAB_AUSBAU_MAX = 9;
+const fabPlaetze = f => PRODUKT[f.produkt].plaetze * (1 + (f.ausbau || 0));
+const fabAusbauKosten = f => PRODUKT[f.produkt].kosten;
+const fabLaeuftSchon = (p, land) => S.fabriken.some(f => f.produkt === p && f.land === land);
+/* Ältere Spielstände: gleiche Produktlinie mehrfach am selben Standort → eine Linie mit Ausbau.
+   Personal wird addiert, jede weitere Linie zählt als eine Ausbaustufe. */
+function fabrikenZusammenlegen(liste){
+  if (!Array.isArray(liste)) return liste;
+  const gesehen = new Map(), neu = [];
+  for (const f of liste){
+    const k = f.land + ":" + f.produkt, a = gesehen.get(k);
+    if (!a){ gesehen.set(k, f); neu.push(f); continue; }
+    a.ausbau = (a.ausbau || 0) + 1 + (f.ausbau || 0);
+    a.arbeiter = (a.arbeiter || 0) + (f.arbeiter || 0);
+    a.restbau = Math.min(a.restbau || 0, f.restbau || 0);
+  }
+  return neu;
+}
+function fabAusbauZeile(f, i){
+  const stufe = f.ausbau || 0, kosten = fabAusbauKosten(f), def = PRODUKT[f.produkt];
+  if (stufe >= FAB_AUSBAU_MAX) return `<div class="fab-ausbau"><div class="zeile"><span>${textVon("kern.fab-ausbau-stufe")}</span><b>${stufe} · ${textVon("kern.fab-ausbau-max")}</b></div></div>`;
+  const geht = S.kasse >= kosten && !tutorialLaeuft();
+  return `<div class="fab-ausbau"><div class="zeile"><span>${textVon("kern.fab-ausbau-stufe")}</span><b>${stufe} · ${fabPlaetze(f)} ${textVon("kern.fab-plaetze")}</b></div>
+    <button class="cta" data-tun="fab-ausbau" data-i="${i}" ${geht ? "" : "disabled"}>${geht ? IK.fabrik : ""}${textVon(geht ? "kern.fab-ausbau-knopf" : "kern.fab-ausbau-geld", {plaetze:def.plaetze, preis:chf(kosten)})}</button></div>`;
+}
 
 /* ---------- Ausbau (Idle-Stufen) ----------
    Jede Mine und jede Raffinerie lässt sich in Stufen ausbauen.
@@ -1592,7 +1620,7 @@ function lohnsumme(){
 function betriebskostenMonat(){
   // «Einfach»: Betriebskosten halb so hoch
   const leicht = S.schwierigkeit === "einfach" ? 0.5 : 1;
-  return (Object.keys(S.raff).length * 9000 + S.fabriken.length * 14000) * perkMult("betrieb") * leicht;
+  return (Object.keys(S.raff).length * 9000 + S.fabriken.reduce((a, f) => a + 1 + (f.ausbau || 0), 0) * 14000) * perkMult("betrieb") * leicht;
 }
 
 /* Wie viele Leute lassen sich gerade wirklich anstellen? */
@@ -4178,24 +4206,25 @@ function blattFab(land){
     for (const k in def.rezept) stueck = Math.min(stueck, Math.floor((S.mat[k]||0)/def.rezept[k]));
     const fehlt = Object.keys(def.rezept).filter(k => (S.mat[k]||0) < def.rezept[k]);
     return textVon("kern.verkauf-nachfrage-tag-vereinfachtes", {p1:(def.name), p2:(chf(warenPreis(f.produkt))), p3:(Math.round(nachfrage(f.produkt))), p4:(szeneFabrik(f, def)), p5:(Object.keys(def.rezept).map(k =>
-        `<span class="${fehlt.includes(k)?"fehlt":""}" style="background:${MATERIAL[k].farbe}">${MATERIAL[k].sym} ${def.rezept[k]}</span>`).join("")), p6:(i), p7:(f.arbeiter<=0?"disabled":""), p8:(i), p9:(f.arbeiter<=0?"disabled":""), p10:(f.arbeiter), p11:(def.plaetze), p12:(i), p13:((freieArbeiter()<=0||f.arbeiter>=def.plaetze)?"disabled":""), p14:(i), p15:((freieArbeiter()<=0||f.arbeiter>=def.plaetze)?"disabled":""), p16:(stueck), p17:(S.ware[f.produkt]||0), p18:(fehlt.length ? `<div class="notiz rot">Es fehlt: ${fehlt.map(k=>MATERIAL[k].name).join(", ")}.
-        Zukaufen geht nicht – sichere dafür eine eigene Rohstoffquelle.</div>` : "")});
+        `<span class="${fehlt.includes(k)?"fehlt":""}" style="background:${MATERIAL[k].farbe}">${MATERIAL[k].sym} ${def.rezept[k]}</span>`).join("")), p6:(i), p7:(f.arbeiter<=0?"disabled":""), p8:(i), p9:(f.arbeiter<=0?"disabled":""), p10:(f.arbeiter), p11:(fabPlaetze(f)), p12:(i), p13:((freieArbeiter()<=0||f.arbeiter>=fabPlaetze(f))?"disabled":""), p14:(i), p15:((freieArbeiter()<=0||f.arbeiter>=fabPlaetze(f))?"disabled":""), p16:(stueck), p17:(S.ware[f.produkt]||0), p18:((tutorialLaeuft() ? "" : fabAusbauZeile(f, i)) + (fehlt.length ? `<div class="notiz rot">Es fehlt: ${fehlt.map(k=>MATERIAL[k].name).join(", ")}.
+        Zukaufen geht nicht – sichere dafür eine eigene Rohstoffquelle.</div>` : ""))});
   }).join("");
 
   const zu = gesperrt("fab");
   const bauzeitF = perkMult("bauzeit");
   // Im Tutorial gibt es nur das Ladekabel zu bauen.
-  const auswahl = tutorialLaeuft() ? [START_PRODUKT] : Object.keys(PRODUKT);
+  // Läuft ein Produkt hier schon, steht es nicht mehr im Katalog (oben die Linie ausbauen)
+  const auswahl = (tutorialLaeuft() ? [START_PRODUKT] : Object.keys(PRODUKT)).filter(p => !fabLaeuftSchon(p, land));
   const neu = auswahl.map(p => {
-    const def = PRODUKT[p], geht = S.kasse >= def.kosten && !zu;
+    const def = PRODUKT[p], schon = fabLaeuftSchon(p, land), geht = S.kasse >= def.kosten && !zu && !schon;
     const tage = Math.max(3, Math.round(def.bauzeit * bauzeitF));
     return textVon("kern.verkaufspreis-bauzeit-tage-plaetze", {p1:(def.name), p2:(chf(Math.round(def.preis * verkaufsMultiplikator()))), p3:(tage), p4:(def.plaetze), p5:(Object.keys(def.rezept).map(k =>
-        `<span style="background:${MATERIAL[k].farbe}">${MATERIAL[k].sym} ${def.rezept[k]}</span>`).join("")), p6:(def.info), p7:(p), p8:(land), p9:(geht?"":"disabled"), p10:(geht?IK.fabrik:""), p11:(zu ? SPERRTEXT : geht ? "Hier bauen · " + chf(def.kosten) : "Zu wenig Geld · " + chf(def.kosten))});
+        `<span style="background:${MATERIAL[k].farbe}">${MATERIAL[k].sym} ${def.rezept[k]}</span>`).join("")), p6:(def.info), p7:(p), p8:(land), p9:(geht?"":"disabled"), p10:(geht?IK.fabrik:""), p11:(zu ? SPERRTEXT : schon ? textVon("kern.fab-laeuft-schon") : geht ? "Hier bauen · " + chf(def.kosten) : "Zu wenig Geld · " + chf(def.kosten))});
   }).join("");
 
   // Läuft hier schon eine Produktlinie, ist der Katalog zugeklappt (sonst 7 Produkte unter den eigenen Linien)
   const hatLinie = !tutorialLaeuft() && S.fabriken.some(f => f.land === land);
-  const katalog = hatLinie
+  const katalog = !auswahl.length ? "" : hatLinie
     ? `<details class="neue-linie" data-land="${land}"${neueLinieOffen.has(land) ? " open" : ""}><summary><h3>${textVon("kern.neue-produktlinie-n", {n:auswahl.length})}</h3><span class="klapp-hinweis">${textVon(neueLinieOffen.has(land) ? "quiz.klappAus" : "quiz.klappZeigen")}</span></summary>${neu}</details>`
     : `<h3 style="margin:18px 0 8px">${textVon(tutorialLaeuft() ? "kern.dein-erstes-produkt" : "kern.neue-produktlinie")}</h3>` + neu;
   return kopf + laufend + (zu ? `<div class="notiz">Im Tutorial baust du zuerst nur <b>eine</b> Fabrik. Danach stehen alle Produkte offen.</div>` : "")
@@ -4535,18 +4564,28 @@ document.addEventListener("click", e => {
       break; }
     case "fab-bau": {
       const p = t.dataset.p, l = t.dataset.l, def = PRODUKT[p];
-      if (S.kasse < def.kosten || gesperrt("fab")) return;
+      if (S.kasse < def.kosten || gesperrt("fab") || fabLaeuftSchon(p, l)) return;
       S.kasse -= def.kosten; S.ausgegeben += def.kosten;
       const tage = Math.max(3, Math.round(def.bauzeit * perkMult("bauzeit")));
       S.fabriken.push({produkt:p, land:l, arbeiter:0, restbau:tage});
-      notiz(textVon("kern.fabrik-fuer-in-fertig", {p1:(def.name), p2:(LAND[l].name), p3:(tage)}), "geld");
+      notiz(textVon("kern.fabrik-fuer-in-fertig", {p1:(def.name), p2:(LAND[l].fabrik || LAND[l].name), p3:(tage)}), "geld");
       pinFeiern("f_"+l);
       const [fx,fy] = pinAufSchirm("f_"+l); funken(fx, fy, ["#b5703c","#f5b73d","#fff"], 22);
+      break; }
+    case "fab-ausbau": {
+      const f = S.fabriken[+t.dataset.i];
+      if (!f || tutorialLaeuft() || (f.ausbau || 0) >= FAB_AUSBAU_MAX) return;
+      const kosten = fabAusbauKosten(f);
+      if (S.kasse < kosten) return;
+      S.kasse -= kosten; S.ausgegeben += kosten;
+      f.ausbau = (f.ausbau || 0) + 1;
+      notiz(textVon("kern.fab-ausgebaut", {produkt:PRODUKT[f.produkt].name, ort:LAND[f.land].fabrik || LAND[f.land].name, plaetze:fabPlaetze(f)}), "geld");
+      funkenAn(t, ["#b5703c","#f5b73d","#fff"], 16);
       break; }
     case "fcrew": {
       const i = +t.dataset.i, f = S.fabriken[i], def = PRODUKT[f.produkt];
       const vorher = f.arbeiter;
-      f.arbeiter = Math.max(0, Math.min(def.plaetze, f.arbeiter + Math.min(n, n>0?freieArbeiter():n)));
+      f.arbeiter = Math.max(0, Math.min(fabPlaetze(f), f.arbeiter + Math.min(n, n>0?freieArbeiter():n)));
       if (f.arbeiter > vorher) funkenAn(t, ["#b5703c","#fff"], 8);
       break; }
     case "anstellen": {
@@ -4714,6 +4753,7 @@ let slotSpeichern = () => false;
 function speichern(){ return slotSpeichern(S); }
 function spielzustandAufbauen(g){
   const zustand = Object.assign(neuerZustand(), g);
+  if (typeof fabrikenZusammenlegen === "function") zustand.fabriken = fabrikenZusammenlegen(zustand.fabriken);
   zustand.startTeam = g.startTeam ?? 10;
   if (!g.leistungsdaten) zustand.leistungsdaten = {version:1, abTag:g.tag, vollstaendig:false, produkte:{}};
   if (g.schwierigkeit === undefined) zustand.schwierigkeit = "mittel";

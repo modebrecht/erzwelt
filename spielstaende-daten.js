@@ -79,7 +79,7 @@ const spielstandRaff = wert => spielstandFelder(wert, {arbeiter:spielstandGanzza
 const spielstandFabrik = wert => spielstandFelder(wert, {
   produkt:id => produktIds.includes(id), land:id => FAB_ORTE.includes(id),
   arbeiter:spielstandGanzzahl, restbau:spielstandGanzzahl
-});
+}, {ausbau:n => spielstandGanzzahl(n) && n <= 50});
 const spielstandLeistungsdaten = wert => spielstandFelder(wert, {
   version:n => n === 1, abTag:spielstandTag, vollstaendig:spielstandBoolean,
   produkte:tab => spielstandTabelle(tab, produktIds, zeile =>

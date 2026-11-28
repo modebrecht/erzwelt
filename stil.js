@@ -125,6 +125,8 @@
   const style = document.createElement("style");
   style.id = "erzwelt-stil-style";
   style.textContent = `
+    .fab-ausbau{margin-top:10px;padding-top:8px;border-top:1px solid #0000000f}
+    .fab-ausbau .cta{margin-top:8px}
     details.neue-linie{margin:18px 0 0}
     details.neue-linie > summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;
       padding:6px 12px;border-radius:14px;background:#fff;box-shadow:0 1px 3px #0001}

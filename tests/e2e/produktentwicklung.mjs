@@ -157,6 +157,18 @@ assert.match(await page.locator('.pe-bereich').textContent(), /höchste Stufe/);
 const box = await page.locator('[data-pe-kuendigen]').boundingBox();
 assert.ok(box && box.width <= 360 && box.height >= 44);
 
+// Fabrik: jedes Produkt nur einmal pro Standort, mehr Plätze über den Ausbau der Linie
+const fab = await page.evaluate(() => {
+  const zusammen = fabrikenZusammenlegen([
+    {produkt:'tv', land:'mexiko', arbeiter:10, restbau:0},
+    {produkt:'tv', land:'mexiko', arbeiter:7, restbau:3, ausbau:1},
+    {produkt:'kabel', land:'mexiko', arbeiter:2, restbau:0}]);
+  return {zusammen:zusammen.map(f => [f.produkt, f.arbeiter, f.ausbau || 0, f.restbau]),
+    plaetze:fabPlaetze({produkt:'kabel', ausbau:2}), grund:PRODUKT.kabel.plaetze};
+});
+assert.deepEqual(fab.zusammen, [['tv', 17, 2, 0], ['kabel', 2, 0, 0]]);
+assert.equal(fab.plaetze, fab.grund * 3);
+
 assert.deepEqual(errors, []);
 await browser.close();
 console.log('PASS Produktentwicklung: Stelle, Lohn, Ziel, automatisch weiter, Meldungen, Speichern, Import-Prüfung');
