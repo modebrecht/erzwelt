@@ -125,6 +125,12 @@
   const style = document.createElement("style");
   style.id = "erzwelt-stil-style";
   style.textContent = `
+    .weitere-produkte{margin:8px 0 2px}
+    .weitere-produkte > summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;font-weight:800;color:var(--tinte,#2b2116);list-style:none}
+    .weitere-produkte > summary::-webkit-details-marker{display:none}
+    .weitere-produkte > summary::before{content:"›";display:inline-block;font-size:1.3em;transition:transform .15s}
+    .weitere-produkte[open] > summary::before{transform:rotate(90deg)}
+    td.leer-zeile{color:var(--grau);font-weight:600;white-space:normal}
     /* Tabellen in Fenstern: bei grosser Schrift seitlich wischen statt abschneiden */
     .ueberlage .karte:has(> table),#seite .karte:has(> table){overflow-x:auto}
     :root{--kante-gold:#c48d1c;--kante-papier:#ddd0b4}

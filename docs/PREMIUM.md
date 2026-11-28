@@ -40,9 +40,9 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 - [ ] Didaktik: Wissen «Die Lieferkette» – Beispielweg km vs. «Transportkosten nicht berechnet» klarer
 - [x] Didaktik Wissen-Reiter: Ausbeute erklärt, Quarz-Zeile, Chemie mit Abraum/Engpass, Rezept-Legende, Quiz-Marken + Rabattpreis, klare Aufträge (Geologie, Ruf)
 - [x] Texte: Wissens-Quest-Texte in texte.de.js; Ruf-Erfolgsmeldung erklärt jetzt den Unterschied
-- [ ] UI: Markt zeigt nur Produkte mit Fabrik (Rest unter «Alle Produkte ›»)
-- [ ] UI: lange Wissensfelder (Geologie 3,3 / Löhne 2,9 / Fabrik 2,6 Bildschirme) – Tabellen zuklappbar
-- [ ] UI: Feldkarten (Marke rutscht in eigene Zeile, Balken unbeschriftet) und Wissens-Quest-Karte (Titel abgeschnitten)
+- [x] UI: Markt zeigt nur Produkte mit Fabrik (Rest unter «Alle Produkte ›»)
+- [x] UI: lange Wissensfelder (Geologie 3,3 / Löhne 2,9 / Fabrik 2,6 Bildschirme) – Tabellen zuklappbar
+- [x] UI: Feldkarten (Marke rutscht in eigene Zeile, Balken unbeschriftet) und Wissens-Quest-Karte (Titel abgeschnitten)
 - [ ] GFX: Handy-Screenshots der vollsten Momente (Etappenabschluss, viele Meldungen)
 - [ ] Performance: Messung Karte mit allen Pins, Landschaft «voll»
 
@@ -58,3 +58,4 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 - Pass 2d (28.11.2026): Pins im richtigen Land – die Entzerrung (64 px Mindestabstand) hatte 32 von 37 Pins ins Meer oder Nachbarland geschoben (Hamburg in der Nordsee, Kolwezi in Angola). Neu `pins-im-land.js`: Entzerrung mit Landesgrenzen aus KARTENINFO_DATEN, Pins weichen innerhalb des Landes aus; überlappende Ortsnamen werden ausgeblendet (Aufgabenziel und eigene Standorte zuerst), beim Zoomen erscheinen sie. Test in gameplay.mjs.
 - Pass 2e (28.11.2026): Pins tippbar und an Land – feste Regel «nie im Meer», weich «eigenes Land», max. 30 Kartenpixel vom echten Ort; Mindestabstand 34 (≈ 39 px auf dem Handy bei Startzoom). Gemessen: kein Pin im Meer, 35/37 im eigenen Land (Gatumba: Ruanda ist auf der Karte winzig; Salar de Atacama: Grenzlage), engste Paare bei Startzoom 27–29 px, ab Zoom 1,6 alle ≥ 34 px; Tipp-Test (elementFromPoint) alle 37 Pins ok.
 - Pass 2f (28.11.2026, Übersicht): Messung aller Seiten (Wissen 5,6 / Ziel 2,7 / Markt 2,1 / Team 1,9 Bildschirme). Wissen hat 4 Reiter (Wissen · Geschichte n/9 · Tiere n/38 · Produktentwicklung) → Wissen 2,0, Geschichte 1,8, Tiere 2,0. Ziel: «Nächste Abrechnung Tag … · noch … Tage» in einer Zeile, doppeltes Lager entfernt (steht im Markt als «Lager und Rohstoffquellen») → 2,3. Test in produktentwicklung.mjs.
+- Pass 2g (28.11.2026, Übersicht): Markt zeigt nur eigene Produkte, Rest aufklappbar «Weitere Produkte (n)»; lange Karten in Wissensfeldern zugeklappt (Geologie 3,3 → ~1,5, Löhne 2,9 → ~1,3, Fabrik 2,6 → ~1,4 Bildschirme), Fragen ohne Tabelle beantwortbar; Feldkarten: Marke immer eigene Zeile, Balken «0/2 Verbesserungen»; Quest-Karte: Überschrift bricht um statt «Wissens-Que…».

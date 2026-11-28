@@ -8,10 +8,13 @@
   let handStueck = 0;
   for (const p in PRODUKT) handStueck += Math.min(S.ware[p]||0, Math.round(nachfrage(p)));
 
-  const prod = Object.keys(PRODUKT).map(p => {
-    const l = S.ware[p]||0;
-    return `<tr><td>${PRODUKT[p].name}</td><td class="n">${l}</td><td class="n">${Math.round(nachfrage(p))}</td><td class="n">${Math.round(warenPreis(p))}</td></tr>`;
-  }).join("");
+  // Eigene Produkte (Fabrik oder Lager) oben; die übrigen aufklappbar – zum Vergleichen vor dem nächsten Fabrikbau
+  const zeile = p => `<tr><td>${PRODUKT[p].name}</td><td class="n">${S.ware[p]||0}</td><td class="n">${Math.round(nachfrage(p))}</td><td class="n">${Math.round(warenPreis(p))}</td></tr>`;
+  const eigen = Object.keys(PRODUKT).filter(p => (S.ware[p]||0) > 0 || (S.fabriken||[]).some(f => f.produkt === p));
+  const andere = Object.keys(PRODUKT).filter(p => !eigen.includes(p));
+  const kopfzeile = `<tr><th>${textVon("didacticui.spalte-produkt")}</th><th class="n">Lager</th><th class="n">Nachfr.</th><th class="n">CHF</th></tr>`;
+  const prod = eigen.length ? eigen.map(zeile).join("") : `<tr><td colspan="4" class="leer-zeile">${textVon("didacticui.noch-keine-fabrik")}</td></tr>`;
+  const weitere = andere.length ? `<details class="weitere-produkte"><summary>${textVon("didacticui.weitere-produkte", {n:andere.length})}</summary><table>${kopfzeile}${andere.map(zeile).join("")}</table></details>` : "";
   const roh = Object.keys(MATERIAL).map(k => {
     const quellen = MINEN.filter(m=>m.mat===k && S.minen[m.id]);
     const quelle = quellen.length ? quellen.map(m=>m.ort).join(", ") : "–";
@@ -19,7 +22,7 @@
   }).join("");
   const eff = S.globalMod.filter(m => m.bis > S.tag);
 
-  return textVon("didacticui.markt-verkauf-fertige-produkte", {p1:(lager), p2:((!heuteSchon&&handStueck>0)?"puls":""), p3:((heuteSchon||handStueck<=0)?"disabled":""), p4:(IK.muenze), p5:(handStueck<=0?"Nichts zu verkaufen":heuteSchon?"Heute schon verkauft":"SELBST VERKAUFEN · "+handStueck+" Stück"), p6:(frei), p7:(chf(VERKAUF_LOHN)), p8:((S.verkaeufer||0)<=0?"disabled":""), p9:((S.verkaeufer||0)<=0?"disabled":""), p10:(S.verkaeufer||0), p11:((frei<=0||(S.verkaeufer||0)>=VERKAUF_PLAETZE)?"disabled":""), p12:((frei<=0||(S.verkaeufer||0)>=VERKAUF_PLAETZE)?"disabled":""), p13:(kraft), p14:(chf((S.verkaeufer||0)*VERKAUF_LOHN)), p15:(""), p16:(prod), p17:(roh), p18:(eff.length?`<div class="karte"><h3>Aktuelle Einflüsse</h3>${eff.map(m=>`<div class="zeile"><span>${m.art==="dollar"?"US-Dollar / Fertigwaren":"Durchsatz im Hafen"}</span><b>${Math.round(m.wert*100)} % · ${m.bis-S.tag} T.</b></div>`).join("")}</div>`:"")});
+  return textVon("didacticui.markt-verkauf-fertige-produkte", {weitere,p1:(lager), p2:((!heuteSchon&&handStueck>0)?"puls":""), p3:((heuteSchon||handStueck<=0)?"disabled":""), p4:(IK.muenze), p5:(handStueck<=0?"Nichts zu verkaufen":heuteSchon?"Heute schon verkauft":"SELBST VERKAUFEN · "+handStueck+" Stück"), p6:(frei), p7:(chf(VERKAUF_LOHN)), p8:((S.verkaeufer||0)<=0?"disabled":""), p9:((S.verkaeufer||0)<=0?"disabled":""), p10:(S.verkaeufer||0), p11:((frei<=0||(S.verkaeufer||0)>=VERKAUF_PLAETZE)?"disabled":""), p12:((frei<=0||(S.verkaeufer||0)>=VERKAUF_PLAETZE)?"disabled":""), p13:(kraft), p14:(chf((S.verkaeufer||0)*VERKAUF_LOHN)), p15:(""), p16:(prod), p17:(roh), p18:(eff.length?`<div class="karte"><h3>Aktuelle Einflüsse</h3>${eff.map(m=>`<div class="zeile"><span>${m.art==="dollar"?"US-Dollar / Fertigwaren":"Durchsatz im Hafen"}</span><b>${Math.round(m.wert*100)} % · ${m.bis-S.tag} T.</b></div>`).join("")}</div>`:"")});
 };
 
 /* Vor jedem Zeichnen (Reihenfolge: module/karte.js) */

@@ -469,7 +469,8 @@ body[data-anim="2"] .wandern{animation:wandern 5s ease-in-out infinite alternate
 .segkarte h3{font-size:var(--f2)}
 .segkarte small{display:block;color:var(--grau);font-size:var(--f0);font-weight:600;line-height:1.35}
 .segkarte .spfeil{font-size:var(--f4);color:var(--grau);flex:none}
-.perkleiste{display:flex;gap:4px;margin-top:6px}
+.perkleiste{display:flex;align-items:center;gap:4px;margin-top:6px}
+.perkleiste em{font-style:normal;font-size:var(--f0);font-weight:700;color:var(--grau);margin-left:4px}
 .perkleiste i{height:6px;flex:1;max-width:34px;border-radius:99px;background:#e3d7bf}
 .perkleiste i.ok{background:var(--gruen)}
 .perkkarte{border:3px solid var(--gold);background:#fffdf5;border-radius:18px;padding:14px;margin-top:14px}
@@ -4294,7 +4295,7 @@ function seiteWissen(){
       <span class="stxt">
         <h3>${seg.titel}</h3>
         <small>${seg.kurz}</small>
-        <span class="perkleiste">${seg.perks.map((p,i)=>`<i class="${S.perks[p.id]?"ok":""}"></i>`).join("")}</span>
+        <span class="perkleiste">${seg.perks.map((p,i)=>`<i class="${S.perks[p.id]?"ok":""}"></i>`).join("")}<em>${textVon("kern.perk-zahl", {n, gesamt:seg.perks.length})}</em></span>
         <small style="margin-top:4px">${naechst ? textVon("kern.naechste-verbesserung", {titel:naechst.titel, preis:chf(perkKosten(naechst))}) : textVon("kern.alle-verbesserungen")}</small>
       </span>
       <span class="spfeil">${IK.pfeil}</span></button>`;

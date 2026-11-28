@@ -36,7 +36,7 @@
       const marke = s === 1 ? `<span class="quiz-marke ok">${t("markeRabatt")}</span>`
         : s === 2 ? `<span class="quiz-marke ok">${t("markeOk")}</span>`
         : `<span class="quiz-marke">${t("markeOffen")}</span>`;
-      return vor + titel + " " + marke + nach;
+      return vor + titel + nach + marke;
     });
 
   function karte(segId){
@@ -57,10 +57,35 @@
 
   /* Nach dem Füllen des Wissensfelds (Theorie oben, Frage vor den Verbesserungen) */
   const vorher = lupeFuellen;
+  /* Lange Tabellen (Rohstoffe, Löhne, Rezepte) zuklappen, damit Frage und Verbesserung
+     nicht erst nach drei Bildschirmen kommen. Die Fragen lassen sich aus dem Text beantworten. */
+  const offenGeklappt = new Set();
+  function langeKartenKlappen(segId, inhalt){
+    for (const k of [...inhalt.children]){
+      if (!k.matches("div.karte") || k.matches(".quiz-karte, .perkkarte")) continue;
+      const h3 = k.querySelector(":scope > h3");
+      const gross = k.querySelectorAll("tr").length > 7 || k.querySelectorAll("span[style*='background']").length > 20;
+      if (!h3 || !gross) continue;
+      const titel = h3.textContent.trim(), schluessel = segId + ":" + titel;
+      const d = document.createElement("details");
+      d.className = k.className + " klapp-karte";
+      d.open = offenGeklappt.has(schluessel);
+      d.innerHTML = `<summary><h3>${h3.innerHTML}</h3><span class="klapp-hinweis">${t(d.open ? "klappAus" : "klappZeigen")}</span></summary>`;
+      h3.remove();
+      while (k.firstChild) d.appendChild(k.firstChild);
+      d.addEventListener("toggle", () => {
+        d.open ? offenGeklappt.add(schluessel) : offenGeklappt.delete(schluessel);
+        const h = d.querySelector(".klapp-hinweis"); if (h) h.textContent = t(d.open ? "klappAus" : "klappZeigen");
+      });
+      k.replaceWith(d);
+    }
+  }
+
   lupeFuellen = function(segId){
     vorher(segId);
-    if (!RICHTIG[segId] || tutorialLaeuft()) return;
     const inhalt = document.getElementById("lupeinhalt");
+    if (inhalt) langeKartenKlappen(segId, inhalt);
+    if (!RICHTIG[segId] || tutorialLaeuft()) return;
     inhalt.querySelector(".quiz-karte")?.remove();
     const perk = inhalt.querySelector(".perkkarte");
     const html = karte(segId);
@@ -114,7 +139,14 @@
     .ueberlage p.quiz-rueckmeldung{font-size:var(--f0);margin:10px 0 0;color:var(--grau)}
     .ueberlage p.quiz-rueckmeldung.falsch{color:#b23a2f;font-weight:800}
     .ueberlage p.quiz-rueckmeldung.gut{color:#1f7a4a;font-weight:800}
-    .quiz-marke{display:inline-block;vertical-align:middle;margin-left:4px;padding:1px 8px;border-radius:99px;background:#fff2c9;color:#6b4a0a;font:800 var(--f0)/1.5 Nunito,sans-serif}
+    .klapp-karte > summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+    .klapp-karte > summary::-webkit-details-marker{display:none}
+    .klapp-karte > summary h3{margin:0}
+    .klapp-hinweis{flex:none;padding:6px 12px;border-radius:99px;background:#f1e6cc;font-weight:800;font-size:var(--f0);color:#5b4520}
+    .klapp-karte[open] .klapp-hinweis{background:#e8e1d2}
+    .klapp-karte[open] > summary{margin-bottom:8px}
+    .segkarte .quiz-marke{display:table;margin:3px 0 2px}
+    .quiz-marke{display:inline-block;vertical-align:middle;padding:1px 8px;border-radius:99px;background:#fff2c9;color:#6b4a0a;font:800 var(--f0)/1.5 Nunito,sans-serif}
     .quiz-marke.ok{background:#e3f6ec;color:#155c3b}
     .quiz-rabatt{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:#2fbe7e;color:#fff;font-size:.85em}
   `;

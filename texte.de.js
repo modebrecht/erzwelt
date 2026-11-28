@@ -229,6 +229,9 @@ const TEXTE_DE = Object.freeze({
   "kq.praxis-modell": "Schliesse die vorherigen Wissens-Quests ab.",
   "kq.praxis-sonst": "Erlebe diesen Zusammenhang einmal im Spiel.",
   "kq.vorherige-verbesserung": "Finanziere zuerst die vorherige Verbesserung in diesem Wissensfeld.",
+  "didacticui.spalte-produkt": "Produkt",
+  "didacticui.noch-keine-fabrik": "Noch keine Fabrik. Baue auf der Karte eine Fabrik, dann steht dein Produkt hier.",
+  "didacticui.weitere-produkte": "Weitere Produkte ({n}) – Nachfrage und Preis vergleichen",
   /* ---------- Wissens-Quiz (wissen-quiz.js) ---------- */
   "quiz.titel": "Kurze Frage",
   "quiz.einleitung": "Beantworte die Frage richtig, dann kannst du die Verbesserungen in diesem Feld finanzieren. Richtig beim ersten Versuch: 20 % Rabatt.",
@@ -238,6 +241,8 @@ const TEXTE_DE = Object.freeze({
   "quiz.zuerst": "Zuerst die Frage oben beantworten",
   "quiz.rabatt": "−20 %",
   "quiz.markeOffen": "Frage offen",
+  "quiz.klappZeigen": "Zeigen",
+  "quiz.klappAus": "Ausblenden",
   "quiz.markeRabatt": "✓ −20 %",
   "quiz.markeOk": "✓ Frage",
   "quiz.kette.frage": "Was passiert, wenn in der Lieferkette eine Station fehlt?",
@@ -555,7 +560,7 @@ const TEXTE_DE = Object.freeze({
       <div class="zeile"><span>Verkaufskapazität</span><b>{p13} Stück/Tag</b></div><div class="zeile"><span>Lohnkosten</span><b>{p14}/Mt.</b></div>
       {p15}
     </div>
-    <div class="karte"><h3>Deine Produkte</h3><table><tr><th>Produkt</th><th class="n">Lager</th><th class="n">Nachfr.</th><th class="n">CHF</th></tr>{p16}</table><div class="notiz">Produzierst du deutlich mehr als nachgefragt wird, füllt sich das Lager und der Verkaufspreis sinkt.</div></div>
+    <div class="karte"><h3>Deine Produkte</h3><table><tr><th>Produkt</th><th class="n">Lager</th><th class="n">Nachfr.</th><th class="n">CHF</th></tr>{p16}</table>{weitere}<div class="notiz">Produzierst du deutlich mehr als nachgefragt wird, füllt sich das Lager und der Verkaufspreis sinkt.</div></div>
     <div class="karte"><h3>Lager und Rohstoffquellen</h3><table><tr><th>Material</th><th>Quelle</th><th class="n">Bereit</th><th class="n">Rohstoff</th></tr>{p17}</table><div class="notiz">Rohstoffpreise am Weltmarkt werden nicht berechnet. Die Rohstoffe stammen im Spiel aus eigenen Quellen und werden anschliessend raffiniert.</div></div>
     {p18}`,
 
@@ -1684,6 +1689,7 @@ const TEXTE_DE = Object.freeze({
   "kern.was-in-einem-geraet-2": `<div class="karte"><h3>Was in einem Gerät steckt</h3>
     <div class="notiz blau"><b>Vereinfachte Rezepte:</b> Materialeinheiten pro verkaufter Einheit – bei Packs für den ganzen Pack. Keine Stücklisten echter Geräte.</div>{p1}<div class="notiz">{p2}</div></div>`,
   "kern.rezept-legende": "<b>Abkürzungen:</b> {p1}",
+  "kern.perk-zahl": "{n}/{gesamt} Verbesserungen",
   "kern.naechste-verbesserung": "Nächste Verbesserung: {titel} · {preis}",
   "kern.alle-verbesserungen": "Alle Verbesserungen finanziert",
   "kern.monatsloehne-im-vergleich-spielmodell": `<div class="karte"><h3>Monatslöhne im Vergleich</h3>

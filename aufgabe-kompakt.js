@@ -24,6 +24,8 @@
       #quest{padding:8px 11px 10px}
       #quest .kopf{white-space:nowrap;min-width:0;letter-spacing:.03em}
       #quest .kopf #q-art{overflow:hidden;text-overflow:ellipsis;min-width:0}
+      #quest.kompakt .kopf{white-space:normal;letter-spacing:0}
+      #quest.kompakt .kopf #q-art{overflow:visible;text-overflow:clip;line-height:1.2}
       #quest b#q-titel{margin:3px 0 1px}
       #quest.kompakt #q-titel{font-size:var(--f0);white-space:normal}
 
