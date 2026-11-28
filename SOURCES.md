@@ -1,10 +1,10 @@
 # Erzwelt – Quellenstand der Hintergrundinfos
 
-**Zuletzt geprüft: 11. September 2026**
+**Zuletzt geprüft: 28. November 2026**
 
 Erzwelt ist ein **vereinfachtes Lernspiel**. Mengen, Kosten, Löhne, Ausbeuten, Rezepte, Ereignisfolgen und Balancing-Werte sind Spielwerte und keine aktuellen Statistiken.
 
-Die kurzen Orts- und Rohstoffinfos im Spiel dienen der Orientierung. Zeitabhängige Prozentangaben wurden im Sek-B-Komplexitätspass bewusst weitgehend aus den Schülertexten entfernt.
+Die kurzen Orts- und Rohstoffinfos im Spiel dienen der Orientierung. Seit 28.11.2026 enthält jeder Ort wieder eine konkrete, grob gerundete Angabe («fast drei Viertel», «rund ein Drittel»), damit «Rohstoffe sind ungleich verteilt» greifbar wird. Stand: USGS Mineral Commodity Summaries 2026 (Werte für 2025); Raffination Seltene Erden «fast 90 %» nach IEA/USGS-Berichten (Spannbreite 85–90 %). Die Texte stehen in `texte.de.js` unter `ort.*`.
 
 ## Zentrale Hintergrundquellen
 

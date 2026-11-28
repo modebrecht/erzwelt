@@ -19,7 +19,7 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 |---|---|---|
 | Didaktik (Erklärung = Rechnung) | 8 | Raffinerie-Engpass echt; Formeln vollständig; Packs; Wissen-Reiter: Begriffe vor Gebrauch erklärt, Quiz-Stand sichtbar |
 | UI | 7 | Zeit steht bei offenen Fenstern; Kopfleiste einzeilig bei Platz; Aufgabe minimiert |
-| Texte (DE) | 7 | Durchgang 27.11.: KI-Floskeln, Jargon, «Tier» → «Stufe». Ortsinfos noch nicht geprüft |
+| Texte (DE) | 8 | KI-Floskeln, Jargon, «Tier» → «Stufe»; Ortsinfos 28.11. faktengeprüft; Wissen + Quests in texte.de.js |
 | Balance Einfach | 7 | Ziel CHF 1 Mio laufendes Geschäft: Tutorial-Kette allein ≈ 16 von 24 Monaten |
 | GFX readability | 7 | nicht systematisch geprüft |
 | Performance | ? | noch nicht gemessen |
@@ -33,13 +33,13 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 
 ## Backlog (highest impact per hour first)
 - [x] Didaktik: Produktpreise – als Packs verkauft (Mainboard 5er, Konsole 3er, TV/Akku 2er), Preis pro Gerät realistisch, Balance gleich
-- [ ] Didaktik: `marktBewegen()` verändert Rohstoffpreise, die nirgends wirken (kein Rohstoffmarkt) – entfernen oder sichtbar machen
+- [x] Didaktik: `marktBewegen()` – war schon in didactic-model.js abgeschaltet (keine wirkungslosen Preisänderungen)
 - [x] Balance Einfach: Ziel CHF 1 Mio laufendes Geschäft
-- [ ] Texte: Ortsinfos in `karteninfo-daten.js` auf Fakten und Verständlichkeit prüfen
+- [x] Texte: Ortsinfos (22 Minen, 7 Raffinerien) gegen USGS MCS 2026 geprüft, je eine konkrete gerundete Angabe, alle in texte.de.js (`ort.*`)
 - [ ] Geschichte: weitere Kapitel (z. B. Gold an der Goldküste/Ghana, Lithium-Dreieck, Kupfer in Chile 1971)
 - [ ] Didaktik: Wissen «Die Lieferkette» – Beispielweg km vs. «Transportkosten nicht berechnet» klarer
 - [x] Didaktik Wissen-Reiter: Ausbeute erklärt, Quarz-Zeile, Chemie mit Abraum/Engpass, Rezept-Legende, Quiz-Marken + Rabattpreis, klare Aufträge (Geologie, Ruf)
-- [ ] Texte: Erfolgsmeldungen in `knowledge-quest-flow.js` noch als Literal → texte.de.js
+- [x] Texte: Wissens-Quest-Texte in texte.de.js; Ruf-Erfolgsmeldung erklärt jetzt den Unterschied
 - [ ] GFX: Handy-Screenshots der vollsten Momente (Etappenabschluss, viele Meldungen)
 - [ ] Performance: Messung Karte mit allen Pins, Landschaft «voll»
 
@@ -50,3 +50,4 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 - Geschichte (27.11.2026): 5 Kapitel im Reiter Wissen (Potosí, Kongo, Seltene Erden, Konfliktmineralien, Konzernverantwortung CH) mit Frage; richtig im 1. Versuch CHF 15'000. Fakten per Websuche geprüft.
 - Geschichte erweitert (27.11.2026): Kapitel 1–4 vor 1500 (Ötzi, Bronze, Eisen, Gold/Silber), alle 9 nummeriert; eigenes SVG-Bild pro Kapitel (gross im Kapitel, klein in der Liste), Beschriftungen in texte.de.js.
 - Pass 2 (28.11.2026, Didaktik Wissen-Reiter): Übersicht zeigt pro Feld «Frage offen» / «✓ −20 %» / «✓ Frage» und den echten (rabattierten) Preis; Einleitung erklärt das Quiz. Geologie: Ausbeute in der Tabellennotiz erklärt, Quarz-Zeile entwirrt, Auftrag «Tippe zwei Rohstoffquellen an». Chemie: Abraum, Ausbeute mit Kupfer/Gold-Beispiel, Raffination als Engpass (China ≈ 90 % Seltene Erden); Spielregel aus «Zum Merken» durch Erkennungsregel ersetzt. Fabrik: Legende der Abkürzungen, Mengen pro Verkaufseinheit/Pack. Ruf: Auftrag nennt den Reiter «Ziel». Alle Wissensfeld-Texte in texte.de.js.
+- Pass 2b (28.11.2026): Ortsinfos neu – vorher oft inhaltsleer («wichtiger Standort»), jetzt pro Ort eine belegte Angabe (z. B. Kongo fast ¾ des Kobalts, Indonesien ⅔ des Nickels, Guinea ⅓ des Bauxits); zwei veraltete Kernwerte korrigiert (Lithium Australien «Hälfte» → «ein Drittel»). Wissens-Quest-Texte nach texte.de.js, Ruf-Erfolgsmeldung erklärt den Unterschied. SOURCES.md nachgeführt.

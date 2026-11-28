@@ -7,37 +7,11 @@
    ============================================================ */
 
 (function(){
-  const mineInfo={
-    kolwezi:"In der DR Kongo wird viel Kobalt gewonnen. Ein Teil stammt aus kleinen Minen mit Handarbeit.",
-    katanga:textVon("didacticcomple.im-kupferguertel-der-dr"),
-    rubaya:"Coltan liefert Tantal. Der Abbau kann mit Konflikten und illegalem Handel verbunden sein.",
-    kigali:textVon("didacticcomple.ruanda-foerdert-und-exportiert"),
-    bayanobo:textVon("didacticcomple.bayan-obo-ist-eine"),
-    jiangxi:"In China wird viel Rohsilizium hergestellt. Die Verarbeitung braucht viel elektrische Energie.",
-    liuzhou:textVon("didacticcomple.indium-entsteht-meist-als"),
-    sprucepine:textVon("didacticcomple.der-standort-steht-im"),
-    mountainpass:textVon("didacticcomple.mountain-pass-ist-eine"),
-    greenbushes:"Greenbushes ist eine grosse Lithium-Mine in Australien. Das Lithium stammt aus Hartgestein.",
-    kalgoorlie:"Gold kommt oft nur in kleinen Mengen im Gestein vor. Deshalb muss viel Material bewegt werden.",
-    atacama:"Im Salar de Atacama wird Lithium aus Salzlake gewonnen. Wasser ist in der trockenen Region ein wichtiges Thema.",
-    escondida:"Escondida in Chile ist eine sehr grosse Kupfermine.",
-    fresnillo:textVon("didacticcomple.mexiko-ist-ein-wichtiger"),
-    sanrafael:textVon("didacticcomple.zinn-wird-fuer-loetverbindungen"),
-    bangka:textVon("didacticcomple.auf-bangka-wird-zinn"),
-    sulawesi:textVon("didacticcomple.auf-sulawesi-wird-viel"),
-    obuasi:textVon("didacticcomple.in-der-region-gibt"),
-    boke:textVon("didacticcomple.bauxit-ist-der-wichtigste"),
-    potosi:"Am Cerro Rico bei Potosí wird seit Jahrhunderten Silber abgebaut."
-  };
+  // Ortsinfos: Zahlen gerundet, Stand USGS Mineral Commodity Summaries 2026 (Jahr 2025)
+  const mineInfo=Object.fromEntries(MINEN.map(m => [m.id, textVon("ort."+m.id)]));
   for(const m of MINEN){ if(mineInfo[m.id]) m.info=mineInfo[m.id]; }
 
-  const raffInfo={
-    r_china:textVon("didacticcomple.china-ist-ein-wichtiger"),
-    r_malay:"In Malaysia werden unter anderem Seltene Erden verarbeitet.",
-    r_chile:"Dieser Standort liegt nahe an wichtigen Rohstoffgebieten in Chile.",
-    r_de:textVon("didacticcomple.dieser-standort-zeigt-im"),
-    r_usa:"Dieser Standort zeigt im Spiel eine US-Raffinerie mit hohen Kosten."
-  };
+  const raffInfo=Object.fromEntries(RAFF_ORTE.map(r => [r.id, textVon("ort."+r.id)]));
   for(const r of RAFF_ORTE){ if(raffInfo[r.id]) r.info=raffInfo[r.id]; }
 
   const produktInfo={

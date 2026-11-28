@@ -44,7 +44,7 @@
     {
       id:"basis", seg:"kette", fields:["kette","chemie","fabrik"],
       titel:textVon("knowledgequest.deine-lieferkette-steht"),
-      aufgabe:"Schliesse zuerst das Tutorial ab.",
+      aufgabe:textVon("kq.aufgabe-tutorial"),
       fertig:()=>!tutorialLaeuft(),
       erfolg:textVon("knowledgequest.du-hast-rohstoffquelle-raffinerie")
     },
@@ -61,7 +61,7 @@
     {
       id:"markt", seg:"markt", fields:["markt"],
       titel:textVon("knowledgequest.markt-selbst-ausprobieren"),
-      aufgabe:"Verkaufe nach dem Tutorial einmal selbst ein Produkt im Markt.",
+      aufgabe:textVon("kq.aufgabe-markt"),
       ziel:() => ({type:"dock", seite:"markt"}),
       fertig:q=>!!q.flags.markt,
       erfolg:textVon("knowledgequest.du-hast-selbst-verkauft")
@@ -80,12 +80,12 @@
       aufgabe:textVon("knowledgequest.oeffne-ziel-vergleiche-dort"),
       ziel:() => ({type:"dock", seite:"ziel"}),
       fertig:q=>!!q.flags.ruf,
-      erfolg:"Du hast Ruf und Nachweise verglichen. Sie haben im Spiel unterschiedliche Aufgaben."
+      erfolg:textVon("kq.erfolg-ruf")
     },
     {
       id:"modell", seg:"modell", fields:["modell"],
       titel:textVon("knowledgequest.das-spielmodell-einordnen"),
-      aufgabe:"Schliesse zuerst die vorherigen Wissens-Quests ab.",
+      aufgabe:textVon("kq.aufgabe-modell"),
       fertig:q=>QUESTS.slice(0,-1).every(x=>q.collected[x.id]),
       erfolg:textVon("knowledgequest.du-hast-die-wichtigsten")
     }
@@ -124,16 +124,16 @@
 
   function praxisText(segId){
     const map={
-      kette:"Schliesse das Tutorial ab und erlebe die ganze Lieferkette.",
-      chemie:"Schliesse das Tutorial ab und erlebe die Raffination.",
-      fabrik:"Schliesse das Tutorial ab und produziere das erste Produkt.",
+      kette:textVon("kq.praxis-kette"),
+      chemie:textVon("kq.praxis-chemie"),
+      fabrik:textVon("kq.praxis-fabrik"),
       leute:textVon("knowledgequest.aendere-nach-dem-tutorial"),
-      markt:"Verkaufe nach dem Tutorial einmal selbst ein Produkt.",
+      markt:textVon("kq.praxis-markt"),
       geologie:textVon("knowledgequest.oeffne-zwei-verschiedene-rohstoffstandorte-2"),
       ruf:textVon("knowledgequest.oeffne-ziel-und-vergleiche"),
-      modell:"Schliesse die vorherigen Wissens-Quests ab."
+      modell:textVon("kq.praxis-modell")
     };
-    return map[segId]||"Erlebe diesen Zusammenhang einmal im Spiel.";
+    return map[segId]||textVon("kq.praxis-sonst");
   }
 
   /* Erlebnis statt Grind. Ein Feld muss aber ausdrücklich über «Ansehen»
@@ -147,7 +147,7 @@
       const seg=WISSEN.find(s=>s.id===segId);
       const previous=seg?.perks?.[level-1];
       if(previous&&!S?.perks?.[previous.id]){
-        return {ok:false,text:"Setze zuerst die vorherige Verbesserung in diesem Wissensfeld um."};
+        return {ok:false,text:textVon("kq.vorherige-verbesserung")};
       }
     }
     return {ok:true,text:praxisText(segId)};
