@@ -9,7 +9,7 @@
   for (const p in PRODUKT) handStueck += Math.min(S.ware[p]||0, Math.round(nachfrage(p)));
 
   // Eigene Produkte (Fabrik oder Lager) oben; die übrigen aufklappbar – zum Vergleichen vor dem nächsten Fabrikbau
-  const zeile = p => `<tr><td>${PRODUKT[p].name}</td><td class="n">${S.ware[p]||0}</td><td class="n">${Math.round(nachfrage(p))}</td><td class="n">${Math.round(warenPreis(p))}</td></tr>`;
+  const zeile = p => `<tr><td>${typeof produktBild === "function" ? produktBild(p, "pb-klein") : ""}${PRODUKT[p].name}</td><td class="n">${S.ware[p]||0}</td><td class="n">${Math.round(nachfrage(p))}</td><td class="n">${Math.round(warenPreis(p))}</td></tr>`;
   const eigen = Object.keys(PRODUKT).filter(p => (S.ware[p]||0) > 0 || (S.fabriken||[]).some(f => f.produkt === p));
   const andere = Object.keys(PRODUKT).filter(p => !eigen.includes(p));
   const kopfzeile = `<tr><th>${textVon("didacticui.spalte-produkt")}</th><th class="n">Lager</th><th class="n">Nachfr.</th><th class="n">CHF</th></tr>`;

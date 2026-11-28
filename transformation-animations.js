@@ -112,7 +112,7 @@
     const idx=Math.max(0,S.fabriken.indexOf(f));
     const keys=Object.keys(def.rezept||{}).slice(0,4);
     const chips=keys.map(k=>`<span class="rezeptchip" style="--chip:${MATERIAL[k]?.farbe||"#8c8c8c"}">${esc(MATERIAL[k]?.sym||k)}</span>`).join("");
-    return textVon("transformation.materialien-fertigung-produkt-materialien", {p1:(f.restbau>0?"im-bau":""), p2:(idx), p3:(idx), p4:(esc(f.produkt)), p5:(chips), p6:(fabrikSvg()), p7:(esc(def.name)), p8:(esc(def.name))});
+    return textVon("transformation.materialien-fertigung-produkt-materialien", {p1:(f.restbau>0?"im-bau":""), p2:(idx), p3:(idx), p4:(esc(f.produkt)), p5:(chips), p6:(fabrikSvg()), p7:((typeof produktBild === "function" && produktBild(f.produkt)) || esc(def.name)), p8:(esc(def.name)), mitbild:(typeof produktBild === "function" && produktBild(f.produkt) ? "mit-bild" : "")});
   };
 
   // Eigene Rohstoffquelle mit Personal liefert dieses Material laufend nach

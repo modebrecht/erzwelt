@@ -666,7 +666,7 @@ const TEXTE_DE = Object.freeze({
       <div class="prozessbahn"><div class="prozesslinie"></div>
         <div class="rezeptchips">{p5}</div>
         <div class="fabrikmaschine">{p6}</div>
-        <div class="prozess-ausgang"><div class="produktkarton">{p7}</div></div>
+        <div class="prozess-ausgang"><div class="produktkarton {mitbild}" title="{p8}">{p7}</div></div>
       </div>
       <div class="prozess-status"><i></i><span class="prozess-status-text">Materialien → {p8}</span></div>
       <div class="schweber"></div>
@@ -1631,8 +1631,8 @@ const TEXTE_DE = Object.freeze({
       <div class="zeile"><span>Produktion heute</span><b>{p16} Stück</b></div>
       <div class="zeile"><span>Lager</span><b>{p17} Stück</b></div>
       {p18}</div>`,
-  "kern.verkaufspreis-bauzeit-tage-plaetze": `<div class="karte"><h3>{p1}</h3>
-      <div class="ort">Verkaufspreis {p2} · Bauzeit {p3} Tage · {p4} Plätze</div>
+  "kern.verkaufspreis-bauzeit-tage-plaetze": `<div class="karte"><div class="pw-kopf">{bild}<div><h3>{p1}</h3>
+      <div class="ort">Verkaufspreis {p2} · Bauzeit {p3} Tage · {p4} Plätze</div></div></div>
       <div class="ort" style="margin-top:7px">Vereinfachtes Rezept · Spielmodell</div>
       <div class="stueck">{p5}</div>
       <div class="notiz">{p6}</div>

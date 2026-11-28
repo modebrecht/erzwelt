@@ -4218,7 +4218,7 @@ function blattFab(land){
   const neu = auswahl.map(p => {
     const def = PRODUKT[p], schon = fabLaeuftSchon(p, land), geht = S.kasse >= def.kosten && !zu && !schon;
     const tage = Math.max(3, Math.round(def.bauzeit * bauzeitF));
-    return textVon("kern.verkaufspreis-bauzeit-tage-plaetze", {p1:(def.name), p2:(chf(Math.round(def.preis * verkaufsMultiplikator()))), p3:(tage), p4:(def.plaetze), p5:(Object.keys(def.rezept).map(k =>
+    return textVon("kern.verkaufspreis-bauzeit-tage-plaetze", {bild:(typeof produktBild === "function" ? produktBild(p, "pb-mittel") : ""), p1:(def.name), p2:(chf(Math.round(def.preis * verkaufsMultiplikator()))), p3:(tage), p4:(def.plaetze), p5:(Object.keys(def.rezept).map(k =>
         `<span style="background:${MATERIAL[k].farbe}">${MATERIAL[k].sym} ${def.rezept[k]}</span>`).join("")), p6:(def.info), p7:(p), p8:(land), p9:(geht?"":"disabled"), p10:(geht?IK.fabrik:""), p11:(zu ? SPERRTEXT : schon ? textVon("kern.fab-laeuft-schon") : geht ? "Hier bauen · " + chf(def.kosten) : "Zu wenig Geld · " + chf(def.kosten))});
   }).join("");
 
