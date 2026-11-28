@@ -125,6 +125,13 @@
   const style = document.createElement("style");
   style.id = "erzwelt-stil-style";
   style.textContent = `
+    details.neue-linie{margin:18px 0 0}
+    details.neue-linie > summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;
+      padding:6px 12px;border-radius:14px;background:#fff;box-shadow:0 1px 3px #0001}
+    details.neue-linie > summary::-webkit-details-marker{display:none}
+    details.neue-linie > summary h3{margin:0}
+    details.neue-linie[open] > summary{margin-bottom:8px}
+    details.neue-linie .klapp-hinweis{flex:none;padding:6px 12px;border-radius:99px;background:#f1e6cc;font-weight:800;font-size:var(--f0);color:#5b4520}
     .weitere-produkte{margin:8px 0 2px}
     .weitere-produkte > summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;font-weight:800;color:var(--tinte,#2b2116);list-style:none}
     .weitere-produkte > summary::-webkit-details-marker{display:none}

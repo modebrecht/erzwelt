@@ -1693,6 +1693,9 @@ const TEXTE_DE = Object.freeze({
   "kern.was-in-einem-geraet-2": `<div class="karte"><h3>Was in einem Gerät steckt</h3>
     <div class="notiz blau"><b>Vereinfachte Rezepte:</b> Materialeinheiten pro verkaufter Einheit – bei Packs für den ganzen Pack. Keine Stücklisten echter Geräte.</div>{p1}<div class="notiz">{p2}</div></div>`,
   "kern.rezept-legende": "<b>Abkürzungen:</b> {p1}",
+  "kern.neue-produktlinie": "Neue Produktlinie",
+  "kern.neue-produktlinie-n": "Neue Produktlinie ({n} Produkte)",
+  "kern.dein-erstes-produkt": "Dein erstes Produkt",
   "kern.perk-zahl": "{n}/{gesamt} Verbesserungen",
   "kern.naechste-verbesserung": "Nächste Verbesserung: {titel} · {preis}",
   "kern.alle-verbesserungen": "Alle Verbesserungen finanziert",

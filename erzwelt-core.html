@@ -4193,9 +4193,22 @@ function blattFab(land){
         `<span style="background:${MATERIAL[k].farbe}">${MATERIAL[k].sym} ${def.rezept[k]}</span>`).join("")), p6:(def.info), p7:(p), p8:(land), p9:(geht?"":"disabled"), p10:(geht?IK.fabrik:""), p11:(zu ? SPERRTEXT : geht ? "Hier bauen · " + chf(def.kosten) : "Zu wenig Geld · " + chf(def.kosten))});
   }).join("");
 
+  // Läuft hier schon eine Produktlinie, ist der Katalog zugeklappt (sonst 7 Produkte unter den eigenen Linien)
+  const hatLinie = !tutorialLaeuft() && S.fabriken.some(f => f.land === land);
+  const katalog = hatLinie
+    ? `<details class="neue-linie" data-land="${land}"${neueLinieOffen.has(land) ? " open" : ""}><summary><h3>${textVon("kern.neue-produktlinie-n", {n:auswahl.length})}</h3><span class="klapp-hinweis">${textVon(neueLinieOffen.has(land) ? "quiz.klappAus" : "quiz.klappZeigen")}</span></summary>${neu}</details>`
+    : `<h3 style="margin:18px 0 8px">${textVon(tutorialLaeuft() ? "kern.dein-erstes-produkt" : "kern.neue-produktlinie")}</h3>` + neu;
   return kopf + laufend + (zu ? `<div class="notiz">Im Tutorial baust du zuerst nur <b>eine</b> Fabrik. Danach stehen alle Produkte offen.</div>` : "")
-    + `<h3 style="margin:18px 0 8px">${tutorialLaeuft() ? "Dein erstes Produkt" : "Neue Produktlinie"}</h3>` + neu;
+    + katalog;
 }
+
+const neueLinieOffen = new Set();
+document.addEventListener("toggle", e => {
+  const d = e.target;
+  if (!d.matches?.("details.neue-linie")) return;
+  d.open ? neueLinieOffen.add(d.dataset.land) : neueLinieOffen.delete(d.dataset.land);
+  const h = d.querySelector(".klapp-hinweis"); if (h) h.textContent = textVon(d.open ? "quiz.klappAus" : "quiz.klappZeigen");
+}, true);
 
 /* ---------- Blatt füllen (mit laufenden Animationen) ---------- */
 let blattStand = "";

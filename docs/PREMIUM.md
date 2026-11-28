@@ -44,7 +44,7 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 - [x] UI: lange Wissensfelder (Geologie 3,3 / Löhne 2,9 / Fabrik 2,6 Bildschirme) – Tabellen zuklappbar
 - [x] UI: Feldkarten (Marke rutscht in eigene Zeile, Balken unbeschriftet) und Wissens-Quest-Karte (Titel abgeschnitten)
 - [ ] Test: gameplay.mjs «HUD controls do not fit» schlägt selten nach Viewport-Wechsel fehl – auf waitForFunction umstellen
-- [ ] UI: Blätter Rohstoffquelle/Raffinerie/Fabrik vermessen (Audit-Skript konnte sie nicht öffnen)
+- [x] UI: Blätter vermessen (öffnen per Pin-Tipp): Quelle neu 0,9 / eigen 2,7; Raffinerie neu 1,1 / eigen 1,7; Fabrik neu 3,2 / mit Linien 5,1 → 2,2 (Katalog zugeklappt)
 - [ ] GFX: Handy-Screenshots der vollsten Momente (Etappenabschluss, viele Meldungen)
 - [ ] Performance: Messung Karte mit allen Pins, Landschaft «voll»
 
@@ -64,3 +64,4 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 - Pass 2h (28.11.2026): Aufgabenkarte in Markt/Team/Ziel/Wissen auf dem Handy als schmale Zeile («Aufgabe 3/12», «Wissens-Quest 2/6»), Antippen klappt auf bzw. führt zum Ziel. Volle Karte nur, wenn die Aufgabe genau in diesem Menü spielt (Tutorial «dock:…», Wissens-Quest mit Ziel-Reiter) oder «Neues Wissen» bereitliegt.
 - Pass 2i (28.11.2026): Aufgabe auf dem Handy über die ganze Breite (vorher ~170 px schmal, 4–5 Zeilen): Tutorial-Text 2 statt 4–5 Zeilen, «Ziel zeigen» neben dem Fortschritt; Wissens-Quest minimiert 1 Zeile (56 px). «Lieferweg»-Knopf rutscht automatisch darunter (--aufgabeh). Ab 820 px Breite unverändert. gameplay.mjs prüft das neue Layout.
 - Pass 2j (28.11.2026): Aufgabe auf-/zuklappbar mit sichtbarem Knopf «Mehr ▾» / «Weniger ▴» oben rechts (statt nur Pfeil ohne Rückweg); aufgeklappte Karte lässt sich wieder zuklappen. Achtung CSS: Ausnahmen in `#quest.kompakt > :not(…)` als Liste `:not(a, b)` schreiben, sonst steigt die Spezifität und «Wissen ansehen» verschwindet.
+- Pass 2k (28.11.2026): Fabrik-Blatt – läuft schon eine Linie, ist «Neue Produktlinie (7 Produkte)» zugeklappt (Zustand pro Standort gemerkt); Fabrik mit 2 Linien 5,1 → 2,2 Bildschirme. Quelle/Raffinerie unverändert (jeder Abschnitt nötig, Reihenfolge Alltag → Investitionen).
