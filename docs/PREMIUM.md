@@ -36,7 +36,7 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 - [x] Didaktik: `marktBewegen()` – war schon in didactic-model.js abgeschaltet (keine wirkungslosen Preisänderungen)
 - [x] Balance Einfach: Ziel CHF 1 Mio laufendes Geschäft
 - [x] Texte: Ortsinfos (22 Minen, 7 Raffinerien) gegen USGS MCS 2026 geprüft, je eine konkrete gerundete Angabe, alle in texte.de.js (`ort.*`)
-- [ ] Geschichte: weitere Kapitel (z. B. Gold an der Goldküste/Ghana, Lithium-Dreieck, Kupfer in Chile 1971)
+- [x] Geschichte: 3 weitere Kapitel (Goldküste/Ghana ab 1482, Chile 1971, Lithium-Dreieck) – jetzt 12, zeitlich sortiert
 - [x] Didaktik: Kilometerangaben entfernt (Beispielweg im Wissen, Lieferweg-Knopf) – Transport wird nicht berechnet
 - [x] Didaktik Wissen-Reiter: Ausbeute erklärt, Quarz-Zeile, Chemie mit Abraum/Engpass, Rezept-Legende, Quiz-Marken + Rabattpreis, klare Aufträge (Geologie, Ruf)
 - [x] Texte: Wissens-Quest-Texte in texte.de.js; Ruf-Erfolgsmeldung erklärt jetzt den Unterschied
@@ -66,3 +66,4 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 - Pass 2j (28.11.2026): Aufgabe auf-/zuklappbar mit sichtbarem Knopf «Mehr ▾» / «Weniger ▴» oben rechts (statt nur Pfeil ohne Rückweg); aufgeklappte Karte lässt sich wieder zuklappen. Achtung CSS: Ausnahmen in `#quest.kompakt > :not(…)` als Liste `:not(a, b)` schreiben, sonst steigt die Spezifität und «Wissen ansehen» verschwindet.
 - Pass 2k (28.11.2026): Fabrik-Blatt – läuft schon eine Linie, ist «Neue Produktlinie (7 Produkte)» zugeklappt (Zustand pro Standort gemerkt); Fabrik mit 2 Linien 5,1 → 2,2 Bildschirme. Quelle/Raffinerie unverändert (jeder Abschnitt nötig, Reihenfolge Alltag → Investitionen).
 - Pass 2l (28.11.2026, Mechanik): Fabrik – jedes Produkt nur einmal pro Standort; mehr Leistung über «Ausbauen: +Grundplätze» (Kosten = früher eine zweite Linie, ohne Bauzeit, max. 9 Stufen, Betriebskosten pro Stufe wie pro Linie). Alte Spielstände: gleiche Linien beim Laden zusammengelegt (Personal addiert, jede weitere Linie = 1 Stufe). Katalog zeigt nur Produkte, die am Standort noch fehlen. Meldung nennt die Stadt. Test in produktentwicklung.mjs.
+- Pass 2m (28.11.2026, Geschichte): Kapitel Goldküste (Elmina 1482, Sklavenhandel, Unabhängigkeit 1957, heute grösster Goldproduzent Afrikas, Galamsey), Chile 1971 (einstimmige Verstaatlichung 11.7.1971, «Lohn Chiles», Codelco 1976), Lithium-Dreieck (≈ Hälfte der bekannten Ressourcen, Verdunstung, Wasser/indigene Gemeinschaften). Fakten per Websuche geprüft (Britannica, US State Dept., Codelco, BGS, Ghana Chamber of Mines). Eigene SVG-Bilder.

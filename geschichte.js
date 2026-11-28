@@ -2,8 +2,9 @@
 /* ============================================================
    GESCHICHTE DER ROHSTOFFE
 
-   Im Reiter Wissen ein Bereich mit neun Kapiteln: Ötzi, Bronze, Eisen, Gold
-   und Silber, Potosí, Kongo, Seltene Erden, Konfliktmineralien, Schweiz. Jedes Kapitel: kurzer Text, darunter
+   Im Reiter Wissen ein Bereich mit zwölf Kapiteln: Ötzi, Bronze, Eisen, Gold
+   und Silber, Goldküste, Potosí, Kongo, Seltene Erden, Chile 1971, Konfliktmineralien,
+   Lithium-Dreieck, Schweiz. Jedes Kapitel: kurzer Text, darunter
    eine Frage mit vier Antworten (Darstellung wie das Wissens-Quiz).
    - Richtig beim ersten Versuch: BELOHNUNG für die Firma (Kasse, nicht
      Verkaufserlös – zählt darum nicht fürs Etappenziel).
@@ -16,8 +17,8 @@
 (function(){
   const VERSION = 1;
   const BELOHNUNG = 15000;
-  const KAPITEL = ["oetzi", "bronze", "eisen", "gold", "potosi", "kongo", "selten", "konflikt", "schweiz"];
-  const RICHTIG = {oetzi:2, bronze:3, eisen:1, gold:4, potosi:2, kongo:3, selten:1, konflikt:4, schweiz:1};
+  const KAPITEL = ["oetzi", "bronze", "eisen", "gold", "goldkueste", "potosi", "kongo", "selten", "chile", "konflikt", "lithium", "schweiz"];
+  const RICHTIG = {oetzi:2, bronze:3, eisen:1, gold:4, goldkueste:2, potosi:2, kongo:3, selten:1, chile:3, konflikt:4, lithium:2, schweiz:1};
   const t = (k, w) => textVon("geschichte." + k, w);
   const stand = id => (S.geschichte || {})[id];
   const setzen = (id, wert) => { (S.geschichte ||= {})[id] = wert; };
@@ -69,6 +70,27 @@
       <text x="160" y="132" text-anchor="middle" font-size="12" font-weight="800" fill="#53656c">${t("bild.selten")}</text>`,
     konflikt:`<rect width="320" height="140" fill="#f4efe4"/><rect x="128" y="14" width="64" height="112" rx="10" fill="#2f3b40"/><rect x="134" y="24" width="52" height="88" rx="4" fill="#5b7480"/>
       ${[["Sn","#7f8c95",40,40],["Ta","#6d6f7a",40,92],["W","#5b5e66",260,40],["Au","#d9a516",260,92]].map(([s,f,x,y])=>`<circle cx="${x}" cy="${y}" r="20" fill="${f}"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${s}</text><path d="M${x<160?x+22:x-22} ${y} H${x<160?126:194}" stroke="#b9ab8d" stroke-width="2" stroke-dasharray="4 4"/>`).join("")}`,
+    goldkueste:`<rect width="320" height="140" fill="#dbeef5"/><rect y="96" width="320" height="44" fill="#4f8fb0"/>
+      <path d="M0 100 Q40 94 80 100 T160 100 T240 100 T320 100" fill="none" stroke="#cfe6f0" stroke-width="2"/>
+      <rect x="100" y="94" width="140" height="10" fill="#e6d3a8"/>
+      <g fill="#f3ead6" stroke="#b9a37a" stroke-width="2"><rect x="112" y="44" width="116" height="52"/><rect x="104" y="30" width="26" height="66"/><rect x="210" y="30" width="26" height="66"/></g>
+      <g fill="#b9a37a">${[104,112,120,210,218,226].map(x=>`<rect x="${x}" y="24" width="6" height="8"/>`).join("")}${[124,140,156,172,188,204].map(x=>`<rect x="${x}" y="38" width="8" height="8"/>`).join("")}</g>
+      <path d="M160 96 V76 a10 10 0 0 1 20 0 V96Z" fill="#5a4630"/>
+      <g transform="translate(36 70)"><ellipse cx="0" cy="10" rx="18" ry="6" fill="#e0b13a" stroke="#a37a24" stroke-width="2"/><ellipse cx="0" cy="4" rx="18" ry="6" fill="#f5cd55" stroke="#a37a24" stroke-width="2"/></g>
+      <g transform="translate(272 80)"><path d="M-18 8 H18 L12 16 H-12Z" fill="#8a5a2b"/><path d="M0 8 V-22" stroke="#5a4630" stroke-width="2"/><path d="M0 -20 L14 -4 H0Z" fill="#fff"/></g>
+      <text x="16" y="20" font-size="12" font-weight="800" fill="#53656c">${t("bild.goldkueste")}</text>`,
+    chile:`<rect width="320" height="140" fill="#f3e3c7"/>
+      ${[0,1,2,3].map(i=>`<path d="M${30+i*22} ${40+i*18} H${290-i*22}" stroke="#b5703c" stroke-width="16" stroke-linecap="round" opacity="${0.55+i*0.12}"/>`).join("")}
+      <path d="M118 118 H202" stroke="#8a4f2a" stroke-width="12" stroke-linecap="round"/>
+      <g transform="translate(70 92)"><rect x="0" y="0" width="34" height="16" rx="3" fill="#f5b73d"/><rect x="26" y="-8" width="14" height="12" rx="2" fill="#f5b73d"/><circle cx="8" cy="18" r="5" fill="#2f3b40"/><circle cx="30" cy="18" r="5" fill="#2f3b40"/></g>
+      <g transform="translate(250 96)"><rect x="-9" y="-6" width="18" height="12" rx="2" fill="#d07a3a"/><rect x="-6" y="-14" width="18" height="12" rx="2" fill="#e08a4a"/></g>
+      <text x="160" y="22" text-anchor="middle" font-size="12" font-weight="800" fill="#7a3f1a">${t("bild.chile")}</text>`,
+    lithium:`<rect width="320" height="140" fill="#dbeef5"/><path d="M0 70 L60 36 L110 62 L170 26 L230 58 L280 40 L320 56 V80 H0Z" fill="#b9a7c9"/>
+      <rect y="78" width="320" height="62" fill="#f4f1ea"/>
+      ${[[20,92,"#7fd3e0"],[96,92,"#9be0c8"],[172,92,"#c8ecd9"],[248,92,"#eef6ee"]].map(([x,y,f])=>`<rect x="${x}" y="${y}" width="58" height="30" rx="4" fill="${f}" stroke="#d7d0bf" stroke-width="2"/>`).join("")}
+      <circle cx="272" cy="24" r="12" fill="#ffd27a"/><g stroke="#ffd27a" stroke-width="2">${[0,1,2,3,4,5,6,7].map(i=>`<path d="M${272+Math.cos(i*Math.PI/4)*16} ${24+Math.sin(i*Math.PI/4)*16} L${272+Math.cos(i*Math.PI/4)*21} ${24+Math.sin(i*Math.PI/4)*21}"/>`).join("")}</g>
+      <path d="M49 88 C49 82 55 80 55 76" fill="none" stroke="#7fb6c6" stroke-width="2" stroke-dasharray="3 3"/>
+      <text x="160" y="134" text-anchor="middle" font-size="12" font-weight="800" fill="#53656c">${t("bild.lithium")}</text>`,
     schweiz:`<rect width="320" height="140" fill="#eef4f7"/><rect x="40" y="30" width="70" height="70" rx="6" fill="#d52b1e"/><rect x="69" y="44" width="12" height="42" fill="#fff"/><rect x="54" y="59" width="42" height="12" fill="#fff"/>
       <rect x="170" y="62" width="100" height="58" rx="6" fill="#53656c"/><rect x="200" y="58" width="40" height="8" rx="2" fill="#2f3b40"/>
       <g transform="translate(206 20) rotate(8)"><rect width="30" height="40" rx="2" fill="#fff" stroke="#b9ab8d"/><path d="M7 14 L13 20 L23 8" fill="none" stroke="#2fbe7e" stroke-width="3"/></g>
