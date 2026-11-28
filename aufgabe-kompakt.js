@@ -23,7 +23,8 @@
     @media (max-width:819px){
       /* In den Menüs: nur Kopfzeile («Aufgabe 3/12», «Wissens-Quest 2/6») – Antippen klappt auf */
       #quest.mini{padding:6px 10px!important;min-height:0}
-      #quest.mini > :not(.kopf){display:none!important}
+      #quest.mini > :not(.kopf):not(.klapp-knopf){display:none!important}
+      #quest.mini .klapp-knopf{top:50%;transform:translateY(-50%)}
       #quest.mini .kopf{white-space:nowrap}
       #quest.mini .kopf #q-art{overflow:hidden;text-overflow:ellipsis}
       #quest.mini.wissen-bereit::after{content:none}

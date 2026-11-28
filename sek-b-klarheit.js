@@ -259,7 +259,30 @@
     q.classList.toggle("kompakt", kompakt);
     // Handy in Markt/Team/Ziel/Wissen: nur eine schmale Zeile – ausser die Aufgabe spielt genau hier
     q.classList.toggle("mini", kompakt && handy && aktiveSeite !== "karte" && !aufgabeHier() && !q.classList.contains("wissen-bereit"));
+    klappKnopf(q, kompakt);
     if (typeof questHoeheMessen === "function") questHoeheMessen();
+  }
+  /* Sichtbarer Knopf «Mehr ▾» / «Weniger ▴» oben rechts: zeigt, dass die Karte auf- und zugeht */
+  function klappKnopf(q, kompakt){
+    let k = q.querySelector(":scope > .klapp-knopf");
+    if (!k){
+      k = document.createElement("button");
+      k.type = "button";
+      k.className = "klapp-knopf";
+      k.addEventListener("click", ev => {
+        ev.preventDefault(); ev.stopPropagation();
+        aufgeklapptAuf = q.classList.contains("kompakt") ? aktiveSeite : null;
+        questKompakt();
+      });
+      q.append(k);
+    }
+    const zu = kompakt, auf = !kompakt && aufgeklapptAuf !== null;
+    k.hidden = !(zu || auf) || q.classList.contains("wissen-bereit");
+    q.classList.toggle("hat-klapp", !k.hidden);
+    const text = textVon(zu ? "quest.mehr" : "quest.weniger");
+    k.innerHTML = `<span>${text}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    k.setAttribute("aria-expanded", String(!zu));
+    k.setAttribute("aria-label", textVon(zu ? "quest.mehr-lang" : "quest.weniger-lang"));
   }
   document.getElementById("quest")?.addEventListener("click", ev => {
     const q = ev.currentTarget;
@@ -424,7 +447,7 @@
   style.textContent = `
     #quest.tutorial-aktiv #q-punkte{display:none}
     #quest.breit.kompakt{padding:7px 46px 8px 12px!important;cursor:pointer}
-    #quest.kompakt > :not(.kopf):not(#q-titel):not(.quest-map-cue){display:none!important}
+    #quest.kompakt > :not(.kopf):not(#q-titel):not(.quest-map-cue, .klapp-knopf){display:none!important}
     #quest.kompakt .kopf{font-size:11px}
     #quest.kompakt #q-titel{font-size:var(--f1);margin:1px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     #quest.kompakt .quest-map-cue{top:50%;transform:translateY(-50%)}
@@ -437,6 +460,14 @@
     .wahl.schwierigkeit .sperre{font-weight:800}
     .wert small.einheit{display:block;font-size:var(--f0);opacity:.7;margin-top:2px;font-weight:700;line-height:1.1}
     .prozess-materialliste span b{font-weight:900}
+    #quest .klapp-knopf{position:absolute;top:6px;right:8px;display:inline-flex;align-items:center;gap:3px;min-height:30px;
+      padding:3px 8px 3px 10px;border:0;border-radius:99px;background:#efe4cb;color:#4d3b1c;font:800 var(--f0)/1 Nunito,sans-serif;cursor:pointer;z-index:2}
+    #quest .klapp-knopf[hidden]{display:none}
+    #quest .klapp-knopf svg{width:14px;height:14px;transition:transform .15s}
+    #quest .klapp-knopf[aria-expanded="true"] svg{transform:rotate(180deg)}
+    #quest.hat-klapp .kopf{padding-right:84px}
+    #quest.hat-klapp.kompakt::after{content:none!important}
+    #quest.hat-klapp .quest-map-cue{display:none!important}
     #quest .engpass-kasten{display:block;width:100%;margin-top:8px;padding:7px 9px;border-radius:10px;text-align:left;
       background:#fff4e5;border:1.5px solid #e6a23c;color:#6b4206;font-size:var(--f0);line-height:1.25;cursor:pointer}
     #blatt{bottom:calc(var(--dockh) + 14px);max-height:calc(76% + 16px)}
