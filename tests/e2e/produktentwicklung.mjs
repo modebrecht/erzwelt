@@ -59,6 +59,15 @@ await wissenForschung();
 assert.match(await page.locator('.pe-bereich').textContent(), /nach der Einführung/);
 await page.locator('[data-pe-reiter="wissen"]').click();
 assert.equal(await page.locator('.segkarte').count(), await page.evaluate(() => WISSEN.length));
+// Geschichte und Tiere haben eigene Reiter; im Reiter «Wissen» stehen nur die Wissensfelder
+assert.equal(await page.locator('.gs-bereich, .tieralbum').count(), 0);
+await page.locator('[data-pe-reiter="geschichte"]').click();
+assert.equal(await page.locator('.gs-kapitel').count(), await page.evaluate(() => window.__erzweltGeschichte.kapitel.length));
+assert.equal(await page.locator('.segkarte, .tieralbum').count(), 0);
+await page.locator('[data-pe-reiter="tiere"]').click();
+assert.equal(await page.locator('.tieralbum').count(), 1);
+assert.equal(await page.locator('.segkarte, .gs-bereich').count(), 0);
+await page.locator('[data-pe-reiter="wissen"]').click();
 
 // Nach der Einführung: Stelle offen, drei Personen zur Wahl
 await betrieb();

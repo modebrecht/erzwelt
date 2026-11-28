@@ -165,8 +165,11 @@
   function reiterLeiste(){
     const knopf = (id, text) => `<button type="button" role="tab" class="pe-reiter${wahl.reiter === id ? " aktiv" : ""}"
       aria-selected="${wahl.reiter === id}" data-pe-reiter="${id}">${text}</button>`;
-    return `<div class="pe-reiterleiste" role="tablist" aria-label="${t("bereiche")}">
-      ${knopf("wissen", t("reiterWissen"))}${knopf("forschung", t("reiterForschung"))}</div>`;
+    // Zähler für Geschichte und Tiere, damit man den Fortschritt ohne Öffnen sieht
+    const gs = window.__erzweltGeschichte?.fortschritt?.(), tiere = window.__erzweltTiere?.fortschritt?.();
+    const mitZahl = (text, z) => z ? `${text}<small class="pe-zahl">${z.n}/${z.gesamt}</small>` : text;
+    return `<div class="pe-reiterleiste vier" role="tablist" aria-label="${t("bereiche")}">
+      ${knopf("wissen", t("reiterWissen"))}${knopf("geschichte", mitZahl(t("reiterGeschichte"), gs))}${knopf("tiere", mitZahl(t("reiterTiere"), tiere))}${knopf("forschung", t("reiterForschung"))}</div>`;
   }
 
   function stelleKarte(){
@@ -249,7 +252,17 @@
     const schnitt = html.indexOf('<div class="karte"');
     if (schnitt < 0) return html;
     const kopf = html.slice(0, schnitt), rest = html.slice(schnitt);
-    return kopf + reiterLeiste() + (wahl.reiter === "forschung" ? `<div class="pe-bereich" role="tabpanel">${panel()}</div>` : rest);
+    // rest = Wissensfelder · Geschichte (geschichte.js) · Tieralbum (karten-tiere.js) – je ein Reiter
+    const iG = rest.indexOf('<section class="karte gs-bereich"'), iT = rest.indexOf('<div class="karte tieralbum"');
+    const ende = [iG, iT].filter(i => i >= 0);
+    const teil = {
+      wissen: rest.slice(0, ende.length ? Math.min(...ende) : rest.length),
+      geschichte: iG >= 0 ? rest.slice(iG, iT > iG ? iT : rest.length) : "",
+      tiere: iT >= 0 ? rest.slice(iT, iG > iT ? iG : rest.length) : ""
+    };
+    const inhalt = wahl.reiter === "forschung" ? `<div class="pe-bereich" role="tabpanel">${panel()}</div>`
+      : `<div role="tabpanel">${teil[wahl.reiter] ?? teil.wissen}</div>`;
+    return kopf + reiterLeiste() + inhalt;
   };
   function neuZeichnen(fokus){
     if (typeof aktiveSeite !== "undefined" && aktiveSeite === "wissen" && typeof seiteFuellen === "function"){
@@ -277,6 +290,8 @@
   stil.id = "erzwelt-produktentwicklung-style";
   stil.textContent = `
     .pe-reiterleiste{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px;padding:4px;background:#e9dfc9;border-radius:14px}
+    .pe-reiter .pe-zahl{display:inline-block;margin-left:6px;padding:0 7px;border-radius:99px;background:#0000000f;font-size:.82em;font-weight:800;vertical-align:1px}
+    .pe-reiter.aktiv .pe-zahl{background:#f4ead2}
     .pe-reiter{border:0;border-radius:11px;padding:10px 8px;min-height:44px;background:transparent;color:var(--tinte);
       font:800 var(--f2)/1.15 "Baloo 2",sans-serif;cursor:pointer}
     .pe-reiter.aktiv{background:#fff;box-shadow:0 2px 6px #0001}

@@ -180,6 +180,7 @@
   /* ---------- Tieralbum im Wissen-Reiter (module/seiten.js) ---------- */
   const GRUPPE = {afrika:"Afrika", suedamerika:"Südamerika", nordamerika:"Nordamerika", europa:"Europa",
     asien:"Asien", australien:"Australien", arktis:"Arktis", pinguine:"Pinguine", ozean:"Ozean"};
+  window.__erzweltTiere = Object.assign(window.__erzweltTiere || {}, {fortschritt:() => ({n:ALLE_NAMEN.filter(n => (S.tierAlbum || {})[n]).length, gesamt:ALLE_NAMEN.length})});
   (window.__erzweltSeitenTeile ||= {}).tierAlbum = function(html){
     const album = S.tierAlbum || {};
     const gefunden = ALLE_NAMEN.filter(n => album[n]).length;

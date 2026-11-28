@@ -45,7 +45,7 @@
 
   /* Markt: Rohstoffe ohne eigene Quelle in einer Zeile zusammenfassen */
   function rohstoffTabelle(root){
-    const karte = [...(root?.querySelectorAll(".karte") || [])].find(k => k.querySelector("h3")?.textContent.trim() === "Deine Rohstoffquellen");
+    const karte = [...(root?.querySelectorAll(".karte") || [])].find(k => ["Deine Rohstoffquellen", "Lager und Rohstoffquellen"].includes(k.querySelector("h3")?.textContent.trim()));
     const tabelle = karte?.querySelector("table");
     if (!tabelle || tabelle.dataset.kurz) return;
     let ohne = 0;

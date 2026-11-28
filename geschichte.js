@@ -190,5 +190,6 @@
   `;
   document.head.append(stil);
 
-  window.__erzweltGeschichte = {version:VERSION, kapitel:KAPITEL, richtig:RICHTIG, stand, kapitelZeigen};
+  window.__erzweltGeschichte = {version:VERSION, kapitel:KAPITEL, richtig:RICHTIG, stand, kapitelZeigen,
+    fortschritt:() => ({n:KAPITEL.filter(id => stand(id) >= 1).length, gesamt:KAPITEL.length})};
 })();

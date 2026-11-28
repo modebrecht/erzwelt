@@ -415,7 +415,9 @@ const TEXTE_DE = Object.freeze({
   "geldhelfer.zu.markt": "Zum Markt",
   "geldhelfer.verstanden": "Verstanden",
   "forschung.bereiche": "Bereiche im Wissen",
-  "forschung.reiterWissen": "Wissen & Verbesserungen",
+  "forschung.reiterWissen": "Wissen",
+  "forschung.reiterGeschichte": "Geschichte",
+  "forschung.reiterTiere": "Tiere",
   "forschung.reiterForschung": "Produktentwicklung",
   "forschung.titel": "Produktentwicklung",
   "forschung.einleitung": "Freiwillig. Stell eine Person für die Forschung an und wähle ein Produkt. Sie verbessert es Stufe um Stufe, und mit jeder Stufe verkaufst du es teurer. Du bezahlst ihren Lohn, solange sie angestellt ist.",
@@ -554,7 +556,7 @@ const TEXTE_DE = Object.freeze({
       {p15}
     </div>
     <div class="karte"><h3>Deine Produkte</h3><table><tr><th>Produkt</th><th class="n">Lager</th><th class="n">Nachfr.</th><th class="n">CHF</th></tr>{p16}</table><div class="notiz">Produzierst du deutlich mehr als nachgefragt wird, füllt sich das Lager und der Verkaufspreis sinkt.</div></div>
-    <div class="karte"><h3>Deine Rohstoffquellen</h3><table><tr><th>Material</th><th>Quelle</th><th class="n">Bereit</th><th class="n">Rohstoff</th></tr>{p17}</table><div class="notiz">Rohstoffpreise am Weltmarkt werden nicht berechnet. Die Rohstoffe stammen im Spiel aus eigenen Quellen und werden anschliessend raffiniert.</div></div>
+    <div class="karte"><h3>Lager und Rohstoffquellen</h3><table><tr><th>Material</th><th>Quelle</th><th class="n">Bereit</th><th class="n">Rohstoff</th></tr>{p17}</table><div class="notiz">Rohstoffpreise am Weltmarkt werden nicht berechnet. Die Rohstoffe stammen im Spiel aus eigenen Quellen und werden anschliessend raffiniert.</div></div>
     {p18}`,
 
   /* ---------- didactic-should.js ---------- */
@@ -1632,8 +1634,7 @@ const TEXTE_DE = Object.freeze({
     <div class="karte" style="background:linear-gradient(#fffdf6,#fdf3dd)">
       <div class="zeile"><span>Schwierigkeit</span><b>{p3} {p4}</b></div>
       <div class="ort">{p5}{p6}</div>
-      <div class="zeile" style="margin-top:10px"><span>Nächste Abrechnung</span><b>Tag {p7}</b></div>
-      <div class="zeile"><span>Verbleibende Tage</span><b>{p8}</b></div>
+      <div class="zeile" style="margin-top:10px"><span>Nächste Abrechnung</span><b>Tag {p7} · noch {p8} Tage</b></div>
     </div>
     <div class="karte">
       <div class="zeile"><span>Etappengewinn</span><b>{p9}</b></div>
@@ -1643,8 +1644,6 @@ const TEXTE_DE = Object.freeze({
       <div class="leiste"><i style="width:{p15}%;background:var(--gruen)"></i></div>
       <div class="ort">Ziel {p16} · Ein niedriger Ruf senkt die Nachfrage nach allen deinen Produkten</div>
     </div>
-    <div class="karte"><h3>Lager</h3>
-      {p17}</div>
     <div class="karte"><h3>Finanzierte Verbesserungen</h3>
       {p18}</div>
     <div class="karte"><h3>Lieferkettennachweise</h3>
