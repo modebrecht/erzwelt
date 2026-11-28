@@ -98,9 +98,16 @@
     #spiel #quest:not(.breit){right:var(--aufgabe-rechts);width:var(--aufgabe-breite)}
     #quest #q-titel,#quest #q-text{overflow-wrap:anywhere}
 
-    /* Aufgabe auch auf Markt, Team, Ziel und Wissen rechts – wie auf der Karte */
+    /* Handy: Aufgabe über die ganze Breite – kurze Zeilen brauchten 4–5 Zeilen Höhe.
+       Auf der Karte unter der Kopfleiste, in den Menüs ganz oben (Seite rückt um --questh nach unten). */
     @media (max-width:819px){
-      #spiel #quest.breit{left:auto;right:var(--aufgabe-rechts);width:var(--aufgabe-breite)}
+      #spiel #quest:not(#_),#spiel #quest.breit:not(#_){left:10px;right:10px;width:auto}
+      #lieferweg-knopf{top:calc(var(--hudh) - 1px + var(--aufgabeh,0px))!important}
+      /* «Ziel zeigen» rechts neben dem Fortschritt statt in einer eigenen Zeile */
+      #spiel #quest:not(.mini):not(.kompakt):has(> .phase-zeile:not([hidden]) + .objective-guide-action){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center}
+      #spiel #quest:not(.mini):not(.kompakt) > *{grid-column:1 / -1}
+      #spiel #quest:not(.mini):not(.kompakt) > .phase-zeile{grid-column:1;margin-top:8px}
+      #spiel #quest:not(.mini):not(.kompakt) > .objective-guide-action{grid-column:2;width:auto;margin-top:8px!important;padding-left:14px;padding-right:14px}
     }
 
     /* 4. Aufgabenkasten kürzer */
@@ -242,4 +249,18 @@
   (window.__erzweltQuestTeile ||= {}).phaseZeile = phaseZeile;
 
   window.__erzweltHandyLayout = {version:VERSION};
+
+  /* Lieferweg-Knopf (links unter der Kopfleiste) rutscht unter die breite Aufgabe */
+  (function(){
+    const q = document.getElementById("quest");
+    if (!q || typeof ResizeObserver === "undefined") return;
+    const setzen = () => {
+      const handy = window.matchMedia("(max-width:819px)").matches;
+      const h = handy && !q.hidden && !q.classList.contains("breit") ? q.offsetHeight + 7 : 0;
+      document.documentElement.style.setProperty("--aufgabeh", h + "px");
+    };
+    new ResizeObserver(setzen).observe(q);
+    new MutationObserver(setzen).observe(q, {attributes:true, attributeFilter:["hidden", "class"]});
+    setzen();
+  })();
 })();

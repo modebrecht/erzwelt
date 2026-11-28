@@ -115,14 +115,17 @@ await mittel.first().click();
 await page.waitForFunction(() => S.schwierigkeit === 'mittel', null, { timeout: 5000 });
 await checkpoint('difficulty-selected');
 
-// The task card spans from Pause to Settings at each viewport width.
+// Phone (< 820 px): the task card spans the full width below the HUD (10 px margins).
+// Wider screens: it spans from Pause to Settings.
 for (const width of [320, 360, 844, 390]) {
   await page.setViewportSize({ width, height: 844 });
   await page.waitForFunction(() => {
     const rect = selector => document.querySelector(selector).getBoundingClientRect();
     const quest = rect('#quest'), pause = rect('[data-tempo="0"]'), settings = rect('#einstauf');
-    return quest.width > 0 && quest.top >= settings.bottom &&
-      Math.abs(quest.left - pause.left) < 1 && Math.abs(quest.right - settings.right) < 1;
+    if (!(quest.width > 0 && quest.top >= settings.bottom)) return false;
+    return innerWidth < 820
+      ? Math.abs(quest.left - 10) < 1 && Math.abs(quest.right - (document.getElementById('spiel').getBoundingClientRect().right - 10)) < 1
+      : Math.abs(quest.left - pause.left) < 1 && Math.abs(quest.right - settings.right) < 1;
   }, null, { timeout: 5000 });
   await page.evaluate(async () => {
     await document.fonts.ready;
