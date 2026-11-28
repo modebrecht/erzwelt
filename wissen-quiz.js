@@ -27,6 +27,18 @@
     return e && stand(e.seg.id) === 1 ? Math.round(perk.kosten * (1 - RABATT) / 100) * 100 : perk.kosten;
   };
 
+  /* Übersicht im Reiter Wissen: Marke pro Feld (Frage offen / ✓ −20 % / ✓ Frage) */
+  (window.__erzweltSeitenTeile ||= {}).wissenQuiz = html => html.replace(
+    /(<button class="segkarte" data-tun="segment" data-s="(\w+)">[\s\S]*?<h3>)([^<]*)(<\/h3>)/g,
+    (m, vor, segId, titel, nach) => {
+      if (!RICHTIG[segId] || tutorialLaeuft()) return m;
+      const s = stand(segId);
+      const marke = s === 1 ? `<span class="quiz-marke ok">${t("markeRabatt")}</span>`
+        : s === 2 ? `<span class="quiz-marke ok">${t("markeOk")}</span>`
+        : `<span class="quiz-marke">${t("markeOffen")}</span>`;
+      return vor + titel + " " + marke + nach;
+    });
+
   function karte(segId){
     const s = stand(segId), geloest = s >= 1;
     const antworten = [1, 2, 3, 4].map(nr => {
@@ -102,6 +114,8 @@
     .ueberlage p.quiz-rueckmeldung{font-size:var(--f0);margin:10px 0 0;color:var(--grau)}
     .ueberlage p.quiz-rueckmeldung.falsch{color:#b23a2f;font-weight:800}
     .ueberlage p.quiz-rueckmeldung.gut{color:#1f7a4a;font-weight:800}
+    .quiz-marke{display:inline-block;vertical-align:middle;margin-left:4px;padding:1px 8px;border-radius:99px;background:#fff2c9;color:#6b4a0a;font:800 var(--f0)/1.5 Nunito,sans-serif}
+    .quiz-marke.ok{background:#e3f6ec;color:#155c3b}
     .quiz-rabatt{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:#2fbe7e;color:#fff;font-size:.85em}
   `;
   document.head.append(stil);

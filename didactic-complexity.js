@@ -65,43 +65,43 @@
   const wissen={
     kette:{
       kurz:textVon("didacticcomple.rohstoffquelle-raffinerie-fabrik-markt"),
-      text:["Eine Lieferkette verbindet mehrere Orte.","Im Spiel siehst du einen Beispielweg. Transportkosten und Lieferzeiten werden nicht berechnet."],
-      fakten:["Rohstoffe werden zuerst gewonnen und danach verarbeitet.",textVon("didacticcomple.fehlt-eine-station-kann")]
+      text:[textVon("wissenfeld.kette.t1"),textVon("wissenfeld.kette.t2")],
+      fakten:[textVon("wissenfeld.kette.f1"),textVon("didacticcomple.fehlt-eine-station-kann")]
     },
     geologie:{
-      kurz:"Rohstoffe kommen aus verschiedenen Regionen der Welt.",
+      kurz:textVon("wissenfeld.geologie.kurz"),
       text:[textVon("didacticcomple.nicht-jeder-rohstoff-kommt"),textVon("didacticcomple.darum-liegen-rohstoffquellen-in")],
-      fakten:[textVon("didacticcomple.lagerstaetten-entstehen-durch-geologische"),"Rohstoffe sind weltweit ungleich verteilt."]
+      fakten:[textVon("didacticcomple.lagerstaetten-entstehen-durch-geologische"),textVon("wissenfeld.geologie.f2")]
     },
     leute:{
-      kurz:"Lohn und Sicherheit wirken auf verschiedene Dinge.",
-      text:[textVon("didacticcomple.der-lohn-beeinflusst-im"),"Sicherheitsmassnahmen senken das Unfallrisiko. Ein hoher Lohn ersetzt keine Sicherheit."],
+      kurz:textVon("wissenfeld.leute.kurz"),
+      text:[textVon("didacticcomple.der-lohn-beeinflusst-im"),textVon("wissenfeld.leute.t2")],
       fakten:[textVon("didacticcomple.lohn-zufriedenheit-streik"),textVon("didacticcomple.sicherheit-unfallrisiko")]
     },
     chemie:{
-      kurz:"Rohstoff wird zu nutzbarem Material.",
-      text:["Die Raffinerie verarbeitet Rohstoffe zu Materialien.","Die Ausbeute ist ein vereinfachter Spielwert. Sie zeigt, wie viel Material aus Rohstoff entsteht."],
-      fakten:["Rohstoff und Material sind nicht dasselbe.","Im Spiel kann jede Raffinerie alle Rohstoffe verarbeiten."]
+      kurz:textVon("wissenfeld.chemie.kurz"),
+      text:[textVon("wissenfeld.chemie.t1"),textVon("wissenfeld.chemie.t2"),textVon("wissenfeld.chemie.t3")],
+      fakten:[textVon("wissenfeld.chemie.f1"),textVon("wissenfeld.chemie.f2")]
     },
     fabrik:{
-      kurz:"Aus Materialien werden Produkte.",
-      text:["Eine Fabrik braucht Personal und die passenden Materialien.","Fehlt ein Material, stoppt die Produktion."],
-      fakten:["Leiterplatten brauchen unter anderem Kupfer und Zinn.","Akkus brauchen mehrere Metalle, zum Beispiel Lithium, Nickel und Kobalt."]
+      kurz:textVon("wissenfeld.fabrik.kurz"),
+      text:[textVon("wissenfeld.fabrik.t1"),textVon("wissenfeld.fabrik.t2")],
+      fakten:[textVon("wissenfeld.fabrik.f1"),textVon("wissenfeld.fabrik.f2")]
     },
     markt:{
       kurz:textVon("didacticcomple.produkte-brauchen-kaeuferinnen-und"),
-      text:["Fertige Produkte liegen zuerst im Lager.","Du verkaufst sie selbst oder mit einem Verkaufsteam. Die Nachfrage begrenzt den Verkauf."],
-      fakten:[textVon("didacticcomple.nachfrage-kann-sich-durch"),"Ein grosses Lager kann den Verkaufspreis senken.",textVon("didacticcomple.der-us-dollar-kann")]
+      text:[textVon("wissenfeld.markt.t1"),textVon("wissenfeld.markt.t2")],
+      fakten:[textVon("didacticcomple.nachfrage-kann-sich-durch"),textVon("wissenfeld.markt.f2"),textVon("didacticcomple.der-us-dollar-kann")]
     },
     ruf:{
-      kurz:"Ruf und Nachweise sind zwei verschiedene Dinge.",
-      text:["Der Ruf beeinflusst im Spiel die Nachfrage.","Nachweise zeigen, ob die Herkunft von Rohstoffen dokumentiert ist. Ein guter Ruf ersetzt keine Nachweise."],
+      kurz:textVon("wissenfeld.ruf.kurz"),
+      text:[textVon("wissenfeld.ruf.t1"),textVon("wissenfeld.ruf.t2")],
       fakten:[textVon("didacticcomple.ruf-nachfrage"),textVon("didacticcomple.nachweise-lieferkettenpruefung")]
     },
     modell:{
-      kurz:"Erzwelt ist ein vereinfachtes Modell.",
+      kurz:textVon("wissenfeld.modell.kurz"),
       text:[textVon("didacticcomple.kosten-loehne-mengen-und"),textVon("didacticcomple.das-spiel-zeigt-nur")],
-      fakten:[textVon("didacticcomple.ortsinfos-sind-fuer-den"),"Quellenstand der Hintergrundinfos: 2026. Details stehen in SOURCES.md."]
+      fakten:[textVon("didacticcomple.ortsinfos-sind-fuer-den"),textVon("wissenfeld.modell.f2")]
     }
   };
   for(const [id,copy] of Object.entries(wissen)){
@@ -125,8 +125,8 @@
     markt2:textVon("didacticcomple.direktvertrieb-erhoeht-preis-und"),
     ruf1:textVon("didacticcomple.ein-transparenzbericht-staerkt-im"),
     ruf2:textVon("didacticcomple.pruefungen-staerken-die-nachfrage"),
-    mod1:"Controlling senkt die Betriebskosten.",
-    mod2:"Personalplanung senkt die Lohnsumme."
+    mod1:textVon("wissenfeld.modell.perk1"),
+    mod2:textVon("wissenfeld.modell.perk2")
   };
   for(const seg of WISSEN){
     for(const p of seg.perks||[]){ if(perkTexte[p.id]) p.text=perkTexte[p.id]; }

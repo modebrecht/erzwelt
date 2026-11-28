@@ -8,7 +8,7 @@
   const KUERZER = [
     // Wissen
     [textVon("kurztexte.das-spiel-pausiert-hier"), "Die Zeit steht, solange du hier liest."],
-    [textVon("kurztexte.wissen-ist-frei-zugaenglich"), "Lesen ist gratis. Nur Verbesserungen kosten Geld."],
+    [textVon("kurztexte.wissen-ist-frei-zugaenglich"), textVon("kurztexte.wissen-kurz")],
     // Markt
     [textVon("kurztexte.einmal-pro-tag-kannst"), "Selbst verkaufen: einmal pro Tag. Das Verkaufsteam verkauft jeden Tag."],
     [textVon("kurztexte.einmal-pro-tag-kannst-2"), "Selbst verkaufen: einmal pro Tag. Das Verkaufsteam verkauft jeden Tag."],

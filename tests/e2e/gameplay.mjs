@@ -356,7 +356,7 @@ const sourceOwnedCopy = await page.evaluate(() => {
   lupeFuellen('geologie');
   const firstGeoCell = document.querySelector('#lupeinhalt table tr:nth-child(2) td')?.textContent.replace(/\s+/g, ' ').trim() || '';
   const geoModelNotes = [...document.querySelectorAll('#lupeinhalt .notiz')]
-    .filter(el => el.textContent.includes('Ergiebigkeit und Mengen sind vereinfachte Werte.')).length;
+    .filter(el => el.textContent.includes('Alle Werte sind vereinfachte Spielwerte.')).length;
 
   return { recipeNotes, firstGeoCell, geoModelNotes };
 });

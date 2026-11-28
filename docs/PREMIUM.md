@@ -17,7 +17,7 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 ## Current rating (1–10)
 | Area | Rating | Notes |
 |---|---|---|
-| Didaktik (Erklärung = Rechnung) | 8 | Raffinerie-Engpass echt; Formeln vollständig; Preise pro Gerät realistisch (Packs) |
+| Didaktik (Erklärung = Rechnung) | 8 | Raffinerie-Engpass echt; Formeln vollständig; Packs; Wissen-Reiter: Begriffe vor Gebrauch erklärt, Quiz-Stand sichtbar |
 | UI | 7 | Zeit steht bei offenen Fenstern; Kopfleiste einzeilig bei Platz; Aufgabe minimiert |
 | Texte (DE) | 7 | Durchgang 27.11.: KI-Floskeln, Jargon, «Tier» → «Stufe». Ortsinfos noch nicht geprüft |
 | Balance Einfach | 7 | Ziel CHF 1 Mio laufendes Geschäft: Tutorial-Kette allein ≈ 16 von 24 Monaten |
@@ -38,6 +38,8 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 - [ ] Texte: Ortsinfos in `karteninfo-daten.js` auf Fakten und Verständlichkeit prüfen
 - [ ] Geschichte: weitere Kapitel (z. B. Gold an der Goldküste/Ghana, Lithium-Dreieck, Kupfer in Chile 1971)
 - [ ] Didaktik: Wissen «Die Lieferkette» – Beispielweg km vs. «Transportkosten nicht berechnet» klarer
+- [x] Didaktik Wissen-Reiter: Ausbeute erklärt, Quarz-Zeile, Chemie mit Abraum/Engpass, Rezept-Legende, Quiz-Marken + Rabattpreis, klare Aufträge (Geologie, Ruf)
+- [ ] Texte: Erfolgsmeldungen in `knowledge-quest-flow.js` noch als Literal → texte.de.js
 - [ ] GFX: Handy-Screenshots der vollsten Momente (Etappenabschluss, viele Meldungen)
 - [ ] Performance: Messung Karte mit allen Pins, Landschaft «voll»
 
@@ -47,3 +49,4 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 - Wissens-Quiz (27.11.2026): pro Wissensfeld eine Frage mit 4 Antworten; Verbesserungen erst nach richtiger Antwort, 20 % Rabatt bei richtig im ersten Versuch; falsch = alle vier wackeln rot.
 - Geschichte (27.11.2026): 5 Kapitel im Reiter Wissen (Potosí, Kongo, Seltene Erden, Konfliktmineralien, Konzernverantwortung CH) mit Frage; richtig im 1. Versuch CHF 15'000. Fakten per Websuche geprüft.
 - Geschichte erweitert (27.11.2026): Kapitel 1–4 vor 1500 (Ötzi, Bronze, Eisen, Gold/Silber), alle 9 nummeriert; eigenes SVG-Bild pro Kapitel (gross im Kapitel, klein in der Liste), Beschriftungen in texte.de.js.
+- Pass 2 (28.11.2026, Didaktik Wissen-Reiter): Übersicht zeigt pro Feld «Frage offen» / «✓ −20 %» / «✓ Frage» und den echten (rabattierten) Preis; Einleitung erklärt das Quiz. Geologie: Ausbeute in der Tabellennotiz erklärt, Quarz-Zeile entwirrt, Auftrag «Tippe zwei Rohstoffquellen an». Chemie: Abraum, Ausbeute mit Kupfer/Gold-Beispiel, Raffination als Engpass (China ≈ 90 % Seltene Erden); Spielregel aus «Zum Merken» durch Erkennungsregel ersetzt. Fabrik: Legende der Abkürzungen, Mengen pro Verkaufseinheit/Pack. Ruf: Auftrag nennt den Reiter «Ziel». Alle Wissensfeld-Texte in texte.de.js.

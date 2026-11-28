@@ -4295,7 +4295,7 @@ function seiteWissen(){
         <h3>${seg.titel}</h3>
         <small>${seg.kurz}</small>
         <span class="perkleiste">${seg.perks.map((p,i)=>`<i class="${S.perks[p.id]?"ok":""}"></i>`).join("")}</span>
-        <small style="margin-top:4px">${naechst ? "Nächste Verbesserung: " + naechst.titel + " · " + chf(naechst.kosten) : "Alle Verbesserungen finanziert"}</small>
+        <small style="margin-top:4px">${naechst ? textVon("kern.naechste-verbesserung", {titel:naechst.titel, preis:chf(perkKosten(naechst))}) : textVon("kern.alle-verbesserungen")}</small>
       </span>
       <span class="spfeil">${IK.pfeil}</span></button>`;
   }).join("");
@@ -4332,7 +4332,9 @@ function lupeFuellen(segId){
 
   const rezepte = seg.id === "fabrik" ? textVon("kern.was-in-einem-geraet-2", {p1:(Object.keys(PRODUKT).map(p=>`<div style="margin-bottom:10px"><b>${PRODUKT[p].name}</b>
       <div class="stueck">${Object.keys(PRODUKT[p].rezept).map(k=>
-        `<span style="background:${MATERIAL[k].farbe}">${MATERIAL[k].sym} ${PRODUKT[p].rezept[k]}</span>`).join("")}</div></div>`).join(""))}) : "";
+        `<span style="background:${MATERIAL[k].farbe}">${MATERIAL[k].sym} ${PRODUKT[p].rezept[k]}</span>`).join("")}</div></div>`).join("")),
+      p2:(textVon("kern.rezept-legende", {p1:[...new Set(Object.values(PRODUKT).flatMap(p => Object.keys(p.rezept)))]
+        .map(k => `${MATERIAL[k].sym} = ${MATERIAL[k].name}`).join(" · ")}))}) : "";
 
   const loehne = seg.id === "leute" ? textVon("kern.monatsloehne-im-vergleich-spielmodell", {p1:(Object.keys(LAND).sort((a,b)=>LAND[a].lohn-LAND[b].lohn).map(l =>
       `<tr><td><span class="flz">${flagge(l)}<span>${LAND[l].name}</span></span></td>
