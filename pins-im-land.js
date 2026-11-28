@@ -22,7 +22,7 @@
   const drin = (name, x, y) => (formen.get(name) || []).some(([l, o, r, u, p]) =>
     x >= l && x <= r && y >= o && y <= u && ctx.isPointInPath(p, x, y, "evenodd"));
 
-  const ABSTAND = 44;      // enger als im Kern (64): Länder sind klein; ab Zoom ~1.2 frei tippbar
+  const ABSTAND = 34;      // Kartenpixel ≈ 39 px auf dem Handy bei Startzoom – sicher tippbar
   const RAND_OBEN = 56;    // Platz für den Pin über dem Ankerpunkt (Finnland liegt weit oben)
   const ids = Object.keys(ORT);
   const ziel = {}, land = {};
@@ -33,19 +33,29 @@
     POS[id][1] = Math.max(RAND_OBEN, ziel[id][1]);
   }
 
-  // Liegt der Pin ausserhalb, rutscht er zum nächsten Punkt im eigenen Land
-  // (nicht nur zurück zum echten Ort – so können Pins z. B. in Chile nach Norden/Süden ausweichen).
+  // Feste Regel: nie im Meer. Weiche Regel: lieber im eigenen Land, höchstens MAXWEG vom echten Ort.
+  // So dürfen Pins in engen Gegenden (Chile, Ruanda) etwas auseinanderrücken – auch knapp über die Grenze.
+  const alleFormen = [...formen.values()].flat();
+  const aufLand = (x, y) => alleFormen.some(([l, o, r, u, p]) => x >= l && x <= r && y >= o && y <= u && ctx.isPointInPath(p, x, y, "evenodd"));
+  const MAXWEG = 30;
   const RICHTUNGEN = Array.from({length:24}, (_, i) => [Math.cos(i*Math.PI/12), Math.sin(i*Math.PI/12)]);
   function insLand(id){
     const p = POS[id], z = ziel[id], name = land[id];
-    if (!name || !drin(name, z[0], z[1]) || drin(name, p[0], p[1])) return;
+    if (!name || !drin(name, z[0], z[1])) return;
+    // zu weit weg: auf der Linie zum echten Ort zurückziehen
+    const weg = Math.hypot(p[0]-z[0], p[1]-z[1]);
+    if (weg > MAXWEG){ p[0] = z[0] + (p[0]-z[0])*MAXWEG/weg; p[1] = z[1] + (p[1]-z[1])*MAXWEG/weg; }
+    const eigenes = drin(name, p[0], p[1]);
+    if (eigenes || aufLand(p[0], p[1]) && weg <= MAXWEG*0.6) return;
+    // im Meer (oder weit im Nachbarland): nächster Punkt an Land, das eigene Land zählt 6 px «näher»
     for (let r = 1.5; r <= 60; r += 1.5){
       let best = null, bestD = Infinity;
       for (const [cx, cy] of RICHTUNGEN){
         const x = p[0] + cx*r, y = p[1] + cy*r;
-        if (y < RAND_OBEN || !drin(name, x, y)) continue;
-        // einen Schritt tiefer ins Land, damit der Pin nicht genau auf der Grenze sitzt
-        const d = Math.hypot(x - z[0], y - z[1]);
+        if (y < RAND_OBEN || Math.hypot(x-z[0], y-z[1]) > MAXWEG) continue;
+        const own = drin(name, x, y);
+        if (!own && !aufLand(x, y)) continue;
+        const d = r + (own ? 0 : 6);
         if (d < bestD){ bestD = d; best = [x, y]; }
       }
       if (best){ p[0] = best[0]; p[1] = best[1]; return; }
@@ -75,6 +85,22 @@
       insLand(id);
     }
     if (!bewegt) break;
+  }
+  // Nachlauf: Pins im Nachbarland zurück ins eigene Land, wenn dort genug Platz ist
+  const naechster = (id, x, y) => Math.min(...ids.filter(o => o !== id).map(o => Math.hypot(POS[o][0]-x, POS[o][1]-y)));
+  for (let durchgang = 0; durchgang < 3; durchgang++) for (const id of ids){
+    const p = POS[id], z = ziel[id], name = land[id];
+    if (!name || drin(name, p[0], p[1]) || !drin(name, z[0], z[1])) continue;
+    let best = null, bestD = Infinity;
+    for (let r = 1.5; r <= 2*MAXWEG; r += 1.5) for (const [cx, cy] of RICHTUNGEN){
+      const x = p[0] + cx*r, y = p[1] + cy*r;
+      if (y < RAND_OBEN || Math.hypot(x-z[0], y-z[1]) > MAXWEG*1.5 || !drin(name, x, y)) continue;
+      const platz = naechster(id, x, y);
+      if (platz < ABSTAND*0.68) continue;
+      const d = r - platz*0.05;
+      if (d < bestD){ bestD = d; best = [x, y]; }
+    }
+    if (best){ p[0] = best[0]; p[1] = best[1]; }
   }
   for (const id of ids){
     POS[id][0] = Math.max(22, Math.min(KARTE_B-22, POS[id][0]));
@@ -127,6 +153,6 @@
   spaeter();
 
   // Für Tests und Kontrolle
-  window.__erzweltPinsImLand = () => ids.map(id => ({ id, land:land[id], drin:drin(land[id], POS[id][0], POS[id][1]),
+  window.__erzweltPinsImLand = () => ids.map(id => ({ id, land:land[id], drin:drin(land[id], POS[id][0], POS[id][1]), anLand:aufLand(POS[id][0], POS[id][1]),
     weg:Math.round(Math.hypot(POS[id][0]-ziel[id][0], POS[id][1]-ziel[id][1])) }));
 })();

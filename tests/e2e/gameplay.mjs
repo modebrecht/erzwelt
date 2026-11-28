@@ -419,7 +419,7 @@ await writeFile('artifacts/gameplay-result.json', JSON.stringify(result, null, 2
 console.log('=== E2E RESULT ===');
 console.log(JSON.stringify({ok:true, checkpointNames:checkpoints.map(x=>x.name), pageErrors, consoleErrors, perkGate, eventCheck, mobile}, null, 2));
 if (pageErrors.length) throw new Error(`Page errors: ${pageErrors.join('\n')}`);
-const pinsAusserhalb = await page.evaluate(() => (window.__erzweltPinsImLand?.() || [{id:'fehlt'}]).filter(x => !x.drin).map(x => x.id));
-if (pinsAusserhalb.length) throw new Error(`Pins outside their country: ${pinsAusserhalb.join(', ')}`);
+const pinsAusserhalb = await page.evaluate(() => (window.__erzweltPinsImLand?.() || [{id:'fehlt'}]).filter(x => !x.anLand || x.weg > 40).map(x => x.id));
+if (pinsAusserhalb.length) throw new Error(`Pins in the sea or too far from their site: ${pinsAusserhalb.join(', ')}`);
 if (consoleErrors.length) throw new Error(`Console errors: ${consoleErrors.join('\n')}`);
 await browser.close();
