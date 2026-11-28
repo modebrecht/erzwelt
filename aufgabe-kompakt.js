@@ -21,6 +21,12 @@
     #quest:not(.kompakt){max-height:calc(100dvh - var(--hudh) - var(--dockh) - 24px);overflow-y:auto;overscroll-behavior:contain}
 
     @media (max-width:819px){
+      /* In den Menüs: nur Kopfzeile («Aufgabe 3/12», «Wissens-Quest 2/6») – Antippen klappt auf */
+      #quest.mini{padding:6px 10px!important;min-height:0}
+      #quest.mini > :not(.kopf){display:none!important}
+      #quest.mini .kopf{white-space:nowrap}
+      #quest.mini .kopf #q-art{overflow:hidden;text-overflow:ellipsis}
+      #quest.mini.wissen-bereit::after{content:none}
       #quest{padding:8px 11px 10px}
       #quest .kopf{white-space:nowrap;min-width:0;letter-spacing:.03em}
       #quest .kopf #q-art{overflow:hidden;text-overflow:ellipsis;min-width:0}

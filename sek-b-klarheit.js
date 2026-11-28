@@ -240,6 +240,13 @@
     }
     return q.classList.contains("wissen-quest") && aktiveSeite === "wissen";
   }
+  function aufgabeHier(){
+    const t = tutorialSchritt();
+    if (t) return t.ziel?.() === "dock:" + aktiveSeite;
+    const wissen = window.__erzweltKnowledgeQuestFlow;
+    if (wissen?.active?.()){ const z = wissen.ziel?.(); return z?.type === "dock" && z.seite === aktiveSeite; }
+    return false;
+  }
   function questKompakt(){
     const q = document.getElementById("quest");
     if (!q) return;
@@ -250,6 +257,8 @@
     const kompakt = !q.hidden && aufgeklapptAuf === null &&
       (aktiveSeite !== "karte" ? !questGehoertZuSeite(q) : wissen);
     q.classList.toggle("kompakt", kompakt);
+    // Handy in Markt/Team/Ziel/Wissen: nur eine schmale Zeile – ausser die Aufgabe spielt genau hier
+    q.classList.toggle("mini", kompakt && handy && aktiveSeite !== "karte" && !aufgabeHier() && !q.classList.contains("wissen-bereit"));
     if (typeof questHoeheMessen === "function") questHoeheMessen();
   }
   document.getElementById("quest")?.addEventListener("click", ev => {
