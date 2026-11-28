@@ -61,18 +61,34 @@
       <path d="M134 56 H186 L178 82 Q160 90 142 82Z" fill="#59656b"/><rect x="130" y="52" width="60" height="7" rx="3" fill="#6f7c88"/>
       <ellipse cx="160" cy="58" rx="24" ry="4.5" fill="#e0a83a"/><ellipse cx="156" cy="57" rx="8" ry="1.6" fill="#ffe3a0"/>
       <text x="160" y="130" text-anchor="middle" font-size="12" font-weight="800" fill="#6b4a0a">${t("bild.bronze")}</text>`,
-    eisen:`<rect width="320" height="140" fill="#2d3438"/>
-      <path d="M90 88 H230 L214 100 H200 V120 H230 V128 H90 V120 H120 V100 H106Z" fill="#59656b"/>
-      <rect x="128" y="74" width="80" height="12" rx="3" fill="#ff7a2e"/><rect x="128" y="74" width="80" height="12" rx="3" fill="#ffd27a" opacity=".5"/>
-      <g transform="translate(246 46) rotate(40)"><rect x="-4" y="0" width="8" height="50" rx="3" fill="#8a5a2b"/><rect x="-16" y="-8" width="32" height="16" rx="3" fill="#9aa7b0"/></g>
-      <g fill="#ffd27a"><circle cx="196" cy="62" r="3"/><circle cx="208" cy="56" r="2"/><circle cx="184" cy="58" r="2"/><circle cx="216" cy="66" r="2"/></g>
-      <text x="16" y="24" font-size="12" font-weight="800" fill="#ffd9b0">${t("bild.eisen")}</text>`,
+    eisen:`<rect width="320" height="140" fill="#2d3438"/><rect y="112" width="320" height="28" fill="#4a3c30"/>
+      <path d="M20 112 L28 50 Q44 36 60 50 L68 112Z" fill="#9a6a44" stroke="#6b4a2b" stroke-width="2.5"/>
+      <path d="M36 112 v-18 a8 8 0 0 1 16 0 v18" fill="#ff7a2e"/><path d="M40 112 v-12 a4 4 0 0 1 8 0 v12" fill="#ffd27a"/>
+      <path d="M38 44 q6 -10 2 -18 M50 44 q-4 -10 2 -20" fill="none" stroke="#7d8790" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+      <path d="M70 96 L90 90 L92 104 L72 106Z" fill="#8a6a4a"/><path d="M90 90 L104 86 M92 104 L104 108" stroke="#6b4a2b" stroke-width="3"/>
+      <path d="M120 92 H200 L188 102 H174 V112 H198 V118 H122 V112 H146 V102 H132Z" fill="#59656b"/>
+      <rect x="146" y="82" width="40" height="9" rx="3" fill="#ff7a2e"/><rect x="146" y="82" width="40" height="9" rx="3" fill="#ffd27a" opacity=".5"/>
+      <g transform="translate(206 56) rotate(38)"><rect x="-3" y="0" width="7" height="44" rx="3" fill="#8a5a2b"/><rect x="-13" y="-8" width="27" height="14" rx="3" fill="#9aa7b0"/></g>
+      <g fill="#ffd27a"><circle cx="180" cy="72" r="2.6"/><circle cx="192" cy="66" r="2"/><circle cx="170" cy="70" r="1.8"/></g>
+      <g transform="translate(236 70)" fill="#c9d3d9" stroke="#8c99a1" stroke-width="1.5">
+        <path d="M0 22 L14 22 L16 8 L6 6Z"/><path d="M14 18 H30" stroke="#8a5a2b" stroke-width="4"/>
+        <path d="M40 2 Q56 0 62 14 Q50 8 42 10Z"/><path d="M42 10 V30" stroke="#8a5a2b" stroke-width="4"/>
+        <path d="M70 6 L74 30 L70 32 L66 30Z"/></g>
+      <text x="16" y="24" font-size="12" font-weight="800" fill="#ffd9b0">${t("bild.eisen")}</text>
+      <text x="306" y="128" text-anchor="end" font-size="11" font-weight="800" fill="#e8d3b8">${t("bild.eisenWerkzeug")}</text>`,
     gold:`<rect width="320" height="140" fill="#fdf3dd"/>
-      ${[0,1,2,3].map(i=>`<ellipse cx="110" cy="${112-i*12}" rx="40" ry="11" fill="#e0b13a" stroke="#a37a24" stroke-width="2"/>`).join("")}
-      <ellipse cx="110" cy="76" rx="40" ry="11" fill="#f5cd55"/><circle cx="110" cy="76" r="6" fill="#c79a3c"/>
-      ${[0,1,2].map(i=>`<ellipse cx="215" cy="${116-i*12}" rx="34" ry="10" fill="#c9d3d9" stroke="#8c99a1" stroke-width="2"/>`).join("")}
-      <ellipse cx="215" cy="92" rx="34" ry="10" fill="#e5ecf0"/>
-      <text x="160" y="28" text-anchor="middle" font-size="13" font-weight="800" fill="#6b4a0a">${t("bild.gold")}</text>`,
+      <g transform="translate(70 76)"><circle r="40" fill="#e0b13a" stroke="#a37a24" stroke-width="3"/><circle r="33" fill="none" stroke="#c79a3c" stroke-width="2"/>
+        <path d="M19.0 0.0 L13.5 3.6 L16.5 9.5 L9.9 9.9 L9.5 16.5 L3.6 13.5 L0.0 19.0 L-3.6 13.5 L-9.5 16.5 L-9.9 9.9 L-16.5 9.5 L-13.5 3.6 L-19.0 0.0 L-13.5 -3.6 L-16.5 -9.5 L-9.9 -9.9 L-9.5 -16.5 L-3.6 -13.5 L-0.0 -19.0 L3.6 -13.5 L9.5 -16.5 L9.9 -9.9 L16.5 -9.5 L13.5 -3.6Z" fill="#b98a2c"/><circle cx="-9" cy="-10" r="4" fill="#c79a3c"/><circle cx="9" cy="-10" r="4" fill="#c79a3c"/>
+        <circle r="11" fill="#d9a83a"/><circle cx="-4" cy="-3" r="1.8" fill="#5a400c"/><circle cx="4" cy="-3" r="1.8" fill="#5a400c"/>
+        <path d="M-3 2 H3 L0 5Z" fill="#5a400c"/><path d="M0 5 V7 M0 7 Q-3 9 -5 7 M0 7 Q3 9 5 7" fill="none" stroke="#5a400c" stroke-width="1.4" stroke-linecap="round"/></g>
+      <text x="14" y="132" font-size="11" font-weight="800" fill="#6b4a0a">${t("bild.goldLydien")}</text>
+      <path d="M232 40 V108 M206 108 H258" stroke="#7a6a58" stroke-width="4" stroke-linecap="round"/>
+      <path d="M190 50 L274 42" stroke="#7a6a58" stroke-width="4" stroke-linecap="round"/><circle cx="232" cy="45" r="5" fill="#7a6a58"/>
+      <path d="M190 50 L180 74 H204Z M274 42 L262 66 H286Z" fill="none" stroke="#9a8a74" stroke-width="1.6"/>
+      <path d="M176 74 H208 Q206 84 192 84 Q178 84 176 74Z" fill="#a39b8e"/><path d="M258 66 H290 Q288 76 274 76 Q260 76 258 66Z" fill="#a39b8e"/>
+      ${[0,1,2].map(i=>`<ellipse cx="192" cy="${72-i*5}" rx="12" ry="3.5" fill="#f5cd55" stroke="#a37a24" stroke-width="1.2"/>`).join("")}
+      <path d="M262 64 Q262 50 274 48 Q286 50 286 64Z" fill="#e8d3a0" stroke="#b9a37a" stroke-width="1.5"/><path d="M270 52 l4 -6 4 6" fill="none" stroke="#b9a37a" stroke-width="1.5"/>
+      <text x="306" y="22" text-anchor="end" font-size="12" font-weight="800" fill="#6b4a0a">${t("bild.gold")}</text>`,
     potosi:`${B.himmel}<path d="M24 112 L130 18 L236 112Z" fill="#b5603c"/><path d="M130 18 L236 112 H196 L140 40Z" fill="#00000014"/>
       <path d="M104 41 L130 18 L156 41 L144 46 L130 36 L116 46Z" fill="#c98b5a"/>
       <clipPath id="gs-potosi-berg"><path d="M24 112 L130 18 L236 112Z"/></clipPath>
@@ -85,13 +101,18 @@
       ${B.boden()}
       <g transform="translate(250 90)">${[[0,12],[18,12],[9,2]].map(([x,y])=>`<g transform="translate(${x} ${y})"><path d="M0 8 H20 V13 H0Z" fill="#8c99a1"/><path d="M4 4 H16 L20 8 H0Z" fill="#e5ecf0" stroke="#8c99a1" stroke-width="1.2"/></g>`).join("")}</g>
       <text x="16" y="132" font-size="12" font-weight="800" fill="#53656c">${t("bild.potosi")}</text>`,
-    kongo:`<rect width="320" height="140" fill="#e4f1e1"/>${B.boden('#a9845a')}
-      ${[20,60,100].map(x=>`<rect x="${x+12}" y="60" width="8" height="52" fill="#6b4a2b"/><circle cx="${x+16}" cy="52" r="24" fill="#3f8a4a"/>`).join("")}
-      <path d="M150 70 H170" stroke="#53656c" stroke-width="3"/><path d="M166 64 L174 70 L166 76" fill="none" stroke="#53656c" stroke-width="3"/>
-      <path d="M180 112 H262 L252 100 H244 L236 90 H206 L198 100 H190Z" fill="#7a5a3a"/><path d="M198 100 H252 M206 90 H236" stroke="#5a4028" stroke-width="2"/>
-      ${[[214,106,"#2a63b8"],[230,104,"#2a63b8"],[222,95,"#d07a3a"],[244,107,"#2a63b8"]].map(([x,y,f])=>`<path d="M${x-4} ${y} L${x} ${y-4} L${x+4} ${y} L${x} ${y+4}Z" fill="${f}" stroke="#2f3b40" stroke-width="1.2"/>`).join("")}
-      <rect x="268" y="70" width="30" height="46" rx="5" fill="#2f3b40"/><rect x="278" y="64" width="10" height="7" rx="2" fill="#2f3b40"/><rect x="273" y="96" width="20" height="14" rx="2" fill="#2fbe7e"/>
-      <text x="16" y="24" font-size="12" font-weight="800" fill="#2f5a36">${t("bild.kongo")}</text>`,
+    kongo:`<rect width="320" height="140" fill="#e4f1e1"/><rect y="106" width="320" height="34" fill="#a9845a"/>
+      <path d="M20 96 H300" stroke="#53656c" stroke-width="2.5"/>
+      ${[[56,"bild.kongoK"],[160,"bild.kongoC"],[264,"bild.kongoB"]].map(([x,k])=>`<circle cx="${x}" cy="96" r="5" fill="#53656c"/><text x="${x}" y="126" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${t(k)}</text>`).join("")}
+      <path d="M96 60 H120 M200 60 H224" stroke="#53656c" stroke-width="2.5"/><path d="M116 55 L122 60 L116 65 M220 55 L226 60 L220 65" fill="none" stroke="#53656c" stroke-width="2.5"/>
+      <g transform="translate(56 0)"><rect x="-5" y="40" width="10" height="50" fill="#6b4a2b"/><circle cx="0" cy="30" r="22" fill="#3f8a4a"/><circle cx="-14" cy="40" r="12" fill="#357a40"/><circle cx="14" cy="38" r="12" fill="#357a40"/>
+        <path d="M-5 58 L5 64 M-5 64 L5 70" stroke="#f4efe4" stroke-width="2"/><path d="M6 72 H18 V82 Q18 86 12 86 Q6 86 6 82Z" fill="#c9b48f" stroke="#8a6a4a" stroke-width="1.5"/><rect x="8" y="76" width="8" height="5" fill="#f4efe4"/></g>
+      <g transform="translate(160 0)"><path d="M-34 90 H34 L24 76 H16 L8 64 H-8 L-16 76 H-24Z" fill="#8a6a4a"/>
+        <g transform="translate(-20 30)"><path d="M0 22 H40 V30 H0Z" fill="#9c4f22"/><path d="M6 14 H34 L40 22 H0Z" fill="#cc7a45" stroke="#9c4f22" stroke-width="1.5"/><path d="M10 17 H24" stroke="#f3b07a" stroke-width="2" stroke-linecap="round"/></g></g>
+      <g transform="translate(264 0)"><rect x="-14" y="34" width="28" height="50" rx="5" fill="#2f3b40"/><rect x="-6" y="28" width="12" height="7" rx="2" fill="#2f3b40"/>
+        ${[0,1,2].map(i=>`<rect x="-9" y="${70-i*12}" width="18" height="9" rx="2" fill="#2fbe7e"/>`).join("")}
+        <path d="M-26 70 l6 -5 6 5 -6 5Z" fill="#2a63b8" stroke="#1d3f7a" stroke-width="1.2"/><path d="M18 76 l6 -5 6 5 -6 5Z" fill="#2a63b8" stroke="#1d3f7a" stroke-width="1.2"/></g>
+      <text x="16" y="20" font-size="12" font-weight="800" fill="#2f5a36">${t("bild.kongo")}</text>`,
     selten:`<rect width="320" height="140" fill="#dbeef5"/>
       <rect y="96" width="320" height="44" fill="#4f8fb0"/><path d="M0 100 Q40 94 80 100 T160 100 T240 100 T320 100" fill="none" stroke="#cfe6f0" stroke-width="2"/>
       <path d="M0 72 H96 L110 96 H0Z" fill="#d9a774"/><path d="M224 96 L238 72 H320 V96Z" fill="#c9b48f"/>
@@ -135,11 +156,15 @@
         <circle cx="6" cy="14" r="4.5" fill="#2f3b40"/><circle cx="32" cy="14" r="4.5" fill="#2f3b40"/>
         <path d="M4 -2 L10 -7 L18 -6 L24 -2Z" fill="#d07a3a"/></g>
       <text x="160" y="22" text-anchor="middle" font-size="12" font-weight="800" fill="#7a3f1a">${t("bild.chile")}</text>`,
-    lithium:`<rect width="320" height="140" fill="#dbeef5"/><path d="M0 70 L60 36 L110 62 L170 26 L230 58 L280 40 L320 56 V80 H0Z" fill="#b9a7c9"/>
+    lithium:`<rect width="320" height="140" fill="#dbeef5"/>
+      <path d="M0 70 L50 30 L92 58 L150 20 L210 56 L262 34 L320 52 V80 H0Z" fill="#b9a7c9"/>
+      <path d="M38 40 L50 30 L62 40 L54 42 L50 38 L46 42Z M138 30 L150 20 L162 30 L154 32 L150 28 L146 32Z M252 42 L262 34 L272 42 L265 44 L262 40 L259 44Z" fill="#fff"/>
       <rect y="78" width="320" height="62" fill="#f4f1ea"/>
-      ${[[20,92,"#7fd3e0"],[96,92,"#9be0c8"],[172,92,"#c8ecd9"],[248,92,"#eef6ee"]].map(([x,y,f])=>`<rect x="${x}" y="${y}" width="58" height="30" rx="4" fill="${f}" stroke="#d7d0bf" stroke-width="2"/>`).join("")}
-      <circle cx="272" cy="24" r="12" fill="#ffd27a"/><g stroke="#ffd27a" stroke-width="2">${[0,1,2,3,4,5,6,7].map(i=>`<path d="M${272+Math.cos(i*Math.PI/4)*16} ${24+Math.sin(i*Math.PI/4)*16} L${272+Math.cos(i*Math.PI/4)*21} ${24+Math.sin(i*Math.PI/4)*21}"/>`).join("")}</g>
-      <path d="M49 88 C49 82 55 80 55 76" fill="none" stroke="#7fb6c6" stroke-width="2" stroke-dasharray="3 3"/>
+      ${[[18,"#5fc6d8"],[86,"#86d6c4"],[154,"#bde6cf"],[222,"#e8f3e4"]].map(([x,f],i)=>`<rect x="${x}" y="90" width="58" height="26" rx="4" fill="${f}" stroke="#d7d0bf" stroke-width="2"/>${i===3?`<g fill="#fff" stroke="#d7d0bf">${[0,1,2,3].map(k=>`<path d="M${x+8+k*12} 110 l5 -8 5 8Z"/>`).join("")}</g>`:""}`).join("")}
+      <path d="M8 104 H18 M76 103 H86 M144 103 H154 M212 103 H222" stroke="#8c99a1" stroke-width="3"/>
+      <g transform="translate(296 84)"><rect x="-10" y="0" width="16" height="20" rx="2" fill="#8c99a1"/><path d="M-2 0 V-12 H10" fill="none" stroke="#6f7c88" stroke-width="3"/></g>
+      <g transform="translate(118 62)" fill="#f08aa0"><ellipse cx="0" cy="0" rx="7" ry="5"/><path d="M5 -2 Q12 -14 6 -18" fill="none" stroke="#f08aa0" stroke-width="2.4"/><circle cx="6" cy="-18" r="2.4"/><path d="M-1 4 V20 M2 4 V20" stroke="#d96a82" stroke-width="1.4"/></g>
+      <circle cx="292" cy="20" r="11" fill="#ffd27a"/>
       <text x="160" y="134" text-anchor="middle" font-size="12" font-weight="800" fill="#53656c">${t("bild.lithium")}</text>`,
     schweiz:`<rect width="320" height="140" fill="#eef4f7"/>
       <rect x="18" y="14" width="40" height="40" rx="5" fill="#d52b1e"/><rect x="34" y="22" width="8" height="24" fill="#fff"/><rect x="26" y="30" width="24" height="8" fill="#fff"/>

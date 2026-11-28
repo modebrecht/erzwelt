@@ -29,16 +29,12 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 ## Asset ratings (worst first – a pass replaces from the top)
 | Asset | Kind | Rating | Why |
 |---|---|---|---|
-| Geschichte · Eisen, Gold, Lithium | SVG | 6 | verständlich, eher schematisch |
-| Fabrik-Szene oben (szeneFabrik) | Szene | 6 | Fabrik + Förderband, für alle Produkte gleich |
-| Geschichte · Kongo | SVG | 6 | Grube mit Kobalt |
-| Raffinerie-Ablauf | Szene | 7 | neu: Erzbrocken (grau mit Körnern) → Anlage mit glühendem Metall → Barren + Abraum (vorher 5) |
-| Geschichte · Seltene Erden | SVG | 7 | neu: Tagebau USA → Schiff → Raffinerie China → Magnet (vorher 6) |
-| Geschichte · Konflikt | SVG | 7 | neu: Kleinmine → ? → Handy mit Sn/Ta/W/Au (vorher 6) |
-| Geschichte · Schweiz | SVG | 8 | neu: echtes Resultat als Balken (Volk 50,7 %, Kantone 8,5/23) (vorher 6) |
-| Geschichte · Potosí, Chile, Ötzi, Bronze | SVG | 7 | neu in Pass 2o |
+| Fabrik-Ablauf: Maschine (fabrikSvg) | SVG | 6 | allgemeine Fabrik, gleich für alle Produkte |
+| Karten-Pins (Rohstoff-Kreis mit Symbol) | UI | 7 | klar, aber nur Kürzel (Cu, Li …) |
+| Raffinerie-Ablauf | Szene | 7 | Erz → Anlage → Barren + Abraum |
 | Rohstoffquelle (szeneMine) | Szene | 7 | Erzschichten in Rohstofffarbe |
-| Geschichte · Goldküste, Fabrik-Ablauf, Produktbilder | SVG | 7 | gut lesbar |
+| Geschichte · alle 12 | SVG | 7–8 | Pass 2o/3/3b: Ötzi, Bronze, Eisen (Rennofen, Amboss, Werkzeuge), Gold (Lydische Löwenmünze, Waage), Goldküste, Potosí, Kongo (Zeitachse Kautschuk → Kupfer → Kobalt), Seltene Erden, Chile, Konflikt, Lithium (Becken, Flamingo), Schweiz (8: echtes Resultat) |
+| Produktbilder (7) | SVG | 7 | eigene Motive mit Pack-Marke |
 
 ## Backlog (highest impact per hour first)
 - [x] Didaktik: Produktpreise – als Packs verkauft (Mainboard 5er, Konsole 3er, TV/Akku 2er), Preis pro Gerät realistisch, Balance gleich
@@ -79,3 +75,4 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 - Pass 2n (28.11.2026, Content): 7 eigene Produkt-SVGs (`produkt-bilder.js`, produktBild(id, klasse)) mit Pack-Marke ×10/×5/×3/×2 – im Fabrik-Ablauf statt Karton, im Katalog «Neue Produktlinie», als Symbol in der Markt-Tabelle.
 - Pass 2o (28.11.2026, GFX): SVG-Audit (Noten im Asset-Table). Neu: Bronze (Barren → Tiegel), Ötzi (Figur mit Beil), Chile (Tagebau), Potosí (Silber im Fels), Kongo (Grube), Rohstoffquelle mit Erzschichten in Rohstofffarbe (Clip auf Bergform, damit nichts «davor schwebt»). Nächster Kandidat: Raffinerie-Ablauf.
 - Pass 3 (28.11.2026, «SVG improve»): Raffinerie-Ablauf neu (Erz = Gestein mit Körnern, Anlage mit glühendem Metall, Barren, Abraum-Haufen; Farbe = Material schon beim ersten Zeichnen); Geschichte Seltene Erden, Konflikt, Schweiz neu (Schweiz mit Abstimmungsresultat, geprüft: SRF/Swissvotes). Nächste: Fabrik-Szene oben, Eisen/Gold/Lithium/Kongo.
+- Pass 3b (28.11.2026): Geschichte Eisen, Gold, Kongo, Lithium neu (alle 12 Bilder jetzt 7–8); Kongo-Text auf «fast drei Viertel» (USGS 2026) angeglichen. Eintrag «Fabrik-Szene oben» gestrichen – existiert nicht mehr (Fabrik-Ablauf ersetzt sie).
