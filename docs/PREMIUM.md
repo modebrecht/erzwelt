@@ -29,7 +29,16 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 ## Asset ratings (worst first – a pass replaces from the top)
 | Asset | Kind | Rating | Why |
 |---|---|---|---|
-| (noch nicht erhoben) | | | |
+| Raffinerie-Ablauf (transformation-animations) | Szene | 5 | abstrakt, klein: Reaktor-Symbol + Steinchen |
+| Geschichte · Seltene Erden, Konflikt, Lithium, Schweiz | SVG | 6 | verständlich, eher schematisch |
+| Geschichte · Kongo | SVG | 6 | neu: Grube mit Kobalt statt graues Trapez (vorher 5) |
+| Geschichte · Eisen, Gold | SVG | 6 | ok |
+| Geschichte · Potosí | SVG | 7 | neu: Silberkörner im Fels (vorher 5) |
+| Rohstoffquelle (szeneMine) | Szene | 7 | neu: Erzschichten + Körner in Rohstofffarbe (vorher 5, «Berg ohne Erz») |
+| Geschichte · Chile 1971 | SVG | 7 | neu: Tagebau mit Stufen, Muldenkipper (vorher 4, «Bretterstapel») |
+| Geschichte · Ötzi | SVG | 7 | neu: Ötzi mit Kupferbeil (vorher 4, Beil schwebte) |
+| Geschichte · Bronze | SVG | 7 | neu: Barren → Schmelztiegel (vorher 3, Trapeze wie Hügel) |
+| Geschichte · Goldküste, Fabrik-Ablauf, Produktbilder | SVG | 7 | gut lesbar |
 
 ## Backlog (highest impact per hour first)
 - [x] Didaktik: Produktpreise – als Packs verkauft (Mainboard 5er, Konsole 3er, TV/Akku 2er), Preis pro Gerät realistisch, Balance gleich
@@ -68,3 +77,4 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 - Pass 2l (28.11.2026, Mechanik): Fabrik – jedes Produkt nur einmal pro Standort; mehr Leistung über «Ausbauen: +Grundplätze» (Kosten = früher eine zweite Linie, ohne Bauzeit, max. 9 Stufen, Betriebskosten pro Stufe wie pro Linie). Alte Spielstände: gleiche Linien beim Laden zusammengelegt (Personal addiert, jede weitere Linie = 1 Stufe). Katalog zeigt nur Produkte, die am Standort noch fehlen. Meldung nennt die Stadt. Test in produktentwicklung.mjs.
 - Pass 2m (28.11.2026, Geschichte): Kapitel Goldküste (Elmina 1482, Sklavenhandel, Unabhängigkeit 1957, heute grösster Goldproduzent Afrikas, Galamsey), Chile 1971 (einstimmige Verstaatlichung 11.7.1971, «Lohn Chiles», Codelco 1976), Lithium-Dreieck (≈ Hälfte der bekannten Ressourcen, Verdunstung, Wasser/indigene Gemeinschaften). Fakten per Websuche geprüft (Britannica, US State Dept., Codelco, BGS, Ghana Chamber of Mines). Eigene SVG-Bilder.
 - Pass 2n (28.11.2026, Content): 7 eigene Produkt-SVGs (`produkt-bilder.js`, produktBild(id, klasse)) mit Pack-Marke ×10/×5/×3/×2 – im Fabrik-Ablauf statt Karton, im Katalog «Neue Produktlinie», als Symbol in der Markt-Tabelle.
+- Pass 2o (28.11.2026, GFX): SVG-Audit (Noten im Asset-Table). Neu: Bronze (Barren → Tiegel), Ötzi (Figur mit Beil), Chile (Tagebau), Potosí (Silber im Fels), Kongo (Grube), Rohstoffquelle mit Erzschichten in Rohstofffarbe (Clip auf Bergform, damit nichts «davor schwebt»). Nächster Kandidat: Raffinerie-Ablauf.

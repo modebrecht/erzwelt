@@ -1194,6 +1194,13 @@ function szeneMine(def, m){
       <g class="wandern" fill="#ffffffcc"><ellipse cx="60" cy="20" rx="17" ry="7"/><ellipse cx="74" cy="17" rx="12" ry="6"/></g>
       <path d="M0 78 38 30 66 54 98 22 136 60 168 40 240 78Z" fill="url(#mg${def.id})"/>
       <path d="M98 22 116 40 136 60 168 40 240 78 240 60 190 34 168 24 136 40Z" fill="#00000018"/>
+      <!-- Erz im Gestein (Schnitt): eingefärbte Schicht mit Erzkörnern in der Farbe des Rohstoffs -->
+      <clipPath id="mc${def.id}"><path d="M0 78 38 30 66 54 98 22 136 60 168 40 240 78Z"/></clipPath>
+      <g clip-path="url(#mc${def.id})">
+        <path d="M0 66 C40 58 70 64 104 54 S176 52 240 64 V76 C182 66 140 68 104 66 S40 74 0 78Z" fill="${mat.farbe}" opacity=".34"/>
+        <path d="M46 46 C76 40 104 44 128 36 S168 40 186 46 V52 C164 48 140 48 126 46 S82 52 46 54Z" fill="${mat.farbe}" opacity=".26"/>
+        ${[[14,72],[30,68],[44,70],[60,66],[74,67],[88,62],[102,60],[116,58],[132,57],[146,60],[160,58],[176,60],[192,62],[208,66],[222,67],[66,49],[84,46],[100,47],[118,42],[136,43],[156,44],[172,47]].map(([x,y],k)=>`<circle cx="${x}" cy="${y}" r="${k%3===0?2.6:1.7}" fill="${mat.farbe}"/>`).join("")}
+      </g>
       <rect y="78" width="240" height="32" fill="#c8a86b"/>
       <rect y="78" width="240" height="3" fill="#00000018"/>
       <path d="M14 78v-14a13 13 0 0 1 26 0v14z" fill="#2c2318"/>
