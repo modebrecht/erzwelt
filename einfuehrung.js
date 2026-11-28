@@ -41,7 +41,7 @@
     return FAB_ORTE.includes(rl) ? rl : FAB_ORTE[0];
   };
   const fabIndex = () => S.fabriken.findIndex(f => f.produkt === START_PRODUKT);
-  const ortName = (art, id) => art === "mine" ? minenDef(id).ort : art === "raff" ? raffDef(id).ort : LAND[id].name;
+  const ortName = (art, id) => art === "mine" ? minenDef(id).ort : art === "raff" ? raffDef(id).ort : (LAND[id].fabrik || LAND[id].name);
   const pinZiel = (art, id) => `pin:${art}:${id}`;
   const fett = s => `«${s}»`;
 

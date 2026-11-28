@@ -57,7 +57,7 @@
       if(hit)return target("raff",hit.id);
     }
     if(typeof FAB_ORTE!=="undefined"&&typeof LAND!=="undefined"&&/(fabrik|fertigung|produktion|produziert|bau)/.test(text)){
-      const land=FAB_ORTE.find(id=>LAND[id]?.name&&text.includes(norm(LAND[id].name)));
+      const land=FAB_ORTE.find(id=>[LAND[id]?.fabrik,LAND[id]?.name].some(n=>n&&text.includes(norm(n))));
       if(land)return target("fab",land);
     }
     return null;

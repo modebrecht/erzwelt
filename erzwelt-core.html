@@ -680,16 +680,16 @@ const LAND = {
   ghana:     {name:textVon("kern.ghana"),       lohn: 260, risiko:1.1},
   indonesien:{name:textVon("kern.indonesien"),  lohn: 320, risiko:1.1},
   peru:      {name:textVon("kern.peru"),        lohn: 470, risiko:1.0},
-  mexiko:    {name:textVon("kern.mexiko"),      lohn: 540, risiko:1.0},
+  mexiko:    {name:textVon("kern.mexiko"),      lohn: 540, risiko:1.0, fabrik:textVon("ort.fab.mexiko"), fabrikInfo:textVon("ort.fabinfo.mexiko")},
   bolivien:  {name:textVon("kern.bolivien"),    lohn: 420, risiko:1.2},
-  china:     {name:textVon("kern.china"),       lohn: 950, risiko:0.8},
+  china:     {name:textVon("kern.china"),       lohn: 950, risiko:0.8, fabrik:textVon("ort.fab.china"), fabrikInfo:textVon("ort.fabinfo.china")},
   chile:     {name:textVon("kern.chile"),       lohn:1150, risiko:0.9},
-  vietnam:   {name:textVon("kern.vietnam"),     lohn: 400, risiko:0.9},
+  vietnam:   {name:textVon("kern.vietnam"),     lohn: 400, risiko:0.9, fabrik:textVon("ort.fab.vietnam"), fabrikInfo:textVon("ort.fabinfo.vietnam")},
   malaysia:  {name:textVon("kern.malaysia"),    lohn: 700, risiko:0.8},
-  usa:       {name:textVon("kern.usa"),         lohn:5000, risiko:0.4},
+  usa:       {name:textVon("kern.usa"),         lohn:5000, risiko:0.4, fabrik:textVon("ort.fab.usa"), fabrikInfo:textVon("ort.fabinfo.usa")},
   kanada:    {name:textVon("kern.kanada"),      lohn:4800, risiko:0.4},
   australien:{name:textVon("kern.australien"),  lohn:5600, risiko:0.4},
-  deutschland:{name:textVon("kern.deutschland"),lohn:4600, risiko:0.4},
+  deutschland:{name:textVon("kern.deutschland"),lohn:4600, risiko:0.4, fabrik:textVon("ort.fab.deutschland"), fabrikInfo:textVon("ort.fabinfo.deutschland")},
   griechenland:{name:textVon("kern.griechenland"),lohn:1500, risiko:0.6},
   finnland:  {name:textVon("kern.finnland"),    lohn:3900, risiko:0.4},
   russland:  {name:textVon("kern.russland"),    lohn:1100, risiko:0.9},
@@ -758,15 +758,15 @@ const MINEN = [
    Ausbau oder eine zweite Raffinerie. Dann wirken auch Containerstau und die
    Verbesserungen «Ladungsplanung»/«Eigene Reederei». */
 const RAFF_ORTE = [
-  {id:"r_china",  land:"china",       ort:textVon("kern.guangdong"), bau:180000, kapazitaet:1200, plaetze:20,
+  {id:"r_china",  land:"china",       ort:textVon("ort.guangzhou"), bau:180000, kapazitaet:1200, plaetze:20,
    info:textVon("kern.china-verarbeitet-fast-der")},
   {id:"r_malay",  land:"malaysia",    ort:textVon("kern.kuantan"),   bau:220000, kapazitaet:850, plaetze:16,
    info:textVon("kern.malaysia-ist-zweitgroesster-standort")},
   {id:"r_chile",  land:"chile",       ort:textVon("kern.antofagasta"),bau:250000, kapazitaet:750, plaetze:16,
    info:"Nahe an den Minen zu raffinieren spart Transport, kostet aber mehr Lohn."},
-  {id:"r_de",     land:"deutschland", ort:textVon("kern.freiberg"),  bau:420000, kapazitaet:700, plaetze:14,
+  {id:"r_de",     land:"deutschland", ort:textVon("ort.hamburg"),  bau:420000, kapazitaet:700, plaetze:14,
    info:textVon("kern.europa-baut-raffinerien-auf")},
-  {id:"r_usa",    land:"usa",         ort:textVon("kern.texas"),     bau:440000, kapazitaet:750, plaetze:14,
+  {id:"r_usa",    land:"usa",         ort:textVon("ort.corpuschristi"),     bau:440000, kapazitaet:750, plaetze:14,
    info:textVon("kern.die-usa-foerdern-eigene")},
   {id:"r_pori",   land:"finnland",    ort:textVon("kern.pori"),      bau:390000, kapazitaet:725, plaetze:13,
    info:textVon("kern.in-pori-wird-kupfer")},
@@ -1725,7 +1725,7 @@ function tagVor(){
   // 4) Fabrikbau + Produktion
   const fabrikBonus = perkMult("fabrik");
   for (const f of S.fabriken){
-    if (f.restbau > 0){ f.restbau--; if (f.restbau === 0) notiz(`Fabrik <b>${PRODUKT[f.produkt].name}</b> in ${LAND[f.land].name} nimmt die Produktion auf.`, "gut"); continue; }
+    if (f.restbau > 0){ f.restbau--; if (f.restbau === 0) notiz(textVon("ort.fabrik-startet", {produkt:PRODUKT[f.produkt].name, ort:LAND[f.land].fabrik || LAND[f.land].name}), "gut"); continue; }
     if (f.arbeiter === 0) continue;
     const def = PRODUKT[f.produkt];
     let stueck = Math.floor(f.arbeiter * def.proArbeiter * fabrikBonus);
@@ -1960,9 +1960,9 @@ const ORT = {
   obuasi:[-1.7,6.2], boke:[-14.3,10.9], potosi:[-65.7,-19.6],
   distomo:[22.67,38.43], talnach:[88.40,69.49], aktogay:[79.98,46.97], muruntau:[64.60,41.50],
   r_china:[113.27,23.13], r_malay:[103.3,3.8], r_chile:[-70.34,-23.81],
-  r_de:[13.34,50.92], r_usa:[-95.0,29.0], r_pori:[21.83,61.47], r_pawlodar:[76.99,52.29],
-  f_china:[119.0,31.0], f_vietnam:[105.0,20.5], f_mexiko:[-107.0,27.0],
-  f_deutschland:[14.5,52.0], f_usa:[-112.0,33.5], f_portugal:[-8.43,41.53]
+  r_de:[9.99,53.53], r_usa:[-97.40,27.80], r_pori:[21.83,61.47], r_pawlodar:[76.99,52.29],
+  f_china:[120.62,31.30], f_vietnam:[106.08,21.19], f_mexiko:[-106.45,31.70],
+  f_deutschland:[13.74,51.05], f_usa:[-112.07,33.45], f_portugal:[-8.43,41.53]
 };
 
 const KARTE_B = 1000, KARTE_H = 560;

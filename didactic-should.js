@@ -128,7 +128,7 @@ tagVor=function(){
   }
   const fabrikBonus=perkMult("fabrik");
   for(const f of S.fabriken){
-    if(f.restbau>0){f.restbau--;if(f.restbau===0)notiz(`Fabrik <b>${PRODUKT[f.produkt].name}</b> in ${LAND[f.land].name} nimmt die Produktion auf.`,"gut");continue;}
+    if(f.restbau>0){f.restbau--;if(f.restbau===0)notiz(textVon("ort.fabrik-startet", {produkt:PRODUKT[f.produkt].name, ort:LAND[f.land].fabrik || LAND[f.land].name}),"gut");continue;}
     if(f.arbeiter===0)continue;
     const def=PRODUKT[f.produkt];let stueck=Math.floor(f.arbeiter*def.proArbeiter*fabrikBonus);
     for(const k in def.rezept)stueck=Math.min(stueck,Math.floor((S.mat[k]||0)/def.rezept[k]));
