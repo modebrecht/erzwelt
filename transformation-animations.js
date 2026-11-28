@@ -23,8 +23,13 @@
     .prozessszene.aktiv .prozesslinie{animation:prozessBand 1.15s linear infinite}
     @keyframes prozessBand{to{background-position:18px 0}}
     .prozess-roh,.prozess-ausgang{position:relative;z-index:2;height:62px;display:flex;align-items:center;justify-content:center}
-    .rohbrocken{position:absolute;width:18px;height:16px;border-radius:50% 42% 55% 35%;background:var(--prozess-farbe);
-      border:2px solid #fff;box-shadow:0 2px 3px #0002;opacity:.9}
+    /* Erz = Gestein mit etwas Metall: graue Brocken mit Körnern in der Materialfarbe */
+    .rohbrocken{position:absolute;width:24px;height:20px;border-radius:50% 42% 55% 35%;
+      background:radial-gradient(circle at 30% 35%,var(--prozess-farbe) 0 2.6px,transparent 3.2px),
+        radial-gradient(circle at 66% 58%,var(--prozess-farbe) 0 2.2px,transparent 2.8px),
+        radial-gradient(circle at 44% 74%,var(--prozess-farbe) 0 1.8px,transparent 2.4px),
+        linear-gradient(150deg,#a39b8e,#7d766b);
+      border:2px solid #5f594f;box-shadow:0 2px 3px #0002}
     .rohbrocken:nth-child(1){transform:translate(-20px,-11px) rotate(-14deg)}
     .rohbrocken:nth-child(2){transform:translate(2px,8px) rotate(11deg);width:15px;height:14px}
     .rohbrocken:nth-child(3){transform:translate(20px,-6px) rotate(24deg);width:13px;height:12px}
@@ -39,9 +44,20 @@
     .prozess-fluessig{transform-origin:32px 43px}
     .prozessszene.aktiv .prozess-fluessig{animation:prozessPuls 1.25s ease-in-out infinite}
     @keyframes prozessPuls{0%,100%{transform:scaleY(.88);opacity:.72}50%{transform:scaleY(1.08);opacity:1}}
-    .materialblock{position:relative;width:44px;height:29px;border-radius:7px;background:linear-gradient(145deg,#fff8,#0001),var(--prozess-farbe);
-      border:2px solid #fff;box-shadow:0 3px 5px #0002;display:grid;place-items:center;color:#fff;font-weight:900;font-family:"Baloo 2",sans-serif}
-    .materialblock::after{content:"";position:absolute;inset:4px;border:1px solid #ffffff70;border-radius:4px}
+    /* Material = Barren (Oberseite hell, Vorderseite in Materialfarbe) */
+    .materialblock{position:relative;width:52px;height:30px;display:grid;place-items:end center;padding-bottom:3px;
+      color:#fff;font-weight:900;font-family:"Baloo 2",sans-serif;filter:drop-shadow(0 3px 3px #0003)}
+    .materialblock svg.barren{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+    .materialblock .prozess-mat-sym{position:relative;z-index:1;font-size:13px;line-height:1;text-shadow:0 1px 1px #0005}
+    /* Abraum: Was vom Gestein übrig bleibt */
+    .prozess-abraum{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);z-index:4;display:flex;align-items:flex-end;gap:4px;pointer-events:none}
+    .prozess-abraum i{display:block;width:26px;height:11px;border-radius:50% 50% 3px 3px;background:radial-gradient(circle at 30% 60%,#8a8378 0 2px,transparent 2.6px),radial-gradient(circle at 70% 40%,#6f695f 0 2px,transparent 2.6px),#a39b8e;border:1.5px solid #7d766b}
+    .prozess-abraum small{font-size:10.5px;font-weight:800;color:#7d766b;line-height:1}
+    .prozessszene.aktiv .prozess-abraum i{animation:abraumWachs 2.4s ease-in-out infinite}
+    @keyframes abraumWachs{0%,40%{transform:scaleY(.8)}70%,100%{transform:scaleY(1.05)}}
+    .prozess-rauch{opacity:0}
+    .prozessszene.aktiv .prozess-rauch{animation:raffRauch 2.2s ease-out infinite}
+    @keyframes raffRauch{0%{opacity:0;transform:translateY(6px)}30%{opacity:.9}100%{opacity:0;transform:translateY(-6px)}}
     .prozessszene.aktiv .materialblock{animation:materialRaus 2.4s .88s ease-out infinite}
     @keyframes materialRaus{0%,25%{opacity:0;transform:translateX(-42px) scale(.55)}42%{opacity:1}68%{transform:translateX(0) scale(1)}88%,100%{opacity:0;transform:translateX(30px) scale(.92)}}
     .prozess-status{display:flex;justify-content:center;align-items:center;gap:7px;min-height:23px;margin-top:2px;
@@ -80,14 +96,17 @@
     return String(text??"").replace(/[&<>\"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   }
 
+  /* Raffinerie: Halle mit Kamin; im Fenster glüht das flüssige Metall (Farbe des Materials) */
   function reaktorSvg(){
     return `<svg viewBox="0 0 64 64" aria-hidden="true">
-      <circle cx="32" cy="32" r="27" fill="#e8eee8" stroke="#5b8f7a" stroke-width="3"/>
-      <g class="prozess-zahn" fill="none" stroke="#436f5e" stroke-width="4" stroke-linecap="round">
-        <circle cx="32" cy="31" r="13" stroke-dasharray="8 5"/><circle cx="32" cy="31" r="5"/>
-      </g>
-      <path class="prozess-fluessig" d="M18 40q14 5 28 0v9q0 6-6 6H24q-6 0-6-6z" fill="var(--prozess-farbe)" opacity=".8"/>
-      <path d="M22 8v9M42 8v9M18 17h28" stroke="#436f5e" stroke-width="3" stroke-linecap="round"/>
+      <rect x="44" y="4" width="9" height="22" rx="2" fill="#4f6f62"/><rect x="42" y="2" width="13" height="5" rx="2" fill="#3f5c50"/>
+      <path class="prozess-rauch" d="M48 -6a5 5 0 1 1 6 0" fill="none" stroke="#c9d3cf" stroke-width="3" stroke-linecap="round"/>
+      <path d="M6 58V28l14-8v8l14-8v8l14-8v38z" fill="#5b8f7a" stroke="#3f6b5a" stroke-width="2.5" stroke-linejoin="round"/>
+      <rect x="2" y="56" width="58" height="5" rx="2" fill="#3f6b5a"/>
+      <rect x="14" y="34" width="28" height="18" rx="3" fill="#2a3a34"/>
+      <path class="prozess-fluessig" d="M15 45q13 -5 26 0v5q0 1-1 1H16q-1 0-1-1z" fill="var(--prozess-farbe)"/>
+      <path d="M17 44q11 -3 22 0" stroke="#ffffffa0" stroke-width="1.5" fill="none"/>
+      <g class="prozess-zahn" transform="translate(28 40)"><circle r="0.1" fill="none"/></g>
     </svg>`;
   }
 
@@ -103,9 +122,9 @@
 
   /* Raffinerie-Szene: ersetzt die Fassung des Kerns (Reihenfolge: module/blatt.js) */
   (window.__erzweltBlattTeile ||= {}).szeneRaff=function(def,r){
-    const first=(def.spezial||[])[0]||Object.keys(MATERIAL)[0];
+    const first=(typeof bestesRaffMaterial==="function"&&bestesRaffMaterial(def))||(def.spezial||[])[0]||Object.keys(MATERIAL)[0];
     const mat=MATERIAL[first]||{};
-    return textVon("transformation.rohstoff-raffination-material-rohstoff", {p1:(esc(def.id)), p2:(esc(def.id)), p3:(reaktorSvg()), p4:(esc(mat.sym||""))});
+    return textVon("transformation.rohstoff-raffination-material-rohstoff", {p1:(esc(def.id)), p2:(esc(def.id)), p3:(reaktorSvg()), p4:(esc(mat.sym||"")), farbe:(esc(mat.farbe||"#5b8f7a"))});
   };
 
   szeneFabrik=function(f,def){

@@ -92,13 +92,29 @@
       ${[[214,106,"#2a63b8"],[230,104,"#2a63b8"],[222,95,"#d07a3a"],[244,107,"#2a63b8"]].map(([x,y,f])=>`<path d="M${x-4} ${y} L${x} ${y-4} L${x+4} ${y} L${x} ${y+4}Z" fill="${f}" stroke="#2f3b40" stroke-width="1.2"/>`).join("")}
       <rect x="268" y="70" width="30" height="46" rx="5" fill="#2f3b40"/><rect x="278" y="64" width="10" height="7" rx="2" fill="#2f3b40"/><rect x="273" y="96" width="20" height="14" rx="2" fill="#2fbe7e"/>
       <text x="16" y="24" font-size="12" font-weight="800" fill="#2f5a36">${t("bild.kongo")}</text>`,
-    selten:`${B.himmel}<text x="40" y="50" font-size="13" font-weight="800" fill="#53656c">${t("bild.seltenUsa")}</text>
-      <text x="280" y="50" text-anchor="end" font-size="13" font-weight="800" fill="#53656c">${t("bild.seltenChina")}</text>
-      <path d="M80 45 H226" stroke="#e0504a" stroke-width="3"/><path d="M218 38 L230 45 L218 52" fill="none" stroke="#e0504a" stroke-width="3"/>
-      <g transform="translate(160 112)"><path d="M-30 0 V-22 a30 30 0 0 1 60 0 V0 H14 V-22 a14 14 0 0 0 -28 0 V0Z" fill="#e0504a"/><rect x="-30" y="-6" width="16" height="9" fill="#d7dee3"/><rect x="14" y="-6" width="16" height="9" fill="#d7dee3"/></g>
-      <text x="160" y="132" text-anchor="middle" font-size="12" font-weight="800" fill="#53656c">${t("bild.selten")}</text>`,
-    konflikt:`<rect width="320" height="140" fill="#f4efe4"/><rect x="128" y="14" width="64" height="112" rx="10" fill="#2f3b40"/><rect x="134" y="24" width="52" height="88" rx="4" fill="#5b7480"/>
-      ${[["Sn","#7f8c95",40,40],["Ta","#6d6f7a",40,92],["W","#5b5e66",260,40],["Au","#d9a516",260,92]].map(([s,f,x,y])=>`<circle cx="${x}" cy="${y}" r="20" fill="${f}"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${s}</text><path d="M${x<160?x+22:x-22} ${y} H${x<160?126:194}" stroke="#b9ab8d" stroke-width="2" stroke-dasharray="4 4"/>`).join("")}`,
+    selten:`<rect width="320" height="140" fill="#dbeef5"/>
+      <rect y="96" width="320" height="44" fill="#4f8fb0"/><path d="M0 100 Q40 94 80 100 T160 100 T240 100 T320 100" fill="none" stroke="#cfe6f0" stroke-width="2"/>
+      <path d="M0 72 H96 L110 96 H0Z" fill="#d9a774"/><path d="M224 96 L238 72 H320 V96Z" fill="#c9b48f"/>
+      <path d="M14 72 H82 L74 82 H22Z" fill="#a5663c"/><path d="M22 82 H74 L66 90 H30Z" fill="#8f5430"/>
+      ${[[36,86],[50,88],[62,85]].map(([x,y])=>`<path d="M${x-4} ${y} L${x} ${y-4} L${x+4} ${y} L${x} ${y+4}Z" fill="#d94a80" stroke="#5a2236" stroke-width="1.2"/>`).join("")}
+      <text x="48" y="64" text-anchor="middle" font-size="12" font-weight="800" fill="#53656c">${t("bild.seltenUsa")}</text>
+      <g transform="translate(160 94)"><path d="M-30 0 H30 L22 12 H-22Z" fill="#53656c"/><rect x="-20" y="-12" width="12" height="12" fill="#d94a80"/><rect x="-6" y="-12" width="12" height="12" fill="#e07a9e"/><rect x="8" y="-12" width="12" height="12" fill="#d94a80"/></g>
+      <path d="M100 66 C120 48 140 50 150 74" fill="none" stroke="#7a8a92" stroke-width="2.5" stroke-dasharray="5 5"/>
+      <path d="M172 74 C182 50 210 46 232 62" fill="none" stroke="#7a8a92" stroke-width="2.5" stroke-dasharray="5 5"/><path d="M226 56 L234 63 L224 66" fill="none" stroke="#7a8a92" stroke-width="2.5"/>
+      <g transform="translate(252 46)"><path d="M0 26 V10 L10 4 V10 L20 4 V10 L30 4 V26Z" fill="#5b8f7a" stroke="#3f6b5a" stroke-width="2"/><rect x="22" y="-6" width="6" height="12" fill="#4f6f62"/></g>
+      <text x="268" y="34" text-anchor="middle" font-size="12" font-weight="800" fill="#53656c">${t("bild.seltenChina")}</text>
+      <g transform="translate(300 84)"><path d="M-10 0 V-8 a10 10 0 0 1 20 0 V0 H5 V-8 a5 5 0 0 0 -10 0 V0Z" fill="#e0504a"/><rect x="-10" y="-3" width="5" height="4" fill="#d7dee3"/><rect x="5" y="-3" width="5" height="4" fill="#d7dee3"/></g>
+      <text x="160" y="130" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">${t("bild.selten")}</text>`,
+    konflikt:`<rect width="320" height="140" fill="#f4efe4"/><rect y="104" width="320" height="36" fill="#b0855a"/>
+      <path d="M0 104 L40 60 L76 80 L112 50 L150 104Z" fill="#7a5a3a"/><path d="M58 104 v-16 a10 10 0 0 1 20 0 v16" fill="#2a1810" stroke="#5a3a20" stroke-width="2.5"/>
+      <g transform="translate(96 72)"><circle cx="0" cy="0" r="5" fill="#8a5a3a"/><path d="M-5 6 H5 L6 22 H-6Z" fill="#c98b5a"/><path d="M-4 22 L-6 31 M4 22 L6 31" stroke="#5a3a20" stroke-width="3" stroke-linecap="round"/>
+        <path d="M5 10 L14 18" stroke="#c98b5a" stroke-width="3" stroke-linecap="round"/><ellipse cx="17" cy="22" rx="7" ry="6" fill="#d9c9a8" stroke="#a5916a" stroke-width="1.5"/></g>
+      <text x="74" y="128" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${t("bild.konfliktMine")}</text>
+      <path d="M130 70 H196" stroke="#53656c" stroke-width="2.5" stroke-dasharray="5 5"/><path d="M190 64 L198 70 L190 76" fill="none" stroke="#53656c" stroke-width="2.5"/>
+      <g transform="translate(162 52)"><circle r="12" fill="#fff" stroke="#e0504a" stroke-width="3"/><text y="6" text-anchor="middle" font-size="17" font-weight="900" fill="#e0504a">?</text></g>
+      <rect x="214" y="12" width="52" height="88" rx="9" fill="#2f3b40"/><rect x="219" y="20" width="42" height="72" rx="4" fill="#5b7480"/>
+      ${[["Sn","#8394a7",231,40],["Ta","#7a5ad8",249,40],["W","#5b5e66",231,64],["Au","#d9a516",249,64]].map(([sy,f,x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="${f}" stroke="#fff" stroke-width="1.5"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="10" font-weight="900" fill="#fff">${sy}</text>`).join("")}
+      <text x="240" y="128" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${t("bild.konfliktHandy")}</text>`,
     goldkueste:`<rect width="320" height="140" fill="#dbeef5"/><rect y="96" width="320" height="44" fill="#4f8fb0"/>
       <path d="M0 100 Q40 94 80 100 T160 100 T240 100 T320 100" fill="none" stroke="#cfe6f0" stroke-width="2"/>
       <rect x="100" y="94" width="140" height="10" fill="#e6d3a8"/>
@@ -125,10 +141,16 @@
       <circle cx="272" cy="24" r="12" fill="#ffd27a"/><g stroke="#ffd27a" stroke-width="2">${[0,1,2,3,4,5,6,7].map(i=>`<path d="M${272+Math.cos(i*Math.PI/4)*16} ${24+Math.sin(i*Math.PI/4)*16} L${272+Math.cos(i*Math.PI/4)*21} ${24+Math.sin(i*Math.PI/4)*21}"/>`).join("")}</g>
       <path d="M49 88 C49 82 55 80 55 76" fill="none" stroke="#7fb6c6" stroke-width="2" stroke-dasharray="3 3"/>
       <text x="160" y="134" text-anchor="middle" font-size="12" font-weight="800" fill="#53656c">${t("bild.lithium")}</text>`,
-    schweiz:`<rect width="320" height="140" fill="#eef4f7"/><rect x="40" y="30" width="70" height="70" rx="6" fill="#d52b1e"/><rect x="69" y="44" width="12" height="42" fill="#fff"/><rect x="54" y="59" width="42" height="12" fill="#fff"/>
-      <rect x="170" y="62" width="100" height="58" rx="6" fill="#53656c"/><rect x="200" y="58" width="40" height="8" rx="2" fill="#2f3b40"/>
-      <g transform="translate(206 20) rotate(8)"><rect width="30" height="40" rx="2" fill="#fff" stroke="#b9ab8d"/><path d="M7 14 L13 20 L23 8" fill="none" stroke="#2fbe7e" stroke-width="3"/></g>
-      <text x="160" y="134" text-anchor="middle" font-size="12" font-weight="800" fill="#53656c">${t("bild.schweiz")}</text>`
+    schweiz:`<rect width="320" height="140" fill="#eef4f7"/>
+      <rect x="18" y="14" width="40" height="40" rx="5" fill="#d52b1e"/><rect x="34" y="22" width="8" height="24" fill="#fff"/><rect x="26" y="30" width="24" height="8" fill="#fff"/>
+      <text x="70" y="30" font-size="12" font-weight="800" fill="#53656c">${t("bild.schweizTitel")}</text>
+      <text x="70" y="47" font-size="11" font-weight="700" fill="#7a8a92">${t("bild.schweizDatum")}</text>
+      ${[[66,t("bild.schweizVolk"),50.7,"50,7 %"],[94,t("bild.schweizKantone"),8.5/23*100,"8,5/23"]].map(([y,lab,ja,wert])=>`
+        <text x="18" y="${y+12}" font-size="12" font-weight="800" fill="#2f3b40">${lab}</text>
+        <rect x="84" y="${y}" width="170" height="16" rx="4" fill="#e0504a"/><rect x="84" y="${y}" width="${(170*ja/100).toFixed(1)}" height="16" rx="4" fill="#2fbe7e"/>
+        <rect x="168" y="${y-3}" width="2" height="22" fill="#2f3b40"/>
+        <text x="260" y="${y+12}" font-size="11" font-weight="800" fill="#2f3b40">${wert}</text>`).join("")}
+      <text x="160" y="132" text-anchor="middle" font-size="11.5" font-weight="800" fill="#53656c">${t("bild.schweiz")}</text>`
   };
   const bild = (id, klein) => `<svg class="${klein ? "gs-mini" : "gs-bild"}" viewBox="0 0 320 140" role="img" aria-hidden="true" font-family="Nunito,sans-serif">${BILD[id] || ""}</svg>`;
 

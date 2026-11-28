@@ -347,7 +347,13 @@ const TEXTE_DE = Object.freeze({
   "geschichte.lithium.a2": "Weil sie um ihr Wasser fürchten.",
   "geschichte.lithium.a3": "Weil zu viele Touristen kommen.",
   "geschichte.lithium.a4": "Weil Akkus immer billiger werden.",
-  "geschichte.bild.schweiz": "Abstimmung 2020: Volk Ja, Kantone Nein",
+  "geschichte.bild.schweiz": "Grün = Ja · Volk knapp Ja, Kantone Nein → abgelehnt",
+  "geschichte.bild.schweizTitel": "Konzernverantwortungsinitiative",
+  "geschichte.bild.schweizDatum": "Abstimmung vom 29. November 2020",
+  "geschichte.bild.schweizVolk": "Volk",
+  "geschichte.bild.schweizKantone": "Kantone",
+  "geschichte.bild.konfliktMine": "Kleinmine im Osten Kongos",
+  "geschichte.bild.konfliktHandy": "im Handy",
   "geschichte.oetzi.titel": "Ötzi und das erste Kupfer",
   "geschichte.oetzi.zeit": "um 3300 v. Chr.",
   "geschichte.oetzi.t1": "1991 wurde in den Ötztaler Alpen eine Gletschermumie gefunden: Ötzi. Er lebte vor über 5000 Jahren und trug ein Beil mit einer Klinge aus Kupfer.",
@@ -651,12 +657,12 @@ const TEXTE_DE = Object.freeze({
   "performancepas.memoized-map-ui-migrations": "Memoized map UI/migrations; rAF-batched pan/zoom; synchronous saves coalesced; fast-tick panels capped near 2 Hz; quiet-mode continuous effects reduced.",
 
   /* ---------- transformation-animations.js ---------- */
-  "transformation.rohstoff-raffination-material-rohstoff": `<div class="szene prozessszene raff-prozess" data-szene="prozess-raff-{p1}" data-prozess="raff" data-id="{p2}">
+  "transformation.rohstoff-raffination-material-rohstoff": `<div class="szene prozessszene raff-prozess" data-szene="prozess-raff-{p1}" data-prozess="raff" data-id="{p2}" style="--prozess-farbe:{farbe}">
       <div class="prozess-kopf"><span>Rohstoff</span><b>Raffination</b><span>Material</span></div>
       <div class="prozessbahn"><div class="prozesslinie"></div>
         <div class="prozess-roh"><span class="rohbrocken"></span><span class="rohbrocken"></span><span class="rohbrocken"></span></div>
-        <div class="prozess-reaktor">{p3}</div>
-        <div class="prozess-ausgang"><div class="materialblock"><span class="prozess-mat-sym">{p4}</span></div></div>
+        <div class="prozess-reaktor">{p3}<div class="prozess-abraum"><i></i><small>Abraum</small></div></div>
+        <div class="prozess-ausgang"><div class="materialblock"><svg class="barren" viewBox="0 0 52 30" aria-hidden="true"><path d="M8 1 H44 L51 11 H1Z" style="fill:var(--prozess-farbe)"/><path d="M8 1 H44 L51 11 H1Z" fill="#ffffff70"/><path d="M1 11 H51 V27 Q51 29 49 29 H3 Q1 29 1 27Z" style="fill:var(--prozess-farbe)"/><path d="M1 11 H51 V29 H1Z" fill="#0000001a"/><path d="M13 4 H32" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/></svg><span class="prozess-mat-sym">{p4}</span></div></div>
       </div>
       <div class="prozess-status"><i></i><span class="prozess-status-text">Rohstoff → Material</span></div>
       <div class="schweber"></div>

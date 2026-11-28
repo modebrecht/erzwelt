@@ -29,15 +29,15 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 ## Asset ratings (worst first – a pass replaces from the top)
 | Asset | Kind | Rating | Why |
 |---|---|---|---|
-| Raffinerie-Ablauf (transformation-animations) | Szene | 5 | abstrakt, klein: Reaktor-Symbol + Steinchen |
-| Geschichte · Seltene Erden, Konflikt, Lithium, Schweiz | SVG | 6 | verständlich, eher schematisch |
-| Geschichte · Kongo | SVG | 6 | neu: Grube mit Kobalt statt graues Trapez (vorher 5) |
-| Geschichte · Eisen, Gold | SVG | 6 | ok |
-| Geschichte · Potosí | SVG | 7 | neu: Silberkörner im Fels (vorher 5) |
-| Rohstoffquelle (szeneMine) | Szene | 7 | neu: Erzschichten + Körner in Rohstofffarbe (vorher 5, «Berg ohne Erz») |
-| Geschichte · Chile 1971 | SVG | 7 | neu: Tagebau mit Stufen, Muldenkipper (vorher 4, «Bretterstapel») |
-| Geschichte · Ötzi | SVG | 7 | neu: Ötzi mit Kupferbeil (vorher 4, Beil schwebte) |
-| Geschichte · Bronze | SVG | 7 | neu: Barren → Schmelztiegel (vorher 3, Trapeze wie Hügel) |
+| Geschichte · Eisen, Gold, Lithium | SVG | 6 | verständlich, eher schematisch |
+| Fabrik-Szene oben (szeneFabrik) | Szene | 6 | Fabrik + Förderband, für alle Produkte gleich |
+| Geschichte · Kongo | SVG | 6 | Grube mit Kobalt |
+| Raffinerie-Ablauf | Szene | 7 | neu: Erzbrocken (grau mit Körnern) → Anlage mit glühendem Metall → Barren + Abraum (vorher 5) |
+| Geschichte · Seltene Erden | SVG | 7 | neu: Tagebau USA → Schiff → Raffinerie China → Magnet (vorher 6) |
+| Geschichte · Konflikt | SVG | 7 | neu: Kleinmine → ? → Handy mit Sn/Ta/W/Au (vorher 6) |
+| Geschichte · Schweiz | SVG | 8 | neu: echtes Resultat als Balken (Volk 50,7 %, Kantone 8,5/23) (vorher 6) |
+| Geschichte · Potosí, Chile, Ötzi, Bronze | SVG | 7 | neu in Pass 2o |
+| Rohstoffquelle (szeneMine) | Szene | 7 | Erzschichten in Rohstofffarbe |
 | Geschichte · Goldküste, Fabrik-Ablauf, Produktbilder | SVG | 7 | gut lesbar |
 
 ## Backlog (highest impact per hour first)
@@ -78,3 +78,4 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 - Pass 2m (28.11.2026, Geschichte): Kapitel Goldküste (Elmina 1482, Sklavenhandel, Unabhängigkeit 1957, heute grösster Goldproduzent Afrikas, Galamsey), Chile 1971 (einstimmige Verstaatlichung 11.7.1971, «Lohn Chiles», Codelco 1976), Lithium-Dreieck (≈ Hälfte der bekannten Ressourcen, Verdunstung, Wasser/indigene Gemeinschaften). Fakten per Websuche geprüft (Britannica, US State Dept., Codelco, BGS, Ghana Chamber of Mines). Eigene SVG-Bilder.
 - Pass 2n (28.11.2026, Content): 7 eigene Produkt-SVGs (`produkt-bilder.js`, produktBild(id, klasse)) mit Pack-Marke ×10/×5/×3/×2 – im Fabrik-Ablauf statt Karton, im Katalog «Neue Produktlinie», als Symbol in der Markt-Tabelle.
 - Pass 2o (28.11.2026, GFX): SVG-Audit (Noten im Asset-Table). Neu: Bronze (Barren → Tiegel), Ötzi (Figur mit Beil), Chile (Tagebau), Potosí (Silber im Fels), Kongo (Grube), Rohstoffquelle mit Erzschichten in Rohstofffarbe (Clip auf Bergform, damit nichts «davor schwebt»). Nächster Kandidat: Raffinerie-Ablauf.
+- Pass 3 (28.11.2026, «SVG improve»): Raffinerie-Ablauf neu (Erz = Gestein mit Körnern, Anlage mit glühendem Metall, Barren, Abraum-Haufen; Farbe = Material schon beim ersten Zeichnen); Geschichte Seltene Erden, Konflikt, Schweiz neu (Schweiz mit Abstimmungsresultat, geprüft: SRF/Swissvotes). Nächste: Fabrik-Szene oben, Eisen/Gold/Lithium/Kongo.
