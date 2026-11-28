@@ -1,0 +1,132 @@
+"use strict";
+/* Pins bleiben im richtigen Land.
+   Der Kern schiebt die Pins auseinander, damit sie tippbar bleiben (PIN_ABSTAND).
+   Dabei landeten viele Pins im Meer oder im Nachbarland (Hamburg in der Nordsee,
+   Kolwezi in Angola). Hier wird die Entzerrung wiederholt – mit einer Bedingung:
+   Der Ankerpunkt (Spitze des Pins) muss im Land des Standorts liegen.
+   Länderformen: KARTENINFO_DATEN (gleiche Projektion wie die Karte, 1000 × 560). */
+(function(){
+  if (typeof KARTENINFO_DATEN === "undefined" || typeof POS === "undefined" || typeof ORT === "undefined") return;
+  const ctx = document.createElement("canvas").getContext("2d");
+  if (!ctx || typeof Path2D === "undefined") return;
+
+  // Ländernamen der Karte, wo sie vom Spielnamen abweichen
+  const KARTENNAME = { china:"Volksrepublik China" };
+  const formen = new Map();
+  for (const [name, l, o, r, u, d] of KARTENINFO_DATEN.laender){
+    if (!formen.has(name)) formen.set(name, []);
+    formen.get(name).push([l, o, r, u, new Path2D(d)]);
+  }
+  const landVon = id => (MINEN.find(m => m.id === id) || RAFF_ORTE.find(r => r.id === id))?.land || id.replace(/^f_/, "");
+  const kartenname = id => { const land = landVon(id); return KARTENNAME[land] || LAND[land]?.name; };
+  const drin = (name, x, y) => (formen.get(name) || []).some(([l, o, r, u, p]) =>
+    x >= l && x <= r && y >= o && y <= u && ctx.isPointInPath(p, x, y, "evenodd"));
+
+  const ABSTAND = 44;      // enger als im Kern (64): Länder sind klein; ab Zoom ~1.2 frei tippbar
+  const RAND_OBEN = 56;    // Platz für den Pin über dem Ankerpunkt (Finnland liegt weit oben)
+  const ids = Object.keys(ORT);
+  const ziel = {}, land = {};
+  for (const id of ids){
+    ziel[id] = geo(ORT[id]);
+    land[id] = kartenname(id);
+    POS[id][0] = ziel[id][0];
+    POS[id][1] = Math.max(RAND_OBEN, ziel[id][1]);
+  }
+
+  // Liegt der Pin ausserhalb, rutscht er zum nächsten Punkt im eigenen Land
+  // (nicht nur zurück zum echten Ort – so können Pins z. B. in Chile nach Norden/Süden ausweichen).
+  const RICHTUNGEN = Array.from({length:24}, (_, i) => [Math.cos(i*Math.PI/12), Math.sin(i*Math.PI/12)]);
+  function insLand(id){
+    const p = POS[id], z = ziel[id], name = land[id];
+    if (!name || !drin(name, z[0], z[1]) || drin(name, p[0], p[1])) return;
+    for (let r = 1.5; r <= 60; r += 1.5){
+      let best = null, bestD = Infinity;
+      for (const [cx, cy] of RICHTUNGEN){
+        const x = p[0] + cx*r, y = p[1] + cy*r;
+        if (y < RAND_OBEN || !drin(name, x, y)) continue;
+        // einen Schritt tiefer ins Land, damit der Pin nicht genau auf der Grenze sitzt
+        const d = Math.hypot(x - z[0], y - z[1]);
+        if (d < bestD){ bestD = d; best = [x, y]; }
+      }
+      if (best){ p[0] = best[0]; p[1] = best[1]; return; }
+    }
+    p[0] = z[0]; p[1] = z[1];
+  }
+
+  for (let runde = 0; runde < 200; runde++){
+    let bewegt = false;
+    for (let i = 0; i < ids.length; i++) for (let j = i+1; j < ids.length; j++){
+      const a = POS[ids[i]], b = POS[ids[j]];
+      let dx = b[0]-a[0], dy = b[1]-a[1], d = Math.hypot(dx, dy);
+      if (d >= ABSTAND) continue;
+      if (d < 0.01){ dx = (i % 2) - 0.5; dy = 0.3; d = Math.hypot(dx, dy); }
+      const schub = (ABSTAND - d) / 2 / d * 0.5;
+      // mit Querkomponente: in schmalen Ländern (Chile) weichen Pins der Länge nach aus
+      const qx = dx - dy*0.8, qy = dy + dx*0.8;
+      a[0] -= qx*schub; a[1] -= qy*schub;
+      b[0] += qx*schub; b[1] += qy*schub;
+      bewegt = true;
+    }
+    for (const id of ids){
+      const p = POS[id], z = ziel[id];
+      p[0] += (z[0]-p[0])*0.06;
+      p[1] += (z[1]-p[1])*0.06;
+      p[1] = Math.max(RAND_OBEN, p[1]);
+      insLand(id);
+    }
+    if (!bewegt) break;
+  }
+  for (const id of ids){
+    POS[id][0] = Math.max(22, Math.min(KARTE_B-22, POS[id][0]));
+    POS[id][1] = Math.min(KARTE_H-14, POS[id][1]);
+  }
+  // Karte ist evtl. schon gezeichnet: Ankerlinien und Pins mit den neuen Positionen auffrischen
+  const anker = document.querySelector("#welt g.anker");
+  if (anker && typeof ankerLinien === "function") anker.innerHTML = ankerLinien();
+  // Schon gezeichnete Pins direkt verschieben (die Karte zeichnet Pins nur bei neuem Stand)
+  for (const pin of document.querySelectorAll("#welt .pin[data-pin][data-id]")){
+    const key = pin.dataset.pin === "fab" ? "f_" + pin.dataset.id : pin.dataset.id;
+    if (!POS[key]) continue;
+    pin.style.left = POS[key][0] + "px";
+    pin.style.top = POS[key][1] + "px";
+  }
+  /* Ortsnamen entwirren: Überdecken sich zwei Namen, bleibt der wichtigere sichtbar
+     (Aufgabenziel, dann eigene Standorte, dann von oben nach unten). Beim Hineinzoomen
+     haben wieder mehr Namen Platz. Der Pin selbst bleibt immer sichtbar und tippbar. */
+  const stil = document.createElement("style");
+  stil.textContent = "#welt .pin.bez-weg .bez{visibility:hidden}";
+  document.head.append(stil);
+  const rang = pin => pin.classList.contains("wink") ? 0 : pin.classList.contains("zu") ? 2 : 1;
+  function namenEntwirren(){
+    const pins = [...document.querySelectorAll("#welt .pin")];
+    if (!pins.length) return;
+    pins.forEach(p => p.classList.remove("bez-weg"));
+    const daten = pins.map(p => ({p, b:p.querySelector(".bez")?.getBoundingClientRect(),
+      k:p.querySelector(".knopf")?.getBoundingClientRect()})).filter(x => x.b && x.b.width);
+    daten.sort((a, c) => rang(a.p) - rang(c.p) || a.b.top - c.b.top);
+    const frei = [];
+    const kreuzt = (a, c) => a.left < c.right - 2 && c.left < a.right - 2 && a.top < c.bottom - 2 && c.top < a.bottom - 2;
+    for (const x of daten){
+      // Name darf keinen sichtbaren Namen und keine Knopfmitte überdecken
+      const mitte = k => k && x.b.left < (k.left+k.right)/2 && (k.left+k.right)/2 < x.b.right && x.b.top < (k.top+k.bottom)/2 && (k.top+k.bottom)/2 < x.b.bottom;
+      const stoesst = frei.some(b => kreuzt(x.b, b)) || daten.some(y => y !== x && mitte(y.k));
+      if (stoesst && rang(x.p) > 0) x.p.classList.add("bez-weg");
+      else frei.push(x.b);
+    }
+  }
+  let geplant = 0;
+  const spaeter = () => { if (!geplant) geplant = requestAnimationFrame(() => { geplant = 0; namenEntwirren(); }); };
+  if (typeof pinGroesse === "function"){
+    const groesse = pinGroesse;
+    pinGroesse = function(){ const out = groesse.apply(this, arguments); spaeter(); return out; };
+  }
+  if (typeof pinsZeichnen === "function"){
+    const pinsAlt = pinsZeichnen;
+    pinsZeichnen = function(){ const out = pinsAlt.apply(this, arguments); spaeter(); return out; };
+  }
+  spaeter();
+
+  // Für Tests und Kontrolle
+  window.__erzweltPinsImLand = () => ids.map(id => ({ id, land:land[id], drin:drin(land[id], POS[id][0], POS[id][1]),
+    weg:Math.round(Math.hypot(POS[id][0]-ziel[id][0], POS[id][1]-ziel[id][1])) }));
+})();
