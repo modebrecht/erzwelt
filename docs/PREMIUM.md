@@ -37,12 +37,14 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 - [x] Balance Einfach: Ziel CHF 1 Mio laufendes Geschäft
 - [x] Texte: Ortsinfos (22 Minen, 7 Raffinerien) gegen USGS MCS 2026 geprüft, je eine konkrete gerundete Angabe, alle in texte.de.js (`ort.*`)
 - [ ] Geschichte: weitere Kapitel (z. B. Gold an der Goldküste/Ghana, Lithium-Dreieck, Kupfer in Chile 1971)
-- [ ] Didaktik: Wissen «Die Lieferkette» – Beispielweg km vs. «Transportkosten nicht berechnet» klarer
+- [x] Didaktik: Kilometerangaben entfernt (Beispielweg im Wissen, Lieferweg-Knopf) – Transport wird nicht berechnet
 - [x] Didaktik Wissen-Reiter: Ausbeute erklärt, Quarz-Zeile, Chemie mit Abraum/Engpass, Rezept-Legende, Quiz-Marken + Rabattpreis, klare Aufträge (Geologie, Ruf)
 - [x] Texte: Wissens-Quest-Texte in texte.de.js; Ruf-Erfolgsmeldung erklärt jetzt den Unterschied
 - [x] UI: Markt zeigt nur Produkte mit Fabrik (Rest unter «Alle Produkte ›»)
 - [x] UI: lange Wissensfelder (Geologie 3,3 / Löhne 2,9 / Fabrik 2,6 Bildschirme) – Tabellen zuklappbar
 - [x] UI: Feldkarten (Marke rutscht in eigene Zeile, Balken unbeschriftet) und Wissens-Quest-Karte (Titel abgeschnitten)
+- [ ] Test: gameplay.mjs «HUD controls do not fit» schlägt selten nach Viewport-Wechsel fehl – auf waitForFunction umstellen
+- [ ] UI: Blätter Rohstoffquelle/Raffinerie/Fabrik vermessen (Audit-Skript konnte sie nicht öffnen)
 - [ ] GFX: Handy-Screenshots der vollsten Momente (Etappenabschluss, viele Meldungen)
 - [ ] Performance: Messung Karte mit allen Pins, Landschaft «voll»
 

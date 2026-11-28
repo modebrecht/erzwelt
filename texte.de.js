@@ -609,7 +609,7 @@ const TEXTE_DE = Object.freeze({
   "didacticshould.vergleiche-kosten-und-wirkung": "Bei einer Rohstoffquelle verdoppelt die nächste Ausbaustufe die Förderung.",
   "didacticshould.monatsabschluss-loehne-betrieb": `Monatsabschluss: Löhne {p1}, Betrieb {p2}.`,
   "didacticshould.die-kasse-ist-im": "Die Kasse ist im Minus. Senke die Kosten oder verkaufe mehr, sonst ist die Firma bald zahlungsunfähig.",
-  "didacticshould.beispielweg-auf-der-karte": `<b>Beispielweg auf der Karte</b><br>{p1} → {p2} → {p3} · ca. {p4} km<br><span style="font-weight:600;color:#6b5f50">Die Entfernung dient der geografischen Orientierung. Transportkosten und Lieferzeiten werden nicht berechnet.</span>`,
+  "didacticshould.beispielweg-auf-der-karte": `<b>Beispielweg auf der Karte</b><br>{p1} → {p2} → {p3}<br><span style="font-weight:600;color:#6b5f50">Transportkosten und Lieferzeiten werden im Spiel nicht berechnet.</span>`,
 
   /* ---------- didactic-transport.js ---------- */
   "didactictransp.beispiel-lieferweg-rohstoffquelle-raffinerie": "<b>Beispiel-Lieferweg</b><br>Rohstoffquelle → Raffinerie → Fabrik",
@@ -1019,7 +1019,7 @@ const TEXTE_DE = Object.freeze({
   "premiumspielge.monat-laufendes-geschaeft": `<span class="mb-kopf"><b>Monat {p1} · Laufendes Geschäft <span class="{p2}">{p3}</span></b>`,
   "premiumspielge.einnahmen-loehne-und-betrieb": ` <span class="mb-zeile">Einnahmen <span class="mb-plus">{p1}</span> · Löhne und Betrieb <span class="mb-minus">{p2}</span></span>`,
   "premiumspielge.dazu-investiert": ` <span class="mb-klein">Dazu investiert: <span class="mb-zahl">{p1}</span></span>`,
-  "premiumspielge.lieferweg-km": `<span class="lw-ikon" aria-hidden="true">{p1}</span><span>Lieferweg<small>≈ {p2} km</small>`,
+  "premiumspielge.lieferweg-km": `<span class="lw-ikon" aria-hidden="true">{p1}</span><span>Lieferweg`,
 
   /* ---------- kurztexte.js ---------- */
   "kurztexte.das-spiel-pausiert-hier": "Das Spiel pausiert hier automatisch. Beim Verlassen läuft es im vorherigen Tempo weiter.",
