@@ -2,7 +2,7 @@
 /* ============================================================
    TIERE AUF DER KARTE
 
-   Etwa alle drei Minuten laufender Spielzeit taucht im sichtbaren Teil der
+   Etwa alle zwei Minuten laufender Spielzeit taucht im sichtbaren Teil der
    Karte ein Tier auf (3–5 pro Kontinent, dazu Arktis, Pinguine und Meerestiere). Wer es antippt,
    bekommt einen kleinen Bonus: CHF 1’000, 1’500, 2’000, 2’500 oder 3’000.
    Nach 30 Sekunden zieht es weiter.
@@ -14,7 +14,8 @@
    - Nichts davon wird gespeichert ausser dem Bonus selbst.
    ============================================================ */
 (function(){
-  const ABSTAND_S = 180;      // laufende Sekunden zwischen zwei Tieren
+  const ABSTAND_S = 120;      // laufende Sekunden zwischen zwei Tieren
+  const NEU_BEVORZUGT = .75;  // so oft kommt zuerst ein Tier, das noch im Album fehlt
   const SICHTBAR_S = 30;      // laufende Sekunden, die ein Tier bleibt
   const BETRAEGE = [1000, 1500, 2000, 2500, 3000];
 
@@ -104,8 +105,13 @@
     return null;
   }
   function kandidaten(){
-    // zufällige Reihenfolge, das erste Tier mit freiem, sichtbarem Platz kommt
-    const liste = ALLE.slice().sort(() => Math.random() - .5);
+    // zufällige Reihenfolge, das erste Tier mit freiem, sichtbarem Platz kommt.
+    // Meist zuerst fehlende Tiere: rein zufällig bräuchte ein volles Album (38 Tiere)
+    // rund 7 Stunden Spielzeit, so etwa 2 Stunden (Simulation 29.11.2026).
+    const album = S.tierAlbum || {};
+    const misch = l => l.sort(() => Math.random() - .5);
+    const fehlt = misch(ALLE.filter(t => !album[t[1]])), da = misch(ALLE.filter(t => album[t[1]]));
+    const liste = Math.random() < NEU_BEVORZUGT ? fehlt.concat(da) : misch(ALLE.slice());
     for (const t of liste){ const p = platz(t); if (p) return [p]; }
     return [];
   }

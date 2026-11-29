@@ -126,7 +126,7 @@ const TEXTE_DE = Object.freeze({
   "tiere.gefunden": "{zeichen} <b>{tier}</b> entdeckt ({ort}) · Bonus +{betrag}.",
   "tiere.neuImAlbum": "Neu im Tieralbum ({anzahl}/{gesamt}).",
   "tiere.albumTitel": "Tieralbum",
-  "tiere.albumStand": "{anzahl} von {gesamt} Tieren entdeckt. Tiere tauchen etwa alle drei Minuten auf der Karte auf.",
+  "tiere.albumStand": "{anzahl} von {gesamt} Tieren entdeckt. Tiere tauchen etwa alle zwei Minuten auf der Karte auf – meist eines, das dir noch fehlt.",
   "tiere.albumOffen": "noch nicht entdeckt",
   "monatsuebersicht.titel": "Monatsübersicht",
   "monatsuebersicht.oeffnen": "Monatsübersicht: Einnahmen und Ausgaben pro Monat",
