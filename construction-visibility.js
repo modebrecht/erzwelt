@@ -18,6 +18,8 @@
     .pin-state-badge.status-bau{background:#f5b73d;color:#533600}
     .pin-state-badge.status-warn{background:#e0504a;color:#fff}
     .pin-state-badge.status-inaktiv{background:#ece5d6;color:#5f5547}
+    .pin-state-badge.mit-symbol{display:flex;align-items:center;gap:1px;padding:0 5px 0 3px;font-size:11px;color:#7a3b16}
+    .pin-state-badge.mit-symbol svg{width:13px;height:13px;flex:none}
     .pin-state-badge.status-aktiv{left:-9px;top:-7px;min-width:13px;width:13px;height:13px;padding:0;background:#2fbe7e;border-width:2px;color:transparent}
     .pin-build-tool{position:absolute;right:-12px;bottom:-9px;z-index:6;width:25px;height:25px;border-radius:50%;
       display:grid;place-items:center;background:#fff8e8;border:2px solid #f5b73d;box-shadow:0 2px 5px #0004;color:#7a5208;pointer-events:none}
@@ -101,7 +103,12 @@
     }
     if(state.kind==="inaktiv"){
       pin.classList.add("inaktiv-status");
-      pin.querySelector(".knopf")?.insertAdjacentHTML("beforeend",`<span class="pin-state-badge status-inaktiv">${state.badge}</span>`);
+      // Gleiches Symbol wie im Blatt (Person = Belegschaft, Berg = Rohstoff im Lager, Kolben = Material
+      // aus der Raffinerie) plus «0» – statt Abkürzungen wie «0 P» / «0 R» / «0 M».
+      const sym=state.icon&&typeof IK!=="undefined"&&IK[state.icon];
+      pin.querySelector(".knopf")?.insertAdjacentHTML("beforeend",sym
+        ?`<span class="pin-state-badge status-inaktiv mit-symbol">${sym}<b>0</b></span>`
+        :`<span class="pin-state-badge status-inaktiv">${state.badge}</span>`);
       pin.insertAdjacentHTML("beforeend",`<span class="pin-status-hint">${state.label}</span>`);
       pin.setAttribute("aria-label",`${base}. ${state.label}.`);return;
     }
@@ -133,7 +140,7 @@
     const pin=welt.querySelector(`.pin[data-pin="mine"][data-id="${def.id}"]`);if(!pin)return;
     if(recent(def.id))return applyState(pin,{kind:"neu"});
     if(m.stillBis>S.tag)return applyState(pin,{kind:"warn",label:textVon("constructionvi.foerderung-gestoppt")});
-    if(m.arbeiter<=0)return applyState(pin,{kind:"inaktiv",badge:"0 P",label:textVon("constructionvi.kein-personal")});
+    if(m.arbeiter<=0)return applyState(pin,{kind:"inaktiv",badge:"0 P",icon:"person",label:textVon("constructionvi.kein-personal")});
     return applyState(pin,{kind:"aktiv"});
   }
 
@@ -141,9 +148,9 @@
     const r=S.raff[def.id];if(!r)return;
     const pin=welt.querySelector(`.pin[data-pin="raff"][data-id="${def.id}"]`);if(!pin)return;
     if(recent(def.id))return applyState(pin,{kind:"neu"});
-    if(r.arbeiter<=0)return applyState(pin,{kind:"inaktiv",badge:"0 P",label:textVon("constructionvi.kein-personal")});
+    if(r.arbeiter<=0)return applyState(pin,{kind:"inaktiv",badge:"0 P",icon:"person",label:textVon("constructionvi.kein-personal")});
     const raw=Object.values(S.erz||{}).some(v=>v>.5);
-    if(!raw)return applyState(pin,{kind:"inaktiv",badge:"0 R",label:textVon("constructionvi.kein-rohstoff")});
+    if(!raw)return applyState(pin,{kind:"inaktiv",badge:"0 R",icon:"berg",label:textVon("constructionvi.kein-rohstoff")});
     return applyState(pin,{kind:"aktiv"});
   }
 
@@ -159,8 +166,8 @@
     const built=list.filter(f=>f.restbau<=0);
     if(!built.length)return;
     if(built.some(factoryCanRun))return applyState(pin,{kind:"aktiv"});
-    if(built.every(f=>f.arbeiter<=0))return applyState(pin,{kind:"inaktiv",badge:"0 P",label:textVon("constructionvi.kein-personal")});
-    return applyState(pin,{kind:"inaktiv",badge:"0 M",label:textVon("constructionvi.material-fehlt")});
+    if(built.every(f=>f.arbeiter<=0))return applyState(pin,{kind:"inaktiv",badge:"0 P",icon:"person",label:textVon("constructionvi.kein-personal")});
+    return applyState(pin,{kind:"inaktiv",badge:"0 M",icon:"kolben",label:textVon("constructionvi.material-fehlt")});
   }
 
   function updateWorldStates(){
