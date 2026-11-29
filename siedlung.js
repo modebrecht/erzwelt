@@ -649,7 +649,7 @@
     if (was === "name-aendern"){ nameZeigen(); return; }
     if (was === "name-los"){
       const feld = ebene.querySelector(".sd-name input");
-      z.name = nameSauber(feld?.value) || DORFNAMEN[z.seed % DORFNAMEN.length];
+      z.name = nameWahl || nameSauber(feld?.value) || DORFNAMEN[z.seed % DORFNAMEN.length];
       ebene.querySelector(".sd-zeitsprung").hidden = true;
       aufgabeStand = ""; panelStand = ""; speichern(); alles(); return;
     }
@@ -883,14 +883,27 @@
     ebeneBauen(); nameZeigen();
   }
   // Dorfname: beim Start und später über das Lagerfeuer änderbar (Vorschlag bleibt, wenn das Kind nichts eingibt)
+  // Alle Vorschläge als Knöpfe, zuunterst «Eigener Name …» mit Eingabefeld
+  let nameWahl = "";
   function nameZeigen(){
-    const el = ebene.querySelector(".sd-zeitsprung"), z = Z();
+    const el = ebene.querySelector(".sd-zeitsprung"), z = Z(), eigen = !!z.name && !DORFNAMEN.includes(z.name);
+    nameWahl = eigen ? "" : (z.name || DORFNAMEN[0]);
     el.innerHTML = `<div class="sd-zs-karte sd-name"><small>${epocheText()}</small><h2>${t("name-titel")}</h2><p>${t("name-text")}</p>
-      <input type="text" maxlength="20" autocomplete="off" enterkeyhint="done" value="${dorf()}" aria-label="${t("name-titel")}">
+      <div class="sd-namen" role="radiogroup" aria-label="${t("name-titel")}">${DORFNAMEN.map(n =>
+        `<button type="button" role="radio" data-sd-name="${n}" aria-checked="${n === nameWahl}">${n}</button>`).join("")}
+        <button type="button" role="radio" class="sd-eigen" data-sd-name="" aria-checked="${eigen}">${t("name-eigen")}</button></div>
+      <input type="text" maxlength="20" autocomplete="off" enterkeyhint="done" value="${eigen ? dorf() : ""}" placeholder="${t("name-platzhalter")}" aria-label="${t("name-eigen")}" ${eigen ? "" : "hidden"}>
       <button type="button" class="sd-knopf" data-sd-tun="name-los">${t("name-los")}</button></div>`;
     el.hidden = false;
     const feld = el.querySelector("input");
     feld.addEventListener("keydown", e => { if (e.key === "Enter") tun("name-los"); });
+    el.querySelector(".sd-namen").addEventListener("click", e => {
+      const b = e.target.closest("[data-sd-name]"); if (!b) return;
+      nameWahl = b.dataset.sdName;
+      el.querySelectorAll("[data-sd-name]").forEach(x => x.setAttribute("aria-checked", String(x === b)));
+      feld.hidden = !!nameWahl;
+      if (!nameWahl) feld.focus();
+    });
   }
   /* ---------- Fragen vor dem Zeitsprung ----------
      Kurze Lernkontrolle zu dem, was das Kind im Dorf selbst erlebt hat. Falsch = Hinweis und nochmals,
@@ -1109,6 +1122,11 @@
     .sd-panel .sd-wachs-info{color:#1d5a30;font-weight:800}
     .sd-panel .sd-wachs-info.stopp{color:#a3322a}
     .sd-dorfname{color:#8a5a0c}
+    .sd-namen{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 8px}
+    .sd-namen button{min-height:44px;border-radius:12px;border:2px solid #e3d7bf;background:#fff;color:#192f36;font:inherit;font-weight:800}
+    .sd-namen button[aria-checked="true"]{border-color:#f5b73d;background:#fff6dc;box-shadow:0 0 0 2px #f5b73d55}
+    .sd-namen .sd-eigen{grid-column:1/-1;border-style:dashed}
+    .sd-name input[hidden]{display:none}
     .sd-name input{width:100%;box-sizing:border-box;margin:4px 0 12px;padding:12px;border-radius:12px;border:2px solid #e3d7bf;font:inherit;font-size:calc(18px*var(--fs,1));font-weight:800;text-align:center;color:#192f36;background:#fff}
     .sd-name input:focus{outline:none;border-color:#f5b73d;box-shadow:0 0 0 3px #f5b73d55}
     .sd-abbau{display:block;margin:8px 0 0 auto;min-height:36px;padding:6px 12px;border-radius:10px;border:1.5px solid #d8cbb2;background:#fff;color:#6b5a44;font:inherit;font-size:calc(12.5px*var(--fs,1));font-weight:800}

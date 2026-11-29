@@ -16,7 +16,11 @@ await page.waitForFunction(() => !document.getElementById('siedlung')?.hidden);
 assert.equal(await page.evaluate(() => tempo), 0, 'Hauptspiel steht während der Siedlung');
 assert.equal(await page.evaluate(() => __erzweltSiedlung.aktuellerSchritt()), 'baum');
 // Dorfname: Vorschlag steht im Feld, Sonderzeichen werden entfernt, Name erscheint in der Aufgabe
-assert.ok((await page.locator('.sd-name input').inputValue()).length > 2, 'Vorschlag');
+assert.equal(await page.locator('.sd-namen [data-sd-name]').count(), 9, '8 Vorschläge + «Eigener Name»');
+assert.equal(await page.locator('.sd-namen [aria-checked="true"]').count(), 1);
+assert.equal(await page.locator('.sd-name input').isVisible(), false);
+await page.locator('.sd-namen [data-sd-name="Eibenau"]').click();
+await page.locator('.sd-namen .sd-eigen').click();
 await page.locator('.sd-name input').fill('<b>Ötziwil</b>');
 await page.locator('[data-sd-tun="name-los"]').click();
 assert.equal(await page.evaluate(() => S.siedlung.name), 'bÖtziwilb');

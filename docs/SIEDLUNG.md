@@ -65,7 +65,7 @@ Korrigiert: Zeitsprung nach der Eisenzeit «rund 2800 Jahre» (vorher fälschlic
 - Neuer Schritt «Barren» vor dem Kapitel Bronze. Kapitel Bronze kostet 1 Barren, Eisen 2 Barren (Händler erzählen die Geschichte).
 - Kapitel im Wissen: eines nach dem anderen (erst nach richtiger Antwort im vorherigen). In der Gegenwart kostet jedes neue Kapitel CHF 10'000, richtig beim ersten Versuch gibt weiterhin CHF 15'000. Ötzi ist gratis. Alte Spielstände: angefangene Kapitel bleiben offen.
 - Zertifikat: «Dorf verbessert: x von 7 · y Barren gegossen».
-- Dorfname beim Start (Vorschlag oder eigener Name, nur Buchstaben/Zahlen, max. 20 Zeichen), änderbar am Lagerfeuer; steht in Aufgabe, Besuch und Zertifikat.
+- Dorfname beim Start (8 Vorschläge als Knöpfe oder «Eigener Name …», nur Buchstaben/Zahlen, max. 20 Zeichen), änderbar am Lagerfeuer; steht in Aufgabe, Besuch und Zertifikat.
 - Wachsen sichtbar: Balken am Leute-Zähler, im Panel «Nächste Person in x s» oder der Grund (ab Aufgabe 4). Neue Leute bekommen einen Namen aus 100 alt klingenden Namen (50 w, 50 m) – Meldung mit Funken und Ton.
 - Familie einladen am Lagerfeuer: 20 Nahrung (+5 je Einladung, max. 60) + 10 Wasser → sofort 1 Person, wenn Platz frei ist.
 - Abbauen (alle Gebäude ausser Feuer): zweimal tippen, halbes Holz zurück, die Person wird frei. Hütten nur, wenn danach alle Leute noch Platz haben.
