@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
-// Epoche 1 (Steinzeit-Siedlung): Start-Wahl, Fällen, Bauen, Spielstand-Prüfung, Ötzi-Kapitel, Zeitsprung in die Gegenwart
+// Epoche 1 (Steinzeit-Siedlung): Start-Wahl, Nebel-Wand + Kundschafter, Fällen, Bauen, Spielstand-Prüfung, Ötzi-Kapitel, Zeitsprung in die Gegenwart
 const browser = await chromium.launch();
 const page = await (await browser.newContext({viewport:{width:360, height:780}, reducedMotion:'reduce'})).newPage();
 const errors = [];
@@ -26,6 +26,16 @@ await page.locator('[data-sd-tun="name-los"]').click();
 assert.equal(await page.evaluate(() => S.siedlung.name), 'bÖtziwilb');
 await page.evaluate(() => { S.siedlung.name = 'Ötziwil'; });
 await page.waitForFunction(() => document.querySelector('.sd-aufgabe .sd-dorfname')?.textContent === 'Ötziwil');
+// Nebel ist eine weiche Wand; Kundschafter (Einfach: 5 Nahrung, 3 s) deckt ein Randfeld und Nachbarn auf
+assert.equal(await page.locator('.sd-nebelwand').count(), 1);
+const kunde = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung, sicht = new Set(A.sicht());
+  const ziel = [...Array(A.N).keys()].find(i => !sicht.has(i) && A.nachbarn(i).some(j => sicht.has(j)));
+  A.feldTippen(ziel); const knopf = !!document.querySelector('.sd-panel [data-sd-tun="kundschafter"]');
+  const n = z.nahrung; A.tun('kundschafter'); const kosten = Math.round(n - z.nahrung), unterwegs = !!z.kunde;
+  A.schritt(3.1); A.tun('abwaehlen');
+  return {knopf, kosten, unterwegs, zurueck:!z.kunde, sieht:A.sicht().includes(ziel), felder:z.erkundet.length}; });
+assert.deepEqual([kunde.knopf, kunde.kosten, kunde.unterwegs, kunde.zurueck, kunde.sieht], [true, 5, true, true, true]);
+assert.ok(kunde.felder >= 1 && kunde.felder <= 4);
 // Einfach: Startvorrat 25, Verbrauch −30 %; vor der ersten Hütte noch kein Winter
 assert.deepEqual(await page.evaluate(() => [S.siedlung.holz >= 24, S.siedlung.wasser >= 24, __erzweltSiedlung.stufe().verbrauch, S.siedlung.jahr]), [true, true, .7, 0]);
 
@@ -46,6 +56,8 @@ const jagd = await page.evaluate(() => { S.siedlung.holz = 100; return 0; }) || 
 await page.locator(`.sd-feld[data-i="${jagd}"]`).dispatchEvent('click');
 await page.locator('.sd-bau[data-wert="jaeger"]').click();
 assert.equal(await page.evaluate(i => S.siedlung.geb[i], jagd), 'jaeger');
+assert.equal(await page.evaluate(i => { const A = __erzweltSiedlung, sicht = new Set(A.sicht());
+  return [...Array(A.N).keys()].filter(k => A.abstand(k, i) <= 2).every(k => sicht.has(k)); }, jagd), true, 'Jäger deckt 2 Felder rundum auf');
 const wildFeld = await page.evaluate(() => [...document.querySelectorAll('.sd-feld')].map(e => +e.dataset.i).find(i => 'wd'.includes(S.siedlung.typ[i]) && !S.siedlung.liste.includes(i)));
 const nahrungVor = await page.evaluate(i => { __erzweltSiedlung.wildZeigen(i, 'reh'); return S.siedlung.nahrung; }, wildFeld);
 await page.waitForTimeout(400);
@@ -90,14 +102,15 @@ assert.match(winter.anzeige, /Winter!.*Holz pro Minute/);
 await page.waitForFunction(() => document.querySelector('.sd-brett').classList.contains('winter') && !document.querySelector('.sd-jahreszeit').hidden);
 const feldWinter = await page.evaluate(() => { const z = S.siedlung; z.leute = 30; z.nahrung = 50; const n = z.nahrung; __erzweltSiedlung.schritt(1); const winterNahrung = z.nahrung - n;
   z.jahr = 0; const m = z.nahrung; __erzweltSiedlung.schritt(1); z.leute = 3; return [winterNahrung, z.nahrung - m]; });
-// Frühling: bis 2 leere Lichtungen am Rand (≥ 3 vom Feuer, neben Wald) wachsen wieder zu Wald
+// Frühling (Einfach: 3) leere Lichtungen am Rand (≥ 3 vom Feuer, neben Wald) wachsen wieder zu Wald
 const fruehling = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung, t = [...z.typ];
-  const kandidaten = [...Array(A.N).keys()].filter(i => t[i] === 'w').slice(0, 3);
+  const kandidaten = [];
+  for (let i = 16; i < 48 && kandidaten.length < 3; i++) if (i % 8 < 7 && 'wd'.includes(t[i]) && 'wd'.includes(t[i + 1]) && !kandidaten.includes(i - 1)){ kandidaten.push(i); i++; }
   for (const i of kandidaten) t[i] = 'l'; z.typ = t.join('');
   const wald = () => [...z.typ].filter(c => c === 'w').length, vorher = wald();
   z.jahr = 119.9; A.schritt(.2);
   return {neu:wald() - vorher, winter:A.istWinter(), text:document.querySelector('.sd-meldung').textContent}; });
-assert.deepEqual([fruehling.neu, fruehling.winter], [2, false]);
+assert.deepEqual([fruehling.neu, fruehling.winter], [3, false]);
 assert.match(fruehling.text, /junge Bäume/);
 await page.evaluate(() => { const z = S.siedlung; for (const [i, g] of Object.entries(z.geb)) if (['huette', 'feld'].includes(g)) delete z.geb[i]; z.jahr = 0; });
 assert.ok(feldWinter[1] > feldWinter[0], 'Im Sommer liefert das Feld, im Winter nicht');
@@ -144,6 +157,28 @@ for (const g of ['ofen', 'handel']){
 // Bronze: 9 Kupfer + 1 Zinn → 10 Bronze (Ofen mischt selbst)
 const bronze = await page.evaluate(() => { const z = S.siedlung; z.leute = 30; z.kupfer = 9; z.zinn = 1; const vorher = z.bronze; __erzweltSiedlung.schritt(.01); return [z.bronze - vorher, z.kupfer, z.zinn]; });
 assert.equal(bronze[0], 10, 'Bronze aus 9 Kupfer + 1 Zinn');
+// Bach ist eine Grenze: Haselsträucher dahinter erst mit Brücke (Einfach: 10 Holz); Nüsse +15, dann wächst es nach
+const hasel = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.holz = 300;
+  const h = [...z.typ].map((c, i) => c === 'h' ? i : -1).filter(i => i >= 0);
+  const nah = () => h.filter(i => A.nachbarn(i).some(j => A.erreicht().has(j)));
+  const vorher = nah().length; let bruecken = 0, holz = z.holz;
+  for (let k = 0; k < 30 && !nah().length; k++){
+    const err = A.erreicht(), b = [...Array(A.N).keys()].find(i => z.typ[i] === 'b' && !z.geb[i] && A.nachbarn(i).some(j => err.has(j))
+      && A.nachbarn(i).some(j => !err.has(j) && 'lwdg'.includes(z.typ[j])));
+    if (b === undefined) break;
+    A.tun('abwaehlen'); A.feldTippen(b); A.tun('bruecke'); bruecken++;
+    // Weg hinter der Brücke freilegen (wie nach dem Fällen)
+    z.typ = [...z.typ].map(c => 'wd'.includes(c) ? 'l' : c).join('');
+  }
+  const ziel = nah()[0]; A.tun('abwaehlen'); A.feldTippen(ziel);
+  const n = z.nahrung; A.tun('nuesse'); const plus = Math.round(z.nahrung - n);
+  const nochmal = document.querySelector('.sd-panel [data-sd-tun="nuesse"]').disabled; A.tun('abwaehlen');
+  return {h:h.length, vorher, bruecken, kostenProBruecke:(holz - z.holz) / Math.max(1, bruecken), plus, nochmal}; });
+assert.equal(hasel.h, 2);
+assert.equal(hasel.vorher, 0, 'Ohne Brücke kommt man nicht an die Haselsträucher');
+assert.ok(hasel.bruecken >= 1);
+assert.equal(hasel.kostenProBruecke, 10);
+assert.deepEqual([hasel.plus, hasel.nochmal], [15, true]);
 // Verbesserungen: Jäger → Pfeil und Bogen (+50 %, Vorschau vorher → nachher), dann Jagdhund stellt Wild von allein
 await page.evaluate(() => { const z = S.siedlung; z.holz = 300; z.nahrung = 100;
   __erzweltSiedlung.feldTippen(+Object.keys(z.geb).find(i => z.geb[i] === 'jaeger')); });
@@ -251,6 +286,13 @@ assert.equal(await page.evaluate(() => S.nebel.unterwegs.region), 'afrika');
 assert.equal(await page.evaluate(() => S.kasse), kasse - 50000);
 for (let i = 0; i < 5; i++) await page.evaluate(() => window.__erzweltTagTeile.nebel());
 assert.deepEqual(await page.evaluate(() => S.nebel), {offen:['europa', 'afrika'], unterwegs:null});
+// Kapitel der Gegenwart hängen an Expeditionen: Goldküste nach Afrika, Potosí erst nach Südamerika
+const kapReg = await page.evaluate(() => { const G = __erzweltGeschichte; S.geschichte.gold = 1;
+  const r = {kueste:G.erreichbar('goldkueste')}; S.geschichte.goldkueste = 1;
+  r.potosi = G.erreichbar('potosi'); r.suedamerika = G.regionOffen('potosi');
+  G.kapitelZeigen('potosi'); r.knopf = !!document.querySelector('#lupe [data-gs-region="suedamerika"]'); document.querySelector('#lupe .xzu').click();
+  delete S.geschichte.gold; delete S.geschichte.goldkueste; return r; });
+assert.deepEqual(kapReg, {kueste:true, potosi:false, suedamerika:false, knopf:true});
 await page.waitForFunction(() => document.querySelector('.expedition-karte').hidden);
 assert.ok((await sichtbar()).includes('bisie') && (await sichtbar()).includes('katanga'));
 // Einführung schlägt nur Erkundetes vor: Ladekabel aus Europa + Afrika
@@ -292,4 +334,4 @@ assert.deepEqual([zert.siedlung.upg, zert.siedlung.barren], [4, 6]);
 
 assert.deepEqual(errors, []);
 await browser.close();
-console.log('PASS Siedlung: Start-Wahl, Fällen, Bauen, Prüfung, Schwierigkeit, Winter (Hütten heizen), Frühling (Wald wächst nach), Ötzi, Verbesserungen (Bogen, Hund), Stall, Rind + Pflug, Vorräte + Speicher, Pfahlbau, Abbauen, Barren + Kapitel-Kauf, Hortfund, Kapitel der Reihe nach, Fragen vor den Zeitsprüngen, Bronzezeit (Mine, Ofen, Handel, Bronze 9:1), Bronze-/Eisen-Kapitel, Zeitsprung, Nebel + Expedition Afrika, Jäger/Wild, Expeditions-Hinweis, +CHF, Holzlager, Dorf besuchen, Zertifikat');
+console.log('PASS Siedlung: Start-Wahl, Nebel-Wand + Kundschafter, Fällen, Bauen, Prüfung, Schwierigkeit, Winter (Hütten heizen), Frühling (Wald wächst nach), Ötzi, Verbesserungen (Bogen, Hund), Stall, Rind + Pflug, Vorräte + Speicher, Pfahlbau, Abbauen, Barren + Kapitel-Kauf, Hortfund, Kapitel der Reihe nach + an Expeditionen, Fragen vor den Zeitsprüngen, Bach + Brücke + Haselnüsse, Bronzezeit (Mine, Ofen, Handel, Bronze 9:1), Bronze-/Eisen-Kapitel, Zeitsprung, Nebel + Expedition Afrika, Jäger/Wild + Jäger-Sicht, Expeditions-Hinweis, +CHF, Holzlager, Dorf besuchen, Zertifikat');

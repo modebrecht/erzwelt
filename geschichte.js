@@ -30,7 +30,12 @@
   const setzen = (id, wert) => { (S.geschichte ||= {})[id] = wert; };
   const betrag = () => chf(BELOHNUNG);
   const vorgaenger = id => KAPITEL[KAPITEL.indexOf(id) - 1];
-  const erreichbar = id => !vorgaenger(id) || stand(vorgaenger(id)) >= 1;
+  // Kapitel der Gegenwart öffnen sich erst, wenn die Firma die Region erkundet hat (nebel.js)
+  const REGION = {goldkueste:"afrika", kongo:"afrika", konflikt:"afrika", potosi:"suedamerika", chile:"suedamerika", lithium:"suedamerika", selten:"asien"};
+  const regionOffen = id => !REGION[id] || !S.nebel || (S.nebel.offen || []).includes(REGION[id]);
+  const regionName = id => textVon("nebel.region." + REGION[id]);
+  const erreichbar = id => stand(id) !== undefined || ((!vorgaenger(id) || stand(vorgaenger(id)) >= 1) && regionOffen(id));
+  const vorgaengerFertig = id => !vorgaenger(id) || stand(vorgaenger(id)) >= 1;
   const SD = () => window.__erzweltSiedlung;
   // Preis: null = gratis; {barren:n} während der Siedlung; sonst {chf}
   function preis(id){
@@ -203,7 +208,7 @@
     const zeilen = KAPITEL.map((id, i) => {
       const s = stand(id), fertig = s >= 1, zu = !erreichbar(id);
       const marke = fertig ? `<span class="gs-marke ok">✓ ${t("gelesen")}</span>`
-        : zu ? `<span class="gs-marke zu">${t("gesperrt", {nr:i})}</span>`
+        : zu ? `<span class="gs-marke zu">${vorgaengerFertig(id) ? t("gesperrt-region", {region:regionName(id)}) : t("gesperrt", {nr:i})}</span>`
         : !bezahlt(id) ? `<span class="gs-marke">${t("oeffnen-fuer", {preis:preisText(preis(id)), betrag:betrag()})}</span>`
         : s === 0 ? "" : `<span class="gs-marke">${t("offen", {betrag:betrag()})}</span>`;
       return `<button type="button" class="gs-kapitel${fertig ? " fertig" : ""}${zu ? " zu" : ""}" data-geschichte="${id}">
@@ -241,6 +246,10 @@
   }
   // Gesperrt: erst das vorherige Kapitel, dann bezahlen (Barren oder CHF)
   function sperrkarte(id){
+    if (!erreichbar(id) && vorgaengerFertig(id)){
+      return `<section class="karte gs-sperre"><p>${t("zuerst-region", {region:regionName(id)})}</p>
+        <button type="button" class="cta" data-gs-region="${REGION[id]}">${t("zur-expedition", {region:regionName(id)})}</button></section>`;
+    }
     if (!erreichbar(id)){
       const v = vorgaenger(id);
       return `<section class="karte gs-sperre"><p>${t("zuerst", {nr:KAPITEL.indexOf(v) + 1, titel:t(v + ".titel")})}</p>
@@ -281,6 +290,13 @@
   document.addEventListener("click", e => {
     const k = e.target.closest && e.target.closest("[data-geschichte]");
     if (k){ kapitelZeigen(k.dataset.geschichte); return; }
+    const reg = e.target.closest && e.target.closest("[data-gs-region]");
+    if (reg){
+      lupe.querySelector(".xzu")?.click();
+      if (typeof blattZu === "function") blattZu();
+      setTimeout(() => window.__erzweltNebel?.regionZeigen?.(reg.dataset.gsRegion), 120);
+      return;
+    }
     const kauf = e.target.closest && e.target.closest("[data-gs-kaufen]");
     if (kauf){ if (!kauf.disabled) kaufen(kauf.dataset.gsKaufen); return; }
     const b = e.target.closest && e.target.closest("[data-gs-antwort]");
@@ -347,6 +363,6 @@
   `;
   document.head.append(stil);
 
-  window.__erzweltGeschichte = {version:VERSION, kapitel:KAPITEL, richtig:RICHTIG, stand, kapitelZeigen, preis, erreichbar, bezahlt, kaufen,
+  window.__erzweltGeschichte = {version:VERSION, kapitel:KAPITEL, richtig:RICHTIG, stand, kapitelZeigen, preis, erreichbar, bezahlt, kaufen, regionOffen,
     fortschritt:() => ({n:KAPITEL.filter(id => stand(id) >= 1).length, gesamt:KAPITEL.length})};
 })();

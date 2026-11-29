@@ -23,8 +23,8 @@
   const VERSION = 1;
   const SP = 8, ZE = 12, N = SP * ZE;          // Spalten, Zeilen, Felder
   const R = 24, W3 = Math.sqrt(3) * R;          // Sechseck-Radius (spitz oben)
-  const TYPEN = "wdglbfe";                      // Wald, dicht, Wiese (grass), Lichtung, Bach, Fels, Erz im Fels
-  const GEBAEUDE = ["feuer", "huette", "brunnen", "feld", "jaeger", "holzfaeller", "lager", "mine", "ofen", "handel", "stall", "speicher", "raeucher"];
+  const TYPEN = "wdglbfeh";                     // Wald, dicht, Wiese (grass), Lichtung, Bach, Fels, Erz im Fels, Haselstrauch
+  const GEBAEUDE = ["feuer", "huette", "brunnen", "feld", "jaeger", "holzfaeller", "lager", "mine", "ofen", "handel", "stall", "speicher", "raeucher", "bruecke"];
   const MIT_PERSON = ["brunnen", "feld", "jaeger", "stall", "holzfaeller", "mine", "ofen", "handel"];
   const WERTE = {
     start:{holz:15, wasser:15, nahrung:15, leute:3},
@@ -43,7 +43,7 @@
     sommerS:90, winterS:30, winterWarnS:10,
     // Im Winter heizt jede Hütte halb so viel wie das Feuer (Matty: Einfach nicht überfordern);
     // im Frühling wachsen bis 2 leere Lichtungen am Rand wieder zu Wald (der Wald ist sonst endlich: 550–670 Holz)
-    huetteHeizen:.5, nachwachsen:2,
+    huetteHeizen:.5, jaegerSicht:2, nussNahrung:15, nussS:60,
     // Stall: Ziegen und Schafe, .35 Nahrung/s auch im Winter. Verbesserungen: je +50 %.
     // Barren: 5 Bronze → 1 Barren; Händler: 1 Barren → 15 Nahrung; übrige Barren werden beim Zeitsprung
     // zum Hortfund (je CHF 5000, höchstens 20 Barren)
@@ -79,9 +79,10 @@
   // Schwierigkeit (Matty, 29.11.2026): Startvorrat, Verbrauch, Wachsen; Feuerholz im Winter +50 % / +100 % / +200 %
   const STUFEN = {
     // vorrat: sicher gelagert ohne Speicher · verderb: Faktor fürs Verderben · einladen: Nahrung für die erste Einladung
-    einfach:{start:25, verbrauch:.7, wachsenS:20, winter:1.5, vorrat:40, verderb:.5, einladen:15},
-    mittel:{start:15, verbrauch:1, wachsenS:25, winter:2, vorrat:30, verderb:1, einladen:20},
-    schwer:{start:10, verbrauch:1.25, wachsenS:30, winter:3, vorrat:20, verderb:1.5, einladen:25}
+    // kunde: Kundschafter (Nahrung, Sekunden unterwegs, Felder) · bruecke: Holz · wald: Felder, die im Frühling nachwachsen
+    einfach:{start:25, verbrauch:.7, wachsenS:20, winter:1.5, vorrat:40, verderb:.5, einladen:15, kunde:{n:5, s:3, felder:4}, bruecke:10, wald:3},
+    mittel:{start:15, verbrauch:1, wachsenS:25, winter:2, vorrat:30, verderb:1, einladen:20, kunde:{n:10, s:5, felder:3}, bruecke:15, wald:2},
+    schwer:{start:10, verbrauch:1.25, wachsenS:30, winter:3, vorrat:20, verderb:1.5, einladen:25, kunde:{n:15, s:8, felder:3}, bruecke:20, wald:1}
   };
   const stufe = () => STUFEN[typeof S !== "undefined" && S && S.schwierigkeit] || STUFEN.mittel;
   const t = (k, w) => textVon("siedlung." + k, w);
@@ -115,13 +116,17 @@
     const fels = [...Array(SP).keys()].map(c => idx(c, 1)).filter(i => typ[i] === "f" && cr(i)[0] >= 3);
     const erz = fels.length >= 2 ? fels.sort(() => z() - .5).slice(0, 2) : [idx(4, 1), idx(5, 1)];
     for (const i of erz) typ[i] = "e";
-    // Bach von oben nach unten, links vom Lager
-    let c = 1;
+    // Bach von oben nach unten, links vom Lager – durchgehend (Lücken geschlossen), damit er eine Grenze ist
+    let c = 1 + (z() < .5 ? 1 : 0), vorher = -1;
     for (let r = 0; r < ZE; r++){
-      c = Math.max(0, Math.min(2, c + (z() < .33 ? -1 : z() < .5 ? 1 : 0)));
+      c = Math.max(1, Math.min(2, c + (z() < .33 ? -1 : z() < .5 ? 1 : 0)));
       let i = idx(c, r);
       if (abstand(i, START) <= 1) i = idx(Math.max(0, c - 1), r);
-      typ[i] = "b";
+      if (vorher >= 0 && !nachbarn(vorher).includes(i)) typ[idx(cr(vorher)[0], r)] = "b";   // gleiche Spalte ist immer Nachbar
+      typ[i] = "b"; vorher = i;
+      // kleiner See in der Mitte (Platz für Pfahlbauten)
+      const see = idx(cr(i)[0] + 1, r);
+      if (r >= 5 && r <= 7 && see >= 0 && abstand(see, START) >= 2 && !"fe".includes(typ[see])) typ[see] = "b";
     }
     // ein paar Wiesen im Wald
     for (let k = 0; k < 7; k++){
@@ -129,6 +134,11 @@
       if ("wd".includes(typ[i]) && cr(i)[1] > 1) typ[i] = "g";
     }
     for (const j of [START, ...nachbarn(START)]) typ[j] = "l";
+    // Haselsträucher: nur hinter dem Bach (nicht ohne Brücke erreichbar)
+    const drin = new Set([START]), weg = [START];
+    while (weg.length){ const i = weg.pop(); for (const j of nachbarn(i)) if (!drin.has(j) && !"bfe".includes(typ[j])){ drin.add(j); weg.push(j); } }
+    const hinten = [...Array(N).keys()].filter(i => !drin.has(i) && "wdg".includes(typ[i]) && cr(i)[1] >= 3).sort(() => z() - .5);
+    for (const i of hinten.slice(0, 2)) typ[i] = "h";
     return typ.join("");
   }
   function neu(){
@@ -136,7 +146,7 @@
     return {v:VERSION, aktiv:true, fertig:false, epoche:1, seed, typ:neueKarte(seed), geb:{[START]:"feuer"},
       arbeit:{}, liste:[], ...WERTE.start, holz:stufe().start, wasser:stufe().start, nahrung:stufe().start, jahr:0, wachsen:0, axt:0, zeit:0, gefaellt:0, maxLeute:WERTE.start.leute,
       erz:0, kupfer:0, zinn:0, bronze:0, bronzeGesamt:0, handel:0, upg:{}, barren:0, barrenGesamt:0, eingeladen:0,
-      name:DORFNAMEN[seed % DORFNAMEN.length]};
+      name:DORFNAMEN[seed % DORFNAMEN.length], erkundet:[], kunde:null, nuss:{}};
   }
 
   /* ---------- Zustand lesen ---------- */
@@ -159,12 +169,20 @@
     const s = new Set();
     for (let i = 0; i < N; i++) if (abstand(i, START) <= 2) s.add(i);
     for (const i of err){ s.add(i); for (const j of nachbarn(i)) s.add(j); }
+    // Jäger kennen den Wald rundherum; Kundschafter haben Felder erkundet
+    for (const [k, g] of Object.entries(Z().geb)) if (g === "jaeger") for (let i = 0; i < N; i++) if (abstand(i, +k) <= WERTE.jaegerSicht) s.add(i);
+    for (const i of Z().erkundet || []) s.add(i);
     // Bronzezeit: die Berge mit dem grünen Erz sieht man schon von weitem – das Ziel ist klar
     if (Z().epoche >= 2) for (let i = 0; i < N; i++) if ("fe".includes(typ(i))) s.add(i);
     return s;
   }
   const faellbar = (i, err) => "wd".includes(typ(i)) && nachbarn(i).some(j => err.has(j));
   const baubar = (i, err) => err.has(i) && !geb(i) && (typ(i) === "l" || typ(i) === "g");
+  const brueckebar = (i, err) => typ(i) === "b" && !geb(i) && nachbarn(i).some(j => err.has(j));
+  const nussBereit = i => ((Z().nuss || {})[i] || 0) <= Z().zeit;
+  // Kundschafter: nur zu Nebelfeldern direkt am Rand des Sichtbaren
+  const amNebelrand = (i, sicht) => !sicht.has(i) && nachbarn(i).some(j => sicht.has(j));
+  const sammelbar = (i, err) => typ(i) === "h" && nachbarn(i).some(j => err.has(j));
   const minebar = (i, err) => Z().epoche >= 2 && typ(i) === "e" && !geb(i) && nachbarn(i).some(j => err.has(j));
   const platz = () => WERTE.platzFeuer + WERTE.platzHuette * anzahl("huette");
   const holzPlatz = () => WERTE.lagerBasis + WERTE.lagerPlus * anzahl("lager");
@@ -197,7 +215,7 @@
   const vorratSchutz = () => stufe().vorrat + WERTE.speicherPlus * anzahl("speicher") + WERTE.raeucherPlus * anzahl("raeucher") * (hat("salz") ? 2 : 1);
   const naechstesUpg = g => UPG.find(u => u.geb === g && u.ep <= Z().epoche && !hat(u.id) && (!u.nach || hat(u.nach)));
   const leisten = k => Object.entries(k).every(([r, n]) => (Z()[r] || 0) >= n);
-  const abbauHolz = g => Math.floor((WERTE.kosten[g] || 0) / 2);
+  const abbauHolz = g => Math.floor((g === "bruecke" ? stufe().bruecke : WERTE.kosten[g] || 0) / 2);
   const dorf = () => esc(Z().name || DORFNAMEN[0]);
   const einladenKosten = () => ({nahrung:Math.min(WERTE.einladenMax, stufe().einladen + WERTE.einladenPlus * (Z().eingeladen || 0)), wasser:WERTE.einladenWasser});
   // Warum gerade niemand zuzieht (null = es wächst)
@@ -264,7 +282,8 @@
 
   /* ---------- Bilder (eigene SVG) ---------- */
   const HEX = [0,1,2,3,4,5].map(k => { const a = Math.PI / 180 * (60 * k - 90); return (R * Math.cos(a)).toFixed(2) + "," + (R * Math.sin(a)).toFixed(2); }).join(" ");
-  const FARBE = {w:"#5c9a45", d:"#467f37", g:"#a3cb6f", l:"#dcc690", b:"#5aa9d9", f:"#a3abb0", e:"#a3abb0"};
+  const FARBE = {w:"#5c9a45", d:"#467f37", g:"#a3cb6f", l:"#dcc690", b:"#5aa9d9", f:"#a3abb0", e:"#a3abb0", h:"#8fbf5f"};
+  const HEX_GROSS = [0,1,2,3,4,5].map(k => { const a = Math.PI / 180 * (60 * k - 90); return (R * 1.08 * Math.cos(a)).toFixed(2) + "," + (R * 1.08 * Math.sin(a)).toFixed(2); }).join(" ");
   const baum = (x, y, k = 1, dunkel = false) => `<g transform="translate(${x} ${y}) scale(${k})">
       <rect x="-1.4" y="4" width="2.8" height="4.5" rx=".8" fill="#6b4a2b"/>
       <path d="M0 -10 L7 3 H-7Z" fill="${dunkel ? "#2c5e2a" : "#367a31"}"/><path d="M0 -14 L5.5 -3 H-5.5Z" fill="${dunkel ? "#3a7334" : "#4b9440"}"/>
@@ -345,6 +364,16 @@
       <g transform="translate(6 -6)"><ellipse cx="0" cy="0" rx="4" ry="2.6" fill="#9c7a55"/><path d="M3 -1 l2.4 -1.6 l.6 2.4Z" fill="#9c7a55"/>
         <path d="M4.6 -2.4 Q3.4 -6 1.6 -5.4" fill="none" stroke="#5e4a36" stroke-width=".9" stroke-linecap="round"/><path d="M-2 2.4 v2.4 M2 2.4 v2.4" stroke="#5e4a36" stroke-width="1"/>
         <path d="M5.4 0 l.4 1.8" stroke="#5e4a36" stroke-width=".7"/></g></symbol>
+    <filter id="sd-weich" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur stdDeviation="3.2"/></filter>
+    <symbol id="sd-h" viewBox="-24 -24 48 48"><g fill="#3f7d32"><circle cx="-8" cy="2" r="7"/><circle cx="2" cy="-4" r="8"/><circle cx="9" cy="4" r="7"/><circle cx="0" cy="7" r="7"/></g>
+      <g fill="#5a9a43"><circle cx="-6" cy="0" r="4"/><circle cx="4" cy="-6" r="4.5"/><circle cx="9" cy="2" r="3.5"/></g>
+      <g fill="#b98a4a" stroke="#7a5532" stroke-width=".7"><circle cx="-3" cy="5" r="2.2"/><circle cx="1" cy="6.5" r="2.2"/><circle cx="6" cy="-1" r="2"/><circle cx="-7" cy="-3" r="2"/></g></symbol>
+    <symbol id="sd-bruecke" viewBox="-24 -24 48 48"><g stroke="#5a3a1c" stroke-width="1.2"><path d="M-16 -7 H16 M-16 7 H16"/></g>
+      <g fill="#a57240" stroke="#6b4a2b" stroke-width=".8">${[-14, -9, -4, 1, 6, 11].map(x => `<rect x="${x}" y="-6" width="4.2" height="12" rx="1"/>`).join("")}</g>
+      <g fill="#6b4a2b"><circle cx="-16" cy="-7" r="1.6"/><circle cx="16" cy="-7" r="1.6"/><circle cx="-16" cy="7" r="1.6"/><circle cx="16" cy="7" r="1.6"/></g></symbol>
+    <symbol id="sd-kundschafter" viewBox="-12 -12 24 24"><circle r="10" fill="#fff6d6" stroke="#f5b73d" stroke-width="1.6"/>
+      <circle cx="0" cy="-4" r="2.4" fill="#f2c18d"/><path d="M-3 -1.4 Q0 -2.6 3 -1.4 L3.4 4 H-3.4Z" fill="#7d5532"/><path d="M4 -6 V6" stroke="#6b4a2b" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M-1.6 4 v3 M1.6 4 v3" stroke="#5a3a1c" stroke-width="1.3" stroke-linecap="round"/></symbol>
     <symbol id="sd-pfahlbau" viewBox="-24 -24 48 48"><path d="M-17 12 q4 -2.4 8 0 t8 0 t8 0 t8 0" stroke="#bfe6fb" stroke-width="1.6" fill="none" stroke-linecap="round"/>
       <g stroke="#6b4a2b" stroke-width="2" stroke-linecap="round"><path d="M-9 2 V13 M-3 2 V12 M3 2 V13 M9 2 V12"/></g>
       <rect x="-13" y="0" width="26" height="3.4" rx="1" fill="#8a6038"/>
@@ -364,7 +393,7 @@
       <g fill="#a57240" stroke="#6b4a2b" stroke-width=".7"><circle cx="-7" cy="8" r="3.2"/><circle cx="0" cy="8" r="3.2"/><circle cx="7" cy="8" r="3.2"/>
         <circle cx="-3.5" cy="2.5" r="3.2"/><circle cx="3.5" cy="2.5" r="3.2"/><circle cx="0" cy="-3" r="3.2"/></g>
       <g fill="#e3c08d"><circle cx="-7" cy="8" r="1.3"/><circle cx="0" cy="8" r="1.3"/><circle cx="7" cy="8" r="1.3"/><circle cx="-3.5" cy="2.5" r="1.3"/><circle cx="3.5" cy="2.5" r="1.3"/><circle cx="0" cy="-3" r="1.3"/></g></symbol>
-    <symbol id="sd-nebel" viewBox="-24 -24 48 48"><g fill="#d8e2e5" opacity=".16"><circle cx="-7" cy="2" r="7"/><circle cx="3" cy="-2" r="8"/><circle cx="9" cy="5" r="6"/></g></symbol>
+    <symbol id="sd-nebel" viewBox="-24 -24 48 48"><g fill="#d8e2e5" opacity=".13"><circle cx="-7" cy="2" r="7"/><circle cx="3" cy="-2" r="8"/><circle cx="9" cy="5" r="6"/></g></symbol>
     <symbol id="sd-axt" viewBox="-12 -12 24 24"><path d="M-6 8 L5 -5" stroke="#6b4a2b" stroke-width="2.6" stroke-linecap="round"/>
       <path d="M2 -9 Q9 -10 9 -2 L4 -1 Q5 -5 1 -5Z" fill="#cfd6db" stroke="#57606a" stroke-width=".8"/></symbol>
   </defs>`;
@@ -418,17 +447,27 @@
 
   function brettZeichnen(){
     const z = Z(), err = erreicht(), sicht = sichtbar(err);
-    const schluessel = z.typ + JSON.stringify(z.geb) + z.liste.join(",") + "|" + auswahl + "|" + z.epoche + "|" + (wild ? wild.i + wild.art : "");
+    const schluessel = z.typ + JSON.stringify(z.geb) + z.liste.join(",") + "|" + auswahl + "|" + z.epoche + "|" + (wild ? wild.i + wild.art : "")
+      + "|" + [...sicht].length + "|" + (z.kunde ? z.kunde.ziel : "") + "|" + JSON.stringify(z.nuss || {});
     if (schluessel === gezeichnet) return;
     gezeichnet = schluessel;
-    let html = DEFS;
+    let html = DEFS, nebel = "", wolken = "", oben = "";
     for (let i = 0; i < N; i++){
       const [x, y] = mitte(i), sieht = sicht.has(i), g = geb(i), ty = typ(i);
-      const kann = sieht && (faellbar(i, err) || baubar(i, err) || minebar(i, err));
-      html += `<g class="sd-feld${kann ? " kann" : ""}${i === auswahl ? " gewaehlt" : ""}" data-i="${i}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">
-        <polygon points="${HEX}" fill="${sieht ? FARBE[ty] : "#26383d"}"/>`;
-      if (sieht){
-        const grund = ty === "e" ? (z.epoche >= 2 && !g ? "e" : "f") : (g ? "l" : ty);
+      const pos = `transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"`;
+      // Nebel: eine zusammenhängende, weiche Wand (alle Nebelfelder in einer weichgezeichneten Gruppe)
+      if (!sieht){
+        nebel += `<g class="sd-feld nebel" data-i="${i}" ${pos}><polygon points="${HEX_GROSS}" fill="#24363b"/></g>`;
+        if ((i * 7 + 3) % 4 === 0) wolken += `<use href="#sd-nebel" ${pos} x="-34" y="-34" width="68" height="68"/>`;
+        if (i === auswahl) oben += `<polygon ${pos} points="${HEX}" fill="none" stroke="#f5b73d" stroke-width="3"/>`;
+        if (z.kunde && z.kunde.ziel === i) oben += `<g class="sd-kunde-marke" ${pos}><use href="#sd-kundschafter" x="-11" y="-11" width="22" height="22"/></g>`;
+        continue;
+      }
+      const kann = faellbar(i, err) || baubar(i, err) || minebar(i, err) || (sammelbar(i, err) && nussBereit(i));
+      html += `<g class="sd-feld${kann ? " kann" : ""}${i === auswahl ? " gewaehlt" : ""}" data-i="${i}" ${pos}>
+        <polygon points="${HEX}" fill="${FARBE[ty]}"/>`;
+      {
+        const grund = ty === "e" ? (z.epoche >= 2 && !g ? "e" : "f") : g === "bruecke" ? "b" : (g ? "l" : ty);
         html += `<use href="#sd-${grund}" x="-24" y="-24" width="48" height="48"/>`;
         if (g) html += `<use href="#sd-${g === "huette" && istPfahlbau(i) ? "pfahlbau" : g}" x="-28" y="-29" width="56" height="56"/>`;
         if (g && UPG.some(u => u.geb === g && hat(u.id))) html += `<use href="#sd-upg-marke" x="8" y="-20" width="12" height="12"/>`;
@@ -438,9 +477,10 @@
             stroke-dasharray="${(anteil * 62.8).toFixed(1)} 62.8" transform="rotate(-90)"/><use href="#sd-axt" x="-8" y="-8" width="16" height="16"/>`;
         }
         if (wild && wild.i === i) html += `<g class="sd-wild"><circle r="15" fill="#fff6d6" opacity=".85"/><use href="#sd-wild-${wild.art}" x="-13" y="-13" width="26" height="26"/></g>`;
-      } else html += `<use href="#sd-nebel" x="-24" y="-24" width="48" height="48"/>`;
+      }
       html += `<polygon class="sd-rand" points="${HEX}"/></g>`;
     }
+    html += `<g class="sd-nebelwand" filter="url(#sd-weich)">${nebel}</g><g class="sd-wolken" pointer-events="none">${wolken}</g>${oben}`;
     const svg = ebene.querySelector(".sd-brett > svg.sd-feldkarte");
     svg.innerHTML = html;
     // Kamera folgt dem Erkundeten: sichtbare Felder plus ein Nebelring, mindestens 5 Felder breit
@@ -469,7 +509,7 @@
     if (!leben.querySelector(".sd-bewohner-ebene")) leben.innerHTML = LEBEN_DEFS + `<g class="sd-bewohner-ebene"></g><g class="sd-traeger-ebene"></g>`;
     const bewohner = leben.querySelector(".sd-bewohner-ebene");
     const orte = [START, ...Object.keys(z.geb).map(Number).filter(i => i !== START && z.geb[i] === "huette"),
-      ...Object.keys(z.geb).map(Number).filter(i => !["feuer", "huette", "mine"].includes(z.geb[i]))];
+      ...Object.keys(z.geb).map(Number).filter(i => !["feuer", "huette", "mine", "bruecke"].includes(z.geb[i]))];
     const n = Math.min(z.leute, 14);
     const stand = n + "|" + orte.join(",");
     if (stand === lebenStand) return;
@@ -578,7 +618,13 @@
     const z = Z(), err = erreicht(), sicht = sichtbar(err), p = personal();
     const i = auswahl;
     let html = "";
-    if (i >= 0 && !sicht.has(i)) html = `<p>${t("nebel")}</p>`;
+    if (i >= 0 && !sicht.has(i)){
+      const k = stufe().kunde;
+      if (z.kunde) html = `<p>${t("nebel")}</p><p class="sd-klein">${t("kundschafter-unterwegs", {s:Math.max(1, Math.ceil(z.kunde.rest))})}</p>`;
+      else if (amNebelrand(i, sicht)) html = `<h3>${t("nebel-titel")}</h3><p>${t("kundschafter-info", {felder:k.felder})}</p>
+        <button type="button" class="sd-knopf" data-sd-tun="kundschafter" ${z.nahrung >= k.n ? "" : "disabled"}>${t("kundschafter-knopf", {n:k.n})}</button>`;
+      else html = `<p>${t("nebel")}</p><p class="sd-klein">${t("nebel-weit")}</p>`;
+    }
     else if (i >= 0 && geb(i)){
       const g = geb(i);
       let status = "";
@@ -632,7 +678,13 @@
       html = minebar(i, err) ? `<h3>${t("geb.mine")}</h3><p>${t("erzfels")}</p><button type="button" class="sd-knopf" data-sd-tun="mine" ${z.holz < WERTE.kosten.mine ? "disabled" : ""}>${t("mine-bauen", {holz:WERTE.kosten.mine})}</button>`
         : `<p>${t("erzfels-weit")}</p>`;
     } else if (i >= 0 && "fe".includes(typ(i))) html = `<p>${t("fels")}</p>`;
-    else if (i >= 0 && typ(i) === "b") html = `<p>${t("bach")}</p>`;
+    else if (i >= 0 && typ(i) === "b") html = `<h3>${t("bach-titel")}</h3><p>${t("bach")}</p>` + (brueckebar(i, err)
+      ? `<button type="button" class="sd-knopf" data-sd-tun="bruecke" ${z.holz >= stufe().bruecke ? "" : "disabled"}>${t("bruecke-bauen", {holz:stufe().bruecke})}</button>` : "");
+    else if (i >= 0 && typ(i) === "h"){
+      const bereit = nussBereit(i), nah = sammelbar(i, err);
+      html = `<h3>${t("hasel-titel")}</h3><p>${t("hasel-info")}</p>` + (!nah ? `<p class="sd-klein">${t("hasel-weit")}</p>`
+        : `<button type="button" class="sd-knopf" data-sd-tun="nuesse" ${bereit ? "" : "disabled"}>${bereit ? t("nuesse-knopf", {n:WERTE.nussNahrung}) : t("nuesse-warten", {s:Math.ceil(z.nuss[i] - z.zeit)})}</button>`);
+    }
     else {
       // Grund fürs Stillstehen erst ab Aufgabe 4 (Hütte), damit er der Anleitung nicht vorgreift
       const grund = wachsGrund(), zeigen = z.epoche >= 2 || aktuellerSchritt() >= 3;
@@ -670,6 +722,27 @@
   function tun(was, wert){
     const z = Z();
     if (was === "abwaehlen"){ auswahl = -1; abbauFrage = -1; alles(); return; }
+    if (was === "bruecke"){
+      const k = stufe().bruecke;
+      if (auswahl < 0 || z.holz < k || !brueckebar(auswahl, erreicht())) return;
+      z.holz -= k; z.geb[auswahl] = "bruecke";
+      melden(t("bruecke-gebaut"), "gut"); window.__erzweltErfolgFeier?.kaufTon?.();
+      auswahl = -1; gezeichnet = ""; speichern(); alles(); return;
+    }
+    if (was === "nuesse"){
+      if (auswahl < 0 || !sammelbar(auswahl, erreicht()) || !nussBereit(auswahl)) return;
+      z.nahrung = Math.min(WERTE.max, z.nahrung + WERTE.nussNahrung);
+      (z.nuss ||= {})[auswahl] = Math.ceil(z.zeit + WERTE.nussS);
+      melden(t("nuesse-gesammelt", {n:WERTE.nussNahrung}), "gut"); window.__erzweltErfolgFeier?.verkaufTon?.();
+      gezeichnet = ""; panelStand = ""; speichern(); alles(); return;
+    }
+    if (was === "kundschafter"){
+      const k = stufe().kunde, sicht = sichtbar(erreicht());
+      if (auswahl < 0 || z.kunde || z.nahrung < k.n || !amNebelrand(auswahl, sicht)) return;
+      z.nahrung -= k.n; z.kunde = {ziel:auswahl, rest:k.s};
+      melden(t("kundschafter-los", {s:k.s}), "");
+      gezeichnet = ""; panelStand = ""; speichern(); alles(); return;
+    }
     if (was === "einladen"){
       const k = einladenKosten();
       if (z.leute >= platz() || !leisten(k)) return;
@@ -768,7 +841,7 @@
   function nachwachsen(){
     const z = Z();
     const orte = [...Array(N).keys()].filter(i => typ(i) === "l" && !geb(i) && !z.liste.includes(i) && abstand(i, START) >= 3 && nachbarn(i).some(j => "wd".includes(typ(j))))
-      .sort((a, b) => abstand(b, START) - abstand(a, START)).slice(0, WERTE.nachwachsen);
+      .sort((a, b) => abstand(b, START) - abstand(a, START)).slice(0, stufe().wald);
     for (const i of orte){ setzeTyp(i, "w"); delete z.arbeit[i]; }
     if (orte.length) gezeichnet = "";
     return orte.length;
@@ -851,6 +924,18 @@
       if (g === "handel" && z.nahrung >= WERTE.handelNahrung){
         z.handel += dt;
         if (z.handel >= handelS()){ z.handel = 0; z.nahrung -= WERTE.handelNahrung; z.zinn = Math.min(WERTE.max, z.zinn + 1); melden(t("zinn-da"), ""); }
+      }
+    }
+    // Kundschafter unterwegs: bei Ankunft werden das Ziel und Nachbarn im Nebel sichtbar
+    if (z.kunde){
+      z.kunde.rest -= dt;
+      if (z.kunde.rest <= 0){
+        const sicht = sichtbar(erreicht()), ziel = z.kunde.ziel;
+        const neu = [ziel, ...nachbarn(ziel).filter(j => !sicht.has(j))].slice(0, stufe().kunde.felder);
+        z.erkundet = [...new Set([...(z.erkundet || []), ...neu])];
+        const fund = neu.some(j => typ(j) === "h") ? t("fund-hasel") : neu.some(j => typ(j) === "e" || typ(j) === "f") ? t("fund-fels") : neu.some(j => typ(j) === "b") ? t("fund-wasser") : "";
+        melden(t("kundschafter-zurueck", {n:neu.length, fund}), "gut");
+        z.kunde = null; gezeichnet = ""; panelStand = "";
       }
     }
     // Pfahlbauten fischen, Räucherhäuser brauchen Holz
@@ -1084,6 +1169,9 @@
     if (!zahlOk(x.wachsen, 0, 100) || !zahlOk(x.zeit, 0, 1e7) || !Number.isInteger(x.gefaellt) || x.gefaellt < 0) return false;
     if (x.jahr !== undefined && !zahlOk(x.jahr, 0, 1e7)) return false;
     if (x.upg !== undefined && (!x.upg || typeof x.upg !== "object" || Array.isArray(x.upg) || Object.entries(x.upg).some(([k, v]) => !UPG.some(u => u.id === k) || v !== true))) return false;
+    if (x.erkundet !== undefined && (!Array.isArray(x.erkundet) || x.erkundet.length > N || x.erkundet.some(i => !Number.isInteger(i) || i < 0 || i >= N))) return false;
+    if (x.kunde !== undefined && x.kunde !== null && (typeof x.kunde !== "object" || !Number.isInteger(x.kunde.ziel) || x.kunde.ziel < 0 || x.kunde.ziel >= N || !zahlOk(x.kunde.rest, -5, 60))) return false;
+    if (x.nuss !== undefined && (!x.nuss || typeof x.nuss !== "object" || Array.isArray(x.nuss) || Object.entries(x.nuss).some(([i, n]) => !/^\d+$/.test(i) || +i >= N || !zahlOk(n, 0, 1e7)))) return false;
     if (x.namen !== undefined && (!Array.isArray(x.namen) || x.namen.length > 200 || x.namen.some(n => !LEUTE_NAMEN.includes(n)))) return false;
     if (x.name !== undefined && (typeof x.name !== "string" || x.name.length > 24 || nameSauber(x.name) !== x.name)) return false;
     for (const k of ["barren", "barrenGesamt", "hort", "eingeladen"]) if (x[k] !== undefined && (!Number.isInteger(x[k]) || x[k] < 0 || x[k] > 1e6)) return false;
@@ -1229,7 +1317,7 @@
   document.head.append(stil);
 
   window.__erzweltSiedlung = {version:VERSION, werte:WERTE, pruefen, starten, neu, neueKarte, erreicht:() => erreicht(), personal:() => personal(),
-    name:() => (S && S.siedlung && S.siedlung.name) || "", vorratSchutz:() => vorratSchutz(), laeuft:() => !!(S && S.siedlung && S.siedlung.aktiv && !S.siedlung.fertig), barren:() => (S.siedlung && S.siedlung.barren) || 0,
+    name:() => (S && S.siedlung && S.siedlung.name) || "", vorratSchutz:() => vorratSchutz(), sicht:() => [...sichtbar(erreicht())], nachbarn, abstand, laeuft:() => !!(S && S.siedlung && S.siedlung.aktiv && !S.siedlung.fertig), barren:() => (S.siedlung && S.siedlung.barren) || 0,
     barrenZahlen:n => { const z = S.siedlung; if (!z || (z.barren || 0) < n) return false; z.barren -= n; aufgabeStand = ""; return true; }, upg:UPG,
     schritt:dt => schritt(dt), istWinter:() => istWinter(), stufe:() => stufe(), feuerProS:() => feuerProS(), wildZeigen:(i, art) => { wild = {i, art, rest:WERTE.wildDa}; gezeichnet = ""; }, wild:() => wild, tun, feldTippen, aktuellerSchritt:() => schritte()[aktuellerSchritt()][0], fragen:FRAGEN, START, N};
 })();

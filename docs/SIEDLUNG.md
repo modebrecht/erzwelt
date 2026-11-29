@@ -82,6 +82,18 @@ Korrigiert: Zeitsprung nach der Eisenzeit «rund 2800 Jahre» (vorher fälschlic
 - Frage 1.3 vor der Bronzezeit: «Was gab es zu Ötzis Zeit noch nicht?» – Hühner (erst um 800 v. Chr.) und Kartoffeln (nach 1500 aus Südamerika).
 - Fehler behoben: Seit der Jahreszeit-Anzeige wurde das Spielfeld ins kleine Jahreszeit-Symbol gezeichnet (Selektor `svg:not(.sd-leben)`), das Brett blieb stehen. Jetzt eigene Klasse `sd-feldkarte`; Test prüft es.
 
+## Schritt 2 «Erkunden» (29.11.2026, Abend)
+| | Einfach | Mittel | Schwer |
+|---|---|---|---|
+| Kundschafter: Kosten / unterwegs / deckt auf | 5 Nahrung / 3 s / 4 Felder | 10 / 5 s / 3 | 15 / 8 s / 3 |
+| Brücke | 10 Holz | 15 | 20 |
+| Wald wächst im Frühling nach | 3 Felder | 2 | 1 |
+| Jäger deckt auf | 2 Felder rundum (alle Stufen) | | |
+- Nebel als eine weiche Wand: alle Nebelfelder in einer weichgezeichneten Gruppe (`.sd-nebelwand`, SVG-Filter), darüber treibende Wolken; gewähltes Nebelfeld golden umrandet.
+- Kundschafter: Nebelfeld am Rand antippen → schicken; bei Ankunft werden Ziel und Nachbarn sichtbar (gespeichert in `erkundet`), Meldung nennt Funde (Haselsträucher, Berg, Wasser). Immer nur einer unterwegs.
+- Karte: Der Bach ist jetzt durchgehend (Lücken geschlossen), mit kleinem See in der Mitte (Pfahlbauten). Hinter dem Bach stehen 2 Haselsträucher (auf 50 geprüften Karten immer 2), erreichbar nur mit Brücke. Nüsse sammeln: +15 Nahrung, dann 60 s nachwachsen. Wald gesamt 490–620 Holz.
+- Kapitel der Gegenwart hängen zusätzlich an Expeditionen: Goldküste, Kongo, Konfliktmineralien nach Afrika; Potosí, Chile, Lithium nach Südamerika; Seltene Erden nach Asien. Sperrkarte mit Knopf «Expedition … zeigen». Ohne Nebel (Start in der Gegenwart) keine Sperre.
+
 ## Fragen vor den Zeitsprüngen (Lernkontrolle)
 - Vor «rund 1000 Jahre später» 2 Fragen, vor «rund 2800 Jahre später» 3 Fragen – zu dem, was das Kind im Dorf selbst erlebt hat (Vorräte, Kupferbeil, Handel/Zinn, Schmelzofen, Kette Mine → Verarbeitung → Produkt).
 - Falsch: Antwort durchgestrichen, Hinweis ohne Lösung, nochmals wählen (kein Abzug). Richtig: kurze Erklärung, «Weiter».
