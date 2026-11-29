@@ -31,14 +31,16 @@
   /* ---------- Orte ---------- */
   const minenDef = id => MINEN.find(d => d.id === id);
   const raffDef = id => RAFF_ORTE.find(d => d.id === id);
-  const guenstigsteMine = k => MINEN.filter(d => d.mat === k).sort((a, b) => a.erschliessung - b.erschliessung)[0];
+  // Epoche 3 (nebel.js): nur Orte ausserhalb des Nebels vorschlagen
+  const sichtbar = (art, id) => !window.__erzweltNebel || window.__erzweltNebel.offen(art, id);
+  const guenstigsteMine = k => { const l = MINEN.filter(d => d.mat === k).sort((a, b) => a.erschliessung - b.erschliessung); return l.find(d => sichtbar("mine", d.id)) || l[0]; };
   const quelle = k => materialMine(k) || guenstigsteMine(k).id;
-  const raffId = () => Object.keys(S.raff)[0] || [...RAFF_ORTE].sort((a, b) => a.bau - b.bau)[0].id;
+  const raffId = () => { if (Object.keys(S.raff)[0]) return Object.keys(S.raff)[0]; const l = [...RAFF_ORTE].sort((a, b) => a.bau - b.bau); return (l.find(r => sichtbar("raff", r.id)) || l[0]).id; };
   const fabLand = () => {
     const eigene = S.fabriken.find(f => f.produkt === START_PRODUKT);
     if (eigene) return eigene.land;
     const rl = raffDef(raffId())?.land;
-    return FAB_ORTE.includes(rl) ? rl : FAB_ORTE[0];
+    return FAB_ORTE.includes(rl) && sichtbar("fab", rl) ? rl : (FAB_ORTE.find(l => sichtbar("fab", l)) || FAB_ORTE[0]);
   };
   const fabIndex = () => S.fabriken.findIndex(f => f.produkt === START_PRODUKT);
   const ortName = (art, id) => art === "mine" ? minenDef(id).ort : art === "raff" ? raffDef(id).ort : (LAND[id].fabrik || LAND[id].name);

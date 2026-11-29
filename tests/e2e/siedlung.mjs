@@ -83,6 +83,25 @@ await page.waitForFunction(() => document.getElementById('siedlung').hidden && t
 assert.equal(await page.evaluate(() => S.siedlung.fertig), true);
 assert.equal(await page.evaluate(() => S.tutorial), 0);
 
+// Epoche 3: Start in Europa, Rest unter Nebel; Expedition nach Afrika vor dem Tutorial
+assert.deepEqual(await page.evaluate(() => S.nebel), {offen:['europa'], unterwegs:null});
+await page.waitForFunction(() => !document.querySelector('.expedition-karte').hidden);
+assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('quest')).visibility), 'hidden', 'Tutorial-Karte wartet');
+const sichtbar = () => page.evaluate(() => [...document.querySelectorAll('#welt .pin')].filter(p => !p.classList.contains('im-nebel')).map(p => p.dataset.id).sort());
+assert.deepEqual(await sichtbar(), ['deutschland', 'distomo', 'portugal', 'r_de', 'r_pori']);
+const kasse = await page.evaluate(() => S.kasse);
+await page.locator('.expedition-karte [data-nb-mission]').click();
+assert.equal(await page.evaluate(() => S.nebel.unterwegs.region), 'afrika');
+assert.equal(await page.evaluate(() => S.kasse), kasse - 50000);
+for (let i = 0; i < 5; i++) await page.evaluate(() => window.__erzweltTagTeile.nebel());
+assert.deepEqual(await page.evaluate(() => S.nebel), {offen:['europa', 'afrika'], unterwegs:null});
+await page.waitForFunction(() => document.querySelector('.expedition-karte').hidden);
+assert.ok((await sichtbar()).includes('bisie') && (await sichtbar()).includes('katanga'));
+// Einführung schlägt nur Erkundetes vor: Ladekabel aus Europa + Afrika
+assert.deepEqual(await page.evaluate(() => TUTORIAL.filter(t => t.kauf).map(t => t.kauf().id)), ['katanga', 'boke', 'bisie', 'r_pori', 'deutschland']);
+assert.equal(await page.evaluate(() => __erzweltNebel.pruefen(S.nebel)), true);
+assert.equal(await page.evaluate(() => __erzweltNebel.pruefen({offen:['mars']})), false);
+
 assert.deepEqual(errors, []);
 await browser.close();
-console.log('PASS Siedlung: Start-Wahl, Fällen, Bauen, Prüfung, Ötzi, Bronzezeit (Mine, Ofen, Handel, Bronze 9:1), Bronze-/Eisen-Kapitel, Zeitsprung');
+console.log('PASS Siedlung: Start-Wahl, Fällen, Bauen, Prüfung, Ötzi, Bronzezeit (Mine, Ofen, Handel, Bronze 9:1), Bronze-/Eisen-Kapitel, Zeitsprung, Nebel + Expedition Afrika');

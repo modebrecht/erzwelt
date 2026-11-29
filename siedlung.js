@@ -546,9 +546,12 @@
   function beenden(){
     const z = Z();
     z.fertig = true; z.aktiv = false;
+    S.nebel = {offen:["europa"], unterwegs:null};   // Epoche 3: Start in Europa, Rest unter Nebel (nebel.js)
     ebene.querySelector(".sd-zeitsprung").hidden = true;
     ebene.hidden = true; document.body.classList.remove("siedlung-auf");
     speichern(); tempoSetzen(1); zeichnen();
+    window.__erzweltNebel?.zeichnen();
+    setTimeout(() => window.__erzweltNebel?.europaZeigen(), 50);
   }
 
   // Wahl im Schwierigkeits-Dialog: Steinzeit-Siedlung oder Gegenwart

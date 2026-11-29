@@ -7,7 +7,7 @@ Geschichte der Rohstoffe als Epochen; jede Epoche wird über ein Geschichtskapit
 |---|---|---|---|
 | 1 Siedlung (Steinzeit, Alpen) | **gebaut** (`siedlung.js`) | Sechseck-Karte mit Wald und Nebel; Lagerfeuer, Brunnen, Feld, Hütte, Holzfäller; Steinbeil → geschliffenes Steinbeil → Kupferbeil | 10 Leute + Kapitel «Ötzi» richtig |
 | 2 Metall (Bronzezeit) | **gebaut** | gleiche Karte, Berge mit grünem Kupfererz sichtbar; Weg freifällen, Mine, Schmelzofen (Erz + Holz → Kupfer), Handelsplatz (2 Nahrung → 1 Zinn von weit her), Bronze 9 Kupfer + 1 Zinn → 10, Bronzeaxt (30 Bronze, ×2,5) | Kapitel «Bronze» und «Eisen» (Eisenaxt ×3) |
-| 3 Welt (heute) | bestehendes Spiel | Start Europa, Nebel über anderen Kontinenten, neue Zinnmine Bisie (DR Kongo), Ladekabel aus Europa + Afrika | – |
+| 3 Welt (heute) | **gebaut** (`nebel.js`) | Start Europa, Sechseck-Nebel über den anderen Kontinenten, Expeditionen (Afrika CHF 50'000 / 5 Tage, übrige 120–150'000 / 8–10 Tage), Expeditions-Aufgabe vor dem Tutorial, neue Zinnmine Bisie (DR Kongo); Einführung schlägt nur Erkundetes vor → Ladekabel: Katanga, Boké, Bisie (Afrika) + Raffinerie Pori, Fabrik Dresden (Europa) | – |
 
 ## Regeln Epoche 1
 - Sanftes Überleben: ohne Wasser/Nahrung/Holz wächst das Dorf nicht, Durst halbiert die Arbeit. Niemand stirbt.
@@ -22,6 +22,12 @@ Geschichte der Rohstoffe als Epochen; jede Epoche wird über ein Geschichtskapit
 ## Dauer (Simulation, schneller Spieler)
 - Epoche 1 ≈ 3,5–4 min, Epoche 2 ≈ 2,5 min; Klasse geschätzt zusammen 15–20 min inkl. drei Kapitel.
 
+## Epoche 3 – Regeln
+- Nur Spiele über die Siedlung haben Nebel (`S.nebel`); «Gegenwart» direkt = klassisches Spiel ohne Nebel (alle Tests).
+- Pins unter Nebel sind ausgeblendet; Kamera fährt nie in den Nebel (Ziel-Fokus und zeigeAuf zeigen dann Europa + Afrika-Knopf).
+- Expeditions-Karte unten über der Leiste (oben lässt sich die Karte nicht weiter herunterziehen – Europa liegt am oberen Rand).
+- Erste Kette kostet ≈ CHF 770'000 statt 505'000 (Expedition + Raffinerie Pori teurer als Guangzhou); Startkapital 1,25 Mio reicht.
+- Bisie: Erschliessung 115'000 (> Bangka 110'000), damit das klassische Tutorial weiter Bangka vorschlägt.
+
 ## Nächste Schritte
-- Epoche 3: Nebel in Sechsecken über der Weltkarte, Start in Europa, Expeditionen; Zinnmine Bisie ergänzen.
 - Danach: «+CHF» über Fabriken, Auftragsbrett, sichtbar wachsende Standorte.

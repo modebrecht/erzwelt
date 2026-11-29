@@ -109,3 +109,4 @@ Bei Unterrichtsfragen zu aktuellen Produktionsanteilen oder Marktanteilen sollte
   [Avataaars](https://avataaars.com/) von Pablo Stanley, Lizenz: frei für private und
   kommerzielle Nutzung. Erzeugt mit [DiceBear](https://www.dicebear.com/) 9
   (`@dicebear/avataaars`, Code unter MIT-Lizenz) mit festen Einstellungen.
+- Bisie (DR Kongo, Zinn): Lage 1°2′S 27°44′E (Wikipedia «Bisie»); Produktion 2025 18'576 t Zinn, Stillstand März–April 2025 wegen M23 (International Tin Association, Jan. 2026; Mining Technology, April 2025); ≈ 6 % der Weltproduktion (SMM, April 2025). Abgerufen 29.11.2026.

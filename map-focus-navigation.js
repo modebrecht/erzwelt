@@ -90,6 +90,8 @@
     const run=()=>{
       if (S !== spiel || !spielAktiv) return true;
       const pin=pinFor(t);if(!pin||typeof sicht==="undefined"||typeof welt==="undefined"||typeof ansicht==="undefined")return false;
+      // Ziel unter Nebel (nebel.js): nicht hinfahren, Europa und den Expeditions-Knopf zeigen
+      if(pin.classList.contains("im-nebel")){window.__erzweltNebel?.europaZeigen();return true;}
       const px=pin.offsetLeft+pin.offsetWidth/2;
       const py=pin.offsetTop+Math.min(28,pin.offsetHeight/2);
       const minZoom=Math.max(sicht.clientWidth/(typeof KARTE_B!=="undefined"?KARTE_B:1000),.95);
