@@ -12,6 +12,8 @@
    - Erscheint nur, wenn die Karte offen ist, und nicht direkt auf einem Pin.
    - Der Bonus zählt als Einnahme (Kasse und Etappengewinn).
    - Nichts davon wird gespeichert ausser dem Bonus selbst.
+   - Das Tieralbum gilt pro Gerät (META.tierAlbum) für alle Spielstände; jeder Spielstand
+     trägt eine Kopie (S.tierAlbum), damit Export/Import es mitnimmt. Beim Laden wird zusammengeführt.
    ============================================================ */
 (function(){
   const ABSTAND_S = 120;      // laufende Sekunden zwischen zwei Tieren
@@ -41,6 +43,20 @@
   };
   const ALLE = Object.values(TIERE).flat();
   const ALLE_NAMEN = [...new Set(ALLE.map(t => t[1]))];
+
+  /* Album pro Gerät: höchste Anzahl aus Gerät und Spielstand gewinnt, beide werden gleich */
+  function albumAbgleichen(){
+    if (typeof S === "undefined" || !S) return {};
+    const geraet = (META.tierAlbum && typeof META.tierAlbum === "object") ? META.tierAlbum : {};
+    const zusammen = {...geraet};
+    for (const [n, k] of Object.entries(S.tierAlbum || {})) zusammen[n] = Math.max(zusammen[n] || 0, k);
+    const neu = JSON.stringify(zusammen) !== JSON.stringify(geraet);
+    if (neu){ META.tierAlbum = zusammen; metaSpeichern(); }
+    // Spielstand nur ersetzen, wenn ihm etwas fehlt (sonst bleibt dasselbe Objekt)
+    const s = S.tierAlbum || {};
+    if (Object.keys(zusammen).some(n => s[n] !== zusammen[n])) S.tierAlbum = {...zusammen};
+    return S.tierAlbum || (S.tierAlbum = {});
+  }
 
   const kartenPunkt = (lon, lat) => [(lon + 180) / 360 * KARTE_B, (78 - lat) / 138 * KARTE_H];
   let gelaufen = 0, tier = null, tierRest = 0;
@@ -108,7 +124,7 @@
     // zufällige Reihenfolge, das erste Tier mit freiem, sichtbarem Platz kommt.
     // Meist zuerst fehlende Tiere: rein zufällig bräuchte ein volles Album (38 Tiere)
     // rund 7 Stunden Spielzeit, so etwa 2 Stunden (Simulation 29.11.2026).
-    const album = S.tierAlbum || {};
+    const album = albumAbgleichen();
     const misch = l => l.sort(() => Math.random() - .5);
     const fehlt = misch(ALLE.filter(t => !album[t[1]])), da = misch(ALLE.filter(t => album[t[1]]));
     const liste = Math.random() < NEU_BEVORZUGT ? fehlt.concat(da) : misch(ALLE.slice());
@@ -160,9 +176,11 @@
     setTimeout(() => bonus.remove(), 1500);
     weg();
     window.__erzweltErfolgFeier?.verkaufTon?.();
-    const album = (S.tierAlbum ||= {});
+    const album = albumAbgleichen();
     const neu = !album[name];
     album[name] = Math.min(9999, (album[name] || 0) + 1);
+    META.tierAlbum = {...album};
+    metaSpeichern();
     notiz(textVon("tiere.gefunden", {zeichen, tier:name, ort, betrag:chf(betrag)})
       + (neu ? " " + textVon("tiere.neuImAlbum", {anzahl:Object.keys(album).length, gesamt:ALLE_NAMEN.length}) : ""), "gut");
     speichern();
@@ -174,6 +192,7 @@
     document.visibilityState === "visible" && !tutorialLaeuft();
   setInterval(() => {
     if (!spielAktiv) { if (tier) weg(); gelaufen = 0; return; }
+    albumAbgleichen();
     if (!laeuft()) return;
     if (tier){
       if (--tierRest <= 0) weg();
@@ -186,9 +205,9 @@
   /* ---------- Tieralbum im Wissen-Reiter (module/seiten.js) ---------- */
   const GRUPPE = {afrika:"Afrika", suedamerika:"Südamerika", nordamerika:"Nordamerika", europa:"Europa",
     asien:"Asien", australien:"Australien", arktis:"Arktis", pinguine:"Pinguine", ozean:"Ozean"};
-  window.__erzweltTiere = Object.assign(window.__erzweltTiere || {}, {fortschritt:() => ({n:ALLE_NAMEN.filter(n => (S.tierAlbum || {})[n]).length, gesamt:ALLE_NAMEN.length})});
+  window.__erzweltTiere = Object.assign(window.__erzweltTiere || {}, {fortschritt:() => ({n:ALLE_NAMEN.filter(n => albumAbgleichen()[n]).length, gesamt:ALLE_NAMEN.length})});
   (window.__erzweltSeitenTeile ||= {}).tierAlbum = function(html){
-    const album = S.tierAlbum || {};
+    const album = albumAbgleichen();
     const gefunden = ALLE_NAMEN.filter(n => album[n]).length;
     const gesehen = new Set();
     const gruppen = Object.entries(TIERE).map(([g, liste]) => {
@@ -210,5 +229,5 @@
     .tier-karte.gefunden{background:#fff7e0;color:inherit;box-shadow:inset 0 0 0 1.5px #ffd666}
     .tier-karte.gefunden span{filter:none;opacity:1}`;
 
-  window.__erzweltKartenTiere = {version:1, tiere:TIERE, auftauchen, fangen, stand: () => ({gelaufen, tier: tier && tier.name, rest: tierRest})};
+  window.__erzweltKartenTiere = {version:2, tiere:TIERE, auftauchen, fangen, albumAbgleichen, stand: () => ({gelaufen, tier: tier && tier.name, rest: tierRest})};
 })();

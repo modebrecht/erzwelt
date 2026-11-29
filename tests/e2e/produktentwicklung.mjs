@@ -169,6 +169,23 @@ const fab = await page.evaluate(() => {
 assert.deepEqual(fab.zusammen, [['tv', 17, 2, 0], ['kabel', 2, 0, 0]]);
 assert.equal(fab.plaetze, fab.grund * 3);
 
+// Tieralbum pro Gerät: ein neuer/anderer Spielstand übernimmt das Album, beide Seiten werden zusammengeführt
+const album = await page.evaluate(() => {
+  const T = window.__erzweltKartenTiere, alt = S;
+  S.tierAlbum = {...(S.tierAlbum || {}), 'Löwe':2};
+  T.albumAbgleichen();
+  const geraet1 = {...META.tierAlbum};
+  S = JSON.parse(JSON.stringify(alt)); S.tierAlbum = {'Panda':1};
+  T.albumAbgleichen();
+  const neu = {...S.tierAlbum}, geraet2 = {...META.tierAlbum};
+  S = alt;
+  return {geraet1, neu, geraet2, fortschritt:T.albumAbgleichen && window.__erzweltTiere.fortschritt().n};
+});
+assert.equal(album.geraet1['Löwe'], 2, 'Album landet auf dem Gerät');
+assert.equal(album.neu['Löwe'], 2, 'Neuer Spielstand übernimmt das Album');
+assert.equal(album.neu['Panda'], 1, 'Tiere des Spielstands bleiben');
+assert.equal(album.geraet2['Panda'], 1, 'Gerät bekommt die Tiere des Spielstands');
+
 // Fabrik-Ablauf: alle Materialien des Rezepts sichtbar (Smartphone = 10), ohne die Statuszeile zu überdecken
 const chips = await page.evaluate(async () => {
   const alt = S.fabriken;
