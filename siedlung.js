@@ -1386,9 +1386,71 @@
       <text x="160" y="154" text-anchor="middle" font-family="inherit" font-weight="800" font-size="11" fill="#fffaf0" stroke="#3d2a00" stroke-width="3" paint-order="stroke">2800 Jahre</text>
     </svg>`
   };
+  /* ---------- Zeitreise: Zeitstrahl mit hochzählender Jahreszahl vor der Zeitsprung-Karte ----------
+     Jahre negativ = v. Chr. Meilensteine (Schweiz/Europa): Ötzi um 3300 v. Chr., erste Räder um 3000 v. Chr.,
+     Bronze ab etwa 2200 v. Chr.; Eisen ab etwa 800 v. Chr., Römer in den Alpen 15 v. Chr., Buchdruck um 1450,
+     Dampfmaschine 1769 (James Watt), Smartphones mit Touchscreen ab 2007. */
+  const ZR_IKON = {
+    beil:`<path d="M5 19 L15 7" stroke="#7a5530" stroke-width="2.6" stroke-linecap="round"/><path d="M12 3 L20 7 L17 12 L10 8Z" fill="#9aa3a8"/>`,
+    rad:`<circle cx="12" cy="12" r="8" fill="none" stroke="#9c6b3e" stroke-width="2.6"/><circle cx="12" cy="12" r="2.4" fill="#9c6b3e"/><path d="M12 4 V20 M4 12 H20" stroke="#9c6b3e" stroke-width="1.6"/>`,
+    bronze:`<path d="M5 19 L14 8" stroke="#7a5530" stroke-width="2.6" stroke-linecap="round"/><path d="M11 3 C18 2 22 7 21 13 C19 10 16 9 14 10Z" fill="#d08a3e"/>`,
+    eisen:`<path d="M5 19 L14 8" stroke="#5a3a1c" stroke-width="2.6" stroke-linecap="round"/><path d="M11 3 C18 2 22 7 21 13 C19 10 16 9 14 10Z" fill="#6f777c"/>`,
+    roemer:`<path d="M5 15 C5 8 9 5 12 5 C15 5 19 8 19 15Z" fill="#c9a24a"/><path d="M12 2 C15 2 17 4 17 6 H7 C7 4 9 2 12 2Z" fill="#c9473f"/><rect x="5" y="15" width="14" height="3" rx="1" fill="#8a6a2a"/>`,
+    buch:`<path d="M3 6 C7 4 10 5 12 7 C14 5 17 4 21 6 V19 C17 17 14 18 12 20 C10 18 7 17 3 19Z" fill="#e8e1cf" stroke="#7a6a55" stroke-width="1.4"/><path d="M12 7 V20" stroke="#7a6a55" stroke-width="1.4"/>`,
+    dampf:`<rect x="4" y="11" width="13" height="8" rx="2" fill="#5f7480"/><rect x="14" y="6" width="4" height="7" fill="#5f7480"/><circle cx="17" cy="4" r="2.2" fill="#dfe6ea"/><circle cx="20" cy="2.5" r="1.6" fill="#dfe6ea"/><circle cx="8" cy="20" r="2" fill="#192f36"/><circle cx="14" cy="20" r="2" fill="#192f36"/>`,
+    handy:`<rect x="6" y="2" width="12" height="20" rx="2.5" fill="#192f36"/><rect x="7.5" y="4.5" width="9" height="14" rx="1" fill="#1f8ac0"/><circle cx="10" cy="8" r="1.3" fill="#cc7a45"/><circle cx="14" cy="8" r="1.3" fill="#f5b73d"/><circle cx="10" cy="12" r="1.3" fill="#2fae74"/><circle cx="14" cy="12" r="1.3" fill="#d9dfe3"/>`,
+    dorf:`<path d="M3 20 V12 L12 5 L21 12 V20Z" fill="#b98557"/><path d="M1 13 L12 3 L23 13 L20 14 L12 7 L4 14Z" fill="#d4a64a"/><rect x="10" y="14" width="4" height="6" fill="#3d2614"/>`
+  };
+  const ZEITREISE = {
+    bronzezeit:{von:-3300, bis:-2200, farben:["#1c3a2c", "#4a3418"], stationen:[[-3300, "beil", "zr.oetzi"], [-3000, "rad", "zr.rad"], [-2200, "bronze", "zr.bronze"]]},
+    gegenwart:{von:-800, bis:2026, farben:["#4a3418", "#0d3550"], stationen:[[-800, "eisen", "zr.eisen"], [-15, "roemer", "zr.roemer"], [1450, "buch", "zr.buch"], [1769, "dampf", "zr.dampf"], [2007, "handy", "zr.handy"]]}
+  };
+  const jahrText = j => j < 0 ? t("zr.vchr", {n:Math.round(-j)}) : j >= 2026 ? t("zr.jetzt") : String(Math.round(j));
+  // Grobe Zeitalter (Schweiz): Jungsteinzeit, Bronzezeit ab ~2200 v. Chr., Eisenzeit ab ~800 v. Chr., Römerzeit ab 15 v. Chr., Mittelalter ab ~500, Neuzeit ab ~1500
+  const zeitalter = j => t(j < -2200 ? "zr.alter.stein" : j < -800 ? "zr.alter.bronze" : j < -15 ? "zr.alter.eisen" : j < 500 ? "zr.alter.roemer" : j < 1500 ? "zr.alter.mittel" : j < 2000 ? "zr.alter.neu" : "zr.alter.heute");
+  let zeitreiseUhr = 0;
+  function zeitreise(art, danach){
+    const r = ZEITREISE[art], el = ebene.querySelector(".sd-zeitsprung");
+    const ruhig = (typeof OPT !== "undefined" && OPT.anim === 0) || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (!r || ruhig){ danach(); return; }
+    // Stationen gleichmässig auf dem Strahl; die Jahreszahl läuft je Abschnitt verschieden schnell
+    const jahre = r.stationen.map(s => s[0]); if (jahre[0] > r.von) jahre.unshift(r.von); if (jahre[jahre.length - 1] < r.bis) jahre.push(r.bis);
+    const xs = jahre.map((_, k) => 13 + 74 * k / (jahre.length - 1));
+    const zwischen = (a, w, v) => { for (let k = 1; k < a.length; k++) if (v <= a[k] || k === a.length - 1){ const f = (v - a[k - 1]) / (a[k] - a[k - 1] || 1); return w[k - 1] + (w[k] - w[k - 1]) * Math.max(0, Math.min(1, f)); } return w[0]; };
+    const x = j => zwischen(jahre, xs, j), jahrBei = xx => zwischen(xs, jahre, xx);
+    el.innerHTML = `<div class="sd-zr" style="--zr-a:${r.farben[0]};--zr-b:${r.farben[1]}" role="img" aria-label="${t("zr.titel")}: ${jahrText(r.von)} – ${jahrText(r.bis)}">
+      <small class="sd-zr-titel">${t("zr.titel")}</small><b class="sd-zr-jahr">${jahrText(r.von)}</b><span class="sd-zr-alter">${zeitalter(r.von)}</span>
+      <div class="sd-zr-strahl"><i class="sd-zr-linie"></i><i class="sd-zr-fuell"></i>
+        ${r.stationen.map(([j, ikon, text], k) => `<span class="sd-zr-station${k % 2 ? " unten" : ""}" data-j="${j}" style="left:${x(j).toFixed(1)}%"><svg viewBox="0 0 24 24" aria-hidden="true">${ZR_IKON[ikon]}</svg><em>${jahrText(j)}</em><small>${t(text)}</small></span>`).join("")}
+        <span class="sd-zr-du" style="left:${x(r.von).toFixed(1)}%"><i></i><small>${t("zr.du")}</small></span></div>
+      <button type="button" class="sd-zr-weiter">${t("zr.ueberspringen")}</button></div>`;
+    el.hidden = false;
+    const alter = el.querySelector(".sd-zr-alter"), jahr = el.querySelector(".sd-zr-jahr"), du = el.querySelector(".sd-zr-du"), fuell = el.querySelector(".sd-zr-fuell"), box = el.querySelector(".sd-zr");
+    const stationen = [...el.querySelectorAll(".sd-zr-station")];
+    const dauer = 4200, start = performance.now();
+    let fertig = false;
+    const ende = () => { if (fertig) return; fertig = true; cancelAnimationFrame(zeitreiseUhr); el.onclick = null; danach(); };
+    const schritt = jetzt => {
+      if (fertig) return;
+      const p = Math.min(1, (jetzt - start - 500) / dauer), e = p <= 0 ? 0 : p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      const xx = 13 + 74 * e, j = jahrBei(xx);
+      jahr.textContent = jahrText(j);
+      du.style.left = xx.toFixed(2) + "%"; fuell.style.width = (xx - 13).toFixed(2) + "%"; alter.textContent = zeitalter(j);
+      box.style.setProperty("--zr-t", e.toFixed(3));
+      for (const s of stationen) if (!s.classList.contains("da") && xx >= parseFloat(s.style.left) - .2){ s.classList.add("da"); window.__erzweltErfolgFeier?.kaufTon?.(); }
+      if (p < 1) zeitreiseUhr = requestAnimationFrame(schritt);
+      else { box.classList.add("angekommen"); setTimeout(ende, 1100); }
+    };
+    zeitreiseUhr = requestAnimationFrame(schritt);
+    el.onclick = ende;
+  }
   function zeitsprungZeigen(art){
     const el = ebene.querySelector(".sd-zeitsprung");
     codeMerken(art === "bronzezeit" ? "bronzezeit" : "gegenwart");
+    zeitreise(art === "bronzezeit" ? "bronzezeit" : "gegenwart", () => zeitsprungKarte(art));
+  }
+  function zeitsprungKarte(art){
+    const el = ebene.querySelector(".sd-zeitsprung");
     el.innerHTML = art === "bronzezeit"
       ? `<div class="sd-zs-karte">${ZS_BILD.bronzezeit}<small>${t("zeit.2")}</small><h2>${t("bronzezeit-titel")}</h2><p>${t("bronzezeit-text")}</p>
         ${codeKarte("bronzezeit")}<button type="button" class="sd-knopf" data-sd-tun="bronzezeit-los">${t("bronzezeit-los")}</button></div>`
@@ -1652,6 +1714,33 @@
     .sd-check.nein small{color:#a3322a}
     .sd-feuer-info{margin-top:4px!important}.sd-meldung.warn{border-left-color:#e0504a}
     .sd-zeitsprung{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:#06202ef2}
+    .sd-zr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;overflow:hidden;
+      background:linear-gradient(160deg,color-mix(in srgb,var(--zr-a) calc((1 - var(--zr-t,0)) * 100%),var(--zr-b)),#06202e);animation:sdZeit .5s ease-out both}
+    .sd-zr-titel{font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#f5b73d;font-size:calc(13px*var(--fs,1))}
+    .sd-zr-jahr{font:800 clamp(38px,12vw,64px)/1 "Baloo 2",sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 4px 22px #0008;min-height:1.1em}
+    .sd-zr-strahl{position:relative;width:min(94%,620px);height:190px;margin-top:8px}
+    .sd-zr-linie,.sd-zr-fuell{position:absolute;left:13%;top:50%;height:4px;border-radius:2px;transform:translateY(-50%)}
+    .sd-zr-linie{right:13%;background:#ffffff33}
+    .sd-zr-alter{font-weight:800;font-size:calc(15px*var(--fs,1));color:#e8eef0;opacity:.85;min-height:1.2em}
+    .sd-zr-fuell{width:0;background:linear-gradient(90deg,#cc7a45,#f5b73d);box-shadow:0 0 12px #f5b73d99}
+    .sd-zr-station{position:absolute;top:50%;width:0;display:flex;flex-direction:column;align-items:center;opacity:.35;transition:opacity .3s}
+    .sd-zr-station svg{width:30px;height:30px;padding:5px;border-radius:50%;background:#0b3648;border:2px solid #ffffff55;transform:translate(0,-50%);flex:none;transition:transform .35s cubic-bezier(.3,1.6,.5,1),border-color .3s,background .3s}
+    .sd-zr-station em,.sd-zr-station small{position:absolute;white-space:nowrap;font-style:normal;text-align:center;transform:translateX(0)}
+    .sd-zr-station em{bottom:calc(50% + 26px);font-weight:800;font-size:calc(11.5px*var(--fs,1));color:#f5b73d}
+    .sd-zr-station small{bottom:calc(50% + 42px);font-weight:700;font-size:calc(11px*var(--fs,1));color:#e8eef0;max-width:110px;white-space:normal;line-height:1.15}
+    .sd-zr-station.unten em{bottom:auto;top:calc(50% + 24px)}
+    .sd-zr-station.unten small{bottom:auto;top:calc(50% + 40px)}
+    .sd-zr-station > *:not(svg){left:50%;transform:translateX(-50%)}
+    .sd-zr-station svg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+    .sd-zr-station.da{opacity:1}
+    .sd-zr-station.da svg{transform:translate(-50%,-50%) scale(1.25);background:#fffaf0;border-color:#f5b73d}
+    .sd-zr-du{position:absolute;top:50%;width:0}
+    .sd-zr-du i{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;background:#fff6dc;box-shadow:0 0 0 5px #f5b73d88,0 0 24px 8px #f5b73daa;animation:sdZrPuls 1s ease-in-out infinite}
+    .sd-zr-du small{position:absolute;top:66px;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:800;font-size:calc(11px*var(--fs,1));background:#f5b73d;color:#3d2a00;border-radius:999px;padding:1px 8px}
+    @keyframes sdZrPuls{50%{box-shadow:0 0 0 9px #f5b73d44,0 0 30px 12px #f5b73dcc}}
+    .sd-zr.angekommen .sd-zr-jahr{animation:sdZrAnkunft .6s ease-out}
+    @keyframes sdZrAnkunft{40%{transform:scale(1.15);color:#f5b73d}}
+    .sd-zr-weiter{position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));border:0;border-radius:999px;background:#ffffff22;color:#fff;font:inherit;font-weight:800;padding:8px 14px}
     .sd-zeitsprung[hidden]{display:none}
     .sd-zs-karte{max-width:420px;background:var(--papier,#fffaf0);color:#192f36;border-radius:20px;padding:20px;text-align:center;animation:sdZeit .8s ease-out both}
     .sd-zs-karte h2{font-family:"Baloo 2",sans-serif;margin:4px 0 8px}

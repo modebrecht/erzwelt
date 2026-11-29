@@ -154,6 +154,11 @@ const fragen = async n => { for (let k = 0; k < n; k++){
   await page.locator('[data-sd-tun="frage-weiter"]').click();
 } };
 await fragen(3);
+// Zeitreise (Zeitstrahl mit Jahreszahl) vor der Karte; Antippen überspringt
+await page.locator('.sd-zr').waitFor({timeout:5000});
+assert.match(await page.locator('.sd-zr-jahr').textContent(), /v\. Chr\./);
+assert.equal(await page.locator('.sd-zr-station').count(), 3);
+await page.locator('.sd-zr-weiter').click();
 // Abschluss Steinzeit: Code für die Bronzezeit auf der Karte und auf dem Gerät gemerkt
 assert.match(await page.locator('.sd-zeitsprung .sd-code-karte').textContent(), /BZ7KQ/);
 assert.equal(await page.evaluate(() => META.codes?.bronzezeit), true);
