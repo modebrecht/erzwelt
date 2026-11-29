@@ -40,7 +40,10 @@
     jaeger:.55, jaegerWald:6, wildS:35, wildDa:12, wildNahrung:8,
     mine:.2, ofen:.5, ofenHolz:.5, handelS:6, handelNahrung:2, bronzeAxt:30, bronzeZiel:30,
     // Jahreszeiten (ab der ersten Hütte): 90 s Sommer, 30 s Winter; im Winter braucht das Feuer mehr Holz, das Feld gibt nichts
-    sommerS:90, winterS:30, winterWarnS:10
+    sommerS:90, winterS:30, winterWarnS:10,
+    // Im Winter heizt jede Hütte halb so viel wie das Feuer (Matty: Einfach nicht überfordern);
+    // im Frühling wachsen bis 2 leere Lichtungen am Rand wieder zu Wald (der Wald ist sonst endlich: 550–670 Holz)
+    huetteHeizen:.5, nachwachsen:2
   };
   // Schwierigkeit (Matty, 29.11.2026): Startvorrat, Verbrauch, Wachsen; Feuerholz im Winter +50 % / +100 % / +200 %
   const STUFEN = {
@@ -172,7 +175,8 @@
   const jahrLaeuft = () => Z().epoche >= 2 || aktuellerSchritt() > 3;
   const imJahr = () => (Z().jahr || 0) % (WERTE.sommerS + WERTE.winterS);
   const istWinter = () => jahrLaeuft() && imJahr() >= WERTE.sommerS;
-  const feuerProS = () => WERTE.verbrauch.feuer * stufe().verbrauch * (istWinter() ? stufe().winter : 1);
+  const winterEinheit = () => WERTE.verbrauch.feuer * stufe().verbrauch * stufe().winter;   // Holz/s eines Feuers im Winter
+  const feuerProS = () => istWinter() ? winterEinheit() * (1 + WERTE.huetteHeizen * anzahl("huette")) : WERTE.verbrauch.feuer * stufe().verbrauch;
 
   const epocheText = () => Z().epoche >= 2 ? t("zeit.2") : t("zeit");
 
@@ -466,7 +470,7 @@
       if (g === "jaeger") status += `<p class="sd-klein">${t("geb.jaeger-wald", {wald:waldUm(i), prozent:Math.round(jagdAnteil(i) * 100)})}</p>`;
       if (g === "lager" || g === "feuer") status += `<p class="sd-klein">${t("lager-stand", {holz:Math.floor(z.holz), platz:holzPlatz()})}</p>`;
       const proMin = f => Math.max(1, Math.round(WERTE.verbrauch.feuer * stufe().verbrauch * f * 60));
-      html = `<h3>${t("geb." + g)}</h3><p>${t("geb." + g + "-info", {nahrung:WERTE.handelNahrung, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus, holz:proMin(1), winter:proMin(stufe().winter)})}</p>${status}`;
+      html = `<h3>${t("geb." + g)}</h3><p>${t("geb." + g + "-info", {nahrung:WERTE.handelNahrung, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus, holz:proMin(1), winter:proMin(stufe().winter), heizen:proMin(stufe().winter * WERTE.huetteHeizen)})}</p>${status}`;
     } else if (i >= 0 && "wd".includes(typ(i))){
       const imAuftrag = z.liste.includes(i);
       html = `<h3>${t(typ(i) === "d" ? "dichter-wald" : "wald", {holz:WERTE.ertrag[typ(i)]})}</h3>` + (faellbar(i, err)
@@ -563,6 +567,15 @@
     if (was === "besuch-ende"){ besuchEnde(); return; }
     if (was === "gegenwart"){ beenden(); return; }
   }
+  // Frühling: junge Bäume auf leeren Lichtungen am Rand (mind. 3 Felder vom Feuer, neben Wald)
+  function nachwachsen(){
+    const z = Z();
+    const orte = [...Array(N).keys()].filter(i => typ(i) === "l" && !geb(i) && !z.liste.includes(i) && abstand(i, START) >= 3 && nachbarn(i).some(j => "wd".includes(typ(j))))
+      .sort((a, b) => abstand(b, START) - abstand(a, START)).slice(0, WERTE.nachwachsen);
+    for (const i of orte){ setzeTyp(i, "w"); delete z.arbeit[i]; }
+    if (orte.length) gezeichnet = "";
+    return orte.length;
+  }
   function setzeTyp(i, neu){ const a = Z().typ.split(""); a[i] = neu; Z().typ = a.join(""); }
   function gefaellt(i){
     const z = Z(), ty = typ(i);
@@ -650,8 +663,8 @@
       z.jahr = (z.jahr || 0) + dt;
       const jetzt = imJahr(), grenze = WERTE.sommerS - WERTE.winterWarnS;
       if (vorher < grenze && jetzt >= grenze && jetzt < WERTE.sommerS) melden(t("winter-kommt"), "warn");
-      else if (vorher < WERTE.sommerS && jetzt >= WERTE.sommerS) melden(t("winter-da", {faktor:t("winter-faktor." + (S.schwierigkeit in STUFEN ? S.schwierigkeit : "mittel"))}), "warn");
-      else if (jetzt < vorher) melden(t("fruehling"), "gut");
+      else if (vorher < WERTE.sommerS && jetzt >= WERTE.sommerS) melden(t("winter-da", {n:Math.max(1, Math.round(feuerProS() * 60))}), "warn");
+      else if (jetzt < vorher) melden(t(nachwachsen() ? "fruehling-wald" : "fruehling"), "gut");
     }
     // Wachsen
     const gut = z.wasser > 0 && z.nahrung > 0 && z.holz > 0;

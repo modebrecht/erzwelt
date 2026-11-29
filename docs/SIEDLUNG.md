@@ -52,6 +52,8 @@ Korrigiert: Zeitsprung nach der Eisenzeit «rund 2800 Jahre» (vorher fälschlic
 | Feuerholz im Winter | +50 % | +100 % | +200 % |
 - Jahreszeiten ab der ersten Hütte (Schritt 5), auch in der Bronzezeit: 90 s Sommer, 30 s Winter. 10 s vorher Warnung «Leg Holz und Nahrung auf Vorrat», im Winter gibt das Feld nichts (Jagd geht weiter). Anzeige unten links auf dem Brett, Schnee (ohne Bewegung bei «Bewegung reduzieren»).
 - Feuer-Info im Panel rechnet mit der Stufe (z. B. Mittel: etwa 4 Holz/min, im Winter etwa 7).
+- Hütten heizen im Winter mit, je halb so viel wie das Feuer. Holz pro Winter (30 s) bei Feuer + 3 Hütten: Einfach ≈ 5, Mittel ≈ 9, Schwer ≈ 17. Meldung nennt den Gesamtverbrauch pro Minute.
+- Wald ist endlich (20 Karten: 550–670 Holz; Bedarf Epoche 1+2 ≈ 320 / 360 / 440). Darum wachsen im Frühling bis 2 leere Lichtungen am Rand (≥ 3 Felder vom Feuer, neben Wald) wieder zu Wald – kein Steckenbleiben, und Lerninhalt «Wald wächst langsamer nach, als man ihn fällt».
 
 ## Fragen vor den Zeitsprüngen (Lernkontrolle)
 - Vor «rund 1000 Jahre später» 2 Fragen, vor «rund 2800 Jahre später» 3 Fragen – zu dem, was das Kind im Dorf selbst erlebt hat (Vorräte, Kupferbeil, Handel/Zinn, Schmelzofen, Kette Mine → Verarbeitung → Produkt).

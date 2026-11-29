@@ -58,12 +58,24 @@ const winter = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.si
   const i = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); z.geb[i] = 'huette';
   const j = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); z.geb[j] = 'feld';
   z.jahr = 89.9; A.schritt(.2);
-  return {winter:A.istWinter(), feuer:+A.feuerProS().toFixed(4), anzeige:document.querySelector('.sd-meldung').textContent}; });
-assert.deepEqual([winter.winter, winter.feuer], [true, .063]);
-assert.match(winter.anzeige, /Winter!.*anderthalbmal/);
+  const huetten = Object.values(z.geb).filter(g => g === 'huette').length;
+  return {winter:A.istWinter(), feuer:+A.feuerProS().toFixed(4), erwartet:+(.063 * (1 + .5 * huetten)).toFixed(4), huetten, anzeige:document.querySelector('.sd-meldung').textContent}; });
+assert.equal(winter.winter, true);
+assert.equal(winter.feuer, winter.erwartet, 'Einfach: Feuer 1,5× und jede Hütte heizt halb so viel mit');
+assert.ok(winter.huetten >= 1);
+assert.match(winter.anzeige, /Winter!.*Holz pro Minute/);
 await page.waitForFunction(() => document.querySelector('.sd-brett').classList.contains('winter') && !document.querySelector('.sd-jahreszeit').hidden);
 const feldWinter = await page.evaluate(() => { const z = S.siedlung; z.leute = 30; z.nahrung = 50; const n = z.nahrung; __erzweltSiedlung.schritt(1); const winterNahrung = z.nahrung - n;
   z.jahr = 0; const m = z.nahrung; __erzweltSiedlung.schritt(1); z.leute = 3; return [winterNahrung, z.nahrung - m]; });
+// Frühling: bis 2 leere Lichtungen am Rand (≥ 3 vom Feuer, neben Wald) wachsen wieder zu Wald
+const fruehling = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung, t = [...z.typ];
+  const kandidaten = [...Array(A.N).keys()].filter(i => t[i] === 'w').slice(0, 3);
+  for (const i of kandidaten) t[i] = 'l'; z.typ = t.join('');
+  const wald = () => [...z.typ].filter(c => c === 'w').length, vorher = wald();
+  z.jahr = 119.9; A.schritt(.2);
+  return {neu:wald() - vorher, winter:A.istWinter(), text:document.querySelector('.sd-meldung').textContent}; });
+assert.deepEqual([fruehling.neu, fruehling.winter], [2, false]);
+assert.match(fruehling.text, /junge Bäume/);
 await page.evaluate(() => { const z = S.siedlung; for (const [i, g] of Object.entries(z.geb)) if (['huette', 'feld'].includes(g)) delete z.geb[i]; z.jahr = 0; });
 assert.ok(feldWinter[1] > feldWinter[0], 'Im Sommer liefert das Feld, im Winter nicht');
 
@@ -183,4 +195,4 @@ assert.deepEqual(zert.siedlung.fragen, [false, true, true, true, true]);
 
 assert.deepEqual(errors, []);
 await browser.close();
-console.log('PASS Siedlung: Start-Wahl, Fällen, Bauen, Prüfung, Schwierigkeit, Winter, Ötzi, Fragen vor den Zeitsprüngen, Bronzezeit (Mine, Ofen, Handel, Bronze 9:1), Bronze-/Eisen-Kapitel, Zeitsprung, Nebel + Expedition Afrika, Jäger/Wild, Expeditions-Hinweis, +CHF, Holzlager, Dorf besuchen, Zertifikat');
+console.log('PASS Siedlung: Start-Wahl, Fällen, Bauen, Prüfung, Schwierigkeit, Winter (Hütten heizen), Frühling (Wald wächst nach), Ötzi, Fragen vor den Zeitsprüngen, Bronzezeit (Mine, Ofen, Handel, Bronze 9:1), Bronze-/Eisen-Kapitel, Zeitsprung, Nebel + Expedition Afrika, Jäger/Wild, Expeditions-Hinweis, +CHF, Holzlager, Dorf besuchen, Zertifikat');
