@@ -295,6 +295,13 @@
   /* ---------- Bilder (eigene SVG) ---------- */
   const HEX = [0,1,2,3,4,5].map(k => { const a = Math.PI / 180 * (60 * k - 90); return (R * Math.cos(a)).toFixed(2) + "," + (R * Math.sin(a)).toFixed(2); }).join(" ");
   const FARBE = {w:"#5c9a45", d:"#467f37", g:"#a3cb6f", l:"#dcc690", b:"#5aa9d9", f:"#a3abb0", e:"#a3abb0", h:"#8fbf5f"};
+  // Tiefe: Oberseite etwas kleiner, darunter eine dunklere Seitenkante (wie ein Spielbrett-Modell)
+  const hexPunkte = (k, dy = 0) => [0,1,2,3,4,5].map(n => { const a = Math.PI / 180 * (60 * n - 90); return (R * k * Math.cos(a)).toFixed(2) + "," + (R * k * Math.sin(a) + dy).toFixed(2); }).join(" ");
+  const HEX_OBEN = hexPunkte(.95), HEX_SEITE = hexPunkte(.95, 3.4);
+  const dunkler = (hex, f) => "#" + [1, 3, 5].map(k => Math.round(parseInt(hex.slice(k, k + 2), 16) * f).toString(16).padStart(2, "0")).join("");
+  // Varianten je Feldart, fest pro Feld gewählt (kein Stempel-Muster)
+  const VARIANTE = {w:["w", "w2", "w3"], d:["d", "d2"], l:["l", "l2"], g:["g", "g2"]};
+  const variante = (art, i) => { const v = VARIANTE[art]; return v ? v[((i * 2654435761) >>> 0) % v.length] : art; };
   const HEX_GROSS = [0,1,2,3,4,5].map(k => { const a = Math.PI / 180 * (60 * k - 90); return (R * 1.08 * Math.cos(a)).toFixed(2) + "," + (R * 1.08 * Math.sin(a)).toFixed(2); }).join(" ");
   // Nadelbaum: drei Stufen, Licht von links oben, Schatten am Boden; Laubbaum: runde Krone
   const baum = (x, y, k = 1, dunkel = false) => {
@@ -303,15 +310,28 @@
       <rect x="-1.3" y="4.5" width="2.6" height="4.4" rx=".8" fill="#5e3f24"/>
       <path d="M0 -3 L7.6 5.6 H-7.6Z" fill="${a1}"/><path d="M0 -8.5 L6.2 1.6 H-6.2Z" fill="${a2}"/><path d="M0 -14 L4.6 -3 H-4.6Z" fill="${a3}"/>
       <path d="M0 -14 L-4.6 -3 H-1.6Z M0 -8.5 L-6.2 1.6 H-2.4Z M0 -3 L-7.6 5.6 H-3Z" fill="#ffffff1f"/>
-      <path d="M0 -3 L7.6 5.6 H3Z" fill="#00000024"/></g>`;
+      <path d="M0 -3 L7.6 5.6 H3Z" fill="#00000024"/>
+      <path class="sd-schnee" d="M0 -14 L3 -7.2 Q1.4 -8.4 0 -7.4 Q-1.4 -8.4 -3 -7.2Z M-4 -1.6 L-6.2 1.6 Q-3 .2 0 1.2 Q3 .2 6.2 1.6 L4 -1.6Z"/></g>`;
   };
   const laubbaum = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="1.5" cy="8.4" rx="6.8" ry="1.8" fill="#0000002e"/>
       <path d="M-.9 8.4 V1.5 M.9 8.4 V1.5" stroke="#5e3f24" stroke-width="1.8" stroke-linecap="round"/>
       <circle cx="-3.6" cy="-1" r="4.6" fill="#4a8f3a"/><circle cx="3.4" cy="-1.6" r="4.8" fill="#3f7f33"/><circle cx="0" cy="-5.6" r="5.2" fill="#5aa547"/>
-      <circle cx="-2.2" cy="-6.8" r="2.2" fill="#ffffff26"/><circle cx="4" cy="0" r="2.6" fill="#00000018"/></g>`;
+      <circle cx="-2.2" cy="-6.8" r="2.2" fill="#ffffff26"/><circle cx="4" cy="0" r="2.6" fill="#00000018"/>
+      <path class="sd-schnee" d="M-5 -7.4 Q0 -12.6 5 -7.4 Q2.6 -8.6 0 -8 Q-2.6 -8.6 -5 -7.4Z"/></g>`;
+  const busch = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="1" cy="3" rx="5" ry="1.4" fill="#0000002a"/>
+      <circle cx="-2.4" cy="0" r="3" fill="#4a8f3a"/><circle cx="2" cy="-.6" r="3.2" fill="#5aa547"/><circle cx="1" cy="-2" r="1.4" fill="#ffffff22"/></g>`;
+  const stein = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="2.4" rx="5" ry="1.3" fill="#00000026"/>
+      <path d="M-4.6 2 L-3.6 -2.4 L0 -4 L3.8 -2.2 L4.6 2Z" fill="#9aa3a8"/><path d="M-3.6 -2.4 L0 -4 L.6 0 L-4.6 2Z" fill="#b8c0c4"/></g>`;
   const DEFS = `<defs>
     <symbol id="sd-w" viewBox="-24 -24 48 48"><g fill="#6aa94f"><path d="M-14 12 q2 -3 4 0Z"/><path d="M10 -12 q2 -3 4 0Z"/></g>
       ${baum(-10, 1, .95)}${laubbaum(9, -6, .95)}${baum(1, -11, .8)}${baum(6, 9, .9)}${laubbaum(-4, 12, .7)}</symbol>
+    <symbol id="sd-w2" viewBox="-24 -24 48 48"><g fill="#6aa94f"><path d="M12 12 q2 -3 4 0Z"/></g>
+      ${laubbaum(-9, -3, 1)}${laubbaum(8, -9, .9)}${baum(10, 7, .85)}${laubbaum(-2, 10, .8)}${busch(-14, 12, .8)}</symbol>
+    <symbol id="sd-w3" viewBox="-24 -24 48 48">${baum(-9, -6, .95)}${baum(9, 1, .95)}${stein(-7, 11, .9)}${baum(1, 12, .75)}
+      <g fill="#c9473f"><circle cx="13" cy="12" r="1.3"/></g><path d="M13 12.6 v1.4" stroke="#efe6d2" stroke-width=".9"/></symbol>
+    <symbol id="sd-d2" viewBox="-24 -24 48 48">${baum(-12, -6, .95, true)}${baum(1, -12, 1, true)}${baum(12, -3, .9, true)}
+      <g transform="translate(-2 9) rotate(-14)"><rect x="-9" y="-1.8" width="18" height="3.6" rx="1.8" fill="#6b4a2b"/><ellipse cx="9" cy="0" rx="1.4" ry="1.8" fill="#c9a06b"/><path d="M-6 -1.8 v-1.6 M2 -1.8 v-2" stroke="#4f7d3a" stroke-width="1"/></g>
+      ${baum(-12, 12, .75, true)}${baum(13, 12, .8, true)}</symbol>
     <symbol id="sd-d" viewBox="-24 -24 48 48">${baum(-12, -5, .9, true)}${baum(0, -11, 1, true)}${baum(12, -4, .95, true)}
       ${baum(-7, 7, 1, true)}${baum(6, 8, .95, true)}${baum(-14, 13, .7, true)}${baum(14, 12, .75, true)}${baum(0, 16, .7, true)}</symbol>
     <symbol id="sd-g" viewBox="-24 -24 48 48"><g stroke="#6f9a43" stroke-width="1.4" stroke-linecap="round" fill="none">
@@ -322,10 +342,19 @@
       <g><ellipse cx="9" cy="-6" rx="3.6" ry="2.2" fill="#7a5332"/><ellipse cx="9" cy="-6.7" rx="2.8" ry="1.5" fill="#e0bb84"/><ellipse cx="9" cy="-6.7" rx="1.4" ry=".7" fill="none" stroke="#b98a55" stroke-width=".5"/></g>
       <g stroke="#7fa047" stroke-width="1.2" stroke-linecap="round"><path d="M3 11 l-1.6 -3.4 M3 11 l0 -3.8 M3 11 l1.6 -3.4"/><path d="M-12 -7 l-1.2 -2.8 M-12 -7 l1.2 -2.8"/><path d="M14 6 l-1.2 -2.8 M14 6 l1.2 -2.8"/></g>
       <g fill="#a99c86"><ellipse cx="-2" cy="-10" rx="1.6" ry="1.1"/><ellipse cx="11" cy="12" rx="1.3" ry=".9"/></g></symbol>
+    <symbol id="sd-l2" viewBox="-24 -24 48 48"><g fill="#c9b07a"><ellipse cx="-1" cy="2" rx="12" ry="5.5" opacity=".5"/></g>
+      <g transform="translate(-7 -6)"><rect x="-5" y="0" width="10" height="2.6" rx="1.3" fill="#9c6b3e"/><rect x="-4" y="-2.4" width="9" height="2.6" rx="1.3" fill="#a57240"/>
+        <ellipse cx="-5" cy="1.3" rx="1" ry="1.3" fill="#e0bb84"/><ellipse cx="-4" cy="-1.1" rx="1" ry="1.3" fill="#e0bb84"/></g>
+      <g><ellipse cx="8" cy="6" rx="3.8" ry="2.3" fill="#7a5332"/><ellipse cx="8" cy="5.3" rx="3" ry="1.6" fill="#e0bb84"/></g>
+      <g fill="#f3e17a"><circle cx="-10" cy="9" r="1.1"/><circle cx="-6" cy="11" r="1"/></g><g fill="#f3a7c0"><circle cx="12" cy="-8" r="1.1"/></g>
+      <g stroke="#7fa047" stroke-width="1.1" stroke-linecap="round"><path d="M2 -10 l-1 -2.6 M2 -10 l1 -2.6"/><path d="M-1 12 l-1 -2.6 M-1 12 l1 -2.6"/></g></symbol>
+    <symbol id="sd-g2" viewBox="-24 -24 48 48"><g stroke="#6f9a43" stroke-width="1.4" stroke-linecap="round" fill="none"><path d="M-12 -4 l-2 -5 M-12 -4 l0 -6 M-12 -4 l2 -5"/><path d="M9 10 l-2 -5 M9 10 l0 -6 M9 10 l2 -5"/></g>
+      ${stein(6, -6, .8)}<g fill="#fff6c9"><circle cx="-4" cy="6" r="1.7"/><circle cx="-8" cy="10" r="1.4"/></g><g fill="#b58cd6"><circle cx="2" cy="10" r="1.5"/><circle cx="12" cy="1" r="1.3"/></g>
+      <g fill="#f3a7c0"><circle cx="-2" cy="-10" r="1.4"/></g></symbol>
     <symbol id="sd-platz" viewBox="-24 -24 48 48"><ellipse cx="0" cy="2" rx="17" ry="9" fill="#c7a76e" opacity=".55"/>
       <g stroke="#8fa552" stroke-width="1.1" stroke-linecap="round"><path d="M-16 8 l-1 -2.6 M-16 8 l1 -2.6"/><path d="M16 -6 l-1 -2.6 M16 -6 l1 -2.6"/></g></symbol>
     <symbol id="sd-b" viewBox="-24 -24 48 48"><ellipse cx="0" cy="0" rx="16" ry="12" fill="#4a98cc" opacity=".55"/>
-      <g fill="none" stroke="#e8f6ff" stroke-linecap="round" opacity=".8"><path d="M-14 -7 q3.5 -3 7 0 t7 0" stroke-width="1.5"/><path d="M-2 4 q3.5 -3 7 0 t7 0" stroke-width="1.5"/><path d="M-12 12 q2.5 -2.2 5 0" stroke-width="1.2"/></g>
+      <g fill="none" stroke="#e8f6ff" stroke-linecap="round" opacity=".8"><path class="sd-welle" d="M-14 -7 q3.5 -3 7 0 t7 0" stroke-width="1.5"/><path class="sd-welle zwei" d="M-2 4 q3.5 -3 7 0 t7 0" stroke-width="1.5"/><path d="M-12 12 q2.5 -2.2 5 0" stroke-width="1.2"/></g>
       <g stroke="#4f7d3a" stroke-width="1.2" stroke-linecap="round"><path d="M15 9 v-6 M17 10 v-4.5 M13 10 v-3.6"/></g>
       <g fill="#7a5332"><ellipse cx="15" cy="2.6" rx=".9" ry="2"/></g></symbol>
     <symbol id="sd-f" viewBox="-24 -24 48 48"><path d="M-18 12 L-6 -10 L1 1 L7 -6 L18 12Z" fill="#7d878d"/>
@@ -341,6 +370,7 @@
       <path d="M-15 1 L0 -16 L15 1Z" fill="#d9b25c"/><path d="M-15 1 L0 -16 L0 1Z" fill="#c79d48"/>
       <g stroke="#a98236" stroke-width=".8" stroke-linecap="round"><path d="M-11 -2 l3 -4 M-6 -2 l3 -6 M-1 -2 l1.5 -8 M4 -2 l-2 -7 M9 -2 l-3 -5"/></g>
       <path d="M-15 1 L0 -16 L15 1" fill="none" stroke="#9c7a2e" stroke-width="1.2" stroke-linejoin="round"/>
+      <path class="sd-schnee" d="M-9 -6 L0 -16 L9 -6 Q6 -7.6 3 -6.6 Q0 -8 -3 -6.6 Q-6 -7.6 -9 -6Z"/>
       <path d="M-2.6 11 V5 Q0 2.6 2.6 5 V11Z" fill="#4a2f17"/></symbol>
     <symbol id="sd-brunnen" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="12" ry="3" fill="#0002"/>
       <path d="M-9 0 V9 Q0 13 9 9 V0" fill="#9ba4a9" stroke="#6b7479" stroke-width="1"/><ellipse cx="0" cy="0" rx="9" ry="3" fill="#3d86b8" stroke="#6b7479" stroke-width="1"/>
@@ -408,6 +438,7 @@
       <g transform="translate(6 -6)"><ellipse cx="0" cy="0" rx="4" ry="2.6" fill="#9c7a55"/><path d="M3 -1 l2.4 -1.6 l.6 2.4Z" fill="#9c7a55"/>
         <path d="M4.6 -2.4 Q3.4 -6 1.6 -5.4" fill="none" stroke="#5e4a36" stroke-width=".9" stroke-linecap="round"/><path d="M-2 2.4 v2.4 M2 2.4 v2.4" stroke="#5e4a36" stroke-width="1"/>
         <path d="M5.4 0 l.4 1.8" stroke="#5e4a36" stroke-width=".7"/></g></symbol>
+    <linearGradient id="sd-licht" x1="0" y1="0" x2=".55" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient>
     <filter id="sd-weich" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur stdDeviation="3.2"/></filter>
     <symbol id="sd-h" viewBox="-24 -24 48 48"><g fill="#3f7d32"><circle cx="-8" cy="2" r="7"/><circle cx="2" cy="-4" r="8"/><circle cx="9" cy="4" r="7"/><circle cx="0" cy="7" r="7"/></g>
       <g fill="#5a9a43"><circle cx="-6" cy="0" r="4"/><circle cx="4" cy="-6" r="4.5"/><circle cx="9" cy="2" r="3.5"/></g>
@@ -424,6 +455,7 @@
       <g fill="#b98a55"><circle cx="-11" cy="-3" r="1.6"/><circle cx="-11" cy=".2" r="1.6"/><circle cx="-11" cy="3.4" r="1.6"/><circle cx="-11" cy="6.6" r="1.6"/>
         <circle cx="11" cy="-3" r="1.6"/><circle cx="11" cy=".2" r="1.6"/><circle cx="11" cy="3.4" r="1.6"/><circle cx="11" cy="6.6" r="1.6"/></g>
       <path d="M-15 -4 L0 -16 L15 -4Z" fill="#7a5532"/><path d="M-15 -4 L0 -16 L0 -4Z" fill="#6b4a2b"/>
+      <path class="sd-schnee" d="M-11 -7 L0 -16 L11 -7 Q5.5 -9 0 -8 Q-5.5 -9 -11 -7Z"/>
       <g stroke="#5a3a1c" stroke-width=".7"><path d="M-10 -8 h20 M-5 -12 h10"/></g>
       <rect x="-2.6" y="1" width="5.2" height="7" rx="1" fill="#4a2f17"/></symbol>
     <symbol id="sd-haus" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="14" ry="3" fill="#0002"/>
@@ -459,6 +491,7 @@
       <path d="M-13.5 -7 L0 -20 L13.5 -7Z" fill="#d9b25c"/><path d="M-13.5 -7 L0 -20 L0 -7Z" fill="#c79d48"/>
       <g stroke="#a98236" stroke-width=".8" stroke-linecap="round"><path d="M-9 -8 l3 -4 M-4 -8 l2 -6 M2 -8 l-1 -6 M7 -8 l-3 -4"/></g>
       <path d="M-13.5 -7 L0 -20 L13.5 -7" fill="none" stroke="#9c7a2e" stroke-width="1.1" stroke-linejoin="round"/>
+      <path class="sd-schnee" d="M-8 -12 L0 -20 L8 -12 Q4 -13.6 0 -12.8 Q-4 -13.6 -8 -12Z"/>
       <path d="M-2.4 0 V-4.6 Q0 -6.6 2.4 -4.6 V0Z" fill="#4a2f17"/></symbol>
     <symbol id="sd-speicher" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="12" ry="3" fill="#0002"/>
       <g stroke="#6b4a2b" stroke-width="2" stroke-linecap="round"><path d="M-7 4 V12 M7 4 V12 M0 4 V12"/></g>
@@ -546,10 +579,11 @@
       }
       const kann = faellbar(i, err) || baubar(i, err) || minebar(i, err) || (sammelbar(i, err) && nussBereit(i));
       html += `<g class="sd-feld${kann ? " kann" : ""}${i === auswahl ? " gewaehlt" : ""}" data-i="${i}" ${pos}>
-        <polygon points="${HEX}" fill="${heute && (g || ty === "l") && g !== "bruecke" ? FARBE.g : FARBE[ty]}"/>`;
+        ${(() => { const f = heute && (g || ty === "l") && g !== "bruecke" ? FARBE.g : FARBE[ty];
+          return `<polygon points="${HEX_SEITE}" fill="${dunkler(f, .62)}"/><polygon points="${HEX_OBEN}" fill="${f}"/><polygon points="${HEX_OBEN}" fill="url(#sd-licht)"/>`; })()}`;
       {
         const grund = ty === "e" ? (z.epoche >= 2 && !g ? "e" : "f") : g === "bruecke" ? "b" : heute && (g || ty === "l") ? "g" : (g ? "platz" : ty);
-        html += `<use href="#sd-${grund}" x="-24" y="-24" width="48" height="48"/>`;
+        html += `<use href="#sd-${variante(grund, i)}" x="-24" y="-24" width="48" height="48"/>`;
         if (g) html += `<use class="sd-geb-bild" data-bild="${bild(i)}" href="#sd-${bild(i)}" x="-28" y="-29" width="56" height="56"/>`;
         if (g && !heute && UPG.some(u => u.geb === g && hat(u.id))) html += `<use href="#sd-upg-marke" x="8" y="-20" width="12" height="12"/>`;
         if (z.liste.includes(i) || z.arbeit[i]){
@@ -559,7 +593,7 @@
         }
         if (wild && wild.i === i) html += `<g class="sd-wild"><circle r="15" fill="#fff6d6" opacity=".85"/><use href="#sd-wild-${wild.art}" x="-13" y="-13" width="26" height="26"/></g>`;
       }
-      html += `<polygon class="sd-rand" points="${HEX}"/></g>`;
+      html += `<polygon class="sd-rand" points="${HEX_OBEN}"/></g>`;
     }
     html += `<g class="sd-nebelwand" filter="url(#sd-weich)">${nebel}</g><g class="sd-wolken" pointer-events="none">${wolken}</g>${oben}`;
     const svg = ebene.querySelector(".sd-brett > svg.sd-feldkarte");
@@ -608,6 +642,28 @@
       html += `<use class="sd-rauchwolke" href="#sd-rauch" x="${(x + 2).toFixed(1)}" y="${(y - 26).toFixed(1)}" width="10" height="13"/>`;
     }
     bewohner.innerHTML = html;
+  }
+  // Ein kleiner Vogelschwarm zieht ab und zu über das Dorf (nur mit Bewegung)
+  let vogelUhr = 20 + Math.random() * 20;
+  function voegel(dt){
+    vogelUhr -= dt;
+    if (vogelUhr > 0) return;
+    vogelUhr = 35 + Math.random() * 25;
+    if (typeof OPT !== "undefined" && OPT.anim === 0) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const g = ebene?.querySelector(".sd-leben .sd-traeger-ebene"), vb = ebene?.querySelector(".sd-leben")?.viewBox?.baseVal;
+    if (!g || !vb || !vb.width) return;
+    const schwarm = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    schwarm.setAttribute("class", "sd-vogel");
+    schwarm.innerHTML = [[0, 0, 1], [-7, 4, .8], [-6, -5, .85], [-13, 1, .7]].map(([x, y, k]) =>
+      `<path d="M${x - 3 * k} ${y} q${1.5 * k} ${-2 * k} ${3 * k} 0 q${1.5 * k} ${-2 * k} ${3 * k} 0" fill="none" stroke="#24363b" stroke-width="1.1" stroke-linecap="round"/>`).join("");
+    g.append(schwarm);
+    const y0 = vb.y + vb.height * (.2 + Math.random() * .4), links = Math.random() < .5;
+    const xa = links ? vb.x - 20 : vb.x + vb.width + 20, xb = links ? vb.x + vb.width + 20 : vb.x - 20;
+    if (!links) schwarm.style.scale = "-1 1";
+    const a = schwarm.animate([{transform:`translate(${xa}px,${y0}px)`}, {transform:`translate(${(xa + xb) / 2}px,${y0 - vb.height * .08}px)`}, {transform:`translate(${xb}px,${y0 + vb.height * .04}px)`}],
+      {duration:9000, easing:"linear"});
+    a.onfinish = () => schwarm.remove();
   }
   function holzTragen(von){
     if (!ebene || typeof OPT !== "undefined" && OPT.anim === 0) return;
@@ -1096,6 +1152,7 @@
     if (!aktiv) return;
     if (typeof tempo !== "undefined" && tempo > 0) tempoSetzen(0);
     if (!besuch && !pausiert()){ schritt(dt); wildZeit(dt); }
+    if (!pausiert()) voegel(dt);
     alles(); ringeAktualisieren();
     sicherung += dt;
     if (!besuch && sicherung > 5){ sicherung = 0; speichern(); }
@@ -1116,7 +1173,7 @@
     const frei = () => [...erreicht()].filter(i => typ(i) === "l" && !geb(i)).sort((a, b) => abstand(a, START) - abstand(b, START) || a - b);
     const amBach = frei().find(i => nachbarn(i).some(j => typ(j) === "b"));
     if (amBach !== undefined) z.geb[amBach] = "brunnen";
-    for (const g of ["huette", "huette", "feld", "holzfaeller", "lager", "huette", amBach === undefined ? "brunnen" : "stall"]){
+    for (const g of ["huette", "huette", "feld", "holzfaeller", "lager", "huette", "speicher", amBach === undefined ? "brunnen" : "stall"]){
       const i = frei()[0]; if (i !== undefined) z.geb[i] = g;
     }
     Object.assign(z, {epoche:2, start:2, leute:10, maxLeute:10, axt:2, gefaellt:8, holz:80, wasser:40, nahrung:stufe().vorrat, jahr:0});
@@ -1419,8 +1476,18 @@
     .sd-jahreszeit[hidden]{display:none}
     .sd-jahreszeit svg{width:18px;height:18px}
     .sd-jahreszeit span{opacity:.8;font-variant-numeric:tabular-nums}
+    /* Schnee auf Bäumen und Dächern im Winter (Variable wird in die <use>-Kopien vererbt) */
+    .sd-schnee{fill:#f4f8fb;opacity:var(--schnee,0);transition:opacity 1.2s}
+    .sd-brett.winter{--schnee:.95}
+    /* Glitzern im Wasser; steht still bei «Bewegung aus» oder «Bewegung reduzieren» */
+    .sd-welle{animation:sdWelle 3.4s ease-in-out infinite alternate;animation-play-state:var(--bewegung,running)}
+    .sd-welle.zwei{animation-duration:4.2s;animation-delay:-1.6s}
+    @keyframes sdWelle{from{transform:translateX(-1.4px);opacity:.55}to{transform:translateX(1.4px);opacity:1}}
+    body[data-anim="0"] .sd-brett{--bewegung:paused}
+    @media (prefers-reduced-motion:reduce){.sd-brett{--bewegung:paused}}
+    .sd-vogel{pointer-events:none}
     .sd-brett::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity 1.2s;
-      background:radial-gradient(circle at 20% 30%,#fff 0 1.3px,transparent 2px) 0 0/46px 52px,radial-gradient(circle at 70% 60%,#fff 0 1px,transparent 1.6px) 0 0/34px 38px,linear-gradient(#e4f3ff5c,#f0f8ff78)}
+      background:radial-gradient(circle at 20% 30%,#fff 0 1.3px,transparent 2px) 0 0/46px 52px,radial-gradient(circle at 70% 60%,#fff 0 1px,transparent 1.6px) 0 0/34px 38px,linear-gradient(#e4f3ff38,#f0f8ff4a)}
     .sd-brett.winter::after{opacity:1;animation:sdSchnee 9s linear infinite}
     @keyframes sdSchnee{to{background-position:20px 104px,-12px 76px,0 0}}
     @media (prefers-reduced-motion:reduce){.sd-brett.winter::after,.sd-leute.freude{animation:none}}

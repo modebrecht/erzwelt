@@ -25,7 +25,7 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 | Performance | 8 | spätes Spiel (alle Standorte), 4× Drossel: Karte mit laufendem Spiel/Ziehen Median 33 ms statt 83 ms (Lieferpunkte auf eigener Ebene, Pass 3e) |
 | Sound / Musik | 6 | 3 Titel, SFX; Musik startet erst nach Wahl |
 | Language | 3 | nur Deutsch (bewusst) |
-| Siedlung-Grafik | 7,5 | Pass 5: Wald, Feld, Lichtung, Wasser, Hütten, Mine, Handel neu; Neuzeichnen 81 statt 67 ms (4× Drossel, nur bei Änderungen) |
+| Siedlung-Grafik | 8 | Pass 5b: Felder mit Tiefe (Seitenkante) und Licht, Varianten pro Feldart (3 Wälder, 2 dichte, 2 Lichtungen, 2 Wiesen), Schnee auf Bäumen/Dächern, glitzerndes Wasser, Vogelschwarm; Leistung gleich (60 fps, 4× Drossel) |
 | Spielmodi | 7 | Start-Wahl Steinzeit / Bronzezeit / Gegenwart (Bronzezeit = fertiges Dorf für die 2. Lektion); Schwierigkeit wirkt in allen Epochen |
 | Geschichts-Kapitel (Einbindung) | 8 | der Reihe nach, Preis je Stufe, an Expeditionen gekoppelt, «Im Spiel»-Kasten mit Ort auf der Karte bzw. eigenem Dorf |
 
@@ -106,3 +106,4 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 - Pass 4 (29.11.2026, Spielmodi + Kapitel, Branch `gamification`): Start-Wahl mit 3 Modi (neu: Bronzezeit mit fertigem Dorf aus Blockhäusern, Kupferbeil, 10 Leuten – für die zweite Lektion), Start-Wahl als Zeilen statt Spalten (360 px); jedes offene Kapitel hat einen Kasten «Im Spiel» mit Ort aus dem Spiel und Knopf «auf der Karte zeigen» (im Nebel: Expedition zeigen), Ötzi/Bronze/Eisen führen ins eigene Dorf. Neuer Test `tests/e2e/siedlung-modi.mjs` (auch im CI).
 - Pass 4b (29.11.2026): 12 Denkfragen «Denk weiter» (geschichte.js, texte `geschichte.<id>.denk-*`), Stand `S.geschichte2` (validiert), Zertifikat zählt gelöste Denkfragen; Test in siedlung-modi.mjs.
 - Pass 5 (29.11.2026, Grafik Siedlung): Musterblatt aller 24 Symbole bewertet; neu gezeichnet: Wald, dichter Wald (Nadel- und Laubbäume mit Licht/Schatten), Lichtung + eigener Platz unter Gebäuden, Feld (Furchen, Ähren, Garbe), Wasser (Tiefe, Schilf), Hütte, Pfahlbau, Jäger, Mine, Handelsplatz. Messung Neuzeichnen 67 → 81 ms (4× Drossel).
+- Pass 5b (29.11.2026, Grafik-Tiefe): Felder als Spielbrett-Modell (Oberseite 95 %, Seitenkante 62 % Helligkeit, Lichtverlauf), feste Varianten pro Feld, Schnee per CSS-Variable `--schnee` (wird in <use>-Kopien vererbt), Wasser-Glitzern und Vögel (stehen still bei «Bewegung aus»/reduziert, `--bewegung`). Messung: Leerlauf 16,7 ms Median wie vorher; Neuzeichnen 10,4 ms. Bronzezeit-Start mit Speicher (Test war wacklig: Pfahlbau-Fisch brachte Nahrung über den Vorrat).
