@@ -138,7 +138,7 @@
   }
   let flussSchluessel = "";
   function lieferflussZeichnen(){
-    const svg = document.querySelector("svg.weltkarte");
+    const svg = typeof lieferEbene === "function" ? lieferEbene() : document.querySelector("svg.weltkarte");
     if (!svg) return;
     const links = flussVerbindungen();
     const still = reduziert();

@@ -76,8 +76,31 @@ function ensureTransportLegend(sichtbar){
   legend.hidden = !sichtbar;
 }
 
+/* Eigene, dünne SVG-Ebene für Lieferlinien und -punkte über der Weltkarte.
+   Vorher lagen die ~60 animierten Punkte in der Weltkarte selbst: jeder Schritt machte die
+   detaillierte Karte (Küsten, Landschaft mit Clip-Pfaden) ungültig, und der Browser malte sie
+   bei jedem Bild neu. Getrennt bleibt die Karte zwischengespeichert, nur diese Ebene bewegt sich. */
+function lieferEbene(){
+  const karte = document.querySelector("#welt svg.weltkarte");
+  if (!karte) return null;
+  let ebene = karte.parentNode.querySelector(":scope > svg.lieferebene");
+  if (!ebene){
+    ebene = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    ebene.setAttribute("class", "lieferebene");
+    ebene.setAttribute("viewBox", karte.getAttribute("viewBox"));
+    ebene.setAttribute("aria-hidden", "true");
+    karte.after(ebene);
+  }
+  return ebene;
+}
+(function(){
+  const st = document.createElement("style");
+  st.textContent = "#welt > svg.lieferebene{position:absolute;left:0;top:0;width:1000px;height:560px;overflow:visible;pointer-events:none;will-change:transform}";
+  document.head.append(st);
+})();
+
 function lieferwegTransportZeichnen(){
-  const svg = document.querySelector("svg.weltkarte");
+  const svg = lieferEbene();
   if (!svg) return;
   const route = beispielKette();
   const sichtbar = !!route && aktiveSeite === "karte" && !offenesBlatt && !tutorialLaeuft();

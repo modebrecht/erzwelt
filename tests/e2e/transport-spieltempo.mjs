@@ -6,7 +6,7 @@ const page = await browser.newPage({viewport:{width:390,height:844}});
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
 const tag = () => page.evaluate(() => S.tag);
-const liefersymbole = page.locator('svg.weltkarte [data-lieferanzeige]');
+const liefersymbole = page.locator('svg.lieferebene [data-lieferanzeige]');
 const auswahl = page.getByRole('combobox', {name:'Liefersymbole'});
 
 try {
@@ -50,11 +50,11 @@ try {
     zeichnen();
   });
   const routes = await page.evaluate(() => ({
-    linien:[...document.querySelectorAll('svg.weltkarte .lieferlinie')].map(el => el.getAttribute('d')),
-    punkte:[...document.querySelectorAll('svg.weltkarte .lieferpunkt animateMotion')].map(el => el.getAttribute('path')),
+    linien:[...document.querySelectorAll('svg.lieferebene .lieferlinie')].map(el => el.getAttribute('d')),
+    punkte:[...document.querySelectorAll('svg.lieferebene .lieferpunkt animateMotion')].map(el => el.getAttribute('path')),
     beispiel:[...document.querySelectorAll('#didaktik-transport animateMotion')].map(el => el.getAttribute('dur')),
     fahrzeuge:document.querySelectorAll('.didaktik-truck,.didaktik-ship').length,
-    pausiert:document.querySelector('svg.weltkarte').animationsPaused()
+    pausiert:document.querySelector('svg.lieferebene').animationsPaused()
   }));
   assert.equal(routes.linien.length, 3);
   assert.equal(new Set(routes.linien).size, routes.linien.length);
@@ -83,7 +83,9 @@ try {
 
   await page.evaluate(() => { OPT.anim=0; optAnwenden(); });
   assert.equal(await liefersymbole.count(), 0);
-  assert.equal(await page.locator('svg.weltkarte .lieferlinie').count(), 3);
+  assert.equal(await page.locator('svg.lieferebene .lieferlinie').count(), 3);
+// Leistung: bewegte Lieferpunkte nie in der detaillierten Weltkarte (sonst malt der Browser sie bei jedem Bild neu)
+assert.equal(await page.locator('svg.weltkarte [data-lieferanzeige], svg.weltkarte .lieferlinie').count(), 0);
   await page.evaluate(() => { OPT.anim=1; optAnwenden(); });
   assert.equal(await liefersymbole.count(), 3);
   // Browser-Einstellung «Bewegung reduzieren» schaltet die Animationen nicht mehr ab –

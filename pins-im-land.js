@@ -120,23 +120,33 @@
      (Aufgabenziel, dann eigene Standorte, dann von oben nach unten). Beim Hineinzoomen
      haben wieder mehr Namen Platz. Der Pin selbst bleibt immer sichtbar und tippbar. */
   const stil = document.createElement("style");
-  stil.textContent = "#welt .pin.bez-weg .bez{visibility:hidden}";
+  stil.textContent = "#welt .pin.bez-weg .bez,#welt .pin.hinweis-weg .pin-status-hint{visibility:hidden}";
   document.head.append(stil);
+  /* Rang: Aufgabenziel 0, eigene Standorte 1, fremde 2. Statushinweise («Material fehlt»)
+     zählen etwas mehr als der Name desselben Rangs; das Abzeichen am Pin bleibt immer sichtbar. */
   const rang = pin => pin.classList.contains("wink") ? 0 : pin.classList.contains("zu") ? 2 : 1;
   function namenEntwirren(){
     const pins = [...document.querySelectorAll("#welt .pin")];
     if (!pins.length) return;
-    pins.forEach(p => p.classList.remove("bez-weg"));
-    const daten = pins.map(p => ({p, b:p.querySelector(".bez")?.getBoundingClientRect(),
-      k:p.querySelector(".knopf")?.getBoundingClientRect()})).filter(x => x.b && x.b.width);
-    daten.sort((a, c) => rang(a.p) - rang(c.p) || a.b.top - c.b.top);
+    pins.forEach(p => p.classList.remove("bez-weg", "hinweis-weg"));
+    const knoepfe = pins.map(p => p.querySelector(".knopf")?.getBoundingClientRect()).filter(Boolean);
+    const daten = [];
+    for (const p of pins){
+      const r = rang(p);
+      const bez = p.querySelector(".bez")?.getBoundingClientRect();
+      if (bez && bez.width) daten.push({p, b:bez, r, weg:"bez-weg", eigenerKnopf:p.querySelector(".knopf")});
+      const hint = p.querySelector(".pin-status-hint");
+      const hb = hint && getComputedStyle(hint).display !== "none" ? hint.getBoundingClientRect() : null;
+      if (hb && hb.width) daten.push({p, b:hb, r:r - .5, weg:"hinweis-weg"});
+    }
+    daten.sort((a, c) => a.r - c.r || a.b.top - c.b.top);
     const frei = [];
     const kreuzt = (a, c) => a.left < c.right - 2 && c.left < a.right - 2 && a.top < c.bottom - 2 && c.top < a.bottom - 2;
+    const mitte = (b, k) => b.left < (k.left+k.right)/2 && (k.left+k.right)/2 < b.right && b.top < (k.top+k.bottom)/2 && (k.top+k.bottom)/2 < b.bottom;
     for (const x of daten){
-      // Name darf keinen sichtbaren Namen und keine Knopfmitte überdecken
-      const mitte = k => k && x.b.left < (k.left+k.right)/2 && (k.left+k.right)/2 < x.b.right && x.b.top < (k.top+k.bottom)/2 && (k.top+k.bottom)/2 < x.b.bottom;
-      const stoesst = frei.some(b => kreuzt(x.b, b)) || daten.some(y => y !== x && mitte(y.k));
-      if (stoesst && rang(x.p) > 0) x.p.classList.add("bez-weg");
+      // Kein Text darf einen sichtbaren Text oder eine Knopfmitte überdecken
+      const stoesst = frei.some(b => kreuzt(x.b, b)) || knoepfe.some(k => mitte(x.b, k));
+      if (stoesst && x.r > 0) x.p.classList.add(x.weg);
       else frei.push(x.b);
     }
   }

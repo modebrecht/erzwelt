@@ -888,7 +888,7 @@ const ZUSTAND = () => {
       ebenenHtml: markup(el("ebenen")),
       zoomHtml: markup(el("zoom")),
       svg: svg ? [...svg.children].map(c => c.id || c.getAttribute("class") || c.tagName) : null,
-      linien: svg ? ["didaktik-lieferweg", "didaktik-transport", "lieferfluss"].map(id => markup(svg.querySelector("#" + id))) : null,
+      linien: svg ? ["didaktik-lieferweg", "didaktik-transport", "lieferfluss"].map(id => markup(document.getElementById(id))) : null,
       routeNotiz: el("didaktik-route-note") ? [el("didaktik-route-note").hidden, norm(el("didaktik-route-note").innerHTML)] : null,
       legende: el("didaktik-transport-legende") ? [el("didaktik-transport-legende").hidden, norm(el("didaktik-transport-legende").innerHTML)] : null,
       lieferwegKnopf: markup(el("lieferweg-knopf")),

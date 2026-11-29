@@ -160,32 +160,8 @@
   /* Reiter: Drossel in module/seiten.js */
   (window.__erzweltSeitenTeile ||= {}).drossel=throttleTickRender;
 
-  /* Viele aktive Standorte (spätes Spiel): rund 100 kleine Animationen gleichzeitig
-     (Hacke ×2, wippendes Symbol, Staub ×3 pro Pin) halbieren auf schwachen Handys die Bildrate.
-     Ab 9 fördernden Pins schwingt pro Pin nur noch ein Arbeiter, das Symbol steht, ein Staubwölkchen bleibt,
-     und die Arbeiter verlieren den teuren Schatten-Filter. Im frühen Spiel bleibt alles wie gehabt. */
-  {
-    const VIELE=9;
-    const st=document.createElement("style");
-    st.textContent=`
-      body.viele-anlagen .pin.foerdert .knopf>svg,body.viele-anlagen .pin.foerdert .knopf>span.sym{animation:none!important}
-      body.viele-anlagen .pin.foerdert .staub.b,body.viele-anlagen .pin.foerdert .staub.c{display:none}
-      body.viele-anlagen .pin-arbeiter svg:nth-child(n+2) .hacke{animation:none;transform:rotate(-10deg)}
-      body.viele-anlagen .knopf>.pin-arbeiter svg{filter:none}`;
-    document.head.append(st);
-    const pruefen=()=>{
-      const n=document.querySelectorAll("#welt .pin.foerdert").length;
-      document.body.classList.toggle("viele-anlagen",n>=VIELE);
-    };
-    if(typeof pinsZeichnen==="function"){
-      const alt=pinsZeichnen;
-      pinsZeichnen=function(){const out=alt.apply(this,arguments);pruefen();return out;};
-    }
-    pruefen();
-  }
-
   window.__erzweltPerf={
-    version:6,
+    version:5,
     note:textVon("performancepas.memoized-map-ui-migrations")
   };
 })();
