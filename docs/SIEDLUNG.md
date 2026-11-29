@@ -99,6 +99,13 @@ Korrigiert: Zeitsprung nach der Eisenzeit «rund 2800 Jahre» (vorher fälschlic
 - Bronzezeit: Beim Zeitsprung werden alle Hütten zu Blockhäusern aus Rundholz auf Steinsockel (Platz 4 statt 3), kurze Wachs-Animation (nicht bei «Bewegung reduzieren»), Meldung. Vorbild Savognin-Padnal (GR): Blockbau, Kupferverhüttung, Rinder für Milch und Arbeit (Archäologischer Dienst GR, HLS). Steinhäuser bewusst nicht: gemauert wurde in der Schweiz erst mit den Römern.
 - Gegenwart: Dorfbesuch mit Schalter «Damals / Heute». Heute: Lichtungen werden Wiesen, Hütten Häuser mit Ziegeldach, Feuer → Kirche, Brunnen → Dorfbrunnen, Stall → Scheune, Mine → Bergbau-Museum, Pfahlbau → UNESCO-Tafel; ganzes Tal sichtbar, gleicher Ausschnitt.
 
+## Dorf in 3D (Branch `dorf-3d`, Schritt 1, 29.11.2026)
+- `dorf-3d.js` zeichnet die Siedlung mit Three.js r128 (`vendor/three.min.js`, MIT) in die Brett-Fläche; Logik bleibt in `siedlung.js` (`zustand3d()`, `feldTippen`). Das SVG-Brett läuft unsichtbar weiter (Rückfall, Tests).
+- Antippen per Raycast → `feldTippen(i)`; Wischen verschiebt, zwei Finger zoomen; Kamera rahmt das Erreichte plus zwei Felder.
+- Grafikstufen hoch (Schatten 1024, bis 2× Pixel) / mittel (512, 1,25×) / tief (ohne Schatten, 1×), nach 1,2 s für 3 s gemessen (> 26 ms pro Bild → tiefer, auf «tief» → 2D). Höchstens 60 Bilder/s; steht, wenn das Dorf nicht sichtbar ist.
+- 2D statt 3D: ohne WebGL, im automatischen Test (navigator.webdriver, ausser `?dorf3d=1`), Ansicht «heute», oder Schalter «2D» unten rechts (META.dorfGrafik).
+- Noch 2D-Niveau oder einfach: Gebäude der Bronzezeit (Mine, Ofen, Handel einfach), Ansicht «heute», Holzträger, Upgrade-Marke. Schritt 2/3: alle Gebäude fein, Licht-Stimmung, Messung auf älterem Gerät.
+
 ## Fragen vor den Zeitsprüngen (Lernkontrolle)
 - Vor «rund 1000 Jahre später» 2 Fragen, vor «rund 2800 Jahre später» 3 Fragen – zu dem, was das Kind im Dorf selbst erlebt hat (Vorräte, Kupferbeil, Handel/Zinn, Schmelzofen, Kette Mine → Verarbeitung → Produkt).
 - Falsch: Antwort durchgestrichen, Hinweis ohne Lösung, nochmals wählen (kein Abzug). Richtig: kurze Erklärung, «Weiter».

@@ -607,6 +607,7 @@
     if (x1 - x0 < minB){ const m = (x0 + x1) / 2; x0 = m - minB / 2; x1 = m + minB / 2; }
     if (y1 - y0 < minH){ const m = (y0 + y1) / 2; y0 = m - minH / 2; y1 = m + minH / 2; }
     svg.setAttribute("viewBox", [x0, y0, x1 - x0, y1 - y0].map(n => n.toFixed(1)).join(" "));
+    window.__erzweltDorf3d?.neu?.();   // 3D-Brett (dorf-3d.js) neu aufbauen
     ebene.querySelector(".sd-leben").setAttribute("viewBox", svg.getAttribute("viewBox"));
   }
 
@@ -1500,7 +1501,14 @@
   `;
   document.head.append(stil);
 
-  window.__erzweltSiedlung = {version:VERSION, werte:WERTE, pruefen, starten, neu, neueKarte, erreicht:() => erreicht(), personal:() => personal(),
+  // Für das 3D-Brett (dorf-3d.js): alles, was es zum Zeichnen braucht – nur lesen, die Logik bleibt hier
+  function zustand3d(){
+    const z = Z(), err = erreicht();
+    return {err, typ:z.typ, geb:z.geb, sicht:heute ? new Set(Array.from({length:N}, (_, k) => k)) : sichtbar(err), epoche:z.epoche, heute, besuch,
+      wild, kunde:z.kunde, auswahl, liste:z.liste, arbeit:z.arbeit, winter:istWinter(), leute:z.leute, seed:z.seed,
+      sammelbar:i => sammelbar(i, err) && nussBereit(i), kann:i => faellbar(i, err) || baubar(i, err) || minebar(i, err)};
+  }
+  window.__erzweltSiedlung = {version:VERSION, werte:WERTE, zustand3d, bild:i => bild(i), pfahlbau:i => istPfahlbau(i), START, SP, ZE, pruefen, starten, neu, neueKarte, erreicht:() => erreicht(), personal:() => personal(),
     name:() => (S && S.siedlung && S.siedlung.name) || "", vorratSchutz:() => vorratSchutz(), sicht:() => [...sichtbar(erreicht())], nachbarn, abstand, laeuft:() => !!(S && S.siedlung && S.siedlung.aktiv && !S.siedlung.fertig), barren:() => (S.siedlung && S.siedlung.barren) || 0,
     barrenZahlen:n => { const z = S.siedlung; if (!z || (z.barren || 0) < n) return false; z.barren -= n; aufgabeStand = ""; return true; }, upg:UPG,
     schritt:dt => schritt(dt), istWinter:() => istWinter(), stufe:() => stufe(), feuerProS:() => feuerProS(), wildZeigen:(i, art) => { wild = {i, art, rest:WERTE.wildDa}; gezeichnet = ""; }, wild:() => wild, tun, feldTippen, aktuellerSchritt:() => schritte()[aktuellerSchritt()][0], fragen:FRAGEN, START, N};

@@ -83,6 +83,9 @@ jobs:
       - name: Verify game modes and chapter links
         run: node tests/e2e/siedlung-modi.mjs
 
+      - name: Verify the 3D village board
+        run: node tests/e2e/dorf-3d.mjs
+
       - name: Verify intro and discoveries, including the offline build
         run: |
           node scripts/build-standalone.mjs --offline

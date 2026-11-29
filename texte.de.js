@@ -2100,6 +2100,8 @@ const TEXTE_DE = Object.freeze({
   "siedlung.upg.salz-wirkung": "Räucherhäuser lagern doppelt so viel.",
   "siedlung.geb.stall-info": "Ziegen und Schafe geben Fleisch, Milch und Felle – auch im Winter. Ötzis Kleidung war zum Teil aus Ziegen- und Schafleder. Braucht 1 Person.",
   "siedlung.barren": "Barren",
+  "siedlung.grafik-2d": "Dorf flach (2D) anzeigen",
+  "siedlung.grafik-3d": "Dorf in 3D anzeigen",
   "siedlung.abbauen": "Abbauen: +{holz} Holz zurück",
   "siedlung.abbauen-frage": "Wirklich abbauen? +{holz} Holz",
   "siedlung.abbauen-person": " · 1 Person wird frei",
