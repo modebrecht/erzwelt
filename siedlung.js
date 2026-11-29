@@ -23,16 +23,19 @@
   const VERSION = 1;
   const SP = 8, ZE = 12, N = SP * ZE;          // Spalten, Zeilen, Felder
   const R = 24, W3 = Math.sqrt(3) * R;          // Sechseck-Radius (spitz oben)
-  const TYPEN = "wdglbf";                       // Wald, dicht, Wiese (grass), Lichtung, Bach, Fels
-  const GEBAEUDE = ["feuer", "huette", "brunnen", "feld", "holzfaeller"];
+  const TYPEN = "wdglbfe";                      // Wald, dicht, Wiese (grass), Lichtung, Bach, Fels, Erz im Fels
+  const GEBAEUDE = ["feuer", "huette", "brunnen", "feld", "holzfaeller", "mine", "ofen", "handel"];
+  const MIT_PERSON = ["brunnen", "feld", "holzfaeller", "mine", "ofen", "handel"];
   const WERTE = {
     start:{holz:15, wasser:15, nahrung:15, leute:3},
-    kosten:{huette:20, brunnen:12, feld:15, holzfaeller:25},
+    kosten:{huette:20, brunnen:12, feld:15, holzfaeller:25, mine:30, ofen:25, handel:20},
     arbeit:{w:14, d:22}, ertrag:{w:8, d:13},
     brunnen:.55, brunnenBach:1.5, feld:.45, holzfaellerArbeit:.6,
     verbrauch:{wasser:.12, nahrung:.10, feuer:.06},
     platzFeuer:3, platzHuette:3, wachsenS:25, ziel:10, max:999,
-    axt:[1, 1.5, 2, 2.5, 3], axtKosten:[0, 30]
+    axt:[1, 1.5, 2, 2.5, 3], axtKosten:[0, 30],
+    // Epoche 2: Mine → Erz, Ofen: Erz + ½ Holz → Kupfer, 9 Kupfer + 1 Zinn → 10 Bronze, Händler: 2 Nahrung → 1 Zinn alle 6 s
+    mine:.2, ofen:.5, ofenHolz:.5, handelS:6, handelNahrung:2, bronzeAxt:30, bronzeZiel:30
   };
   const t = (k, w) => textVon("siedlung." + k, w);
   const zahl = n => Math.floor(n).toLocaleString("de-CH");
@@ -61,6 +64,10 @@
       if (r === 0 || (r === 1 && z() < .55)) typ[i] = "f";
       else if (z() < (r < 5 ? .45 : .3)) typ[i] = "d";
     }
+    // Zwei Fels-Felder mit Kupfererz (erst in der Bronzezeit sichtbar), rechts vom Bach
+    const fels = [...Array(SP).keys()].map(c => idx(c, 1)).filter(i => typ[i] === "f" && cr(i)[0] >= 3);
+    const erz = fels.length >= 2 ? fels.sort(() => z() - .5).slice(0, 2) : [idx(4, 1), idx(5, 1)];
+    for (const i of erz) typ[i] = "e";
     // Bach von oben nach unten, links vom Lager
     let c = 1;
     for (let r = 0; r < ZE; r++){
@@ -80,7 +87,8 @@
   function neu(){
     const seed = Math.floor(Math.random() * 1e9);
     return {v:VERSION, aktiv:true, fertig:false, epoche:1, seed, typ:neueKarte(seed), geb:{[START]:"feuer"},
-      arbeit:{}, liste:[], ...WERTE.start, wachsen:0, axt:0, zeit:0, gefaellt:0, maxLeute:WERTE.start.leute};
+      arbeit:{}, liste:[], ...WERTE.start, wachsen:0, axt:0, zeit:0, gefaellt:0, maxLeute:WERTE.start.leute,
+      erz:0, kupfer:0, zinn:0, bronze:0, bronzeGesamt:0, handel:0};
   }
 
   /* ---------- Zustand lesen ---------- */
@@ -103,21 +111,24 @@
     const s = new Set();
     for (let i = 0; i < N; i++) if (abstand(i, START) <= 2) s.add(i);
     for (const i of err){ s.add(i); for (const j of nachbarn(i)) s.add(j); }
+    // Bronzezeit: die Berge mit dem grünen Erz sieht man schon von weitem – das Ziel ist klar
+    if (Z().epoche >= 2) for (let i = 0; i < N; i++) if ("fe".includes(typ(i))) s.add(i);
     return s;
   }
   const faellbar = (i, err) => "wd".includes(typ(i)) && nachbarn(i).some(j => err.has(j));
   const baubar = (i, err) => err.has(i) && !geb(i) && (typ(i) === "l" || typ(i) === "g");
+  const minebar = (i, err) => Z().epoche >= 2 && typ(i) === "e" && !geb(i) && nachbarn(i).some(j => err.has(j));
   const platz = () => WERTE.platzFeuer + WERTE.platzHuette * anzahl("huette");
   function personal(){
-    const stellen = Object.entries(Z().geb).filter(([, g]) => ["brunnen", "feld", "holzfaeller"].includes(g))
-      .sort((a, b) => ["brunnen", "feld", "holzfaeller"].indexOf(a[1]) - ["brunnen", "feld", "holzfaeller"].indexOf(b[1]) || a[0] - b[0]);
+    const stellen = Object.entries(Z().geb).filter(([, g]) => MIT_PERSON.includes(g))
+      .sort((a, b) => MIT_PERSON.indexOf(a[1]) - MIT_PERSON.indexOf(b[1]) || a[0] - b[0]);
     const besetzt = new Set(stellen.slice(0, Z().leute).map(([i]) => +i));
     return {besetzt, frei:Math.max(0, Z().leute - stellen.length), stellen:stellen.length};
   }
   const axtFaktor = () => WERTE.axt[Z().axt] || 1;
 
   /* ---------- Aufgaben ---------- */
-  const SCHRITTE = [
+  const SCHRITTE_1 = [
     ["baum", () => Z().gefaellt > 0],
     ["brunnen", () => anzahl("brunnen") > 0],
     ["feld", () => anzahl("feld") > 0],
@@ -128,11 +139,26 @@
     ["oetzi", () => ((S.geschichte || {}).oetzi || 0) >= 1],
     ["fertig", () => false]
   ];
-  const aktuellerSchritt = () => SCHRITTE.findIndex(([, f]) => !f());
+  const kapitel = id => ((S.geschichte || {})[id] || 0) >= 1;
+  const SCHRITTE_2 = [
+    ["weg", () => { const err = erreicht(); return [...Array(N).keys()].some(i => typ(i) === "e" && nachbarn(i).some(j => err.has(j))); }],
+    ["mine", () => anzahl("mine") > 0],
+    ["ofen", () => anzahl("ofen") > 0],
+    ["handel", () => anzahl("handel") > 0],
+    ["bronze", () => Z().bronzeGesamt >= WERTE.bronzeZiel || Z().axt >= 3],
+    ["bronzeaxt", () => Z().axt >= 3],
+    ["kap-bronze", () => kapitel("bronze")],
+    ["kap-eisen", () => kapitel("eisen")],
+    ["fertig2", () => false]
+  ];
+  const schritte = () => Z().epoche >= 2 ? SCHRITTE_2 : SCHRITTE_1;
+  const aktuellerSchritt = () => schritte().findIndex(([, f]) => !f());
+
+  const epocheText = () => Z().epoche >= 2 ? t("zeit.2") : t("zeit");
 
   /* ---------- Bilder (eigene SVG) ---------- */
   const HEX = [0,1,2,3,4,5].map(k => { const a = Math.PI / 180 * (60 * k - 90); return (R * Math.cos(a)).toFixed(2) + "," + (R * Math.sin(a)).toFixed(2); }).join(" ");
-  const FARBE = {w:"#5c9a45", d:"#467f37", g:"#a3cb6f", l:"#dcc690", b:"#5aa9d9", f:"#a3abb0"};
+  const FARBE = {w:"#5c9a45", d:"#467f37", g:"#a3cb6f", l:"#dcc690", b:"#5aa9d9", f:"#a3abb0", e:"#a3abb0"};
   const baum = (x, y, k = 1, dunkel = false) => `<g transform="translate(${x} ${y}) scale(${k})">
       <rect x="-1.4" y="4" width="2.8" height="4.5" rx=".8" fill="#6b4a2b"/>
       <path d="M0 -10 L7 3 H-7Z" fill="${dunkel ? "#2c5e2a" : "#367a31"}"/><path d="M0 -14 L5.5 -3 H-5.5Z" fill="${dunkel ? "#3a7334" : "#4b9440"}"/>
@@ -169,6 +195,23 @@
       <g fill="#a57240" stroke="#6b4a2b" stroke-width=".8"><circle cx="7" cy="9" r="3"/><circle cx="12" cy="9" r="3"/><circle cx="9.5" cy="4.5" r="3"/></g>
       <g fill="#e3c08d"><circle cx="7" cy="9" r="1.2"/><circle cx="12" cy="9" r="1.2"/><circle cx="9.5" cy="4.5" r="1.2"/></g>
       <path d="M8 -12 L14 -2" stroke="#6b4a2b" stroke-width="1.8" stroke-linecap="round"/><path d="M6 -13 Q10 -16 12 -11 L9 -9Z" fill="#b9c2c7"/></symbol>
+"    <symbol id="sd-e" viewBox="-24 -24 48 48"><path d="M-18 12 L-6 -10 L1 1 L7 -6 L18 12Z" fill="#7d878d"/>
+      <path d="M-6 -10 L-2 -3 L-5 -4 L-8 -2 L-10 -3Z" fill="#fff"/><path d="M-6 -10 L1 1 L-3 12 H-18Z" fill="#00000014"/>
+      <g fill="#2fae74" stroke="#145c3c" stroke-width=".7"><path d="M-6 4 l3 -2 l2 3 l-3 2Z"/><path d="M4 6 l3 -3 l3 2 l-2 3Z"/><path d="M-1 9 l2 -2 l2 2 l-2 1Z"/><path d="M8 -1 l2 -2 l2 2 l-2 2Z"/></g>
+      <g fill="#7be0b0"><circle cx="-4" cy="3" r=".7"/><circle cx="6" cy="5" r=".7"/></g></symbol>
+    <symbol id="sd-mine" viewBox="-24 -24 48 48"><path d="M-12 12 V-2 Q0 -12 12 -2 V12Z" fill="#2a2622"/>
+      <path d="M-12 12 V-2 M12 12 V-2 M-14 -3 H14" stroke="#8a6038" stroke-width="3" stroke-linecap="round"/>
+      <path d="M-6 12 L-2 4 H4 L8 12" fill="none" stroke="#6b7479" stroke-width="1.2"/>
+      <rect x="-5" y="5" width="9" height="5" rx="1" fill="#8a6038"/><g fill="#2fae74"><circle cx="-2.5" cy="5" r="1.6"/><circle cx="1" cy="4.5" r="1.6"/></g>
+      <circle cx="-3" cy="11" r="1.4" fill="#3d3a36"/><circle cx="3" cy="11" r="1.4" fill="#3d3a36"/></symbol>
+    <symbol id="sd-ofen" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="12" ry="3" fill="#0002"/>
+      <path d="M-10 11 Q-11 -4 -4 -10 H4 Q11 -4 10 11Z" fill="#b5683a"/><path d="M-4 -10 H4 V-15 H-4Z" fill="#8c4f2b"/>
+      <path d="M-4 11 V4 Q0 0 4 4 V11Z" fill="#3a1d10"/><path class="sd-glut" d="M-3 11 V6 Q0 3 3 6 V11Z" fill="#ff9f3a"/>
+      <path d="M-8 2 Q0 -2 8 2" stroke="#8c4f2b" stroke-width="1" fill="none"/><path d="M-2 -16 q-2 -3 1 -6 M2 -16 q2 -3 -1 -6" stroke="#ffffff66" stroke-width="1.2" fill="none"/></symbol>
+    <symbol id="sd-handel" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="14" ry="3" fill="#0002"/>
+      <path d="M-13 -3 L0 -12 L13 -3Z" fill="#c9473f"/><path d="M-13 -3 L-6.5 -7.5 L0 -3Z M0 -3 L6.5 -7.5 L13 -3Z" fill="#e8e1cf"/>
+      <path d="M-11 -3 V10 M11 -3 V10" stroke="#7a5532" stroke-width="2"/><rect x="-9" y="3" width="18" height="4" rx="1" fill="#a57240"/>
+      <rect x="-7" y="-1" width="5" height="4" rx="1" fill="#c2c9ce"/><path d="M1 3 q2 -5 5 0Z" fill="#d6a54e"/><circle cx="7" cy="1" r="1.6" fill="#f0cf62"/></symbol>
     <symbol id="sd-nebel" viewBox="-24 -24 48 48"><g fill="#d8e2e5" opacity=".16"><circle cx="-7" cy="2" r="7"/><circle cx="3" cy="-2" r="8"/><circle cx="9" cy="5" r="6"/></g></symbol>
     <symbol id="sd-axt" viewBox="-12 -12 24 24"><path d="M-6 8 L5 -5" stroke="#6b4a2b" stroke-width="2.6" stroke-linecap="round"/>
       <path d="M2 -9 Q9 -10 9 -2 L4 -1 Q5 -5 1 -5Z" fill="#cfd6db" stroke="#57606a" stroke-width=".8"/></symbol>
@@ -177,6 +220,10 @@
     holz:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="18" height="7" rx="3.5" fill="#a57240"/><ellipse cx="19" cy="12.5" rx="2.6" ry="3.5" fill="#e3c08d" stroke="#8a6038"/><path d="M6 11h8" stroke="#7a5532" stroke-linecap="round"/></svg>',
     wasser:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 C16 9 18 12 18 15 a6 6 0 0 1-12 0 C6 12 8 9 12 3Z" fill="#4aa3d8"/><path d="M9 15 a3 3 0 0 0 3 3" stroke="#e8f6ff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>',
     nahrung:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 V8" stroke="#a7802f" stroke-width="1.6"/><g fill="#f0cf62" stroke="#a7802f" stroke-width=".8"><ellipse cx="9.5" cy="9" rx="2" ry="3.2" transform="rotate(-25 9.5 9)"/><ellipse cx="14.5" cy="9" rx="2" ry="3.2" transform="rotate(25 14.5 9)"/><ellipse cx="9.5" cy="14" rx="2" ry="3.2" transform="rotate(-25 9.5 14)"/><ellipse cx="14.5" cy="14" rx="2" ry="3.2" transform="rotate(25 14.5 14)"/><ellipse cx="12" cy="5" rx="1.8" ry="3"/></g></svg>',
+    erz:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17 L8 8 L15 6 L20 12 L17 19 L8 20Z" fill="#8d969b"/><g fill="#2fae74"><path d="M9 12l2-2 2 2-2 2Z"/><path d="M14 15l2-2 2 2-2 2Z"/></g></svg>',
+    kupfer:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15 L7 9 H17 L20 15Z" fill="#cc7a45"/><path d="M7 9 H17 L15.5 12 H8.5Z" fill="#e59a63"/></svg>',
+    zinn:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15 L7 9 H17 L20 15Z" fill="#9aa4ab"/><path d="M7 9 H17 L15.5 12 H8.5Z" fill="#c6ced3"/></svg>',
+    bronze:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15 L7 9 H17 L20 15Z" fill="#a8742f"/><path d="M7 9 H17 L15.5 12 H8.5Z" fill="#d1a04f"/></svg>',
     leute:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="#f5c27a"/><path d="M3.5 20 a5.5 5.5 0 0 1 11 0Z" fill="#b8762f"/><circle cx="16.5" cy="9.5" r="2.6" fill="#f5c27a"/><path d="M12.5 20 a4.5 4.5 0 0 1 8.5 -2 V20Z" fill="#8a6038"/></svg>'
   };
 
@@ -191,6 +238,8 @@
         <div class="sd-werte">${["holz", "wasser", "nahrung", "leute"].map(k =>
           `<span class="sd-wert sd-${k}" title="${t(k)}">${IKON[k]}<b data-sd="${k}">0</b></span>`).join("")}</div>
         <button type="button" class="sd-einst" aria-label="Einstellungen"></button></header>
+      <div class="sd-werte sd-metall" hidden>${["erz", "kupfer", "zinn", "bronze"].map(k =>
+          `<span class="sd-wert sd-${k}" title="${t(k)}">${IKON[k]}<b data-sd="${k}">0</b></span>`).join("")}</div>
       <section class="sd-aufgabe" aria-live="polite"></section>
       <div class="sd-brett"><div class="sd-meldung" role="status" hidden></div><svg viewBox="0 0 ${(W3 * (SP + .5)).toFixed(1)} ${(1.5 * R * (ZE - 1) + 2 * R).toFixed(1)}" role="img" aria-label="${t("titel")}"></svg></div>
       <section class="sd-panel"></section>
@@ -212,17 +261,18 @@
 
   function brettZeichnen(){
     const z = Z(), err = erreicht(), sicht = sichtbar(err);
-    const schluessel = z.typ + JSON.stringify(z.geb) + z.liste.join(",") + "|" + auswahl;
+    const schluessel = z.typ + JSON.stringify(z.geb) + z.liste.join(",") + "|" + auswahl + "|" + z.epoche;
     if (schluessel === gezeichnet) return;
     gezeichnet = schluessel;
     let html = DEFS;
     for (let i = 0; i < N; i++){
       const [x, y] = mitte(i), sieht = sicht.has(i), g = geb(i), ty = typ(i);
-      const kann = sieht && (faellbar(i, err) || baubar(i, err));
+      const kann = sieht && (faellbar(i, err) || baubar(i, err) || minebar(i, err));
       html += `<g class="sd-feld${kann ? " kann" : ""}${i === auswahl ? " gewaehlt" : ""}" data-i="${i}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">
         <polygon points="${HEX}" fill="${sieht ? FARBE[ty] : "#26383d"}"/>`;
       if (sieht){
-        html += `<use href="#sd-${g ? "l" : ty}" x="-24" y="-24" width="48" height="48"/>`;
+        const grund = ty === "e" ? (z.epoche >= 2 && !g ? "e" : "f") : (g ? "l" : ty);
+        html += `<use href="#sd-${grund}" x="-24" y="-24" width="48" height="48"/>`;
         if (g) html += `<use href="#sd-${g}" x="-28" y="-29" width="56" height="56"/>`;
         if (z.liste.includes(i) || z.arbeit[i]){
           const anteil = Math.min(1, (z.arbeit[i] || 0) / WERTE.arbeit[ty]);
@@ -254,6 +304,9 @@
     const z = Z();
     const setze = (k, v) => { const el = ebene.querySelector(`[data-sd="${k}"]`); if (el.textContent !== v) el.textContent = v; };
     setze("holz", zahl(z.holz)); setze("wasser", zahl(z.wasser)); setze("nahrung", zahl(z.nahrung)); setze("leute", z.leute + "/" + platz());
+    const metall = ebene.querySelector(".sd-metall");
+    metall.hidden = z.epoche < 2;
+    if (z.epoche >= 2){ setze("erz", zahl(z.erz)); setze("kupfer", zahl(z.kupfer)); setze("zinn", zahl(z.zinn)); setze("bronze", zahl(z.bronze)); }
     ebene.querySelector(".sd-wasser").classList.toggle("leer", z.wasser <= 0);
     ebene.querySelector(".sd-nahrung").classList.toggle("leer", z.nahrung <= 0);
     ebene.querySelector(".sd-holz").classList.toggle("leer", z.holz <= 0);
@@ -261,8 +314,8 @@
 
   let aufgabeStand = "";
   function aufgabeZeichnen(){
-    const nr = aktuellerSchritt(), [id] = SCHRITTE[nr];
-    const stand = nr + "|" + Z().maxLeute + "|" + (id === "axt" && Z().holz >= WERTE.axtKosten[1]);
+    const liste = schritte(), nr = aktuellerSchritt(), [id] = liste[nr], z = Z();
+    const stand = z.epoche + "|" + nr + "|" + z.maxLeute + "|" + (id === "axt" && z.holz >= WERTE.axtKosten[1]) + "|" + (id === "bronzeaxt" && z.bronze >= WERTE.bronzeAxt) + "|" + (id === "bronze" ? Math.floor(z.bronzeGesamt) : "");
     if (stand === aufgabeStand) return;
     aufgabeStand = stand;
     let knopf = "";
@@ -271,9 +324,14 @@
       const k = WERTE.axtKosten[1];
       knopf = `<button type="button" class="sd-knopf" data-sd-tun="axt" ${Z().holz < k ? "disabled" : ""}>${t("axt-verbessern", {axt:t("axt.1"), holz:k})}</button>`;
     }
-    if (id === "fertig") knopf = `<button type="button" class="sd-knopf" data-sd-tun="zeitsprung">${t("weiter-zeitsprung")}</button>`;
-    const text = id === "wachsen" ? t("schritt.wachsen", {ziel:WERTE.ziel}) + ` <b>${Z().leute}/${WERTE.ziel}</b>` : t("schritt." + id);
-    ebene.querySelector(".sd-aufgabe").innerHTML = `<small>${t("aufgabe", {nr:Math.min(nr + 1, SCHRITTE.length), gesamt:SCHRITTE.length})} · ${t("zeit")}</small>
+    if (id === "fertig") knopf = `<button type="button" class="sd-knopf" data-sd-tun="bronzezeit">${t("weiter-bronzezeit")}</button>`;
+    if (id === "bronzeaxt") knopf = `<button type="button" class="sd-knopf" data-sd-tun="bronzeaxt" ${z.bronze < WERTE.bronzeAxt ? "disabled" : ""}>${t("bronzeaxt-giessen", {bronze:WERTE.bronzeAxt})}</button>`;
+    if (id === "kap-bronze") knopf = `<button type="button" class="sd-knopf" data-geschichte="bronze">${t("kapitel-bronze")}</button>`;
+    if (id === "kap-eisen") knopf = `<button type="button" class="sd-knopf" data-geschichte="eisen">${t("kapitel-eisen")}</button>`;
+    if (id === "fertig2") knopf = `<button type="button" class="sd-knopf" data-sd-tun="zeitsprung">${t("weiter-zeitsprung")}</button>`;
+    const text = id === "wachsen" ? t("schritt.wachsen", {ziel:WERTE.ziel}) + ` <b>${z.leute}/${WERTE.ziel}</b>`
+      : id === "bronze" ? t("schritt.bronze") + ` <b>${Math.min(WERTE.bronzeZiel, Math.floor(z.bronzeGesamt))}/${WERTE.bronzeZiel}</b>` : t("schritt." + id);
+    ebene.querySelector(".sd-aufgabe").innerHTML = `<small>${t("aufgabe", {nr:Math.min(nr + 1, liste.length), gesamt:liste.length})} · ${epocheText()}</small>
       <p>${text}</p>${knopf}`;
   }
 
@@ -286,23 +344,27 @@
     else if (i >= 0 && geb(i)){
       const g = geb(i);
       let status = "";
-      if (["brunnen", "feld", "holzfaeller"].includes(g)) status = p.besetzt.has(i) ? "" : `<p class="sd-warn">${t("geb.ohne-person")}</p>`;
+      if (MIT_PERSON.includes(g)) status = p.besetzt.has(i) ? "" : `<p class="sd-warn">${t("geb.ohne-person")}</p>`;
       if (g === "holzfaeller" && !nachbarn(i).some(j => "wd".includes(typ(j)))) status += `<p class="sd-warn">${t("geb.kein-wald")}</p>`;
-      html = `<h3>${t("geb." + g)}</h3><p>${t("geb." + g + "-info")}</p>${status}`;
+      html = `<h3>${t("geb." + g)}</h3><p>${t("geb." + g + "-info", {nahrung:WERTE.handelNahrung})}</p>${status}`;
     } else if (i >= 0 && "wd".includes(typ(i))){
       const imAuftrag = z.liste.includes(i);
       html = `<h3>${t(typ(i) === "d" ? "dichter-wald" : "wald", {holz:WERTE.ertrag[typ(i)]})}</h3>` + (faellbar(i, err)
         ? `<button type="button" class="sd-knopf${imAuftrag ? " zweit" : ""}" data-sd-tun="faellen" data-wert="${i}">${imAuftrag ? t("faellen-stopp") : t("faellen")}</button>`
         : `<p>${t("zu-weit")}</p>`);
     } else if (i >= 0 && baubar(i, err)){
-      html = `<h3>${t(typ(i) === "g" ? "wiese" : "lichtung")}</h3><div class="sd-bauen">` + ["brunnen", "feld", "huette", "holzfaeller"].map(g => {
+      const liste = z.epoche >= 2 ? ["brunnen", "feld", "huette", "holzfaeller", "ofen", "handel"] : ["brunnen", "feld", "huette", "holzfaeller"];
+      html = `<h3>${t(typ(i) === "g" ? "wiese" : "lichtung")}</h3><div class="sd-bauen${liste.length > 4 ? " sechs" : ""}">` + liste.map(g => {
         const k = WERTE.kosten[g], fehlt = Math.ceil(k - z.holz);
         const bach = g === "brunnen" && nachbarn(i).some(j => typ(j) === "b");
         return `<button type="button" class="sd-bau" data-sd-tun="bauen" data-wert="${g}" ${fehlt > 0 ? "disabled" : ""}>
           <svg viewBox="-24 -24 48 48" aria-hidden="true"><use href="#sd-${g}" x="-24" y="-24" width="48" height="48"/></svg>
           <b>${t("geb." + g)}${bach ? " ×1,5" : ""}</b><small>${fehlt > 0 ? t("zu-wenig-holz", {fehlt}) : t("kosten", {holz:k})}</small></button>`;
       }).join("") + `</div>`;
-    } else if (i >= 0 && typ(i) === "f") html = `<p>${t("fels")}</p>`;
+    } else if (i >= 0 && typ(i) === "e" && z.epoche >= 2){
+      html = minebar(i, err) ? `<h3>${t("geb.mine")}</h3><p>${t("erzfels")}</p><button type="button" class="sd-knopf" data-sd-tun="mine" ${z.holz < WERTE.kosten.mine ? "disabled" : ""}>${t("mine-bauen", {holz:WERTE.kosten.mine})}</button>`
+        : `<p>${t("erzfels-weit")}</p>`;
+    } else if (i >= 0 && "fe".includes(typ(i))) html = `<p>${t("fels")}</p>`;
     else if (i >= 0 && typ(i) === "b") html = `<p>${t("bach")}</p>`;
     else {
       html = `<p>${t("hinweis")}</p><p class="sd-klein">${p.frei > 0 || !p.stellen ? t("arbeiter", {besetzt:Math.min(z.leute, p.stellen), frei:p.frei}) : t("ohne-arbeiter")}
@@ -355,6 +417,24 @@
       window.__erzweltErfolgFeier?.kaufTon?.();
       speichern(); alles(); return;
     }
+    if (was === "mine"){
+      const k = WERTE.kosten.mine;
+      if (auswahl < 0 || z.holz < k || !minebar(auswahl, erreicht())) return;
+      z.holz -= k; z.geb[auswahl] = "mine";
+      melden(t("gebaut", {name:t("geb.mine")}), "gut"); window.__erzweltErfolgFeier?.kaufTon?.();
+      auswahl = -1; speichern(); alles(); return;
+    }
+    if (was === "bronzeaxt"){
+      if (z.bronze < WERTE.bronzeAxt || z.axt >= 3) return;
+      z.bronze -= WERTE.bronzeAxt; z.axt = 3;
+      melden(t("axt-neu", {axt:t("axt.3"), faktor:"2,5"}), "gut"); window.__erzweltErfolgFeier?.kaufTon?.();
+      speichern(); alles(); return;
+    }
+    if (was === "bronzezeit"){ zeitsprungZeigen("bronzezeit"); return; }
+    if (was === "bronzezeit-los"){
+      z.epoche = 2; ebene.querySelector(".sd-zeitsprung").hidden = true;
+      gezeichnet = ""; aufgabeStand = ""; panelStand = ""; speichern(); alles(); return;
+    }
     if (was === "zeitsprung"){ zeitsprungZeigen(); return; }
     if (was === "gegenwart"){ beenden(); return; }
   }
@@ -392,6 +472,19 @@
           if (z.arbeit[ziel] >= WERTE.arbeit[typ(ziel)]) gefaellt(ziel);
         }
       }
+      if (g === "mine") z.erz = Math.min(WERTE.max, z.erz + WERTE.mine * dt);
+      if (g === "ofen"){
+        const menge = Math.min(WERTE.ofen * dt, z.erz, z.holz / WERTE.ofenHolz);
+        if (menge > 0){ z.erz -= menge; z.holz -= menge * WERTE.ofenHolz; z.kupfer = Math.min(WERTE.max, z.kupfer + menge); }
+        if (z.kupfer >= 9 && z.zinn >= 1){
+          z.kupfer -= 9; z.zinn -= 1; z.bronze = Math.min(WERTE.max, z.bronze + 10); z.bronzeGesamt += 10;
+          melden(t("bronze-gegossen"), "gut");
+        }
+      }
+      if (g === "handel" && z.nahrung >= WERTE.handelNahrung){
+        z.handel += dt;
+        if (z.handel >= WERTE.handelS){ z.handel = 0; z.nahrung -= WERTE.handelNahrung; z.zinn = Math.min(WERTE.max, z.zinn + 1); melden(t("zinn-da"), ""); }
+      }
     }
     // Verbrauch
     z.wasser = Math.max(0, Math.min(WERTE.max, z.wasser - WERTE.verbrauch.wasser * z.leute * dt));
@@ -407,15 +500,14 @@
       }
     } else z.wachsen = Math.max(0, z.wachsen - dt);
     // Warnungen nur beim Wechsel melden
-    const jetzt = {durst, hunger:z.nahrung <= 0, feuer:z.holz <= 0, voll:z.leute >= platz() && gut && aktuellerSchritt() >= 3};
+    const jetzt = {durst, hunger:z.nahrung <= 0, feuer:z.holz <= 0, voll:z.leute >= platz() && gut && (z.epoche >= 2 || aktuellerSchritt() >= 3)};
     for (const [k, an] of Object.entries(jetzt)){
       if (an && !warnung[k]) melden(t({durst:"durst", hunger:"hunger", feuer:"feuer-aus", voll:"platz-voll"}[k]), k === "voll" ? "" : "warn");
       warnung[k] = an;
     }
-    // Ötzi gelesen → Kupferbeil
-    if (((S.geschichte || {}).oetzi || 0) >= 1 && z.axt < 2){
-      z.axt = 2; melden(t("axt-neu", {axt:t("axt.2"), faktor:"2"}), "gut");
-    }
+    // Ötzi gelesen → Kupferbeil; Kapitel Eisen → Eisenaxt
+    if (kapitel("oetzi") && z.axt < 2){ z.axt = 2; melden(t("axt-neu", {axt:t("axt.2"), faktor:"2"}), "gut"); }
+    if (z.epoche >= 2 && kapitel("eisen") && z.axt < 4){ z.axt = 4; melden(t("axt-neu", {axt:t("axt.4"), faktor:"3"}), "gut"); }
     z.zeit += dt;
   }
 
@@ -442,10 +534,13 @@
     auswahl = -1; warnung = {}; gezeichnet = ""; panelStand = ""; aufgabeStand = "";
     tempoSetzen(0); speichern();
   }
-  function zeitsprungZeigen(){
+  function zeitsprungZeigen(art){
     const el = ebene.querySelector(".sd-zeitsprung");
-    el.innerHTML = `<div class="sd-zs-karte"><small>${t("zeit")}</small><h2>${t("zeitsprung-titel")}</h2><p>${t("zeitsprung-text")}</p>
-      <button type="button" class="sd-knopf" data-sd-tun="gegenwart">${t("zeitsprung-los")}</button></div>`;
+    el.innerHTML = art === "bronzezeit"
+      ? `<div class="sd-zs-karte"><small>${t("zeit.2")}</small><h2>${t("bronzezeit-titel")}</h2><p>${t("bronzezeit-text")}</p>
+        <button type="button" class="sd-knopf" data-sd-tun="bronzezeit-los">${t("bronzezeit-los")}</button></div>`
+      : `<div class="sd-zs-karte"><small>${epocheText()}</small><h2>${t("zeitsprung-titel")}</h2><p>${t("zeitsprung-text")}</p>
+        <button type="button" class="sd-knopf" data-sd-tun="gegenwart">${t("zeitsprung-los")}</button></div>`;
     el.hidden = false;
   }
   function beenden(){
@@ -492,11 +587,12 @@
     if (!x.geb || typeof x.geb !== "object" || Object.entries(x.geb).some(([i, g]) => !/^\d+$/.test(i) || +i >= N || !GEBAEUDE.includes(g))) return false;
     if (!x.arbeit || typeof x.arbeit !== "object" || Object.entries(x.arbeit).some(([i, n]) => !/^\d+$/.test(i) || +i >= N || !zahlOk(n, 0, 100))) return false;
     if (!Array.isArray(x.liste) || x.liste.length > N || x.liste.some(i => !Number.isInteger(i) || i < 0 || i >= N)) return false;
-    for (const k of ["holz", "wasser", "nahrung"]) if (!zahlOk(x[k], 0, WERTE.max)) return false;
+    for (const k of ["holz", "wasser", "nahrung", "erz", "kupfer", "zinn", "bronze"]) if (!zahlOk(x[k], 0, WERTE.max)) return false;
+    if (!zahlOk(x.bronzeGesamt, 0, 1e6) || !zahlOk(x.handel, 0, 100)) return false;
     if (!Number.isInteger(x.leute) || x.leute < 0 || x.leute > 200 || !Number.isInteger(x.maxLeute) || x.maxLeute > 200) return false;
     if (!Number.isInteger(x.axt) || x.axt < 0 || x.axt >= WERTE.axt.length) return false;
     if (!zahlOk(x.wachsen, 0, 100) || !zahlOk(x.zeit, 0, 1e7) || !Number.isInteger(x.gefaellt) || x.gefaellt < 0) return false;
-    if (typeof x.aktiv !== "boolean" || typeof x.fertig !== "boolean" || x.epoche !== 1 || x.v !== VERSION || !Number.isInteger(x.seed)) return false;
+    if (typeof x.aktiv !== "boolean" || typeof x.fertig !== "boolean" || ![1, 2].includes(x.epoche) || x.v !== VERSION || !Number.isInteger(x.seed)) return false;
     return true;
   }
 
@@ -542,6 +638,13 @@
     .sd-knopf.zweit{background:#ece5d6;color:#4f4437;box-shadow:0 3px 0 #cbbfa6}
     .sd-knopf:disabled{opacity:.5}
     .sd-bauen{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+    .sd-bauen.sechs{grid-template-columns:repeat(3,1fr)}
+    .sd-bauen.sechs .sd-bau{min-height:74px}
+    .sd-metall{flex:none}
+    .sd-metall .sd-wert{min-height:32px;font-size:calc(13.5px*var(--fs,1))}
+    .sd-metall .sd-wert svg{width:20px;height:20px}
+    .sd-glut{animation:sdGlut 1.4s ease-in-out infinite}
+    @keyframes sdGlut{50%{opacity:.55}}
     .sd-bau{display:grid;justify-items:center;gap:1px;padding:6px 2px;border-radius:12px;border:2px solid #e3d7bf;background:#fff;color:#192f36;font:inherit;min-height:84px}
     .sd-bau svg{width:36px;height:36px}
     .sd-bau b{font-size:calc(12.5px*var(--fs,1));line-height:1.1}
@@ -565,5 +668,5 @@
   document.head.append(stil);
 
   window.__erzweltSiedlung = {version:VERSION, werte:WERTE, pruefen, starten, neu, neueKarte, erreicht:() => erreicht(), personal:() => personal(),
-    schritt:dt => schritt(dt), tun, feldTippen, aktuellerSchritt:() => SCHRITTE[aktuellerSchritt()][0], START, N};
+    schritt:dt => schritt(dt), tun, feldTippen, aktuellerSchritt:() => schritte()[aktuellerSchritt()][0], START, N};
 })();

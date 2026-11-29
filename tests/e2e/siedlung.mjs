@@ -42,6 +42,40 @@ await page.locator('[data-gs-antwort="oetzi"][data-nr="2"]').click();
 await page.locator('#lupe .xzu').click();
 await page.waitForFunction(() => S.siedlung.axt === 2, null, {timeout:3000});
 
+// Epoche 2: «rund 1000 Jahre später» → Bronzezeit auf derselben Karte
+await page.locator('.sd-aufgabe [data-sd-tun="bronzezeit"]').click();
+await page.locator('[data-sd-tun="bronzezeit-los"]').click();
+assert.equal(await page.evaluate(() => S.siedlung.epoche), 2);
+assert.equal(await page.locator('.sd-metall').isVisible(), true);
+// Weg zum Erz freilegen, Mine bauen (über die Oberfläche), Ofen und Handelsplatz
+const erz = await page.evaluate(() => {
+  const z = S.siedlung, e = [...z.typ].map((c, i) => c === 'e' ? i : -1).filter(i => i >= 0)[0];
+  // Weg: alles unter dem Erz bis zum Dorf zu Lichtung machen (wie nach vielem Fällen)
+  z.typ = [...z.typ].map((c, i) => 'wd'.includes(c) ? 'l' : c).join('');
+  z.holz = 300; return e; });
+await page.waitForFunction(() => __erzweltSiedlung.aktuellerSchritt() === 'mine');
+await page.locator(`.sd-feld[data-i="${erz}"]`).dispatchEvent('click');
+await page.locator('.sd-panel [data-sd-tun="mine"]').click();
+for (const g of ['ofen', 'handel']){
+  const i = await page.evaluate(() => [...__erzweltSiedlung.erreicht()].find(i => S.siedlung.typ[i] === 'l' && !S.siedlung.geb[i]));
+  await page.locator(`.sd-feld[data-i="${i}"]`).dispatchEvent('click');
+  await page.locator(`.sd-bau[data-wert="${g}"]`).click();
+}
+// Bronze: 9 Kupfer + 1 Zinn → 10 Bronze (Ofen mischt selbst)
+const bronze = await page.evaluate(() => { const z = S.siedlung; z.leute = 30; z.kupfer = 9; z.zinn = 1; const vorher = z.bronze; __erzweltSiedlung.schritt(.01); return [z.bronze - vorher, z.kupfer, z.zinn]; });
+assert.equal(bronze[0], 10, 'Bronze aus 9 Kupfer + 1 Zinn');
+await page.evaluate(() => { S.siedlung.bronze = 30; S.siedlung.bronzeGesamt = 30; });
+await page.locator('.sd-aufgabe [data-sd-tun="bronzeaxt"]').click();
+assert.equal(await page.evaluate(() => S.siedlung.axt), 3);
+await page.locator('.sd-aufgabe [data-geschichte="bronze"]').click();
+await page.locator('[data-gs-antwort="bronze"][data-nr="3"]').click();
+await page.locator('#lupe .xzu').click();
+await page.locator('.sd-aufgabe [data-geschichte="eisen"]').click();
+await page.locator('[data-gs-antwort="eisen"][data-nr="1"]').click();
+await page.locator('#lupe .xzu').click();
+await page.waitForFunction(() => S.siedlung.axt === 4, null, {timeout:3000});
+assert.equal(await page.evaluate(() => __erzweltSiedlung.pruefen(JSON.parse(JSON.stringify(S.siedlung)))), true);
+
 // Zeitsprung → Gegenwart: Siedlung weg, Hauptspiel läuft, Tutorial bei Schritt 1
 await page.locator('.sd-aufgabe [data-sd-tun="zeitsprung"]').click();
 await page.locator('[data-sd-tun="gegenwart"]').click();
@@ -51,4 +85,4 @@ assert.equal(await page.evaluate(() => S.tutorial), 0);
 
 assert.deepEqual(errors, []);
 await browser.close();
-console.log('PASS Siedlung: Start-Wahl, Fällen, Bauen, Prüfung, Ötzi, Zeitsprung');
+console.log('PASS Siedlung: Start-Wahl, Fällen, Bauen, Prüfung, Ötzi, Bronzezeit (Mine, Ofen, Handel, Bronze 9:1), Bronze-/Eisen-Kapitel, Zeitsprung');
