@@ -263,14 +263,14 @@
       <div class="sd-werte sd-metall" hidden>${["erz", "kupfer", "zinn", "bronze"].map(k =>
           `<span class="sd-wert sd-${k}" title="${t(k)}">${IKON[k]}<b data-sd="${k}">0</b></span>`).join("")}</div>
       <section class="sd-aufgabe" aria-live="polite"></section>
-      <div class="sd-brett"><div class="sd-meldung" role="status" hidden></div><svg viewBox="0 0 ${(W3 * (SP + .5)).toFixed(1)} ${(1.5 * R * (ZE - 1) + 2 * R).toFixed(1)}" role="img" aria-label="${t("titel")}"></svg></div>
+      <div class="sd-brett"><div class="sd-meldung" role="status" hidden></div><svg class="sd-leben" aria-hidden="true"></svg><svg viewBox="0 0 ${(W3 * (SP + .5)).toFixed(1)} ${(1.5 * R * (ZE - 1) + 2 * R).toFixed(1)}" role="img" aria-label="${t("titel")}"></svg></div>
       <section class="sd-panel"></section>
       <div class="sd-zeitsprung" hidden></div>`;
     document.getElementById("spiel").append(ebene);
     const einst = ebene.querySelector(".sd-einst");
     einst.innerHTML = typeof IK !== "undefined" ? IK.zahnrad : "⚙";
     einst.addEventListener("click", () => document.getElementById("einstauf")?.click());
-    ebene.querySelector(".sd-brett svg").addEventListener("click", e => {
+    ebene.querySelector(".sd-brett svg:not(.sd-leben)").addEventListener("click", e => {
       const f = e.target.closest("[data-i]");
       if (f) feldTippen(+f.dataset.i);
     });
@@ -305,7 +305,7 @@
       } else html += `<use href="#sd-nebel" x="-24" y="-24" width="48" height="48"/>`;
       html += `<polygon class="sd-rand" points="${HEX}"/></g>`;
     }
-    const svg = ebene.querySelector(".sd-brett svg");
+    const svg = ebene.querySelector(".sd-brett svg:not(.sd-leben)");
     svg.innerHTML = html;
     // Kamera folgt dem Erkundeten: sichtbare Felder plus ein Nebelring, mindestens 5 Felder breit
     const rand = new Set(sicht); for (const i of sicht) for (const j of nachbarn(i)) rand.add(j);
@@ -315,6 +315,54 @@
     if (x1 - x0 < minB){ const m = (x0 + x1) / 2; x0 = m - minB / 2; x1 = m + minB / 2; }
     if (y1 - y0 < minH){ const m = (y0 + y1) / 2; y0 = m - minH / 2; y1 = m + minH / 2; }
     svg.setAttribute("viewBox", [x0, y0, x1 - x0, y1 - y0].map(n => n.toFixed(1)).join(" "));
+    ebene.querySelector(".sd-leben").setAttribute("viewBox", svg.getAttribute("viewBox"));
+  }
+
+  /* ---------- Leben im Dorf: Leute am Feuer und bei den Hütten, Holzträger, Rauch ----------
+     Eigene SVG-Ebene über dem Brett (gleiche viewBox), damit das Brett nicht neu gezeichnet wird. */
+  const LEBEN_DEFS = `<defs>
+    <symbol id="sd-mensch" viewBox="-6 -12 12 16"><circle cx="0" cy="-8.6" r="2.4" fill="#f2c18d"/><path d="M-2.4 -9.6 q2.4 -2.6 4.8 0" fill="#5a3a1c"/>
+      <path d="M-3 -6 Q0 -7.4 3 -6 L3.4 0 H-3.4Z" fill="#9c6b3e"/><path d="M-1.6 0 v3.4 M1.6 0 v3.4" stroke="#5a3a1c" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="sd-traeger" viewBox="-8 -14 16 18"><g transform="rotate(-8)"><rect x="-7" y="-12" width="13" height="3.2" rx="1.6" fill="#a57240"/><ellipse cx="6" cy="-10.4" rx="1.3" ry="1.6" fill="#e3c08d"/></g>
+      <circle cx="0" cy="-8.4" r="2.4" fill="#f2c18d"/><path d="M-3 -6 Q0 -7.4 3 -6 L3.4 0 H-3.4Z" fill="#7d5532"/>
+      <path d="M-1.6 0 v3.4 M1.6 0 v3.4" stroke="#5a3a1c" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="sd-rauch" viewBox="-6 -14 12 16"><g fill="#e8eef0"><circle class="sd-rauch1" cx="0" cy="-2" r="2.2"/><circle class="sd-rauch2" cx="1" cy="-2" r="2.6"/></g></symbol></defs>`;
+  let lebenStand = "";
+  function lebenZeichnen(){
+    const z = Z(), leben = ebene.querySelector(".sd-leben");
+    if (!leben.querySelector(".sd-bewohner-ebene")) leben.innerHTML = LEBEN_DEFS + `<g class="sd-bewohner-ebene"></g><g class="sd-traeger-ebene"></g>`;
+    const bewohner = leben.querySelector(".sd-bewohner-ebene");
+    const orte = [START, ...Object.keys(z.geb).map(Number).filter(i => i !== START && z.geb[i] === "huette"),
+      ...Object.keys(z.geb).map(Number).filter(i => !["feuer", "huette", "mine"].includes(z.geb[i]))];
+    const n = Math.min(z.leute, 14);
+    const stand = n + "|" + orte.join(",");
+    if (stand === lebenStand) return;
+    const vorher = bewohner.querySelectorAll(".sd-bewohner").length;
+    lebenStand = stand;
+    let html = "";
+    for (let k = 0; k < n; k++){
+      const ort = orte[k % orte.length], [x, y] = mitte(ort), w = k * 2.39 + (ort === START ? 0 : 1), r = ort === START ? 15 : 13;
+      const neu = vorher > 0 && k >= vorher;
+      html += `<use class="sd-bewohner${neu ? " neu" : ""}" href="#sd-mensch" style="animation-delay:${(k * .37 % 2).toFixed(2)}s" x="${(x + Math.cos(w) * r - 4).toFixed(1)}" y="${(y + Math.sin(w) * r * .7 - 6).toFixed(1)}" width="8" height="11"/>`;
+    }
+    for (const i of Object.keys(z.geb).map(Number).filter(i => z.geb[i] === "huette")){
+      const [x, y] = mitte(i);
+      html += `<use class="sd-rauchwolke" href="#sd-rauch" x="${(x + 2).toFixed(1)}" y="${(y - 26).toFixed(1)}" width="10" height="13"/>`;
+    }
+    bewohner.innerHTML = html;
+  }
+  function holzTragen(von){
+    if (!ebene || typeof OPT !== "undefined" && OPT.anim === 0) return;
+    const g = ebene.querySelector(".sd-leben .sd-traeger-ebene");
+    if (!g) return;
+    const [x0, y0] = mitte(von), [x1, y1] = mitte(START);
+    const el = document.createElementNS("http://www.w3.org/2000/svg", "use");
+    el.setAttribute("href", "#sd-traeger"); el.setAttribute("width", "11"); el.setAttribute("height", "12");
+    el.setAttribute("x", "-5.5"); el.setAttribute("y", "-10");
+    g.append(el);
+    const dauer = 900 + abstand(von, START) * 650;
+    const a = el.animate([{transform:`translate(${x0}px,${y0}px)`}, {transform:`translate(${x1}px,${y1 + 6}px)`}], {duration:dauer, easing:"ease-in-out"});
+    a.onfinish = () => el.remove();
   }
   function ringeAktualisieren(){
     for (const el of ebene.querySelectorAll("[data-ring]")){
@@ -400,7 +448,7 @@
     panelStand = stand;
     ebene.querySelector(".sd-panel").innerHTML = html + (i >= 0 ? `<button type="button" class="sd-zu" data-sd-tun="abwaehlen" aria-label="${t("schliessen")}">×</button>` : "");
   }
-  function alles(){ brettZeichnen(); kopfZeichnen(); aufgabeZeichnen(); panelZeichnen(); }
+  function alles(){ brettZeichnen(); lebenZeichnen(); kopfZeichnen(); aufgabeZeichnen(); panelZeichnen(); }
 
   function melden(text, art = ""){
     const m = ebene.querySelector(".sd-meldung");
@@ -468,6 +516,7 @@
     const z = Z(), ty = typ(i);
     z.holz = Math.min(WERTE.max, z.holz + WERTE.ertrag[ty]);
     setzeTyp(i, "l"); delete z.arbeit[i]; z.gefaellt++;
+    setTimeout(() => holzTragen(i), 60);
     const k = z.liste.indexOf(i); if (k >= 0) z.liste.splice(k, 1);
     if (auswahl === i) auswahl = -1;
   }
@@ -568,7 +617,7 @@
     letzte = jetzt;
     const aktiv = typeof spielAktiv !== "undefined" && spielAktiv && S && S.siedlung && S.siedlung.aktiv && !S.siedlung.fertig;
     if (!ebene) ebeneBauen();
-    if (ebene.hidden === aktiv){ ebene.hidden = !aktiv; document.body.classList.toggle("siedlung-auf", aktiv); gezeichnet = ""; panelStand = ""; aufgabeStand = ""; }
+    if (ebene.hidden === aktiv){ ebene.hidden = !aktiv; document.body.classList.toggle("siedlung-auf", aktiv); gezeichnet = ""; panelStand = ""; aufgabeStand = ""; lebenStand = ""; }
     if (!aktiv) return;
     if (typeof tempo !== "undefined" && tempo > 0) tempoSetzen(0);
     if (!pausiert()){ schritt(dt); wildZeit(dt); }
@@ -675,6 +724,16 @@
     .sd-aufgabe .sd-knopf{margin-top:8px}
     .sd-brett{position:relative;flex:1;min-height:0;display:grid;place-items:center;overflow:hidden}
     .sd-brett svg{width:100%;height:100%;max-height:100%;overflow:hidden;touch-action:manipulation}
+    .sd-brett svg.sd-leben{position:absolute;inset:0;pointer-events:none;z-index:2}
+    .sd-bewohner{animation:sdBewohner 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+    .sd-bewohner.neu{animation:sdNeu .7s cubic-bezier(.2,1.4,.4,1) both,sdBewohner 2.2s ease-in-out .7s infinite}
+    @keyframes sdBewohner{50%{transform:translateY(-1px) rotate(2deg)}}
+    @keyframes sdNeu{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+    .sd-rauch1,.sd-rauch2{animation:sdRauch 3s ease-out infinite;transform-box:fill-box;transform-origin:center}
+    .sd-rauch2{animation-delay:1.5s}
+    @keyframes sdRauch{0%{opacity:0;transform:translate(0,0) scale(.6)}30%{opacity:.7}100%{opacity:0;transform:translate(2px,-9px) scale(1.4)}}
+    body[data-anim="0"] .sd-bewohner,body[data-anim="0"] .sd-rauch1,body[data-anim="0"] .sd-rauch2{animation:none}
+    @media(prefers-reduced-motion:reduce){.sd-bewohner,.sd-rauch1,.sd-rauch2{animation:none}}
     .sd-feld{cursor:pointer}
     .sd-feld .sd-rand{fill:none;stroke:#00000026;stroke-width:1}
     .sd-feld.kann .sd-rand{stroke:#fff3c4;stroke-width:1.6;stroke-opacity:.75}

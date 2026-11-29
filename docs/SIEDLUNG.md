@@ -35,5 +35,7 @@ Geschichte der Rohstoffe als Epochen; jede Epoche wird über ein Geschichtskapit
 - Weitere Kontinente: Hinweis «Expedition nötig: …» sobald eine Fabrik ein Material ohne sichtbare Quelle braucht; «Ziel zeigen» fährt zum Expeditions-Knopf; Fabrik-Katalog zeigt «Braucht eine Expedition: …».
 - Zertifikat: Abschnitt «Geschichte und Erkundung» (Siedlung, Bronze, erkundete Kontinente, Kapitel, Tieralbum).
 
+- Leben im Dorf: Bewohner-Figuren (bis 14) am Feuer, bei Hütten und Gebäuden, neue Leute «ploppen» auf; Holzträger laufen nach jedem Fällen zum Feuer; Rauch über den Hütten. Eigene SVG-Ebene über dem Brett (wird beim Neuzeichnen des Bretts nicht gelöscht).
+
 ## Nächste Schritte
 - Danach: «+CHF» über Fabriken, Auftragsbrett, sichtbar wachsende Standorte.
