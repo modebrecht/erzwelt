@@ -39,6 +39,13 @@ await page.waitForTimeout(400);
 await page.locator(`.sd-feld[data-i="${wildFeld}"]`).dispatchEvent('click');
 assert.ok(await page.evaluate(n => S.siedlung.nahrung >= n + 7.9, nahrungVor), 'Wild gibt Nahrung');
 
+// Holzlager: am Feuer 60 Platz, jedes Lager +100; mehr Holz verfällt
+const lager = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.holz = 100;
+  const i = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); A.feldTippen(i); A.tun('bauen', 'lager');
+  return {holz:z.holz, anzeige:document.querySelector('[data-sd="holz"]').textContent}; });
+assert.equal(lager.holz, 85);
+await page.waitForFunction(() => document.querySelector('[data-sd="holz"]').textContent.endsWith('/160'));
+
 // Spielstand-Prüfung: gültig, und kaputte Werte werden abgelehnt
 assert.equal(await page.evaluate(() => __erzweltSiedlung.pruefen(JSON.parse(JSON.stringify(S.siedlung)))), true);
 assert.equal(await page.evaluate(() => __erzweltSiedlung.pruefen({...S.siedlung, holz:-5})), false);
@@ -126,6 +133,17 @@ await page.evaluate(() => { S.fabriken = [{produkt:'kabel', land:'deutschland', 
   zeichnen(); seiteWechseln('karte'); wareVerkaufen(10); });
 await page.waitForSelector('.geld-plus', {state:'attached', timeout:4000});
 
+// Dorf besuchen (Wissen → Geschichte): Siedlung sichtbar, nichts läuft, zurück in die Gegenwart
+await page.evaluate(() => { seiteWechseln('wissen'); });
+await page.locator('[data-pe-reiter="geschichte"]').click();
+await page.locator('[data-sd-besuch]').click();
+await page.waitForFunction(() => !document.getElementById('siedlung').hidden);
+const holzBesuch = await page.evaluate(() => S.siedlung.holz);
+await page.waitForTimeout(1200);
+assert.equal(await page.evaluate(() => S.siedlung.holz), holzBesuch, 'Im Besuch läuft nichts');
+await page.locator('.sd-aufgabe [data-sd-tun="besuch-ende"]').click();
+await page.waitForFunction(() => document.getElementById('siedlung').hidden);
+
 // Zertifikat: Abschnitt Geschichte und Erkundung
 const zert = await page.evaluate(() => __erzweltCertificate.report());
 assert.equal(zert.siedlung.leute >= 3, true);
@@ -134,4 +152,4 @@ assert.equal(zert.kapitel.n, 3);
 
 assert.deepEqual(errors, []);
 await browser.close();
-console.log('PASS Siedlung: Start-Wahl, Fällen, Bauen, Prüfung, Ötzi, Bronzezeit (Mine, Ofen, Handel, Bronze 9:1), Bronze-/Eisen-Kapitel, Zeitsprung, Nebel + Expedition Afrika, Jäger/Wild, Expeditions-Hinweis, +CHF, Zertifikat');
+console.log('PASS Siedlung: Start-Wahl, Fällen, Bauen, Prüfung, Ötzi, Bronzezeit (Mine, Ofen, Handel, Bronze 9:1), Bronze-/Eisen-Kapitel, Zeitsprung, Nebel + Expedition Afrika, Jäger/Wild, Expeditions-Hinweis, +CHF, Holzlager, Dorf besuchen, Zertifikat');

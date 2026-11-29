@@ -37,5 +37,8 @@ Geschichte der Rohstoffe als Epochen; jede Epoche wird über ein Geschichtskapit
 
 - Leben im Dorf: Bewohner-Figuren (bis 14) am Feuer, bei Hütten und Gebäuden, neue Leute «ploppen» auf; Holzträger laufen nach jedem Fällen zum Feuer; Rauch über den Hütten. Eigene SVG-Ebene über dem Brett (wird beim Neuzeichnen des Bretts nicht gelöscht).
 
+- Holzlager: Platz am Feuer 60 Holz, jedes Holzlager +100 (Kosten 15 Holz, ohne Person); Anzeige «Holz x/y»; Träger laufen zum nächsten Lager; zu viel Holz verfällt mit Meldung. Feuer verbrennt 0,06 Holz/s (≈ 3,6/min), Info im Panel.
+- Dorf besuchen: Wissen → Geschichte «Dein Dorf besuchen» (nach dem Zeitsprung). Nur anschauen: Siedlung läuft nicht, Gegenwart steht still, nichts wird gespeichert; «Zurück in die Gegenwart».
+
 ## Nächste Schritte
 - Danach: «+CHF» über Fabriken, Auftragsbrett, sichtbar wachsende Standorte.

@@ -24,11 +24,12 @@
   const SP = 8, ZE = 12, N = SP * ZE;          // Spalten, Zeilen, Felder
   const R = 24, W3 = Math.sqrt(3) * R;          // Sechseck-Radius (spitz oben)
   const TYPEN = "wdglbfe";                      // Wald, dicht, Wiese (grass), Lichtung, Bach, Fels, Erz im Fels
-  const GEBAEUDE = ["feuer", "huette", "brunnen", "feld", "jaeger", "holzfaeller", "mine", "ofen", "handel"];
+  const GEBAEUDE = ["feuer", "huette", "brunnen", "feld", "jaeger", "holzfaeller", "lager", "mine", "ofen", "handel"];
   const MIT_PERSON = ["brunnen", "feld", "jaeger", "holzfaeller", "mine", "ofen", "handel"];
   const WERTE = {
     start:{holz:15, wasser:15, nahrung:15, leute:3},
-    kosten:{huette:20, brunnen:12, feld:15, jaeger:12, holzfaeller:25, mine:30, ofen:25, handel:20},
+    kosten:{huette:20, brunnen:12, feld:15, jaeger:12, holzfaeller:25, lager:15, mine:30, ofen:25, handel:20},
+    lagerBasis:60, lagerPlus:100,
     arbeit:{w:14, d:22}, ertrag:{w:8, d:13},
     brunnen:.55, brunnenBach:1.5, feld:.45, holzfaellerArbeit:.6,
     verbrauch:{wasser:.12, nahrung:.10, feuer:.06},
@@ -121,6 +122,7 @@
   const baubar = (i, err) => err.has(i) && !geb(i) && (typ(i) === "l" || typ(i) === "g");
   const minebar = (i, err) => Z().epoche >= 2 && typ(i) === "e" && !geb(i) && nachbarn(i).some(j => err.has(j));
   const platz = () => WERTE.platzFeuer + WERTE.platzHuette * anzahl("huette");
+  const holzPlatz = () => WERTE.lagerBasis + WERTE.lagerPlus * anzahl("lager");
   function personal(){
     const stellen = Object.entries(Z().geb).filter(([, g]) => MIT_PERSON.includes(g))
       .sort((a, b) => MIT_PERSON.indexOf(a[1]) - MIT_PERSON.indexOf(b[1]) || a[0] - b[0]);
@@ -233,6 +235,11 @@
       <path d="M5 1 Q7 -4 8 -6" stroke="#9a8a74" stroke-width="3" stroke-linecap="round"/><ellipse cx="8.5" cy="-6.5" rx="2.6" ry="2" fill="#9a8a74"/>
       <path d="M7.5 -8 Q2 -16 -4 -10" fill="none" stroke="#5e5446" stroke-width="1.8" stroke-linecap="round"/><path d="M9 -8 Q5 -15 0 -11" fill="none" stroke="#6f6454" stroke-width="1.3" stroke-linecap="round"/>
       <path d="M10 -5 l1 3" stroke="#5e5446" stroke-width="1"/><circle cx="9.3" cy="-7" r=".6" fill="#222"/></symbol>
+    <symbol id="sd-lager" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="15" ry="3" fill="#0002"/>
+      <path d="M-14 -6 L0 -14 L14 -6Z" fill="#8a6038"/><path d="M-12 -6 V11 M12 -6 V11" stroke="#6b4a2b" stroke-width="2.2"/>
+      <g fill="#a57240" stroke="#6b4a2b" stroke-width=".7"><circle cx="-7" cy="8" r="3.2"/><circle cx="0" cy="8" r="3.2"/><circle cx="7" cy="8" r="3.2"/>
+        <circle cx="-3.5" cy="2.5" r="3.2"/><circle cx="3.5" cy="2.5" r="3.2"/><circle cx="0" cy="-3" r="3.2"/></g>
+      <g fill="#e3c08d"><circle cx="-7" cy="8" r="1.3"/><circle cx="0" cy="8" r="1.3"/><circle cx="7" cy="8" r="1.3"/><circle cx="-3.5" cy="2.5" r="1.3"/><circle cx="3.5" cy="2.5" r="1.3"/><circle cx="0" cy="-3" r="1.3"/></g></symbol>
     <symbol id="sd-nebel" viewBox="-24 -24 48 48"><g fill="#d8e2e5" opacity=".16"><circle cx="-7" cy="2" r="7"/><circle cx="3" cy="-2" r="8"/><circle cx="9" cy="5" r="6"/></g></symbol>
     <symbol id="sd-axt" viewBox="-12 -12 24 24"><path d="M-6 8 L5 -5" stroke="#6b4a2b" stroke-width="2.6" stroke-linecap="round"/>
       <path d="M2 -9 Q9 -10 9 -2 L4 -1 Q5 -5 1 -5Z" fill="#cfd6db" stroke="#57606a" stroke-width=".8"/></symbol>
@@ -250,7 +257,8 @@
 
   /* ---------- Darstellung ---------- */
   let ebene = null, auswahl = -1, gezeichnet = "", meldungUhr = 0;
-  let wild = null, wildUhr = 0;       // {i, art, rest} – Wildtier für ein paar Sekunden im Wald (nicht gespeichert)
+  let wild = null, wildUhr = 0;
+  let besuch = false, besuchTempo = 1;   // Dorf besuchen (nach dem Zeitsprung): nur anschauen, nichts läuft       // {i, art, rest} – Wildtier für ein paar Sekunden im Wald (nicht gespeichert)
   function ebeneBauen(){
     if (ebene) return ebene;
     ebene = document.createElement("div");
@@ -355,12 +363,13 @@
     if (!ebene || typeof OPT !== "undefined" && OPT.anim === 0) return;
     const g = ebene.querySelector(".sd-leben .sd-traeger-ebene");
     if (!g) return;
-    const [x0, y0] = mitte(von), [x1, y1] = mitte(START);
+    const lager = [START, ...Object.keys(Z().geb).map(Number).filter(i => Z().geb[i] === "lager")].sort((a, b) => abstand(von, a) - abstand(von, b))[0];
+    const [x0, y0] = mitte(von), [x1, y1] = mitte(lager);
     const el = document.createElementNS("http://www.w3.org/2000/svg", "use");
     el.setAttribute("href", "#sd-traeger"); el.setAttribute("width", "11"); el.setAttribute("height", "12");
     el.setAttribute("x", "-5.5"); el.setAttribute("y", "-10");
     g.append(el);
-    const dauer = 900 + abstand(von, START) * 650;
+    const dauer = 900 + abstand(von, lager) * 650;
     const a = el.animate([{transform:`translate(${x0}px,${y0}px)`}, {transform:`translate(${x1}px,${y1 + 6}px)`}], {duration:dauer, easing:"ease-in-out"});
     a.onfinish = () => el.remove();
   }
@@ -374,7 +383,7 @@
   function kopfZeichnen(){
     const z = Z();
     const setze = (k, v) => { const el = ebene.querySelector(`[data-sd="${k}"]`); if (el.textContent !== v) el.textContent = v; };
-    setze("holz", zahl(z.holz)); setze("wasser", zahl(z.wasser)); setze("nahrung", zahl(z.nahrung)); setze("leute", z.leute + "/" + platz());
+    setze("holz", zahl(z.holz) + "/" + holzPlatz()); setze("wasser", zahl(z.wasser)); setze("nahrung", zahl(z.nahrung)); setze("leute", z.leute + "/" + platz());
     const metall = ebene.querySelector(".sd-metall");
     metall.hidden = z.epoche < 2;
     if (z.epoche >= 2){ setze("erz", zahl(z.erz)); setze("kupfer", zahl(z.kupfer)); setze("zinn", zahl(z.zinn)); setze("bronze", zahl(z.bronze)); }
@@ -385,6 +394,13 @@
 
   let aufgabeStand = "";
   function aufgabeZeichnen(){
+    if (besuch){
+      if (aufgabeStand === "besuch") return;
+      aufgabeStand = "besuch";
+      ebene.querySelector(".sd-aufgabe").innerHTML = `<small>${t("besuch-art", {zeit:epocheText()})}</small><p>${t("besuch-text")}</p>
+        <button type="button" class="sd-knopf" data-sd-tun="besuch-ende">${t("besuch-zurueck")}</button>`;
+      return;
+    }
     const liste = schritte(), nr = aktuellerSchritt(), [id] = liste[nr], z = Z();
     const stand = z.epoche + "|" + nr + "|" + z.maxLeute + "|" + (id === "axt" && z.holz >= WERTE.axtKosten[1]) + "|" + (id === "bronzeaxt" && z.bronze >= WERTE.bronzeAxt) + "|" + (id === "bronze" ? Math.floor(z.bronzeGesamt) : "");
     if (stand === aufgabeStand) return;
@@ -408,6 +424,11 @@
 
   let panelStand = "";
   function panelZeichnen(){
+    if (besuch){
+      const z = Z(), html = `<p class="sd-klein">${t("arbeiter", {besetzt:Math.min(z.leute, personal().stellen), frei:personal().frei})} · ${t("werkzeug", {axt:t("axt." + z.axt), faktor:String(axtFaktor()).replace(".", ",")})}</p>`;
+      if (panelStand !== "besuch|" + html){ panelStand = "besuch|" + html; ebene.querySelector(".sd-panel").innerHTML = html; }
+      return;
+    }
     const z = Z(), err = erreicht(), sicht = sichtbar(err), p = personal();
     const i = auswahl;
     let html = "";
@@ -418,14 +439,15 @@
       if (MIT_PERSON.includes(g)) status = p.besetzt.has(i) ? "" : `<p class="sd-warn">${t("geb.ohne-person")}</p>`;
       if (g === "holzfaeller" && !nachbarn(i).some(j => "wd".includes(typ(j)))) status += `<p class="sd-warn">${t("geb.kein-wald")}</p>`;
       if (g === "jaeger") status += `<p class="sd-klein">${t("geb.jaeger-wald", {wald:waldUm(i), prozent:Math.round(jagdAnteil(i) * 100)})}</p>`;
-      html = `<h3>${t("geb." + g)}</h3><p>${t("geb." + g + "-info", {nahrung:WERTE.handelNahrung})}</p>${status}`;
+      if (g === "lager" || g === "feuer") status += `<p class="sd-klein">${t("lager-stand", {holz:Math.floor(z.holz), platz:holzPlatz()})}</p>`;
+      html = `<h3>${t("geb." + g)}</h3><p>${t("geb." + g + "-info", {nahrung:WERTE.handelNahrung, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus})}</p>${status}`;
     } else if (i >= 0 && "wd".includes(typ(i))){
       const imAuftrag = z.liste.includes(i);
       html = `<h3>${t(typ(i) === "d" ? "dichter-wald" : "wald", {holz:WERTE.ertrag[typ(i)]})}</h3>` + (faellbar(i, err)
         ? `<button type="button" class="sd-knopf${imAuftrag ? " zweit" : ""}" data-sd-tun="faellen" data-wert="${i}">${imAuftrag ? t("faellen-stopp") : t("faellen")}</button>`
         : `<p>${t("zu-weit")}</p>`);
     } else if (i >= 0 && baubar(i, err)){
-      const liste = z.epoche >= 2 ? ["brunnen", "feld", "jaeger", "huette", "holzfaeller", "ofen", "handel"] : ["brunnen", "feld", "jaeger", "huette", "holzfaeller"];
+      const liste = z.epoche >= 2 ? ["brunnen", "feld", "jaeger", "huette", "holzfaeller", "lager", "ofen", "handel"] : ["brunnen", "feld", "jaeger", "huette", "holzfaeller", "lager"];
       html = `<h3>${t(typ(i) === "g" ? "wiese" : "lichtung")}</h3><div class="sd-bauen${liste.length > 4 ? " viele" : ""}">` + liste.map(g => {
         const k = WERTE.kosten[g], fehlt = Math.ceil(k - z.holz);
         const bach = g === "brunnen" && nachbarn(i).some(j => typ(j) === "b");
@@ -459,6 +481,7 @@
 
   /* ---------- Handeln ---------- */
   function feldTippen(i){
+    if (besuch) return;
     if (wild && wild.i === i){ wildFangen(); return; }
     const err = erreicht();
     auswahl = i === auswahl ? -1 : i;
@@ -509,12 +532,16 @@
       gezeichnet = ""; aufgabeStand = ""; panelStand = ""; speichern(); alles(); return;
     }
     if (was === "zeitsprung"){ zeitsprungZeigen(); return; }
+    if (was === "besuch-ende"){ besuchEnde(); return; }
     if (was === "gegenwart"){ beenden(); return; }
   }
   function setzeTyp(i, neu){ const a = Z().typ.split(""); a[i] = neu; Z().typ = a.join(""); }
   function gefaellt(i){
     const z = Z(), ty = typ(i);
-    z.holz = Math.min(WERTE.max, z.holz + WERTE.ertrag[ty]);
+    const voll = z.holz + WERTE.ertrag[ty] > holzPlatz();
+    z.holz = Math.min(holzPlatz(), z.holz + WERTE.ertrag[ty]);
+    if (voll && !warnung.lager) melden(t("lager-voll"), "warn");
+    warnung.lager = voll;
     setzeTyp(i, "l"); delete z.arbeit[i]; z.gefaellt++;
     setTimeout(() => holzTragen(i), 60);
     const k = z.liste.indexOf(i); if (k >= 0) z.liste.splice(k, 1);
@@ -615,15 +642,16 @@
   setInterval(() => {
     const jetzt = performance.now(), dt = Math.min(1, (jetzt - letzte) / 1000);
     letzte = jetzt;
-    const aktiv = typeof spielAktiv !== "undefined" && spielAktiv && S && S.siedlung && S.siedlung.aktiv && !S.siedlung.fertig;
+    if (besuch && !(typeof spielAktiv !== "undefined" && spielAktiv && S && S.siedlung)) besuch = false;
+    const aktiv = typeof spielAktiv !== "undefined" && spielAktiv && S && S.siedlung && (besuch || (S.siedlung.aktiv && !S.siedlung.fertig));
     if (!ebene) ebeneBauen();
     if (ebene.hidden === aktiv){ ebene.hidden = !aktiv; document.body.classList.toggle("siedlung-auf", aktiv); gezeichnet = ""; panelStand = ""; aufgabeStand = ""; lebenStand = ""; }
     if (!aktiv) return;
     if (typeof tempo !== "undefined" && tempo > 0) tempoSetzen(0);
-    if (!pausiert()){ schritt(dt); wildZeit(dt); }
+    if (!besuch && !pausiert()){ schritt(dt); wildZeit(dt); }
     alles(); ringeAktualisieren();
     sicherung += dt;
-    if (sicherung > 5){ sicherung = 0; speichern(); }
+    if (!besuch && sicherung > 5){ sicherung = 0; speichern(); }
   }, 250);
 
   /* ---------- Start und Zeitsprung ---------- */
@@ -650,6 +678,39 @@
     speichern(); tempoSetzen(1); zeichnen();
     window.__erzweltNebel?.zeichnen();
     setTimeout(() => window.__erzweltNebel?.europaZeigen(), 50);
+  }
+
+  /* ---------- Dorf besuchen (zwischen den Zeiten) ----------
+     Nach dem Zeitsprung lässt sich die Siedlung im Wissen → Geschichte wieder anschauen.
+     Nur Besuch: die Siedlung läuft nicht weiter, die Gegenwart steht still, nichts wird gespeichert. */
+  function besuchStart(){
+    if (!S?.siedlung?.fertig) return;
+    besuchTempo = typeof tempo !== "undefined" && tempo > 0 ? tempo : 1;
+    besuch = true; auswahl = -1; wild = null;
+    if (ebene){ ebene.querySelector(".sd-meldung").hidden = true; clearTimeout(meldungUhr); }
+    gezeichnet = ""; panelStand = ""; aufgabeStand = ""; lebenStand = "";
+    tempoSetzen(0);
+  }
+  function besuchEnde(){
+    besuch = false;
+    ebene.hidden = true; document.body.classList.remove("siedlung-auf");
+    tempoSetzen(besuchTempo); zeichnen();
+  }
+  document.addEventListener("click", e => { if (e.target.closest?.("[data-sd-besuch]")) besuchStart(); });
+  const seitenTeile = window.__erzweltSeitenTeile ||= {};
+  if (typeof seitenTeile.geschichte === "function"){
+    const altGeschichte = seitenTeile.geschichte;
+    seitenTeile.geschichte = html => {
+      const out = altGeschichte(html);
+      if (!S?.siedlung?.fertig) return out;
+      const knopf = `<button type="button" class="gs-kapitel sd-besuch-knopf" data-sd-besuch><svg class="gs-mini" viewBox="-30 -14 60 28" aria-hidden="true">
+          <rect x="-30" y="-14" width="60" height="28" fill="#5c9a45"/><rect x="-30" y="4" width="60" height="10" fill="#dcc690"/>
+          <path d="M-24 8 L-15 -6 L-6 8Z" fill="#d6a54e"/><rect x="-21" y="3" width="12" height="6" fill="#b07b4a"/><rect x="-16.5" y="4" width="3" height="5" fill="#5a3a1c"/>
+          <path d="M4 9 L10 9 M5 7 L9 10" stroke="#6b4a2b" stroke-width="1.6"/><path d="M7 -3 C10 1 11 4 8 7 C7 5 6 5 5 7 C3 4 4 1 7 -3Z" fill="#f08c2e"/>
+          <path d="M20 -9 L26 3 H14Z" fill="#2c5e2a"/><rect x="19" y="3" width="2" height="4" fill="#6b4a2b"/></svg>
+        <span class="gs-zeit">${epocheText()}</span><b>${t("besuch-knopf")}</b><span class="gs-zeit">${t("besuch-unter")}</span></button>`;
+      return out.replace('<div class="gs-liste">', '<div class="gs-liste">' + knopf);
+    };
   }
 
   // Wahl im Schwierigkeits-Dialog: Steinzeit-Siedlung oder Gegenwart
