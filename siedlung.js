@@ -1317,13 +1317,82 @@
     window.__erzweltErfolgFeier?.kaufTon?.();
     speichern();
   }
+  /* ---------- Bilder der Zeitsprünge (eigene SVG) ---------- */
+  const ZS_BILD = {
+    // Steinzeit → Bronzezeit: Berg mit grünem Erz, Schmelzofen mit Glut, Kupfer + Zinn = Bronze
+    bronzezeit:`<svg class="sd-zs-bild" viewBox="0 0 320 160" role="img" aria-label="Schmelzofen am Berg mit grünem Erz; Kupfer und Zinn ergeben Bronze">
+      <defs><linearGradient id="zs1-himmel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fbfd3"/><stop offset=".75" stop-color="#f3d9a6"/></linearGradient>
+        <radialGradient id="zs1-glut" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe27a"/><stop offset=".55" stop-color="#ff8a2e"/><stop offset="1" stop-color="#ff8a2e" stop-opacity="0"/></radialGradient>
+        <linearGradient id="zs1-bronze" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0b46a"/><stop offset=".5" stop-color="#c9823e"/><stop offset="1" stop-color="#8f5524"/></linearGradient></defs>
+      <rect width="320" height="160" fill="url(#zs1-himmel)"/>
+      <circle cx="262" cy="46" r="17" fill="#ffe7a8"/><circle cx="262" cy="46" r="26" fill="#ffe7a8" opacity=".35"/>
+      <path d="M0 92 L48 44 L82 74 L122 30 L168 82 L206 52 L250 92Z" fill="#8d969b"/>
+      <path d="M48 44 L60 56 L52 58 L42 52Z M122 30 L136 46 L126 48 L112 42Z" fill="#f6f9fb"/>
+      <path d="M150 92 L214 34 L286 92Z" fill="#7d868b"/><path d="M214 34 L228 48 L216 50 L202 46Z" fill="#f6f9fb"/>
+      <g fill="#2fae74" stroke="#0d4a2c" stroke-width="1"><path d="M232 74 l6 -9 l6 9 l-6 6Z"/><path d="M246 80 l4 -7 l5 7 l-5 5Z"/><path d="M222 82 l4 -6 l4 6 l-4 4Z"/></g>
+      <path d="M0 96 Q80 80 160 92 T320 90 V160 H0Z" fill="#86b552"/>
+      <path d="M0 118 Q90 104 180 116 T320 112 V160 H0Z" fill="#c9ab6e"/>
+      <g transform="translate(36 70)"><path d="M0 34 V16 L22 2 L44 16 V34Z" fill="#b98557"/><path d="M-6 18 L22 -2 L50 18 L44 20 L22 5 L0 20Z" fill="#d4a64a"/><rect x="17" y="21" width="10" height="13" fill="#3d2614"/></g>
+      <g class="sd-zs-rauch" fill="#eef2f4"><circle cx="152" cy="40" r="6"/><circle cx="158" cy="30" r="8" opacity=".8"/><circle cx="150" cy="18" r="9" opacity=".55"/></g>
+      <g transform="translate(130 56)">
+        <circle class="sd-zs-flamme" cx="22" cy="2" r="16" fill="url(#zs1-glut)"/>
+        <path d="M6 58 L10 6 H34 L38 58Z" fill="#b5683a"/><path d="M8 8 H36" stroke="#8a4a24" stroke-width="4"/>
+        <path d="M14 56 a8 8 0 0 1 16 0Z" fill="#ffb347"/>
+        <ellipse cx="-10" cy="52" rx="12" ry="6" fill="#a86b3c"/><path d="M0 51 H10" stroke="#8a4a24" stroke-width="3"/>
+      </g>
+      <g transform="translate(30 128)" font-family="inherit" font-weight="800" font-size="10" fill="#3d2a00">
+        <rect x="0" y="0" width="40" height="16" rx="3" fill="#cc7a45"/><path d="M4 3 H36" stroke="#f0a676" stroke-width="2"/>
+        <text x="20" y="28" text-anchor="middle">Kupfer</text>
+        <text x="58" y="13" text-anchor="middle" font-size="16">+</text>
+        <rect x="74" y="0" width="40" height="16" rx="3" fill="#aeb6bb"/><path d="M78 3 H110" stroke="#e3e9ec" stroke-width="2"/>
+        <text x="94" y="28" text-anchor="middle">Zinn</text>
+        <text x="132" y="13" text-anchor="middle" font-size="16">=</text>
+      </g>
+      <g transform="translate(184 104)" class="sd-zs-glanz">
+        <path d="M6 30 L40 0 L48 8 L14 38Z" fill="#7a5530"/>
+        <path d="M30 -8 C46 -10 58 0 56 16 C52 10 44 8 38 10 Z" fill="url(#zs1-bronze)" stroke="#6b3f18" stroke-width="1.2"/>
+        <text x="30" y="52" text-anchor="middle" font-family="inherit" font-weight="800" font-size="10" fill="#3d2a00">Bronze</text>
+      </g>
+    </svg>`,
+    // Bronzezeit → Gegenwart: Dorf, Zeitlinie über 2800 Jahre, Stadt mit Fabrik und Smartphone
+    gegenwart:`<svg class="sd-zs-bild" viewBox="0 0 320 160" role="img" aria-label="Vom Dorf der Bronzezeit über eine lange Zeitlinie zur Stadt mit Fabrik und Smartphone">
+      <defs><linearGradient id="zs2-himmel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f3d9a6"/><stop offset=".55" stop-color="#b9d3dc"/><stop offset="1" stop-color="#7fb2cf"/></linearGradient>
+        <linearGradient id="zs2-schirm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f6f9a"/><stop offset="1" stop-color="#0b3648"/></linearGradient></defs>
+      <rect width="320" height="160" fill="url(#zs2-himmel)"/>
+      <path d="M0 112 Q70 100 140 110 T320 104 V160 H0Z" fill="#86b552"/>
+      <path d="M180 108 Q250 100 320 104 V160 H180Z" fill="#9aa3a8" opacity=".55"/>
+      <g transform="translate(14 76)">
+        <g><path d="M0 34 V18 L18 6 L36 18 V34Z" fill="#b98557"/><path d="M-5 20 L18 2 L41 20 L36 22 L18 9 L0 22Z" fill="#d4a64a"/><rect x="14" y="23" width="8" height="11" fill="#3d2614"/></g>
+        <g transform="translate(40 10) scale(.8)"><path d="M0 34 V18 L18 6 L36 18 V34Z" fill="#9c6b3e"/><path d="M-5 20 L18 2 L41 20 L36 22 L18 9 L0 22Z" fill="#d4a64a"/></g>
+        <path d="M70 34 a10 10 0 0 1 20 -2 L86 34Z" fill="#b5683a"/>
+        <g class="sd-zs-rauch" fill="#eef2f4"><circle cx="80" cy="18" r="4"/><circle cx="84" cy="9" r="5" opacity=".7"/></g>
+      </g>
+      <path d="M58 132 C110 124 130 144 176 134 S236 124 262 130" fill="none" stroke="#fffaf0" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 11"/>
+      <g fill="#3d2a00" font-family="inherit" font-weight="800" font-size="10" text-anchor="middle">
+        <circle cx="58" cy="132" r="5" fill="#cc7a45"/><text x="58" y="150">vor 4000 J.</text>
+        <circle cx="262" cy="130" r="5" fill="#1a8dc3"/><text x="262" y="150">heute</text>
+      </g>
+      <g transform="translate(150 34)" fill="#5f7480">
+        <rect x="0" y="40" width="22" height="46"/><rect x="26" y="20" width="26" height="66" fill="#4d6470"/><rect x="56" y="34" width="20" height="52"/>
+        <rect x="80" y="50" width="34" height="36" fill="#6f777c"/><rect x="88" y="26" width="7" height="26" fill="#6f777c"/><rect x="100" y="32" width="6" height="20" fill="#6f777c"/>
+        <g fill="#ffe7a8"><rect x="4" y="46" width="4" height="4"/><rect x="12" y="56" width="4" height="4"/><rect x="31" y="26" width="4" height="4"/><rect x="41" y="38" width="4" height="4"/><rect x="31" y="52" width="4" height="4"/><rect x="60" y="42" width="4" height="4"/><rect x="66" y="60" width="4" height="4"/></g>
+        <g class="sd-zs-rauch" fill="#dfe6ea"><circle cx="92" cy="18" r="5"/><circle cx="97" cy="8" r="7" opacity=".7"/></g>
+      </g>
+      <g transform="translate(272 54)" class="sd-zs-glanz">
+        <rect x="0" y="0" width="38" height="70" rx="7" fill="#192f36"/><rect x="3" y="6" width="32" height="56" rx="3" fill="url(#zs2-schirm)"/>
+        <circle cx="12" cy="18" r="4.5" fill="#cc7a45"/><circle cx="26" cy="18" r="4.5" fill="#aeb6bb"/><circle cx="12" cy="32" r="4.5" fill="#d9dfe3"/><circle cx="26" cy="32" r="4.5" fill="#f5b73d"/><circle cx="12" cy="46" r="4.5" fill="#2fae74"/><circle cx="26" cy="46" r="4.5" fill="#8a6fd1"/>
+        <rect x="14" y="64" width="10" height="2" rx="1" fill="#5f7480"/>
+      </g>
+      <text x="160" y="154" text-anchor="middle" font-family="inherit" font-weight="800" font-size="11" fill="#fffaf0" stroke="#3d2a00" stroke-width="3" paint-order="stroke">2800 Jahre</text>
+    </svg>`
+  };
   function zeitsprungZeigen(art){
     const el = ebene.querySelector(".sd-zeitsprung");
     codeMerken(art === "bronzezeit" ? "bronzezeit" : "gegenwart");
     el.innerHTML = art === "bronzezeit"
-      ? `<div class="sd-zs-karte"><small>${t("zeit.2")}</small><h2>${t("bronzezeit-titel")}</h2><p>${t("bronzezeit-text")}</p>
+      ? `<div class="sd-zs-karte">${ZS_BILD.bronzezeit}<small>${t("zeit.2")}</small><h2>${t("bronzezeit-titel")}</h2><p>${t("bronzezeit-text")}</p>
         ${codeKarte("bronzezeit")}<button type="button" class="sd-knopf" data-sd-tun="bronzezeit-los">${t("bronzezeit-los")}</button></div>`
-      : `<div class="sd-zs-karte"><small>${Z().axt >= 4 ? t("zeit.3") : epocheText()}</small><h2>${t("zeitsprung-titel")}</h2><p class="sd-vergleich">${t("zeitsprung-text")}</p>
+      : `<div class="sd-zs-karte">${ZS_BILD.gegenwart}<small>${Z().axt >= 4 ? t("zeit.3") : epocheText()}</small><h2>${t("zeitsprung-titel")}</h2><p class="sd-vergleich">${t("zeitsprung-text")}</p>
         ${hortBarren() ? `<p class="sd-hort">${IKON.barren}<span>${t("hortfund", {n:hortBarren(), betrag:chf(hortBarren() * WERTE.hortCHF)})}</span></p>` : ""}
         ${codeKarte("gegenwart")}<button type="button" class="sd-knopf" data-sd-tun="gegenwart">${t("zeitsprung-los")}</button></div>`;
     el.hidden = false;
@@ -1586,6 +1655,14 @@
     .sd-zeitsprung[hidden]{display:none}
     .sd-zs-karte{max-width:420px;background:var(--papier,#fffaf0);color:#192f36;border-radius:20px;padding:20px;text-align:center;animation:sdZeit .8s ease-out both}
     .sd-zs-karte h2{font-family:"Baloo 2",sans-serif;margin:4px 0 8px}
+    .sd-zs-bild{display:block;width:calc(100% + 40px);height:auto;margin:-20px -20px 12px;border-radius:20px 20px 0 0}
+    .sd-zs-rauch circle{animation:sdZsRauch 3.2s ease-out infinite;animation-play-state:var(--bewegung,running);transform-box:fill-box;transform-origin:center}
+    .sd-zs-rauch circle:nth-child(2){animation-delay:1s}.sd-zs-rauch circle:nth-child(3){animation-delay:2s}
+    @keyframes sdZsRauch{0%{transform:translateY(6px) scale(.6);opacity:0}30%{opacity:.85}100%{transform:translateY(-12px) scale(1.3);opacity:0}}
+    .sd-zs-flamme{animation:sdZsFlamme .9s ease-in-out infinite alternate;animation-play-state:var(--bewegung,running);transform-box:fill-box;transform-origin:center}
+    @keyframes sdZsFlamme{from{transform:scale(.85);opacity:.8}to{transform:scale(1.12);opacity:1}}
+    .sd-zs-glanz{animation:sdZsGlanz 2.4s ease-in-out infinite;animation-play-state:var(--bewegung,running)}
+    @keyframes sdZsGlanz{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
     .sd-zs-karte p{line-height:1.5;font-weight:600;margin:0 0 14px}
     .sd-zs-karte p.sd-vergleich{text-align:left}
     .sd-zs-karte p.sd-hort{display:flex;gap:8px;align-items:center;text-align:left;background:#fff3d6;border-radius:12px;padding:8px 10px}
