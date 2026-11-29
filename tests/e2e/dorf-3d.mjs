@@ -31,6 +31,8 @@ const page = await starten(basis + '?dorf3d=1');
 await page.waitForFunction(() => __erzweltDorf3d.info().aktiv && document.querySelector('#siedlung canvas.sd-3d:not([hidden])'), null, {timeout:15000});
 assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#siedlung .sd-feldkarte')).visibility), 'hidden');
 assert.equal(await page.evaluate(() => __erzweltDorf3d.info().gelaende), 96);
+// Anleitung: Zeiger (Rand + Pfeil) auch in 3D
+await page.waitForFunction(() => __erzweltDorf3d.info().zeiger >= 1 && __erzweltDorf3d.info().zeiger === __erzweltSiedlung.zeiger().felder.length);
 // Ein Tipp auf ein Waldfeld in der 3D-Fläche setzt es auf die Fäll-Liste und öffnet das Panel
 const wald = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung, sicht = new Set(A.sicht());
   return [...sicht].filter(j => 'wd'.includes(z.typ[j]) && A.nachbarn(j).some(k => A.erreicht().has(k))).sort((a, b) => A.abstand(a, A.START) - A.abstand(b, A.START))[0]; });

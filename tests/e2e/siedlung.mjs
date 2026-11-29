@@ -39,16 +39,27 @@ assert.ok(kunde.felder >= 1 && kunde.felder <= 4);
 // Einfach: Startvorrat 25, Verbrauch −30 %; vor der ersten Hütte noch kein Winter
 assert.deepEqual(await page.evaluate(() => [S.siedlung.holz >= 24, S.siedlung.wasser >= 24, __erzweltSiedlung.stufe().verbrauch, S.siedlung.jahr]), [true, true, .7, 0]);
 
+// Anleitung: Zeiger auf Wald neben dem Feuer, unten kein zweites Feld, solange nichts gewählt ist
+const anfang = await page.evaluate(() => ({zeiger:__erzweltSiedlung.zeiger().felder.length, pfeile:document.querySelectorAll('.sd-feldkarte .sd-zeiger').length,
+  panel:getComputedStyle(document.querySelector('.sd-panel')).display}));
+assert.ok(anfang.zeiger >= 1 && anfang.pfeile === anfang.zeiger, 'Zeiger zeigt auf Wald');
+assert.equal(anfang.panel, 'none', 'Ohne Auswahl kein Feld unten');
 // Wald neben dem Feuer antippen → wird gefällt
 const wald = await page.evaluate(() => [...document.querySelectorAll('.sd-feld.kann')].map(e => +e.dataset.i).find(i => 'wd'.includes(S.siedlung.typ[i])));
 await page.locator(`.sd-feld[data-i="${wald}"]`).dispatchEvent('click');
+assert.match(await page.locator('.sd-panel').textContent(), /Wird gefällt.*doch nicht fällen/s);
+assert.equal(await page.evaluate(() => __erzweltSiedlung.zeiger().felder.length), 0, 'Zeiger weg, sobald gefällt wird');
 await page.waitForFunction(() => S.siedlung.gefaellt > 0, null, {timeout:20000});
 assert.equal(await page.evaluate(() => __erzweltSiedlung.aktuellerSchritt()), 'brunnen');
 
 // Lichtung antippen → Brunnen bauen
 const lichtung = await page.evaluate(() => [...__erzweltSiedlung.erreicht()].find(i => S.siedlung.typ[i] === 'l' && !S.siedlung.geb[i]));
 await page.locator(`.sd-feld[data-i="${lichtung}"]`).dispatchEvent('click');
+// Am Anfang nur, was die Aufgabe braucht – und der Knopf dafür leuchtet
+assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.sd-bau')].map(b => b.dataset.wert)), ['brunnen']);
+assert.equal(await page.locator('.sd-bau.sd-zeig[data-wert="brunnen"]').count(), 1);
 await page.locator('.sd-bau[data-wert="brunnen"]').click();
+assert.deepEqual(await page.evaluate(() => __erzweltSiedlung.bauListe()), ['brunnen', 'feld', 'jaeger']);
 assert.equal(await page.evaluate(i => S.siedlung.geb[i], lichtung), 'brunnen');
 
 // Jäger statt Feld: auf einer Lichtung neben dem Wald; Wild antippen gibt Nahrung
@@ -86,7 +97,9 @@ assert.equal(zuzug.plus, 1);
 assert.match(zuzug.meldung, new RegExp(zuzug.name + '.*Ötziwil'));
 assert.deepEqual([zuzug.nahrung, zuzug.eingeladen], [65, 1]);
 assert.equal(await page.locator('.sd-leute .sd-wachs').count(), 1);
+await page.evaluate(() => document.querySelector('[data-sd-chip="leute"]').click());   // Leute antippen → Überblick am Feuer
 await page.waitForFunction(() => /Niemand zieht zu|Nächste Person/.test(document.querySelector('.sd-panel').textContent));
+await page.evaluate(() => __erzweltSiedlung.tun('abwaehlen'));
 
 // Winter (ab der ersten Hütte): Feuer braucht auf Einfach 1,5× Holz, das Feld gibt nichts, Anzeige + Schnee
 const winter = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung;

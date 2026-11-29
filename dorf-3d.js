@@ -69,6 +69,7 @@
 
   /* ---------- Bühne ---------- */
   let welt, gelaende = [], baumGruppe, dekoGruppe, wolkenGruppe, gebGruppe, bergGruppe, wasser, wasserGeo, wasserBasis;
+  let zeigerObj = [], zeigerMat = null;
   let ring, balken = [], leute = [], rauch = [], voegel, rauchTex, kameraZiel = null, blickZiel = new THREE.Vector3();
   const versatz = {x:0, z:0}; let zoom = 1;   // vom Kind verschoben/gezoomt
   const gebaut = new Map();   // Feld → {art, obj}
@@ -112,6 +113,10 @@
     wasserBasis = wasserGeo.attributes.position.array.slice();
     // Auswahl-Ring und Fäll-Fortschritt
     ring = new THREE.Mesh(new THREE.RingGeometry(.84, .98, 6, 1), mat.ring); ring.rotation.set(-Math.PI / 2, 0, Math.PI / 6); ring.renderOrder = 5; ring.visible = false; szene.add(ring);
+    // Zeiger der Anleitung: blinkender Rand + hüpfender Pfeil (immer sichtbar, auch hinter Bäumen)
+    zeigerMat = {gelb:new THREE.MeshBasicMaterial({color:lin("#ffd23f"), transparent:true, opacity:.9, depthTest:false}),
+      dunkel:new THREE.MeshBasicMaterial({color:lin("#5a3a00"), transparent:true, opacity:.9, depthTest:false}),
+};
     rauchTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d");
       const gr = x.createRadialGradient(32, 32, 2, 32, 32, 30); gr.addColorStop(0, "rgba(255,255,255,.95)"); gr.addColorStop(1, "rgba(255,255,255,0)");
       x.fillStyle = gr; x.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); return t; })();
@@ -476,7 +481,7 @@
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
     const rahmen = new Set(s.err); for (const i of s.err) for (const j of A().nachbarn(i)) rahmen.add(j);
     for (const i of rahmen){ const p = pos(i); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
-    kameraZiel = {x:(x0 + x1) / 2, z:(z0 + z1) / 2 + .2, b:(x1 - x0) / 2 + .5, t:(z1 - z0) / 2 + .9};
+    kameraZiel = {x:(x0 + x1) / 2, z:(z0 + z1) / 2 + .2, b:(x1 - x0) / 2 + .15, t:(z1 - z0) / 2 + .6};
   }
   let istWinter = null;
   function winterSetzen(an, sofort){
@@ -509,6 +514,27 @@
     sonne.position.set(blickZiel.x - 7, 12, blickZiel.z + 5); sonne.target.position.copy(blickZiel);
   }
 
+  let pfeilTex = null;
+  function zeigerNeu(){
+    if (!pfeilTex){
+      const c = document.createElement("canvas"); c.width = 96; c.height = 128; const x = c.getContext("2d");
+      x.beginPath(); x.moveTo(30, 8); x.lineTo(66, 8); x.lineTo(66, 58); x.lineTo(88, 58); x.lineTo(48, 118); x.lineTo(8, 58); x.lineTo(30, 58); x.closePath();
+      x.lineJoin = "round"; x.lineWidth = 10; x.strokeStyle = "#3a2a00"; x.stroke(); x.fillStyle = "#ffd23f"; x.fill();
+      pfeilTex = new THREE.CanvasTexture(c); pfeilTex.encoding = THREE.sRGBEncoding;
+    }
+    const g = new THREE.Group();
+    const rand = new THREE.Mesh(new THREE.RingGeometry(.74, 1.0, 6, 1), zeigerMat.gelb); rand.rotation.set(-Math.PI / 2, 0, Math.PI / 6);
+    const innen = new THREE.Mesh(new THREE.RingGeometry(.69, .74, 6, 1), zeigerMat.dunkel); innen.rotation.copy(rand.rotation);
+    rand.position.y = innen.position.y = .03;
+    const pfeil = new THREE.Sprite(new THREE.SpriteMaterial({map:pfeilTex, depthTest:false, transparent:true}));
+    pfeil.scale.set(.6, .8, 1); pfeil.center.set(.5, 0);
+    g.add(innen, rand, pfeil);
+    g.traverse(o => { o.renderOrder = 9; });
+    g.userData = {pfeil};
+    szene.add(g);
+    return g;
+  }
+
   /* ---------- Schleife ---------- */
   const uhr = new THREE.Clock();
   let zuletzt = 0, mess = {zeit:0, n:0, summe:0}, erstesBild = true;
@@ -524,6 +550,14 @@
     kameraFuehren(dt);
     // Auswahl
     if (s.auswahl >= 0){ const p = pos(s.auswahl); ring.position.set(p.x, (hoehe[s.auswahl] || .34) + .015, p.z); ring.visible = true; } else ring.visible = false;
+    // Zeiger der Anleitung
+    const zf = (s.zeiger || []).filter(i => s.sicht.has(i));
+    while (zeigerObj.length < zf.length) zeigerObj.push(zeigerNeu());
+    const puls = ruhig() ? 1 : .5 + .5 * Math.sin(t * 5.7);
+    zeigerMat.gelb.opacity = .55 + .45 * puls;
+    zeigerObj.forEach((g, k) => { const i = zf[k]; g.visible = i !== undefined; if (!g.visible) return;
+      const p = pos(i); g.position.set(p.x, hoehe[i] || .34, p.z);
+      g.userData.pfeil.position.y = .55 + (ruhig() ? 0 : Math.abs(Math.sin(t * 5.7)) * .25); });
     // Fäll-Fortschritt als Balken über dem Feld
     const arbeit = Object.keys(s.arbeit).map(Number).concat(s.liste).filter((i, k, a) => a.indexOf(i) === k && s.sicht.has(i));
     while (balken.length < arbeit.length){ const hg = new THREE.Mesh(new THREE.PlaneGeometry(.9, .14), mat.balkenHg), vg = new THREE.Mesh(new THREE.PlaneGeometry(.86, .1), mat.balken);
@@ -607,7 +641,7 @@
   `;
   document.head.append(stil);
 
-  window.__erzweltDorf3d = {neu:() => { schmutzig = true; }, info:() => ({aktiv, stufe, webgl, gelaende:gelaende.length, gebaeude:gebaut.size, winter:!!istWinter, schnee:!!schneeKappen?.visible}),
+  window.__erzweltDorf3d = {neu:() => { schmutzig = true; }, info:() => ({aktiv, stufe, webgl, zeiger:zeigerObj.filter(g => g.visible).length, gelaende:gelaende.length, gebaeude:gebaut.size, winter:!!istWinter, schnee:!!schneeKappen?.visible}),
     feldBei, bildschirmVon:i => { if (!renderer) return null; const p = pos(i); p.y = hoehe[i] || .34; p.project(kamera); const r = leinwand.getBoundingClientRect();
       return [r.left + (p.x + 1) / 2 * r.width, r.top + (1 - p.y) / 2 * r.height]; }};
 })();
