@@ -36,16 +36,16 @@ try {
   await page.waitForFunction(() => getComputedStyle(document.getElementById('toasts')).opacity === '1', null, { timeout: 3000 });
 
   await page.locator('#einstauf').evaluate(btn => btn.click());
-  assert.match(await page.locator('#w-lernfeedbackdauer').innerText(), /6[.,]7.*10[.,]7 s/);
+  assert.match(await page.locator('#w-lernfeedbackdauer').innerText(), /8[.,]7.*12[.,]7 s/);
   await slider.fill('200');
-  assert.match(await page.locator('#w-lernfeedbackdauer').innerText(), /13[.,]4.*21[.,]4 s/);
+  assert.match(await page.locator('#w-lernfeedbackdauer').innerText(), /17[.,]4.*25[.,]4 s/);
   assert.equal(await page.evaluate(() => OPT.meldungsdauer), 50);
   await page.clock.runFor(8000);
   assert.match(await feedback.innerText(), /Das Ladekabel braucht Kupfer/);
-  // Nächstes Feedback innerhalb der eingestellten Dauer (max. 21.4 s) – in kleinen
+  // Nächstes Feedback innerhalb der eingestellten Dauer (max. 25.4 s) – in kleinen
   // Schritten vorspulen, damit echte Laufzeit auf dem Runner das Timing nicht kippt.
   let naechstes = '';
-  for (let i = 0; i < 40 && !/Personal kostet zweimal/.test(naechstes); i++){
+  for (let i = 0; i < 60 && !/Personal kostet zweimal/.test(naechstes); i++){
     await page.clock.runFor(250);
     naechstes = await feedback.count() ? await feedback.innerText() : '';
   }
@@ -64,7 +64,7 @@ try {
   await slider.fill('100');
   await page.clock.runFor(9500);
   assert.match(await feedback.innerText(), /Tutorial abgeschlossen/);
-  // Ende nach 10.7 s (+ Ausblenden): in kleinen Schritten abwarten statt fixem Fenster
+  // Ende nach 12.7 s (+ Ausblenden): in kleinen Schritten abwarten statt fixem Fenster
   for (let i = 0; i < 100 && await feedback.count(); i++) await page.clock.runFor(250);
   assert.equal(await feedback.count(), 0, await page.evaluate(() => JSON.stringify({
     texte:[...document.querySelectorAll('#tutorial-lernfeedback')].map(e => e.textContent.slice(0, 80)),

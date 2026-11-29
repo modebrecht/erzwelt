@@ -543,6 +543,9 @@ body.fensterauf #toasts{opacity:0}
 .toast{background:#fffaf0f5;border-radius:15px;padding:9px 13px;font-size:var(--f0);font-weight:700;line-height:1.4;
   box-shadow:var(--sh);animation:rein .3s cubic-bezier(.22,1,.3,1)}
 .toast.gut{border-left:5px solid var(--gruen)}
+.toast .toast-zeit{position:absolute;inset:0;z-index:-1;pointer-events:none;transform-origin:left;border-radius:inherit;
+  background:linear-gradient(0deg,var(--toast-akzent,#f5b73d) 0 3px,#ffffff17 3px)}
+.toast.gut{--toast-akzent:var(--gruen)}.toast.warn{--toast-akzent:var(--warn)}.toast.alarm{--toast-akzent:var(--alarm)}
 .toast.warn{border-left:5px solid var(--warn)}
 .toast.alarm{border-left:5px solid var(--alarm)}
 .toast.geld{border-left:5px solid var(--gold)}
@@ -3887,8 +3890,8 @@ function dockZeichnen(){
 }
 
 /* ---------- Meldungen ---------- */
-const MELDUNG_KURZ_MS = 6700;
-const MELDUNG_LANG_MS = 10700;
+const MELDUNG_KURZ_MS = 8700;   // +2 s Lesezeit (29.11.2026): Sek-B-Klassen brauchen länger
+const MELDUNG_LANG_MS = 12700;
 const MELDUNG_AUSBLENDEN_MS = 760;
 const gezeigt = new Set();
 let toastSpiel = null;
@@ -3907,6 +3910,14 @@ function meldungsdauerAnwenden(){
   if (!toast || toast.classList.contains("toast-aus")) return;
   const text = toast.textContent.replace(/\s+/g," ").trim();
   const dauer = (text.length > 105 ? MELDUNG_LANG_MS : MELDUNG_KURZ_MS) * OPT.meldungsdauer/100;
+  const rest = Math.max(0, dauer - (performance.now() - toastSeit));
+  /* Zeitleiste: der helle Hintergrund läuft nach links ab – man sieht, wann die Meldung verschwindet */
+  let zeit = toast.querySelector(":scope > .toast-zeit");
+  if (!zeit){ zeit = document.createElement("i"); zeit.className = "toast-zeit"; zeit.setAttribute("aria-hidden", "true"); toast.append(zeit); }
+  zeit.getAnimations().forEach(a => a.cancel());
+  const bewegt = OPT.anim > 0 && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  zeit.hidden = !bewegt;
+  if (bewegt && dauer > 0) zeit.animate([{transform:`scaleX(${rest/dauer})`}, {transform:"scaleX(0)"}], {duration:rest, fill:"forwards"});
   clearTimeout(toastUhr);
   toastUhr = setTimeout(() => {
     toast.classList.add("toast-aus");
@@ -3915,7 +3926,7 @@ function meldungsdauerAnwenden(){
       toastUhr = null;
       toastsErneuern();
     }, MELDUNG_AUSBLENDEN_MS);
-  }, Math.max(0, dauer - (performance.now() - toastSeit)));
+  }, rest);
 }
 function toastsErneuern(){
   if (toastSpiel !== S){
