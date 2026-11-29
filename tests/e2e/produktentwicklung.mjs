@@ -169,6 +169,28 @@ const fab = await page.evaluate(() => {
 assert.deepEqual(fab.zusammen, [['tv', 17, 2, 0], ['kabel', 2, 0, 0]]);
 assert.equal(fab.plaetze, fab.grund * 3);
 
+// Fabrik-Ablauf: alle Materialien des Rezepts sichtbar (Smartphone = 10), ohne die Statuszeile zu überdecken
+const chips = await page.evaluate(async () => {
+  const alt = S.fabriken;
+  const out = {};
+  for (const pr of Object.keys(PRODUKT)){
+    S.fabriken = [{produkt:pr, land:'china', arbeiter:8, restbau:0, ausbau:0}];
+    blattZu(); zeichnen(); blattFuellen('fab', 'china');
+    document.getElementById('blatt').classList.add('auf');
+    await new Promise(r => setTimeout(r, 250));
+    const sz = document.querySelector('#blattinhalt .fabrik-prozess');
+    const st = sz.querySelector('.prozess-status').getBoundingClientRect();
+    const c = [...sz.querySelectorAll('.rezeptchip')].filter(x => getComputedStyle(x).display !== 'none' && x.getBoundingClientRect().width > 0);
+    out[pr] = [c.length, Object.keys(PRODUKT[pr].rezept).length, c.some(x => x.getBoundingClientRect().bottom > st.top + 1)];
+  }
+  S.fabriken = alt; blattZu();
+  return out;
+});
+for (const [pr, [sichtbar, rezept, ueber]] of Object.entries(chips)){
+  assert.equal(sichtbar, rezept, `Fabrik-Ablauf ${pr}: alle Materialien sichtbar`);
+  assert.ok(!ueber, `Fabrik-Ablauf ${pr}: Chips überdecken die Statuszeile nicht`);
+}
+
 // Monatsübersicht: bei 360 px nie seitlich scrollen; mit grösster Schrift Karten statt Tabelle
 const mu = await page.evaluate(async () => {
   document.querySelectorAll('#blatt.auf').forEach(e => e.classList.remove('auf'));

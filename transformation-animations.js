@@ -67,9 +67,12 @@
 
     .fabrik-prozess{--prozess-farbe:#b5703c}
     .fabrik-prozess .prozessbahn{grid-template-columns:1fr 82px 1fr}
-    .rezeptchips{position:relative;z-index:2;height:68px;display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;max-width:105px;margin:auto}
+    .rezeptchips{position:relative;z-index:2;height:68px;display:flex;align-items:center;align-content:center;justify-content:center;gap:5px;flex-wrap:wrap;max-width:105px;margin:auto}
     .rezeptchip{width:26px;height:26px;border-radius:8px;background:var(--chip);border:2px solid #fff;color:#fff;
       display:grid;place-items:center;font-size:11px;font-family:"Baloo 2",sans-serif;font-weight:900;box-shadow:0 2px 4px #0002}
+    /* Ab 5 Materialien kleinere Chips in bis zu drei Reihen, damit alle sichtbar sind */
+    .rezeptchips.viele{gap:3px;align-content:center;max-width:89px}
+    .rezeptchips.viele .rezeptchip{width:20px;height:20px;border-radius:6px;font-size:10px;border-width:1.5px}
     .fabrik-prozess.aktiv .rezeptchips{animation:chipRein 2.6s ease-in infinite}
     @keyframes chipRein{0%,12%{opacity:0;transform:translateX(-25px) scale(.75)}24%{opacity:1}68%{opacity:1}84%,100%{opacity:0;transform:translateX(58px) scale(.55)}}
     .fabrikmaschine{position:relative;z-index:3;width:78px;height:70px;display:grid;place-items:center}
@@ -90,7 +93,7 @@
     @keyframes produktRaus{0%,22%{opacity:0;transform:translateX(-48px) scale(.6)}40%{opacity:1}70%{transform:translateX(0) scale(1)}90%,100%{opacity:0;transform:translateX(34px) scale(.94)}}
     .fabrik-prozess.im-bau .prozesslinie,.fabrik-prozess.im-bau .rezeptchips,.fabrik-prozess.im-bau .produktkarton{opacity:.28}
 
-    body[data-anim="1"] .rohbrocken:nth-child(3),body[data-anim="1"] .rezeptchip:nth-child(n+4){display:none}
+    body[data-anim="1"] .rohbrocken:nth-child(3){display:none}
     body[data-anim="0"] .prozessszene .prozesslinie{background:#ddd0b7}
 
   `;
@@ -140,9 +143,9 @@
 
   szeneFabrik=function(f,def){
     const idx=Math.max(0,S.fabriken.indexOf(f));
-    const keys=Object.keys(def.rezept||{}).slice(0,4);
+    const keys=Object.keys(def.rezept||{}); // alle Materialien zeigen – das Smartphone braucht 10
     const chips=keys.map(k=>`<span class="rezeptchip" style="--chip:${MATERIAL[k]?.farbe||"#8c8c8c"}">${esc(MATERIAL[k]?.sym||k)}</span>`).join("");
-    return textVon("transformation.materialien-fertigung-produkt-materialien", {p1:(f.restbau>0?"im-bau":""), p2:(idx), p3:(idx), p4:(esc(f.produkt)), p5:(chips), p6:(fabrikSvg()), p7:((typeof produktBild === "function" && produktBild(f.produkt)) || esc(def.name)), p8:(esc(def.name)), mitbild:(typeof produktBild === "function" && produktBild(f.produkt) ? "mit-bild" : "")});
+    return textVon("transformation.materialien-fertigung-produkt-materialien", {p1:(f.restbau>0?"im-bau":""), p2:(idx), p3:(idx), p4:(esc(f.produkt)), p5:(chips), p6:(fabrikSvg()), p7:((typeof produktBild === "function" && produktBild(f.produkt)) || esc(def.name)), p8:(esc(def.name)), viele:(keys.length>4?"viele":""), mitbild:(typeof produktBild === "function" && produktBild(f.produkt) ? "mit-bild" : "")});
   };
 
   // Eigene Rohstoffquelle mit Personal liefert dieses Material laufend nach

@@ -676,7 +676,7 @@ const TEXTE_DE = Object.freeze({
   "transformation.materialien-fertigung-produkt-materialien": `<div class="szene prozessszene fabrik-prozess {p1}" data-szene="prozess-fab-{p2}" data-prozess="fab" data-index="{p3}" data-product="{p4}">
       <div class="prozess-kopf"><span>Materialien</span><b>Fertigung</b><span>Produkt</span></div>
       <div class="prozessbahn"><div class="prozesslinie"></div>
-        <div class="rezeptchips">{p5}</div>
+        <div class="rezeptchips {viele}">{p5}</div>
         <div class="fabrikmaschine">{p6}</div>
         <div class="prozess-ausgang"><div class="produktkarton {mitbild}" title="{p8}">{p7}</div></div>
       </div>
