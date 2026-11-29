@@ -43,6 +43,16 @@ Geschichte der Rohstoffe als Epochen; jede Epoche wird über ein Geschichtskapit
 ## Didaktische Prüfung (29.11.2026)
 Korrigiert: Zeitsprung nach der Eisenzeit «rund 2800 Jahre» (vorher fälschlich 5000); Jäger-Text ohne falsche Ursache («darum wurden sie Bauern») – stattdessen Ötzis letzte Mahlzeit (Steinbock, Hirsch, Einkorn); Kupferbeil «eines der ersten» statt «das erste» Metallwerkzeug; «Jungsteinzeit»; Holzkohle im Schmelzofen; «Erz = Gestein mit Metall»; Brücke Mine → Ofen (wie Raffinerie) → Metall; Europa «fördert wenig» statt «fast nichts»; China «verarbeitet bei vielen Elektronik-Rohstoffen den grössten Teil»; Bewilligung: Rohstoffe gehören den Ländern; Zeitsprung-Karte vergleicht Dorf · Bronze · Smartphone.
 
+## Schwierigkeit und Winter (29.11.2026, Abend)
+| | Einfach | Mittel | Schwer |
+|---|---|---|---|
+| Startvorrat Holz/Wasser/Nahrung | 25 | 15 | 10 |
+| Verbrauch (Feuer, Wasser, Nahrung) | ×0,7 | ×1 | ×1,25 |
+| Neue Person alle | 20 s | 25 s | 30 s |
+| Feuerholz im Winter | +50 % | +100 % | +200 % |
+- Jahreszeiten ab der ersten Hütte (Schritt 5), auch in der Bronzezeit: 90 s Sommer, 30 s Winter. 10 s vorher Warnung «Leg Holz und Nahrung auf Vorrat», im Winter gibt das Feld nichts (Jagd geht weiter). Anzeige unten links auf dem Brett, Schnee (ohne Bewegung bei «Bewegung reduzieren»).
+- Feuer-Info im Panel rechnet mit der Stufe (z. B. Mittel: etwa 4 Holz/min, im Winter etwa 7).
+
 ## Fragen vor den Zeitsprüngen (Lernkontrolle)
 - Vor «rund 1000 Jahre später» 2 Fragen, vor «rund 2800 Jahre später» 3 Fragen – zu dem, was das Kind im Dorf selbst erlebt hat (Vorräte, Kupferbeil, Handel/Zinn, Schmelzofen, Kette Mine → Verarbeitung → Produkt).
 - Falsch: Antwort durchgestrichen, Hinweis ohne Lösung, nochmals wählen (kein Abzug). Richtig: kurze Erklärung, «Weiter».

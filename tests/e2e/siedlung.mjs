@@ -15,6 +15,8 @@ await page.getByRole('button', {name:/Einfach/}).filter({visible:true}).first().
 await page.waitForFunction(() => !document.getElementById('siedlung')?.hidden);
 assert.equal(await page.evaluate(() => tempo), 0, 'Hauptspiel steht während der Siedlung');
 assert.equal(await page.evaluate(() => __erzweltSiedlung.aktuellerSchritt()), 'baum');
+// Einfach: Startvorrat 25, Verbrauch −30 %; vor der ersten Hütte noch kein Winter
+assert.deepEqual(await page.evaluate(() => [S.siedlung.holz >= 24, S.siedlung.wasser >= 24, __erzweltSiedlung.stufe().verbrauch, S.siedlung.jahr]), [true, true, .7, 0]);
 
 // Wald neben dem Feuer antippen → wird gefällt
 const wald = await page.evaluate(() => [...document.querySelectorAll('.sd-feld.kann')].map(e => +e.dataset.i).find(i => 'wd'.includes(S.siedlung.typ[i])));
@@ -50,6 +52,20 @@ await page.waitForFunction(() => document.querySelector('[data-sd="holz"]').text
 assert.equal(await page.evaluate(() => __erzweltSiedlung.pruefen(JSON.parse(JSON.stringify(S.siedlung)))), true);
 assert.equal(await page.evaluate(() => __erzweltSiedlung.pruefen({...S.siedlung, holz:-5})), false);
 assert.equal(await page.evaluate(() => __erzweltSiedlung.pruefen({...S.siedlung, typ:'x'.repeat(96)})), false);
+
+// Winter (ab der ersten Hütte): Feuer braucht auf Einfach 1,5× Holz, das Feld gibt nichts, Anzeige + Schnee
+const winter = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung;
+  const i = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); z.geb[i] = 'huette';
+  const j = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); z.geb[j] = 'feld';
+  z.jahr = 89.9; A.schritt(.2);
+  return {winter:A.istWinter(), feuer:+A.feuerProS().toFixed(4), anzeige:document.querySelector('.sd-meldung').textContent}; });
+assert.deepEqual([winter.winter, winter.feuer], [true, .063]);
+assert.match(winter.anzeige, /Winter!.*anderthalbmal/);
+await page.waitForFunction(() => document.querySelector('.sd-brett').classList.contains('winter') && !document.querySelector('.sd-jahreszeit').hidden);
+const feldWinter = await page.evaluate(() => { const z = S.siedlung; z.leute = 30; z.nahrung = 50; const n = z.nahrung; __erzweltSiedlung.schritt(1); const winterNahrung = z.nahrung - n;
+  z.jahr = 0; const m = z.nahrung; __erzweltSiedlung.schritt(1); z.leute = 3; return [winterNahrung, z.nahrung - m]; });
+await page.evaluate(() => { const z = S.siedlung; for (const [i, g] of Object.entries(z.geb)) if (['huette', 'feld'].includes(g)) delete z.geb[i]; z.jahr = 0; });
+assert.ok(feldWinter[1] > feldWinter[0], 'Im Sommer liefert das Feld, im Winter nicht');
 
 // Dorf bis 10 Leute (Zeit vorspulen), dann Ötzi-Kapitel aus der Aufgabe öffnen und richtig beantworten
 await page.evaluate(() => { const z = S.siedlung; z.maxLeute = 10; z.axt = 1;
@@ -167,4 +183,4 @@ assert.deepEqual(zert.siedlung.fragen, [false, true, true, true, true]);
 
 assert.deepEqual(errors, []);
 await browser.close();
-console.log('PASS Siedlung: Start-Wahl, Fällen, Bauen, Prüfung, Ötzi, Fragen vor den Zeitsprüngen, Bronzezeit (Mine, Ofen, Handel, Bronze 9:1), Bronze-/Eisen-Kapitel, Zeitsprung, Nebel + Expedition Afrika, Jäger/Wild, Expeditions-Hinweis, +CHF, Holzlager, Dorf besuchen, Zertifikat');
+console.log('PASS Siedlung: Start-Wahl, Fällen, Bauen, Prüfung, Schwierigkeit, Winter, Ötzi, Fragen vor den Zeitsprüngen, Bronzezeit (Mine, Ofen, Handel, Bronze 9:1), Bronze-/Eisen-Kapitel, Zeitsprung, Nebel + Expedition Afrika, Jäger/Wild, Expeditions-Hinweis, +CHF, Holzlager, Dorf besuchen, Zertifikat');

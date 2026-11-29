@@ -38,8 +38,17 @@
     // Epoche 2: Mine → Erz, Ofen: Erz + ½ Holz → Kupfer, 9 Kupfer + 1 Zinn → 10 Bronze, Händler: 2 Nahrung → 1 Zinn alle 6 s
     // Jäger: bis .55 Nahrung/s bei 6+ Waldfeldern im Umkreis 2; Wild alle ~35 s, 12 s sichtbar, +8 Nahrung
     jaeger:.55, jaegerWald:6, wildS:35, wildDa:12, wildNahrung:8,
-    mine:.2, ofen:.5, ofenHolz:.5, handelS:6, handelNahrung:2, bronzeAxt:30, bronzeZiel:30
+    mine:.2, ofen:.5, ofenHolz:.5, handelS:6, handelNahrung:2, bronzeAxt:30, bronzeZiel:30,
+    // Jahreszeiten (ab der ersten Hütte): 90 s Sommer, 30 s Winter; im Winter braucht das Feuer mehr Holz, das Feld gibt nichts
+    sommerS:90, winterS:30, winterWarnS:10
   };
+  // Schwierigkeit (Matty, 29.11.2026): Startvorrat, Verbrauch, Wachsen; Feuerholz im Winter +50 % / +100 % / +200 %
+  const STUFEN = {
+    einfach:{start:25, verbrauch:.7, wachsenS:20, winter:1.5},
+    mittel:{start:15, verbrauch:1, wachsenS:25, winter:2},
+    schwer:{start:10, verbrauch:1.25, wachsenS:30, winter:3}
+  };
+  const stufe = () => STUFEN[typeof S !== "undefined" && S && S.schwierigkeit] || STUFEN.mittel;
   const t = (k, w) => textVon("siedlung." + k, w);
   const zahl = n => Math.floor(n).toLocaleString("de-CH");
 
@@ -90,7 +99,7 @@
   function neu(){
     const seed = Math.floor(Math.random() * 1e9);
     return {v:VERSION, aktiv:true, fertig:false, epoche:1, seed, typ:neueKarte(seed), geb:{[START]:"feuer"},
-      arbeit:{}, liste:[], ...WERTE.start, wachsen:0, axt:0, zeit:0, gefaellt:0, maxLeute:WERTE.start.leute,
+      arbeit:{}, liste:[], ...WERTE.start, holz:stufe().start, wasser:stufe().start, nahrung:stufe().start, jahr:0, wachsen:0, axt:0, zeit:0, gefaellt:0, maxLeute:WERTE.start.leute,
       erz:0, kupfer:0, zinn:0, bronze:0, bronzeGesamt:0, handel:0};
   }
 
@@ -159,6 +168,11 @@
   ];
   const schritte = () => Z().epoche >= 2 ? SCHRITTE_2 : SCHRITTE_1;
   const aktuellerSchritt = () => schritte().findIndex(([, f]) => !f());
+  // Jahreszeit: läuft erst, wenn die erste Hütte steht (Schritt 4), damit der Anfang ruhig bleibt
+  const jahrLaeuft = () => Z().epoche >= 2 || aktuellerSchritt() > 3;
+  const imJahr = () => (Z().jahr || 0) % (WERTE.sommerS + WERTE.winterS);
+  const istWinter = () => jahrLaeuft() && imJahr() >= WERTE.sommerS;
+  const feuerProS = () => WERTE.verbrauch.feuer * stufe().verbrauch * (istWinter() ? stufe().winter : 1);
 
   const epocheText = () => Z().epoche >= 2 ? t("zeit.2") : t("zeit");
 
@@ -252,6 +266,8 @@
     kupfer:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15 L7 9 H17 L20 15Z" fill="#cc7a45"/><path d="M7 9 H17 L15.5 12 H8.5Z" fill="#e59a63"/></svg>',
     zinn:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15 L7 9 H17 L20 15Z" fill="#9aa4ab"/><path d="M7 9 H17 L15.5 12 H8.5Z" fill="#c6ced3"/></svg>',
     bronze:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15 L7 9 H17 L20 15Z" fill="#a8742f"/><path d="M7 9 H17 L15.5 12 H8.5Z" fill="#d1a04f"/></svg>',
+    winter:'<svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#9fd8ff" stroke-width="2.2" stroke-linecap="round" fill="none"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6"/><path d="M9.3 4.4 12 6.6l2.7-2.2M9.3 19.6 12 17.4l2.7 2.2"/></g></svg>',
+    sommer:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#ffd34d"/><g stroke="#ffd34d" stroke-width="2" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></g></svg>',
     leute:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="#f5c27a"/><path d="M3.5 20 a5.5 5.5 0 0 1 11 0Z" fill="#b8762f"/><circle cx="16.5" cy="9.5" r="2.6" fill="#f5c27a"/><path d="M12.5 20 a4.5 4.5 0 0 1 8.5 -2 V20Z" fill="#8a6038"/></svg>'
   };
 
@@ -271,7 +287,7 @@
       <div class="sd-werte sd-metall" hidden>${["erz", "kupfer", "zinn", "bronze"].map(k =>
           `<span class="sd-wert sd-${k}" title="${t(k)}">${IKON[k]}<b data-sd="${k}">0</b></span>`).join("")}</div>
       <section class="sd-aufgabe" aria-live="polite"></section>
-      <div class="sd-brett"><div class="sd-meldung" role="status" hidden></div><svg class="sd-leben" aria-hidden="true"></svg><svg viewBox="0 0 ${(W3 * (SP + .5)).toFixed(1)} ${(1.5 * R * (ZE - 1) + 2 * R).toFixed(1)}" role="img" aria-label="${t("titel")}"></svg></div>
+      <div class="sd-brett"><div class="sd-meldung" role="status" hidden></div><div class="sd-jahreszeit" hidden></div><svg class="sd-leben" aria-hidden="true"></svg><svg viewBox="0 0 ${(W3 * (SP + .5)).toFixed(1)} ${(1.5 * R * (ZE - 1) + 2 * R).toFixed(1)}" role="img" aria-label="${t("titel")}"></svg></div>
       <section class="sd-panel"></section>
       <div class="sd-zeitsprung" hidden></div>`;
     document.getElementById("spiel").append(ebene);
@@ -390,6 +406,15 @@
     ebene.querySelector(".sd-wasser").classList.toggle("leer", z.wasser <= 0);
     ebene.querySelector(".sd-nahrung").classList.toggle("leer", z.nahrung <= 0);
     ebene.querySelector(".sd-holz").classList.toggle("leer", z.holz <= 0);
+    // Jahreszeit oben links auf dem Brett, Schnee im Winter
+    const jz = ebene.querySelector(".sd-jahreszeit"), laeuft = jahrLaeuft() && !besuch, winter = laeuft && istWinter();
+    jz.hidden = !laeuft;
+    if (laeuft){
+      const rest = Math.ceil(winter ? WERTE.sommerS + WERTE.winterS - imJahr() : WERTE.sommerS - imJahr());
+      const html = `${IKON[winter ? "winter" : "sommer"]}<b>${t(winter ? "winter" : "sommer")}</b> <span>${t(winter ? "winter-rest" : "sommer-rest", {s:rest})}</span>`;
+      if (jz.innerHTML !== html) jz.innerHTML = html;
+    }
+    ebene.querySelector(".sd-brett").classList.toggle("winter", winter);
   }
 
   let aufgabeStand = "";
@@ -440,7 +465,8 @@
       if (g === "holzfaeller" && !nachbarn(i).some(j => "wd".includes(typ(j)))) status += `<p class="sd-warn">${t("geb.kein-wald")}</p>`;
       if (g === "jaeger") status += `<p class="sd-klein">${t("geb.jaeger-wald", {wald:waldUm(i), prozent:Math.round(jagdAnteil(i) * 100)})}</p>`;
       if (g === "lager" || g === "feuer") status += `<p class="sd-klein">${t("lager-stand", {holz:Math.floor(z.holz), platz:holzPlatz()})}</p>`;
-      html = `<h3>${t("geb." + g)}</h3><p>${t("geb." + g + "-info", {nahrung:WERTE.handelNahrung, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus})}</p>${status}`;
+      const proMin = f => Math.max(1, Math.round(WERTE.verbrauch.feuer * stufe().verbrauch * f * 60));
+      html = `<h3>${t("geb." + g)}</h3><p>${t("geb." + g + "-info", {nahrung:WERTE.handelNahrung, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus, holz:proMin(1), winter:proMin(stufe().winter)})}</p>${status}`;
     } else if (i >= 0 && "wd".includes(typ(i))){
       const imAuftrag = z.liste.includes(i);
       html = `<h3>${t(typ(i) === "d" ? "dichter-wald" : "wald", {holz:WERTE.ertrag[typ(i)]})}</h3>` + (faellbar(i, err)
@@ -590,7 +616,7 @@
     for (const i of p.besetzt){
       const g = geb(i);
       if (g === "brunnen") z.wasser += WERTE.brunnen * (nachbarn(i).some(j => typ(j) === "b") ? WERTE.brunnenBach : 1) * dt;
-      if (g === "feld") z.nahrung += WERTE.feld * dt;
+      if (g === "feld" && !istWinter()) z.nahrung += WERTE.feld * dt;
       if (g === "jaeger") z.nahrung += WERTE.jaeger * jagdAnteil(i) * dt;
       if (g === "holzfaeller"){
         const ziel = nachbarn(i).filter(j => "wd".includes(typ(j)) && !z.liste.includes(j)).sort((a, b) => (z.arbeit[b] || 0) - (z.arbeit[a] || 0) || a - b)[0];
@@ -614,14 +640,24 @@
       }
     }
     // Verbrauch
-    z.wasser = Math.max(0, Math.min(WERTE.max, z.wasser - WERTE.verbrauch.wasser * z.leute * dt));
-    z.nahrung = Math.max(0, Math.min(WERTE.max, z.nahrung - WERTE.verbrauch.nahrung * z.leute * dt));
-    z.holz = Math.max(0, z.holz - WERTE.verbrauch.feuer * dt);
+    const v = stufe().verbrauch;
+    z.wasser = Math.max(0, Math.min(WERTE.max, z.wasser - WERTE.verbrauch.wasser * v * z.leute * dt));
+    z.nahrung = Math.max(0, Math.min(WERTE.max, z.nahrung - WERTE.verbrauch.nahrung * v * z.leute * dt));
+    z.holz = Math.max(0, z.holz - feuerProS() * dt);
+    // Jahreszeiten: Warnung vor dem Winter, Meldung bei Winter und Frühling
+    if (jahrLaeuft()){
+      const vorher = imJahr();
+      z.jahr = (z.jahr || 0) + dt;
+      const jetzt = imJahr(), grenze = WERTE.sommerS - WERTE.winterWarnS;
+      if (vorher < grenze && jetzt >= grenze && jetzt < WERTE.sommerS) melden(t("winter-kommt"), "warn");
+      else if (vorher < WERTE.sommerS && jetzt >= WERTE.sommerS) melden(t("winter-da", {faktor:t("winter-faktor." + (S.schwierigkeit in STUFEN ? S.schwierigkeit : "mittel"))}), "warn");
+      else if (jetzt < vorher) melden(t("fruehling"), "gut");
+    }
     // Wachsen
     const gut = z.wasser > 0 && z.nahrung > 0 && z.holz > 0;
     if (gut && z.leute < platz()){
       z.wachsen += dt;
-      if (z.wachsen >= WERTE.wachsenS){
+      if (z.wachsen >= stufe().wachsenS){
         z.wachsen = 0; z.leute++; z.maxLeute = Math.max(z.maxLeute, z.leute);
         melden(t("neue-leute", {leute:z.leute}), "gut");
       }
@@ -794,6 +830,7 @@
     if (!Number.isInteger(x.leute) || x.leute < 0 || x.leute > 200 || !Number.isInteger(x.maxLeute) || x.maxLeute > 200) return false;
     if (!Number.isInteger(x.axt) || x.axt < 0 || x.axt >= WERTE.axt.length) return false;
     if (!zahlOk(x.wachsen, 0, 100) || !zahlOk(x.zeit, 0, 1e7) || !Number.isInteger(x.gefaellt) || x.gefaellt < 0) return false;
+    if (x.jahr !== undefined && !zahlOk(x.jahr, 0, 1e7)) return false;
     if (x.fragen !== undefined && (!x.fragen || typeof x.fragen !== "object" || Array.isArray(x.fragen) ||
       Object.entries(x.fragen).some(([ep, l]) => !["1", "2"].includes(ep) || !Array.isArray(l) || l.length > 5 || l.some(v => v !== null && typeof v !== "boolean")))) return false;
     if (typeof x.aktiv !== "boolean" || typeof x.fertig !== "boolean" || ![1, 2].includes(x.epoche) || x.v !== VERSION || !Number.isInteger(x.seed)) return false;
@@ -886,6 +923,15 @@
     .sd-wahl button:disabled{opacity:1}
     .sd-frage .sd-rueck{min-height:1.5em;text-align:left;margin:0 0 10px}
     .sd-frage .sd-rueck:empty{display:none}
+    .sd-jahreszeit{position:absolute;left:8px;bottom:8px;z-index:3;display:flex;align-items:center;gap:4px;padding:3px 9px 3px 5px;border-radius:999px;background:#0b231bcc;color:#fff;font-size:calc(12px*var(--fs,1));font-weight:700;pointer-events:none}
+    .sd-jahreszeit[hidden]{display:none}
+    .sd-jahreszeit svg{width:18px;height:18px}
+    .sd-jahreszeit span{opacity:.8;font-variant-numeric:tabular-nums}
+    .sd-brett::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity 1.2s;
+      background:radial-gradient(circle at 20% 30%,#fff 0 1.3px,transparent 2px) 0 0/46px 52px,radial-gradient(circle at 70% 60%,#fff 0 1px,transparent 1.6px) 0 0/34px 38px,linear-gradient(#e4f3ff5c,#f0f8ff78)}
+    .sd-brett.winter::after{opacity:1;animation:sdSchnee 9s linear infinite}
+    @keyframes sdSchnee{to{background-position:20px 104px,-12px 76px,0 0}}
+    @media (prefers-reduced-motion:reduce){.sd-brett.winter::after{animation:none}}
     @keyframes sdZeit{from{opacity:0;transform:scale(.92);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
     .sd-startwahl{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
     .sd-startwahl small{grid-column:1/-1;font-weight:800;color:var(--grau,#6b6255)}
@@ -896,5 +942,5 @@
   document.head.append(stil);
 
   window.__erzweltSiedlung = {version:VERSION, werte:WERTE, pruefen, starten, neu, neueKarte, erreicht:() => erreicht(), personal:() => personal(),
-    schritt:dt => schritt(dt), wildZeigen:(i, art) => { wild = {i, art, rest:WERTE.wildDa}; gezeichnet = ""; }, wild:() => wild, tun, feldTippen, aktuellerSchritt:() => schritte()[aktuellerSchritt()][0], fragen:FRAGEN, START, N};
+    schritt:dt => schritt(dt), istWinter:() => istWinter(), stufe:() => stufe(), feuerProS:() => feuerProS(), wildZeigen:(i, art) => { wild = {i, art, rest:WERTE.wildDa}; gezeichnet = ""; }, wild:() => wild, tun, feldTippen, aktuellerSchritt:() => schritte()[aktuellerSchritt()][0], fragen:FRAGEN, START, N};
 })();
