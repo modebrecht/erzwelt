@@ -31,7 +31,7 @@
   const lin = f => new THREE.Color(f).convertSRGBToLinear();
   const R = 1, W3 = Math.sqrt(3) * R;
 
-  let brett = null, leinwand = null, renderer = null, szene, kamera, sonne, hell, aktiv = false, schmutzig = true;
+  let brett = null, ebeneEl = null, leinwand = null, renderer = null, szene, kamera, sonne, hell, aktiv = false, schmutzig = true;
   let stufe = (meta().dorfQualitaet in STUFEN) ? meta().dorfQualitaet : "hoch";
 
   /* ---------- Hilfen ---------- */
@@ -74,10 +74,13 @@
   const gebaut = new Map();   // Feld → {art, obj}
   function aufbauen(){
     brett = document.querySelector("#siedlung .sd-brett");
-    if (!brett) return false;
+    ebeneEl = document.getElementById("siedlung");
+    if (!brett || !ebeneEl) return false;
+    // Die 3D-Welt füllt den ganzen Bildschirm hinter Kopfzeile, Aufgabe und Panel;
+    // die Kamera richtet das Dorf in der freien Brett-Fläche aus
     leinwand = document.createElement("canvas");
     leinwand.className = "sd-3d";
-    brett.prepend(leinwand);
+    ebeneEl.prepend(leinwand);
     try {
       renderer = new THREE.WebGLRenderer({canvas:leinwand, antialias:true, powerPreference:"high-performance"});
     } catch (e) { leinwand.remove(); leinwand = null; return false; }
@@ -127,11 +130,12 @@
       const vorher = finger.get(e.pointerId); if (!vorher) return;
       finger.set(e.pointerId, [e.clientX, e.clientY]);
       if (finger.size >= 2){ const [a, b] = [...finger.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-        if (pinch) zoom = Math.min(1.8, Math.max(.55, zoom * pinch / d)); pinch = d; gewischt = true; return; }
+        if (pinch) zoom = Math.min(1.8, Math.max(.45, zoom * pinch / d)); pinch = d; gewischt = true; return; }
       if (druck && Math.hypot(e.clientX - druck[0], e.clientY - druck[1]) > 10) gewischt = true;
       if (!gewischt) return;
-      const f = kamera.position.distanceTo(blickZiel) * .0024;
-      versatz.x -= (e.clientX - vorher[0]) * f; versatz.z -= (e.clientY - vorher[1]) * f * 1.25;
+      // Karte folgt dem Finger: Weltmass pro Bildschirmpixel aus Abstand und Blickwinkel
+      const f = 2 * kamera.position.distanceTo(blickZiel) * Math.tan(THREE.MathUtils.degToRad(kamera.fov / 2)) / Math.max(1, fenster.H);
+      versatz.x -= (e.clientX - vorher[0]) * f; versatz.z -= (e.clientY - vorher[1]) * f * 1.15;
       versatz.x = Math.max(-7, Math.min(7, versatz.x)); versatz.z = Math.max(-12, Math.min(8, versatz.z));
     });
     const loslassen = e => {
@@ -141,7 +145,7 @@
     };
     leinwand.addEventListener("pointerup", loslassen);
     leinwand.addEventListener("pointercancel", loslassen);
-    new ResizeObserver(groesse).observe(brett);
+    const ro = new ResizeObserver(groesse); ro.observe(brett); ro.observe(ebeneEl);
     groesse();
     return true;
   }
@@ -153,13 +157,20 @@
     const t = strahl.intersectObjects(gelaende)[0];
     return t ? t.object.userData.i : -1;
   }
+  // Fenster = freie Brett-Fläche innerhalb der ganzen Leinwand (für Einpassen und Bildmitte)
+  let fenster = {w:1, h:1, W:1, H:1};
   function groesse(){
-    if (!renderer || !brett) return;
-    const w = brett.clientWidth, h = brett.clientHeight;
-    if (!w || !h) return;
-    renderer.setSize(w, h, false);
-    kamera.aspect = w / h; kamera.updateProjectionMatrix();
-    kameraZiel = null; schmutzig = true;
+    if (!renderer || !brett || !ebeneEl) return;
+    const W = ebeneEl.clientWidth, H = ebeneEl.clientHeight;
+    if (!W || !H) return;
+    const e = ebeneEl.getBoundingClientRect(), b = brett.getBoundingClientRect();
+    renderer.setSize(W, H, false);
+    kamera.aspect = W / H;
+    // Bildmitte in die Mitte der Brett-Fläche schieben
+    const cx = b.left - e.left + b.width / 2, cy = b.top - e.top + b.height / 2;
+    kamera.setViewOffset(W, H, W / 2 - cx, H / 2 - cy, W, H);
+    kamera.updateProjectionMatrix();
+    fenster = {w:Math.max(1, b.width), h:Math.max(1, b.height), W, H};
   }
   function stufeAnwenden(){
     const s = STUFEN[stufe];
@@ -461,9 +472,9 @@
       welt.add(g); leute.push(g);
     }
     winterSetzen(s.winter, true);
-    // Kamera: das Erreichte plus zwei Felder Rand einpassen (Berge in der Ferne per Wischen)
+    // Kamera: das Erreichte plus ein Feld Rand einpassen (mehr sehen: zwei Finger zoomen, wischen)
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
-    const rahmen = new Set(s.err); for (const i of s.err) for (const j of A().nachbarn(i)){ rahmen.add(j); for (const k of A().nachbarn(j)) rahmen.add(k); }
+    const rahmen = new Set(s.err); for (const i of s.err) for (const j of A().nachbarn(i)) rahmen.add(j);
     for (const i of rahmen){ const p = pos(i); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
     kameraZiel = {x:(x0 + x1) / 2, z:(z0 + z1) / 2 + .2, b:(x1 - x0) / 2 + .5, t:(z1 - z0) / 2 + .9};
   }
@@ -485,12 +496,16 @@
   const richtung = new THREE.Vector3(.2, .86, .62).normalize();
   function kameraFuehren(dt, sofort){
     if (!kameraZiel) return;
-    const vf = THREE.MathUtils.degToRad(kamera.fov / 2), hf = Math.atan(Math.tan(vf) * kamera.aspect);
+    // Einpassen in die freie Fläche (nicht in die ganze Leinwand)
+    const t0 = Math.tan(THREE.MathUtils.degToRad(kamera.fov / 2));
+    const vf = Math.atan(t0 * fenster.h / fenster.H), hf = Math.atan(t0 * fenster.w / fenster.H);
     const abstand = Math.min(26, Math.max(kameraZiel.b / Math.tan(hf), kameraZiel.t * .78 / Math.tan(vf), 6)) * zoom;
     const ziel = new THREE.Vector3(kameraZiel.x + versatz.x, 0, kameraZiel.z + versatz.z);
     const ort = ziel.clone().add(richtung.clone().multiplyScalar(abstand));
     const k = sofort ? 1 : Math.min(1, dt * 6);
     kamera.position.lerp(ort, k); blickZiel.lerp(ziel, k); kamera.lookAt(blickZiel);
+    // Dunst erst hinter dem Dorf (nicht über dem ganzen Bild)
+    const d = kamera.position.distanceTo(blickZiel); szene.fog.near = d + 3; szene.fog.far = d + 20;
     sonne.position.set(blickZiel.x - 7, 12, blickZiel.z + 5); sonne.target.position.copy(blickZiel);
   }
 
@@ -557,6 +572,7 @@
     if (soll && !renderer && !aufbauen()){ meta().dorfGrafik = "2d"; return; }
     aktiv = soll && !!renderer;
     brett?.classList.toggle("mit-3d", aktiv);
+    document.getElementById("siedlung")?.classList.toggle("mit-3d", aktiv);
     if (leinwand) leinwand.hidden = !aktiv;
     if (aktiv){ schmutzig = true; groesse(); }
     knopf();
@@ -579,8 +595,12 @@
   const stil = document.createElement("style");
   stil.id = "erzwelt-dorf-3d-style";
   stil.textContent = `
-    #siedlung .sd-brett canvas.sd-3d{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;touch-action:none;border-radius:14px}
-    #siedlung .sd-brett canvas.sd-3d[hidden]{display:none}
+    #siedlung > canvas.sd-3d{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;touch-action:none;max-width:none;margin:0}
+    #siedlung > canvas.sd-3d[hidden]{display:none}
+    #siedlung.mit-3d > :not(canvas):not(.sd-zeitsprung){position:relative;z-index:1}
+    #siedlung.mit-3d .sd-brett{pointer-events:none;background:none}
+    #siedlung.mit-3d .sd-brett > *{pointer-events:auto}
+    #siedlung.mit-3d .sd-brett > svg{pointer-events:none}
     #siedlung .sd-brett.mit-3d > svg{visibility:hidden}
     #siedlung .sd-brett.mit-3d::after{display:none}
     #siedlung .sd-grafik{position:absolute;right:8px;bottom:8px;z-index:4;min-width:44px;min-height:36px;border-radius:999px;border:0;background:#0b231bcc;color:#fff;font:inherit;font-weight:800;font-size:calc(12.5px*var(--fs,1))}
