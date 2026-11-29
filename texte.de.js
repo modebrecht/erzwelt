@@ -1846,7 +1846,6 @@ const TEXTE_DE = Object.freeze({
   "siedlung.dichter-wald": "Dichter Wald · {holz} Holz, dauert länger",
   "siedlung.faellen": "Fällen",
   "siedlung.faellen-stopp": "Nicht fällen",
-  "siedlung.wird-gefaellt": "Wird gefällt …",
   "siedlung.lichtung": "Lichtung: Was soll hier stehen?",
   "siedlung.wiese": "Wiese: Was soll hier stehen?",
   "siedlung.kosten": "{holz} Holz",

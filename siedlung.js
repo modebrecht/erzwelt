@@ -555,7 +555,8 @@
   }
 
   // Wahl im Schwierigkeits-Dialog: Steinzeit-Siedlung oder Gegenwart
-  let startWahl = "steinzeit"; // Standard seit 29.11.2026 (Matty): jede neue Runde beginnt in der Steinzeit
+  // Standard «Steinzeit» (Matty, 29.11.2026); danach merkt sich das Gerät die letzte Wahl
+  let startWahl = (typeof META !== "undefined" && ["steinzeit", "gegenwart"].includes(META.startWahl)) ? META.startWahl : "steinzeit";
   if (typeof schwierigkeitZeigen === "function"){
     const alt = schwierigkeitZeigen;
     schwierigkeitZeigen = function(){
@@ -571,6 +572,7 @@
       box.addEventListener("click", e => {
         const b = e.target.closest("[data-sd-start]"); if (!b) return;
         startWahl = b.dataset.sdStart;
+        if (typeof META !== "undefined"){ META.startWahl = startWahl; metaSpeichern(); }
         box.querySelectorAll("[data-sd-start]").forEach(x => x.setAttribute("aria-checked", String(x === b)));
       });
       wahlen.prepend(box);
@@ -605,7 +607,9 @@
   stil.textContent = `
     #siedlung{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 8px calc(env(safe-area-inset-bottom) + 8px);
       background:radial-gradient(120% 70% at 50% 0%,#2f5b3f 0%,#173528 55%,#0f2620 100%);color:#fff;overflow:hidden}
-    #siedlung[hidden]{display:none}
+    #siedlung[hidden],.sd-metall[hidden]{display:none}
+    /* Breite Bildschirme: wie auf dem Handy, mittig */
+    #siedlung > *:not(.sd-zeitsprung){width:100%;max-width:640px;margin-left:auto;margin-right:auto}
     body.siedlung-auf #toasts,body.siedlung-auf #quest{visibility:hidden}
     .sd-kopf{display:flex;align-items:center;gap:6px}
     .sd-werte{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}

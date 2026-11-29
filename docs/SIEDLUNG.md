@@ -15,7 +15,7 @@ Geschichte der Rohstoffe als Epochen; jede Epoche wird über ein Geschichtskapit
 - Brunnen neben dem Bach ×1,5. Neue Familie alle 25 s, wenn Wasser, Nahrung, Holz und Platz reichen.
 - Hauptspiel-Zeit steht still; Siedlung pausiert bei offenem Fenster.
 - Dauer (Simulation, schneller Spieler): ≈ 4 Minuten bis 10 Leute; Klasse geschätzt 8–10 Minuten + Ötzi-Kapitel.
-- Start: Wahl «Steinzeit-Siedlung / Gegenwart» im Schwierigkeits-Dialog, **Standard «Steinzeit»** (Matty 29.11.2026).
+- Start: Wahl «Steinzeit-Siedlung / Gegenwart» im Schwierigkeits-Dialog, **Standard «Steinzeit»** (Matty 29.11.2026); das Gerät merkt sich danach die letzte Wahl (META.startWahl).
   Tests, die direkt ins Hauptspiel wollen, tippen vorher «Gegenwart» (`[data-sd-start="gegenwart"]`).
 - Zustand `S.siedlung`, geprüft beim Import (`__erzweltSiedlung.pruefen`). Test: `tests/e2e/siedlung.mjs`.
 
