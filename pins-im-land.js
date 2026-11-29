@@ -120,7 +120,8 @@
      (Aufgabenziel, dann eigene Standorte, dann von oben nach unten). Beim Hineinzoomen
      haben wieder mehr Namen Platz. Der Pin selbst bleibt immer sichtbar und tippbar. */
   const stil = document.createElement("style");
-  stil.textContent = "#welt .pin.bez-weg .bez,#welt .pin.hinweis-weg .pin-status-hint{visibility:hidden}";
+  stil.textContent = "#welt .pin.bez-weg .bez,#welt .pin.hinweis-weg .pin-status-hint{visibility:hidden}" +
+    "#welt .pin.hinweis-hoch .pin-status-hint{top:calc(100% + 31px - var(--hoch, 0px))}";
   document.head.append(stil);
   /* Rang: Aufgabenziel 0, eigene Standorte 1, fremde 2. Statushinweise («Material fehlt»)
      zählen etwas mehr als der Name desselben Rangs; das Abzeichen am Pin bleibt immer sichtbar. */
@@ -128,8 +129,8 @@
   function namenEntwirren(){
     const pins = [...document.querySelectorAll("#welt .pin")];
     if (!pins.length) return;
-    pins.forEach(p => p.classList.remove("bez-weg", "hinweis-weg"));
-    const knoepfe = pins.map(p => p.querySelector(".knopf")?.getBoundingClientRect()).filter(Boolean);
+    pins.forEach(p => p.classList.remove("bez-weg", "hinweis-weg", "hinweis-hoch"));
+    const knoepfe = pins.map(p => ({p, k:p.querySelector(".knopf")?.getBoundingClientRect()})).filter(x => x.k);
     const daten = [];
     for (const p of pins){
       const r = rang(p);
@@ -142,12 +143,26 @@
     daten.sort((a, c) => a.r - c.r || a.b.top - c.b.top);
     const frei = [];
     const kreuzt = (a, c) => a.left < c.right - 2 && c.left < a.right - 2 && a.top < c.bottom - 2 && c.top < a.bottom - 2;
-    const mitte = (b, k) => b.left < (k.left+k.right)/2 && (k.left+k.right)/2 < b.right && b.top < (k.top+k.bottom)/2 && (k.top+k.bottom)/2 < b.bottom;
     for (const x of daten){
-      // Kein Text darf einen sichtbaren Text oder eine Knopfmitte überdecken
-      const stoesst = frei.some(b => kreuzt(x.b, b)) || knoepfe.some(k => mitte(x.b, k));
+      // Kein Name und kein Hinweis («Material fehlt») darf einen fremden Knopf überdecken –
+      // sonst liegen Zahl und Abzeichen des Nachbarn darunter. Beim Hineinzoomen ist wieder Platz.
+      const stoesst = frei.some(b => kreuzt(x.b, b)) || knoepfe.some(({p, k}) => p !== x.p && kreuzt(x.b, k));
       if (stoesst && x.r > 0) x.p.classList.add(x.weg);
       else frei.push(x.b);
+    }
+    /* Ist der Name weg, rückt der Hinweis an seinen Platz direkt unter den Pin – sonst schwebt er
+       weit unten und wirkt wie der Hinweis eines anderen Pins. Passt er dort nicht, wird er ausgeblendet. */
+    for (const x of daten){
+      if (x.weg !== "hinweis-weg" || !x.p.classList.contains("bez-weg") || x.p.classList.contains("hinweis-weg")) continue;
+      const hint = x.p.querySelector(".pin-status-hint"), bez = x.p.querySelector(".bez");
+      x.p.style.setProperty("--hoch", (hint.offsetTop - bez.offsetTop) + "px");
+      x.p.classList.add("hinweis-hoch");
+      const neu = hint.getBoundingClientRect();
+      const andere = frei.filter(b => b !== x.b);
+      if (andere.some(b => kreuzt(neu, b)) || knoepfe.some(({p, k}) => p !== x.p && kreuzt(neu, k))){
+        x.p.classList.remove("hinweis-hoch");
+        if (x.r > 0) x.p.classList.add("hinweis-weg");
+      } else x.b = neu;
     }
   }
   let geplant = 0;

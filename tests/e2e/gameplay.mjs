@@ -432,5 +432,20 @@ console.log(JSON.stringify({ok:true, checkpointNames:checkpoints.map(x=>x.name),
 if (pageErrors.length) throw new Error(`Page errors: ${pageErrors.join('\n')}`);
 const pinsAusserhalb = await page.evaluate(() => (window.__erzweltPinsImLand?.() || [{id:'fehlt'}]).filter(x => !x.anLand || x.weg > 40).map(x => x.id));
 if (pinsAusserhalb.length) throw new Error(`Pins in the sea or too far from their site: ${pinsAusserhalb.join(', ')}`);
+// Lesbarkeit: kein sichtbarer Ortsname und kein Statushinweis überdeckt den Knopf eines anderen Pins
+const ueberdeckt = await page.evaluate(async () => {
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const pins = [...document.querySelectorAll('#welt .pin')];
+  const knoepfe = pins.map(p => [p, p.querySelector('.knopf')?.getBoundingClientRect()]).filter(x => x[1]);
+  const kreuzt = (a, c) => a.left < c.right - 2 && c.left < a.right - 2 && a.top < c.bottom - 2 && c.top < a.bottom - 2;
+  const out = [];
+  for (const p of pins) for (const el of p.querySelectorAll('.bez, .pin-status-hint')){
+    if (getComputedStyle(el).visibility === 'hidden' || getComputedStyle(el).display === 'none' || p.classList.contains('wink')) continue;
+    const b = el.getBoundingClientRect(); if (!b.width) continue;
+    for (const [q, k] of knoepfe) if (q !== p && kreuzt(b, k)) out.push(p.dataset.id + '→' + q.dataset.id);
+  }
+  return out;
+});
+if (ueberdeckt.length) throw new Error(`Labels cover other pins: ${ueberdeckt.join(', ')}`);
 if (consoleErrors.length) throw new Error(`Console errors: ${consoleErrors.join('\n')}`);
 await browser.close();
