@@ -637,7 +637,7 @@
     #siedlung.mit-3d .sd-brett > svg{pointer-events:none}
     #siedlung .sd-brett.mit-3d > svg{visibility:hidden}
     #siedlung .sd-brett.mit-3d::after{display:none}
-    #siedlung .sd-grafik{position:absolute;right:8px;bottom:8px;z-index:4;min-width:44px;min-height:36px;border-radius:999px;border:0;background:#0b231bcc;color:#fff;font:inherit;font-weight:800;font-size:calc(12.5px*var(--fs,1))}
+    #siedlung .sd-grafik{position:absolute;right:8px;bottom:8px;z-index:4;min-width:40px;min-height:30px;border-radius:999px;border:0;background:#0b231bcc;color:#fff;font:inherit;font-weight:800;font-size:calc(12.5px*var(--fs,1))}
   `;
   document.head.append(stil);
 

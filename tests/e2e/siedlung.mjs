@@ -25,7 +25,7 @@ await page.locator('.sd-name input').fill('<b>Ötziwil</b>');
 await page.locator('[data-sd-tun="name-los"]').click();
 assert.equal(await page.evaluate(() => S.siedlung.name), 'bÖtziwilb');
 await page.evaluate(() => { S.siedlung.name = 'Ötziwil'; });
-await page.waitForFunction(() => document.querySelector('.sd-aufgabe .sd-dorfname')?.textContent === 'Ötziwil');
+await page.waitForFunction(() => document.querySelector('.sd-ort .sd-dorfname')?.textContent === 'Ötziwil');
 // Nebel ist eine weiche Wand; Kundschafter (Einfach: 5 Nahrung, 3 s) deckt ein Randfeld und Nachbarn auf
 assert.equal(await page.locator('.sd-nebelwand').count(), 1);
 const kunde = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung, sicht = new Set(A.sicht());

@@ -573,7 +573,7 @@
       <div class="sd-werte sd-metall" hidden>${["erz", "kupfer", "zinn", "bronze", "barren"].map(k =>
           `<span class="sd-wert sd-${k}" title="${t(k)}">${IKON[k]}<b data-sd="${k}">0</b></span>`).join("")}</div>
       <section class="sd-aufgabe" aria-live="polite"></section>
-      <div class="sd-brett"><div class="sd-meldung" role="status" hidden></div><div class="sd-jahreszeit" hidden></div><svg class="sd-leben" aria-hidden="true"></svg><svg class="sd-feldkarte" viewBox="0 0 ${(W3 * (SP + .5)).toFixed(1)} ${(1.5 * R * (ZE - 1) + 2 * R).toFixed(1)}" role="img" aria-label="${t("titel")}"></svg></div>
+      <div class="sd-brett"><div class="sd-ort"></div><div class="sd-meldung" role="status" hidden></div><div class="sd-jahreszeit" hidden></div><svg class="sd-leben" aria-hidden="true"></svg><svg class="sd-feldkarte" viewBox="0 0 ${(W3 * (SP + .5)).toFixed(1)} ${(1.5 * R * (ZE - 1) + 2 * R).toFixed(1)}" role="img" aria-label="${t("titel")}"></svg></div>
       <section class="sd-panel"></section>
       <div class="sd-zeitsprung" hidden></div>`;
     document.getElementById("spiel").append(ebene);
@@ -769,6 +769,7 @@
     if (besuch){
       if (aufgabeStand === "besuch|" + heute) return;
       aufgabeStand = "besuch|" + heute;
+      ebene.querySelector(".sd-ort").innerHTML = "";
       ebene.querySelector(".sd-aufgabe").innerHTML = `<small><b class="sd-dorfname">${dorf()}</b> · ${heute ? t("heute-art") : t("besuch-art", {zeit:epocheText()})}</small>
         <p>${heute ? t("heute-text", {dorf:dorf()}) : t("besuch-text")}</p>
         <div class="sd-zeitwahl" role="radiogroup" aria-label="${t("zeitwahl")}">
@@ -795,8 +796,9 @@
     if (id === "fertig2") knopf = `<button type="button" class="sd-knopf" data-sd-tun="zeitsprung">${t("weiter-zeitsprung")}</button>`;
     const text = id === "wachsen" ? t("schritt.wachsen", {ziel:WERTE.ziel}) + ` <b>${z.leute}/${WERTE.ziel}</b>`
       : id === "bronze" ? t("schritt.bronze") + ` <b>${Math.min(WERTE.bronzeZiel, Math.floor(z.bronzeGesamt))}/${WERTE.bronzeZiel}</b>` : t("schritt." + id, {bronze:WERTE.barrenBronze});
-    ebene.querySelector(".sd-aufgabe").innerHTML = `<small><b class="sd-dorfname">${dorf()}</b> · ${t("aufgabe", {nr:Math.min(nr + 1, liste.length), gesamt:liste.length})} · ${epocheText()}</small>
-      <p>${text}</p>${knopf}`;
+    const nrText = Math.min(nr + 1, liste.length) + "/" + liste.length;
+    ebene.querySelector(".sd-aufgabe").innerHTML = `<div class="sd-auf"><b class="sd-auf-nr" title="${t("aufgabe", {nr:Math.min(nr + 1, liste.length), gesamt:liste.length})}">${nrText}</b><p>${text}</p></div>${knopf}`;
+    ebene.querySelector(".sd-ort").innerHTML = `<b class="sd-dorfname">${dorf()}</b> · ${epocheText()}`;
   }
 
   // Überblick fürs Feuer-Panel: Wachsen, Vorrat, wer arbeitet, Werkzeug
@@ -864,7 +866,7 @@
     } else if (i >= 0 && "wd".includes(typ(i))){
       const imAuftrag = z.liste.includes(i), dicht = typ(i) === "d";
       html = `<h3>${t(dicht ? "dichter-wald" : "wald", {holz:WERTE.ertrag[typ(i)]})}</h3>` + (!faellbar(i, err) ? `<p>${t("zu-weit")}</p>`
-        : imAuftrag ? `<p class="sd-ertrag">${t(p.frei > 0 ? "wird-gefaellt" : "wird-gefaellt-niemand", {n:p.frei})}</p>${dicht ? `<p class="sd-klein">${t("dichter-wald-info")}</p>` : ""}
+        : imAuftrag ? `<p class="sd-ertrag">${t(p.frei > 1 ? "wird-gefaellt" : p.frei === 1 ? "wird-gefaellt-1" : "wird-gefaellt-niemand", {n:p.frei})}</p>${dicht ? `<p class="sd-klein">${t("dichter-wald-info")}</p>` : ""}
           <button type="button" class="sd-knopf zweit" data-sd-tun="faellen" data-wert="${i}">${t("faellen-stopp")}</button>`
         : `<p class="sd-klein">${t("faellen-info")}</p><button type="button" class="sd-knopf" data-sd-tun="faellen" data-wert="${i}">${t("faellen")}</button>`);
     } else if (i >= 0 && baubar(i, err)){
@@ -874,7 +876,7 @@
         const amWasser = nachbarn(i).some(j => typ(j) === "b"), bach = g === "brunnen" && amWasser;
         return `<button type="button" class="sd-bau${ziel.includes(g) ? " sd-zeig" : ""}" data-sd-tun="bauen" data-wert="${g}" ${fehlt > 0 ? "disabled" : ""}>
           ${bauNeu(g) ? `<em class="sd-neu">${t("neu")}</em>` : ""}<svg viewBox="-24 -24 48 48" aria-hidden="true"><use href="#sd-${hausBild(g, amWasser)}" x="-24" y="-24" width="48" height="48"/></svg>
-          <b>${t("geb." + hausBild(g, amWasser))}${bach ? " ×1,5" : ""}</b><span class="sd-wozu">${t("wozu." + g)}</span><small>${fehlt > 0 ? t("zu-wenig-holz", {fehlt}) : t("kosten", {holz:k})}</small></button>`;
+          <b>${t("geb." + hausBild(g, amWasser))}${bach ? " ×1,5" : ""}</b><span class="sd-wozu">${t("wozu." + g)}</span><small>${fehlt > 0 ? t("holz-fehlt", {fehlt}) : t("kosten", {holz:k})}</small></button>`;
       }).join("") + `</div>`;
     } else if (i >= 0 && typ(i) === "e" && z.epoche >= 2){
       html = minebar(i, err) ? `<h3>${t("geb.mine")}</h3><p>${t("erzfels")}</p><button type="button" class="sd-knopf" data-sd-tun="mine" ${z.holz < WERTE.kosten.mine ? "disabled" : ""}>${t("mine-bauen", {holz:WERTE.kosten.mine})}</button>`
@@ -1540,6 +1542,35 @@
     .sd-jahreszeit[hidden]{display:none}
     .sd-jahreszeit svg{width:18px;height:18px}
     .sd-jahreszeit span{opacity:.8;font-variant-numeric:tabular-nums}
+    /* Kompaktes HUD: oben eine schlanke Leiste, unten eine Bauleiste – möglichst viel Karte */
+    #siedlung{gap:6px}
+    .sd-werte{gap:4px}
+    .sd-wert{min-height:34px;border-radius:10px;gap:3px;background:#0b3648b8;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-size:calc(14px*var(--fs,1));box-shadow:0 2px 6px #0003}
+    .sd-wert svg{width:18px;height:18px}
+    .sd-einst{width:36px;height:36px;border-radius:10px;background:#0b3648b8}
+    .sd-einst svg{width:19px;height:19px}
+    .sd-aufgabe{padding:6px 10px 6px 6px;border-radius:14px;box-shadow:0 3px 10px #0003}
+    .sd-auf{display:flex;align-items:center;gap:8px}
+    .sd-auf-nr{flex:none;min-width:36px;height:26px;padding:0 6px;border-radius:13px;background:#f5b73d;color:#3d2a00;display:grid;place-items:center;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:calc(12.5px*var(--fs,1));font-variant-numeric:tabular-nums}
+    .sd-aufgabe .sd-auf p{margin:0;font-weight:700;line-height:1.3;font-size:calc(13.5px*var(--fs,1))}
+    .sd-aufgabe .sd-knopf{margin:6px 0 0 44px;min-height:36px;padding:6px 14px;font-size:calc(13.5px*var(--fs,1))}
+    .sd-ort{position:absolute;left:8px;top:6px;z-index:2;max-width:calc(100% - 16px);padding:2px 9px;border-radius:999px;background:#0b231b99;color:#fff;font-size:calc(11.5px*var(--fs,1));font-weight:700;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .sd-ort:empty{display:none}
+    .sd-ort .sd-dorfname{color:#ffd98a}
+    .sd-panel{padding:8px 10px;min-height:0;border-radius:14px;max-height:44vh;overflow-y:auto;box-shadow:0 -2px 12px #0003}
+    .sd-panel h3{margin:0 34px 4px 0;font-size:calc(14.5px*var(--fs,1))}
+    .sd-panel p{font-size:calc(13.5px*var(--fs,1));margin-bottom:5px}
+    .sd-zu{top:4px;right:4px;width:30px;height:30px;font-size:19px}
+    .sd-bauen,.sd-bauen.viele{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 2px 2px;margin:0 -2px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+    .sd-bauen::-webkit-scrollbar{display:none}
+    .sd-bau,.sd-bauen.viele .sd-bau{flex:0 0 74px;min-height:0;padding:5px 3px 4px;gap:0;border-radius:11px;scroll-snap-align:start}
+    .sd-bau svg,.sd-bauen.viele .sd-bau svg{width:30px;height:30px}
+    .sd-bau b,.sd-bauen.viele .sd-bau b{font-size:calc(11.5px*var(--fs,1));line-height:1.15;text-align:center}
+    .sd-bau .sd-wozu{font-size:calc(10px*var(--fs,1));text-align:center}
+    .sd-bau small{font-size:calc(10.5px*var(--fs,1))}
+    .sd-bau:disabled small{color:#a3322a}
+    .sd-bau .sd-neu{top:-5px;right:-2px;font-size:calc(9.5px*var(--fs,1));padding:0 5px}
+    .sd-meldung{padding:7px 10px;border-radius:11px;font-size:calc(13.5px*var(--fs,1))}
     /* Schnee auf Bäumen und Dächern im Winter (Variable wird in die <use>-Kopien vererbt) */
     .sd-schnee{fill:#f4f8fb;opacity:var(--schnee,0);transition:opacity 1.2s}
     .sd-brett.winter{--schnee:.95}
