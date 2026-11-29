@@ -56,7 +56,9 @@
       stamm:M("#6b4a2b"), holz:M("#9c6b3e"), holzHell:M("#c9a06b"), wand:M("#b98557"), dach:M("#d4a64a"), dachDunkel:M("#b38f3e"),
       stein:M("#9aa3a8"), steinDunkel:M("#7d868b"), tuer:M("#3d2614"), ernte:M("#e3b94f"), erde:M("#8a5f37"), schaf:M("#f4efe4"), kopf:M("#3d332b"),
       erz:M("#2fae74", {emissive:"#0d4a2c", emissiveIntensity:.6, roughness:.4}), schnee:M("#f6f9fb"), gras:M("#6f9a3e"), blume:M("#f3e17a", {flatShading:false}),
-      schnitt:M("#e0bb84"), kupfer:M("#cc7a45"), zinn:M("#aeb6bb"), ofen:M("#b5683a"), rot:M("#c9473f"), stoff:M("#e8e1cf"), nuss:M("#b98a4a"), reh:M("#a86b3c"),
+      schnitt:M("#e0bb84"), grasHell:M("#9bbd4f"), blumeRot:M("#e0786a", {flatShading:false}), busch:M("#4b8a37"), fleck:M("#a98b57"),
+      sand:M("#e6d4a2"), steinHell:M("#b9b6ad"), schilf:M("#6d8a3c"),
+      gischt:new THREE.MeshBasicMaterial({color:lin("#ffffff"), transparent:true, opacity:.5, depthWrite:false}), kupfer:M("#cc7a45"), zinn:M("#aeb6bb"), ofen:M("#b5683a"), rot:M("#c9473f"), stoff:M("#e8e1cf"), nuss:M("#b98a4a"), reh:M("#a86b3c"),
       flamme:new THREE.MeshBasicMaterial({color:lin("#ffc35c")}), glut:new THREE.MeshBasicMaterial({color:lin("#ff7a2f")}),
       wasser:new THREE.MeshStandardMaterial({color:lin("#3f95c9"), roughness:.15, metalness:.05, transparent:true, opacity:.9}),
       ring:new THREE.MeshBasicMaterial({color:lin("#f5b73d"), transparent:true, opacity:.95, depthTest:false}),
@@ -181,6 +183,16 @@
   }
   // Fenster = freie Brett-Fläche innerhalb der ganzen Leinwand (für Einpassen und Bildmitte)
   let fenster = {w:1, h:1, W:1, H:1};
+  let bildVersatz = null, bildZiel = {x:0, y:0}, bildGroesse = "", fokusFeld = -1;
+  // Panel auf/zu: die Bildmitte gleitet statt zu springen
+  function bildGleiten(dt){
+    if (!bildVersatz) return;
+    const dx = bildZiel.x - bildVersatz.x, dy = bildZiel.y - bildVersatz.y;
+    if (Math.abs(dx) < .5 && Math.abs(dy) < .5) return;
+    const k = ruhig() ? 1 : Math.min(1, dt * 7);
+    bildVersatz.x += dx * k; bildVersatz.y += dy * k;
+    kamera.setViewOffset(fenster.W, fenster.H, bildVersatz.x, bildVersatz.y, fenster.W, fenster.H); kamera.updateProjectionMatrix();
+  }
   function groesse(){
     if (!renderer || !brett || !ebeneEl) return;
     const W = ebeneEl.clientWidth, H = ebeneEl.clientHeight;
@@ -190,7 +202,9 @@
     kamera.aspect = W / H;
     // Bildmitte in die Mitte der Brett-Fläche schieben
     const cx = b.left - e.left + b.width / 2, cy = b.top - e.top + b.height / 2;
-    kamera.setViewOffset(W, H, W / 2 - cx, H / 2 - cy, W, H);
+    bildZiel = {x:W / 2 - cx, y:H / 2 - cy};
+    if (!bildVersatz || bildGroesse !== W + "x" + H){ bildVersatz = {...bildZiel}; bildGroesse = W + "x" + H; }
+    kamera.setViewOffset(W, H, bildVersatz.x, bildVersatz.y, W, H);
     kamera.updateProjectionMatrix();
     fenster = {w:Math.max(1, b.width), h:Math.max(1, b.height), W, H};
   }
@@ -560,6 +574,8 @@
   const leeren = g => { while (g.children.length){ const c = g.children.pop(); if (c.isInstancedMesh) c.dispose(); } };
   const kegel = new THREE.ConeGeometry(.3, .42, 7), stammGeo = new THREE.CylinderGeometry(.05, .07, .22, 6), krone = new THREE.IcosahedronGeometry(.26, 0);
   const grasGeo = new THREE.ConeGeometry(.035, .14, 4), stumpfGeo = new THREE.CylinderGeometry(.08, .1, .08, 8), schnittGeo = new THREE.CylinderGeometry(.075, .075, .005, 8);
+  const buschGeo = new THREE.IcosahedronGeometry(.13, 0), fleckGeo = new THREE.CircleGeometry(.16, 9).rotateX(-Math.PI / 2);
+  const sandGeo = new THREE.BoxGeometry(.98, .01, .2), gischtGeo = new THREE.PlaneGeometry(1.02, .13).rotateX(-Math.PI / 2);
   const steinGeo = new THREE.DodecahedronGeometry(.06, 0), blumeGeo = new THREE.SphereGeometry(.025, 6, 4), kappeGeo = new THREE.ConeGeometry(.16, .18, 7);
   let schneeKappen = null, laubMesh = null;
   const hoehe = [];
@@ -611,27 +627,54 @@
     nadel.forEach((l, st) => instanzen(baumGruppe, kegel, nadelMat[st], l, (o, [x, y, z, sc, rot]) => { o.position.set(x, y, z); o.scale.setScalar(sc); o.rotation.y = rot; }));
     laubMesh = instanzen(baumGruppe, krone, laubMat, laub, (o, [x, y, z, sc, rot]) => { o.position.set(x, y, z); o.scale.set(sc, sc * .9, sc); o.rotation.set(rot, rot * .7, 0); });
     schneeKappen = instanzen(baumGruppe, kappeGeo, mat.schnee, kappen, (o, [x, y, z, sc]) => { o.position.set(x, y, z); o.scale.setScalar(sc * 1.6); }, false);
-    // Bodendetails
+    // Bodendetails: Gras in zwei Tönen, Blumen, Büsche, Erdflecken, wenige Stümpfe, Steingruppen
     leeren(dekoGruppe);
-    const gras = [], stumpf = [], steine = [], blumen = [];
+    const gras = [], grasHell = [], stumpf = [], steine = [], blumen = [], blumenRot = [], busch = [], erde = [];
+    const sand = [], kiesel = [], schilf = [], gischt = [];
     for (let i = 0; i < N; i++){
-      const t = s.typ[i]; if (!s.sicht.has(i) || !"lg".includes(t)) continue;
+      const t = s.typ[i]; if (!s.sicht.has(i)) continue;
       const r = zufall(s.seed + i * 17), p = pos(i), b = hoehe[i], bebaut = !!s.geb[i];
-      const n = bebaut ? 3 : t === "g" ? 9 : 6;
-      for (let k = 0; k < n; k++){
-        const a = r() * Math.PI * 2, rr = (bebaut ? .62 : .1) + Math.sqrt(r()) * (bebaut ? .28 : .72);
-        const x = p.x + Math.cos(a) * rr, z = p.z + Math.sin(a) * rr;
-        gras.push([x, b, z, .6 + r() * .6, r() * 6]);
-        if (t === "g" && r() < .55) blumen.push([x + .05, b + .05, z + .03]);
+      if ("lg".includes(t)){
+        const n = bebaut ? 3 : t === "g" ? 11 : 8;
+        for (let k = 0; k < n; k++){
+          const a = r() * Math.PI * 2, rr = (bebaut ? .62 : .1) + Math.sqrt(r()) * (bebaut ? .28 : .72);
+          const x = p.x + Math.cos(a) * rr, z = p.z + Math.sin(a) * rr;
+          (r() < .5 ? gras : grasHell).push([x, b, z, .6 + r() * .6, r() * 6]);
+          if (!bebaut && r() < (t === "g" ? .5 : .14)) (r() < .3 ? blumenRot : blumen).push([x + .05, b + .05, z + .03]);
+        }
+        if (!bebaut){
+          if (t === "l" && r() < .5){ const a = r() * 6.28, rr = .3 + r() * .4; stumpf.push([p.x + Math.cos(a) * rr, b + .04, p.z + Math.sin(a) * rr, .8 + r() * .4]); }
+          if (r() < .4){ const a = r() * 6.28, rr = .5 + r() * .25; busch.push([p.x + Math.cos(a) * rr, b + .06, p.z + Math.sin(a) * rr, .7 + r() * .5, r() * 6]); }
+          if (t === "l" && r() < .55) erde.push([p.x + (r() - .5) * .7, b + .003, p.z + (r() - .5) * .7, .9 + r() * .8, r() * 6]);
+        }
+        if (r() < .55){ const x = p.x + (r() - .5) * 1.1, z = p.z + (r() - .5) * 1.1, n = 1 + Math.floor(r() * 3);
+          for (let k = 0; k < n; k++) steine.push([x + (r() - .5) * .14, b + .02, z + (r() - .5) * .14, .4 + r() * .6, r() * 6]); }
       }
-      if (t === "l" && !bebaut) for (let k = 0; k < 2; k++){ const a = r() * 6.28, rr = .25 + r() * .45; stumpf.push([p.x + Math.cos(a) * rr, b + .04, p.z + Math.sin(a) * rr, .8 + r() * .4]); }
-      if (r() < .5) steine.push([p.x + (r() - .5) * 1.2, b + .02, p.z + (r() - .5) * 1.2, .6 + r() * .7, r() * 6]);
+      // Ufer: Sandstreifen, Kiesel und Schilf an Land, Gischt auf dem Wasser
+      if (t !== "b" && !s.geb[i]?.startsWith?.("bruecke")) for (const j of A().nachbarn(i)){
+        if (s.typ[j] !== "b" || s.geb[j] === "bruecke") continue;
+        const q = pos(j), dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz), ux = dx / d, uz = dz / d, rot = Math.atan2(-uz, ux) + Math.PI / 2;
+        const mx = p.x + ux * d / 2, mz = p.z + uz * d / 2;
+        if ("lgwdh".includes(t)) sand.push([mx - ux * .1, b + .004, mz - uz * .1, rot]);
+        gischt.push([mx + ux * .07, mz + uz * .07, rot]);
+        for (let k = 0; k < 3; k++){ const o = (r() - .5) * .8; kiesel.push([mx - ux * .1 - uz * o, b + .015, mz - uz * .1 + ux * o, .35 + r() * .35, r() * 6]); }
+        if (r() < .5) for (let k = 0; k < 5; k++){ const o = (r() - .5) * .7; schilf.push([mx + ux * .05 - uz * o, .26, mz + uz * .05 + ux * o, .9 + r() * .6, r() * 6]); }
+      }
     }
-    instanzen(dekoGruppe, grasGeo, mat.gras, gras, (o, [x, y, z, sc, rr]) => { o.position.set(x, y + .06 * sc, z); o.scale.setScalar(sc); o.rotation.set((rr % 1) * .4 - .2, rr, (rr % .5) * .5 - .12); }, false);
+    const grasStellen = (o, [x, y, z, sc, rr]) => { o.position.set(x, y + .06 * sc, z); o.scale.setScalar(sc); o.rotation.set((rr % 1) * .4 - .2, rr, (rr % .5) * .5 - .12); };
+    instanzen(dekoGruppe, grasGeo, mat.gras, gras, grasStellen, false);
+    instanzen(dekoGruppe, grasGeo, mat.grasHell, grasHell, grasStellen, false);
     instanzen(dekoGruppe, stumpfGeo, mat.holz, stumpf, (o, [x, y, z, sc]) => { o.position.set(x, y, z); o.scale.setScalar(sc); });
     instanzen(dekoGruppe, schnittGeo, mat.schnitt, stumpf, (o, [x, y, z, sc]) => { o.position.set(x, y + .042 * sc, z); o.scale.setScalar(sc); }, false);
     instanzen(dekoGruppe, steinGeo, mat.stein, steine, (o, [x, y, z, sc, rr]) => { o.position.set(x, y, z); o.scale.set(sc * 1.3, sc * .7, sc); o.rotation.y = rr; });
     instanzen(dekoGruppe, blumeGeo, mat.blume, blumen, (o, [x, y, z]) => { o.position.set(x, y + .05, z); }, false);
+    instanzen(dekoGruppe, blumeGeo, mat.blumeRot, blumenRot, (o, [x, y, z]) => { o.position.set(x, y + .05, z); }, false);
+    instanzen(dekoGruppe, buschGeo, mat.busch, busch, (o, [x, y, z, sc, rr]) => { o.position.set(x, y, z); o.scale.set(sc, sc * .7, sc); o.rotation.y = rr; });
+    instanzen(dekoGruppe, fleckGeo, mat.fleck, erde, (o, [x, y, z, sc, rr]) => { o.position.set(x, y, z); o.scale.set(sc, 1, sc * .7); o.rotation.y = rr; }, false);
+    instanzen(dekoGruppe, sandGeo, mat.sand, sand, (o, [x, y, z, rot]) => { o.position.set(x, y, z); o.rotation.y = rot; }, false);
+    instanzen(dekoGruppe, steinGeo, mat.steinHell, kiesel, (o, [x, y, z, sc, rr]) => { o.position.set(x, y, z); o.scale.set(sc * 1.2, sc * .6, sc); o.rotation.y = rr; }, false);
+    instanzen(dekoGruppe, grasGeo, mat.schilf, schilf, (o, [x, y, z, sc, rr]) => { o.position.set(x, y + .12 * sc, z); o.scale.set(sc * .7, sc * 2.4, sc * .7); o.rotation.set(0, rr, (rr % 1) * .2 - .1); }, false);
+    instanzen(dekoGruppe, gischtGeo, mat.gischt, gischt, (o, [x, z, rot]) => { o.position.set(x, .272, z); o.rotation.y = rot; }, false);
     // Berge und Erz
     leeren(bergGruppe);
     for (let i = 0; i < N; i++){
@@ -661,7 +704,7 @@
       if (art.startsWith("wild:")){ const w = wildtier(); w.position.set(.25, 0, .2); obj.add(w); obj.userData.wild = w; }
       obj.position.set(p.x, b, p.z); obj.userData.i = i;
       gebGruppe.add(obj); gebaut.set(i, {art, obj});
-      if (!ersterAufbau && neuGebaut <= 2 && !art.startsWith("wild:") && art !== "hasel" && !ruhig()) wachsenLassen(obj, i);
+      if (!ersterAufbau && neuGebaut <= 2 && !art.startsWith("wild:") && art !== "hasel"){ if (!ruhig()) wachsenLassen(obj, i); fokusFeld = i; }
     }
     // Wolkendecke über dem Nebel: je Feld drei weiche Wolken; beim Aufdecken ziehen sie weg
     const mitte0 = pos(START());
@@ -718,6 +761,10 @@
     const rahmen = new Set(s.err); for (const i of s.err) for (const j of A().nachbarn(i)) rahmen.add(j);
     for (const i of rahmen){ const p = pos(i); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
     kameraZiel = {x:(x0 + x1) / 2, z:(z0 + z1) / 2 + .2, b:(x1 - x0) / 2 + .15, t:(z1 - z0) / 2 + .6};
+    // Neues Gebäude weit vom Bildmittelpunkt: Kamera schwenkt sanft hin (Wischen bleibt frei)
+    if (fokusFeld >= 0){ const p = pos(fokusFeld), dx = p.x - (kameraZiel.x + versatz.x), dz = p.z - (kameraZiel.z + versatz.z);
+      if (Math.hypot(dx, dz) > 1.6){ versatz.x = Math.max(-7, Math.min(7, versatz.x + dx * .7)); versatz.z = Math.max(-12, Math.min(8, versatz.z + dz * .7)); }
+      fokusFeld = -1; }
   }
   let istWinter = null;
   function winterSetzen(an, sofort){
@@ -728,6 +775,8 @@
     mat.seiteNebel.color.copy(lin(an ? "#d0dbe0" : "#c3d2d9"));
     nadelMat.forEach((m, k) => m.color.copy(lin(f.nadel[k]))); laubMat.color.copy(lin(f.laub));
     if (schneeKappen) schneeKappen.visible = an;
+    mat.gras.color.copy(lin(an ? "#c9d4cc" : "#6f9a3e")); mat.grasHell.color.copy(lin(an ? "#dfe6e2" : "#9bbd4f")); mat.busch.color.copy(lin(an ? "#a9b9ad" : "#4b8a37"));
+    mat.fleck.color.copy(lin(an ? "#d5dcdf" : "#a98b57")); mat.sand.color.copy(lin(an ? "#e4e9ec" : "#e6d4a2"));
     gebGruppe.traverse(o => { if (o.userData.schnee) o.visible = an; });
     mat.wasser.color.copy(lin(an ? "#6aa6c9" : "#3f95c9"));
     szene.background.copy(lin(f.himmel)); szene.fog.color.copy(szene.background);
@@ -838,6 +887,7 @@
     const t = uhr.elapsedTime, s = A().zustand3d();
     if (schmutzig){ schmutzig = false; aufbauenAusZustand(); kameraFuehren(0, erstesBild); erstesBild = false; }
     winterSetzen(s.winter);
+    bildGleiten(dt);
     kameraFuehren(dt);
     // Auswahl
     if (s.auswahl >= 0){ const p = pos(s.auswahl); ring.position.set(p.x, (hoehe[s.auswahl] || .34) + .015, p.z); ring.visible = true; } else ring.visible = false;
@@ -869,6 +919,7 @@
       for (const sp of rauch){ const u = sp.userData; u.t = (u.t + dt * .25) % 1; sp.position.set(u.x + Math.sin(u.t * 4) * .08 + u.t * .25, u.y + u.t * 1.1, u.z); sp.scale.setScalar(.18 + u.t * .45); sp.material.opacity = .55 * (1 - u.t); }
       for (const w of wolkenGruppe.children){ if (w.isSprite && !w.userData.weg) w.position.x = w.userData.x + Math.sin(t * .15 + w.userData.phase) * .25; }
       for (const e of gebaut.values()) if (e.obj.userData.wild) e.obj.userData.wild.position.y = Math.abs(Math.sin(t * 4)) * .05;
+      mat.gischt.opacity = .38 + Math.sin(t * 1.6) * .14;
       voegel.position.x += dt * 1.2; if (voegel.position.x > 16) voegel.position.x = -16;
       voegel.children.forEach((v, k) => { v.scale.y = 1 + Math.sin(t * 8 + k) * .6; });
     }

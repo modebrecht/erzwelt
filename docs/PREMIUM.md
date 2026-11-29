@@ -53,8 +53,8 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 - [x] Dorf 3D – Rückmeldung beim Bauen/Ernten: Gebäude wächst hoch mit Staubwolke, «+8 Holz» fliegt zum Zähler
 - [x] Dorf 3D – Nebel wirkt wie graue Betonklötze → weiche Wolkendecke, die beim Aufdecken wegzieht
 - [x] Dorf 3D – Leute arbeiten sichtbar (zum Wald laufen, Holz tragen, am Brunnen/Feld), nicht nur ums Feuer
-- [ ] Dorf 3D – Lichtungen voller gleicher Baumstümpfe → weniger und gemischt (Gras, Blumen, Steine); Ufer mit Sand/Schaum
-- [ ] Dorf 3D – Kamera gleitet weich, wenn das Panel aufgeht; nach dem Bauen kurz zum neuen Gebäude
+- [x] Dorf 3D – Lichtungen voller gleicher Baumstümpfe → weniger und gemischt (Gras, Blumen, Steine); Ufer mit Sand/Schaum
+- [x] Dorf 3D – Kamera gleitet weich, wenn das Panel aufgeht; nach dem Bauen kurz zum neuen Gebäude
 - [ ] Feuer-Panel ist eine Textwand → Überblick mit Symbolen (Wasser, Nahrung, Platz, Holz: ✓/✗)
 - [ ] Meldungen: Warnungen oben, Freude (Zuzug) als kleiner Hinweis unten mit Namen
 - [ ] Licht je Jahreszeit (Herbst warm, Winter kalt-blau); Messung auf einem älteren Schul-Tablet
@@ -121,3 +121,4 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 - Dorf 3D (Branch dorf-3d, 29.11.2026): Anleitung mit Zeiger (Rand + Pfeil, leuchtender Bauknopf), Bauliste wächst mit den Aufgaben, kompaktes HUD (eine Aufgabenzeile, Ortsschild, Bauleiste zum Wischen), Überblick beim Feuer
 - Dorf 3D (Branch dorf-3d, 29.11.2026): Gebäude neu modelliert (Strohdach mit Lagen, Giebel zur Kamera, Brunnen aus Steinen mit Winde, Feld mit Ähren und Zaun, Lager mit Holzstapel, Stall mit Zaun und Tieren, Speicher auf Stelzen, Räucherhaus mit Fischen, Jägerzelt), je Gebäude ein Mesh pro Material; Fäll-Ring mit Beil, Späne, Baum kippt; Gebäude wächst mit Staub; «+Holz/+Nahrung» fliegt zum Zähler
 - Dorf 3D (Branch dorf-3d, 29.11.2026): Wolkendecke über dem Nebel (weiche Wolken, ziehen beim Aufdecken weg); Leute mit Rollen: am Feuer, an besetzten Gebäuden (bücken, Holzfäller hackt), Fäller laufen zum Baum, hacken, tragen Scheite zum Lager
+- Dorf 3D (Branch dorf-3d, 29.11.2026): Lichtungen gemischt (Gras in zwei Tönen, Blumen, Büsche, Erdflecken, wenige Stümpfe, Steingruppen), Ufer mit Sand, Kieseln, Schilf und Gischt; Bildmitte gleitet beim Panel auf/zu, Kamera schwenkt zu einem neuen Gebäude am Rand
