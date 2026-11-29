@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+
+// Epoche 1 (Steinzeit-Siedlung): Start-Wahl, Fällen, Bauen, Spielstand-Prüfung, Ötzi-Kapitel, Zeitsprung in die Gegenwart
+const browser = await chromium.launch();
+const page = await (await browser.newContext({viewport:{width:360, height:780}, reducedMotion:'reduce'})).newPage();
+const errors = [];
+page.on('pageerror', e => errors.push(String(e)));
+await page.goto(process.env.ERZWELT_URL || 'http://127.0.0.1:4173/index.html');
+await page.locator('#spielmenue-neu').click();
+await page.getByRole('button', {name:/^Hier starten/}).first().click();
+if (await page.locator('#bilder-intro').isVisible()) await page.keyboard.press('Escape');
+await page.locator('[data-sd-start="steinzeit"]').click();
+await page.getByRole('button', {name:/Einfach/}).filter({visible:true}).first().click();
+await page.waitForFunction(() => !document.getElementById('siedlung')?.hidden);
+assert.equal(await page.evaluate(() => tempo), 0, 'Hauptspiel steht während der Siedlung');
+assert.equal(await page.evaluate(() => __erzweltSiedlung.aktuellerSchritt()), 'baum');
+
+// Wald neben dem Feuer antippen → wird gefällt
+const wald = await page.evaluate(() => [...document.querySelectorAll('.sd-feld.kann')].map(e => +e.dataset.i).find(i => 'wd'.includes(S.siedlung.typ[i])));
+await page.locator(`.sd-feld[data-i="${wald}"]`).dispatchEvent('click');
+await page.waitForFunction(() => S.siedlung.gefaellt > 0, null, {timeout:20000});
+assert.equal(await page.evaluate(() => __erzweltSiedlung.aktuellerSchritt()), 'brunnen');
+
+// Lichtung antippen → Brunnen bauen
+const lichtung = await page.evaluate(() => [...__erzweltSiedlung.erreicht()].find(i => S.siedlung.typ[i] === 'l' && !S.siedlung.geb[i]));
+await page.locator(`.sd-feld[data-i="${lichtung}"]`).dispatchEvent('click');
+await page.locator('.sd-bau[data-wert="brunnen"]').click();
+assert.equal(await page.evaluate(i => S.siedlung.geb[i], lichtung), 'brunnen');
+
+// Spielstand-Prüfung: gültig, und kaputte Werte werden abgelehnt
+assert.equal(await page.evaluate(() => __erzweltSiedlung.pruefen(JSON.parse(JSON.stringify(S.siedlung)))), true);
+assert.equal(await page.evaluate(() => __erzweltSiedlung.pruefen({...S.siedlung, holz:-5})), false);
+assert.equal(await page.evaluate(() => __erzweltSiedlung.pruefen({...S.siedlung, typ:'x'.repeat(96)})), false);
+
+// Dorf bis 10 Leute (Zeit vorspulen), dann Ötzi-Kapitel aus der Aufgabe öffnen und richtig beantworten
+await page.evaluate(() => { const z = S.siedlung; z.maxLeute = 10; z.axt = 1;
+  for (const g of ['feld', 'huette', 'holzfaeller']){ const i = [...__erzweltSiedlung.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); z.geb[i] = g; } });
+await page.waitForFunction(() => __erzweltSiedlung.aktuellerSchritt() === 'oetzi');
+await page.locator('.sd-aufgabe [data-geschichte="oetzi"]').click();
+await page.locator('[data-gs-antwort="oetzi"][data-nr="2"]').click();
+await page.locator('#lupe .xzu').click();
+await page.waitForFunction(() => S.siedlung.axt === 2, null, {timeout:3000});
+
+// Zeitsprung → Gegenwart: Siedlung weg, Hauptspiel läuft, Tutorial bei Schritt 1
+await page.locator('.sd-aufgabe [data-sd-tun="zeitsprung"]').click();
+await page.locator('[data-sd-tun="gegenwart"]').click();
+await page.waitForFunction(() => document.getElementById('siedlung').hidden && tempo > 0);
+assert.equal(await page.evaluate(() => S.siedlung.fertig), true);
+assert.equal(await page.evaluate(() => S.tutorial), 0);
+
+assert.deepEqual(errors, []);
+await browser.close();
+console.log('PASS Siedlung: Start-Wahl, Fällen, Bauen, Prüfung, Ötzi, Zeitsprung');
