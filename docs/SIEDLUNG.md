@@ -94,6 +94,11 @@ Korrigiert: Zeitsprung nach der Eisenzeit «rund 2800 Jahre» (vorher fälschlic
 - Karte: Der Bach ist jetzt durchgehend (Lücken geschlossen), mit kleinem See in der Mitte (Pfahlbauten). Hinter dem Bach stehen 2 Haselsträucher (auf 50 geprüften Karten immer 2), erreichbar nur mit Brücke. Nüsse sammeln: +15 Nahrung, dann 60 s nachwachsen. Wald gesamt 490–620 Holz.
 - Kapitel der Gegenwart hängen zusätzlich an Expeditionen: Goldküste, Kongo, Konfliktmineralien nach Afrika; Potosí, Chile, Lithium nach Südamerika; Seltene Erden nach Asien. Sperrkarte mit Knopf «Expedition … zeigen». Ohne Nebel (Start in der Gegenwart) keine Sperre.
 
+## Das Dorf verwandelt sich (29.11.2026, Abend)
+- Jungsteinzeit: Hütte aus Pfosten, Lehm und Flechtwerk; am Wasser Pfahlbau.
+- Bronzezeit: Beim Zeitsprung werden alle Hütten zu Blockhäusern aus Rundholz auf Steinsockel (Platz 4 statt 3), kurze Wachs-Animation (nicht bei «Bewegung reduzieren»), Meldung. Vorbild Savognin-Padnal (GR): Blockbau, Kupferverhüttung, Rinder für Milch und Arbeit (Archäologischer Dienst GR, HLS). Steinhäuser bewusst nicht: gemauert wurde in der Schweiz erst mit den Römern.
+- Gegenwart: Dorfbesuch mit Schalter «Damals / Heute». Heute: Lichtungen werden Wiesen, Hütten Häuser mit Ziegeldach, Feuer → Kirche, Brunnen → Dorfbrunnen, Stall → Scheune, Mine → Bergbau-Museum, Pfahlbau → UNESCO-Tafel; ganzes Tal sichtbar, gleicher Ausschnitt.
+
 ## Fragen vor den Zeitsprüngen (Lernkontrolle)
 - Vor «rund 1000 Jahre später» 2 Fragen, vor «rund 2800 Jahre später» 3 Fragen – zu dem, was das Kind im Dorf selbst erlebt hat (Vorräte, Kupferbeil, Handel/Zinn, Schmelzofen, Kette Mine → Verarbeitung → Produkt).
 - Falsch: Antwort durchgestrichen, Hinweis ohne Lösung, nochmals wählen (kein Abzug). Richtig: kurze Erklärung, «Weiter».

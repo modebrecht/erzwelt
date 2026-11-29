@@ -139,6 +139,14 @@ const fragen = async n => { for (let k = 0; k < n; k++){
 await fragen(3);
 await page.locator('[data-sd-tun="bronzezeit-los"]').click();
 assert.equal(await page.evaluate(() => S.siedlung.epoche), 2);
+// Bronzezeit: aus Hütten werden Blockhäuser mit Platz für 4
+const block = await page.evaluate(() => { const z = S.siedlung, huetten = Object.values(z.geb).filter(g => g === 'huette').length;
+  return {huetten, bilder:document.querySelectorAll('.sd-geb-bild[data-bild="blockhaus"], .sd-geb-bild[data-bild="pfahlbau"]').length,
+    platz:+document.querySelector('[data-sd="leute"]').textContent.split('/')[1], meldung:document.querySelector('.sd-meldung').textContent}; });
+assert.ok(block.huetten >= 1);
+assert.equal(block.bilder, block.huetten);
+assert.equal(block.platz, 3 + 4 * block.huetten);
+assert.match(block.meldung, /Blockhäuser/);
 assert.equal(await page.locator('.sd-metall').isVisible(), true);
 // Weg zum Erz freilegen, Mine bauen (über die Oberfläche), Ofen und Handelsplatz
 const erz = await page.evaluate(() => {
@@ -321,6 +329,13 @@ await page.waitForFunction(() => !document.getElementById('siedlung').hidden);
 const holzBesuch = await page.evaluate(() => S.siedlung.holz);
 await page.waitForTimeout(1200);
 assert.equal(await page.evaluate(() => S.siedlung.holz), holzBesuch, 'Im Besuch läuft nichts');
+// Damals / heute: gleicher Ort, heutiges Dorf (Feuer → Kirche, Mine → Museum)
+await page.locator('.sd-aufgabe [data-sd-tun="heute"]').click();
+await page.waitForFunction(() => document.querySelector('.sd-geb-bild[data-bild="kirche"]') && document.querySelector('.sd-geb-bild[data-bild="museum"]'));
+assert.equal(await page.locator('.sd-geb-bild[data-bild="huette"], .sd-geb-bild[data-bild="blockhaus"]').count(), 0);
+assert.match(await page.locator('.sd-panel').textContent(), /Savognin/);
+await page.locator('.sd-aufgabe [data-sd-tun="damals"]').click();
+await page.waitForFunction(() => document.querySelector('.sd-geb-bild[data-bild="feuer"]'));
 await page.locator('.sd-aufgabe [data-sd-tun="besuch-ende"]').click();
 await page.waitForFunction(() => document.getElementById('siedlung').hidden);
 
@@ -334,4 +349,4 @@ assert.deepEqual([zert.siedlung.upg, zert.siedlung.barren], [4, 6]);
 
 assert.deepEqual(errors, []);
 await browser.close();
-console.log('PASS Siedlung: Start-Wahl, Nebel-Wand + Kundschafter, Fällen, Bauen, Prüfung, Schwierigkeit, Winter (Hütten heizen), Frühling (Wald wächst nach), Ötzi, Verbesserungen (Bogen, Hund), Stall, Rind + Pflug, Vorräte + Speicher, Pfahlbau, Abbauen, Barren + Kapitel-Kauf, Hortfund, Kapitel der Reihe nach + an Expeditionen, Fragen vor den Zeitsprüngen, Bach + Brücke + Haselnüsse, Bronzezeit (Mine, Ofen, Handel, Bronze 9:1), Bronze-/Eisen-Kapitel, Zeitsprung, Nebel + Expedition Afrika, Jäger/Wild + Jäger-Sicht, Expeditions-Hinweis, +CHF, Holzlager, Dorf besuchen, Zertifikat');
+console.log('PASS Siedlung: Start-Wahl, Nebel-Wand + Kundschafter, Fällen, Bauen, Prüfung, Schwierigkeit, Winter (Hütten heizen), Frühling (Wald wächst nach), Ötzi, Verbesserungen (Bogen, Hund), Stall, Rind + Pflug, Vorräte + Speicher, Pfahlbau, Abbauen, Barren + Kapitel-Kauf, Hortfund, Kapitel der Reihe nach + an Expeditionen, Fragen vor den Zeitsprüngen, Bach + Brücke + Haselnüsse, Bronzezeit (Mine, Ofen, Handel, Bronze 9:1), Bronze-/Eisen-Kapitel, Zeitsprung, Nebel + Expedition Afrika, Jäger/Wild + Jäger-Sicht, Expeditions-Hinweis, +CHF, Holzlager, Blockhäuser, Dorf besuchen damals/heute, Zertifikat');

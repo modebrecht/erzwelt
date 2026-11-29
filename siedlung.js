@@ -33,7 +33,7 @@
     arbeit:{w:14, d:22}, ertrag:{w:8, d:13},
     brunnen:.55, brunnenBach:1.5, feld:.45, holzfaellerArbeit:.6,
     verbrauch:{wasser:.12, nahrung:.10, feuer:.06},
-    platzFeuer:3, platzHuette:3, wachsenS:25, ziel:10, max:999,
+    platzFeuer:3, platzHuette:3, platzBlockhaus:4, wachsenS:25, ziel:10, max:999,
     axt:[1, 1.5, 2, 2.5, 3], axtKosten:[0, 30],
     // Epoche 2: Mine → Erz, Ofen: Erz + ½ Holz → Kupfer, 9 Kupfer + 1 Zinn → 10 Bronze, Händler: 2 Nahrung → 1 Zinn alle 6 s
     // Jäger: bis .55 Nahrung/s bei 6+ Waldfeldern im Umkreis 2; Wild alle ~35 s, 12 s sichtbar, +8 Nahrung
@@ -184,7 +184,9 @@
   const amNebelrand = (i, sicht) => !sicht.has(i) && nachbarn(i).some(j => sicht.has(j));
   const sammelbar = (i, err) => typ(i) === "h" && nachbarn(i).some(j => err.has(j));
   const minebar = (i, err) => Z().epoche >= 2 && typ(i) === "e" && !geb(i) && nachbarn(i).some(j => err.has(j));
-  const platz = () => WERTE.platzFeuer + WERTE.platzHuette * anzahl("huette");
+  // Bronzezeit: Hütten werden zu Blockhäusern aus Rundholz (Vorbild Savognin-Padnal) mit Platz für 4
+  const hausPlatz = () => Z().epoche >= 2 ? WERTE.platzBlockhaus : WERTE.platzHuette;
+  const platz = () => WERTE.platzFeuer + hausPlatz() * anzahl("huette");
   const holzPlatz = () => WERTE.lagerBasis + WERTE.lagerPlus * anzahl("lager");
   function personal(){
     const stellen = Object.entries(Z().geb).filter(([, g]) => MIT_PERSON.includes(g))
@@ -211,6 +213,16 @@
     if (g === "handel") return {art:"zinn", n:1 / handelS(extra)};
     return null;
   }
+  let heute = false;   // Dorfbesuch: Ansicht «heute» (gleicher Ort, heutiges Dorf)
+  const HEUTE = {huette:"haus", feuer:"kirche", brunnen:"dorfbrunnen", stall:"scheune", mine:"museum", feld:"feld", bruecke:"bruecke"};
+  // Bild eines Gebäudes: Pfahlbau am Wasser, Blockhaus ab der Bronzezeit, im «heute»-Besuch das heutige Gegenstück
+  function bild(i){
+    const g = geb(i);
+    if (heute) return g === "huette" && istPfahlbau(i) ? "unesco" : HEUTE[g] || "haus";
+    if (g === "huette") return istPfahlbau(i) ? "pfahlbau" : Z().epoche >= 2 ? "blockhaus" : "huette";
+    return g;
+  }
+  const hausBild = (g, amWasser) => g !== "huette" ? g : amWasser ? "pfahlbau" : Z().epoche >= 2 ? "blockhaus" : "huette";
   const istPfahlbau = i => geb(i) === "huette" && nachbarn(i).some(j => typ(j) === "b");
   const vorratSchutz = () => stufe().vorrat + WERTE.speicherPlus * anzahl("speicher") + WERTE.raeucherPlus * anzahl("raeucher") * (hat("salz") ? 2 : 1);
   const naechstesUpg = g => UPG.find(u => u.geb === g && u.ep <= Z().epoche && !hat(u.id) && (!u.nach || hat(u.nach)));
@@ -374,6 +386,40 @@
     <symbol id="sd-kundschafter" viewBox="-12 -12 24 24"><circle r="10" fill="#fff6d6" stroke="#f5b73d" stroke-width="1.6"/>
       <circle cx="0" cy="-4" r="2.4" fill="#f2c18d"/><path d="M-3 -1.4 Q0 -2.6 3 -1.4 L3.4 4 H-3.4Z" fill="#7d5532"/><path d="M4 -6 V6" stroke="#6b4a2b" stroke-width="1.2" stroke-linecap="round"/>
       <path d="M-1.6 4 v3 M1.6 4 v3" stroke="#5a3a1c" stroke-width="1.3" stroke-linecap="round"/></symbol>
+    <symbol id="sd-blockhaus" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="15" ry="3" fill="#0002"/>
+      <g fill="#9aa3a8" stroke="#6b7479" stroke-width=".7"><rect x="-13" y="8" width="5" height="3.4" rx="1"/><rect x="-7.5" y="8" width="6" height="3.4" rx="1"/><rect x="-1" y="8" width="6" height="3.4" rx="1"/><rect x="5.5" y="8" width="7.5" height="3.4" rx="1"/></g>
+      <rect x="-11" y="-4.6" width="22" height="3.2" rx="1.6" fill="#9c6b3e" stroke="#6b4a2b" stroke-width=".6"/><rect x="-11" y="-1.4" width="22" height="3.2" rx="1.6" fill="#9c6b3e" stroke="#6b4a2b" stroke-width=".6"/><rect x="-11" y="1.8" width="22" height="3.2" rx="1.6" fill="#9c6b3e" stroke="#6b4a2b" stroke-width=".6"/><rect x="-11" y="5" width="22" height="3.2" rx="1.6" fill="#9c6b3e" stroke="#6b4a2b" stroke-width=".6"/>
+      <g fill="#b98a55"><circle cx="-11" cy="-3" r="1.6"/><circle cx="-11" cy=".2" r="1.6"/><circle cx="-11" cy="3.4" r="1.6"/><circle cx="-11" cy="6.6" r="1.6"/>
+        <circle cx="11" cy="-3" r="1.6"/><circle cx="11" cy=".2" r="1.6"/><circle cx="11" cy="3.4" r="1.6"/><circle cx="11" cy="6.6" r="1.6"/></g>
+      <path d="M-15 -4 L0 -16 L15 -4Z" fill="#7a5532"/><path d="M-15 -4 L0 -16 L0 -4Z" fill="#6b4a2b"/>
+      <g stroke="#5a3a1c" stroke-width=".7"><path d="M-10 -8 h20 M-5 -12 h10"/></g>
+      <rect x="-2.6" y="1" width="5.2" height="7" rx="1" fill="#4a2f17"/></symbol>
+    <symbol id="sd-haus" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="14" ry="3" fill="#0002"/>
+      <rect x="-10" y="-4" width="20" height="15" rx="1" fill="#f4efe4" stroke="#cfc6b2" stroke-width=".7"/><path d="M-13 -3 L0 -15 L13 -3Z" fill="#c4473a"/><path d="M-13 -3 L0 -15 L0 -3Z" fill="#a9372c"/>
+      <g fill="#7cb5d8" stroke="#5a6b75" stroke-width=".6"><rect x="-7.5" y="0" width="5" height="4.5"/><rect x="2.5" y="0" width="5" height="4.5"/></g>
+      <rect x="-2" y="5" width="4" height="6" fill="#7a5532"/><rect x="5" y="-13" width="2.6" height="5" fill="#8a8f93"/></symbol>
+    <symbol id="sd-kirche" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="15" ry="3" fill="#0002"/>
+      <rect x="-12" y="-1" width="16" height="12" fill="#f4efe4" stroke="#cfc6b2" stroke-width=".7"/><path d="M-14 0 L-4 -8 L6 0Z" fill="#8a8f93"/>
+      <rect x="4" y="-12" width="8" height="23" fill="#ece5d6" stroke="#cfc6b2" stroke-width=".7"/><path d="M3 -12 L8 -21 L13 -12Z" fill="#5f6a70"/>
+      <circle cx="8" cy="-7" r="2" fill="#fff" stroke="#6b7479" stroke-width=".6"/><path d="M8 -7 v-1.4 M8 -7 h1" stroke="#333" stroke-width=".5"/>
+      <path d="M8 -21 v-2.6 M6.8 -22.4 h2.4" stroke="#c9a03a" stroke-width=".8"/><path d="M-7 11 V6 Q-5 4 -3 6 V11Z" fill="#7a5532"/></symbol>
+    <symbol id="sd-dorfbrunnen" viewBox="-24 -24 48 48"><ellipse cx="0" cy="11" rx="13" ry="3" fill="#0002"/>
+      <path d="M-12 2 H12 L10 10 H-10Z" fill="#a9b1b6" stroke="#6b7479" stroke-width=".8"/><rect x="-11" y="2" width="22" height="2.4" fill="#5aa9d9"/>
+      <rect x="-2" y="-12" width="4" height="14" rx="1" fill="#9aa3a8" stroke="#6b7479" stroke-width=".7"/><path d="M2 -7 h5 v2" fill="none" stroke="#6b7479" stroke-width="1.3"/>
+      <path d="M7 -4 q1 3 0 6" stroke="#7cc3ea" stroke-width="1.2" fill="none"/><path d="M-3.4 -14 h6.8" stroke="#6b7479" stroke-width="1.4" stroke-linecap="round"/>
+      <rect x="-1.2" y="-18" width="2.4" height="4" fill="#d52b1e"/><rect x="-.4" y="-17.4" width=".8" height="2.8" fill="#fff"/><rect x="-1" y="-16.4" width="2" height=".8" fill="#fff"/></symbol>
+    <symbol id="sd-scheune" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="15" ry="3" fill="#0002"/>
+      <rect x="-12" y="-2" width="24" height="13" fill="#b5523f"/><path d="M-14 -1 L0 -13 L14 -1Z" fill="#6f777c"/>
+      <rect x="-4.5" y="2" width="9" height="9" fill="#8a3b2e"/><path d="M-4.5 2 L4.5 11 M4.5 2 L-4.5 11" stroke="#f4efe4" stroke-width="1"/>
+      <path d="M-12 -2 h24" stroke="#f4efe4" stroke-width=".8"/></symbol>
+    <symbol id="sd-museum" viewBox="-24 -24 48 48"><path d="M-18 12 L-6 -10 L1 1 L7 -6 L18 12Z" fill="#7d878d"/>
+      <path d="M-10 12 V2 Q0 -6 10 2 V12Z" fill="#2a2622"/><path d="M-10 12 V2 Q0 -6 10 2 V12" fill="none" stroke="#8a6038" stroke-width="2.4"/>
+      <rect x="-9" y="-16" width="18" height="8" rx="1.5" fill="#f4efe4" stroke="#8a6038" stroke-width=".8"/>
+      <path d="M-5 -10 L1 -14 M-1 -14 q3 -1 4 1" stroke="#5a3a1c" stroke-width="1.2" fill="none" stroke-linecap="round"/><circle cx="5" cy="-12" r="1.6" fill="#2fae74"/></symbol>
+    <symbol id="sd-unesco" viewBox="-24 -24 48 48"><path d="M-17 12 q4 -2.4 8 0 t8 0 t8 0 t8 0" stroke="#bfe6fb" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <g stroke="#6b4a2b" stroke-width="2" stroke-linecap="round"><path d="M-12 6 V13 M-6 7 V13 M10 6 V13"/></g>
+      <path d="M-4 9 V-2 M4 9 V-2" stroke="#5f6a70" stroke-width="1.6"/><rect x="-9" y="-13" width="18" height="12" rx="1.5" fill="#1f5fa8" stroke="#123c6b" stroke-width=".8"/>
+      <path d="M-5.5 -4 L0 -9.5 L5.5 -4Z" fill="none" stroke="#fff" stroke-width="1"/><path d="M-4 -4 V-6 M-1.4 -4 V-6.6 M1.4 -4 V-6.6 M4 -4 V-6" stroke="#fff" stroke-width=".8"/></symbol>
     <symbol id="sd-pfahlbau" viewBox="-24 -24 48 48"><path d="M-17 12 q4 -2.4 8 0 t8 0 t8 0 t8 0" stroke="#bfe6fb" stroke-width="1.6" fill="none" stroke-linecap="round"/>
       <g stroke="#6b4a2b" stroke-width="2" stroke-linecap="round"><path d="M-9 2 V13 M-3 2 V12 M3 2 V13 M9 2 V12"/></g>
       <rect x="-13" y="0" width="26" height="3.4" rx="1" fill="#8a6038"/>
@@ -446,8 +492,8 @@
   }
 
   function brettZeichnen(){
-    const z = Z(), err = erreicht(), sicht = sichtbar(err);
-    const schluessel = z.typ + JSON.stringify(z.geb) + z.liste.join(",") + "|" + auswahl + "|" + z.epoche + "|" + (wild ? wild.i + wild.art : "")
+    const z = Z(), err = erreicht(), sicht = heute ? new Set(Array.from({length:N}, (_, k) => k)) : sichtbar(err);
+    const schluessel = (heute ? "heute|" : "") + z.typ + JSON.stringify(z.geb) + z.liste.join(",") + "|" + auswahl + "|" + z.epoche + "|" + (wild ? wild.i + wild.art : "")
       + "|" + [...sicht].length + "|" + (z.kunde ? z.kunde.ziel : "") + "|" + JSON.stringify(z.nuss || {});
     if (schluessel === gezeichnet) return;
     gezeichnet = schluessel;
@@ -465,12 +511,12 @@
       }
       const kann = faellbar(i, err) || baubar(i, err) || minebar(i, err) || (sammelbar(i, err) && nussBereit(i));
       html += `<g class="sd-feld${kann ? " kann" : ""}${i === auswahl ? " gewaehlt" : ""}" data-i="${i}" ${pos}>
-        <polygon points="${HEX}" fill="${FARBE[ty]}"/>`;
+        <polygon points="${HEX}" fill="${heute && (g || ty === "l") && g !== "bruecke" ? FARBE.g : FARBE[ty]}"/>`;
       {
-        const grund = ty === "e" ? (z.epoche >= 2 && !g ? "e" : "f") : g === "bruecke" ? "b" : (g ? "l" : ty);
+        const grund = ty === "e" ? (z.epoche >= 2 && !g ? "e" : "f") : g === "bruecke" ? "b" : heute && (g || ty === "l") ? "g" : (g ? "l" : ty);
         html += `<use href="#sd-${grund}" x="-24" y="-24" width="48" height="48"/>`;
-        if (g) html += `<use href="#sd-${g === "huette" && istPfahlbau(i) ? "pfahlbau" : g}" x="-28" y="-29" width="56" height="56"/>`;
-        if (g && UPG.some(u => u.geb === g && hat(u.id))) html += `<use href="#sd-upg-marke" x="8" y="-20" width="12" height="12"/>`;
+        if (g) html += `<use class="sd-geb-bild" data-bild="${bild(i)}" href="#sd-${bild(i)}" x="-28" y="-29" width="56" height="56"/>`;
+        if (g && !heute && UPG.some(u => u.geb === g && hat(u.id))) html += `<use href="#sd-upg-marke" x="8" y="-20" width="12" height="12"/>`;
         if (z.liste.includes(i) || z.arbeit[i]){
           const anteil = Math.min(1, (z.arbeit[i] || 0) / WERTE.arbeit[ty]);
           html += `<circle r="10" fill="#0b3648cc"/><circle class="sd-ring" data-ring="${i}" r="10" fill="none" stroke="#f5b73d" stroke-width="3"
@@ -484,7 +530,8 @@
     const svg = ebene.querySelector(".sd-brett > svg.sd-feldkarte");
     svg.innerHTML = html;
     // Kamera folgt dem Erkundeten: sichtbare Felder plus ein Nebelring, mindestens 5 Felder breit
-    const rand = new Set(sicht); for (const i of sicht) for (const j of nachbarn(i)) rand.add(j);
+    const blick = heute ? sichtbar(err) : sicht;   // «heute»: gleicher Ausschnitt wie damals
+    const rand = new Set(blick); for (const i of blick) for (const j of nachbarn(i)) rand.add(j);
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const i of rand){ const [x, y] = mitte(i); x0 = Math.min(x0, x - W3 / 2); x1 = Math.max(x1, x + W3 / 2); y0 = Math.min(y0, y - R); y1 = Math.max(y1, y + R); }
     const minB = W3 * 5.5, minH = R * 7;
@@ -580,9 +627,13 @@
   let aufgabeStand = "";
   function aufgabeZeichnen(){
     if (besuch){
-      if (aufgabeStand === "besuch") return;
-      aufgabeStand = "besuch";
-      ebene.querySelector(".sd-aufgabe").innerHTML = `<small><b class="sd-dorfname">${dorf()}</b> · ${t("besuch-art", {zeit:epocheText()})}</small><p>${t("besuch-text")}</p>
+      if (aufgabeStand === "besuch|" + heute) return;
+      aufgabeStand = "besuch|" + heute;
+      ebene.querySelector(".sd-aufgabe").innerHTML = `<small><b class="sd-dorfname">${dorf()}</b> · ${heute ? t("heute-art") : t("besuch-art", {zeit:epocheText()})}</small>
+        <p>${heute ? t("heute-text", {dorf:dorf()}) : t("besuch-text")}</p>
+        <div class="sd-zeitwahl" role="radiogroup" aria-label="${t("zeitwahl")}">
+          <button type="button" role="radio" data-sd-tun="damals" aria-checked="${!heute}">${t("damals-knopf")}</button>
+          <button type="button" role="radio" data-sd-tun="heute" aria-checked="${heute}">${t("heute-knopf")}</button></div>
         <button type="button" class="sd-knopf" data-sd-tun="besuch-ende">${t("besuch-zurueck")}</button>`;
       return;
     }
@@ -611,7 +662,7 @@
   let panelStand = "";
   function panelZeichnen(){
     if (besuch){
-      const z = Z(), html = `<p class="sd-klein">${t("arbeiter", {besetzt:Math.min(z.leute, personal().stellen), frei:personal().frei})} · ${t("werkzeug", {axt:t("axt." + z.axt), faktor:String(axtFaktor()).replace(".", ",")})}</p>`;
+      const z = Z(), html = heute ? `<p>${t("heute-info")}</p>` : `<p class="sd-klein">${t("arbeiter", {besetzt:Math.min(z.leute, personal().stellen), frei:personal().frei})} · ${t("werkzeug", {axt:t("axt." + z.axt), faktor:String(axtFaktor()).replace(".", ",")})}</p>`;
       if (panelStand !== "besuch|" + html){ panelStand = "besuch|" + html; ebene.querySelector(".sd-panel").innerHTML = html; }
       return;
     }
@@ -657,8 +708,8 @@
           <button type="button" class="sd-abbau" data-sd-tun="name-aendern">${t("name-aendern", {dorf:dorf()})}</button>`;
       }
       if (g !== "feuer") status += `<button type="button" class="sd-abbau${abbauFrage === i ? " frage" : ""}" data-sd-tun="abbauen">${t(abbauFrage === i ? "abbauen-frage" : "abbauen", {holz:abbauHolz(g)})}${MIT_PERSON.includes(g) && p.besetzt.has(i) ? t("abbauen-person") : ""}</button>`;
-      const gName = g === "huette" && istPfahlbau(i) ? "pfahlbau" : g;
-      html = `<h3>${t("geb." + gName)}</h3><p>${t("geb." + gName + "-info", {nahrung:WERTE.handelNahrung, fisch:Math.round(WERTE.pfahlFisch * 60), schutz:WERTE.speicherPlus, holzMin:Math.round(WERTE.raeucherHolz * 60 * 10) / 10, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus, holz:proMin(1), winter:proMin(stufe().winter), heizen:proMin(stufe().winter * WERTE.huetteHeizen)})}</p>${status}`;
+      const gName = g === "huette" ? hausBild(g, istPfahlbau(i)) : g;
+      html = `<h3>${t("geb." + gName)}</h3><p>${t("geb." + gName + "-info", {nahrung:WERTE.handelNahrung, fisch:Math.round(WERTE.pfahlFisch * 60), schutz:WERTE.speicherPlus, holzMin:Math.round(WERTE.raeucherHolz * 60 * 10) / 10, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus, holz:proMin(1), winter:proMin(stufe().winter), heizen:proMin(stufe().winter * WERTE.huetteHeizen), platz:hausPlatz()})}</p>${status}`;
     } else if (i >= 0 && "wd".includes(typ(i))){
       const imAuftrag = z.liste.includes(i);
       html = `<h3>${t(typ(i) === "d" ? "dichter-wald" : "wald", {holz:WERTE.ertrag[typ(i)]})}</h3>` + (faellbar(i, err)
@@ -671,8 +722,8 @@
         const k = WERTE.kosten[g], fehlt = Math.ceil(k - z.holz);
         const amWasser = nachbarn(i).some(j => typ(j) === "b"), bach = g === "brunnen" && amWasser;
         return `<button type="button" class="sd-bau" data-sd-tun="bauen" data-wert="${g}" ${fehlt > 0 ? "disabled" : ""}>
-          <svg viewBox="-24 -24 48 48" aria-hidden="true"><use href="#sd-${g === "huette" && amWasser ? "pfahlbau" : g}" x="-24" y="-24" width="48" height="48"/></svg>
-          <b>${t(g === "huette" && amWasser ? "geb.pfahlbau" : "geb." + g)}${bach ? " ×1,5" : ""}</b><small>${fehlt > 0 ? t("zu-wenig-holz", {fehlt}) : t("kosten", {holz:k})}</small></button>`;
+          <svg viewBox="-24 -24 48 48" aria-hidden="true"><use href="#sd-${hausBild(g, amWasser)}" x="-24" y="-24" width="48" height="48"/></svg>
+          <b>${t("geb." + hausBild(g, amWasser))}${bach ? " ×1,5" : ""}</b><small>${fehlt > 0 ? t("zu-wenig-holz", {fehlt}) : t("kosten", {holz:k})}</small></button>`;
       }).join("") + `</div>`;
     } else if (i >= 0 && typ(i) === "e" && z.epoche >= 2){
       html = minebar(i, err) ? `<h3>${t("geb.mine")}</h3><p>${t("erzfels")}</p><button type="button" class="sd-knopf" data-sd-tun="mine" ${z.holz < WERTE.kosten.mine ? "disabled" : ""}>${t("mine-bauen", {holz:WERTE.kosten.mine})}</button>`
@@ -760,7 +811,7 @@
     if (was === "abbauen"){
       const i = auswahl, g = geb(i);
       if (i < 0 || !g || g === "feuer") return;
-      if (g === "huette" && z.leute > platz() - WERTE.platzHuette){ melden(t("abbau-bewohnt"), "warn"); return; }
+      if (g === "huette" && z.leute > platz() - hausPlatz()){ melden(t("abbau-bewohnt"), "warn"); return; }
       if (abbauFrage !== i){ abbauFrage = i; panelStand = ""; alles(); return; }
       const zurueck = abbauHolz(g);
       delete z.geb[i];
@@ -829,12 +880,16 @@
     if (was === "bronzezeit"){ fragenZeigen("1", 0); return; }
     if (was === "bronzezeit-los"){
       z.epoche = 2; ebene.querySelector(".sd-zeitsprung").hidden = true;
-      gezeichnet = ""; aufgabeStand = ""; panelStand = ""; speichern(); alles(); return;
+      gezeichnet = ""; aufgabeStand = ""; panelStand = ""; speichern(); alles();
+      verwandeln();
+      if (anzahl("huette")) melden(t("verwandelt", {n:WERTE.platzBlockhaus}), "gut");
+      return;
     }
     if (was === "zeitsprung"){ fragenZeigen("2", 0); return; }
     if (was === "antwort"){ antworten(wert); return; }
     if (was === "frage-weiter"){ const f = frage; frage = null; f.nr + 1 < FRAGEN[f.ep] ? fragenZeigen(f.ep, f.nr + 1) : zeitsprungZeigen(f.ep === "1" ? "bronzezeit" : undefined); return; }
     if (was === "besuch-ende"){ besuchEnde(); return; }
+    if (was === "heute" || was === "damals"){ heute = was === "heute"; gezeichnet = ""; panelStand = ""; aufgabeStand = ""; lebenStand = ""; alles(); return; }
     if (was === "gegenwart"){ beenden(); return; }
   }
   // Frühling: junge Bäume auf leeren Lichtungen am Rand (mind. 3 Felder vom Feuer, neben Wald)
@@ -845,6 +900,16 @@
     for (const i of orte){ setzeTyp(i, "w"); delete z.arbeit[i]; }
     if (orte.length) gezeichnet = "";
     return orte.length;
+  }
+  // Zeitsprung in die Bronzezeit: die Blockhäuser wachsen eines nach dem anderen aus den Hütten
+  function verwandeln(){
+    if (typeof OPT !== "undefined" && OPT.anim === 0) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    ebene.querySelectorAll('.sd-geb-bild[data-bild="blockhaus"]').forEach((el, k) => {
+      el.style.transformBox = "fill-box"; el.style.transformOrigin = "50% 100%";
+      el.animate([{transform:"scale(.35)", opacity:0}, {transform:"scale(1.12)", opacity:1, offset:.7}, {transform:"scale(1)", opacity:1}],
+        {duration:650, delay:300 + k * 220, easing:"ease-out", fill:"backwards"});
+    });
   }
   function setzeTyp(i, neu){ const a = Z().typ.split(""); a[i] = neu; Z().typ = a.join(""); }
   function gefaellt(i){
@@ -1097,13 +1162,13 @@
   function besuchStart(){
     if (!S?.siedlung?.fertig) return;
     besuchTempo = typeof tempo !== "undefined" && tempo > 0 ? tempo : 1;
-    besuch = true; auswahl = -1; wild = null;
+    besuch = true; heute = false; auswahl = -1; wild = null;
     if (ebene){ ebene.querySelector(".sd-meldung").hidden = true; clearTimeout(meldungUhr); }
     gezeichnet = ""; panelStand = ""; aufgabeStand = ""; lebenStand = "";
     tempoSetzen(0);
   }
   function besuchEnde(){
-    besuch = false;
+    besuch = false; heute = false; gezeichnet = "";
     ebene.hidden = true; document.body.classList.remove("siedlung-auf");
     tempoSetzen(besuchTempo); zeichnen();
   }
@@ -1254,6 +1319,9 @@
     .sd-wert.verdirbt{border-color:#f5b73d;box-shadow:inset 0 -3px 0 #f5b73d}
     .sd-panel .sd-wachs-info.stopp{color:#a3322a}
     .sd-dorfname{color:#8a5a0c}
+    .sd-zeitwahl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 2px}
+    .sd-zeitwahl button{min-height:40px;border-radius:12px;border:2px solid #e3d7bf;background:#fff;color:#192f36;font:inherit;font-weight:800}
+    .sd-zeitwahl button[aria-checked="true"]{border-color:#f5b73d;background:#fff6dc}
     .sd-namen{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 8px}
     .sd-namen button{min-height:44px;border-radius:12px;border:2px solid #e3d7bf;background:#fff;color:#192f36;font:inherit;font-weight:800}
     .sd-namen button[aria-checked="true"]{border-color:#f5b73d;background:#fff6dc;box-shadow:0 0 0 2px #f5b73d55}
