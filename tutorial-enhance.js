@@ -125,7 +125,7 @@
     zeit.setAttribute("aria-hidden", "true");
     element.append(titel, document.createElement("br"), eintrag.text, zeit);
     document.body.append(element);
-    const basis = eintrag.finale || eintrag.text.length > 105 ? MELDUNG_LANG_MS : MELDUNG_KURZ_MS;
+    const basis = meldungBasis(eintrag.finale || eintrag.text.length > 105);
     feedbackAktuell = {element, zeit, basis, seit:performance.now(), spiel:eintrag.spiel};
     dauerAnwenden();
   }

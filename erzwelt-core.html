@@ -3890,8 +3890,11 @@ function dockZeichnen(){
 }
 
 /* ---------- Meldungen ---------- */
-const MELDUNG_KURZ_MS = 8700;   // +2 s Lesezeit (29.11.2026): Sek-B-Klassen brauchen länger
-const MELDUNG_LANG_MS = 12700;
+const MELDUNG_KURZ_MS = 6700;
+const MELDUNG_LANG_MS = 10700;
+/* Schwierigkeit «Einfach»: jede Meldung 2 s länger lesbar (Matty, 29.11.2026) */
+const MELDUNG_EINFACH_PLUS_MS = 2000;
+const meldungBasis = lang => (lang ? MELDUNG_LANG_MS : MELDUNG_KURZ_MS) + (typeof S !== "undefined" && S?.schwierigkeit === "einfach" ? MELDUNG_EINFACH_PLUS_MS : 0);
 const MELDUNG_AUSBLENDEN_MS = 760;
 const gezeigt = new Set();
 let toastSpiel = null;
@@ -3909,7 +3912,7 @@ function meldungsdauerAnwenden(){
   const toast = $("#toasts").firstElementChild;
   if (!toast || toast.classList.contains("toast-aus")) return;
   const text = toast.textContent.replace(/\s+/g," ").trim();
-  const dauer = (text.length > 105 ? MELDUNG_LANG_MS : MELDUNG_KURZ_MS) * OPT.meldungsdauer/100;
+  const dauer = meldungBasis(text.length > 105) * OPT.meldungsdauer/100;
   const rest = Math.max(0, dauer - (performance.now() - toastSeit));
   /* Zeitleiste: der helle Hintergrund läuft nach links ab – man sieht, wann die Meldung verschwindet */
   let zeit = toast.querySelector(":scope > .toast-zeit");
@@ -4420,7 +4423,7 @@ const ANIM_NAME = ["aus","ruhig","verspielt"];
 const MELDUNGSTAKT_NAME = [textVon("kern.gleich-lassen"),textVon("kern.bei-folgen"),textVon("kern.jeder-meldungstag")];
 function meldungsdauerAnzeige(prozent = OPT.meldungsdauer){
   const sekunden = ms => (ms*prozent/100000).toLocaleString("de-CH",{maximumFractionDigits:1});
-  return sekunden(MELDUNG_KURZ_MS) + " / " + sekunden(MELDUNG_LANG_MS) + " s";
+  return sekunden(meldungBasis(false)) + " / " + sekunden(meldungBasis(true)) + " s";
 }
 function einstFuellen(){
   $("#einstinhalt").innerHTML = textVon("kern.einstellungen-alles-wird-sofort", {p1:(regler("schrift", "Schriftgrösse", "Verschiebt die Grösse aller Texte. Die kleinste Schrift im Spiel wächst mit.",
