@@ -33,7 +33,13 @@
       team:S.arbeiterGesamt, verkaufsteam:S.verkaeufer || 0,
       nachweise:nachweisStatus().text, sicher:minen.filter(m => m.sicherheit).length,
       wissen:WISSEN.filter(w => S.wissenGesehen?.[w.id] || S.wissenQuestFlow?.fields?.[w.id]).length,
-      wissenTotal:WISSEN.length, verbesserungen:Object.values(S.perks).filter(Boolean).length
+      wissenTotal:WISSEN.length, verbesserungen:Object.values(S.perks).filter(Boolean).length,
+      // Epochen (siedlung.js, nebel.js), Geschichte und Tieralbum
+      siedlung:S.siedlung ? {leute:S.siedlung.maxLeute, gefaellt:S.siedlung.gefaellt, axt:textVon("siedlung.axt." + S.siedlung.axt),
+        bronze:Math.floor(S.siedlung.bronzeGesamt || 0), epoche:S.siedlung.epoche} : null,
+      erkundet:S.nebel ? S.nebel.offen.map(n => textVon("nebel.region." + n)) : null,
+      kapitel:window.__erzweltGeschichte?.fortschritt?.() || null,
+      tiere:window.__erzweltTiere?.fortschritt?.() || null
     };
   }
 
@@ -153,6 +159,13 @@
     if(r.produkte.length){
       const bestseller=[...r.produkte].sort((a,b)=>b.erloes-a.erloes)[0];
       if(bestseller.erloes>0)paragraph(textVon("abschlusszerti.hoechster-produkterloes-mit-verkauften", {p1:(bestseller.name), p2:(number(bestseller.verkauft)), p3:(money(bestseller.erloes))}),9,green);
+    }
+    if(r.siedlung||r.erkundet||r.kapitel){
+      heading(textVon("abschlusszerti.geschichte-erkundung"),80);
+      if(r.siedlung)paragraph(textVon("abschlusszerti.siedlung",r.siedlung),9,ink);
+      if(r.siedlung&&r.siedlung.bronze>0)paragraph(textVon("abschlusszerti.bronze",r.siedlung),9,ink);
+      if(r.erkundet)paragraph(textVon("abschlusszerti.erkundet",{liste:r.erkundet.join(", "),n:r.erkundet.length,gesamt:6}),9,ink);
+      if(r.kapitel)paragraph(textVon("abschlusszerti.kapitel",{n:r.kapitel.n,gesamt:r.kapitel.gesamt,tiere:r.tiere?.n??0,tiereGesamt:r.tiere?.gesamt??0}),9,ink);
     }
     const pages=doc.getPages();
     pages.forEach((p,i)=>{

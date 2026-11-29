@@ -24,17 +24,19 @@
   const SP = 8, ZE = 12, N = SP * ZE;          // Spalten, Zeilen, Felder
   const R = 24, W3 = Math.sqrt(3) * R;          // Sechseck-Radius (spitz oben)
   const TYPEN = "wdglbfe";                      // Wald, dicht, Wiese (grass), Lichtung, Bach, Fels, Erz im Fels
-  const GEBAEUDE = ["feuer", "huette", "brunnen", "feld", "holzfaeller", "mine", "ofen", "handel"];
-  const MIT_PERSON = ["brunnen", "feld", "holzfaeller", "mine", "ofen", "handel"];
+  const GEBAEUDE = ["feuer", "huette", "brunnen", "feld", "jaeger", "holzfaeller", "mine", "ofen", "handel"];
+  const MIT_PERSON = ["brunnen", "feld", "jaeger", "holzfaeller", "mine", "ofen", "handel"];
   const WERTE = {
     start:{holz:15, wasser:15, nahrung:15, leute:3},
-    kosten:{huette:20, brunnen:12, feld:15, holzfaeller:25, mine:30, ofen:25, handel:20},
+    kosten:{huette:20, brunnen:12, feld:15, jaeger:12, holzfaeller:25, mine:30, ofen:25, handel:20},
     arbeit:{w:14, d:22}, ertrag:{w:8, d:13},
     brunnen:.55, brunnenBach:1.5, feld:.45, holzfaellerArbeit:.6,
     verbrauch:{wasser:.12, nahrung:.10, feuer:.06},
     platzFeuer:3, platzHuette:3, wachsenS:25, ziel:10, max:999,
     axt:[1, 1.5, 2, 2.5, 3], axtKosten:[0, 30],
     // Epoche 2: Mine → Erz, Ofen: Erz + ½ Holz → Kupfer, 9 Kupfer + 1 Zinn → 10 Bronze, Händler: 2 Nahrung → 1 Zinn alle 6 s
+    // Jäger: bis .55 Nahrung/s bei 6+ Waldfeldern im Umkreis 2; Wild alle ~35 s, 12 s sichtbar, +8 Nahrung
+    jaeger:.55, jaegerWald:6, wildS:35, wildDa:12, wildNahrung:8,
     mine:.2, ofen:.5, ofenHolz:.5, handelS:6, handelNahrung:2, bronzeAxt:30, bronzeZiel:30
   };
   const t = (k, w) => textVon("siedlung." + k, w);
@@ -126,12 +128,14 @@
     return {besetzt, frei:Math.max(0, Z().leute - stellen.length), stellen:stellen.length};
   }
   const axtFaktor = () => WERTE.axt[Z().axt] || 1;
+  const waldUm = i => { let n = 0; for (let j = 0; j < N; j++) if ("wd".includes(typ(j)) && abstand(i, j) <= 2) n++; return n; };
+  const jagdAnteil = i => Math.min(1, waldUm(i) / WERTE.jaegerWald);
 
   /* ---------- Aufgaben ---------- */
   const SCHRITTE_1 = [
     ["baum", () => Z().gefaellt > 0],
     ["brunnen", () => anzahl("brunnen") > 0],
-    ["feld", () => anzahl("feld") > 0],
+    ["feld", () => anzahl("feld") > 0 || anzahl("jaeger") > 0],
     ["huette", () => anzahl("huette") > 0],
     ["axt", () => Z().axt >= 1],
     ["holzfaeller", () => anzahl("holzfaeller") > 0],
@@ -212,6 +216,23 @@
       <path d="M-13 -3 L0 -12 L13 -3Z" fill="#c9473f"/><path d="M-13 -3 L-6.5 -7.5 L0 -3Z M0 -3 L6.5 -7.5 L13 -3Z" fill="#e8e1cf"/>
       <path d="M-11 -3 V10 M11 -3 V10" stroke="#7a5532" stroke-width="2"/><rect x="-9" y="3" width="18" height="4" rx="1" fill="#a57240"/>
       <rect x="-7" y="-1" width="5" height="4" rx="1" fill="#c2c9ce"/><path d="M1 3 q2 -5 5 0Z" fill="#d6a54e"/><circle cx="7" cy="1" r="1.6" fill="#f0cf62"/></symbol>
+    <symbol id="sd-jaeger" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="14" ry="3" fill="#0002"/>
+      <path d="M-13 10 L-2 -12 L9 10Z" fill="#8a6038"/><path d="M-2 -12 L9 10 H2Z" fill="#6b4a2b"/><path d="M-5 10 L-2 3 L1 10Z" fill="#3a2614"/>
+      <path d="M-2 -12 L-5 -17 M-2 -12 L1 -17" stroke="#6b4a2b" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M8 -9 Q16 -2 8 6" fill="none" stroke="#7a5532" stroke-width="1.6"/><path d="M8 -9 V6" stroke="#e8e1cf" stroke-width=".7"/>
+      <path d="M4 -2 H15" stroke="#5a3a1c" stroke-width="1"/><path d="M15 -2 l-2 -1.4 v2.8Z" fill="#9aa4ab"/>
+      <path d="M10 8 h5 v3 h-5z" fill="#c9a06b"/></symbol>
+    <symbol id="sd-wild-reh" viewBox="-14 -14 28 28"><ellipse cx="0" cy="2" rx="7.5" ry="4" fill="#a86b3c"/><path d="M-5 5 v7 M-2 5 v7 M3 5 v7 M6 5 v7" stroke="#6b4a2b" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M5 0 Q8 -6 9 -8" stroke="#a86b3c" stroke-width="3" stroke-linecap="round"/><ellipse cx="9.5" cy="-8.5" rx="3" ry="2.2" fill="#a86b3c"/>
+      <path d="M8 -10 l-1 -4 M10 -10 l1 -4 M7.5 -12.5 l-2 -1 M11.5 -12.5 l2 -1" stroke="#6b4a2b" stroke-width="1" stroke-linecap="round"/><circle cx="10.4" cy="-9" r=".6" fill="#222"/>
+      <ellipse cx="-6" cy="1" rx="2" ry="1.5" fill="#f3e6cf"/></symbol>
+    <symbol id="sd-wild-wildschwein" viewBox="-14 -14 28 28"><ellipse cx="-1" cy="2" rx="8.5" ry="5.5" fill="#4a3a30"/><path d="M-6 6 v5 M-2 7 v4 M2 7 v4 M5 6 v5" stroke="#2e241d" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M6 -1 L12 1 L12 4 L6 5Z" fill="#5a483c"/><ellipse cx="12" cy="2.5" rx="1.3" ry="1.6" fill="#c99"/><path d="M9.5 4 q2 1 2.5 -1" stroke="#fff" stroke-width="1" fill="none"/>
+      <path d="M3 -4 l1 -3 l2 2.5Z" fill="#4a3a30"/><circle cx="8" cy="0" r=".7" fill="#111"/><path d="M-7 -2 q-4 -2 -3 2" stroke="#4a3a30" stroke-width="1" fill="none"/></symbol>
+    <symbol id="sd-wild-steinbock" viewBox="-14 -14 28 28"><ellipse cx="0" cy="3" rx="7" ry="4" fill="#9a8a74"/><path d="M-4 6 v6 M-1 6 v6 M3 6 v6 M5.5 6 v6" stroke="#5e5446" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M5 1 Q7 -4 8 -6" stroke="#9a8a74" stroke-width="3" stroke-linecap="round"/><ellipse cx="8.5" cy="-6.5" rx="2.6" ry="2" fill="#9a8a74"/>
+      <path d="M7.5 -8 Q2 -16 -4 -10" fill="none" stroke="#5e5446" stroke-width="1.8" stroke-linecap="round"/><path d="M9 -8 Q5 -15 0 -11" fill="none" stroke="#6f6454" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M10 -5 l1 3" stroke="#5e5446" stroke-width="1"/><circle cx="9.3" cy="-7" r=".6" fill="#222"/></symbol>
     <symbol id="sd-nebel" viewBox="-24 -24 48 48"><g fill="#d8e2e5" opacity=".16"><circle cx="-7" cy="2" r="7"/><circle cx="3" cy="-2" r="8"/><circle cx="9" cy="5" r="6"/></g></symbol>
     <symbol id="sd-axt" viewBox="-12 -12 24 24"><path d="M-6 8 L5 -5" stroke="#6b4a2b" stroke-width="2.6" stroke-linecap="round"/>
       <path d="M2 -9 Q9 -10 9 -2 L4 -1 Q5 -5 1 -5Z" fill="#cfd6db" stroke="#57606a" stroke-width=".8"/></symbol>
@@ -229,6 +250,7 @@
 
   /* ---------- Darstellung ---------- */
   let ebene = null, auswahl = -1, gezeichnet = "", meldungUhr = 0;
+  let wild = null, wildUhr = 0;       // {i, art, rest} – Wildtier für ein paar Sekunden im Wald (nicht gespeichert)
   function ebeneBauen(){
     if (ebene) return ebene;
     ebene = document.createElement("div");
@@ -261,7 +283,7 @@
 
   function brettZeichnen(){
     const z = Z(), err = erreicht(), sicht = sichtbar(err);
-    const schluessel = z.typ + JSON.stringify(z.geb) + z.liste.join(",") + "|" + auswahl + "|" + z.epoche;
+    const schluessel = z.typ + JSON.stringify(z.geb) + z.liste.join(",") + "|" + auswahl + "|" + z.epoche + "|" + (wild ? wild.i + wild.art : "");
     if (schluessel === gezeichnet) return;
     gezeichnet = schluessel;
     let html = DEFS;
@@ -279,6 +301,7 @@
           html += `<circle r="10" fill="#0b3648cc"/><circle class="sd-ring" data-ring="${i}" r="10" fill="none" stroke="#f5b73d" stroke-width="3"
             stroke-dasharray="${(anteil * 62.8).toFixed(1)} 62.8" transform="rotate(-90)"/><use href="#sd-axt" x="-8" y="-8" width="16" height="16"/>`;
         }
+        if (wild && wild.i === i) html += `<g class="sd-wild"><circle r="15" fill="#fff6d6" opacity=".85"/><use href="#sd-wild-${wild.art}" x="-13" y="-13" width="26" height="26"/></g>`;
       } else html += `<use href="#sd-nebel" x="-24" y="-24" width="48" height="48"/>`;
       html += `<polygon class="sd-rand" points="${HEX}"/></g>`;
     }
@@ -346,6 +369,7 @@
       let status = "";
       if (MIT_PERSON.includes(g)) status = p.besetzt.has(i) ? "" : `<p class="sd-warn">${t("geb.ohne-person")}</p>`;
       if (g === "holzfaeller" && !nachbarn(i).some(j => "wd".includes(typ(j)))) status += `<p class="sd-warn">${t("geb.kein-wald")}</p>`;
+      if (g === "jaeger") status += `<p class="sd-klein">${t("geb.jaeger-wald", {wald:waldUm(i), prozent:Math.round(jagdAnteil(i) * 100)})}</p>`;
       html = `<h3>${t("geb." + g)}</h3><p>${t("geb." + g + "-info", {nahrung:WERTE.handelNahrung})}</p>${status}`;
     } else if (i >= 0 && "wd".includes(typ(i))){
       const imAuftrag = z.liste.includes(i);
@@ -353,8 +377,8 @@
         ? `<button type="button" class="sd-knopf${imAuftrag ? " zweit" : ""}" data-sd-tun="faellen" data-wert="${i}">${imAuftrag ? t("faellen-stopp") : t("faellen")}</button>`
         : `<p>${t("zu-weit")}</p>`);
     } else if (i >= 0 && baubar(i, err)){
-      const liste = z.epoche >= 2 ? ["brunnen", "feld", "huette", "holzfaeller", "ofen", "handel"] : ["brunnen", "feld", "huette", "holzfaeller"];
-      html = `<h3>${t(typ(i) === "g" ? "wiese" : "lichtung")}</h3><div class="sd-bauen${liste.length > 4 ? " sechs" : ""}">` + liste.map(g => {
+      const liste = z.epoche >= 2 ? ["brunnen", "feld", "jaeger", "huette", "holzfaeller", "ofen", "handel"] : ["brunnen", "feld", "jaeger", "huette", "holzfaeller"];
+      html = `<h3>${t(typ(i) === "g" ? "wiese" : "lichtung")}</h3><div class="sd-bauen${liste.length > 4 ? " viele" : ""}">` + liste.map(g => {
         const k = WERTE.kosten[g], fehlt = Math.ceil(k - z.holz);
         const bach = g === "brunnen" && nachbarn(i).some(j => typ(j) === "b");
         return `<button type="button" class="sd-bau" data-sd-tun="bauen" data-wert="${g}" ${fehlt > 0 ? "disabled" : ""}>
@@ -387,6 +411,7 @@
 
   /* ---------- Handeln ---------- */
   function feldTippen(i){
+    if (wild && wild.i === i){ wildFangen(); return; }
     const err = erreicht();
     auswahl = i === auswahl ? -1 : i;
     // Wald direkt fällen: Antippen eines erreichbaren Waldes setzt ihn auf die Liste
@@ -447,6 +472,29 @@
     if (auswahl === i) auswahl = -1;
   }
 
+  /* ---------- Wild: Reh und Wildschwein im Wald, Steinbock am Fels ---------- */
+  function wildZeit(dt){
+    if (wild){ wild.rest -= dt; if (wild.rest <= 0){ wild = null; } return; }
+    wildUhr += dt;
+    if (wildUhr < WERTE.wildS) return;
+    const sicht = sichtbar(erreicht());
+    const orte = [...sicht].filter(i => "wdfe".includes(typ(i)) && !geb(i) && !Z().liste.includes(i));
+    if (!orte.length) return;
+    wildUhr = 0;
+    const i = orte[Math.floor(Math.random() * orte.length)];
+    const art = "fe".includes(typ(i)) ? "steinbock" : Math.random() < .5 ? "reh" : "wildschwein";
+    wild = {i, art, rest:WERTE.wildDa};
+    melden(t("wild-da", {tier:t("wild." + art)}), "");
+  }
+  function wildFangen(){
+    const z = Z(), art = wild.art;
+    wild = null;
+    z.nahrung = Math.min(WERTE.max, z.nahrung + WERTE.wildNahrung);
+    melden(t("wild-erlegt", {tier:t("wild." + art), n:WERTE.wildNahrung}), "gut");
+    window.__erzweltErfolgFeier?.verkaufTon?.();
+    alles();
+  }
+
   /* ---------- Zeit ---------- */
   let warnung = {};
   function schritt(dt){
@@ -465,6 +513,7 @@
       const g = geb(i);
       if (g === "brunnen") z.wasser += WERTE.brunnen * (nachbarn(i).some(j => typ(j) === "b") ? WERTE.brunnenBach : 1) * dt;
       if (g === "feld") z.nahrung += WERTE.feld * dt;
+      if (g === "jaeger") z.nahrung += WERTE.jaeger * jagdAnteil(i) * dt;
       if (g === "holzfaeller"){
         const ziel = nachbarn(i).filter(j => "wd".includes(typ(j)) && !z.liste.includes(j)).sort((a, b) => (z.arbeit[b] || 0) - (z.arbeit[a] || 0) || a - b)[0];
         if (ziel !== undefined){
@@ -522,7 +571,7 @@
     if (ebene.hidden === aktiv){ ebene.hidden = !aktiv; document.body.classList.toggle("siedlung-auf", aktiv); gezeichnet = ""; panelStand = ""; aufgabeStand = ""; }
     if (!aktiv) return;
     if (typeof tempo !== "undefined" && tempo > 0) tempoSetzen(0);
-    if (!pausiert()) schritt(dt);
+    if (!pausiert()){ schritt(dt); wildZeit(dt); }
     alles(); ringeAktualisieren();
     sicherung += dt;
     if (sicherung > 5){ sicherung = 0; speichern(); }
@@ -630,9 +679,11 @@
     .sd-feld .sd-rand{fill:none;stroke:#00000026;stroke-width:1}
     .sd-feld.kann .sd-rand{stroke:#fff3c4;stroke-width:1.6;stroke-opacity:.75}
     .sd-feld.gewaehlt .sd-rand{stroke:#f5b73d;stroke-width:3;stroke-opacity:1}
+    .sd-wild{animation:sdWild 1s ease-in-out infinite;transform-origin:0 6px}
+    @keyframes sdWild{50%{transform:translateY(-2px) scale(1.06)}}
     .sd-flamme{transform-origin:0 4px;animation:sdFlamme 1.1s ease-in-out infinite}
     @keyframes sdFlamme{0%,100%{transform:scale(1,1)}40%{transform:scale(.92,1.08)}70%{transform:scale(1.05,.95)}}
-    body[data-anim="0"] .sd-flamme{animation:none}
+    body[data-anim="0"] .sd-flamme,body[data-anim="0"] .sd-wild{animation:none}
     @media(prefers-reduced-motion:reduce){.sd-flamme,.sd-wert.leer{animation:none}}
     .sd-panel{position:relative;background:var(--papier,#fffaf0);color:#192f36;border-radius:16px;padding:10px 12px;min-height:92px;box-shadow:0 4px 12px #0004}
     .sd-panel h3{margin:0 34px 6px 0;font-family:"Baloo 2",sans-serif;font-size:calc(16px*var(--fs,1));line-height:1.2}
@@ -645,8 +696,9 @@
     .sd-knopf.zweit{background:#ece5d6;color:#4f4437;box-shadow:0 3px 0 #cbbfa6}
     .sd-knopf:disabled{opacity:.5}
     .sd-bauen{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-    .sd-bauen.sechs{grid-template-columns:repeat(3,1fr)}
-    .sd-bauen.sechs .sd-bau{min-height:74px}
+    .sd-bauen.viele .sd-bau{min-height:70px;padding:4px 1px}
+    .sd-bauen.viele .sd-bau svg{width:30px;height:30px}
+    .sd-bauen.viele .sd-bau b{font-size:calc(11.5px*var(--fs,1))}
     .sd-metall{flex:none}
     .sd-metall .sd-wert{min-height:32px;font-size:calc(13.5px*var(--fs,1))}
     .sd-metall .sd-wert svg{width:20px;height:20px}
@@ -675,5 +727,5 @@
   document.head.append(stil);
 
   window.__erzweltSiedlung = {version:VERSION, werte:WERTE, pruefen, starten, neu, neueKarte, erreicht:() => erreicht(), personal:() => personal(),
-    schritt:dt => schritt(dt), tun, feldTippen, aktuellerSchritt:() => schritte()[aktuellerSchritt()][0], START, N};
+    schritt:dt => schritt(dt), wildZeigen:(i, art) => { wild = {i, art, rest:WERTE.wildDa}; gezeichnet = ""; }, wild:() => wild, tun, feldTippen, aktuellerSchritt:() => schritte()[aktuellerSchritt()][0], START, N};
 })();

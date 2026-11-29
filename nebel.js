@@ -17,14 +17,15 @@
 (function(){
   const VERSION = 1;
   const t = (k, w) => textVon("nebel." + k, w);
-  // Reihenfolge = Vorrang bei Überschneidung (lon0, lat0, lon1, lat1)
+  // Reihenfolge = Vorrang bei Überschneidung (lon0, lat0, lon1, lat1). «mitte» = Ort des Expeditions-Knopfs;
+  // eher südlich, weil sich die Karte oben nicht unter die Aufgabenkarte ziehen lässt
   const REGIONEN = {
     europa:     {box:[-25, 34, 45, 72],   mitte:[12, 50],    kosten:0,      tage:0},
     afrika:     {box:[-20, -36, 52, 34],  mitte:[20, 4],     kosten:50000,  tage:5},
     suedamerika:{box:[-92, -56, -30, 12], mitte:[-60, -14],  kosten:120000, tage:8},
-    nordamerika:{box:[-170, 12, -50, 78], mitte:[-100, 44],  kosten:150000, tage:8},
+    nordamerika:{box:[-170, 12, -50, 78], mitte:[-98, 32],  kosten:150000, tage:8},
     australien: {box:[110, -48, 180, -11],mitte:[134, -26],  kosten:150000, tage:10},
-    asien:      {box:[45, -11, 180, 78],  mitte:[95, 46],    kosten:120000, tage:8}
+    asien:      {box:[45, -11, 180, 78],  mitte:[102, 28],    kosten:120000, tage:8}
   };
   const NAMEN = Object.keys(REGIONEN);
   const aktiv = () => typeof S !== "undefined" && S && S.nebel && Array.isArray(S.nebel.offen);
@@ -236,6 +237,70 @@
       : `<button type="button" class="nb-los" data-nb-mission ${S.kasse < r.kosten ? "disabled" : ""}>${t("starten", {kosten:chf(r.kosten), tage:r.tage})}</button>`);
   }
 
+  /* ---------- Weitere Kontinente: Hinweis und Katalog ---------- */
+  // Für welche Materialien eines Produkts gibt es noch keine sichtbare Rohstoffquelle – und wo lägen sie?
+  function fehlend(produkt){
+    const out = [];
+    for (const k of Object.keys(PRODUKT[produkt]?.rezept || {})){
+      const minen = MINEN.filter(m => m.mat === k);
+      if (minen.some(m => offen("mine", m.id))) continue;
+      out.push({k, regionen:[...new Set(minen.map(m => regionVonOrt(m.id)))]});
+    }
+    return out;
+  }
+  const regionenText = l => l.map(n => t("region." + n)).join(t("oder"));
+  let hinweisRegion = null;   // Region, auf die der aktuelle Expeditions-Hinweis zeigt («Ziel zeigen»)
+  if (typeof naechsterSchritt === "function"){
+    const alt = naechsterSchritt;
+    naechsterSchritt = function(){
+      hinweisRegion = null;
+      if (aktiv() && !(typeof tutorialLaeuft === "function" && tutorialLaeuft())){
+        for (const f of S.fabriken || []){
+          const fe = fehlend(f.produkt)[0];
+          if (!fe) continue;
+          const u = S.nebel.unterwegs;
+          if (u){ hinweisRegion = u.region; return [t("hint-unterwegs-titel"), t("hint-unterwegs", {region:t("region." + u.region), tage:u.rest})]; }
+          const mat = MATERIAL[fe.k]?.name || fe.k;
+          hinweisRegion = fe.regionen[0];
+          return [t("hint-titel", {mat}), t("hint-text", {mat, regionen:regionenText(fe.regionen), region:t("region." + fe.regionen[0])})];
+        }
+      }
+      return alt.apply(this, arguments);
+    };
+  }
+  // «Ziel zeigen» (objective-guide.js klickt die Aufgabenkarte): zum Expeditions-Knopf fahren
+  function regionZeigen(n){
+    if (typeof ansicht === "undefined" || typeof sicht === "undefined") return;
+    const [mx, my] = punkt(...REGIONEN[n].mitte), z = 1;
+    const h = typeof kartenSichthoehe === "function" ? kartenSichthoehe() : sicht.clientHeight;
+    ansicht.z = z; ansicht.x = sicht.clientWidth / 2 - mx * z; ansicht.y = h * .6 - my * z;
+    if (typeof ansichtAnwenden === "function") ansichtAnwenden();
+    const chip = document.querySelector(`#welt > .expedition-chip[data-region="${n}"]`);
+    if (chip){ chip.classList.remove("winkt"); void chip.offsetWidth; chip.classList.add("winkt"); }
+  }
+  document.addEventListener("click", e => {
+    if (!hinweisRegion || !aktiv() || offenRegion(hinweisRegion)) return;
+    const q = e.target.closest?.("#quest");
+    if (!q || e.target.closest("button:not(.objective-guide-action)")) return;
+    e.stopPropagation(); e.preventDefault();
+    regionZeigen(hinweisRegion);
+  }, true);
+  function katalogMarkieren(){
+    if (!aktiv()) return;
+    for (const b of document.querySelectorAll('#blattinhalt [data-tun="fab-bau"][data-p]')){
+      const karte = b.closest(".karte");
+      if (!karte || karte.querySelector(".nb-braucht")) continue;
+      const fe = fehlend(b.dataset.p);
+      if (!fe.length) continue;
+      const liste = fe.map(x => `${MATERIAL[x.k]?.name || x.k} (${regionenText(x.regionen)})`).join(", ");
+      b.insertAdjacentHTML("beforebegin", `<p class="nb-braucht">${t("katalog", {liste})}</p>`);
+    }
+  }
+  if (typeof blattFuellen === "function"){
+    const alt = blattFuellen;
+    blattFuellen = function(){ const out = alt.apply(this, arguments); katalogMarkieren(); return out; };
+  }
+
   /* ---------- Spielstand prüfen ---------- */
   function pruefen(x){
     if (!x || typeof x !== "object" || !Array.isArray(x.offen) || x.offen.length > NAMEN.length || x.offen.some(n => !NAMEN.includes(n))) return false;
@@ -258,6 +323,8 @@
       font-family:"Baloo 2",sans-serif;box-shadow:0 4px 12px #0006;cursor:pointer;white-space:nowrap}
     .expedition-chip b{font-size:15px;line-height:1.1}.expedition-chip small{font-size:11.5px;font-weight:700;color:#ffe3a1}
     .expedition-chip.unterwegs{border-color:#6fb8e0}
+    .expedition-chip.winkt{animation:nbWinkt .7s ease-in-out 3}
+    @keyframes nbWinkt{50%{box-shadow:0 0 0 8px #f5b73d88,0 4px 12px #0006}}
     .expedition-fenster .nb-los,.expedition-karte .nb-los{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin-top:6px;
       border:0;border-radius:12px;background:#f5b73d;color:#3d2a00;font:800 var(--f1,15px)/1.2 "Baloo 2",sans-serif;box-shadow:0 3px 0 #b8841f}
     .nb-los:disabled{opacity:.5}
@@ -270,11 +337,12 @@
     .expedition-karte small{display:block;font-weight:800;color:#7a6a55;font-size:var(--f0,12px)}
     .expedition-karte b{display:block;font-family:"Baloo 2",sans-serif;font-size:var(--f2,16px);line-height:1.2}
     .expedition-karte p{margin:3px 0 0;font-weight:600;font-size:var(--f1,14px);line-height:1.4}
+    .nb-braucht{margin:6px 0 0;padding:6px 9px;border-radius:10px;background:#fff2c9;color:#6b4a0a;font-weight:800;font-size:var(--f0,12.5px)}
     .nb-balken{height:8px;border-radius:99px;background:#00000014;margin-top:6px;overflow:hidden}
     .nb-balken i{display:block;height:100%;background:#2fbe7e;border-radius:inherit;transition:width .6s}
   `;
   document.head.append(stil);
 
-  window.__erzweltNebel = {version:VERSION, regionen:REGIONEN, region, regionVonOrt, offen, offenRegion, imNebel, pruefen, starten, ankommen,
+  window.__erzweltNebel = {version:VERSION, regionen:REGIONEN, fehlend, regionZeigen, hinweisRegion:() => hinweisRegion, region, regionVonOrt, offen, offenRegion, imNebel, pruefen, starten, ankommen,
     europaZeigen, zeichnen:() => { gezeichnet = ""; nebelZeichnen(); pinsPruefen(); missionZeichnen(); }};
 })();

@@ -29,5 +29,11 @@ Geschichte der Rohstoffe als Epochen; jede Epoche wird über ein Geschichtskapit
 - Erste Kette kostet ≈ CHF 770'000 statt 505'000 (Expedition + Raffinerie Pori teurer als Guangzhou); Startkapital 1,25 Mio reicht.
 - Bisie: Erschliessung 115'000 (> Bangka 110'000), damit das klassische Tutorial weiter Bangka vorschlägt.
 
+## Ergänzt (29.11.2026, Nachmittag)
+- Jäger (Siedlung): Fleisch je nach Wald im Umkreis 2 (6+ Waldfelder = volle Beute) – Wald fällen senkt die Jagd, darum Felder. Wild (Reh, Wildschwein, Steinbock am Fels) erscheint alle ~35 s für 12 s; Antippen +8 Nahrung.
+- «+CHF» über der Fabrik beim Verkauf (`geld-sichtbar.js`), gebündelt alle 2,5 s, Kasse leuchtet.
+- Weitere Kontinente: Hinweis «Expedition nötig: …» sobald eine Fabrik ein Material ohne sichtbare Quelle braucht; «Ziel zeigen» fährt zum Expeditions-Knopf; Fabrik-Katalog zeigt «Braucht eine Expedition: …».
+- Zertifikat: Abschnitt «Geschichte und Erkundung» (Siedlung, Bronze, erkundete Kontinente, Kapitel, Tieralbum).
+
 ## Nächste Schritte
 - Danach: «+CHF» über Fabriken, Auftragsbrett, sichtbar wachsende Standorte.

@@ -28,6 +28,17 @@ await page.locator(`.sd-feld[data-i="${lichtung}"]`).dispatchEvent('click');
 await page.locator('.sd-bau[data-wert="brunnen"]').click();
 assert.equal(await page.evaluate(i => S.siedlung.geb[i], lichtung), 'brunnen');
 
+// Jäger statt Feld: auf einer Lichtung neben dem Wald; Wild antippen gibt Nahrung
+const jagd = await page.evaluate(() => { S.siedlung.holz = 100; return 0; }) || await page.evaluate(() => [...__erzweltSiedlung.erreicht()].find(i => S.siedlung.typ[i] === 'l' && !S.siedlung.geb[i]));
+await page.locator(`.sd-feld[data-i="${jagd}"]`).dispatchEvent('click');
+await page.locator('.sd-bau[data-wert="jaeger"]').click();
+assert.equal(await page.evaluate(i => S.siedlung.geb[i], jagd), 'jaeger');
+const wildFeld = await page.evaluate(() => [...document.querySelectorAll('.sd-feld')].map(e => +e.dataset.i).find(i => 'wd'.includes(S.siedlung.typ[i]) && !S.siedlung.liste.includes(i)));
+const nahrungVor = await page.evaluate(i => { __erzweltSiedlung.wildZeigen(i, 'reh'); return S.siedlung.nahrung; }, wildFeld);
+await page.waitForTimeout(400);
+await page.locator(`.sd-feld[data-i="${wildFeld}"]`).dispatchEvent('click');
+assert.ok(await page.evaluate(n => S.siedlung.nahrung >= n + 7.9, nahrungVor), 'Wild gibt Nahrung');
+
 // Spielstand-Prüfung: gültig, und kaputte Werte werden abgelehnt
 assert.equal(await page.evaluate(() => __erzweltSiedlung.pruefen(JSON.parse(JSON.stringify(S.siedlung)))), true);
 assert.equal(await page.evaluate(() => __erzweltSiedlung.pruefen({...S.siedlung, holz:-5})), false);
@@ -102,6 +113,25 @@ assert.deepEqual(await page.evaluate(() => TUTORIAL.filter(t => t.kauf).map(t =>
 assert.equal(await page.evaluate(() => __erzweltNebel.pruefen(S.nebel)), true);
 assert.equal(await page.evaluate(() => __erzweltNebel.pruefen({offen:['mars']})), false);
 
+// Nach dem Tutorial: Fabrik für ein Produkt mit Material aus unerkundetem Gebiet → Hinweis auf Expedition, Katalog-Notiz
+const hinweis = await page.evaluate(() => { S.tutorial = TUTORIAL.length;
+  S.fabriken = [{produkt:'motor', land:'deutschland', arbeiter:5, restbau:0, ausbau:0}]; return naechsterSchritt(); });
+assert.match(hinweis[0], /Expedition nötig: Seltene Erden/);
+await page.evaluate(() => { S.fabriken = []; blattFuellen('fab', 'portugal'); document.getElementById('blatt').classList.add('auf'); });
+assert.match(await page.locator('#blattinhalt .nb-braucht').first().innerText(), /Braucht eine Expedition/);
+await page.evaluate(() => blattZu());
+
+// «+CHF» über der Fabrik beim Verkauf
+await page.evaluate(() => { S.fabriken = [{produkt:'kabel', land:'deutschland', arbeiter:5, restbau:0, ausbau:0}]; S.ware = {kabel:50};
+  zeichnen(); seiteWechseln('karte'); wareVerkaufen(10); });
+await page.waitForSelector('.geld-plus', {state:'attached', timeout:4000});
+
+// Zertifikat: Abschnitt Geschichte und Erkundung
+const zert = await page.evaluate(() => __erzweltCertificate.report());
+assert.equal(zert.siedlung.leute >= 3, true);
+assert.deepEqual(zert.erkundet, ['Europa', 'Afrika']);
+assert.equal(zert.kapitel.n, 3);
+
 assert.deepEqual(errors, []);
 await browser.close();
-console.log('PASS Siedlung: Start-Wahl, Fällen, Bauen, Prüfung, Ötzi, Bronzezeit (Mine, Ofen, Handel, Bronze 9:1), Bronze-/Eisen-Kapitel, Zeitsprung, Nebel + Expedition Afrika');
+console.log('PASS Siedlung: Start-Wahl, Fällen, Bauen, Prüfung, Ötzi, Bronzezeit (Mine, Ofen, Handel, Bronze 9:1), Bronze-/Eisen-Kapitel, Zeitsprung, Nebel + Expedition Afrika, Jäger/Wild, Expeditions-Hinweis, +CHF, Zertifikat');
