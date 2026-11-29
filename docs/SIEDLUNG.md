@@ -40,5 +40,8 @@ Geschichte der Rohstoffe als Epochen; jede Epoche wird über ein Geschichtskapit
 - Holzlager: Platz am Feuer 60 Holz, jedes Holzlager +100 (Kosten 15 Holz, ohne Person); Anzeige «Holz x/y»; Träger laufen zum nächsten Lager; zu viel Holz verfällt mit Meldung. Feuer verbrennt 0,06 Holz/s (≈ 3,6/min), Info im Panel.
 - Dorf besuchen: Wissen → Geschichte «Dein Dorf besuchen» (nach dem Zeitsprung). Nur anschauen: Siedlung läuft nicht, Gegenwart steht still, nichts wird gespeichert; «Zurück in die Gegenwart».
 
+## Didaktische Prüfung (29.11.2026)
+Korrigiert: Zeitsprung nach der Eisenzeit «rund 2800 Jahre» (vorher fälschlich 5000); Jäger-Text ohne falsche Ursache («darum wurden sie Bauern») – stattdessen Ötzis letzte Mahlzeit (Steinbock, Hirsch, Einkorn); Kupferbeil «eines der ersten» statt «das erste» Metallwerkzeug; «Jungsteinzeit»; Holzkohle im Schmelzofen; «Erz = Gestein mit Metall»; Brücke Mine → Ofen (wie Raffinerie) → Metall; Europa «fördert wenig» statt «fast nichts»; China «verarbeitet bei vielen Elektronik-Rohstoffen den grössten Teil»; Bewilligung: Rohstoffe gehören den Ländern; Zeitsprung-Karte vergleicht Dorf · Bronze · Smartphone.
+
 ## Nächste Schritte
 - Danach: «+CHF» über Fabriken, Auftragsbrett, sichtbar wachsende Standorte.

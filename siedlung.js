@@ -665,7 +665,7 @@
     el.innerHTML = art === "bronzezeit"
       ? `<div class="sd-zs-karte"><small>${t("zeit.2")}</small><h2>${t("bronzezeit-titel")}</h2><p>${t("bronzezeit-text")}</p>
         <button type="button" class="sd-knopf" data-sd-tun="bronzezeit-los">${t("bronzezeit-los")}</button></div>`
-      : `<div class="sd-zs-karte"><small>${epocheText()}</small><h2>${t("zeitsprung-titel")}</h2><p>${t("zeitsprung-text")}</p>
+      : `<div class="sd-zs-karte"><small>${Z().axt >= 4 ? t("zeit.3") : epocheText()}</small><h2>${t("zeitsprung-titel")}</h2><p class="sd-vergleich">${t("zeitsprung-text")}</p>
         <button type="button" class="sd-knopf" data-sd-tun="gegenwart">${t("zeitsprung-los")}</button></div>`;
     el.hidden = false;
   }
@@ -837,6 +837,7 @@
     .sd-zs-karte{max-width:420px;background:var(--papier,#fffaf0);color:#192f36;border-radius:20px;padding:20px;text-align:center;animation:sdZeit .8s ease-out both}
     .sd-zs-karte h2{font-family:"Baloo 2",sans-serif;margin:4px 0 8px}
     .sd-zs-karte p{line-height:1.5;font-weight:600;margin:0 0 14px}
+    .sd-zs-karte p.sd-vergleich{text-align:left}
     @keyframes sdZeit{from{opacity:0;transform:scale(.92);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
     .sd-startwahl{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
     .sd-startwahl small{grid-column:1/-1;font-weight:800;color:var(--grau,#6b6255)}

@@ -133,7 +133,7 @@
     }
     const zuWenig = S.kasse < r.kosten;
     fenster.innerHTML = `<div class="tafel"><button type="button" class="xzu" data-nb="zu" aria-label="Schliessen">${typeof IK !== "undefined" ? IK.x : "×"}</button>
-      <h2>${t("titel", {region:t("region." + n)})}</h2><p>${t("text." + n)}</p>
+      <h2>${t("titel", {region:t("region." + n)})}</h2><p>${t("text." + n)}</p><p class="nb-hinweis">${t("bewilligung")}</p>
       ${u ? `<p class="nb-hinweis">${t("schon-unterwegs", {region:t("region." + u.region), tage:u.rest})}</p>`
         : `<button type="button" class="nb-los" data-nb="los" data-region="${n}" ${zuWenig ? "disabled" : ""}>${t("starten", {kosten:chf(r.kosten), tage:r.tage})}</button>
            ${zuWenig ? `<p class="nb-hinweis">${t("zu-wenig-geld")}</p>` : ""}`}</div>`;
