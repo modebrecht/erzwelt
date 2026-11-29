@@ -34,8 +34,10 @@
   const REGION = {goldkueste:"afrika", kongo:"afrika", konflikt:"afrika", potosi:"suedamerika", chile:"suedamerika", lithium:"suedamerika", selten:"asien"};
   const regionOffen = id => !REGION[id] || !S.nebel || (S.nebel.offen || []).includes(REGION[id]);
   const regionName = id => textVon("nebel.region." + REGION[id]);
-  const erreichbar = id => stand(id) !== undefined || ((!vorgaenger(id) || stand(vorgaenger(id)) >= 1) && regionOffen(id));
-  const vorgaengerFertig = id => !vorgaenger(id) || stand(vorgaenger(id)) >= 1;
+  const erreichbar = id => stand(id) !== undefined || ((!vorgaenger(id) || stand(vorgaenger(id)) >= 1 || bronzeStart(id)) && regionOffen(id));
+  // Modus «Bronzezeit»: Ötzi wurde nicht gespielt, darum ist Bronze ohne Ötzi offen
+  const bronzeStart = id => id === "bronze" && S.siedlung && S.siedlung.start === 2;
+  const vorgaengerFertig = id => !vorgaenger(id) || stand(vorgaenger(id)) >= 1 || bronzeStart(id);
   const SD = () => window.__erzweltSiedlung;
   // Preis: null = gratis; {barren:n} während der Siedlung; sonst {chf}
   function preis(id){
@@ -244,6 +246,24 @@
       <p class="quiz-rueckmeldung ${s === 0 ? "falsch" : geloest ? "gut" : ""}" role="status">${rm}</p>
     </section>`;
   }
+  // «Im Spiel»: Ort auf der Karte, der zum Kapitel passt (nur Orte aus dem Spiel, keine neuen Fakten);
+  // Ötzi, Bronze, Eisen führen nach dem Zeitsprung ins eigene Dorf
+  const ORTE = {gold:"muruntau", goldkueste:"obuasi", potosi:"potosi", kongo:"kolwezi", selten:"bayanobo", chile:"escondida", konflikt:"rubaya", lithium:"atacama"};
+  function spielKarte(id){
+    const N = window.__erzweltNebel;
+    if (["oetzi", "bronze", "eisen"].includes(id)){
+      if (!S.siedlung?.fertig) return "";
+      const dorf = window.__erzweltSiedlung?.name?.() || "";
+      return `<section class="karte gs-spiel"><b>${t("im-spiel-titel")}</b><p>${t("im-spiel-dorf", {dorf})}</p>
+        <button type="button" class="cta" data-sd-besuch>${t("dorf-besuchen", {dorf})}</button></section>`;
+    }
+    const o = ORTE[id], m = o && typeof MINEN !== "undefined" && MINEN.find(x => x.id === o);
+    if (!m) return "";
+    const region = N?.regionVonOrt?.(o), offen = !N?.offenRegion || N.offenRegion(region);
+    return `<section class="karte gs-spiel"><b>${t("im-spiel-titel")}</b><p>${t("im-spiel", {ort:m.ort, material:MATERIAL[m.mat]?.name || ""})}</p>
+      ${offen ? `<button type="button" class="cta" data-gs-zeige="${o}">${t("auf-karte", {ort:m.ort})}</button>`
+        : `<button type="button" class="cta" data-gs-region="${region}">${t("zur-expedition", {region:textVon("nebel.region." + region)})}</button>`}</section>`;
+  }
   // Gesperrt: erst das vorherige Kapitel, dann bezahlen (Barren oder CHF)
   function sperrkarte(id){
     if (!erreichbar(id) && vorgaengerFertig(id)){
@@ -281,7 +301,7 @@
         <div><h2>${t(id + ".titel")}</h2><div class="ort">${t("kapitelNr", {nr:KAPITEL.indexOf(id) + 1})} · ${t(id + ".zeit")}</div></div></div>
       ${bild(id)}
       ${erreichbar(id) && bezahlt(id) ? `<div class="karte gs-text">${[1, 2, 3].map(n => `<p>${t(id + ".t" + n)}</p>`).join("")}</div>
-      ${fragekarte(id)}` : sperrkarte(id)}`;
+      ${fragekarte(id)}${spielKarte(id)}` : sperrkarte(id)}`;
     tafel?.setAttribute("aria-label", t(id + ".titel"));
     lupe.hidden = false;
     fensterKlasse();
@@ -290,6 +310,14 @@
   document.addEventListener("click", e => {
     const k = e.target.closest && e.target.closest("[data-geschichte]");
     if (k){ kapitelZeigen(k.dataset.geschichte); return; }
+    const zeige = e.target.closest && e.target.closest("[data-gs-zeige]");
+    if (zeige){
+      lupe.querySelector(".xzu")?.click();
+      if (typeof blattZu === "function") blattZu();
+      setTimeout(() => { if (typeof zeigeAuf === "function") zeigeAuf(zeige.dataset.gsZeige, 2.2); }, 120);
+      return;
+    }
+    if (e.target.closest && e.target.closest("#lupe [data-sd-besuch]")){ lupe.querySelector(".xzu")?.click(); if (typeof blattZu === "function") blattZu(); }
     const reg = e.target.closest && e.target.closest("[data-gs-region]");
     if (reg){
       lupe.querySelector(".xzu")?.click();
@@ -352,6 +380,9 @@
     .gs-sperre{display:grid;gap:10px;text-align:center}
     .gs-sperre p{margin:0;font-weight:700;line-height:1.45}
     .gs-sperre .cta{justify-self:stretch}
+    .gs-spiel{display:grid;gap:8px;border:2px solid #f0d79a;background:#fff8e6}
+    .gs-spiel b{font-family:"Baloo 2",sans-serif;font-size:var(--f2)}
+    .gs-spiel p{margin:0;font-weight:700;line-height:1.45}
     .gs-sperre .cta:disabled{opacity:.5}
     .gs-sperre .gs-fehlt{color:#a3322a;font-size:var(--f0)}
     .gs-mini{grid-column:1;grid-row:1 / span 3;align-self:center;width:76px;height:34px;border-radius:6px;display:block}

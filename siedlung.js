@@ -1067,11 +1067,24 @@
   }, 250);
 
   /* ---------- Start und Zeitsprung ---------- */
-  function starten(){
+  function starten(ab){
     S.siedlung = neu();
-    auswahl = -1; warnung = {}; gezeichnet = ""; panelStand = ""; aufgabeStand = "";
+    if (ab === "bronzezeit") bronzezeitDorf();
+    auswahl = -1; warnung = {}; gezeichnet = ""; panelStand = ""; aufgabeStand = ""; lebenStand = "";
     tempoSetzen(0); speichern();
     ebeneBauen(); nameZeigen();
+  }
+  // Modus «Bronzezeit» (zweite Lektion): fertiges Dorf von rund 10 Leuten, Kupferbeil, Start bei «Weg zum Erz»
+  function bronzezeitDorf(){
+    const z = Z();
+    z.typ = [...z.typ].map((c, i) => "wdg".includes(c) && abstand(i, START) <= 2 ? "l" : c).join("");
+    const frei = () => [...erreicht()].filter(i => typ(i) === "l" && !geb(i)).sort((a, b) => abstand(a, START) - abstand(b, START) || a - b);
+    const amBach = frei().find(i => nachbarn(i).some(j => typ(j) === "b"));
+    if (amBach !== undefined) z.geb[amBach] = "brunnen";
+    for (const g of ["huette", "huette", "feld", "holzfaeller", "lager", "huette", amBach === undefined ? "brunnen" : "stall"]){
+      const i = frei()[0]; if (i !== undefined) z.geb[i] = g;
+    }
+    Object.assign(z, {epoche:2, start:2, leute:10, maxLeute:10, axt:2, gefaellt:8, holz:80, wasser:40, nahrung:stufe().vorrat, jahr:0});
   }
   // Dorfname: beim Start und später über das Lagerfeuer änderbar (Vorschlag bleibt, wenn das Kind nichts eingibt)
   // Alle Vorschläge als Knöpfe, zuunterst «Eigener Name …» mit Eingabefeld
@@ -1191,7 +1204,7 @@
 
   // Wahl im Schwierigkeits-Dialog: Steinzeit-Siedlung oder Gegenwart
   // Standard «Steinzeit» (Matty, 29.11.2026); danach merkt sich das Gerät die letzte Wahl
-  let startWahl = (typeof META !== "undefined" && ["steinzeit", "gegenwart"].includes(META.startWahl)) ? META.startWahl : "steinzeit";
+  let startWahl = (typeof META !== "undefined" && ["steinzeit", "bronzezeit", "gegenwart"].includes(META.startWahl)) ? META.startWahl : "steinzeit";
   if (typeof schwierigkeitZeigen === "function"){
     const alt = schwierigkeitZeigen;
     schwierigkeitZeigen = function(){
@@ -1202,7 +1215,7 @@
       box.className = "sd-startwahl";
       box.setAttribute("role", "radiogroup");
       box.setAttribute("aria-label", t("start-titel"));
-      box.innerHTML = `<small>${t("start-titel")}</small>` + [["steinzeit", t("start-steinzeit"), t("start-steinzeit-klein")], ["gegenwart", t("start-gegenwart"), t("start-gegenwart-klein")]]
+      box.innerHTML = `<small>${t("start-titel")}</small>` + [["steinzeit", t("start-steinzeit"), t("start-steinzeit-klein")], ["bronzezeit", t("start-bronzezeit"), t("start-bronzezeit-klein")], ["gegenwart", t("start-gegenwart"), t("start-gegenwart-klein")]]
         .map(([id, name, klein]) => `<button type="button" role="radio" data-sd-start="${id}" aria-checked="${startWahl === id}"><b>${name}</b><span>${klein}</span></button>`).join("");
       box.addEventListener("click", e => {
         const b = e.target.closest("[data-sd-start]"); if (!b) return;
@@ -1213,7 +1226,7 @@
       wahlen.prepend(box);
       for (const b of wahlen.querySelectorAll(".wahl.schwierigkeit")){
         const klick = b.onclick;
-        if (klick) b.onclick = function(){ const r = klick.apply(this, arguments); if (startWahl === "steinzeit") starten(); return r; };
+        if (klick) b.onclick = function(){ const r = klick.apply(this, arguments); if (startWahl !== "gegenwart") starten(startWahl); return r; };
       }
       return out;
     };
@@ -1239,6 +1252,7 @@
     if (x.nuss !== undefined && (!x.nuss || typeof x.nuss !== "object" || Array.isArray(x.nuss) || Object.entries(x.nuss).some(([i, n]) => !/^\d+$/.test(i) || +i >= N || !zahlOk(n, 0, 1e7)))) return false;
     if (x.namen !== undefined && (!Array.isArray(x.namen) || x.namen.length > 200 || x.namen.some(n => !LEUTE_NAMEN.includes(n)))) return false;
     if (x.name !== undefined && (typeof x.name !== "string" || x.name.length > 24 || nameSauber(x.name) !== x.name)) return false;
+    if (x.start !== undefined && ![1, 2].includes(x.start)) return false;
     for (const k of ["barren", "barrenGesamt", "hort", "eingeladen"]) if (x[k] !== undefined && (!Number.isInteger(x[k]) || x[k] < 0 || x[k] > 1e6)) return false;
     if (x.fragen !== undefined && (!x.fragen || typeof x.fragen !== "object" || Array.isArray(x.fragen) ||
       Object.entries(x.fragen).some(([ep, l]) => !["1", "2"].includes(ep) || !Array.isArray(l) || l.length > 5 || l.some(v => v !== null && typeof v !== "boolean")))) return false;
@@ -1376,9 +1390,9 @@
     @keyframes sdSchnee{to{background-position:20px 104px,-12px 76px,0 0}}
     @media (prefers-reduced-motion:reduce){.sd-brett.winter::after,.sd-leute.freude{animation:none}}
     @keyframes sdZeit{from{opacity:0;transform:scale(.92);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
-    .sd-startwahl{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+    .sd-startwahl{grid-column:1/-1;display:grid;grid-template-columns:1fr;gap:5px;margin-bottom:6px}
     .sd-startwahl small{grid-column:1/-1;font-weight:800;color:var(--grau,#6b6255)}
-    .sd-startwahl button{display:grid;gap:1px;text-align:left;padding:8px 10px;border-radius:12px;border:2px solid #e3d7bf;background:#fff;color:#192f36;font:inherit}
+    .sd-startwahl button{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:8px;text-align:left;padding:8px 10px;min-width:0;border-radius:12px;border:2px solid #e3d7bf;background:#fff;color:#192f36;font:inherit}
     .sd-startwahl button span{font-size:calc(12px*var(--fs,1));color:#7a6a55;font-weight:700}
     .sd-startwahl button[aria-checked="true"]{border-color:#f5b73d;background:#fff6dc;box-shadow:0 0 0 2px #f5b73d55}
   `;

@@ -9,7 +9,7 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 - Where texts live: `texte.de.js` (Schlüssel → Text, `textVon`), Ortsinfos in `karteninfo-daten.js`; offene Punkte in `docs/texte-offen.md`. Zielgruppe: Sek B, 8./9. Klasse, Schweiz. Sprache vorerst nur Deutsch (Schweizer Schreibweise, kein ß). Weitere Sprachen nur auf Wunsch.
 - Build: `node scripts/build-standalone.mjs` (nach jeder Änderung an Kern, Patches oder Texten; `index.html` wird mitcommittet)
 - Tests: `python3 -m http.server 4173 --bind 127.0.0.1` im Repo, dann `node tests/e2e/<name>.mjs` (gameplay, audio, spielstaende, transport-spieltempo, wissen-team, lernfeedback, geldhelfer, produktentwicklung, probe), `node tests/unit/certificate.mjs`, `node tests/sim/produktentwicklung.mjs` und **zuletzt** `node scripts/build-standalone.mjs --offline && node tests/e2e/intro-entdeckungen.mjs` (wie in `.github/workflows/dev-e2e-audit.yml`). Den `node_modules`-Link nie committen. Playwright aus `~/.npm-global/lib/node_modules` (Symlink `node_modules`, danach wieder löschen). In der Cloud-Sitzung scheitert `gameplay.mjs` nur an gesperrten Google Fonts (Konsolenfehler) – sonst grün. Debug: globale Funktionen (`tagVor`, `zeichnen`, `blattFuellen`, `seiteWechseln`, `S`) per `page.evaluate`.
-- Ship: direkt auf `main`, keine Feature-Branches (Matty will keinen Branch-Wildwuchs). Vercel deployt nur `main` → erzwelt.vercel.app. Push nur mit Mattys Okay.
+- Ship: direkt auf `main`, keine Feature-Branches (Matty will keinen Branch-Wildwuchs). Ausnahme seit 29.11.: Epochen-Arbeit läuft auf Branch `gamification` (Mattys Wunsch), bis er «Merge» sagt. Vercel deployt nur `main` → erzwelt.vercel.app. Push nur mit Mattys Okay («Push»).
 - Publish: erzwelt.vercel.app
 - Never: keine Store-Builds; keine Änderung an Spielständen, die alte Saves bricht (neue Felder in `spielstaende-daten.js` validieren); keine bezahlten oder urheberrechtlich geschützten Assets.
 - Report language / style: Deutsch (Schweiz), kurz, direkt, fürs Handy.
@@ -25,6 +25,8 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 | Performance | 8 | spätes Spiel (alle Standorte), 4× Drossel: Karte mit laufendem Spiel/Ziehen Median 33 ms statt 83 ms (Lieferpunkte auf eigener Ebene, Pass 3e) |
 | Sound / Musik | 6 | 3 Titel, SFX; Musik startet erst nach Wahl |
 | Language | 3 | nur Deutsch (bewusst) |
+| Spielmodi | 7 | Start-Wahl Steinzeit / Bronzezeit / Gegenwart (Bronzezeit = fertiges Dorf für die 2. Lektion); Schwierigkeit wirkt in allen Epochen |
+| Geschichts-Kapitel (Einbindung) | 8 | der Reihe nach, Preis je Stufe, an Expeditionen gekoppelt, «Im Spiel»-Kasten mit Ort auf der Karte bzw. eigenem Dorf |
 
 ## Asset ratings (worst first – a pass replaces from the top)
 | Asset | Kind | Rating | Why |
@@ -52,6 +54,11 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 - [x] UI: Blätter vermessen (öffnen per Pin-Tipp): Quelle neu 0,9 / eigen 2,7; Raffinerie neu 1,1 / eigen 1,7; Fabrik neu 3,2 / mit Linien 5,1 → 2,2 (Katalog zugeklappt)
 - [x] GFX: Handy-Screenshots der vollsten Momente (360 px): Monatsübersicht abgeschnitten → behoben; grüner Punkt verdeckte Nachbar-Pins → entfernt; Statushinweis 9 px → 12 px
 - [x] Performance: Ursache gefunden – nicht die Pin-Animationen, sondern die Lieferpunkte in der Weltkarte (Pass 3e)
+- [x] Spielmodi: Start in der Bronzezeit (fertiges Dorf, Bronze-Kapitel ohne Ötzi offen)
+- [x] Kapitel: Kasten «Im Spiel» – passender Ort auf der Karte (Kolwezi, Potosí, Atacama …) oder eigenes Dorf; im Nebel Knopf zur Expedition
+- [ ] Spielmodi: «Klassen-Herausforderung» (gleicher Seed für alle, Rangliste im Zertifikat) – nur mit Mattys Okay, Datenschutz prüfen
+- [ ] Kapitel: zweite Frage pro Kapitel (Verständnis statt Faktenwissen), z. B. «Was heisst das für deine Firma?»
+- [ ] Lehrpersonen-Info: Lernziele pro Epoche, Zeitbedarf, Diskussionsfragen, Modus-Empfehlung pro Lektion
 - [ ] Performance: Bestätigung auf einem echten älteren Handy (Chrome Remote-Debugging)
 - [x] Performance: Messung Karte mit allen Pins (29.11., siehe Done 3c)
 - [ ] Performance: Karte ziehen auf einem echten älteren Handy messen (Chrome Remote-Debugging, Performance-Tab) – die Sandbox zeichnet ohne Grafikchip, ihre Zeichen-Zahlen sind nicht übertragbar. Verdacht: zwei kartengrosse Wellen-Ebenen (`.karten-wellen .welle`, 1150×644 × Zoom × Pixeldichte). Gegenmittel bereit: beim Ziehen pausieren (`#sicht.zieht`). Achtung: Messungen vor 29.11. 11 Uhr hatten einen kaputten Test-Spielstand (Tick brach ab) – nur die Zahlen ab Pass 3d gelten.
@@ -87,3 +94,4 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 - Pass 3h (29.11.2026, Didaktik/GFX): Fabrik-Ablauf zeigt alle Materialien des Rezepts (vorher max. 3 sichtbar – Smartphone braucht 10, Konsole/TV 7, Mainboard 6, Akku 5). Ab 5 Materialien kleinere Chips (20 px) in bis zu 3 Reihen à 4, zentriert, passt auf 360 px ohne die Statuszeile zu überdecken. Alle 7 Produkte geprüft (Ablauf + Katalog vollständig). Test in produktentwicklung.mjs.
 - Pass 3i (29.11.2026, UI): Meldungen auf «Einfach» +2 s Grundlesezeit (kurz 8,7 s, lang 12,7 s statt 6,7/10,7 s bei Mittel/Schwer; gilt auch fürs Schrittfeedback, `meldungBasis()`); der Regler «Meldungsdauer» 50–200 % wirkt zusätzlich und gilt pro Gerät. Zeitleiste: der helle Hintergrund der Meldung läuft nach links ab (Farbe der Meldungsart), wie beim Schrittfeedback; aus bei Animationen «aus» / reduzierter Bewegung.
 - Pass 3j (29.11.2026, Tiere): alle 2 statt 3 Minuten laufender Spielzeit; in ¾ der Fälle kommt zuerst ein Tier, das im Album fehlt. Simulation (38 Tiere, 80 % angetippt): volles Album vorher ≈ 10 h, rein zufällig mit 2 min ≈ 7 h, jetzt ≈ 2 h laufende Spielzeit. Album-Text angepasst. Album gilt jetzt pro Gerät (META.tierAlbum, Matty 29.11.): neue Runden sammeln weiter; jeder Spielstand trägt eine Kopie (Export/Import), beim Laden wird zusammengeführt (höchste Anzahl gewinnt). Test in produktentwicklung.mjs.
+- Pass 4 (29.11.2026, Spielmodi + Kapitel, Branch `gamification`): Start-Wahl mit 3 Modi (neu: Bronzezeit mit fertigem Dorf aus Blockhäusern, Kupferbeil, 10 Leuten – für die zweite Lektion), Start-Wahl als Zeilen statt Spalten (360 px); jedes offene Kapitel hat einen Kasten «Im Spiel» mit Ort aus dem Spiel und Knopf «auf der Karte zeigen» (im Nebel: Expedition zeigen), Ötzi/Bronze/Eisen führen ins eigene Dorf. Neuer Test `tests/e2e/siedlung-modi.mjs` (auch im CI).
