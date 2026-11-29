@@ -13,7 +13,7 @@ async function szene(art, vorbereiten, datei){
   await page.locator('#spielmenue-neu').click();
   if (await page.locator('#bilder-intro').isVisible()) await page.keyboard.press('Escape');
   await page.locator(".sd-startwahl").evaluate(d => { d.open = true; });
-  await page.locator(`[data-sd-start="${art}"]`).click();
+  if (art !== 'steinzeit'){ await page.locator('.sd-code input').fill(art === 'bronzezeit' ? 'BZ7KQ' : 'GW4XR'); await page.locator('.sd-code-einloesen').click(); }
   await page.getByRole('button', {name:/Einfach/}).filter({visible:true}).first().click();
   await page.waitForFunction(() => !document.getElementById('siedlung')?.hidden);
   await page.locator('[data-sd-tun="name-los"]').click();

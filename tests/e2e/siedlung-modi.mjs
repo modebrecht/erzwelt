@@ -9,18 +9,19 @@ page.on('pageerror', e => errors.push(String(e)));
 await page.goto(process.env.ERZWELT_URL || 'http://127.0.0.1:4173/index.html');
 await page.locator('#spielmenue-neu').click();
 if (await page.locator('#bilder-intro').isVisible()) await page.keyboard.press('Escape');
-assert.equal(await page.locator('[data-sd-start]').count(), 3, 'Steinzeit, Bronzezeit, Gegenwart');
+assert.equal(await page.locator('[data-sd-start]').count(), 0, 'Später einsteigen nur mit Code');
 await page.locator('.sd-startwahl').evaluate(d => { d.open = true; });
-await page.locator('[data-sd-start="bronzezeit"]').click();
+await page.locator('.sd-code input').fill('BZ7KQ');   // Code statt direkter Wahl
+await page.locator('.sd-code-einloesen').click();
 await page.getByRole('button', {name:/Mittel/}).filter({visible:true}).first().click();
 await page.waitForFunction(() => !document.getElementById('siedlung')?.hidden);
 await page.locator('[data-sd-tun="name-los"]').click();
 const dorf = await page.evaluate(() => { const z = S.siedlung, A = __erzweltSiedlung;
   return {epoche:z.epoche, start:z.start, leute:z.leute, axt:z.axt, huetten:Object.values(z.geb).filter(g => g === 'huette').length,
-    schritt:A.aktuellerSchritt(), pruef:A.pruefen(JSON.parse(JSON.stringify(z))), meta:META.startWahl,
+    schritt:A.aktuellerSchritt(), pruef:A.pruefen(JSON.parse(JSON.stringify(z))), meta:META.codes?.bronzezeit,
     bronze:__erzweltGeschichte.erreichbar('bronze'), eisen:__erzweltGeschichte.erreichbar('eisen'),
     verdirbt:z.nahrung > A.vorratSchutz()}; });
-assert.deepEqual(dorf, {epoche:2, start:2, leute:10, axt:2, huetten:3, schritt:'weg', pruef:true, meta:'bronzezeit', bronze:true, eisen:false, verdirbt:false});
+assert.deepEqual(dorf, {epoche:2, start:2, leute:10, axt:2, huetten:3, schritt:'weg', pruef:true, meta:true, bronze:true, eisen:false, verdirbt:false});
 assert.equal(await page.locator('.sd-geb-bild[data-bild="blockhaus"], .sd-geb-bild[data-bild="pfahlbau"]').count(), 3);
 assert.equal(await page.locator('.sd-metall').isVisible(), true);
 

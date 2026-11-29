@@ -30,7 +30,8 @@ async function newGame(page, id, difficulty){
   await act(slot(page, id), /^Neues Spiel/);
   if (await page.locator('#bilder-intro').isVisible()) await page.keyboard.press('Escape');
   await page.locator('.sd-startwahl').evaluate(d => { d.open = true; });
-  await page.locator('[data-sd-start="gegenwart"]').click();
+  await page.locator('.sd-code input').fill('GW4XR');   // Code statt direkter Wahl
+  await page.locator('.sd-code-einloesen').click();
   await act(page.locator('#d-wahlen'), new RegExp('^' + difficulty));
   // Start in der Gegenwart: erst jetzt das Rohstoff-Intro
   if (await page.locator('#bilder-intro').isVisible()) await page.locator('#bilder-intro .intro-sprung').evaluate(b => b.click());

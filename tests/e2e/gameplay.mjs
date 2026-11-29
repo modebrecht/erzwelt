@@ -110,7 +110,8 @@ await page.locator('#bilder-intro .intro-sprung').evaluate(b => b.click());
 
 // Choose Mittel through the real modal.
 await page.locator('.sd-startwahl').evaluate(d => { d.open = true; });
-await page.locator('[data-sd-start="gegenwart"]').click();
+await page.locator('.sd-code input').fill('GW4XR');   // Code statt direkter Wahl
+await page.locator('.sd-code-einloesen').click();
 const mittel = page.getByRole('button', { name: /Mittel/ }).filter({ visible: true });
 await mittel.first().click();
 if (await page.locator('#bilder-intro').isVisible()) await page.locator('#bilder-intro .intro-sprung').evaluate(b => b.click());   // Rohstoff-Intro beim Start in der Gegenwart

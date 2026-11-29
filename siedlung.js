@@ -1319,12 +1319,13 @@
   }
   function zeitsprungZeigen(art){
     const el = ebene.querySelector(".sd-zeitsprung");
+    codeMerken(art === "bronzezeit" ? "bronzezeit" : "gegenwart");
     el.innerHTML = art === "bronzezeit"
       ? `<div class="sd-zs-karte"><small>${t("zeit.2")}</small><h2>${t("bronzezeit-titel")}</h2><p>${t("bronzezeit-text")}</p>
-        <button type="button" class="sd-knopf" data-sd-tun="bronzezeit-los">${t("bronzezeit-los")}</button></div>`
+        ${codeKarte("bronzezeit")}<button type="button" class="sd-knopf" data-sd-tun="bronzezeit-los">${t("bronzezeit-los")}</button></div>`
       : `<div class="sd-zs-karte"><small>${Z().axt >= 4 ? t("zeit.3") : epocheText()}</small><h2>${t("zeitsprung-titel")}</h2><p class="sd-vergleich">${t("zeitsprung-text")}</p>
         ${hortBarren() ? `<p class="sd-hort">${IKON.barren}<span>${t("hortfund", {n:hortBarren(), betrag:chf(hortBarren() * WERTE.hortCHF)})}</span></p>` : ""}
-        <button type="button" class="sd-knopf" data-sd-tun="gegenwart">${t("zeitsprung-los")}</button></div>`;
+        ${codeKarte("gegenwart")}<button type="button" class="sd-knopf" data-sd-tun="gegenwart">${t("zeitsprung-los")}</button></div>`;
     el.hidden = false;
   }
   const hortBarren = () => Math.min(WERTE.hortMax, Z().barren || 0);
@@ -1376,27 +1377,43 @@
     };
   }
 
-  // Wahl im Schwierigkeits-Dialog: Steinzeit-Siedlung oder Gegenwart
-  // Standard «Steinzeit» (Matty, 29.11.2026); danach merkt sich das Gerät die letzte Wahl
-  let startWahl = (typeof META !== "undefined" && ["steinzeit", "bronzezeit", "gegenwart"].includes(META.startWahl)) ? META.startWahl : "steinzeit";
+  /* Codes wie bei alten Gameboy-Spielen (Matty, 29.11.2026): Wer eine Zeit abschliesst, bekommt einen
+     5-stelligen Code. Damit beginnt ein neues Spiel direkt in der nächsten Zeit. Ohne Code: immer Steinzeit.
+     Codes ohne verwechselbare Zeichen (kein O/0, I/1). */
+  const CODES = {bronzezeit:"BZ7KQ", gegenwart:"GW4XR"};
+  const codeVon = eingabe => { const c = String(eingabe || "").toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/O/g, "0").replace(/I/g, "1");
+    return Object.keys(CODES).find(k => CODES[k].replace(/O/g, "0").replace(/I/g, "1") === c) || null; };
+  function codeMerken(art){
+    if (typeof META === "undefined") return;
+    META.codes = {...(META.codes || {}), [art]:true}; metaSpeichern?.();
+  }
+  const codeKarte = art => `<p class="sd-code-karte"><span>${t("code-bekommen", {zeit:t("start-" + art)})}</span><b>${CODES[art]}</b><small>${t("code-erklaerung", {zeit:t("start-" + art)})}</small></p>`;
+  let startWahl = "steinzeit";
   if (typeof schwierigkeitZeigen === "function"){
     const alt = schwierigkeitZeigen;
     schwierigkeitZeigen = function(){
       const out = alt.apply(this, arguments);
       const wahlen = document.getElementById("d-wahlen");
       if (!wahlen) return out;
-      // Startzeit zugeklappt («Später einsteigen»): Standard ist die Steinzeit-Geschichte
+      startWahl = "steinzeit";
+      // Code eingeben (zugeklappt): ohne Code beginnt jede Geschichte in der Steinzeit
       const box = document.createElement("details");
-      box.className = "sd-startwahl";
-      box.open = startWahl !== "steinzeit";
-      box.innerHTML = `<summary>${t("start-titel")}</summary><div role="radiogroup" aria-label="${t("start-titel")}">` + [["steinzeit", t("start-steinzeit"), t("start-steinzeit-klein")], ["bronzezeit", t("start-bronzezeit"), t("start-bronzezeit-klein")], ["gegenwart", t("start-gegenwart"), t("start-gegenwart-klein")]]
-        .map(([id, name, klein]) => `<button type="button" role="radio" data-sd-start="${id}" aria-checked="${startWahl === id}"><b>${name}</b><span>${klein}</span></button>`).join("") + `</div>`;
-      box.addEventListener("click", e => {
-        const b = e.target.closest("[data-sd-start]"); if (!b) return;
-        startWahl = b.dataset.sdStart;
-        if (typeof META !== "undefined"){ META.startWahl = startWahl; metaSpeichern(); }
-        box.querySelectorAll("[data-sd-start]").forEach(x => x.setAttribute("aria-checked", String(x === b)));
-      });
+      box.className = "sd-startwahl sd-code";
+      const bekannt = Object.keys(CODES).filter(k => (typeof META !== "undefined" && META.codes || {})[k]);
+      box.innerHTML = `<summary>${t("code-titel")}</summary>
+        <div class="sd-code-zeile"><input type="text" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${t("code-feld")}" placeholder="·····">
+          <button type="button" class="sd-knopf sd-code-einloesen">${t("code-einloesen")}</button></div>
+        <p class="sd-code-info" aria-live="polite">${bekannt.length ? t("code-deine", {liste:bekannt.map(k => t("start-" + k) + " " + CODES[k]).join(" · ")}) : t("code-hinweis")}</p>`;
+      const feld = box.querySelector("input"), info = box.querySelector(".sd-code-info");
+      const einloesen = () => {
+        const art = codeVon(feld.value);
+        if (!art){ info.innerHTML = `<span class="sd-code-falsch">${t("code-falsch")}</span>`; feld.animate?.([{transform:"translateX(0)"}, {transform:"translateX(-6px)"}, {transform:"translateX(6px)"}, {transform:"translateX(0)"}], 260); return; }
+        startWahl = art; codeMerken(art);
+        info.innerHTML = `<span class="sd-code-ok">${t("code-ok", {zeit:t("start-" + art)})}</span> <button type="button" class="sd-code-zurueck" data-sd-start="steinzeit">${t("code-doch-steinzeit")}</button>`;
+      };
+      box.querySelector(".sd-code-einloesen").addEventListener("click", einloesen);
+      feld.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); einloesen(); } });
+      box.addEventListener("click", e => { if (e.target.closest("[data-sd-start='steinzeit']")){ startWahl = "steinzeit"; feld.value = ""; info.textContent = t("code-hinweis"); } });
       wahlen.append(box);
       for (const b of wahlen.querySelectorAll(".wahl.schwierigkeit")){
         const klick = b.onclick;
@@ -1636,7 +1653,19 @@
     @keyframes sdZeit{from{opacity:0;transform:scale(.92);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
     .sd-startwahl{grid-column:1/-1;margin-top:4px}
     .sd-startwahl summary{cursor:pointer;font-weight:800;color:var(--grau,#6b6255);font-size:calc(13px*var(--fs,1));padding:6px 2px;list-style-position:inside}
-    .sd-startwahl > div{display:grid;grid-template-columns:1fr;gap:5px;margin-top:4px}
+    .sd-code-zeile{display:flex;gap:6px;margin-top:4px}
+    .sd-code-zeile input{flex:1;min-width:0;min-height:44px;border-radius:12px;border:2px solid #e3d7bf;padding:0 12px;font:800 calc(20px*var(--fs,1))/1 "Baloo 2",monospace;letter-spacing:.3em;text-transform:uppercase;color:#192f36;background:#fff}
+    .sd-code-zeile input:focus{outline:none;border-color:#f5b73d;box-shadow:0 0 0 3px #f5b73d55}
+    .sd-code-zeile .sd-knopf{margin:0}
+    .sd-code-info{margin:6px 2px 0;font-size:calc(12.5px*var(--fs,1));font-weight:700;color:#5f5547}
+    .sd-code-falsch{color:#a3322a}
+    #d-wahlen .sd-code-einloesen{background:#f5b73d;color:#3d2a00;border:0;box-shadow:0 3px 0 #c98f2a;width:auto;flex:none}
+    #d-wahlen .sd-code-zurueck{display:inline;background:none;border:0;box-shadow:none;min-height:0;width:auto;padding:4px 0;color:#7a6a55;text-decoration:underline;font-weight:700}
+    .sd-code-ok{color:#1d5a30}
+    .sd-code-zurueck{border:0;background:none;color:#7a6a55;text-decoration:underline;font:inherit;font-weight:700;padding:4px 0}
+    .sd-code-karte{display:grid;justify-items:center;gap:2px;margin:10px 0;padding:10px;border-radius:12px;background:#fff6dc;border:2px dashed #f5b73d;color:#3d2a00}
+    .sd-code-karte b{font:800 calc(28px*var(--fs,1))/1.1 "Baloo 2",monospace;letter-spacing:.25em}
+    .sd-code-karte small{font-size:calc(12px*var(--fs,1));color:#6b5a3a;text-align:center}
     .sd-startwahl button{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:8px;text-align:left;padding:8px 10px;min-width:0;border-radius:12px;border:2px solid #e3d7bf;background:#fff;color:#192f36;font:inherit}
     .sd-startwahl button span{font-size:calc(12px*var(--fs,1));color:#7a6a55;font-weight:700}
     .sd-startwahl button[aria-checked="true"]{border-color:#f5b73d;background:#fff6dc;box-shadow:0 0 0 2px #f5b73d55}

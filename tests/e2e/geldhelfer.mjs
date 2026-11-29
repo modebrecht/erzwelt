@@ -15,7 +15,8 @@ async function spiel(stufe){
   await page.locator('#spielmenue-neu').click();
   await page.locator('#bilder-intro .intro-sprung').evaluate(b => b.click());
   await page.locator('.sd-startwahl').evaluate(d => { d.open = true; });
-  await page.locator('[data-sd-start="gegenwart"]').click();
+  await page.locator('.sd-code input').fill('GW4XR');   // Code statt direkter Wahl
+  await page.locator('.sd-code-einloesen').click();
   await page.getByRole('button', { name: new RegExp(stufe) }).filter({ visible: true }).first().click();
   if (await page.locator('#bilder-intro').isVisible()) await page.locator('#bilder-intro .intro-sprung').evaluate(b => b.click());   // Rohstoff-Intro beim Start in der Gegenwart
   return page.evaluate(() => {

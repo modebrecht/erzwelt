@@ -9,7 +9,12 @@ page.on('pageerror', e => errors.push(String(e)));
 await page.goto(process.env.ERZWELT_URL || 'http://127.0.0.1:4173/index.html');
 await page.locator('#spielmenue-neu').click();
 if (await page.locator('#bilder-intro').isVisible()) await page.keyboard.press('Escape');
-assert.equal(await page.locator('[data-sd-start="steinzeit"]').getAttribute('aria-checked'), 'true', 'Steinzeit ist Standard');
+// Kein direkter Start in späteren Zeiten: nur ein Code-Feld (zugeklappt)
+assert.equal(await page.locator('[data-sd-start]').count(), 0, 'Keine Startzeit-Knöpfe');
+assert.equal(await page.locator('.sd-code input').count(), 1);
+await page.locator('.sd-startwahl').evaluate(d => { d.open = true; });
+await page.locator('.sd-code input').fill('ABCDE'); await page.locator('.sd-code-einloesen').click();
+assert.match(await page.locator('.sd-code-info').textContent(), /stimmt nicht/);
 await page.getByRole('button', {name:/Einfach/}).filter({visible:true}).first().click();
 await page.waitForFunction(() => !document.getElementById('siedlung')?.hidden);
 assert.equal(await page.evaluate(() => tempo), 0, 'Hauptspiel steht während der Siedlung');
@@ -149,6 +154,9 @@ const fragen = async n => { for (let k = 0; k < n; k++){
   await page.locator('[data-sd-tun="frage-weiter"]').click();
 } };
 await fragen(3);
+// Abschluss Steinzeit: Code für die Bronzezeit auf der Karte und auf dem Gerät gemerkt
+assert.match(await page.locator('.sd-zeitsprung .sd-code-karte').textContent(), /BZ7KQ/);
+assert.equal(await page.evaluate(() => META.codes?.bronzezeit), true);
 await page.locator('[data-sd-tun="bronzezeit-los"]').click();
 assert.equal(await page.evaluate(() => S.siedlung.epoche), 2);
 // Bronzezeit: aus Hütten werden Blockhäuser mit Platz für 4
@@ -283,6 +291,7 @@ assert.deepEqual(await page.evaluate(() => S.siedlung.fragen), {1:[false, true, 
 // Hortfund: übrige Barren werden in der Gegenwart zu Geld (je CHF 5000)
 assert.match(await page.locator('.sd-hort').textContent(), /2 übrigen Barren.*10.000/s);
 const kasseVor = await page.evaluate(() => S.kasse);
+assert.match(await page.locator('.sd-zeitsprung .sd-code-karte').textContent(), /GW4XR/);
 await page.locator('[data-sd-tun="gegenwart"]').click();
 // Erst jetzt kommt das Rohstoff-Intro (Firma); vorher sieht man nichts vom späteren Spiel
 await page.waitForFunction(() => document.getElementById('bilder-intro').open, null, {timeout:3000});
