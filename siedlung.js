@@ -1339,6 +1339,8 @@
     speichern(); tempoSetzen(1); zeichnen();
     window.__erzweltNebel?.zeichnen();
     setTimeout(() => window.__erzweltNebel?.europaZeigen(), 50);
+    // Erst jetzt beginnt die Rohstoff-Firma: dazu das Rohstoff-Intro (einmal pro Gerät)
+    if (typeof firmaIntroZeigen === "function") setTimeout(firmaIntroZeigen, 400);
   }
 
   /* ---------- Dorf besuchen (zwischen den Zeiten) ----------
@@ -1383,22 +1385,23 @@
       const out = alt.apply(this, arguments);
       const wahlen = document.getElementById("d-wahlen");
       if (!wahlen) return out;
-      const box = document.createElement("div");
+      // Startzeit zugeklappt («Später einsteigen»): Standard ist die Steinzeit-Geschichte
+      const box = document.createElement("details");
       box.className = "sd-startwahl";
-      box.setAttribute("role", "radiogroup");
-      box.setAttribute("aria-label", t("start-titel"));
-      box.innerHTML = `<small>${t("start-titel")}</small>` + [["steinzeit", t("start-steinzeit"), t("start-steinzeit-klein")], ["bronzezeit", t("start-bronzezeit"), t("start-bronzezeit-klein")], ["gegenwart", t("start-gegenwart"), t("start-gegenwart-klein")]]
-        .map(([id, name, klein]) => `<button type="button" role="radio" data-sd-start="${id}" aria-checked="${startWahl === id}"><b>${name}</b><span>${klein}</span></button>`).join("");
+      box.open = startWahl !== "steinzeit";
+      box.innerHTML = `<summary>${t("start-titel")}</summary><div role="radiogroup" aria-label="${t("start-titel")}">` + [["steinzeit", t("start-steinzeit"), t("start-steinzeit-klein")], ["bronzezeit", t("start-bronzezeit"), t("start-bronzezeit-klein")], ["gegenwart", t("start-gegenwart"), t("start-gegenwart-klein")]]
+        .map(([id, name, klein]) => `<button type="button" role="radio" data-sd-start="${id}" aria-checked="${startWahl === id}"><b>${name}</b><span>${klein}</span></button>`).join("") + `</div>`;
       box.addEventListener("click", e => {
         const b = e.target.closest("[data-sd-start]"); if (!b) return;
         startWahl = b.dataset.sdStart;
         if (typeof META !== "undefined"){ META.startWahl = startWahl; metaSpeichern(); }
         box.querySelectorAll("[data-sd-start]").forEach(x => x.setAttribute("aria-checked", String(x === b)));
       });
-      wahlen.prepend(box);
+      wahlen.append(box);
       for (const b of wahlen.querySelectorAll(".wahl.schwierigkeit")){
         const klick = b.onclick;
-        if (klick) b.onclick = function(){ const r = klick.apply(this, arguments); if (startWahl !== "gegenwart") starten(startWahl); return r; };
+        if (klick) b.onclick = function(){ const r = klick.apply(this, arguments); document.body.classList.remove("vor-start");
+          if (startWahl !== "gegenwart") starten(startWahl); else if (typeof firmaIntroZeigen === "function") firmaIntroZeigen(); return r; };
       }
       return out;
     };
@@ -1631,8 +1634,9 @@
     @keyframes sdSchnee{to{background-position:20px 104px,-12px 76px,0 0}}
     @media (prefers-reduced-motion:reduce){.sd-brett.winter::after,.sd-leute.freude{animation:none}}
     @keyframes sdZeit{from{opacity:0;transform:scale(.92);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
-    .sd-startwahl{grid-column:1/-1;display:grid;grid-template-columns:1fr;gap:5px;margin-bottom:6px}
-    .sd-startwahl small{grid-column:1/-1;font-weight:800;color:var(--grau,#6b6255)}
+    .sd-startwahl{grid-column:1/-1;margin-top:4px}
+    .sd-startwahl summary{cursor:pointer;font-weight:800;color:var(--grau,#6b6255);font-size:calc(13px*var(--fs,1));padding:6px 2px;list-style-position:inside}
+    .sd-startwahl > div{display:grid;grid-template-columns:1fr;gap:5px;margin-top:4px}
     .sd-startwahl button{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:8px;text-align:left;padding:8px 10px;min-width:0;border-radius:12px;border:2px solid #e3d7bf;background:#fff;color:#192f36;font:inherit}
     .sd-startwahl button span{font-size:calc(12px*var(--fs,1));color:#7a6a55;font-weight:700}
     .sd-startwahl button[aria-checked="true"]{border-color:#f5b73d;background:#fff6dc;box-shadow:0 0 0 2px #f5b73d55}

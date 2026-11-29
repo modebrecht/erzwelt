@@ -8,7 +8,6 @@ const errors = [];
 page.on('pageerror', e => errors.push(String(e)));
 await page.goto(process.env.ERZWELT_URL || 'http://127.0.0.1:4173/index.html');
 await page.locator('#spielmenue-neu').click();
-await page.getByRole('button', {name:/^Hier starten/}).first().click();
 if (await page.locator('#bilder-intro').isVisible()) await page.keyboard.press('Escape');
 assert.equal(await page.locator('[data-sd-start="steinzeit"]').getAttribute('aria-checked'), 'true', 'Steinzeit ist Standard');
 await page.getByRole('button', {name:/Einfach/}).filter({visible:true}).first().click();
@@ -285,6 +284,10 @@ assert.deepEqual(await page.evaluate(() => S.siedlung.fragen), {1:[false, true, 
 assert.match(await page.locator('.sd-hort').textContent(), /2 übrigen Barren.*10.000/s);
 const kasseVor = await page.evaluate(() => S.kasse);
 await page.locator('[data-sd-tun="gegenwart"]').click();
+// Erst jetzt kommt das Rohstoff-Intro (Firma); vorher sieht man nichts vom späteren Spiel
+await page.waitForFunction(() => document.getElementById('bilder-intro').open, null, {timeout:3000});
+await page.waitForFunction(() => /1 \/ 4/.test(document.querySelector('#bilder-intro .intro-zaehler').textContent), null, {timeout:8000});
+await page.locator('#bilder-intro .intro-sprung').evaluate(b => b.click());
 assert.deepEqual(await page.evaluate(k => [S.siedlung.hort, S.siedlung.barren, S.kasse - k >= 9000], kasseVor), [2, 0, true]);
 // Kapitel der Reihe nach: Gold ist offen (Eisen gelöst) und kostet CHF, Goldküste noch gesperrt
 const kap = await page.evaluate(() => { const G = __erzweltGeschichte, k = S.kasse;

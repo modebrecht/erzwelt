@@ -33,9 +33,9 @@
     $("#d-titel").textContent = textVon("sekbklarheit.waehle-die-schwierigkeit");
     $("#d-text").innerHTML = textVon("sekbklarheit.die-schwierigkeit-bestimmt-wie");
     const optionen = [
-      ["einfach","🌱",textVon("sekbklarheit.einfach"),textVon("sekbklarheit.verkauf-bringt-mehr-ziel", {p1:(kurzChf(ziele.einfach))}),false,textVon("sekbklarheit.empfohlen")],
-      ["mittel","⚙️",textVon("sekbklarheit.mittel"),textVon("sekbklarheit.normale-verkaufspreise-ziel", {p1:(kurzChf(ziele.mittel))}),false,""],
-      ["schwer","🔥",textVon("sekbklarheit.schwer"),textVon("sekbklarheit.verkauf-bringt-weniger-ziel", {p1:(kurzChf(ziele.schwer))}),!META.mittelGeschafft,textVon("sekbklarheit.erst-mittel-schaffen")]
+      ["einfach","🌱",textVon("sekbklarheit.einfach"),textVon("sekbklarheit.dorf-einfach"),false,textVon("sekbklarheit.empfohlen")],
+      ["mittel","⚙️",textVon("sekbklarheit.mittel"),textVon("sekbklarheit.dorf-mittel"),false,""],
+      ["schwer","🔥",textVon("sekbklarheit.schwer"),textVon("sekbklarheit.dorf-schwer"),!META.mittelGeschafft,textVon("sekbklarheit.erst-mittel-schaffen")]
     ];
     $("#d-wahlen").innerHTML = "";
     optionen.forEach(([id,icon,name,klein,gesperrt,status])=>{
@@ -46,7 +46,7 @@
       b.innerHTML = `<span class="schwierigkeitsicon">${icon}</span><span><b>${name}${badge}</b><small>${klein}${sperre}</small></span>`;
       if (!gesperrt) b.onclick = () => {
         S.schwierigkeit = id; S.etappe = 1; S.etappeStartEingenommen = S.eingenommen; S.etappeStartAusgegeben = S.ausgegeben; S.ende = null;
-        modalOffen = false; $("#schleier").hidden = true;
+        modalOffen = false; $("#schleier").hidden = true; document.body.classList.remove("vor-start");
         notiz(textVon("sekbklarheit.schwierigkeit-gewaehlt", {p1:(icon), p2:(name), p3:(SCHWIERIGKEIT[id].effekt)}), "gut");
         speichern(); tempoSetzen(1); zeichnen();
       };

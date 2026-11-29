@@ -26,11 +26,14 @@ const settings = page => page.locator('#einst');
 const manualSave = page => page.evaluate(() => speichern(true));
 
 async function newGame(page, id, difficulty){
-  await open(page, 'neu');
-  await act(slot(page, id), /^Hier starten/);
+  await open(page, 'slots');
+  await act(slot(page, id), /^Neues Spiel/);
   if (await page.locator('#bilder-intro').isVisible()) await page.keyboard.press('Escape');
+  await page.locator('.sd-startwahl').evaluate(d => { d.open = true; });
   await page.locator('[data-sd-start="gegenwart"]').click();
   await act(page.locator('#d-wahlen'), new RegExp('^' + difficulty));
+  // Start in der Gegenwart: erst jetzt das Rohstoff-Intro
+  if (await page.locator('#bilder-intro').isVisible()) await page.locator('#bilder-intro .intro-sprung').evaluate(b => b.click());
   await page.evaluate(() => tempoSetzen(0));
 }
 
@@ -61,9 +64,9 @@ try {
   assert.ok(await noGame(page));
   assert.equal((await state(page)).tag, 1);
   assert.equal(await menu(page).locator('#spielmenue-weiter').count(), 0);
-  await page.keyboard.press('Tab');
-  assert.equal(await page.evaluate(() => document.activeElement.id), 'spielmenue-neu');
-  await page.keyboard.press('Enter');
+  // Startbildschirm: nur «Geschichte starten» und «Spielstand laden»
+  assert.deepEqual(await menu(page).locator('.sm-menuaktionen button').evaluateAll(b => b.map(x => x.id)), ['spielmenue-neu', 'spielmenue-slots']);
+  await open(page, 'slots');
   await visible(slot(page, 3));
   assert.equal(await menu(page).locator('[data-slot-id]').count(), 3);
   await page.evaluate(() => { OPT.schrift = 175; optAnwenden(); });
@@ -190,7 +193,13 @@ try {
   await act(slot(page, 1), /Löschen/);
   await visible(slot(page, 1).getByRole('heading', {name:/Freier Speicherplatz/}));
   assert.equal(await stored(page, 2), secondRaw);
-  await act(menu(page), 'Zum Hauptmenü');
+  // Neues Spiel direkt auf der freien Karte; sind alle Plätze voll, führt «Neues Spiel» unten zum Überschreiben
+  await act(slot(page, 1), /^Neues Spiel/);
+  if (await page.locator('#bilder-intro').isVisible()) await page.keyboard.press('Escape');
+  await visible(page.locator('#d-wahlen').getByRole('button', {name:/^Mittel/}));
+  assert.equal(await page.locator('#d-wahlen').getByRole('button', {name:'Speichern & zum Hauptmenü'}).count(), 0, 'Unter der Schwierigkeit keine Speicher-Knöpfe');
+  await page.reload();
+  await open(page, 'slots');
   await open(page, 'neu');
   page.once('dialog', d => d.dismiss());
   await act(slot(page, 2), /Mit neuem Spiel überschreiben/);
@@ -198,12 +207,14 @@ try {
   const thirdRaw = await stored(page, 3);
   page.once('dialog', async d => { assert.match(d.message(), /Spielstand 2/); await d.accept(); });
   await act(slot(page, 2), /Mit neuem Spiel überschreiben/);
+  if (await page.locator('#bilder-intro').isVisible()) await page.keyboard.press('Escape');
   await visible(page.locator('#d-wahlen').getByRole('button', {name:/^Mittel/}));
   assert.equal((await state(page)).schwierigkeit, null);
   assert.equal(await stored(page, 3), thirdRaw);
 
   const clean = await newPage({ viewport:{width:1280,height:800} });
   await clean.goto(url);
+  await open(clean, 'slots');
   await visible(menu(clean).locator('#spielmenue-import'));
   for (const [content, message] of [
     ['{', /gültiges JSON/],

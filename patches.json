@@ -79,7 +79,7 @@
     },
     {
       "name": "intro-discoveries",
-      "files": ["bilder-intro.js", "kabel-querschnitt.js", "produktentdeckungen.js"]
+      "files": ["geschichte-bilder.js", "bilder-intro.js", "kabel-querschnitt.js", "produktentdeckungen.js"]
     },
     {
       "name": "save-slots",

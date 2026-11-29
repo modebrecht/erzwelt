@@ -21,11 +21,23 @@ const click = (region, name) => region.getByRole('button', {name}).click();
 const next = page => click(choice(page), 'Weiter');
 const wait = locator => locator.waitFor({state:'visible'});
 
+// Neues Spiel: ohne Spielstand direkt «Geschichte starten», sonst über «Spielstand laden» auf der freien Karte
 async function start(page, nummer){
-  await page.locator('#spielmenue-neu').click();
-  await page.locator(`[data-slot-id="${nummer}"] button`).click();
+  if (nummer === 1 && await page.locator('#spielmenue-neu').isVisible()) await page.locator('#spielmenue-neu').click();
+  else {
+    await page.locator('#spielmenue-slots').click();
+    await page.locator(`[data-slot-id="${nummer}"]`).getByRole('button', {name:/^Neues Spiel/}).click();
+  }
+}
+// Geschichte (Dorf) überspringen, Start in der Gegenwart wählen: erst dann kommt das Rohstoff-Intro
+async function zurFirma(page){
+  if (await intro(page).isVisible()) await page.locator('#bilder-intro .intro-sprung').evaluate(b => b.click());
+  await page.locator('.sd-startwahl').evaluate(d => { d.open = true; });
+  await page.locator('[data-sd-start="gegenwart"]').click();
+  await click(choice(page), /^Mittel/);
 }
 async function chooseDifficulty(page){
+  await page.locator('.sd-startwahl').evaluate(d => { d.open = true; });
   await page.locator('[data-sd-start="gegenwart"]').click();
   await click(choice(page), /^Mittel/);
   await page.evaluate(() => tempoSetzen(0));
@@ -74,6 +86,16 @@ try {
   assert.deepEqual(requested,[]);
   try {
     await start(page, 1);
+    // Zuerst die Geschichte des Dorfs (eigene Bilder, kein Rohstoff-Bündel)
+    await page.waitForFunction(() => /1 \/ 3/.test(document.querySelector('#bilder-intro .intro-zaehler')?.textContent || ''));
+    assert.deepEqual(requested,[]);
+    assert.equal(await page.locator('#bilder-intro .intro-zurueck').isVisible(), false);
+    await click(intro(page), 'Weiter');
+    await click(intro(page), 'Weiter');
+    await click(intro(page), 'Dorf gründen');
+    assert.equal(await page.evaluate(() => META.geschichteGesehen),true);
+    assert.deepEqual(requested,[]);
+    await zurFirma(page);
     await wait(intro(page).getByText('Intro wird geladen …'));
     assert.equal(await intro(page).getByRole('button',{name:'Weiter'}).isDisabled(),true);
   } finally {
@@ -83,7 +105,6 @@ try {
   assert.deepEqual(requested,['http://127.0.0.1:4173/assets/intro/bilder.json']);
   assert.ok((await image(page).getAttribute('src')).startsWith('data:image/webp;base64,'));
   assert.equal(await page.locator('#schleier').isVisible(),false);
-  assert.equal(await intro(page).getByRole('button',{name:'Zurück'}).isDisabled(),true);
   await page.screenshot({path:'artifacts/intro-mobil.png'});
   await page.keyboard.press('ArrowRight');
   await checkImage(page,2);
@@ -91,7 +112,7 @@ try {
   assert.equal(await intro(page).locator('.intro-zaehler').innerText(),'2 / 4');
   await swipe(page,-100,12);
   await checkImage(page,3);
-  await click(intro(page), 'Zurück');
+  await page.keyboard.press('ArrowLeft');
   await checkImage(page,2);
   await click(intro(page), 'Weiter');
   await checkImage(page,3);
@@ -100,7 +121,7 @@ try {
   assert.equal(requested.length,1);
   await click(intro(page), 'Firma gründen');
   assert.equal(await page.evaluate(() => META.bilderIntroGesehen),true);
-  await chooseDifficulty(page);
+  await page.evaluate(() => tempoSetzen(0));
   await toMenu(page);
   await page.reload();
   await page.locator('#spielmenue-weiter').click();
@@ -238,6 +259,7 @@ try {
   await fallback.route('**/assets/intro/bilder.json', route => route.fulfill({status:503}));
   await fallback.goto(url);
   await start(fallback,1);
+  await zurFirma(fallback);
   await checkImage(fallback,1);
   assert.equal(await image(fallback).getAttribute('src'), `./${introBilder[0].datei}`);
   await fallback.close();
@@ -247,6 +269,7 @@ try {
   await offline.route(/^https?:/, route => route.abort());
   await offline.goto(pathToFileURL(resolve('artifacts/erzwelt-offline.html')).href);
   await start(offline,1);
+  await zurFirma(offline);
   for (let i=1;i<=introBilder.length;i++){
     await checkImage(offline,i);
     const src = await image(offline).getAttribute('src');
@@ -255,7 +278,7 @@ try {
     if (i<introBilder.length) await click(intro(offline),'Weiter');
   }
   await offline.keyboard.press('Escape');
-  await chooseDifficulty(offline);
+  await offline.evaluate(() => tempoSetzen(0));
 
   assert.deepEqual(errors,[]);
   console.log('PASS AP2: one intro bundle request with a cold cache, original images as fallback and offline, intro controls and replay, production, events, slots and JSON');

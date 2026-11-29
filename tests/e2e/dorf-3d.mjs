@@ -10,8 +10,8 @@ async function starten(url, art = 'steinzeit'){
   page.on('pageerror', e => errors.push(String(e)));
   await page.goto(url);
   await page.locator('#spielmenue-neu').click();
-  await page.getByRole('button', {name:/^Hier starten/}).first().click();
   if (await page.locator('#bilder-intro').isVisible()) await page.keyboard.press('Escape');
+  await page.locator('.sd-startwahl').evaluate(d => { d.open = true; });
   await page.locator(`[data-sd-start="${art}"]`).click();
   await page.getByRole('button', {name:/Einfach/}).filter({visible:true}).first().click();
   await page.waitForFunction(() => !document.getElementById('siedlung')?.hidden);

@@ -21,7 +21,8 @@
   if (typeof THREE === "undefined") return;
   const A = () => window.__erzweltSiedlung;
   const url = new URLSearchParams(location.search);
-  const erzwungen = url.get("dorf3d") === "1";
+  const fest = url.get("dorf3d") === "fest";   // für Bildaufnahmen (scripts/geschichte-bilder.mjs): Grafikstufe nicht messen
+  const erzwungen = url.get("dorf3d") === "1" || fest;
   const meta = () => (typeof META !== "undefined" ? META : {});
   const metaSichern = () => { try { if (typeof metaSpeichern === "function") metaSpeichern(); } catch (e) {} };
   const webgl = (() => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl") || c.getContext("experimental-webgl")); } catch (e) { return false; } })();
@@ -938,7 +939,7 @@
     // Auswahl
     if (s.auswahl >= 0){ const p = pos(s.auswahl); ring.position.set(p.x, (hoehe[s.auswahl] || .34) + .015, p.z); ring.visible = true; } else ring.visible = false;
     // Zeiger der Anleitung
-    const zf = (s.zeiger || []).filter(i => s.sicht.has(i));
+    const zf = fest ? [] : (s.zeiger || []).filter(i => s.sicht.has(i));
     while (zeigerObj.length < zf.length) zeigerObj.push(zeigerNeu());
     const puls = ruhig() ? 1 : .5 + .5 * Math.sin(t * 5.7);
     zeigerMat.gelb.opacity = .55 + .45 * puls;
@@ -947,6 +948,7 @@
       g.userData.pfeil.position.y = .55 + (ruhig() ? 0 : Math.abs(Math.sin(t * 5.7)) * .25); });
     // Fäll-Fortschritt: Ring mit Beil über dem Feld, Späne fliegen, solange gearbeitet wird
     const arbeit = Object.keys(s.arbeit).map(Number).concat(s.liste).filter((i, k, a) => a.indexOf(i) === k && s.sicht.has(i));
+    if (fest) arbeit.length = 0;
     while (ringe.length < arbeit.length) ringe.push(ringNeu());
     spanUhr += dt; const spanJetzt = spanUhr > .35; if (spanJetzt) spanUhr = 0;
     ringe.forEach((g, k) => { const i = arbeit[k]; g.visible = i !== undefined; if (!g.visible) return;
@@ -975,7 +977,7 @@
   }
   // Grafikstufe: 3 s messen, bei Bedarf eine Stufe tiefer; auf «tief» zu langsam → 2D
   function messen(dt){
-    if (mess.fertig) return;
+    if (mess.fertig || fest) return;
     if ((mess.warten = (mess.warten || 0) + dt) < 1.2) return;   // erste Bilder (Shader) nicht mitzählen
     mess.zeit += dt; mess.n++; mess.summe += dt;
     if (mess.zeit < 3) return;
@@ -1031,7 +1033,7 @@
   `;
   document.head.append(stil);
 
-  window.__erzweltDorf3d = {neu:() => { schmutzig = true; }, zoom:z => { zoom = Math.min(1.8, Math.max(.45, z)); }, info:() => ({aktiv, stufe, webgl, herbst:Math.round(herbstAnteil * 100) / 100, laub:"#" + (laubMat?.color.clone().convertLinearToSRGB().getHexString() || ""), calls:renderer?.info.render.calls || 0, dreiecke:renderer?.info.render.triangles || 0, effekte:effekte.length, wolken:wolken.size, rollen:leute.map(m => m.userData.rolle.split(":")[0] + (m.userData.phase ? "/" + m.userData.phase : "")), zeiger:zeigerObj.filter(g => g.visible).length, gelaende:gelaende.length, gebaeude:gebaut.size, winter:!!istWinter, schnee:!!schneeKappen?.visible}),
+  window.__erzweltDorf3d = {neu:() => { schmutzig = true; }, zoom:z => { zoom = Math.min(1.8, Math.max(.45, z)); }, schwenk:(x, z) => { versatz.x = x; versatz.z = z; }, info:() => ({aktiv, stufe, webgl, herbst:Math.round(herbstAnteil * 100) / 100, laub:"#" + (laubMat?.color.clone().convertLinearToSRGB().getHexString() || ""), calls:renderer?.info.render.calls || 0, dreiecke:renderer?.info.render.triangles || 0, effekte:effekte.length, wolken:wolken.size, rollen:leute.map(m => m.userData.rolle.split(":")[0] + (m.userData.phase ? "/" + m.userData.phase : "")), zeiger:zeigerObj.filter(g => g.visible).length, gelaende:gelaende.length, gebaeude:gebaut.size, winter:!!istWinter, schnee:!!schneeKappen?.visible}),
     feldBei, bildschirmVon:i => { if (!renderer) return null; const p = pos(i); p.y = hoehe[i] || .34; p.project(kamera); const r = leinwand.getBoundingClientRect();
       return [r.left + (p.x + 1) / 2 * r.width, r.top + (1 - p.y) / 2 * r.height]; }};
 })();

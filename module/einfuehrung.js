@@ -23,7 +23,7 @@
   schwierigkeitZeigen = function(){
     T.schwierigkeitWahl();
     T.stufenIkonen();
-    T.spielstandAktionen();
+    // Keine «Speichern & zum Hauptmenü»/Export-Knöpfe mehr unter der Schwierigkeit (das Spiel speichert selbst)
   };
 
   tutorialPruefen = function(){
