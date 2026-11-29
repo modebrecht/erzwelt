@@ -44,6 +44,27 @@ await page.evaluate(() => { S.geschichte.lithium = 1; __erzweltGeschichte.kapite
 assert.equal(await page.locator('#lupe .gs-spiel [data-gs-region="suedamerika"]').count(), 1);
 await page.locator('#lupe .xzu').click();
 
+// «Denk weiter»: zweite Frage nach der ersten; falsch → Hinweis, richtig → CHF 5000 beim ersten Versuch (nicht beim zweiten)
+await page.evaluate(() => { S.geschichte = {oetzi:1, bronze:1, eisen:1, gold:1, goldkueste:1, potosi:1, kongo:1}; delete S.geschichte2; __erzweltGeschichte.kapitelZeigen('kongo'); });
+assert.equal(await page.locator('#lupe .gs-denk [data-gs-denk]').count(), 3);
+await page.locator('#lupe [data-gs-denk="kongo"][data-wahl="b"]').click();
+assert.match(await page.locator('#lupe .gs-denk .quiz-rueckmeldung').textContent(), /Nicht ganz/);
+const kasse2 = await page.evaluate(() => S.kasse);
+await page.locator('#lupe [data-gs-denk="kongo"][data-wahl="a"]').click();
+assert.deepEqual(await page.evaluate(k => [S.geschichte2.kongo, S.kasse - k], kasse2), [2, 0], 'Später richtig: kein Bonus');
+assert.match(await page.locator('#lupe .gs-denk').textContent(), /Richtig!/);
+await page.locator('#lupe .xzu').click();
+await page.evaluate(() => __erzweltGeschichte.kapitelZeigen('potosi'));
+const kasse3 = await page.evaluate(() => S.kasse);
+await page.locator('#lupe [data-gs-denk="potosi"][data-wahl="a"]').click();
+assert.deepEqual(await page.evaluate(k => [S.geschichte2.potosi, S.kasse - k], kasse3), [1, 5000]);
+await page.locator('#lupe .xzu').click();
+// Ohne gelöste erste Frage keine Denkfrage
+await page.evaluate(() => { S.geschichte.selten = 0; __erzweltGeschichte.kapitelZeigen('selten'); });
+assert.equal(await page.locator('#lupe .gs-denk').count(), 0);
+await page.locator('#lupe .xzu').click();
+assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().denk, __erzweltCertificate.report().kapitel.denk]), [2, 2]);
+
 assert.deepEqual(errors, []);
 await browser.close();
-console.log('PASS Spielmodi: Start-Wahl mit 3 Modi, Bronzezeit-Start (Dorf, Blockhäuser, Bronze ohne Ötzi), Kapitel «Im Spiel» (Dorf, Kolwezi, Expedition)');
+console.log('PASS Spielmodi: Start-Wahl mit 3 Modi, Bronzezeit-Start (Dorf, Blockhäuser, Bronze ohne Ötzi), Kapitel «Im Spiel» (Dorf, Kolwezi, Expedition), Denkfragen');

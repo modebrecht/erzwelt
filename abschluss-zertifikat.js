@@ -169,7 +169,7 @@
       if(r.siedlung&&(r.siedlung.upg||r.siedlung.barren))paragraph(textVon("abschlusszerti.dorf",{n:r.siedlung.upg||0,gesamt:r.siedlung.upgGesamt||7,barren:r.siedlung.barren||0}),9,ink);
       if(r.siedlung&&r.siedlung.fragen?.length)paragraph(textVon("abschlusszerti.epochen-fragen",{richtig:r.siedlung.fragen.filter(Boolean).length,gesamt:r.siedlung.fragen.length}),9,ink);
       if(r.erkundet)paragraph(textVon("abschlusszerti.erkundet",{liste:r.erkundet.join(", "),n:r.erkundet.length,gesamt:6}),9,ink);
-      if(r.kapitel)paragraph(textVon("abschlusszerti.kapitel",{n:r.kapitel.n,gesamt:r.kapitel.gesamt,tiere:r.tiere?.n??0,tiereGesamt:r.tiere?.gesamt??0}),9,ink);
+      if(r.kapitel)paragraph(textVon("abschlusszerti.kapitel",{n:r.kapitel.n,gesamt:r.kapitel.gesamt,denk:r.kapitel.denk??0,tiere:r.tiere?.n??0,tiereGesamt:r.tiere?.gesamt??0}),9,ink);
     }
     const pages=doc.getPages();
     pages.forEach((p,i)=>{

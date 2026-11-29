@@ -231,6 +231,40 @@
   const tafel = lupe?.querySelector(".tafel");
   let offen = null;
 
+  // «Denk weiter»: zweite Frage zum Verstehen (Ursache, Folge, Bedeutung für die Firma). Erst nach der ersten Frage,
+  // blockiert nichts. Stand in S.geschichte2[id]: 0 = falsch versucht, 1 = sofort richtig, 2 = später richtig.
+  const DENK_BONUS = 5000;
+  const stand2 = id => (S.geschichte2 || {})[id];
+  const denkReihe = id => { const r = ["a", "b", "c"], k = KAPITEL.indexOf(id) % 3; return [...r.slice(k), ...r.slice(0, k)]; };
+  function denkkarte(id, rueck){
+    if (stand(id) < 1 || stand(id) === undefined) return "";
+    const s2 = stand2(id), geloest = s2 >= 1;
+    const knoepfe = denkReihe(id).map(w => `<button type="button" class="quiz-antwort${geloest && w === "a" ? " richtig" : ""}" data-gs-denk="${id}" data-wahl="${w}"
+      ${geloest ? "disabled" : ""}>${t(id + ".denk-" + w)}</button>`).join("");
+    const text = rueck || (geloest ? `<b>${t("denk-richtig")}</b> ${t(id + ".denk-e")}` : t("denk-einleitung", {betrag:chf(DENK_BONUS)}));
+    return `<section class="karte quiz-karte gs-denk${geloest ? " geloest" : ""}">
+      <h3>${t("denk-titel")}</h3><p class="quiz-frage">${t(id + ".denk-f")}</p>
+      <div class="quiz-antworten">${knoepfe}</div><p class="quiz-rueckmeldung${geloest ? " gut" : ""}" role="status">${text}</p></section>`;
+  }
+  function denken(b){
+    const id = b.dataset.gsDenk, w = b.dataset.wahl;
+    if (stand2(id) >= 1 || !(stand(id) >= 1)) return;
+    const karte = b.closest(".gs-denk");
+    if (w !== "a"){
+      if (stand2(id) === undefined){ (S.geschichte2 ||= {})[id] = 0; speichern(); }
+      b.disabled = true; b.classList.add("falsch");
+      karte.querySelector(".quiz-rueckmeldung").innerHTML = `<b>${t("denk-falsch")}</b> ${t(id + ".denk-h")}`;
+      karte.querySelector(".quiz-rueckmeldung").className = "quiz-rueckmeldung falsch";
+      return;
+    }
+    const sofort = stand2(id) === undefined;
+    (S.geschichte2 ||= {})[id] = sofort ? 1 : 2;
+    if (sofort){ S.kasse += DENK_BONUS; notiz(t("denk-belohnung", {kapitel:t(id + ".titel"), betrag:chf(DENK_BONUS)}), "gut"); }
+    speichern();
+    karte.outerHTML = denkkarte(id);
+    window.__erzweltErfolgFeier?.kaufTon?.();
+    seitenStand = ""; zeichnen();
+  }
   function fragekarte(id){
     const s = stand(id), geloest = s >= 1;
     const antworten = [1, 2, 3, 4].map(nr => {
@@ -301,7 +335,7 @@
         <div><h2>${t(id + ".titel")}</h2><div class="ort">${t("kapitelNr", {nr:KAPITEL.indexOf(id) + 1})} · ${t(id + ".zeit")}</div></div></div>
       ${bild(id)}
       ${erreichbar(id) && bezahlt(id) ? `<div class="karte gs-text">${[1, 2, 3].map(n => `<p>${t(id + ".t" + n)}</p>`).join("")}</div>
-      ${fragekarte(id)}${spielKarte(id)}` : sperrkarte(id)}`;
+      ${fragekarte(id)}${denkkarte(id)}${spielKarte(id)}` : sperrkarte(id)}`;
     tafel?.setAttribute("aria-label", t(id + ".titel"));
     lupe.hidden = false;
     fensterKlasse();
@@ -310,6 +344,8 @@
   document.addEventListener("click", e => {
     const k = e.target.closest && e.target.closest("[data-geschichte]");
     if (k){ kapitelZeigen(k.dataset.geschichte); return; }
+    const denk = e.target.closest && e.target.closest("[data-gs-denk]");
+    if (denk){ if (!denk.disabled) denken(denk); return; }
     const zeige = e.target.closest && e.target.closest("[data-gs-zeige]");
     if (zeige){
       lupe.querySelector(".xzu")?.click();
@@ -380,6 +416,7 @@
     .gs-sperre{display:grid;gap:10px;text-align:center}
     .gs-sperre p{margin:0;font-weight:700;line-height:1.45}
     .gs-sperre .cta{justify-self:stretch}
+    .gs-denk .quiz-antwort.falsch{text-decoration:line-through;opacity:.7}
     .gs-spiel{display:grid;gap:8px;border:2px solid #f0d79a;background:#fff8e6}
     .gs-spiel b{font-family:"Baloo 2",sans-serif;font-size:var(--f2)}
     .gs-spiel p{margin:0;font-weight:700;line-height:1.45}
@@ -395,5 +432,6 @@
   document.head.append(stil);
 
   window.__erzweltGeschichte = {version:VERSION, kapitel:KAPITEL, richtig:RICHTIG, stand, kapitelZeigen, preis, erreichbar, bezahlt, kaufen, regionOffen,
-    fortschritt:() => ({n:KAPITEL.filter(id => stand(id) >= 1).length, gesamt:KAPITEL.length})};
+    fortschritt:() => ({n:KAPITEL.filter(id => stand(id) >= 1).length, gesamt:KAPITEL.length,
+      denk:KAPITEL.filter(id => stand2(id) >= 1).length, denkSofort:KAPITEL.filter(id => stand2(id) === 1).length}), stand2};
 })();

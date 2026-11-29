@@ -56,8 +56,8 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 - [x] Performance: Ursache gefunden – nicht die Pin-Animationen, sondern die Lieferpunkte in der Weltkarte (Pass 3e)
 - [x] Spielmodi: Start in der Bronzezeit (fertiges Dorf, Bronze-Kapitel ohne Ötzi offen)
 - [x] Kapitel: Kasten «Im Spiel» – passender Ort auf der Karte (Kolwezi, Potosí, Atacama …) oder eigenes Dorf; im Nebel Knopf zur Expedition
-- [ ] Spielmodi: «Klassen-Herausforderung» (gleicher Seed für alle, Rangliste im Zertifikat) – nur mit Mattys Okay, Datenschutz prüfen
-- [ ] Kapitel: zweite Frage pro Kapitel (Verständnis statt Faktenwissen), z. B. «Was heisst das für deine Firma?»
+- [ ] Spielmodi: «Klassen-Code» – gleiche Karte für alle per Code, Vergleich im Zertifikat/an der Wandtafel, alles bleibt auf dem Gerät (keine Namen, kein Server)
+- [x] Kapitel: zweite Frage «Denk weiter» pro Kapitel (Ursache, Folge, Bedeutung für die Firma), Hinweis statt Lösung, CHF 5000 beim ersten Versuch, im Zertifikat
 - [ ] Lehrpersonen-Info: Lernziele pro Epoche, Zeitbedarf, Diskussionsfragen, Modus-Empfehlung pro Lektion
 - [ ] Performance: Bestätigung auf einem echten älteren Handy (Chrome Remote-Debugging)
 - [x] Performance: Messung Karte mit allen Pins (29.11., siehe Done 3c)
@@ -95,3 +95,4 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 - Pass 3i (29.11.2026, UI): Meldungen auf «Einfach» +2 s Grundlesezeit (kurz 8,7 s, lang 12,7 s statt 6,7/10,7 s bei Mittel/Schwer; gilt auch fürs Schrittfeedback, `meldungBasis()`); der Regler «Meldungsdauer» 50–200 % wirkt zusätzlich und gilt pro Gerät. Zeitleiste: der helle Hintergrund der Meldung läuft nach links ab (Farbe der Meldungsart), wie beim Schrittfeedback; aus bei Animationen «aus» / reduzierter Bewegung.
 - Pass 3j (29.11.2026, Tiere): alle 2 statt 3 Minuten laufender Spielzeit; in ¾ der Fälle kommt zuerst ein Tier, das im Album fehlt. Simulation (38 Tiere, 80 % angetippt): volles Album vorher ≈ 10 h, rein zufällig mit 2 min ≈ 7 h, jetzt ≈ 2 h laufende Spielzeit. Album-Text angepasst. Album gilt jetzt pro Gerät (META.tierAlbum, Matty 29.11.): neue Runden sammeln weiter; jeder Spielstand trägt eine Kopie (Export/Import), beim Laden wird zusammengeführt (höchste Anzahl gewinnt). Test in produktentwicklung.mjs.
 - Pass 4 (29.11.2026, Spielmodi + Kapitel, Branch `gamification`): Start-Wahl mit 3 Modi (neu: Bronzezeit mit fertigem Dorf aus Blockhäusern, Kupferbeil, 10 Leuten – für die zweite Lektion), Start-Wahl als Zeilen statt Spalten (360 px); jedes offene Kapitel hat einen Kasten «Im Spiel» mit Ort aus dem Spiel und Knopf «auf der Karte zeigen» (im Nebel: Expedition zeigen), Ötzi/Bronze/Eisen führen ins eigene Dorf. Neuer Test `tests/e2e/siedlung-modi.mjs` (auch im CI).
+- Pass 4b (29.11.2026): 12 Denkfragen «Denk weiter» (geschichte.js, texte `geschichte.<id>.denk-*`), Stand `S.geschichte2` (validiert), Zertifikat zählt gelöste Denkfragen; Test in siedlung-modi.mjs.
