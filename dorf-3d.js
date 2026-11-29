@@ -401,29 +401,54 @@
   }
   function mine(){
     const g = new THREE.Group();
-    const loch = box(.42, .38, .08, mat.tuer); loch.position.set(0, .19, .2); g.add(loch);
-    for (const x of [-.24, .24]){ const p = zyl(.035, .035, .44, 5, mat.stamm); p.position.set(x, .22, .24); g.add(p); }
-    const q = zyl(.04, .04, .58, 5, mat.stamm); q.rotation.z = Math.PI / 2; q.position.set(0, .44, .24); g.add(q);
-    const wagen = box(.2, .1, .14, mat.holz); wagen.position.set(.05, .08, .4); g.add(wagen);
-    for (let k = 0; k < 3; k++){ const e = new THREE.Mesh(new THREE.OctahedronGeometry(.045, 0), mat.erz); e.position.set(.0 + k * .05, .15, .4); g.add(e); }
+    // Felsbuckel mit Stollen, Holzrahmen, Erzhaufen und Karren
+    const fels = new THREE.Mesh(new THREE.DodecahedronGeometry(.48, 0), mat.stein); fels.scale.set(1.15, .75, .9); fels.position.set(0, .2, -.18); fels.castShadow = fels.receiveShadow = true; g.add(fels);
+    const fels2 = new THREE.Mesh(new THREE.DodecahedronGeometry(.28, 0), mat.steinDunkel); fels2.position.set(-.38, .12, .02); fels2.castShadow = true; g.add(fels2);
+    const loch = box(.26, .3, .1, mat.tuer); loch.position.set(.02, .15, .2); g.add(loch);
+    for (const x of [-.16, .2]) pfosten(g, x, .24, .36, .028);
+    const sturz = zyl(.03, .03, .5, 6, mat.stamm); sturz.rotation.z = Math.PI / 2; sturz.position.set(.02, .37, .24); g.add(sturz);
+    for (let k = 0; k < 6; k++){ const e = new THREE.Mesh(new THREE.OctahedronGeometry(.045 + (k % 3) * .015, 0), mat.erz); e.position.set(.36 + (k % 3) * .06 - .06, .05 + Math.floor(k / 3) * .05, .3 + (k % 2) * .05); e.rotation.y = k; e.castShadow = true; g.add(e); }
+    const karren = new THREE.Group();
+    const kasten = box(.2, .09, .13, mat.holz); kasten.position.y = .1; karren.add(kasten);
+    for (const [x, z] of [[-.07, -.075], [.07, -.075], [-.07, .075], [.07, .075]]){ const rad = zyl(.035, .035, .02, 8, mat.stamm); rad.rotation.x = Math.PI / 2; rad.position.set(x, .04, z); karren.add(rad); }
+    for (let k = 0; k < 3; k++){ const e = new THREE.Mesh(new THREE.OctahedronGeometry(.04, 0), mat.erz); e.position.set(-.05 + k * .05, .16, 0); karren.add(e); }
+    karren.position.set(-.18, 0, .42); karren.rotation.y = .4; g.add(karren);
+    for (const z of [.3, .55]){ const sch = box(.5, .015, .02, mat.stamm); sch.position.set(-.1, .008, z); sch.rotation.y = .4; g.add(sch); }
+    const pickel = zyl(.01, .01, .24, 4, mat.stamm); pickel.position.set(.32, .1, .08); pickel.rotation.set(.3, 0, .9); g.add(pickel);
     return g;
   }
   function ofen(){
     const g = new THREE.Group();
-    const k = new THREE.Mesh(new THREE.SphereGeometry(.28, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat.ofen); k.castShadow = k.receiveShadow = true; g.add(k);
-    const s = zyl(.07, .08, .3, 8, mat.ofen); s.position.y = .36; g.add(s);
-    const glut = new THREE.Mesh(new THREE.CircleGeometry(.08, 10), mat.glut); glut.position.set(0, .09, .27); g.add(glut);
-    g.userData.rauch = .65;
+    // Lehm-Schachtofen mit Glut, Blasebälge aus Leder, Holzkohle, Gussstein mit Barren
+    const schacht = zyl(.16, .24, .5, 10, mat.ofen); schacht.position.set(-.08, .25, -.06); g.add(schacht);
+    const rand = zyl(.17, .17, .05, 10, mat.erde); rand.position.set(-.08, .51, -.06); g.add(rand);
+    const loch = new THREE.Mesh(new THREE.CircleGeometry(.07, 10), mat.glut); loch.position.set(-.08, .1, .175); loch.rotation.x = -.12; loch.userData.einzeln = true; g.add(loch);
+    const glutOben = new THREE.Mesh(new THREE.CircleGeometry(.12, 10), mat.glut); glutOben.rotation.x = -Math.PI / 2; glutOben.position.set(-.08, .535, -.06); glutOben.userData.einzeln = true; g.add(glutOben);
+    for (const [x, w] of [[-.4, .5], [.22, -.4]]){ const balg = new THREE.Mesh(new THREE.SphereGeometry(.09, 8, 6), mat.reh); balg.scale.set(1.3, .55, 1); balg.position.set(x, .06, .05); balg.rotation.y = w; balg.castShadow = true; g.add(balg);
+      const rohr = zyl(.015, .015, .22, 5, mat.ofen); rohr.rotation.z = Math.PI / 2; rohr.position.set(x + (x < 0 ? .15 : -.15), .08, .02); g.add(rohr); }
+    for (let k = 0; k < 7; k++){ const kohle = new THREE.Mesh(new THREE.DodecahedronGeometry(.04, 0), mat.kopf); kohle.position.set(.3 + (k % 3) * .06, .03 + Math.floor(k / 3) * .04, -.25 + (k % 2) * .05); g.add(kohle); }
+    const guss = box(.24, .06, .16, mat.steinDunkel); guss.position.set(.28, .03, .3); g.add(guss);
+    for (const x of [.22, .34]){ const barren = box(.08, .03, .05, mat.kupfer); barren.position.set(x, .075, .3); g.add(barren); }
+    const amboss = box(.12, .1, .1, mat.stein); amboss.position.set(-.4, .05, .32); g.add(amboss);
+    g.userData.rauch = .62;
     return g;
   }
   function handel(){
     const g = new THREE.Group();
-    for (const [x, z] of [[-.34, -.18], [.34, -.18], [-.34, .18], [.34, .18]]){ const p = zyl(.025, .025, .5, 5, mat.stamm); p.position.set(x, .25, z); g.add(p); }
-    const t = box(.76, .04, .44, mat.holz); t.position.y = .26; g.add(t);
-    const d = dach(.84, .2, .52, mat.rot); d.position.y = .5; d.rotation.y = Math.PI / 2; g.add(d);
-    const k1 = box(.12, .06, .08, mat.kupfer); k1.position.set(-.18, .31, 0); g.add(k1);
-    const k2 = box(.12, .06, .08, mat.zinn); k2.position.set(.02, .31, 0); g.add(k2);
-    const sack = new THREE.Mesh(new THREE.IcosahedronGeometry(.07, 0), mat.ernte); sack.position.set(.2, .33, 0); g.add(sack);
+    // Marktstand mit gestreiftem Stoffdach, Waren, Säcken, Krügen
+    for (const [x, z] of [[-.36, -.2], [.36, -.2], [-.36, .2], [.36, .2]]) pfosten(g, x, z, .5, .025);
+    for (let k = 0; k < 6; k++){ const streifen = box(.135, .025, .52, k % 2 ? mat.stoff : mat.rot); streifen.position.set(-.34 + k * .135, .52, 0); streifen.rotation.x = -.12; g.add(streifen); }
+    for (let k = 0; k < 6; k++){ const lasche = box(.13, .07, .01, k % 2 ? mat.stoff : mat.rot); lasche.position.set(-.34 + k * .135, .47, .27); g.add(lasche); }
+    const tisch = box(.74, .04, .36, mat.holz); tisch.position.y = .24; g.add(tisch);
+    for (const [x, z] of [[-.33, -.15], [.33, -.15], [-.33, .15], [.33, .15]]) pfosten(g, x, z, .23, .018);
+    for (let k = 0; k < 3; k++){ const b = box(.1, .035, .06, k % 2 ? mat.zinn : mat.kupfer); b.position.set(-.24 + k * .11, .278, .05); g.add(b); }
+    const b2 = box(.1, .035, .06, mat.kupfer); b2.position.set(-.18, .313, .05); g.add(b2);
+    for (const [x, z, sc] of [[.15, .02, 1], [.26, -.06, .8]]){ const krug = new THREE.Mesh(new THREE.SphereGeometry(.055 * sc, 8, 6), mat.ofen); krug.scale.y = 1.3; krug.position.set(x, .32 * (sc > .9 ? 1 : .98), z); krug.castShadow = true; g.add(krug);
+      const hals = zyl(.022 * sc, .03 * sc, .05 * sc, 6, mat.ofen); hals.position.set(x, .32 + .08 * sc, z); g.add(hals); }
+    for (const [x, z] of [[.48, .25], [.52, .05], [-.5, .28]]){ const sack = new THREE.Mesh(new THREE.IcosahedronGeometry(.08, 0), mat.ernte); sack.scale.set(1, 1.15, 1); sack.position.set(x, .08, z); sack.castShadow = true; g.add(sack);
+      const knoten = zyl(.02, .03, .04, 5, mat.ernte); knoten.position.set(x, .18, z); g.add(knoten); }
+    const waage = zyl(.006, .006, .2, 4, mat.stamm); waage.rotation.z = Math.PI / 2; waage.position.set(.0, .4, -.05); g.add(waage);
+    for (const x of [-.09, .09]){ const schale = zyl(.035, .025, .01, 8, mat.kupfer); schale.position.set(x, .34, -.05); g.add(schale); }
     return g;
   }
   function bruecke(){
@@ -773,14 +798,34 @@
     const f = FARBEN[an ? "winter" : "sommer"];
     for (const k of ["l", "g", "w", "d", "b", "f", "e", "h", "nebel"]) mat[k].color.copy(lin(f[k]));
     mat.seiteNebel.color.copy(lin(an ? "#d0dbe0" : "#c3d2d9"));
-    nadelMat.forEach((m, k) => m.color.copy(lin(f.nadel[k]))); laubMat.color.copy(lin(f.laub));
+    nadelMat.forEach((m, k) => m.color.copy(lin(f.nadel[k])));
     if (schneeKappen) schneeKappen.visible = an;
     mat.gras.color.copy(lin(an ? "#c9d4cc" : "#6f9a3e")); mat.grasHell.color.copy(lin(an ? "#dfe6e2" : "#9bbd4f")); mat.busch.color.copy(lin(an ? "#a9b9ad" : "#4b8a37"));
     mat.fleck.color.copy(lin(an ? "#d5dcdf" : "#a98b57")); mat.sand.color.copy(lin(an ? "#e4e9ec" : "#e6d4a2"));
     gebGruppe.traverse(o => { if (o.userData.schnee) o.visible = an; });
     mat.wasser.color.copy(lin(an ? "#6aa6c9" : "#3f95c9"));
-    szene.background.copy(lin(f.himmel)); szene.fog.color.copy(szene.background);
-    sonne.color.copy(lin(an ? "#eef3ff" : "#ffe2b8"));
+
+  }
+
+  /* ---------- Licht je Jahreszeit: Sommer hell, gegen Ende warm-golden mit buntem Laub, Winter kühl-blau ---------- */
+  const STIMMUNG = {
+    sommer:{sonne:"#ffe2b8", si:1.25, himmel:"#a9cbd8", oben:"#e8f4ff", laub:"#4f9a3c"},
+    herbst:{sonne:"#ffbd78", si:1.12, himmel:"#c7c3a6", oben:"#ffe6c8", laub:"#c9812c"},
+    winter:{sonne:"#e3ecff", si:1.05, himmel:"#c9dbe3", oben:"#e4eeff", laub:"#9aa58f"}};
+  const _c1 = new THREE.Color(), _c2 = new THREE.Color();
+  let herbstAnteil = 0;
+  function stimmung(s, dt){
+    const winter = !!istWinter, f = s && s.jahr >= 0 && s.jahr <= 1 ? s.jahr : 0;
+    const h = winter ? 0 : Math.min(1, Math.max(0, (f - .62) / .3));
+    const k = Math.min(1, dt * 1.5);
+    herbstAnteil += (h - herbstAnteil) * k;
+    const a = winter ? STIMMUNG.winter : STIMMUNG.sommer, b = winter ? STIMMUNG.winter : STIMMUNG.herbst, m = winter ? 0 : herbstAnteil;
+    const misch = (x, y, ziel, w = 1) => { _c1.copy(lin(x)).lerp(_c2.copy(lin(y)), m * w); ziel.lerp(_c1, k); };
+    misch(a.sonne, b.sonne, sonne.color);
+    sonne.intensity += ((a.si + (b.si - a.si) * m) - sonne.intensity) * k;
+    misch(a.himmel, b.himmel, szene.background, .8); szene.fog.color.copy(szene.background);
+    misch(a.oben, b.oben, hell.color);
+    misch(a.laub, b.laub, laubMat.color);
   }
 
   /* ---------- Kamera: von Süden, leicht schräg, passt das Erkundete ein ---------- */
@@ -887,6 +932,7 @@
     const t = uhr.elapsedTime, s = A().zustand3d();
     if (schmutzig){ schmutzig = false; aufbauenAusZustand(); kameraFuehren(0, erstesBild); erstesBild = false; }
     winterSetzen(s.winter);
+    stimmung(s, dt);
     bildGleiten(dt);
     kameraFuehren(dt);
     // Auswahl
@@ -985,7 +1031,7 @@
   `;
   document.head.append(stil);
 
-  window.__erzweltDorf3d = {neu:() => { schmutzig = true; }, zoom:z => { zoom = Math.min(1.8, Math.max(.45, z)); }, info:() => ({aktiv, stufe, webgl, calls:renderer?.info.render.calls || 0, dreiecke:renderer?.info.render.triangles || 0, effekte:effekte.length, wolken:wolken.size, rollen:leute.map(m => m.userData.rolle.split(":")[0] + (m.userData.phase ? "/" + m.userData.phase : "")), zeiger:zeigerObj.filter(g => g.visible).length, gelaende:gelaende.length, gebaeude:gebaut.size, winter:!!istWinter, schnee:!!schneeKappen?.visible}),
+  window.__erzweltDorf3d = {neu:() => { schmutzig = true; }, zoom:z => { zoom = Math.min(1.8, Math.max(.45, z)); }, info:() => ({aktiv, stufe, webgl, herbst:Math.round(herbstAnteil * 100) / 100, laub:"#" + (laubMat?.color.clone().convertLinearToSRGB().getHexString() || ""), calls:renderer?.info.render.calls || 0, dreiecke:renderer?.info.render.triangles || 0, effekte:effekte.length, wolken:wolken.size, rollen:leute.map(m => m.userData.rolle.split(":")[0] + (m.userData.phase ? "/" + m.userData.phase : "")), zeiger:zeigerObj.filter(g => g.visible).length, gelaende:gelaende.length, gebaeude:gebaut.size, winter:!!istWinter, schnee:!!schneeKappen?.visible}),
     feldBei, bildschirmVon:i => { if (!renderer) return null; const p = pos(i); p.y = hoehe[i] || .34; p.project(kamera); const r = leinwand.getBoundingClientRect();
       return [r.left + (p.x + 1) / 2 * r.width, r.top + (1 - p.y) / 2 * r.height]; }};
 })();

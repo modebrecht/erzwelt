@@ -55,9 +55,10 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 - [x] Dorf 3D – Leute arbeiten sichtbar (zum Wald laufen, Holz tragen, am Brunnen/Feld), nicht nur ums Feuer
 - [x] Dorf 3D – Lichtungen voller gleicher Baumstümpfe → weniger und gemischt (Gras, Blumen, Steine); Ufer mit Sand/Schaum
 - [x] Dorf 3D – Kamera gleitet weich, wenn das Panel aufgeht; nach dem Bauen kurz zum neuen Gebäude
-- [ ] Feuer-Panel ist eine Textwand → Überblick mit Symbolen (Wasser, Nahrung, Platz, Holz: ✓/✗)
-- [ ] Meldungen: Warnungen oben, Freude (Zuzug) als kleiner Hinweis unten mit Namen
-- [ ] Licht je Jahreszeit (Herbst warm, Winter kalt-blau); Messung auf einem älteren Schul-Tablet
+- [x] Feuer-Panel ist eine Textwand → Überblick mit Symbolen (Wasser, Nahrung, Platz, Holz: ✓/✗)
+- [x] Meldungen: Warnungen oben, Freude (Zuzug) als kleiner Hinweis unten mit Namen
+- [x] Licht je Jahreszeit (Herbst warm, Winter kalt-blau)
+- [ ] Messung auf einem älteren Schul-Tablet
 - [x] Didaktik: Produktpreise – als Packs verkauft (Mainboard 5er, Konsole 3er, TV/Akku 2er), Preis pro Gerät realistisch, Balance gleich
 - [x] Didaktik: `marktBewegen()` – war schon in didactic-model.js abgeschaltet (keine wirkungslosen Preisänderungen)
 - [x] Balance Einfach: Ziel CHF 1 Mio laufendes Geschäft
@@ -122,3 +123,4 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 - Dorf 3D (Branch dorf-3d, 29.11.2026): Gebäude neu modelliert (Strohdach mit Lagen, Giebel zur Kamera, Brunnen aus Steinen mit Winde, Feld mit Ähren und Zaun, Lager mit Holzstapel, Stall mit Zaun und Tieren, Speicher auf Stelzen, Räucherhaus mit Fischen, Jägerzelt), je Gebäude ein Mesh pro Material; Fäll-Ring mit Beil, Späne, Baum kippt; Gebäude wächst mit Staub; «+Holz/+Nahrung» fliegt zum Zähler
 - Dorf 3D (Branch dorf-3d, 29.11.2026): Wolkendecke über dem Nebel (weiche Wolken, ziehen beim Aufdecken weg); Leute mit Rollen: am Feuer, an besetzten Gebäuden (bücken, Holzfäller hackt), Fäller laufen zum Baum, hacken, tragen Scheite zum Lager
 - Dorf 3D (Branch dorf-3d, 29.11.2026): Lichtungen gemischt (Gras in zwei Tönen, Blumen, Büsche, Erdflecken, wenige Stümpfe, Steingruppen), Ufer mit Sand, Kieseln, Schilf und Gischt; Bildmitte gleitet beim Panel auf/zu, Kamera schwenkt zu einem neuen Gebäude am Rand
+- Dorf 3D (Branch dorf-3d, 29.11.2026): Feuer-Panel als Überblick mit vier Häkchen-Kacheln (Wasser, Nahrung, Holz, Platz); Freude-Meldungen unten als kleiner Hinweis, Warnungen oben rot; Licht je Jahreszeit (Herbst golden mit buntem Laub, Winter kühl) mit weichen Übergängen; Bronzezeit-Gebäude neu (Mine mit Stollen, Karren und Erz; Schachtofen mit Blasebälgen, Holzkohle, Gussstein; Marktstand mit Stoffdach, Barren, Krügen, Säcken)

@@ -803,13 +803,14 @@
 
   // Überblick fürs Feuer-Panel: Wachsen, Vorrat, wer arbeitet, Werkzeug
   function ueberblick(){
-    const z = Z(), p = personal();
-    const grund = wachsGrund(), zeigen = z.epoche >= 2 || aktuellerSchritt() >= 3;
-    const wachs = !zeigen ? "" : `<p class="sd-klein sd-wachs-info${grund ? " stopp" : ""}">${grund ? t(grund) : t("naechste-person", {s:Math.max(1, Math.ceil(stufe().wachsenS - z.wachsen))})}</p>`;
+    const z = Z(), p = personal(), voll = z.leute >= platz(), zeigen = z.epoche >= 2 || aktuellerSchritt() >= 3;
+    const kachel = (ikon, ok, text) => `<span class="sd-check${ok ? "" : " nein"}">${IKON[ikon]}<b aria-hidden="true">${ok ? "✓" : "✗"}</b><small>${text}</small></span>`;
+    const grund = wachsGrund();
+    const wachs = `<p class="sd-klein sd-wachs-info${grund ? " stopp" : ""}">${grund ? t(grund) : t("naechste-person", {s:Math.max(1, Math.ceil(stufe().wachsenS - z.wachsen))})}</p>`;
     const ueber = z.nahrung > vorratSchutz() + 1;
-    const vorrat = !zeigen ? "" : `<p class="sd-klein sd-vorrat${ueber ? " stopp" : ""}">${t(ueber ? "vorrat-verdirbt" : "vorrat-ok", {schutz:vorratSchutz()})}</p>`;
-    return `${wachs}${vorrat}<p class="sd-klein">${p.frei > 0 || !p.stellen ? t("arbeiter", {besetzt:Math.min(z.leute, p.stellen), frei:p.frei}) : t("ohne-arbeiter")}
-      · ${t("werkzeug", {axt:t("axt." + z.axt), faktor:String(axtFaktor()).replace(".", ",")})}</p>`;
+    return `<p class="sd-check-titel">${t("check-titel")}</p><div class="sd-checks">${kachel("wasser", z.wasser > 0, t("check.wasser"))}${kachel("nahrung", z.nahrung > 0, t("check.nahrung"))}${kachel("holz", z.holz > 0, t("check.holz"))}${kachel("leute", !voll, voll ? t("check.voll") : t("check.platz", {n:platz() - z.leute}))}</div>
+      ${zeigen ? wachs : ""}${ueber ? `<p class="sd-klein sd-vorrat stopp">${t("vorrat-verdirbt", {schutz:vorratSchutz()})}</p>` : ""}
+      <p class="sd-klein">${p.frei > 0 || !p.stellen ? t("arbeiter", {besetzt:Math.min(z.leute, p.stellen), frei:p.frei}) : t("ohne-arbeiter")} · ${t("werkzeug", {axt:t("axt." + z.axt), faktor:String(axtFaktor()).replace(".", ",")})}</p>`;
   }
   let panelStand = "";
   function panelZeichnen(){
@@ -834,7 +835,7 @@
       if (MIT_PERSON.includes(g)) status = p.besetzt.has(i) ? "" : `<p class="sd-warn">${t("geb.ohne-person")}</p>`;
       if (g === "holzfaeller" && !nachbarn(i).some(j => "wd".includes(typ(j)))) status += `<p class="sd-warn">${t("geb.kein-wald")}</p>`;
       if (g === "jaeger") status += `<p class="sd-klein">${t("geb.jaeger-wald", {wald:waldUm(i), prozent:Math.round(jagdAnteil(i) * 100)})}</p>`;
-      if (g === "lager" || g === "feuer") status += `<p class="sd-klein">${t("lager-stand", {holz:Math.floor(z.holz), platz:holzPlatz()})}</p>`;
+      if (g === "lager") status += `<p class="sd-klein">${t("lager-stand", {holz:Math.floor(z.holz), platz:holzPlatz()})}</p>`;
       if (g === "speicher" || g === "raeucher") status += `<p class="sd-klein">${t("vorrat-stand", {n:Math.floor(z.nahrung), schutz:vorratSchutz()})}</p>`;
       const proMin = f => Math.max(1, Math.round(WERTE.verbrauch.feuer * stufe().verbrauch * f * 60));
       // Ertrag pro Minute (nur wenn besetzt) und nächste Verbesserung mit Vorher/Nachher
@@ -862,7 +863,8 @@
       }
       if (g !== "feuer") status += `<button type="button" class="sd-abbau${abbauFrage === i ? " frage" : ""}" data-sd-tun="abbauen">${t(abbauFrage === i ? "abbauen-frage" : "abbauen", {holz:abbauHolz(g)})}${MIT_PERSON.includes(g) && p.besetzt.has(i) ? t("abbauen-person") : ""}</button>`;
       const gName = g === "huette" ? hausBild(g, istPfahlbau(i)) : g;
-      html = `<h3>${t("geb." + gName)}</h3><p>${t("geb." + gName + "-info", {nahrung:WERTE.handelNahrung, fisch:Math.round(WERTE.pfahlFisch * 60), schutz:WERTE.speicherPlus, holzMin:Math.round(WERTE.raeucherHolz * 60 * 10) / 10, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus, holz:proMin(1), winter:proMin(stufe().winter), heizen:proMin(stufe().winter * WERTE.huetteHeizen), platz:hausPlatz()})}</p>${status}`;
+      html = g === "feuer" ? `<h3>${t("geb.feuer")} · ${dorf()}</h3>${status}<p class="sd-klein sd-feuer-info">${t("geb.feuer-kurz", {holz:proMin(1), winter:proMin(stufe().winter)})}</p>`
+        : `<h3>${t("geb." + gName)}</h3><p>${t("geb." + gName + "-info", {nahrung:WERTE.handelNahrung, fisch:Math.round(WERTE.pfahlFisch * 60), schutz:WERTE.speicherPlus, holzMin:Math.round(WERTE.raeucherHolz * 60 * 10) / 10, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus, holz:proMin(1), winter:proMin(stufe().winter), heizen:proMin(stufe().winter * WERTE.huetteHeizen), platz:hausPlatz()})}</p>${status}`;
     } else if (i >= 0 && "wd".includes(typ(i))){
       const imAuftrag = z.liste.includes(i), dicht = typ(i) === "d";
       html = `<h3>${t(dicht ? "dichter-wald" : "wald", {holz:WERTE.ertrag[typ(i)]})}</h3>` + (!faellbar(i, err) ? `<p>${t("zu-weit")}</p>`
@@ -1545,7 +1547,21 @@
     .sd-bau:disabled{opacity:.55}
     .sd-meldung{position:absolute;left:4px;right:4px;top:4px;z-index:3;padding:9px 12px;border-radius:12px;
       background:#0b3648f2;color:#fff;font-weight:700;border-left:5px solid #f5b73d;box-shadow:0 4px 12px #0005;font-size:calc(14px*var(--fs,1))}
-    .sd-meldung.gut{border-left-color:#2fbe7e}.sd-meldung.warn{border-left-color:#e0504a}
+    .sd-meldung.gut{border-left-color:#2fbe7e}
+    .sd-meldung.gut{top:auto;bottom:46px;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);border-left:0;border-radius:999px;
+      padding:7px 14px 7px 10px;background:#fffaf0f2;color:#1d5a30;box-shadow:0 4px 14px #0004;display:flex;align-items:center;gap:6px;animation:sd-toast .35s ease-out}
+    .sd-meldung.warn{background:#7d2620f2;border-left-color:#ffb4ad}
+    @keyframes sd-toast{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+    .sd-check-titel{margin:2px 0 4px!important;font-size:calc(12px*var(--fs,1))!important;color:#5f5547}
+    .sd-checks{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:6px}
+    .sd-check{display:grid;justify-items:center;gap:0;padding:5px 2px 4px;border-radius:10px;background:#e3f2e6;border:1.5px solid #9fd3ab;position:relative}
+    .sd-check svg{width:20px;height:20px}
+    .sd-check b{position:absolute;top:-6px;right:-4px;width:17px;height:17px;border-radius:50%;background:#2fbe7e;color:#fff;font-size:11px;line-height:17px;text-align:center}
+    .sd-check small{font-size:calc(10.5px*var(--fs,1));font-weight:800;color:#1d5a30;text-align:center;line-height:1.15}
+    .sd-check.nein{background:#fbe6e3;border-color:#eaa69e}
+    .sd-check.nein b{background:#d2483f}
+    .sd-check.nein small{color:#a3322a}
+    .sd-feuer-info{margin-top:4px!important}.sd-meldung.warn{border-left-color:#e0504a}
     .sd-zeitsprung{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:#06202ef2}
     .sd-zeitsprung[hidden]{display:none}
     .sd-zs-karte{max-width:420px;background:var(--papier,#fffaf0);color:#192f36;border-radius:20px;padding:20px;text-align:center;animation:sdZeit .8s ease-out both}
@@ -1564,6 +1580,7 @@
     .sd-frage .sd-rueck:empty{display:none}
     .sd-jahreszeit{position:absolute;left:8px;bottom:8px;z-index:3;display:flex;align-items:center;gap:4px;padding:3px 9px 3px 5px;border-radius:999px;background:#0b231bcc;color:#fff;font-size:calc(12px*var(--fs,1));font-weight:700;pointer-events:none}
     .sd-jahreszeit[hidden]{display:none}
+    .sd-meldung[hidden]{display:none!important}
     .sd-jahreszeit svg{width:18px;height:18px}
     .sd-jahreszeit span{opacity:.8;font-variant-numeric:tabular-nums}
     /* Kompaktes HUD: oben eine schlanke Leiste, unten eine Bauleiste – möglichst viel Karte */
@@ -1627,7 +1644,7 @@
     const z = Z(), err = erreicht();
     return {err, typ:z.typ, geb:z.geb, sicht:heute ? new Set(Array.from({length:N}, (_, k) => k)) : sichtbar(err), epoche:z.epoche, heute, besuch,
       wild, kunde:z.kunde, auswahl, liste:z.liste, arbeit:z.arbeit, winter:istWinter(), leute:z.leute, seed:z.seed,
-      sammelbar:i => sammelbar(i, err) && nussBereit(i), kann:i => faellbar(i, err) || baubar(i, err) || minebar(i, err), zeiger:zeiger().felder,
+      sammelbar:i => sammelbar(i, err) && nussBereit(i), kann:i => faellbar(i, err) || baubar(i, err) || minebar(i, err), zeiger:zeiger().felder, jahr:jahrLaeuft() ? imJahr() / WERTE.sommerS : -1,
       ...(() => { const p = personal(); return {besetzt:[...p.besetzt], frei:p.frei}; })()};
   }
   window.__erzweltSiedlung = {version:VERSION, werte:WERTE, zustand3d, zeiger:() => zeiger(), bauListe:() => bauListe(), bild:i => bild(i), pfahlbau:i => istPfahlbau(i), START, SP, ZE, pruefen, starten, neu, neueKarte, erreicht:() => erreicht(), personal:() => personal(),
