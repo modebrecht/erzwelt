@@ -127,6 +127,14 @@ for (const width of [320, 360, 844, 390]) {
       ? Math.abs(quest.left - 10) < 1 && Math.abs(quest.right - (document.getElementById('spiel').getBoundingClientRect().right - 10)) < 1
       : Math.abs(quest.left - pause.left) < 1 && Math.abs(quest.right - settings.right) < 1;
   }, null, { timeout: 5000 });
+  // Erst warten, bis Schrift und HUD stillstehen; danach die harte Prüfung mit Details.
+  await page.waitForFunction(() => {
+    const rect = selector => document.querySelector(selector).getBoundingClientRect();
+    const values = rect('.hudwerte'), history = rect('#toast-history-control'), settings = rect('#einstauf');
+    const center = box => box.top + box.height / 2;
+    return Math.abs(center(values) - center(settings)) <= 1 && Math.abs(center(history) - center(settings)) <= 1 &&
+      values.left >= 0 && values.right <= history.left && settings.right <= innerWidth;
+  }, null, { timeout: 4000 }).catch(() => {});
   await page.evaluate(async () => {
     await document.fonts.ready;
     const rect = selector => document.querySelector(selector).getBoundingClientRect();

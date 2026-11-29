@@ -74,7 +74,11 @@
     @keyframes chipRein{0%,12%{opacity:0;transform:translateX(-25px) scale(.75)}24%{opacity:1}68%{opacity:1}84%,100%{opacity:0;transform:translateX(58px) scale(.55)}}
     .fabrikmaschine{position:relative;z-index:3;width:78px;height:70px;display:grid;place-items:center}
     .fabrikmaschine svg{width:76px;height:64px;overflow:visible}
-    .fabrikrad{transform-origin:center}
+    .fabrikrad{transform-box:fill-box;transform-origin:center}
+    .fabrikarm{transform-box:view-box;transform-origin:62px 43px}
+    .fabrik-prozess.aktiv .fabrikarm{animation:armNick 1.6s ease-in-out infinite}
+    @keyframes armNick{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(6deg)}}
+    @media(prefers-reduced-motion:reduce){.fabrik-prozess.aktiv .fabrikarm{animation:none}}
     .fabrik-prozess.aktiv .fabrikrad{animation:prozessDreh 2.1s linear infinite}
     .fabriklicht{opacity:.35}
     .fabrik-prozess.aktiv .fabriklicht{animation:fabrikBlink 1.1s steps(2,end) infinite}
@@ -110,13 +114,20 @@
     </svg>`;
   }
 
+  /* Fertigung: Montagestrasse – Förderband mit Werkstück, Roboterarm, Zahnrad, Kontrolllicht */
   function fabrikSvg(){
     return `<svg viewBox="0 0 82 68" aria-hidden="true">
-      <path d="M8 59V27l18 10V27l18 10V18l28 14v27z" fill="#c98b58" stroke="#8d5a34" stroke-width="2.5" stroke-linejoin="round"/>
-      <rect x="15" y="45" width="11" height="14" rx="2" fill="#f8e7c7"/><rect x="51" y="39" width="12" height="20" rx="2" fill="#f8e7c7"/>
-      <g class="fabrikrad" transform="translate(39 48)"><circle r="10" fill="#fff3d9" stroke="#7b664d" stroke-width="2"/><path d="M0-7V7M-7 0H7M-5-5 5 5M5-5-5 5" stroke="#7b664d" stroke-width="2"/></g>
-      <circle class="fabriklicht" cx="65" cy="26" r="4" fill="#2fbe7e"/>
-      <path d="M60 18V8h8v14" fill="#8d5a34"/>
+      <path d="M4 58V20l12-8v8l12-8v8l12-8v8l12-8v8l12-8v8l12-8v46z" fill="#f1e2c8" stroke="#c98b58" stroke-width="2.2" stroke-linejoin="round"/>
+      <g transform="translate(15 33)"><g class="fabrikrad"><circle r="7" fill="#fff3d9" stroke="#7b664d" stroke-width="2"/><path d="M0-5V5M-5 0H5M-3.5-3.5 3.5 3.5M3.5-3.5-3.5 3.5" stroke="#7b664d" stroke-width="1.6"/></g></g>
+      <circle class="fabriklicht" cx="70" cy="26" r="3.5" fill="#2fbe7e"/>
+      <rect x="4" y="50" width="74" height="8" rx="3" fill="#59656b"/>
+      ${[10,22,34,46,58,70].map(x=>`<circle cx="${x}" cy="54" r="2.4" fill="#9aa7b0"/>`).join("")}
+      <rect x="28" y="44" width="18" height="6" rx="1.5" fill="#2f8a5f"/><rect x="34" y="42" width="6" height="3" fill="#1d262b"/>
+      <circle cx="31" cy="47" r="1" fill="#f5cd55"/><circle cx="43" cy="47" r="1" fill="#f5cd55"/>
+      <rect x="56" y="43" width="12" height="7" rx="1.5" fill="#d4922a"/>
+      <g class="fabrikarm"><path d="M62 43 L56 28 L42 34" fill="none" stroke="#f5b73d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="62" cy="43" r="3.4" fill="#d4922a"/><circle cx="56" cy="28" r="3" fill="#d4922a"/>
+        <path d="M42 34 V40 M39 40 H45 M39 40 V43 M45 40 V43" stroke="#59656b" stroke-width="2" stroke-linecap="round"/></g>
     </svg>`;
   }
 

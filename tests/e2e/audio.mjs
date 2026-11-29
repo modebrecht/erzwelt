@@ -62,6 +62,7 @@ await page.locator('[data-musik-wahl="3"]').click();
 await page.waitForFunction(() => window.__erzweltAudio.zustand().laeuft);
 
 // Schleife: am Ende beginnt die Fassung von vorne
+await page.waitForFunction(() => Number.isFinite(window.__erzweltAudio.element().duration));
 await page.evaluate(() => { const a = window.__erzweltAudio.element(); a.currentTime = a.duration - 0.5; });
 await page.waitForTimeout(2000);
 const schleife = await page.evaluate(() => ({t:window.__erzweltAudio.element().currentTime, paused:window.__erzweltAudio.element().paused}));

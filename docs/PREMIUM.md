@@ -22,19 +22,19 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 | Texte (DE) | 8 | KI-Floskeln, Jargon, «Tier» → «Stufe»; Ortsinfos 28.11. faktengeprüft; Wissen + Quests in texte.de.js |
 | Balance Einfach | 7 | Ziel CHF 1 Mio laufendes Geschäft: Tutorial-Kette allein ≈ 16 von 24 Monaten |
 | GFX readability | 7 | nicht systematisch geprüft |
-| Performance | ? | noch nicht gemessen |
+| Performance | 7 | 29.11. gemessen: Spiel-Logik billig (≤ 1 Tick/s, ~10 ms Skript pro 3 s); Karte ziehen kostet Zeichnen, nicht JS |
 | Sound / Musik | 6 | 3 Titel, SFX; Musik startet erst nach Wahl |
 | Language | 3 | nur Deutsch (bewusst) |
 
 ## Asset ratings (worst first – a pass replaces from the top)
 | Asset | Kind | Rating | Why |
 |---|---|---|---|
-| Fabrik-Ablauf: Maschine (fabrikSvg) | SVG | 6 | allgemeine Fabrik, gleich für alle Produkte |
 | Karten-Pins (Rohstoff-Kreis mit Symbol) | UI | 7 | klar, aber nur Kürzel (Cu, Li …) |
 | Raffinerie-Ablauf | Szene | 7 | Erz → Anlage → Barren + Abraum |
 | Rohstoffquelle (szeneMine) | Szene | 7 | Erzschichten in Rohstofffarbe |
 | Geschichte · alle 12 | SVG | 7–8 | Pass 2o/3/3b: Ötzi, Bronze, Eisen (Rennofen, Amboss, Werkzeuge), Gold (Lydische Löwenmünze, Waage), Goldküste, Potosí, Kongo (Zeitachse Kautschuk → Kupfer → Kobalt), Seltene Erden, Chile, Konflikt, Lithium (Becken, Flamingo), Schweiz (8: echtes Resultat) |
 | Produktbilder (7) | SVG | 7 | eigene Motive mit Pack-Marke |
+| Fabrik-Ablauf: Maschine (fabrikSvg) | SVG | 7–8 | Pass 3c: Montagestrasse – Förderband mit Platine, Roboterarm (schwenkt bei Produktion), Zahnrad, Kontrolllicht |
 
 ## Backlog (highest impact per hour first)
 - [x] Didaktik: Produktpreise – als Packs verkauft (Mainboard 5er, Konsole 3er, TV/Akku 2er), Preis pro Gerät realistisch, Balance gleich
@@ -48,10 +48,11 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 - [x] UI: Markt zeigt nur Produkte mit Fabrik (Rest unter «Alle Produkte ›»)
 - [x] UI: lange Wissensfelder (Geologie 3,3 / Löhne 2,9 / Fabrik 2,6 Bildschirme) – Tabellen zuklappbar
 - [x] UI: Feldkarten (Marke rutscht in eigene Zeile, Balken unbeschriftet) und Wissens-Quest-Karte (Titel abgeschnitten)
-- [ ] Test: gameplay.mjs «HUD controls do not fit» schlägt selten nach Viewport-Wechsel fehl – auf waitForFunction umstellen
+- [x] Test: gameplay.mjs «HUD controls do not fit» – wartet jetzt per waitForFunction; audio.mjs wartet auf geladene Musiklänge
 - [x] UI: Blätter vermessen (öffnen per Pin-Tipp): Quelle neu 0,9 / eigen 2,7; Raffinerie neu 1,1 / eigen 1,7; Fabrik neu 3,2 / mit Linien 5,1 → 2,2 (Katalog zugeklappt)
 - [ ] GFX: Handy-Screenshots der vollsten Momente (Etappenabschluss, viele Meldungen)
-- [ ] Performance: Messung Karte mit allen Pins, Landschaft «voll»
+- [x] Performance: Messung Karte mit allen Pins (29.11., siehe Done 3c)
+- [ ] Performance: Karte ziehen auf einem echten älteren Handy messen (Chrome Remote-Debugging, Performance-Tab) – die Sandbox zeichnet ohne Grafikchip, ihre Zeichen-Zahlen sind nicht übertragbar. Verdacht: zwei kartengrosse Wellen-Ebenen (`.karten-wellen .welle`, 1150×644 × Zoom × Pixeldichte). Gegenmittel bereit: beim Ziehen pausieren (`#sicht.zieht`).
 
 ## Done
 - Pass 1 (27.11.2026, Didaktik): Raffinerie-Kapazität halbiert, damit «Nicht der Abbau ist der Engpass, sondern die Raffination» im Spiel stimmt (Containerstau, Raffinerie-Ausbau und Ladungsplanung wirken jetzt); Formeln in Wissen um Ausbau und Schwierigkeit ergänzt; Containerstau-Text erklärt die Ursache. Vorher am selben Tag: Ziel Einfach = laufendes Geschäft, Ladekabel 10er-Pack, Anstellen ohne Einmalkosten, Zeit steht bei offenen Fenstern, Texte ohne KI-Floskeln, Monatsübersicht.
@@ -76,3 +77,4 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 - Pass 2o (28.11.2026, GFX): SVG-Audit (Noten im Asset-Table). Neu: Bronze (Barren → Tiegel), Ötzi (Figur mit Beil), Chile (Tagebau), Potosí (Silber im Fels), Kongo (Grube), Rohstoffquelle mit Erzschichten in Rohstofffarbe (Clip auf Bergform, damit nichts «davor schwebt»). Nächster Kandidat: Raffinerie-Ablauf.
 - Pass 3 (28.11.2026, «SVG improve»): Raffinerie-Ablauf neu (Erz = Gestein mit Körnern, Anlage mit glühendem Metall, Barren, Abraum-Haufen; Farbe = Material schon beim ersten Zeichnen); Geschichte Seltene Erden, Konflikt, Schweiz neu (Schweiz mit Abstimmungsresultat, geprüft: SRF/Swissvotes). Nächste: Fabrik-Szene oben, Eisen/Gold/Lithium/Kongo.
 - Pass 3b (28.11.2026): Geschichte Eisen, Gold, Kongo, Lithium neu (alle 12 Bilder jetzt 7–8); Kongo-Text auf «fast drei Viertel» (USGS 2026) angeglichen. Eintrag «Fabrik-Szene oben» gestrichen – existiert nicht mehr (Fabrik-Ablauf ersetzt sie).
+- Pass 3c (29.11.2026): Fabrik-Maschine neu als Montagestrasse (Förderband, Platine, Roboterarm schwenkt nur bei laufender Produktion, reduced-motion aus). Performance gemessen (390 px, 4× CPU-Drossel, spätes Spiel mit allen Standorten): Karte still 16,7 ms/Bild; Spiel läuft max. 50 ms Median; Ziehen + Spiel 67 ms, davon JS nur ~1 % (Rest Zeichnen in der Sandbox-Software). Pan ist schon gebündelt (1 Transform pro Bild, Pins nur bei Zoom). Testflakes HUD und Audio auf Warten-auf-Bedingung umgestellt.
