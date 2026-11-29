@@ -36,7 +36,8 @@
       wissenTotal:WISSEN.length, verbesserungen:Object.values(S.perks).filter(Boolean).length,
       // Epochen (siedlung.js, nebel.js), Geschichte und Tieralbum
       siedlung:S.siedlung ? {leute:S.siedlung.maxLeute, gefaellt:S.siedlung.gefaellt, axt:textVon("siedlung.axt." + S.siedlung.axt),
-        bronze:Math.floor(S.siedlung.bronzeGesamt || 0), epoche:S.siedlung.epoche} : null,
+        bronze:Math.floor(S.siedlung.bronzeGesamt || 0), epoche:S.siedlung.epoche,
+        fragen:S.siedlung.fragen ? Object.values(S.siedlung.fragen).flat().filter(v => typeof v === "boolean") : []} : null,
       erkundet:S.nebel ? S.nebel.offen.map(n => textVon("nebel.region." + n)) : null,
       kapitel:window.__erzweltGeschichte?.fortschritt?.() || null,
       tiere:window.__erzweltTiere?.fortschritt?.() || null
@@ -164,6 +165,7 @@
       heading(textVon("abschlusszerti.geschichte-erkundung"),80);
       if(r.siedlung)paragraph(textVon("abschlusszerti.siedlung",r.siedlung),9,ink);
       if(r.siedlung&&r.siedlung.bronze>0)paragraph(textVon("abschlusszerti.bronze",r.siedlung),9,ink);
+      if(r.siedlung&&r.siedlung.fragen?.length)paragraph(textVon("abschlusszerti.epochen-fragen",{richtig:r.siedlung.fragen.filter(Boolean).length,gesamt:r.siedlung.fragen.length}),9,ink);
       if(r.erkundet)paragraph(textVon("abschlusszerti.erkundet",{liste:r.erkundet.join(", "),n:r.erkundet.length,gesamt:6}),9,ink);
       if(r.kapitel)paragraph(textVon("abschlusszerti.kapitel",{n:r.kapitel.n,gesamt:r.kapitel.gesamt,tiere:r.tiere?.n??0,tiereGesamt:r.tiere?.gesamt??0}),9,ink);
     }

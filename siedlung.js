@@ -526,12 +526,14 @@
       melden(t("axt-neu", {axt:t("axt.3"), faktor:"2,5"}), "gut"); window.__erzweltErfolgFeier?.kaufTon?.();
       speichern(); alles(); return;
     }
-    if (was === "bronzezeit"){ zeitsprungZeigen("bronzezeit"); return; }
+    if (was === "bronzezeit"){ fragenZeigen("1", 0); return; }
     if (was === "bronzezeit-los"){
       z.epoche = 2; ebene.querySelector(".sd-zeitsprung").hidden = true;
       gezeichnet = ""; aufgabeStand = ""; panelStand = ""; speichern(); alles(); return;
     }
-    if (was === "zeitsprung"){ zeitsprungZeigen(); return; }
+    if (was === "zeitsprung"){ fragenZeigen("2", 0); return; }
+    if (was === "antwort"){ antworten(wert); return; }
+    if (was === "frage-weiter"){ const f = frage; frage = null; f.nr + 1 < FRAGEN[f.ep] ? fragenZeigen(f.ep, f.nr + 1) : zeitsprungZeigen(f.ep === "1" ? "bronzezeit" : undefined); return; }
     if (was === "besuch-ende"){ besuchEnde(); return; }
     if (was === "gegenwart"){ beenden(); return; }
   }
@@ -660,6 +662,42 @@
     auswahl = -1; warnung = {}; gezeichnet = ""; panelStand = ""; aufgabeStand = "";
     tempoSetzen(0); speichern();
   }
+  /* ---------- Fragen vor dem Zeitsprung ----------
+     Kurze Lernkontrolle zu dem, was das Kind im Dorf selbst erlebt hat. Falsch = Hinweis und nochmals,
+     kein Abzug. Gespeichert wird nur, ob die erste Wahl richtig war (fürs Zertifikat). */
+  const FRAGEN = {"1":2, "2":3};
+  let frage = null;
+  function fragenZeigen(ep, nr){
+    const el = ebene.querySelector(".sd-zeitsprung"), k = `frage.${ep}.${nr + 1}.`;
+    const wahl = ["a", "b", "c"].sort(() => Math.random() - .5);
+    frage = {ep, nr, erst:true};
+    el.innerHTML = `<div class="sd-zs-karte sd-frage"><small>${t("frage-kopf", {nr:nr + 1, n:FRAGEN[ep]})}</small><h2>${t(k + "f")}</h2>
+      <div class="sd-wahl">${wahl.map(w => `<button type="button" data-sd-tun="antwort" data-wert="${w}">${t(k + w)}</button>`).join("")}</div>
+      <p class="sd-rueck" aria-live="polite"></p></div>`;
+    el.hidden = false;
+  }
+  function antworten(w){
+    if (!frage) return;
+    const el = ebene.querySelector(".sd-zeitsprung"), k = `frage.${frage.ep}.${frage.nr + 1}.`, rueck = el.querySelector(".sd-rueck");
+    const z = Z(), richtig = w === "a";
+    if (frage.erst){
+      z.fragen = z.fragen || {};
+      (z.fragen[frage.ep] = z.fragen[frage.ep] || [])[frage.nr] = richtig;
+      frage.erst = false;
+    }
+    const b = el.querySelector(`[data-wert="${w}"]`);
+    if (!richtig){
+      b.disabled = true; b.classList.add("falsch");
+      rueck.innerHTML = `<b>${t("frage-falsch")}</b> ${t(k + "h")}`;
+      return;
+    }
+    el.querySelectorAll(".sd-wahl button").forEach(x => { x.disabled = true; });
+    b.classList.add("richtig");
+    rueck.innerHTML = `<b>${t("frage-richtig")}</b> ${t(k + "e")}`;
+    rueck.insertAdjacentHTML("afterend", `<button type="button" class="sd-knopf" data-sd-tun="frage-weiter">${t("frage-weiter")}</button>`);
+    window.__erzweltErfolgFeier?.kaufTon?.();
+    speichern();
+  }
   function zeitsprungZeigen(art){
     const el = ebene.querySelector(".sd-zeitsprung");
     el.innerHTML = art === "bronzezeit"
@@ -756,6 +794,8 @@
     if (!Number.isInteger(x.leute) || x.leute < 0 || x.leute > 200 || !Number.isInteger(x.maxLeute) || x.maxLeute > 200) return false;
     if (!Number.isInteger(x.axt) || x.axt < 0 || x.axt >= WERTE.axt.length) return false;
     if (!zahlOk(x.wachsen, 0, 100) || !zahlOk(x.zeit, 0, 1e7) || !Number.isInteger(x.gefaellt) || x.gefaellt < 0) return false;
+    if (x.fragen !== undefined && (!x.fragen || typeof x.fragen !== "object" || Array.isArray(x.fragen) ||
+      Object.entries(x.fragen).some(([ep, l]) => !["1", "2"].includes(ep) || !Array.isArray(l) || l.length > 5 || l.some(v => v !== null && typeof v !== "boolean")))) return false;
     if (typeof x.aktiv !== "boolean" || typeof x.fertig !== "boolean" || ![1, 2].includes(x.epoche) || x.v !== VERSION || !Number.isInteger(x.seed)) return false;
     return true;
   }
@@ -838,6 +878,14 @@
     .sd-zs-karte h2{font-family:"Baloo 2",sans-serif;margin:4px 0 8px}
     .sd-zs-karte p{line-height:1.5;font-weight:600;margin:0 0 14px}
     .sd-zs-karte p.sd-vergleich{text-align:left}
+    .sd-frage h2{font-size:calc(19px*var(--fs,1));line-height:1.25}
+    .sd-wahl{display:grid;gap:8px;margin:12px 0 10px}
+    .sd-wahl button{min-height:48px;padding:10px 12px;border-radius:14px;border:2px solid #e3d7bf;background:#fff;color:#192f36;font:inherit;font-weight:700;text-align:left;line-height:1.3}
+    .sd-wahl button.falsch{border-color:#e07a5f;background:#fdece7;color:#8a3b28;text-decoration:line-through}
+    .sd-wahl button.richtig{border-color:#3f9a5b;background:#e5f5e9;color:#1d5a30}
+    .sd-wahl button:disabled{opacity:1}
+    .sd-frage .sd-rueck{min-height:1.5em;text-align:left;margin:0 0 10px}
+    .sd-frage .sd-rueck:empty{display:none}
     @keyframes sdZeit{from{opacity:0;transform:scale(.92);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
     .sd-startwahl{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
     .sd-startwahl small{grid-column:1/-1;font-weight:800;color:var(--grau,#6b6255)}
@@ -848,5 +896,5 @@
   document.head.append(stil);
 
   window.__erzweltSiedlung = {version:VERSION, werte:WERTE, pruefen, starten, neu, neueKarte, erreicht:() => erreicht(), personal:() => personal(),
-    schritt:dt => schritt(dt), wildZeigen:(i, art) => { wild = {i, art, rest:WERTE.wildDa}; gezeichnet = ""; }, wild:() => wild, tun, feldTippen, aktuellerSchritt:() => schritte()[aktuellerSchritt()][0], START, N};
+    schritt:dt => schritt(dt), wildZeigen:(i, art) => { wild = {i, art, rest:WERTE.wildDa}; gezeichnet = ""; }, wild:() => wild, tun, feldTippen, aktuellerSchritt:() => schritte()[aktuellerSchritt()][0], fragen:FRAGEN, START, N};
 })();

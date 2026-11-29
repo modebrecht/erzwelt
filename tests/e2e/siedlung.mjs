@@ -61,7 +61,18 @@ await page.locator('#lupe .xzu').click();
 await page.waitForFunction(() => S.siedlung.axt === 2, null, {timeout:3000});
 
 // Epoche 2: «rund 1000 Jahre später» → Bronzezeit auf derselben Karte
+// Vorher kurze Fragen zum Dorf: falsch → Hinweis, nochmals; richtig → Erklärung, weiter
 await page.locator('.sd-aufgabe [data-sd-tun="bronzezeit"]').click();
+await page.locator('.sd-frage [data-wert="b"]').click();
+assert.equal(await page.locator('.sd-frage [data-wert="b"]').isDisabled(), true);
+assert.match(await page.locator('.sd-rueck').textContent(), /Nicht ganz/);
+assert.equal(await page.locator('[data-sd-tun="frage-weiter"]').count(), 0, 'Weiter erst nach richtiger Antwort');
+const fragen = async n => { for (let k = 0; k < n; k++){
+  await page.locator('.sd-frage [data-wert="a"]').click();
+  assert.match(await page.locator('.sd-rueck').textContent(), /Richtig/);
+  await page.locator('[data-sd-tun="frage-weiter"]').click();
+} };
+await fragen(2);
 await page.locator('[data-sd-tun="bronzezeit-los"]').click();
 assert.equal(await page.evaluate(() => S.siedlung.epoche), 2);
 assert.equal(await page.locator('.sd-metall').isVisible(), true);
@@ -96,6 +107,9 @@ assert.equal(await page.evaluate(() => __erzweltSiedlung.pruefen(JSON.parse(JSON
 
 // Zeitsprung → Gegenwart: Siedlung weg, Hauptspiel läuft, Tutorial bei Schritt 1
 await page.locator('.sd-aufgabe [data-sd-tun="zeitsprung"]').click();
+assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.sd-frage')).display !== 'none'), true, 'Lernkontrolle vor dem Zeitsprung');
+await fragen(3);
+assert.deepEqual(await page.evaluate(() => S.siedlung.fragen), {1:[false, true], 2:[true, true, true]});
 await page.locator('[data-sd-tun="gegenwart"]').click();
 await page.waitForFunction(() => document.getElementById('siedlung').hidden && tempo > 0);
 assert.equal(await page.evaluate(() => S.siedlung.fertig), true);
@@ -149,7 +163,8 @@ const zert = await page.evaluate(() => __erzweltCertificate.report());
 assert.equal(zert.siedlung.leute >= 3, true);
 assert.deepEqual(zert.erkundet, ['Europa', 'Afrika']);
 assert.equal(zert.kapitel.n, 3);
+assert.deepEqual(zert.siedlung.fragen, [false, true, true, true, true]);
 
 assert.deepEqual(errors, []);
 await browser.close();
-console.log('PASS Siedlung: Start-Wahl, Fällen, Bauen, Prüfung, Ötzi, Bronzezeit (Mine, Ofen, Handel, Bronze 9:1), Bronze-/Eisen-Kapitel, Zeitsprung, Nebel + Expedition Afrika, Jäger/Wild, Expeditions-Hinweis, +CHF, Holzlager, Dorf besuchen, Zertifikat');
+console.log('PASS Siedlung: Start-Wahl, Fällen, Bauen, Prüfung, Ötzi, Fragen vor den Zeitsprüngen, Bronzezeit (Mine, Ofen, Handel, Bronze 9:1), Bronze-/Eisen-Kapitel, Zeitsprung, Nebel + Expedition Afrika, Jäger/Wild, Expeditions-Hinweis, +CHF, Holzlager, Dorf besuchen, Zertifikat');

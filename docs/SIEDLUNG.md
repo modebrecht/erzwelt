@@ -43,5 +43,11 @@ Geschichte der Rohstoffe als Epochen; jede Epoche wird über ein Geschichtskapit
 ## Didaktische Prüfung (29.11.2026)
 Korrigiert: Zeitsprung nach der Eisenzeit «rund 2800 Jahre» (vorher fälschlich 5000); Jäger-Text ohne falsche Ursache («darum wurden sie Bauern») – stattdessen Ötzis letzte Mahlzeit (Steinbock, Hirsch, Einkorn); Kupferbeil «eines der ersten» statt «das erste» Metallwerkzeug; «Jungsteinzeit»; Holzkohle im Schmelzofen; «Erz = Gestein mit Metall»; Brücke Mine → Ofen (wie Raffinerie) → Metall; Europa «fördert wenig» statt «fast nichts»; China «verarbeitet bei vielen Elektronik-Rohstoffen den grössten Teil»; Bewilligung: Rohstoffe gehören den Ländern; Zeitsprung-Karte vergleicht Dorf · Bronze · Smartphone.
 
+## Fragen vor den Zeitsprüngen (Lernkontrolle)
+- Vor «rund 1000 Jahre später» 2 Fragen, vor «rund 2800 Jahre später» 3 Fragen – zu dem, was das Kind im Dorf selbst erlebt hat (Vorräte, Kupferbeil, Handel/Zinn, Schmelzofen, Kette Mine → Verarbeitung → Produkt).
+- Falsch: Antwort durchgestrichen, Hinweis ohne Lösung, nochmals wählen (kein Abzug). Richtig: kurze Erklärung, «Weiter».
+- Gespeichert wird nur, ob die erste Wahl stimmte (`S.siedlung.fragen`); das Zertifikat zeigt «x von 5 beim ersten Versuch richtig».
+- Für die Lehrperson: Die drei Geschichts-Kapitel (Ötzi, Bronze, Eisen) sind Pflicht für den Fortschritt. Für schwache Leser lohnt es sich, sie gemeinsam zu lesen oder vorzulesen; die Fragen eignen sich danach als Klassengespräch.
+
 ## Nächste Schritte
 - Danach: «+CHF» über Fabriken, Auftragsbrett, sichtbar wachsende Standorte.
