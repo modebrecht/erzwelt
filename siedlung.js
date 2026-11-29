@@ -24,11 +24,11 @@
   const SP = 8, ZE = 12, N = SP * ZE;          // Spalten, Zeilen, Felder
   const R = 24, W3 = Math.sqrt(3) * R;          // Sechseck-Radius (spitz oben)
   const TYPEN = "wdglbfe";                      // Wald, dicht, Wiese (grass), Lichtung, Bach, Fels, Erz im Fels
-  const GEBAEUDE = ["feuer", "huette", "brunnen", "feld", "jaeger", "holzfaeller", "lager", "mine", "ofen", "handel", "stall"];
+  const GEBAEUDE = ["feuer", "huette", "brunnen", "feld", "jaeger", "holzfaeller", "lager", "mine", "ofen", "handel", "stall", "speicher", "raeucher"];
   const MIT_PERSON = ["brunnen", "feld", "jaeger", "stall", "holzfaeller", "mine", "ofen", "handel"];
   const WERTE = {
     start:{holz:15, wasser:15, nahrung:15, leute:3},
-    kosten:{huette:20, brunnen:12, feld:15, jaeger:12, stall:25, holzfaeller:25, lager:15, mine:30, ofen:25, handel:20},
+    kosten:{huette:20, brunnen:12, feld:15, jaeger:12, stall:25, holzfaeller:25, lager:15, speicher:20, raeucher:25, mine:30, ofen:25, handel:20},
     lagerBasis:60, lagerPlus:100,
     arbeit:{w:14, d:22}, ertrag:{w:8, d:13},
     brunnen:.55, brunnenBach:1.5, feld:.45, holzfaellerArbeit:.6,
@@ -49,7 +49,11 @@
     // zum Hortfund (je CHF 5000, höchstens 20 Barren)
     stall:.35, upgFaktor:1.5, hundS:2.5, barrenBronze:5, barrenNahrung:15, hortCHF:5000, hortMax:20,
     // Einladen am Feuer: Nahrung (steigt um 5 pro Einladung, höchstens 60) + Wasser → sofort 1 Person
-    einladenNahrung:20, einladenPlus:5, einladenMax:60, einladenWasser:10
+    einladenNahrung:20, einladenPlus:5, einladenMax:60, einladenWasser:10,
+    // Vorräte: bis vorratBasis (+ Speicher, Räucherhaus) ist Nahrung sicher gelagert, der Rest verdirbt –
+    // im Sommer schneller als im Winter. Räucherhaus braucht etwas Holz; Salz (Bronzezeit) verdoppelt es.
+    // Pfahlbau: Hütte am Wasser, fischt ein wenig ohne Person.
+    vorratBasis:30, speicherPlus:50, raeucherPlus:50, raeucherHolz:.02, verderbSommer:.008, verderbWinter:.002, pfahlFisch:.08
   };
   // Dorfnamen (Vorschlag beim Start) und Namen für neue Leute (erfunden; echte Namen aus der Steinzeit kennt man nicht)
   const DORFNAMEN = ["Bachwil", "Eibenau", "Birkenhof", "Steinach", "Erlenbach", "Seewil", "Haselberg", "Moosrain"];
@@ -63,12 +67,14 @@
   // Verbesserungen je Gebäudeart (gelten für alle Gebäude dieser Art). Kosten in Holz, Nahrung oder Bronze.
   const UPG = [
     {id:"eimer", geb:"brunnen", ep:1, kosten:{holz:15}},
-    {id:"pflug", geb:"feld", ep:1, kosten:{holz:25}},
+    {id:"pflug", geb:"feld", ep:1, kosten:{holz:25}, braucht:"rind"},
+    {id:"rind", geb:"stall", ep:1, kosten:{holz:15, nahrung:20}},
     {id:"bogen", geb:"jaeger", ep:1, kosten:{holz:20}},
     {id:"hund", geb:"jaeger", ep:1, kosten:{holz:15, nahrung:15}, nach:"bogen"},
     {id:"feuersetzen", geb:"mine", ep:2, kosten:{holz:30}},
     {id:"blasebalg", geb:"ofen", ep:2, kosten:{bronze:10}},
-    {id:"wagen", geb:"handel", ep:2, kosten:{bronze:10}}
+    {id:"wagen", geb:"handel", ep:2, kosten:{bronze:10}},
+    {id:"salz", geb:"raeucher", ep:2, kosten:{barren:1}}
   ];
   // Schwierigkeit (Matty, 29.11.2026): Startvorrat, Verbrauch, Wachsen; Feuerholz im Winter +50 % / +100 % / +200 %
   const STUFEN = {
@@ -179,13 +185,15 @@
     if (g === "brunnen") return {art:"wasser", n:WERTE.brunnen * (nachbarn(i).some(j => typ(j) === "b") ? WERTE.brunnenBach : 1) * mal("eimer", extra)};
     if (g === "feld") return {art:"nahrung", n:istWinter() && !sommer ? 0 : WERTE.feld * mal("pflug", extra)};
     if (g === "jaeger") return {art:"nahrung", n:WERTE.jaeger * jagdAnteil(i) * mal("bogen", extra)};
-    if (g === "stall") return {art:"nahrung", n:WERTE.stall};
+    if (g === "stall") return {art:"nahrung", n:WERTE.stall * mal("rind", extra)};
     if (g === "holzfaeller") return {art:"holz", n:WERTE.holzfaellerArbeit * axtFaktor() * WERTE.ertrag.w / WERTE.arbeit.w};
     if (g === "mine") return {art:"erz", n:WERTE.mine * mal("feuersetzen", extra)};
     if (g === "ofen") return {art:"kupfer", n:WERTE.ofen * mal("blasebalg", extra)};
     if (g === "handel") return {art:"zinn", n:1 / handelS(extra)};
     return null;
   }
+  const istPfahlbau = i => geb(i) === "huette" && nachbarn(i).some(j => typ(j) === "b");
+  const vorratSchutz = () => WERTE.vorratBasis + WERTE.speicherPlus * anzahl("speicher") + WERTE.raeucherPlus * anzahl("raeucher") * (hat("salz") ? 2 : 1);
   const naechstesUpg = g => UPG.find(u => u.geb === g && u.ep <= Z().epoche && !hat(u.id) && (!u.nach || hat(u.nach)));
   const leisten = k => Object.entries(k).every(([r, n]) => (Z()[r] || 0) >= n);
   const abbauHolz = g => Math.floor((WERTE.kosten[g] || 0) / 2);
@@ -336,6 +344,20 @@
       <g transform="translate(6 -6)"><ellipse cx="0" cy="0" rx="4" ry="2.6" fill="#9c7a55"/><path d="M3 -1 l2.4 -1.6 l.6 2.4Z" fill="#9c7a55"/>
         <path d="M4.6 -2.4 Q3.4 -6 1.6 -5.4" fill="none" stroke="#5e4a36" stroke-width=".9" stroke-linecap="round"/><path d="M-2 2.4 v2.4 M2 2.4 v2.4" stroke="#5e4a36" stroke-width="1"/>
         <path d="M5.4 0 l.4 1.8" stroke="#5e4a36" stroke-width=".7"/></g></symbol>
+    <symbol id="sd-pfahlbau" viewBox="-24 -24 48 48"><path d="M-17 12 q4 -2.4 8 0 t8 0 t8 0 t8 0" stroke="#bfe6fb" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <g stroke="#6b4a2b" stroke-width="2" stroke-linecap="round"><path d="M-9 2 V13 M-3 2 V12 M3 2 V13 M9 2 V12"/></g>
+      <rect x="-13" y="0" width="26" height="3.4" rx="1" fill="#8a6038"/>
+      <rect x="-9" y="-9" width="18" height="10" rx="1.5" fill="#b07b4a"/><path d="M-13 -7 L0 -19 L13 -7Z" fill="#d6a54e"/><path d="M-13 -7 L0 -19 L0 -7Z" fill="#c4913e"/>
+      <path d="M-9 -11 h18 M-5 -15 h10" stroke="#a9772f" stroke-width=".9"/><rect x="-2.5" y="-5.5" width="5" height="6.5" rx="2.5" fill="#5a3a1c"/></symbol>
+    <symbol id="sd-speicher" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="12" ry="3" fill="#0002"/>
+      <g stroke="#6b4a2b" stroke-width="2" stroke-linecap="round"><path d="M-7 4 V12 M7 4 V12 M0 4 V12"/></g>
+      <rect x="-10" y="-6" width="20" height="11" rx="2" fill="#c99a5b" stroke="#8a6038" stroke-width=".8"/><path d="M-13 -5 L0 -16 L13 -5Z" fill="#d6b45a"/><path d="M-13 -5 L0 -16 L0 -5Z" fill="#c4a04a"/>
+      <g fill="#f0cf62" stroke="#a7802f" stroke-width=".6"><ellipse cx="-4" cy="0" rx="1.4" ry="2.4" transform="rotate(-20 -4 0)"/><ellipse cx="0" cy="-.6" rx="1.4" ry="2.4"/><ellipse cx="4" cy="0" rx="1.4" ry="2.4" transform="rotate(20 4 0)"/></g></symbol>
+    <symbol id="sd-raeucher" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="13" ry="3" fill="#0002"/>
+      <rect x="-10" y="-3" width="20" height="14" rx="1.5" fill="#7d5a3a"/><path d="M-13 -2 L0 -13 L13 -2Z" fill="#5a3a1c"/>
+      <g stroke="#3d2a18" stroke-width=".8"><path d="M-6 1 v3 M0 1 v3 M6 1 v3"/></g>
+      <g fill="#b5523f"><ellipse cx="-6" cy="6" rx="2" ry="3"/><ellipse cx="0" cy="6.4" rx="2.2" ry="3.2"/><ellipse cx="6" cy="6" rx="2" ry="3"/></g>
+      <g fill="#e8eef0" opacity=".85"><circle cx="2" cy="-15" r="2.4"/><circle cx="5" cy="-19" r="3"/><circle cx="1" cy="-22" r="2.2"/></g></symbol>
     <symbol id="sd-lager" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="15" ry="3" fill="#0002"/>
       <path d="M-14 -6 L0 -14 L14 -6Z" fill="#8a6038"/><path d="M-12 -6 V11 M12 -6 V11" stroke="#6b4a2b" stroke-width="2.2"/>
       <g fill="#a57240" stroke="#6b4a2b" stroke-width=".7"><circle cx="-7" cy="8" r="3.2"/><circle cx="0" cy="8" r="3.2"/><circle cx="7" cy="8" r="3.2"/>
@@ -375,14 +397,14 @@
       <div class="sd-werte sd-metall" hidden>${["erz", "kupfer", "zinn", "bronze", "barren"].map(k =>
           `<span class="sd-wert sd-${k}" title="${t(k)}">${IKON[k]}<b data-sd="${k}">0</b></span>`).join("")}</div>
       <section class="sd-aufgabe" aria-live="polite"></section>
-      <div class="sd-brett"><div class="sd-meldung" role="status" hidden></div><div class="sd-jahreszeit" hidden></div><svg class="sd-leben" aria-hidden="true"></svg><svg viewBox="0 0 ${(W3 * (SP + .5)).toFixed(1)} ${(1.5 * R * (ZE - 1) + 2 * R).toFixed(1)}" role="img" aria-label="${t("titel")}"></svg></div>
+      <div class="sd-brett"><div class="sd-meldung" role="status" hidden></div><div class="sd-jahreszeit" hidden></div><svg class="sd-leben" aria-hidden="true"></svg><svg class="sd-feldkarte" viewBox="0 0 ${(W3 * (SP + .5)).toFixed(1)} ${(1.5 * R * (ZE - 1) + 2 * R).toFixed(1)}" role="img" aria-label="${t("titel")}"></svg></div>
       <section class="sd-panel"></section>
       <div class="sd-zeitsprung" hidden></div>`;
     document.getElementById("spiel").append(ebene);
     const einst = ebene.querySelector(".sd-einst");
     einst.innerHTML = typeof IK !== "undefined" ? IK.zahnrad : "⚙";
     einst.addEventListener("click", () => document.getElementById("einstauf")?.click());
-    ebene.querySelector(".sd-brett svg:not(.sd-leben)").addEventListener("click", e => {
+    ebene.querySelector(".sd-brett > svg.sd-feldkarte").addEventListener("click", e => {
       const f = e.target.closest("[data-i]");
       if (f) feldTippen(+f.dataset.i);
     });
@@ -407,7 +429,7 @@
       if (sieht){
         const grund = ty === "e" ? (z.epoche >= 2 && !g ? "e" : "f") : (g ? "l" : ty);
         html += `<use href="#sd-${grund}" x="-24" y="-24" width="48" height="48"/>`;
-        if (g) html += `<use href="#sd-${g}" x="-28" y="-29" width="56" height="56"/>`;
+        if (g) html += `<use href="#sd-${g === "huette" && istPfahlbau(i) ? "pfahlbau" : g}" x="-28" y="-29" width="56" height="56"/>`;
         if (g && UPG.some(u => u.geb === g && hat(u.id))) html += `<use href="#sd-upg-marke" x="8" y="-20" width="12" height="12"/>`;
         if (z.liste.includes(i) || z.arbeit[i]){
           const anteil = Math.min(1, (z.arbeit[i] || 0) / WERTE.arbeit[ty]);
@@ -418,7 +440,7 @@
       } else html += `<use href="#sd-nebel" x="-24" y="-24" width="48" height="48"/>`;
       html += `<polygon class="sd-rand" points="${HEX}"/></g>`;
     }
-    const svg = ebene.querySelector(".sd-brett svg:not(.sd-leben)");
+    const svg = ebene.querySelector(".sd-brett > svg.sd-feldkarte");
     svg.innerHTML = html;
     // Kamera folgt dem Erkundeten: sichtbare Felder plus ein Nebelring, mindestens 5 Felder breit
     const rand = new Set(sicht); for (const i of sicht) for (const j of nachbarn(i)) rand.add(j);
@@ -502,6 +524,7 @@
     ebene.querySelector(".sd-wasser").classList.toggle("leer", z.wasser <= 0);
     ebene.querySelector(".sd-nahrung").classList.toggle("leer", z.nahrung <= 0);
     ebene.querySelector(".sd-holz").classList.toggle("leer", z.holz <= 0);
+    ebene.querySelector(".sd-nahrung").classList.toggle("verdirbt", z.nahrung > vorratSchutz() + 1);
     // Jahreszeit oben links auf dem Brett, Schnee im Winter
     const jz = ebene.querySelector(".sd-jahreszeit"), laeuft = jahrLaeuft() && !besuch, winter = laeuft && istWinter();
     jz.hidden = !laeuft;
@@ -562,6 +585,7 @@
       if (g === "holzfaeller" && !nachbarn(i).some(j => "wd".includes(typ(j)))) status += `<p class="sd-warn">${t("geb.kein-wald")}</p>`;
       if (g === "jaeger") status += `<p class="sd-klein">${t("geb.jaeger-wald", {wald:waldUm(i), prozent:Math.round(jagdAnteil(i) * 100)})}</p>`;
       if (g === "lager" || g === "feuer") status += `<p class="sd-klein">${t("lager-stand", {holz:Math.floor(z.holz), platz:holzPlatz()})}</p>`;
+      if (g === "speicher" || g === "raeucher") status += `<p class="sd-klein">${t("vorrat-stand", {n:Math.floor(z.nahrung), schutz:vorratSchutz()})}</p>`;
       const proMin = f => Math.max(1, Math.round(WERTE.verbrauch.feuer * stufe().verbrauch * f * 60));
       // Ertrag pro Minute (nur wenn besetzt) und nächste Verbesserung mit Vorher/Nachher
       const e = ertrag(i), proMinute = (extra, sommer) => Math.round(ertrag(i, extra, sommer).n * 60);
@@ -570,9 +594,10 @@
       if (fertig.length) status += `<p class="sd-klein sd-hat">${fertig.map(u => "✓ " + t("upg." + u.id)).join(" · ")}</p>`;
       const u = naechstesUpg(g);
       if (u){
-        const wirkung = u.id === "hund" ? t("upg.hund-wirkung") : e ? t("upg-wirkung", {vorher:proMinute(undefined, true), nachher:proMinute(u.id, true), art:t(e.art)}) : "";
+        const fehlt = u.braucht && !hat(u.braucht);
+        const wirkung = fehlt ? t("upg-braucht." + u.braucht) : ["hund", "salz"].includes(u.id) ? t("upg." + u.id + "-wirkung") : e ? t("upg-wirkung", {vorher:proMinute(undefined, true), nachher:proMinute(u.id, true), art:t(e.art)}) : "";
         status += `<div class="sd-upg"><div><b>${t("upg-titel", {name:t("upg." + u.id)})}</b><small>${t("upg." + u.id + "-info")}</small><small class="sd-upg-wirkung">${wirkung}</small></div>
-          <button type="button" class="sd-knopf" data-sd-tun="upg" data-wert="${u.id}" ${leisten(u.kosten) ? "" : "disabled"}>${kostenText(u.kosten)}</button></div>`;
+          <button type="button" class="sd-knopf" data-sd-tun="upg" data-wert="${u.id}" ${leisten(u.kosten) && !fehlt ? "" : "disabled"}>${kostenText(u.kosten)}</button></div>`;
       }
       if (g === "ofen") status += `<div class="sd-upg"><div><b>${t("barren-titel", {n:z.barren || 0})}</b><small>${t("barren-info", {bronze:WERTE.barrenBronze})}</small></div>
           <button type="button" class="sd-knopf" data-sd-tun="barren" ${z.bronze >= WERTE.barrenBronze ? "" : "disabled"}>${t("barren-giessen-kurz", {bronze:WERTE.barrenBronze})}</button></div>`;
@@ -585,20 +610,22 @@
           <button type="button" class="sd-abbau" data-sd-tun="name-aendern">${t("name-aendern", {dorf:dorf()})}</button>`;
       }
       if (g !== "feuer") status += `<button type="button" class="sd-abbau${abbauFrage === i ? " frage" : ""}" data-sd-tun="abbauen">${t(abbauFrage === i ? "abbauen-frage" : "abbauen", {holz:abbauHolz(g)})}${MIT_PERSON.includes(g) && p.besetzt.has(i) ? t("abbauen-person") : ""}</button>`;
-      html = `<h3>${t("geb." + g)}</h3><p>${t("geb." + g + "-info", {nahrung:WERTE.handelNahrung, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus, holz:proMin(1), winter:proMin(stufe().winter), heizen:proMin(stufe().winter * WERTE.huetteHeizen)})}</p>${status}`;
+      const gName = g === "huette" && istPfahlbau(i) ? "pfahlbau" : g;
+      html = `<h3>${t("geb." + gName)}</h3><p>${t("geb." + gName + "-info", {nahrung:WERTE.handelNahrung, fisch:Math.round(WERTE.pfahlFisch * 60), schutz:WERTE.speicherPlus, holzMin:Math.round(WERTE.raeucherHolz * 60 * 10) / 10, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus, holz:proMin(1), winter:proMin(stufe().winter), heizen:proMin(stufe().winter * WERTE.huetteHeizen)})}</p>${status}`;
     } else if (i >= 0 && "wd".includes(typ(i))){
       const imAuftrag = z.liste.includes(i);
       html = `<h3>${t(typ(i) === "d" ? "dichter-wald" : "wald", {holz:WERTE.ertrag[typ(i)]})}</h3>` + (faellbar(i, err)
         ? `<button type="button" class="sd-knopf${imAuftrag ? " zweit" : ""}" data-sd-tun="faellen" data-wert="${i}">${imAuftrag ? t("faellen-stopp") : t("faellen")}</button>`
         : `<p>${t("zu-weit")}</p>`);
     } else if (i >= 0 && baubar(i, err)){
-      const liste = z.epoche >= 2 ? ["brunnen", "feld", "jaeger", "stall", "huette", "holzfaeller", "lager", "ofen", "handel"] : ["brunnen", "feld", "jaeger", "stall", "huette", "holzfaeller", "lager"];
+      const liste = z.epoche >= 2 ? ["brunnen", "feld", "jaeger", "stall", "huette", "holzfaeller", "lager", "speicher", "raeucher", "ofen", "handel"]
+        : ["brunnen", "feld", "jaeger", "stall", "huette", "holzfaeller", "lager", "speicher", "raeucher"];
       html = `<h3>${t(typ(i) === "g" ? "wiese" : "lichtung")}</h3><div class="sd-bauen${liste.length > 4 ? " viele" : ""}">` + liste.map(g => {
         const k = WERTE.kosten[g], fehlt = Math.ceil(k - z.holz);
-        const bach = g === "brunnen" && nachbarn(i).some(j => typ(j) === "b");
+        const amWasser = nachbarn(i).some(j => typ(j) === "b"), bach = g === "brunnen" && amWasser;
         return `<button type="button" class="sd-bau" data-sd-tun="bauen" data-wert="${g}" ${fehlt > 0 ? "disabled" : ""}>
-          <svg viewBox="-24 -24 48 48" aria-hidden="true"><use href="#sd-${g}" x="-24" y="-24" width="48" height="48"/></svg>
-          <b>${t("geb." + g)}${bach ? " ×1,5" : ""}</b><small>${fehlt > 0 ? t("zu-wenig-holz", {fehlt}) : t("kosten", {holz:k})}</small></button>`;
+          <svg viewBox="-24 -24 48 48" aria-hidden="true"><use href="#sd-${g === "huette" && amWasser ? "pfahlbau" : g}" x="-24" y="-24" width="48" height="48"/></svg>
+          <b>${t(g === "huette" && amWasser ? "geb.pfahlbau" : "geb." + g)}${bach ? " ×1,5" : ""}</b><small>${fehlt > 0 ? t("zu-wenig-holz", {fehlt}) : t("kosten", {holz:k})}</small></button>`;
       }).join("") + `</div>`;
     } else if (i >= 0 && typ(i) === "e" && z.epoche >= 2){
       html = minebar(i, err) ? `<h3>${t("geb.mine")}</h3><p>${t("erzfels")}</p><button type="button" class="sd-knopf" data-sd-tun="mine" ${z.holz < WERTE.kosten.mine ? "disabled" : ""}>${t("mine-bauen", {holz:WERTE.kosten.mine})}</button>`
@@ -609,7 +636,9 @@
       // Grund fürs Stillstehen erst ab Aufgabe 4 (Hütte), damit er der Anleitung nicht vorgreift
       const grund = wachsGrund(), zeigen = z.epoche >= 2 || aktuellerSchritt() >= 3;
       const wachs = !zeigen ? "" : `<p class="sd-klein sd-wachs-info${grund ? " stopp" : ""}">${grund ? t(grund) : t("naechste-person", {s:Math.max(1, Math.ceil(stufe().wachsenS - z.wachsen))})}</p>`;
-      html = `<p>${t("hinweis")}</p>${wachs}<p class="sd-klein">${p.frei > 0 || !p.stellen ? t("arbeiter", {besetzt:Math.min(z.leute, p.stellen), frei:p.frei}) : t("ohne-arbeiter")}
+      const ueber = z.nahrung > vorratSchutz() + 1;
+      const vorrat = !zeigen ? "" : `<p class="sd-klein sd-vorrat${ueber ? " stopp" : ""}">${t(ueber ? "vorrat-verdirbt" : "vorrat-ok", {schutz:vorratSchutz()})}</p>`;
+      html = `<p>${t("hinweis")}</p>${wachs}${vorrat}<p class="sd-klein">${p.frei > 0 || !p.stellen ? t("arbeiter", {besetzt:Math.min(z.leute, p.stellen), frei:p.frei}) : t("ohne-arbeiter")}
         · ${t("werkzeug", {axt:t("axt." + z.axt), faktor:String(axtFaktor()).replace(".", ",")})}</p>` +
         (z.axt >= 1 ? `<p class="sd-klein">${t("axt-info")}</p>` : "");
     }
@@ -696,7 +725,7 @@
     }
     if (was === "upg"){
       const u = UPG.find(x => x.id === wert);
-      if (!u || hat(u.id) || u !== naechstesUpg(u.geb) || !leisten(u.kosten)) return;
+      if (!u || hat(u.id) || u !== naechstesUpg(u.geb) || !leisten(u.kosten) || (u.braucht && !hat(u.braucht))) return;
       for (const [r, n] of Object.entries(u.kosten)) z[r] -= n;
       (z.upg ||= {})[u.id] = true;
       melden(t("upg-fertig", {name:t("upg." + u.id)}), "gut");
@@ -823,11 +852,19 @@
         if (z.handel >= handelS()){ z.handel = 0; z.nahrung -= WERTE.handelNahrung; z.zinn = Math.min(WERTE.max, z.zinn + 1); melden(t("zinn-da"), ""); }
       }
     }
+    // Pfahlbauten fischen, Räucherhäuser brauchen Holz
+    for (const [k, g] of Object.entries(z.geb)){
+      if (g === "huette" && istPfahlbau(+k)) z.nahrung += WERTE.pfahlFisch * dt;
+      if (g === "raeucher") z.holz = Math.max(0, z.holz - WERTE.raeucherHolz * dt);
+    }
     // Verbrauch
     const v = stufe().verbrauch;
     z.wasser = Math.max(0, Math.min(WERTE.max, z.wasser - WERTE.verbrauch.wasser * v * z.leute * dt));
     z.nahrung = Math.max(0, Math.min(WERTE.max, z.nahrung - WERTE.verbrauch.nahrung * v * z.leute * dt));
     z.holz = Math.max(0, z.holz - feuerProS() * dt);
+    // Vorräte: was über dem sicheren Lager liegt, verdirbt langsam (im Winter langsamer)
+    const ueber = z.nahrung - vorratSchutz();
+    if (ueber > 0) z.nahrung -= ueber * (istWinter() ? WERTE.verderbWinter : WERTE.verderbSommer) * dt;
     // Jahreszeiten: Warnung vor dem Winter, Meldung bei Winter und Frühling
     if (jahrLaeuft()){
       const vorher = imJahr();
@@ -846,9 +883,12 @@
       }
     } else z.wachsen = Math.max(0, z.wachsen - dt);
     // Warnungen nur beim Wechsel melden
-    const jetzt = {durst, hunger:z.nahrung <= 0, feuer:z.holz <= 0, voll:z.leute >= platz() && gut && (z.epoche >= 2 || aktuellerSchritt() >= 3)};
+    const jetzt = {durst, hunger:z.nahrung <= 0, feuer:z.holz <= 0, verderb:ueber > 5, voll:z.leute >= platz() && gut && (z.epoche >= 2 || aktuellerSchritt() >= 3)};
+    // Weniger dringende Hinweise (Vorrat, Platz) warten, bis die aktuelle Meldung weg ist
+    const besetztMeldung = ebene && !ebene.querySelector(".sd-meldung").hidden;
     for (const [k, an] of Object.entries(jetzt)){
-      if (an && !warnung[k]) melden(t({durst:"durst", hunger:"hunger", feuer:"feuer-aus", voll:"platz-voll"}[k]), k === "voll" ? "" : "warn");
+      if (an && !warnung[k] && besetztMeldung && (k === "verderb" || k === "voll")) continue;
+      if (an && !warnung[k]) melden(t({durst:"durst", hunger:"hunger", feuer:"feuer-aus", voll:"platz-voll", verderb:"verderb"}[k], {schutz:vorratSchutz()}), k === "voll" ? "" : "warn");
       warnung[k] = an;
     }
     // Ötzi gelesen → Kupferbeil; Kapitel Eisen → Eisenaxt
@@ -908,7 +948,7 @@
   /* ---------- Fragen vor dem Zeitsprung ----------
      Kurze Lernkontrolle zu dem, was das Kind im Dorf selbst erlebt hat. Falsch = Hinweis und nochmals,
      kein Abzug. Gespeichert wird nur, ob die erste Wahl richtig war (fürs Zertifikat). */
-  const FRAGEN = {"1":2, "2":3};
+  const FRAGEN = {"1":3, "2":3};
   let frage = null;
   function fragenZeigen(ep, nr){
     const el = ebene.querySelector(".sd-zeitsprung"), k = `frage.${ep}.${nr + 1}.`;
@@ -1076,8 +1116,8 @@
     .sd-aufgabe p{margin:2px 0 0;font-weight:700;line-height:1.35;font-size:calc(14.5px*var(--fs,1))}
     .sd-aufgabe .sd-knopf{margin-top:8px}
     .sd-brett{position:relative;flex:1;min-height:0;display:grid;place-items:center;overflow:hidden}
-    .sd-brett svg{width:100%;height:100%;max-height:100%;overflow:hidden;touch-action:manipulation}
-    .sd-brett svg.sd-leben{position:absolute;inset:0;pointer-events:none;z-index:2}
+    .sd-brett > svg{width:100%;height:100%;max-height:100%;overflow:hidden;touch-action:manipulation}
+    .sd-brett > svg.sd-leben{position:absolute;inset:0;pointer-events:none;z-index:2}
     .sd-bewohner{animation:sdBewohner 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
     .sd-bewohner.neu{animation:sdNeu .7s cubic-bezier(.2,1.4,.4,1) both,sdBewohner 2.2s ease-in-out .7s infinite}
     @keyframes sdBewohner{50%{transform:translateY(-1px) rotate(2deg)}}
@@ -1120,6 +1160,9 @@
     .sd-leute.freude{animation:sdFreude .9s ease-out}
     @keyframes sdFreude{0%{transform:scale(1)}30%{transform:scale(1.18);background:#2f9e5fcc}100%{transform:scale(1)}}
     .sd-panel .sd-wachs-info{color:#1d5a30;font-weight:800}
+    .sd-panel .sd-vorrat{color:#1d5a30;font-weight:800}
+    .sd-panel .sd-vorrat.stopp{color:#a35a0a}
+    .sd-wert.verdirbt{border-color:#f5b73d;box-shadow:inset 0 -3px 0 #f5b73d}
     .sd-panel .sd-wachs-info.stopp{color:#a3322a}
     .sd-dorfname{color:#8a5a0c}
     .sd-namen{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 8px}
@@ -1185,7 +1228,7 @@
   document.head.append(stil);
 
   window.__erzweltSiedlung = {version:VERSION, werte:WERTE, pruefen, starten, neu, neueKarte, erreicht:() => erreicht(), personal:() => personal(),
-    name:() => (S && S.siedlung && S.siedlung.name) || "", laeuft:() => !!(S && S.siedlung && S.siedlung.aktiv && !S.siedlung.fertig), barren:() => (S.siedlung && S.siedlung.barren) || 0,
+    name:() => (S && S.siedlung && S.siedlung.name) || "", vorratSchutz:() => vorratSchutz(), laeuft:() => !!(S && S.siedlung && S.siedlung.aktiv && !S.siedlung.fertig), barren:() => (S.siedlung && S.siedlung.barren) || 0,
     barrenZahlen:n => { const z = S.siedlung; if (!z || (z.barren || 0) < n) return false; z.barren -= n; aufgabeStand = ""; return true; }, upg:UPG,
     schritt:dt => schritt(dt), istWinter:() => istWinter(), stufe:() => stufe(), feuerProS:() => feuerProS(), wildZeigen:(i, art) => { wild = {i, art, rest:WERTE.wildDa}; gezeichnet = ""; }, wild:() => wild, tun, feldTippen, aktuellerSchritt:() => schritte()[aktuellerSchritt()][0], fragen:FRAGEN, START, N};
 })();

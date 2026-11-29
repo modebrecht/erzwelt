@@ -70,6 +70,14 @@ Korrigiert: Zeitsprung nach der Eisenzeit «rund 2800 Jahre» (vorher fälschlic
 - Familie einladen am Lagerfeuer: 20 Nahrung (+5 je Einladung, max. 60) + 10 Wasser → sofort 1 Person, wenn Platz frei ist.
 - Abbauen (alle Gebäude ausser Feuer): zweimal tippen, halbes Holz zurück, die Person wird frei. Hütten nur, wenn danach alle Leute noch Platz haben.
 
+## Schritt 1 «Dorf» (29.11.2026, Abend)
+- Vorräte: bis 30 Nahrung sicher gelagert; Speicher (20 Holz) +50, Räucherhaus (25 Holz, 1,2 Holz/min) +50. Darüber verdirbt Nahrung: 0,8 %/s im Sommer, 0,2 %/s im Winter. Anzeige: gelber Rand am Nahrungs-Zähler, Hinweis im Panel, Meldung (wartet, bis andere Meldungen weg sind).
+- Salz zum Pökeln (Bronzezeit, Verbesserung am Räucherhaus, 1 Barren): Räucherhäuser lagern doppelt so viel (Hallstatt).
+- Pfahlbau: Hütte neben dem Bach wird zum Pfahlbau (eigenes Bild), fischt 5 Nahrung/min ohne Person; UNESCO-Fakt (56 von 111 Fundstellen in der Schweiz).
+- Rind (Verbesserung am Stall, 15 Holz + 20 Nahrung): Stall +50 %; der Hakenpflug braucht jetzt zuerst ein Rind.
+- Frage 1.3 vor der Bronzezeit: «Was gab es zu Ötzis Zeit noch nicht?» – Hühner (erst um 800 v. Chr.) und Kartoffeln (nach 1500 aus Südamerika).
+- Fehler behoben: Seit der Jahreszeit-Anzeige wurde das Spielfeld ins kleine Jahreszeit-Symbol gezeichnet (Selektor `svg:not(.sd-leben)`), das Brett blieb stehen. Jetzt eigene Klasse `sd-feldkarte`; Test prüft es.
+
 ## Fragen vor den Zeitsprüngen (Lernkontrolle)
 - Vor «rund 1000 Jahre später» 2 Fragen, vor «rund 2800 Jahre später» 3 Fragen – zu dem, was das Kind im Dorf selbst erlebt hat (Vorräte, Kupferbeil, Handel/Zinn, Schmelzofen, Kette Mine → Verarbeitung → Produkt).
 - Falsch: Antwort durchgestrichen, Hinweis ohne Lösung, nochmals wählen (kein Abzug). Richtig: kurze Erklärung, «Weiter».

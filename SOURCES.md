@@ -117,3 +117,4 @@ Bei Unterrichtsfragen zu aktuellen Produktionsanteilen oder Marktanteilen sollte
   Spangenbarren als mögliches vormünzliches Zahlungsmittel (damals.de, «Schrott mit Kaufkraft»); Hortfund Oberding mit 796 Spangenbarren (Archäologische Informationen, Univ. Heidelberg).
   Holzbrunnen über 7000 Jahre alt (Erkelenz-Kückhoven; Zwenkau/Leipzig, PLoS ONE 2012).
   Ältestes Holzrad mit Achse, Laibacher Moor (Slowenien), 5100–5350 Jahre (Ljubljana City Museum / slovenia.si).
+- Hühner erst um 800 v. Chr. in Europa (Peters et al., PNAS 2022; Best et al., Antiquity 2022; LMU-Pressemitteilung «Verlockender Reis»). Bronzezeitliches Pökeln in Hallstatt (Naturhistorisches Museum Wien, «Bronze Age meat processing»). Pfahlbauten: 56 der 111 UNESCO-Fundstellen in der Schweiz, Entdeckung 1854 am Zürichsee (Kanton Solothurn, Medienmitteilung 2021; Historisches Lexikon der Schweiz). Abgerufen 29.11.2026.
