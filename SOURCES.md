@@ -111,3 +111,9 @@ Bei Unterrichtsfragen zu aktuellen Produktionsanteilen oder Marktanteilen sollte
   (`@dicebear/avataaars`, Code unter MIT-Lizenz) mit festen Einstellungen.
 - Bisie (DR Kongo, Zinn): Lage 1°2′S 27°44′E (Wikipedia «Bisie»); Produktion 2025 18'576 t Zinn, Stillstand März–April 2025 wegen M23 (International Tin Association, Jan. 2026; Mining Technology, April 2025); ≈ 6 % der Weltproduktion (SMM, April 2025). Abgerufen 29.11.2026.
 - Ötzis letzte Mahlzeit (Steinbock, Rothirsch, Einkorn): Maixner et al., Current Biology, Juli 2018 (zitiert nach Science News / National Geographic). Lithium-Förderung 2025: Australien ≈ 92'000 t, grösster Förderer (USGS MCS 2026, via Our World in Data). Abgerufen 29.11.2026.
+- Siedlung, Verbesserungen und Barren (abgerufen 29.11.2026):
+  Ötzis Bogen aus Eibe, 182 cm, unfertig; Kleidung aus Rind, Ziege, Schaf, Reh, Braunbär (O'Sullivan et al. 2016, via wissenschaft.de; Lehrerfortbildung BW, Arbeitsblatt Ötzi).
+  Feuersetzen im bronzezeitlichen Kupferbergbau am Mitterberg (Universität Heidelberg, «Industrieregion der Bronzezeit: die Alpen»; Ruhr-Universität Bochum, Mitterberg-Projekt).
+  Spangenbarren als mögliches vormünzliches Zahlungsmittel (damals.de, «Schrott mit Kaufkraft»); Hortfund Oberding mit 796 Spangenbarren (Archäologische Informationen, Univ. Heidelberg).
+  Holzbrunnen über 7000 Jahre alt (Erkelenz-Kückhoven; Zwenkau/Leipzig, PLoS ONE 2012).
+  Ältestes Holzrad mit Achse, Laibacher Moor (Slowenien), 5100–5350 Jahre (Ljubljana City Museum / slovenia.si).

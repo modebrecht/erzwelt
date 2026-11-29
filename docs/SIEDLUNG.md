@@ -55,6 +55,17 @@ Korrigiert: Zeitsprung nach der Eisenzeit «rund 2800 Jahre» (vorher fälschlic
 - Hütten heizen im Winter mit, je halb so viel wie das Feuer. Holz pro Winter (30 s) bei Feuer + 3 Hütten: Einfach ≈ 5, Mittel ≈ 9, Schwer ≈ 17. Meldung nennt den Gesamtverbrauch pro Minute.
 - Wald ist endlich (20 Karten: 550–670 Holz; Bedarf Epoche 1+2 ≈ 320 / 360 / 440). Darum wachsen im Frühling bis 2 leere Lichtungen am Rand (≥ 3 Felder vom Feuer, neben Wald) wieder zu Wald – kein Steckenbleiben, und Lerninhalt «Wald wächst langsamer nach, als man ihn fällt».
 
+## Verbesserungen, Stall, Barren, Kapitel der Reihe nach (29.11.2026, Abend)
+- Verbesserungen je Gebäudeart, je +50 %, im Gebäude-Panel mit Vorschau «vorher → nachher pro Minute» und einem echten Fakt:
+  Brunnen → Eimer und Seil (15 Holz) · Feld → Hakenpflug (25 Holz) · Jäger → Pfeil und Bogen (20 Holz), danach Jagdhund (15 Holz + 15 Nahrung, stellt Wild von allein) ·
+  Mine → Feuersetzen (30 Holz) · Ofen → Blasebalg (10 Bronze) · Handel → Karren mit Rädern (10 Bronze). Verbesserte Gebäude tragen eine goldene Marke.
+- Jedes Produktionsgebäude zeigt «Bringt etwa x … pro Minute».
+- Neues Gebäude Stall (Ziegen und Schafe, 25 Holz, 1 Person): 0,35 Nahrung/s, auch im Winter.
+- Barren: im Schmelzofen 5 Bronze → 1 Barren (frühes Geld). Händler: 1 Barren → 15 Nahrung. Übrige Barren beim Zeitsprung = Hortfund, je CHF 5000 (max. 20).
+- Neuer Schritt «Barren» vor dem Kapitel Bronze. Kapitel Bronze kostet 1 Barren, Eisen 2 Barren (Händler erzählen die Geschichte).
+- Kapitel im Wissen: eines nach dem anderen (erst nach richtiger Antwort im vorherigen). In der Gegenwart kostet jedes neue Kapitel CHF 10'000, richtig beim ersten Versuch gibt weiterhin CHF 15'000. Ötzi ist gratis. Alte Spielstände: angefangene Kapitel bleiben offen.
+- Zertifikat: «Dorf verbessert: x von 7 · y Barren gegossen».
+
 ## Fragen vor den Zeitsprüngen (Lernkontrolle)
 - Vor «rund 1000 Jahre später» 2 Fragen, vor «rund 2800 Jahre später» 3 Fragen – zu dem, was das Kind im Dorf selbst erlebt hat (Vorräte, Kupferbeil, Handel/Zinn, Schmelzofen, Kette Mine → Verarbeitung → Produkt).
 - Falsch: Antwort durchgestrichen, Hinweis ohne Lösung, nochmals wählen (kein Abzug). Richtig: kurze Erklärung, «Weiter».

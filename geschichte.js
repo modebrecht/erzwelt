@@ -9,20 +9,35 @@
    - Richtig beim ersten Versuch: BELOHNUNG für die Firma (Kasse, nicht
      Verkaufserlös – zählt darum nicht fürs Etappenziel).
    - Falsch: alle vier wackeln rot, nochmals versuchen, ohne Belohnung.
-   Nichts wird freigeschaltet; die Kapitel sind reiner Hintergrund.
+   Reihenfolge (Matty, 29.11.2026): Ein Kapitel öffnet sich erst, wenn das vorherige richtig
+   beantwortet ist, und kostet etwas – in der Siedlung Barren (Bronze 1, Eisen 2; Ötzi gratis),
+   in der Gegenwart CHF (PREIS). Bereits angefangene Kapitel bleiben offen (alte Spielstände).
    Stand in S.geschichte[kapitel]: 0 = falsch versucht, 1 = sofort richtig,
    2 = richtig nach Fehlversuch. Texte: texte.de.js (geschichte.*), die Fakten
    wurden im November 2026 geprüft.
    ============================================================ */
 (function(){
   const VERSION = 1;
-  const BELOHNUNG = 15000;
+  const BELOHNUNG = 15000, PREIS = 10000;
+  const BARREN = {bronze:1, eisen:2};
   const KAPITEL = ["oetzi", "bronze", "eisen", "gold", "goldkueste", "potosi", "kongo", "selten", "chile", "konflikt", "lithium", "schweiz"];
   const RICHTIG = {oetzi:2, bronze:3, eisen:1, gold:4, goldkueste:2, potosi:2, kongo:3, selten:1, chile:3, konflikt:4, lithium:2, schweiz:1};
   const t = (k, w) => textVon("geschichte." + k, w);
   const stand = id => (S.geschichte || {})[id];
   const setzen = (id, wert) => { (S.geschichte ||= {})[id] = wert; };
   const betrag = () => chf(BELOHNUNG);
+  const vorgaenger = id => KAPITEL[KAPITEL.indexOf(id) - 1];
+  const erreichbar = id => !vorgaenger(id) || stand(vorgaenger(id)) >= 1;
+  const SD = () => window.__erzweltSiedlung;
+  // Preis: null = gratis; {barren:n} während der Siedlung; sonst {chf}
+  function preis(id){
+    if (id === "oetzi") return null;
+    if (SD()?.laeuft?.() && BARREN[id]) return {barren:BARREN[id]};
+    return {chf:PREIS};
+  }
+  const bezahlt = id => stand(id) !== undefined || !!(S.geschichteFrei || {})[id] || !preis(id);
+  const preisText = p => p.barren ? t("preis-barren", {n:p.barren}) : chf(p.chf);
+  const leisten = p => p.barren ? (SD()?.barren?.() || 0) >= p.barren : S.kasse >= p.chf;
 
   /* ---------- Bilder (eigene SVG, 320×140) ---------- */
   const B = {
@@ -183,15 +198,17 @@
   function bereich(){
     const gelesen = KAPITEL.filter(id => stand(id) >= 1).length;
     const zeilen = KAPITEL.map((id, i) => {
-      const s = stand(id), fertig = s >= 1;
+      const s = stand(id), fertig = s >= 1, zu = !erreichbar(id);
       const marke = fertig ? `<span class="gs-marke ok">✓ ${t("gelesen")}</span>`
+        : zu ? `<span class="gs-marke zu">${t("gesperrt", {nr:i})}</span>`
+        : !bezahlt(id) ? `<span class="gs-marke">${t("oeffnen-fuer", {preis:preisText(preis(id)), betrag:betrag()})}</span>`
         : s === 0 ? "" : `<span class="gs-marke">${t("offen", {betrag:betrag()})}</span>`;
-      return `<button type="button" class="gs-kapitel${fertig ? " fertig" : ""}" data-geschichte="${id}">
+      return `<button type="button" class="gs-kapitel${fertig ? " fertig" : ""}${zu ? " zu" : ""}" data-geschichte="${id}">
         ${bild(id, true)}<span class="gs-zeit">${t("kapitelNr", {nr:i + 1})} · ${t(id + ".zeit")}</span><b>${t(id + ".titel")}</b>${marke}</button>`;
     }).join("");
     return `<section class="karte gs-bereich" aria-labelledby="gs-titel">
       <h3 id="gs-titel">${t("titel")}</h3>
-      <div class="unter">${t("unter", {betrag:betrag()})}</div>
+      <div class="unter">${t("unter", {betrag:betrag(), preis:chf(PREIS)})}</div>
       <div class="gs-liste">${zeilen}</div>
       <small class="gs-stand">${t("stand", {n:gelesen, gesamt:KAPITEL.length})}</small>
     </section>`;
@@ -219,6 +236,31 @@
       <p class="quiz-rueckmeldung ${s === 0 ? "falsch" : geloest ? "gut" : ""}" role="status">${rm}</p>
     </section>`;
   }
+  // Gesperrt: erst das vorherige Kapitel, dann bezahlen (Barren oder CHF)
+  function sperrkarte(id){
+    if (!erreichbar(id)){
+      const v = vorgaenger(id);
+      return `<section class="karte gs-sperre"><p>${t("zuerst", {nr:KAPITEL.indexOf(v) + 1, titel:t(v + ".titel")})}</p>
+        <button type="button" class="cta" data-geschichte="${v}">${t("zum-kapitel", {nr:KAPITEL.indexOf(v) + 1})}</button></section>`;
+    }
+    const p = preis(id), kann = leisten(p);
+    const text = p.barren ? t("kaufen-barren", {n:p.barren, hast:SD()?.barren?.() || 0}) : t("kaufen-chf", {preis:chf(p.chf), betrag:betrag()});
+    return `<section class="karte gs-sperre"><p>${text}</p>
+      <button type="button" class="cta" data-gs-kaufen="${id}" ${kann ? "" : "disabled"}>${t("kaufen-knopf", {preis:preisText(p)})}</button>
+      ${kann ? "" : `<p class="gs-fehlt">${t(p.barren ? "fehlt-barren" : "fehlt-chf")}</p>`}</section>`;
+  }
+  function kaufen(id){
+    if (!erreichbar(id) || bezahlt(id)) return;
+    const p = preis(id);
+    if (!leisten(p)) return;
+    if (p.barren){ if (!SD()?.barrenZahlen?.(p.barren)) return; }
+    else S.kasse -= p.chf;
+    (S.geschichteFrei ||= {})[id] = true;
+    window.__erzweltErfolgFeier?.kaufTon?.();
+    speichern();
+    kapitelZeigen(id);
+    seitenStand = ""; zeichnen();
+  }
   function kapitelZeigen(id){
     if (!lupe || !inhalt) return;
     offen = id;
@@ -226,8 +268,8 @@
         <span class="sicon gs-icon">${IK.wissen || ""}</span>
         <div><h2>${t(id + ".titel")}</h2><div class="ort">${t("kapitelNr", {nr:KAPITEL.indexOf(id) + 1})} · ${t(id + ".zeit")}</div></div></div>
       ${bild(id)}
-      <div class="karte gs-text">${[1, 2, 3].map(n => `<p>${t(id + ".t" + n)}</p>`).join("")}</div>
-      ${fragekarte(id)}`;
+      ${erreichbar(id) && bezahlt(id) ? `<div class="karte gs-text">${[1, 2, 3].map(n => `<p>${t(id + ".t" + n)}</p>`).join("")}</div>
+      ${fragekarte(id)}` : sperrkarte(id)}`;
     tafel?.setAttribute("aria-label", t(id + ".titel"));
     lupe.hidden = false;
     fensterKlasse();
@@ -236,10 +278,12 @@
   document.addEventListener("click", e => {
     const k = e.target.closest && e.target.closest("[data-geschichte]");
     if (k){ kapitelZeigen(k.dataset.geschichte); return; }
+    const kauf = e.target.closest && e.target.closest("[data-gs-kaufen]");
+    if (kauf){ if (!kauf.disabled) kaufen(kauf.dataset.gsKaufen); return; }
     const b = e.target.closest && e.target.closest("[data-gs-antwort]");
     if (!b || b.disabled) return;
     const id = b.dataset.gsAntwort, nr = +b.dataset.nr;
-    if (stand(id) >= 1) return;
+    if (stand(id) >= 1 || !erreichbar(id) || !bezahlt(id)) return;
     if (nr === RICHTIG[id]){
       const sofort = stand(id) !== 0;
       setzen(id, sofort ? 1 : 2);
@@ -284,6 +328,13 @@
       background:#fff2c9;color:#6b4a0a;white-space:nowrap}
     .gs-kapitel .gs-marke.ok{background:#e3f6ec;color:#155c3b}
     .gs-kapitel.fertig{border-color:#cfe6d8;box-shadow:0 3px 0 #cfe6d8}
+    .gs-kapitel.zu{opacity:.62}
+    .gs-kapitel .gs-marke.zu{background:#eceae4;color:#5f5547}
+    .gs-sperre{display:grid;gap:10px;text-align:center}
+    .gs-sperre p{margin:0;font-weight:700;line-height:1.45}
+    .gs-sperre .cta{justify-self:stretch}
+    .gs-sperre .cta:disabled{opacity:.5}
+    .gs-sperre .gs-fehlt{color:#a3322a;font-size:var(--f0)}
     .gs-mini{grid-column:1;grid-row:1 / span 3;align-self:center;width:76px;height:34px;border-radius:6px;display:block}
     .gs-bild{display:block;width:100%;height:auto;border-radius:16px;margin:0 0 12px;box-shadow:0 2px 8px #0001}
     .gs-stand{display:block;margin-top:8px;color:var(--grau);font-weight:700;font-size:var(--f0)}
@@ -293,6 +344,6 @@
   `;
   document.head.append(stil);
 
-  window.__erzweltGeschichte = {version:VERSION, kapitel:KAPITEL, richtig:RICHTIG, stand, kapitelZeigen,
+  window.__erzweltGeschichte = {version:VERSION, kapitel:KAPITEL, richtig:RICHTIG, stand, kapitelZeigen, preis, erreichbar, bezahlt, kaufen,
     fortschritt:() => ({n:KAPITEL.filter(id => stand(id) >= 1).length, gesamt:KAPITEL.length})};
 })();

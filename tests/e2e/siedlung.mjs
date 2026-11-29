@@ -121,15 +121,45 @@ for (const g of ['ofen', 'handel']){
 // Bronze: 9 Kupfer + 1 Zinn → 10 Bronze (Ofen mischt selbst)
 const bronze = await page.evaluate(() => { const z = S.siedlung; z.leute = 30; z.kupfer = 9; z.zinn = 1; const vorher = z.bronze; __erzweltSiedlung.schritt(.01); return [z.bronze - vorher, z.kupfer, z.zinn]; });
 assert.equal(bronze[0], 10, 'Bronze aus 9 Kupfer + 1 Zinn');
+// Verbesserungen: Jäger → Pfeil und Bogen (+50 %, Vorschau vorher → nachher), dann Jagdhund stellt Wild von allein
+await page.evaluate(() => { const z = S.siedlung; z.holz = 300; z.nahrung = 100;
+  __erzweltSiedlung.feldTippen(+Object.keys(z.geb).find(i => z.geb[i] === 'jaeger')); });
+assert.match(await page.locator('.sd-panel .sd-upg').first().textContent(), /Pfeil und Bogen.*\+50 %/s);
+await page.locator('.sd-panel [data-sd-tun="upg"][data-wert="bogen"]').click();
+assert.equal(await page.evaluate(() => S.siedlung.upg.bogen), true);
+await page.locator('.sd-panel [data-sd-tun="upg"][data-wert="hund"]').click();
+assert.equal(await page.evaluate(() => S.siedlung.upg.hund), true);
+const vorHund = await page.evaluate(() => { const z = S.siedlung, w = [...Array(__erzweltSiedlung.N).keys()].find(i => 'wd'.includes(z.typ[i]));
+  __erzweltSiedlung.wildZeigen(w, 'reh'); return z.nahrung; });
+await page.waitForFunction(() => !__erzweltSiedlung.wild(), null, {timeout:8000});
+assert.ok(await page.evaluate(n => S.siedlung.nahrung > n + 5, vorHund), 'Jagdhund bringt das Wild');
+// Stall: Ziegen und Schafe, Ertrag pro Minute im Panel
+await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; const i = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); A.feldTippen(i); A.tun('bauen', 'stall'); A.feldTippen(i); });
+assert.match(await page.locator('.sd-panel').textContent(), /Stall.*etwa 21 Getreide|Stall.*etwa 21/s);
+await page.evaluate(() => __erzweltSiedlung.tun('abwaehlen'));
+
 await page.evaluate(() => { S.siedlung.bronze = 30; S.siedlung.bronzeGesamt = 30; });
 await page.locator('.sd-aufgabe [data-sd-tun="bronzeaxt"]').click();
 assert.equal(await page.evaluate(() => S.siedlung.axt), 3);
+// Barren: 5 Bronze → 1 Barren; das Kapitel «Bronze» kostet 1 Barren, «Eisen» 2
+await page.evaluate(() => { S.siedlung.bronze = 30; });
+await page.locator('.sd-aufgabe [data-sd-tun="barren"]').click();
+assert.deepEqual(await page.evaluate(() => [S.siedlung.barren, S.siedlung.bronze]), [1, 25]);
 await page.locator('.sd-aufgabe [data-geschichte="bronze"]').click();
+assert.equal(await page.locator('[data-gs-antwort="bronze"]').count(), 0, 'Gesperrt: erst bezahlen');
+await page.locator('[data-gs-kaufen="bronze"]').click();
+assert.equal(await page.evaluate(() => S.siedlung.barren), 0);
 await page.locator('[data-gs-antwort="bronze"][data-nr="3"]').click();
 await page.locator('#lupe .xzu').click();
+await page.evaluate(() => { for (let k = 0; k < 5; k++) __erzweltSiedlung.tun('barren'); });
+assert.equal(await page.evaluate(() => S.siedlung.barren), 5);
 await page.locator('.sd-aufgabe [data-geschichte="eisen"]').click();
+await page.locator('[data-gs-kaufen="eisen"]').click();
 await page.locator('[data-gs-antwort="eisen"][data-nr="1"]').click();
 await page.locator('#lupe .xzu').click();
+// Händler: 1 Barren → 15 Nahrung
+const tausch = await page.evaluate(() => { const z = S.siedlung, n = z.nahrung; __erzweltSiedlung.tun('barren-tauschen'); return [z.barren, Math.round(z.nahrung - n)]; });
+assert.deepEqual(tausch, [2, 15]);
 await page.waitForFunction(() => S.siedlung.axt === 4, null, {timeout:3000});
 assert.equal(await page.evaluate(() => __erzweltSiedlung.pruefen(JSON.parse(JSON.stringify(S.siedlung)))), true);
 
@@ -138,7 +168,16 @@ await page.locator('.sd-aufgabe [data-sd-tun="zeitsprung"]').click();
 assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.sd-frage')).display !== 'none'), true, 'Lernkontrolle vor dem Zeitsprung');
 await fragen(3);
 assert.deepEqual(await page.evaluate(() => S.siedlung.fragen), {1:[false, true], 2:[true, true, true]});
+// Hortfund: übrige Barren werden in der Gegenwart zu Geld (je CHF 5000)
+assert.match(await page.locator('.sd-hort').textContent(), /2 übrigen Barren.*10.000/s);
+const kasseVor = await page.evaluate(() => S.kasse);
 await page.locator('[data-sd-tun="gegenwart"]').click();
+assert.deepEqual(await page.evaluate(k => [S.siedlung.hort, S.siedlung.barren, S.kasse - k >= 9000], kasseVor), [2, 0, true]);
+// Kapitel der Reihe nach: Gold ist offen (Eisen gelöst) und kostet CHF, Goldküste noch gesperrt
+const kap = await page.evaluate(() => { const G = __erzweltGeschichte, k = S.kasse;
+  const r = {gold:G.erreichbar('gold'), preis:G.preis('gold'), kueste:G.erreichbar('goldkueste')};
+  G.kaufen('gold'); r.bezahlt = G.bezahlt('gold'); r.diff = Math.round(k - S.kasse); document.querySelector('#lupe .xzu')?.click(); return r; });
+assert.deepEqual(kap, {gold:true, preis:{chf:10000}, kueste:false, bezahlt:true, diff:10000});
 await page.waitForFunction(() => document.getElementById('siedlung').hidden && tempo > 0);
 assert.equal(await page.evaluate(() => S.siedlung.fertig), true);
 assert.equal(await page.evaluate(() => S.tutorial), 0);
@@ -192,7 +231,8 @@ assert.equal(zert.siedlung.leute >= 3, true);
 assert.deepEqual(zert.erkundet, ['Europa', 'Afrika']);
 assert.equal(zert.kapitel.n, 3);
 assert.deepEqual(zert.siedlung.fragen, [false, true, true, true, true]);
+assert.deepEqual([zert.siedlung.upg, zert.siedlung.barren], [2, 6]);
 
 assert.deepEqual(errors, []);
 await browser.close();
-console.log('PASS Siedlung: Start-Wahl, Fällen, Bauen, Prüfung, Schwierigkeit, Winter (Hütten heizen), Frühling (Wald wächst nach), Ötzi, Fragen vor den Zeitsprüngen, Bronzezeit (Mine, Ofen, Handel, Bronze 9:1), Bronze-/Eisen-Kapitel, Zeitsprung, Nebel + Expedition Afrika, Jäger/Wild, Expeditions-Hinweis, +CHF, Holzlager, Dorf besuchen, Zertifikat');
+console.log('PASS Siedlung: Start-Wahl, Fällen, Bauen, Prüfung, Schwierigkeit, Winter (Hütten heizen), Frühling (Wald wächst nach), Ötzi, Verbesserungen (Bogen, Hund), Stall, Barren + Kapitel-Kauf, Hortfund, Kapitel der Reihe nach, Fragen vor den Zeitsprüngen, Bronzezeit (Mine, Ofen, Handel, Bronze 9:1), Bronze-/Eisen-Kapitel, Zeitsprung, Nebel + Expedition Afrika, Jäger/Wild, Expeditions-Hinweis, +CHF, Holzlager, Dorf besuchen, Zertifikat');
