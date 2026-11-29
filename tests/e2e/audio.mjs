@@ -91,6 +91,7 @@ await page.getByRole('button', { name: 'Zum Hauptmenü' }).click();
 await page.locator('#spielmenue-neu').click();
 await page.getByRole('button', { name: 'Hier starten · Spielstand 1' }).click();
 await page.locator('#bilder-intro .intro-sprung').evaluate(b => b.click());
+await page.locator('[data-sd-start="gegenwart"]').click();
 await page.getByRole('button', { name: /Einfach/ }).filter({ visible: true }).first().click();
 await page.locator('#einstauf').click();
 await page.locator('#einstinhalt .audio-bereich').waitFor();

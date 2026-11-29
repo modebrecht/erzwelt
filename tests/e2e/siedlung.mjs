@@ -10,7 +10,7 @@ await page.goto(process.env.ERZWELT_URL || 'http://127.0.0.1:4173/index.html');
 await page.locator('#spielmenue-neu').click();
 await page.getByRole('button', {name:/^Hier starten/}).first().click();
 if (await page.locator('#bilder-intro').isVisible()) await page.keyboard.press('Escape');
-await page.locator('[data-sd-start="steinzeit"]').click();
+assert.equal(await page.locator('[data-sd-start="steinzeit"]').getAttribute('aria-checked'), 'true', 'Steinzeit ist Standard');
 await page.getByRole('button', {name:/Einfach/}).filter({visible:true}).first().click();
 await page.waitForFunction(() => !document.getElementById('siedlung')?.hidden);
 assert.equal(await page.evaluate(() => tempo), 0, 'Hauptspiel steht während der Siedlung');

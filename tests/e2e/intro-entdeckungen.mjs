@@ -26,6 +26,7 @@ async function start(page, nummer){
   await page.locator(`[data-slot-id="${nummer}"] button`).click();
 }
 async function chooseDifficulty(page){
+  await page.locator('[data-sd-start="gegenwart"]').click();
   await click(choice(page), /^Mittel/);
   await page.evaluate(() => tempoSetzen(0));
 }

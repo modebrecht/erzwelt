@@ -19,6 +19,7 @@ async function neuesSpiel(stufe){
   await page.locator('#spielmenue-neu').click();
   await page.getByRole('button', { name: 'Hier starten · Spielstand 1' }).click();
   await page.locator('#bilder-intro .intro-sprung').evaluate(b => b.click());
+  await page.locator('[data-sd-start="gegenwart"]').click();
   await page.getByRole('button', { name: new RegExp(stufe) }).filter({ visible: true }).first().click();
   await page.evaluate(() => tempoSetzen(0));
 }

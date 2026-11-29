@@ -29,6 +29,7 @@ async function newGame(page, id, difficulty){
   await open(page, 'neu');
   await act(slot(page, id), /^Hier starten/);
   if (await page.locator('#bilder-intro').isVisible()) await page.keyboard.press('Escape');
+  await page.locator('[data-sd-start="gegenwart"]').click();
   await act(page.locator('#d-wahlen'), new RegExp('^' + difficulty));
   await page.evaluate(() => tempoSetzen(0));
 }

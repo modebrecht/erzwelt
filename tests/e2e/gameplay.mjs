@@ -110,6 +110,7 @@ await page.getByRole('button', { name: 'Hier starten · Spielstand 1' }).click()
 await page.locator('#bilder-intro .intro-sprung').evaluate(b => b.click());
 
 // Choose Mittel through the real modal.
+await page.locator('[data-sd-start="gegenwart"]').click();
 const mittel = page.getByRole('button', { name: /Mittel/ }).filter({ visible: true });
 await mittel.first().click();
 await page.waitForFunction(() => S.schwierigkeit === 'mittel', null, { timeout: 5000 });

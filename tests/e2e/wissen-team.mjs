@@ -13,6 +13,7 @@ try {
   await page.locator('#spielmenue-neu').click();
   await page.locator('[data-slot-id="1"] button').click();
   if (await page.locator('#bilder-intro').isVisible()) await page.locator('#bilder-intro .intro-sprung').evaluate(b => b.click());
+  await page.locator('[data-sd-start="gegenwart"]').click();
   await page.locator('#d-wahlen').getByRole('button', {name:/^Mittel/}).click();
 
   await page.evaluate(() => {

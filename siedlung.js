@@ -457,7 +457,7 @@
   }
 
   // Wahl im Schwierigkeits-Dialog: Steinzeit-Siedlung oder Gegenwart
-  let startWahl = "gegenwart";
+  let startWahl = "steinzeit"; // Standard seit 29.11.2026 (Matty): jede neue Runde beginnt in der Steinzeit
   if (typeof schwierigkeitZeigen === "function"){
     const alt = schwierigkeitZeigen;
     schwierigkeitZeigen = function(){
