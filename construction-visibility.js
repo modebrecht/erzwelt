@@ -31,7 +31,7 @@
     .pin.neu-status .knopf{box-shadow:0 0 0 3px #f5b73d38,0 3px 5px rgba(0,0,0,.32)}
     .pin.neu-status .pin-state-badge{background:#fff2c8;color:#674708}
     .pin-status-hint{position:absolute;left:50%;top:calc(100% + 31px);transform:translateX(-50%);z-index:0;
-      padding:1px 6px;border-radius:999px;background:#0b3648e8;color:#fff;font-size:9px;font-weight:800;
+      padding:1px 6px;border-radius:999px;background:#0b3648e8;color:#fff;font-size:12px;font-weight:800;
       font-family:"Baloo 2",sans-serif;white-space:nowrap;pointer-events:none;box-shadow:0 2px 4px #0003}
     #welt.weit .pin-status-hint{display:none}
     body[data-anim="1"] .pin.bau-status .pin-build-tool svg,body[data-anim="1"] .pin.neu-status .pin-build-tool svg{animation-duration:1.55s}
@@ -72,7 +72,9 @@
   function applyState(pin,state){
     if(!pin)return;
     const key=JSON.stringify(state);
-    if(pin.dataset.worldStateKey===key&&pin.querySelector(".pin-state-badge,.pin-status-ring,.pin-build-tool"))return;
+    // «aktiv» hat kein Abzeichen mehr – dort genügt die Klasse als Beleg, dass der Zustand schon steht
+    const steht=state.kind==="aktiv"?pin.classList.contains("aktiv-status"):pin.querySelector(".pin-state-badge,.pin-status-ring,.pin-build-tool");
+    if(pin.dataset.worldStateKey===key&&steht)return;
     pin.dataset.worldStateKey=key;
     clearState(pin);
     const base=baseAria(pin);
@@ -105,7 +107,8 @@
     }
     if(state.kind==="aktiv"){
       pin.classList.add("aktiv-status");
-      pin.querySelector(".knopf")?.insertAdjacentHTML("beforeend",`<span class="pin-state-badge status-aktiv">aktiv</span>`);
+      // Kein grüner Punkt mehr: der grüne Ring und die Personalzahl zeigen «läuft» schon,
+      // und der Punkt verdeckte bei engen Pins das Symbol des Nachbarn.
       pin.setAttribute("aria-label",`${base}. Aktiv.`);return;
     }
     pin.setAttribute("aria-label",base);

@@ -21,8 +21,8 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 | UI | 7 | Zeit steht bei offenen Fenstern; Kopfleiste einzeilig bei Platz; Aufgabe minimiert |
 | Texte (DE) | 8 | KI-Floskeln, Jargon, «Tier» → «Stufe»; Ortsinfos 28.11. faktengeprüft; Wissen + Quests in texte.de.js |
 | Balance Einfach | 7 | Ziel CHF 1 Mio laufendes Geschäft: Tutorial-Kette allein ≈ 16 von 24 Monaten |
-| GFX readability | 7 | nicht systematisch geprüft |
-| Performance | 7 | 29.11. gemessen: Spiel-Logik billig (≤ 1 Tick/s, ~10 ms Skript pro 3 s); Karte ziehen kostet Zeichnen, nicht JS |
+| GFX readability | 7 | 29.11. Handy 360 px geprüft: volle Karte, Monatsübersicht, Etappenabschluss |
+| Performance | 6 | spätes Spiel (alle Standorte) bei 4× Drossel: Karte mit laufendem Spiel ~13 Bilder/s, JS nur ~7 %; Rest Zeichnen der Pin-Animationen. Sparmodus ab 9 Anlagen +16 % |
 | Sound / Musik | 6 | 3 Titel, SFX; Musik startet erst nach Wahl |
 | Language | 3 | nur Deutsch (bewusst) |
 
@@ -50,9 +50,10 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 - [x] UI: Feldkarten (Marke rutscht in eigene Zeile, Balken unbeschriftet) und Wissens-Quest-Karte (Titel abgeschnitten)
 - [x] Test: gameplay.mjs «HUD controls do not fit» – wartet jetzt per waitForFunction; audio.mjs wartet auf geladene Musiklänge
 - [x] UI: Blätter vermessen (öffnen per Pin-Tipp): Quelle neu 0,9 / eigen 2,7; Raffinerie neu 1,1 / eigen 1,7; Fabrik neu 3,2 / mit Linien 5,1 → 2,2 (Katalog zugeklappt)
-- [ ] GFX: Handy-Screenshots der vollsten Momente (Etappenabschluss, viele Meldungen)
+- [x] GFX: Handy-Screenshots der vollsten Momente (360 px): Monatsübersicht abgeschnitten → behoben; grüner Punkt verdeckte Nachbar-Pins → entfernt; Statushinweis 9 px → 12 px
+- [ ] Performance: Pin-Animationen weiter vereinfachen (Arbeiter + Staub als ein Sprite pro Pin, oder nur im Bildausschnitt animieren) – erst auf echtem Handy messen
 - [x] Performance: Messung Karte mit allen Pins (29.11., siehe Done 3c)
-- [ ] Performance: Karte ziehen auf einem echten älteren Handy messen (Chrome Remote-Debugging, Performance-Tab) – die Sandbox zeichnet ohne Grafikchip, ihre Zeichen-Zahlen sind nicht übertragbar. Verdacht: zwei kartengrosse Wellen-Ebenen (`.karten-wellen .welle`, 1150×644 × Zoom × Pixeldichte). Gegenmittel bereit: beim Ziehen pausieren (`#sicht.zieht`).
+- [ ] Performance: Karte ziehen auf einem echten älteren Handy messen (Chrome Remote-Debugging, Performance-Tab) – die Sandbox zeichnet ohne Grafikchip, ihre Zeichen-Zahlen sind nicht übertragbar. Verdacht: zwei kartengrosse Wellen-Ebenen (`.karten-wellen .welle`, 1150×644 × Zoom × Pixeldichte). Gegenmittel bereit: beim Ziehen pausieren (`#sicht.zieht`). Achtung: Messungen vor 29.11. 11 Uhr hatten einen kaputten Test-Spielstand (Tick brach ab) – nur die Zahlen ab Pass 3d gelten.
 
 ## Done
 - Pass 1 (27.11.2026, Didaktik): Raffinerie-Kapazität halbiert, damit «Nicht der Abbau ist der Engpass, sondern die Raffination» im Spiel stimmt (Containerstau, Raffinerie-Ausbau und Ladungsplanung wirken jetzt); Formeln in Wissen um Ausbau und Schwierigkeit ergänzt; Containerstau-Text erklärt die Ursache. Vorher am selben Tag: Ziel Einfach = laufendes Geschäft, Ladekabel 10er-Pack, Anstellen ohne Einmalkosten, Zeit steht bei offenen Fenstern, Texte ohne KI-Floskeln, Monatsübersicht.
@@ -78,3 +79,4 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 - Pass 3 (28.11.2026, «SVG improve»): Raffinerie-Ablauf neu (Erz = Gestein mit Körnern, Anlage mit glühendem Metall, Barren, Abraum-Haufen; Farbe = Material schon beim ersten Zeichnen); Geschichte Seltene Erden, Konflikt, Schweiz neu (Schweiz mit Abstimmungsresultat, geprüft: SRF/Swissvotes). Nächste: Fabrik-Szene oben, Eisen/Gold/Lithium/Kongo.
 - Pass 3b (28.11.2026): Geschichte Eisen, Gold, Kongo, Lithium neu (alle 12 Bilder jetzt 7–8); Kongo-Text auf «fast drei Viertel» (USGS 2026) angeglichen. Eintrag «Fabrik-Szene oben» gestrichen – existiert nicht mehr (Fabrik-Ablauf ersetzt sie).
 - Pass 3c (29.11.2026): Fabrik-Maschine neu als Montagestrasse (Förderband, Platine, Roboterarm schwenkt nur bei laufender Produktion, reduced-motion aus). Performance gemessen (390 px, 4× CPU-Drossel, spätes Spiel mit allen Standorten): Karte still 16,7 ms/Bild; Spiel läuft max. 50 ms Median; Ziehen + Spiel 67 ms, davon JS nur ~1 % (Rest Zeichnen in der Sandbox-Software). Pan ist schon gebündelt (1 Transform pro Bild, Pins nur bei Zoom). Testflakes HUD und Audio auf Warten-auf-Bedingung umgestellt.
+- Pass 3d (29.11.2026, GFX + Performance): Monatsübersicht auf 360 px – Spalte «Ergebnis» war abgeschnitten (seitlich scrollbar, unsichtbar); jetzt engere Tabelle, «bisher» als zweite Zeile, und bei grosser Schrift jeder Monat als Karte (Spaltenname links, Betrag rechts); Test in produktentwicklung.mjs. `kurz(999999)` zeigte «1000k» → «1.00 Mio». Karte: grüner «aktiv»-Punkt entfernt (Ring + Personalzahl zeigen das schon; verdeckte bei engen Pins das Nachbarsymbol, pulsierte auf jedem Pin), Statushinweis «Material fehlt» 9 → 12 px. Performance: Lieferweg-Helfer erzwang bei jeder Klassenänderung ein Layout und stylte die ganze Seite neu – jetzt ResizeObserver, schreibt nur bei Änderung; Sparmodus ab 9 fördernden Pins (1 Arbeiter schwingt, Symbol steht, 1 Staubwölkchen, kein Schattenfilter): Animationen ~100 → ~50, Bilder +16 % (5 Runden A/B).

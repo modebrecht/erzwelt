@@ -254,13 +254,23 @@
   (function(){
     const q = document.getElementById("quest");
     if (!q || typeof ResizeObserver === "undefined") return;
+    // Höhe kommt vom ResizeObserver (nach dem Layout, ohne erzwungene Neuberechnung).
+    // Nur schreiben, wenn sie sich ändert: eine Variable auf <html> lässt die ganze Seite neu stylen.
+    // «hidden» und «breit» ändern die Grösse der Karte, also meldet sich der Observer auch dann.
+    const handyMq = window.matchMedia("(max-width:819px)");
+    let zuletzt = -1, hoehe = q.offsetHeight;
     const setzen = () => {
-      const handy = window.matchMedia("(max-width:819px)").matches;
-      const h = handy && !q.hidden && !q.classList.contains("breit") ? q.offsetHeight + 7 : 0;
+      const h = handyMq.matches && !q.hidden && !q.classList.contains("breit") && hoehe > 0 ? Math.round(hoehe) + 7 : 0;
+      if (h === zuletzt) return;
+      zuletzt = h;
       document.documentElement.style.setProperty("--aufgabeh", h + "px");
     };
-    new ResizeObserver(setzen).observe(q);
-    new MutationObserver(setzen).observe(q, {attributes:true, attributeFilter:["hidden", "class"]});
+    new ResizeObserver(eintraege => {
+      const e = eintraege[eintraege.length - 1];
+      hoehe = e.borderBoxSize?.[0]?.blockSize ?? e.target.offsetHeight;
+      setzen();
+    }).observe(q);
+    handyMq.addEventListener?.("change", setzen);
     setzen();
   })();
 })();

@@ -40,9 +40,11 @@
 
   function zeile(name, ein, betrieb, investiert, klasse = ""){
     const ergebnis = ein - (betrieb ?? 0) - investiert;
-    return `<tr class="${klasse}"><th scope="row">${name}</th><td>${betrag(ein)}</td>
-      <td>${betrieb === null ? "–" : betrag(-betrieb)}</td><td>${betrag(-investiert)}</td>
-      <td class="mu-erg">${betrag(ergebnis, true)}</td></tr>`;
+    // data-l: Spaltenname für die gestapelte Ansicht (schmaler Bildschirm, grosse Schrift)
+    const l = k => t(k).replace(/\u00ad/g, "");
+    return `<tr class="${klasse}"><th scope="row" data-l="${l("spMonat")}">${name}</th><td data-l="${l("spEin")}">${betrag(ein)}</td>
+      <td data-l="${l("spBetrieb")}">${betrieb === null ? "–" : betrag(-betrieb)}</td><td data-l="${l("spInvest")}">${betrag(-investiert)}</td>
+      <td class="mu-erg" data-l="${l("spErgebnis")}">${betrag(ergebnis, true)}</td></tr>`;
   }
 
   function fuellen(){
@@ -50,7 +52,7 @@
     const imMonat = (S.tag - 1) % 30 + 1;
     const jetzt = laufend();
     // Im laufenden Monat sind Löhne und Betrieb noch nicht bezahlt (Monatsabschluss)
-    const zeilen = [zeile(t("laufend", {monat:monat()}), jetzt.ein, null, jetzt.aus, "mu-jetzt")];
+    const zeilen = [zeile(t("laufend", {monat:monat(), bisher:`<small>${t("bisher")}</small>`}), jetzt.ein, null, jetzt.aus, "mu-jetzt")];
     for (const z of [...buch].reverse()){
       zeilen.push(zeile(t("monat", {monat:monatVon(z.tag)}), z.ein, z.betrieb, Math.max(0, z.aus - z.betrieb)));
     }
@@ -69,6 +71,15 @@
         <span>${t("gesamt", {ein:betrag(S.eingenommen), aus:betrag(-S.ausgegeben), gewinn:betrag(gewinn, true)})}</span></div>`;
   }
 
+  /* Passt die Tabelle nicht in die Breite (Handy + grosse Schrift), wird jeder Monat
+     eine kleine Karte: Spaltenname links, Betrag rechts. Nie seitlich scrollen. */
+  function anpassen(){
+    const rahmen = inhalt.querySelector(".mu-rahmen"), tab = rahmen?.querySelector("table");
+    if (!rahmen || lupe.hidden) return;
+    rahmen.classList.remove("mu-gestapelt");
+    rahmen.classList.toggle("mu-gestapelt", tab.scrollWidth > rahmen.clientWidth + 1);
+  }
+
   function oeffnen(){
     if (typeof spielAktiv !== "undefined" && !spielAktiv) return;
     fuellen();
@@ -78,6 +89,7 @@
     fensterKlasse();
     tafel.scrollTop = 0;
     lupe.querySelector(".xzu")?.focus({preventScroll:true});
+    anpassen();
   }
 
   // Wissensfelder nutzen dasselbe Fenster: Beschriftung zurücksetzen
@@ -89,7 +101,7 @@
   };
   // Läuft das Spiel bei offener Übersicht weiter, zählen die Zahlen mit
   (window.__erzweltTagTeile ||= {}).monatsuebersicht = () => {
-    if (offen && !lupe.hidden) fuellen();
+    if (offen && !lupe.hidden){ fuellen(); anpassen(); }
     else offen = false;
   };
 
@@ -114,13 +126,25 @@
     #hud .pille.tag:active,#hud .pille.kasse:active{transform:translateY(1px)}
     .mu-rahmen{overflow-x:auto;margin:4px -4px 10px;padding:0 4px}
     .mu-tabelle{width:100%;border-collapse:collapse;font-size:var(--f0);font-variant-numeric:tabular-nums}
-    .mu-tabelle th,.mu-tabelle td{padding:7px 5px;text-align:right;white-space:nowrap;border-bottom:1px solid #00000014}
+    .mu-tabelle th,.mu-tabelle td{padding:7px 3px;text-align:right;white-space:nowrap;border-bottom:1px solid #00000014}
     .mu-tabelle thead th{font-weight:800;color:var(--grau);font-size:var(--f0);vertical-align:bottom;white-space:normal;line-height:1.15}
     .mu-tabelle th[scope=row],.mu-tabelle thead th:first-child{text-align:left}
     .mu-tabelle td{font-weight:700}
     .mu-tabelle .mu-erg{font-weight:800}
     .mu-tabelle tr.mu-jetzt{background:#f5b73d26}
     .mu-tabelle tr.mu-jetzt th{font-weight:800}
+    .mu-tabelle th[scope=row] small{display:block;font-size:.78em;font-weight:700;color:var(--grau)}
+    .mu-tabelle thead th{hyphens:manual}
+    .mu-gestapelt thead{display:none}
+    .mu-gestapelt .mu-tabelle,.mu-gestapelt tbody{display:block}
+    .mu-gestapelt tr{display:grid;grid-template-columns:1fr;padding:6px 8px;margin-bottom:6px;border-radius:12px;background:#00000008}
+    .mu-gestapelt tr.mu-jetzt{background:#f5b73d26}
+    .mu-gestapelt th[scope=row]{display:flex;gap:6px;align-items:baseline;border:0;padding:2px 0 4px}
+    .mu-gestapelt th[scope=row]::before{content:attr(data-l)}
+    .mu-gestapelt th[scope=row] small{display:inline}
+    .mu-gestapelt td{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px solid #00000010}
+    .mu-gestapelt td::before{content:attr(data-l);font-weight:700;color:var(--grau)}
+    .mu-gestapelt td.mu-erg{border:0}
     .mu-plus{color:#1f7a4a}
     .mu-minus{color:#b23a2f}
     .ueberlage p.mu-hinweis,.ueberlage p.mu-erklaerung{font-size:var(--f0);color:var(--grau);margin-bottom:8px}
