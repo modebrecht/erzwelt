@@ -136,6 +136,12 @@ assert.ok(await page.evaluate(n => S.siedlung.nahrung > n + 5, vorHund), 'Jagdhu
 // Stall: Ziegen und Schafe, Ertrag pro Minute im Panel
 await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; const i = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); A.feldTippen(i); A.tun('bauen', 'stall'); A.feldTippen(i); });
 assert.match(await page.locator('.sd-panel').textContent(), /Stall.*etwa 21 Getreide|Stall.*etwa 21/s);
+// Abbauen: zweimal tippen, halbes Holz zurück (Stall 25 → 12), Person wird frei
+const abbau = await page.evaluate(() => { const z = S.siedlung, A = __erzweltSiedlung;
+  const i = +Object.keys(z.geb).find(k => z.geb[k] === 'stall'); z.holz = 50; const stellen = A.personal().stellen;
+  A.tun('abbauen'); const nochDa = z.geb[i] === 'stall'; A.tun('abbauen');
+  return {nochDa, weg:!z.geb[i], holz:Math.round(z.holz), stellen:stellen - A.personal().stellen}; });
+assert.deepEqual(abbau, {nochDa:true, weg:true, holz:62, stellen:1});
 await page.evaluate(() => __erzweltSiedlung.tun('abwaehlen'));
 
 await page.evaluate(() => { S.siedlung.bronze = 30; S.siedlung.bronzeGesamt = 30; });
@@ -235,4 +241,4 @@ assert.deepEqual([zert.siedlung.upg, zert.siedlung.barren], [2, 6]);
 
 assert.deepEqual(errors, []);
 await browser.close();
-console.log('PASS Siedlung: Start-Wahl, Fällen, Bauen, Prüfung, Schwierigkeit, Winter (Hütten heizen), Frühling (Wald wächst nach), Ötzi, Verbesserungen (Bogen, Hund), Stall, Barren + Kapitel-Kauf, Hortfund, Kapitel der Reihe nach, Fragen vor den Zeitsprüngen, Bronzezeit (Mine, Ofen, Handel, Bronze 9:1), Bronze-/Eisen-Kapitel, Zeitsprung, Nebel + Expedition Afrika, Jäger/Wild, Expeditions-Hinweis, +CHF, Holzlager, Dorf besuchen, Zertifikat');
+console.log('PASS Siedlung: Start-Wahl, Fällen, Bauen, Prüfung, Schwierigkeit, Winter (Hütten heizen), Frühling (Wald wächst nach), Ötzi, Verbesserungen (Bogen, Hund), Stall, Abbauen, Barren + Kapitel-Kauf, Hortfund, Kapitel der Reihe nach, Fragen vor den Zeitsprüngen, Bronzezeit (Mine, Ofen, Handel, Bronze 9:1), Bronze-/Eisen-Kapitel, Zeitsprung, Nebel + Expedition Afrika, Jäger/Wild, Expeditions-Hinweis, +CHF, Holzlager, Dorf besuchen, Zertifikat');

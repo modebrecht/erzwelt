@@ -176,6 +176,7 @@
   }
   const naechstesUpg = g => UPG.find(u => u.geb === g && u.ep <= Z().epoche && !hat(u.id) && (!u.nach || hat(u.nach)));
   const leisten = k => Object.entries(k).every(([r, n]) => (Z()[r] || 0) >= n);
+  const abbauHolz = g => Math.floor((WERTE.kosten[g] || 0) / 2);
   const kostenText = k => Object.entries(k).map(([r, n]) => `${n} ${t(r)}`).join(" + ");
 
   /* ---------- Aufgaben ---------- */
@@ -321,7 +322,7 @@
   };
 
   /* ---------- Darstellung ---------- */
-  let ebene = null, auswahl = -1, gezeichnet = "", meldungUhr = 0;
+  let ebene = null, auswahl = -1, gezeichnet = "", meldungUhr = 0, abbauFrage = -1;
   let wild = null, wildUhr = 0;
   let besuch = false, besuchTempo = 1;   // Dorf besuchen (nach dem Zeitsprung): nur anschauen, nichts läuft       // {i, art, rest} – Wildtier für ein paar Sekunden im Wald (nicht gespeichert)
   function ebeneBauen(){
@@ -532,6 +533,7 @@
           <button type="button" class="sd-knopf" data-sd-tun="barren" ${z.bronze >= WERTE.barrenBronze ? "" : "disabled"}>${t("barren-giessen-kurz", {bronze:WERTE.barrenBronze})}</button></div>`;
       if (g === "handel" && (z.barrenGesamt || 0) > 0) status += `<div class="sd-upg"><div><b>${t("barren-tausch-titel", {n:z.barren || 0})}</b><small>${t("barren-tausch-info", {n:WERTE.barrenNahrung})}</small></div>
           <button type="button" class="sd-knopf" data-sd-tun="barren-tauschen" ${(z.barren || 0) >= 1 ? "" : "disabled"}>${t("barren-tauschen", {n:WERTE.barrenNahrung})}</button></div>`;
+      if (g !== "feuer") status += `<button type="button" class="sd-abbau${abbauFrage === i ? " frage" : ""}" data-sd-tun="abbauen">${t(abbauFrage === i ? "abbauen-frage" : "abbauen", {holz:abbauHolz(g)})}${MIT_PERSON.includes(g) && p.besetzt.has(i) ? t("abbauen-person") : ""}</button>`;
       html = `<h3>${t("geb." + g)}</h3><p>${t("geb." + g + "-info", {nahrung:WERTE.handelNahrung, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus, holz:proMin(1), winter:proMin(stufe().winter), heizen:proMin(stufe().winter * WERTE.huetteHeizen)})}</p>${status}`;
     } else if (i >= 0 && "wd".includes(typ(i))){
       const imAuftrag = z.liste.includes(i);
@@ -576,14 +578,27 @@
     if (besuch) return;
     if (wild && wild.i === i){ wildFangen(); return; }
     const err = erreicht();
-    auswahl = i === auswahl ? -1 : i;
+    auswahl = i === auswahl ? -1 : i; abbauFrage = -1;
     // Wald direkt fällen: Antippen eines erreichbaren Waldes setzt ihn auf die Liste
     if (auswahl >= 0 && faellbar(i, err) && !Z().liste.includes(i)) Z().liste.push(i);
     alles();
   }
   function tun(was, wert){
     const z = Z();
-    if (was === "abwaehlen"){ auswahl = -1; alles(); return; }
+    if (was === "abwaehlen"){ auswahl = -1; abbauFrage = -1; alles(); return; }
+    // Abbauen: halbes Holz zurück, die Person wird frei (zweimal tippen gegen Versehen)
+    if (was === "abbauen"){
+      const i = auswahl, g = geb(i);
+      if (i < 0 || !g || g === "feuer") return;
+      if (g === "huette" && z.leute > platz() - WERTE.platzHuette){ melden(t("abbau-bewohnt"), "warn"); return; }
+      if (abbauFrage !== i){ abbauFrage = i; panelStand = ""; alles(); return; }
+      const zurueck = abbauHolz(g);
+      delete z.geb[i];
+      z.holz = Math.min(holzPlatz(), z.holz + zurueck);
+      abbauFrage = -1; auswahl = -1;
+      melden(t("abgebaut", {name:t("geb." + g), holz:zurueck}), "gut");
+      gezeichnet = ""; panelStand = ""; lebenStand = ""; aufgabeStand = ""; speichern(); alles(); return;
+    }
     if (was === "faellen"){
       const i = +wert, k = z.liste.indexOf(i);
       if (k >= 0){ z.liste.splice(k, 1); delete z.arbeit[i]; } else z.liste.push(i);
@@ -1006,6 +1021,8 @@
     .sd-bauen.viele .sd-bau b{font-size:calc(11.5px*var(--fs,1))}
     .sd-metall{flex:none;grid-template-columns:repeat(5,1fr)}
     .sd-panel .sd-ertrag{color:#1d5a30}
+    .sd-abbau{display:block;margin:8px 0 0 auto;min-height:36px;padding:6px 12px;border-radius:10px;border:1.5px solid #d8cbb2;background:#fff;color:#6b5a44;font:inherit;font-size:calc(12.5px*var(--fs,1));font-weight:800}
+    .sd-abbau.frage{border-color:#c0473d;background:#fdece7;color:#8a3b28}
     .sd-panel .sd-hat{color:#8a5a0c;font-weight:800}
     .sd-upg{display:flex;align-items:center;gap:8px;margin-top:6px;padding:8px;border-radius:12px;background:#fff3d6;border:1px solid #f0d79a}
     .sd-upg > div{flex:1;min-width:0;display:grid;gap:1px}

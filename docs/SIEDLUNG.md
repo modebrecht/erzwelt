@@ -65,6 +65,7 @@ Korrigiert: Zeitsprung nach der Eisenzeit «rund 2800 Jahre» (vorher fälschlic
 - Neuer Schritt «Barren» vor dem Kapitel Bronze. Kapitel Bronze kostet 1 Barren, Eisen 2 Barren (Händler erzählen die Geschichte).
 - Kapitel im Wissen: eines nach dem anderen (erst nach richtiger Antwort im vorherigen). In der Gegenwart kostet jedes neue Kapitel CHF 10'000, richtig beim ersten Versuch gibt weiterhin CHF 15'000. Ötzi ist gratis. Alte Spielstände: angefangene Kapitel bleiben offen.
 - Zertifikat: «Dorf verbessert: x von 7 · y Barren gegossen».
+- Abbauen (alle Gebäude ausser Feuer): zweimal tippen, halbes Holz zurück, die Person wird frei. Hütten nur, wenn danach alle Leute noch Platz haben.
 
 ## Fragen vor den Zeitsprüngen (Lernkontrolle)
 - Vor «rund 1000 Jahre später» 2 Fragen, vor «rund 2800 Jahre später» 3 Fragen – zu dem, was das Kind im Dorf selbst erlebt hat (Vorräte, Kupferbeil, Handel/Zinn, Schmelzofen, Kette Mine → Verarbeitung → Produkt).
