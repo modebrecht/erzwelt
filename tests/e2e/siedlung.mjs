@@ -15,6 +15,13 @@ await page.getByRole('button', {name:/Einfach/}).filter({visible:true}).first().
 await page.waitForFunction(() => !document.getElementById('siedlung')?.hidden);
 assert.equal(await page.evaluate(() => tempo), 0, 'Hauptspiel steht während der Siedlung');
 assert.equal(await page.evaluate(() => __erzweltSiedlung.aktuellerSchritt()), 'baum');
+// Dorfname: Vorschlag steht im Feld, Sonderzeichen werden entfernt, Name erscheint in der Aufgabe
+assert.ok((await page.locator('.sd-name input').inputValue()).length > 2, 'Vorschlag');
+await page.locator('.sd-name input').fill('<b>Ötziwil</b>');
+await page.locator('[data-sd-tun="name-los"]').click();
+assert.equal(await page.evaluate(() => S.siedlung.name), 'bÖtziwilb');
+await page.evaluate(() => { S.siedlung.name = 'Ötziwil'; });
+await page.waitForFunction(() => document.querySelector('.sd-aufgabe .sd-dorfname')?.textContent === 'Ötziwil');
 // Einfach: Startvorrat 25, Verbrauch −30 %; vor der ersten Hütte noch kein Winter
 assert.deepEqual(await page.evaluate(() => [S.siedlung.holz >= 24, S.siedlung.wasser >= 24, __erzweltSiedlung.stufe().verbrauch, S.siedlung.jahr]), [true, true, .7, 0]);
 
@@ -52,6 +59,18 @@ await page.waitForFunction(() => document.querySelector('[data-sd="holz"]').text
 assert.equal(await page.evaluate(() => __erzweltSiedlung.pruefen(JSON.parse(JSON.stringify(S.siedlung)))), true);
 assert.equal(await page.evaluate(() => __erzweltSiedlung.pruefen({...S.siedlung, holz:-5})), false);
 assert.equal(await page.evaluate(() => __erzweltSiedlung.pruefen({...S.siedlung, typ:'x'.repeat(96)})), false);
+
+// Wachsen sichtbar: Balken am Leute-Zähler, Grund im Panel; Einladen am Feuer bringt sofort eine Person mit Namen
+const zuzug = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung;
+  const i = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); z.geb[i] = 'huette';
+  z.nahrung = 80; z.wasser = 80; const vorher = z.leute;
+  A.feldTippen(A.START); A.tun('einladen'); const r = {plus:z.leute - vorher, name:z.namen[0], meldung:document.querySelector('.sd-meldung').textContent, nahrung:z.nahrung, eingeladen:z.eingeladen};
+  delete z.geb[i]; A.tun('abwaehlen'); return r; });
+assert.equal(zuzug.plus, 1);
+assert.match(zuzug.meldung, new RegExp(zuzug.name + '.*Ötziwil'));
+assert.deepEqual([zuzug.nahrung, zuzug.eingeladen], [60, 1]);
+assert.equal(await page.locator('.sd-leute .sd-wachs').count(), 1);
+await page.waitForFunction(() => /Niemand zieht zu|Nächste Person/.test(document.querySelector('.sd-panel').textContent));
 
 // Winter (ab der ersten Hütte): Feuer braucht auf Einfach 1,5× Holz, das Feld gibt nichts, Anzeige + Schnee
 const winter = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung;

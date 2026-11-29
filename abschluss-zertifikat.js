@@ -35,7 +35,7 @@
       wissen:WISSEN.filter(w => S.wissenGesehen?.[w.id] || S.wissenQuestFlow?.fields?.[w.id]).length,
       wissenTotal:WISSEN.length, verbesserungen:Object.values(S.perks).filter(Boolean).length,
       // Epochen (siedlung.js, nebel.js), Geschichte und Tieralbum
-      siedlung:S.siedlung ? {leute:S.siedlung.maxLeute, gefaellt:S.siedlung.gefaellt, axt:textVon("siedlung.axt." + S.siedlung.axt),
+      siedlung:S.siedlung ? {dorf:S.siedlung.name ? "«" + S.siedlung.name + "»" : "", leute:S.siedlung.maxLeute, gefaellt:S.siedlung.gefaellt, axt:textVon("siedlung.axt." + S.siedlung.axt),
         bronze:Math.floor(S.siedlung.bronzeGesamt || 0), epoche:S.siedlung.epoche,
         fragen:S.siedlung.fragen ? Object.values(S.siedlung.fragen).flat().filter(v => typeof v === "boolean") : [],
         upg:Object.keys(S.siedlung.upg || {}).length, upgGesamt:window.__erzweltSiedlung?.upg?.length || 7, barren:S.siedlung.barrenGesamt || 0} : null,

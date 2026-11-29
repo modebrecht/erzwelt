@@ -47,8 +47,19 @@
     // Stall: Ziegen und Schafe, .35 Nahrung/s auch im Winter. Verbesserungen: je +50 %.
     // Barren: 5 Bronze → 1 Barren; Händler: 1 Barren → 15 Nahrung; übrige Barren werden beim Zeitsprung
     // zum Hortfund (je CHF 5000, höchstens 20 Barren)
-    stall:.35, upgFaktor:1.5, hundS:2.5, barrenBronze:5, barrenNahrung:15, hortCHF:5000, hortMax:20
+    stall:.35, upgFaktor:1.5, hundS:2.5, barrenBronze:5, barrenNahrung:15, hortCHF:5000, hortMax:20,
+    // Einladen am Feuer: Nahrung (steigt um 5 pro Einladung, höchstens 60) + Wasser → sofort 1 Person
+    einladenNahrung:20, einladenPlus:5, einladenMax:60, einladenWasser:10
   };
+  // Dorfnamen (Vorschlag beim Start) und Namen für neue Leute (erfunden; echte Namen aus der Steinzeit kennt man nicht)
+  const DORFNAMEN = ["Bachwil", "Eibenau", "Birkenhof", "Steinach", "Erlenbach", "Seewil", "Haselberg", "Moosrain"];
+  // 100 alt klingende Namen, je 50 weiblich und 50 männlich (Matty, 29.11.2026); Wiborada, Verena, Regula, Gallus, Otmar,
+  // Notker, Fridolin und Meinrad sind alte Schweizer Heiligennamen. Neue Leute bekommen zufällig einen freien Namen.
+  const NAMEN_W = ["Annelore", "Hildegard", "Gertrud", "Adelheid", "Mechthild", "Kunigunde", "Walburga", "Irmgard", "Hedwig", "Ottilie", "Brunhilde", "Gisela", "Roswitha", "Liselotte", "Erna", "Frieda", "Hermine", "Elfriede", "Waltraud", "Gunhild", "Ida", "Berta", "Klothilde", "Rosalinde", "Wilhelmine", "Theresia", "Notburga", "Reinhild", "Sieglinde", "Ursula", "Margarete", "Agathe", "Ludmilla", "Mathilde", "Edeltraud", "Hiltrud", "Irmtraud", "Kreszentia", "Leokadia", "Philomena", "Wiborada", "Verena", "Regula", "Odilia", "Hulda", "Gundula", "Amalie", "Josefa", "Kunhild", "Elsbeth"];
+  const NAMEN_M = ["Adalbert", "Bertold", "Eberhard", "Gottfried", "Hildebrand", "Kunibert", "Leopold", "Meinrad", "Notker", "Ortwin", "Rupert", "Siegfried", "Theobald", "Ulrich", "Wolfram", "Arnold", "Burkhard", "Dietrich", "Engelbert", "Fridolin", "Gebhard", "Hartmut", "Ingolf", "Konrad", "Lambert", "Gerold", "Oswald", "Pankraz", "Reinhold", "Sebald", "Traugott", "Volkmar", "Walther", "Wendelin", "Wigbert", "Alois", "Benedikt", "Eusebius", "Gallus", "Hermann", "Isidor", "Jodok", "Kasimir", "Ludwig", "Magnus", "Otmar", "Rochus", "Severin", "Vinzenz", "Xaver"];
+  const LEUTE_NAMEN = [...NAMEN_W, ...NAMEN_M];
+  const nameSauber = x => String(x || "").replace(/[^\p{L}\p{N} '\-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 20);
+  const esc = x => String(x).replace(/[&<>"']/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"}[c]));
   // Verbesserungen je Gebäudeart (gelten für alle Gebäude dieser Art). Kosten in Holz, Nahrung oder Bronze.
   const UPG = [
     {id:"eimer", geb:"brunnen", ep:1, kosten:{holz:15}},
@@ -117,7 +128,8 @@
     const seed = Math.floor(Math.random() * 1e9);
     return {v:VERSION, aktiv:true, fertig:false, epoche:1, seed, typ:neueKarte(seed), geb:{[START]:"feuer"},
       arbeit:{}, liste:[], ...WERTE.start, holz:stufe().start, wasser:stufe().start, nahrung:stufe().start, jahr:0, wachsen:0, axt:0, zeit:0, gefaellt:0, maxLeute:WERTE.start.leute,
-      erz:0, kupfer:0, zinn:0, bronze:0, bronzeGesamt:0, handel:0, upg:{}, barren:0, barrenGesamt:0};
+      erz:0, kupfer:0, zinn:0, bronze:0, bronzeGesamt:0, handel:0, upg:{}, barren:0, barrenGesamt:0, eingeladen:0,
+      name:DORFNAMEN[seed % DORFNAMEN.length]};
   }
 
   /* ---------- Zustand lesen ---------- */
@@ -177,6 +189,32 @@
   const naechstesUpg = g => UPG.find(u => u.geb === g && u.ep <= Z().epoche && !hat(u.id) && (!u.nach || hat(u.nach)));
   const leisten = k => Object.entries(k).every(([r, n]) => (Z()[r] || 0) >= n);
   const abbauHolz = g => Math.floor((WERTE.kosten[g] || 0) / 2);
+  const dorf = () => esc(Z().name || DORFNAMEN[0]);
+  const einladenKosten = () => ({nahrung:Math.min(WERTE.einladenMax, WERTE.einladenNahrung + WERTE.einladenPlus * (Z().eingeladen || 0)), wasser:WERTE.einladenWasser});
+  // Warum gerade niemand zuzieht (null = es wächst)
+  function wachsGrund(){
+    const z = Z();
+    if (z.leute >= platz()) return "grund-platz";
+    if (z.wasser <= 0) return "grund-wasser";
+    if (z.nahrung <= 0) return "grund-nahrung";
+    if (z.holz <= 0) return "grund-holz";
+    return null;
+  }
+  // Neue Person: Name, Meldung, Funken am Leute-Zähler und Ton
+  function zuzug(eingeladen){
+    const z = Z();
+    z.leute++; z.maxLeute = Math.max(z.maxLeute, z.leute);
+    const vergeben = new Set(z.namen || []), frei = LEUTE_NAMEN.filter(n => !vergeben.has(n));
+    const name = (frei.length ? frei : LEUTE_NAMEN)[Math.floor(Math.random() * (frei.length || LEUTE_NAMEN.length))];
+    (z.namen ||= []).push(name); if (z.namen.length > 200) z.namen.shift();
+    melden(t(eingeladen ? "eingeladen" : "zugezogen", {name, dorf:Z().name || DORFNAMEN[0], leute:z.leute}), "gut");
+    const chip = ebene?.querySelector(".sd-leute");
+    if (chip && (typeof OPT === "undefined" || OPT.anim !== 0)){
+      chip.classList.remove("freude"); void chip.offsetWidth; chip.classList.add("freude");
+      if (typeof funkenAn === "function") funkenAn(chip, ["#f5b73d", "#ffe08a", "#82e2b4", "#fff"], 18);
+    }
+    window.__erzweltErfolgFeier?.verkaufTon?.();
+  }
   const kostenText = k => Object.entries(k).map(([r, n]) => `${n} ${t(r)}`).join(" + ");
 
   /* ---------- Aufgaben ---------- */
@@ -451,6 +489,13 @@
     const z = Z();
     const setze = (k, v) => { const el = ebene.querySelector(`[data-sd="${k}"]`); if (el.textContent !== v) el.textContent = v; };
     setze("holz", zahl(z.holz) + "/" + holzPlatz()); setze("wasser", zahl(z.wasser)); setze("nahrung", zahl(z.nahrung)); setze("leute", z.leute + "/" + platz());
+    // Balken bis zur nächsten Person (grau, wenn das Wachsen stillsteht)
+    const chip = ebene.querySelector(".sd-leute");
+    let balken = chip.querySelector(".sd-wachs");
+    if (!balken){ chip.insertAdjacentHTML("beforeend", `<i class="sd-wachs" aria-hidden="true"><i></i></i>`); balken = chip.querySelector(".sd-wachs"); }
+    const anteil = besuch ? 0 : Math.min(1, z.wachsen / stufe().wachsenS);
+    balken.firstChild.style.width = (anteil * 100).toFixed(1) + "%";
+    chip.classList.toggle("stopp", !besuch && !!wachsGrund());
     const metall = ebene.querySelector(".sd-metall");
     metall.hidden = z.epoche < 2;
     if (z.epoche >= 2){ setze("erz", zahl(z.erz)); setze("kupfer", zahl(z.kupfer)); setze("zinn", zahl(z.zinn)); setze("bronze", zahl(z.bronze)); setze("barren", zahl(z.barren || 0)); }
@@ -473,12 +518,12 @@
     if (besuch){
       if (aufgabeStand === "besuch") return;
       aufgabeStand = "besuch";
-      ebene.querySelector(".sd-aufgabe").innerHTML = `<small>${t("besuch-art", {zeit:epocheText()})}</small><p>${t("besuch-text")}</p>
+      ebene.querySelector(".sd-aufgabe").innerHTML = `<small><b class="sd-dorfname">${dorf()}</b> · ${t("besuch-art", {zeit:epocheText()})}</small><p>${t("besuch-text")}</p>
         <button type="button" class="sd-knopf" data-sd-tun="besuch-ende">${t("besuch-zurueck")}</button>`;
       return;
     }
     const liste = schritte(), nr = aktuellerSchritt(), [id] = liste[nr], z = Z();
-    const stand = z.epoche + "|" + nr + "|" + z.maxLeute + "|" + (id === "axt" && z.holz >= WERTE.axtKosten[1]) + "|" + (id === "bronzeaxt" && z.bronze >= WERTE.bronzeAxt) + "|" + (id === "bronze" ? Math.floor(z.bronzeGesamt) : "") + "|" + (z.barren || 0) + "|" + (id === "barren" && z.bronze >= WERTE.barrenBronze);
+    const stand = z.epoche + "|" + nr + "|" + z.maxLeute + "|" + (id === "axt" && z.holz >= WERTE.axtKosten[1]) + "|" + (id === "bronzeaxt" && z.bronze >= WERTE.bronzeAxt) + "|" + (id === "bronze" ? Math.floor(z.bronzeGesamt) : "") + "|" + (z.barren || 0) + "|" + (id === "barren" && z.bronze >= WERTE.barrenBronze) + "|" + z.name;
     if (stand === aufgabeStand) return;
     aufgabeStand = stand;
     let knopf = "";
@@ -495,7 +540,7 @@
     if (id === "fertig2") knopf = `<button type="button" class="sd-knopf" data-sd-tun="zeitsprung">${t("weiter-zeitsprung")}</button>`;
     const text = id === "wachsen" ? t("schritt.wachsen", {ziel:WERTE.ziel}) + ` <b>${z.leute}/${WERTE.ziel}</b>`
       : id === "bronze" ? t("schritt.bronze") + ` <b>${Math.min(WERTE.bronzeZiel, Math.floor(z.bronzeGesamt))}/${WERTE.bronzeZiel}</b>` : t("schritt." + id, {bronze:WERTE.barrenBronze});
-    ebene.querySelector(".sd-aufgabe").innerHTML = `<small>${t("aufgabe", {nr:Math.min(nr + 1, liste.length), gesamt:liste.length})} · ${epocheText()}</small>
+    ebene.querySelector(".sd-aufgabe").innerHTML = `<small><b class="sd-dorfname">${dorf()}</b> · ${t("aufgabe", {nr:Math.min(nr + 1, liste.length), gesamt:liste.length})} · ${epocheText()}</small>
       <p>${text}</p>${knopf}`;
   }
 
@@ -533,6 +578,12 @@
           <button type="button" class="sd-knopf" data-sd-tun="barren" ${z.bronze >= WERTE.barrenBronze ? "" : "disabled"}>${t("barren-giessen-kurz", {bronze:WERTE.barrenBronze})}</button></div>`;
       if (g === "handel" && (z.barrenGesamt || 0) > 0) status += `<div class="sd-upg"><div><b>${t("barren-tausch-titel", {n:z.barren || 0})}</b><small>${t("barren-tausch-info", {n:WERTE.barrenNahrung})}</small></div>
           <button type="button" class="sd-knopf" data-sd-tun="barren-tauschen" ${(z.barren || 0) >= 1 ? "" : "disabled"}>${t("barren-tauschen", {n:WERTE.barrenNahrung})}</button></div>`;
+      if (g === "feuer"){
+        const k = einladenKosten(), voll = z.leute >= platz();
+        status += `<div class="sd-upg"><div><b>${t("einladen-titel")}</b><small>${voll ? t("einladen-voll") : t("einladen-info")}</small></div>
+          <button type="button" class="sd-knopf" data-sd-tun="einladen" ${!voll && leisten(k) ? "" : "disabled"}>${kostenText(k)}</button></div>
+          <button type="button" class="sd-abbau" data-sd-tun="name-aendern">${t("name-aendern", {dorf:dorf()})}</button>`;
+      }
       if (g !== "feuer") status += `<button type="button" class="sd-abbau${abbauFrage === i ? " frage" : ""}" data-sd-tun="abbauen">${t(abbauFrage === i ? "abbauen-frage" : "abbauen", {holz:abbauHolz(g)})}${MIT_PERSON.includes(g) && p.besetzt.has(i) ? t("abbauen-person") : ""}</button>`;
       html = `<h3>${t("geb." + g)}</h3><p>${t("geb." + g + "-info", {nahrung:WERTE.handelNahrung, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus, holz:proMin(1), winter:proMin(stufe().winter), heizen:proMin(stufe().winter * WERTE.huetteHeizen)})}</p>${status}`;
     } else if (i >= 0 && "wd".includes(typ(i))){
@@ -555,7 +606,10 @@
     } else if (i >= 0 && "fe".includes(typ(i))) html = `<p>${t("fels")}</p>`;
     else if (i >= 0 && typ(i) === "b") html = `<p>${t("bach")}</p>`;
     else {
-      html = `<p>${t("hinweis")}</p><p class="sd-klein">${p.frei > 0 || !p.stellen ? t("arbeiter", {besetzt:Math.min(z.leute, p.stellen), frei:p.frei}) : t("ohne-arbeiter")}
+      // Grund fürs Stillstehen erst ab Aufgabe 4 (Hütte), damit er der Anleitung nicht vorgreift
+      const grund = wachsGrund(), zeigen = z.epoche >= 2 || aktuellerSchritt() >= 3;
+      const wachs = !zeigen ? "" : `<p class="sd-klein sd-wachs-info${grund ? " stopp" : ""}">${grund ? t(grund) : t("naechste-person", {s:Math.max(1, Math.ceil(stufe().wachsenS - z.wachsen))})}</p>`;
+      html = `<p>${t("hinweis")}</p>${wachs}<p class="sd-klein">${p.frei > 0 || !p.stellen ? t("arbeiter", {besetzt:Math.min(z.leute, p.stellen), frei:p.frei}) : t("ohne-arbeiter")}
         · ${t("werkzeug", {axt:t("axt." + z.axt), faktor:String(axtFaktor()).replace(".", ",")})}</p>` +
         (z.axt >= 1 ? `<p class="sd-klein">${t("axt-info")}</p>` : "");
     }
@@ -586,6 +640,19 @@
   function tun(was, wert){
     const z = Z();
     if (was === "abwaehlen"){ auswahl = -1; abbauFrage = -1; alles(); return; }
+    if (was === "einladen"){
+      const k = einladenKosten();
+      if (z.leute >= platz() || !leisten(k)) return;
+      z.nahrung -= k.nahrung; z.wasser -= k.wasser; z.eingeladen = (z.eingeladen || 0) + 1;
+      zuzug(true); panelStand = ""; speichern(); alles(); return;
+    }
+    if (was === "name-aendern"){ nameZeigen(); return; }
+    if (was === "name-los"){
+      const feld = ebene.querySelector(".sd-name input");
+      z.name = nameSauber(feld?.value) || DORFNAMEN[z.seed % DORFNAMEN.length];
+      ebene.querySelector(".sd-zeitsprung").hidden = true;
+      aufgabeStand = ""; panelStand = ""; speichern(); alles(); return;
+    }
     // Abbauen: halbes Holz zurück, die Person wird frei (zweimal tippen gegen Versehen)
     if (was === "abbauen"){
       const i = auswahl, g = geb(i);
@@ -775,8 +842,7 @@
     if (gut && z.leute < platz()){
       z.wachsen += dt;
       if (z.wachsen >= stufe().wachsenS){
-        z.wachsen = 0; z.leute++; z.maxLeute = Math.max(z.maxLeute, z.leute);
-        melden(t("neue-leute", {leute:z.leute}), "gut");
+        z.wachsen = 0; zuzug(false);
       }
     } else z.wachsen = Math.max(0, z.wachsen - dt);
     // Warnungen nur beim Wechsel melden
@@ -814,6 +880,17 @@
     S.siedlung = neu();
     auswahl = -1; warnung = {}; gezeichnet = ""; panelStand = ""; aufgabeStand = "";
     tempoSetzen(0); speichern();
+    ebeneBauen(); nameZeigen();
+  }
+  // Dorfname: beim Start und später über das Lagerfeuer änderbar (Vorschlag bleibt, wenn das Kind nichts eingibt)
+  function nameZeigen(){
+    const el = ebene.querySelector(".sd-zeitsprung"), z = Z();
+    el.innerHTML = `<div class="sd-zs-karte sd-name"><small>${epocheText()}</small><h2>${t("name-titel")}</h2><p>${t("name-text")}</p>
+      <input type="text" maxlength="20" autocomplete="off" enterkeyhint="done" value="${dorf()}" aria-label="${t("name-titel")}">
+      <button type="button" class="sd-knopf" data-sd-tun="name-los">${t("name-los")}</button></div>`;
+    el.hidden = false;
+    const feld = el.querySelector("input");
+    feld.addEventListener("keydown", e => { if (e.key === "Enter") tun("name-los"); });
   }
   /* ---------- Fragen vor dem Zeitsprung ----------
      Kurze Lernkontrolle zu dem, was das Kind im Dorf selbst erlebt hat. Falsch = Hinweis und nochmals,
@@ -953,7 +1030,9 @@
     if (!zahlOk(x.wachsen, 0, 100) || !zahlOk(x.zeit, 0, 1e7) || !Number.isInteger(x.gefaellt) || x.gefaellt < 0) return false;
     if (x.jahr !== undefined && !zahlOk(x.jahr, 0, 1e7)) return false;
     if (x.upg !== undefined && (!x.upg || typeof x.upg !== "object" || Array.isArray(x.upg) || Object.entries(x.upg).some(([k, v]) => !UPG.some(u => u.id === k) || v !== true))) return false;
-    for (const k of ["barren", "barrenGesamt", "hort"]) if (x[k] !== undefined && (!Number.isInteger(x[k]) || x[k] < 0 || x[k] > 1e6)) return false;
+    if (x.namen !== undefined && (!Array.isArray(x.namen) || x.namen.length > 200 || x.namen.some(n => !LEUTE_NAMEN.includes(n)))) return false;
+    if (x.name !== undefined && (typeof x.name !== "string" || x.name.length > 24 || nameSauber(x.name) !== x.name)) return false;
+    for (const k of ["barren", "barrenGesamt", "hort", "eingeladen"]) if (x[k] !== undefined && (!Number.isInteger(x[k]) || x[k] < 0 || x[k] > 1e6)) return false;
     if (x.fragen !== undefined && (!x.fragen || typeof x.fragen !== "object" || Array.isArray(x.fragen) ||
       Object.entries(x.fragen).some(([ep, l]) => !["1", "2"].includes(ep) || !Array.isArray(l) || l.length > 5 || l.some(v => v !== null && typeof v !== "boolean")))) return false;
     if (typeof x.aktiv !== "boolean" || typeof x.fertig !== "boolean" || ![1, 2].includes(x.epoche) || x.v !== VERSION || !Number.isInteger(x.seed)) return false;
@@ -1021,6 +1100,17 @@
     .sd-bauen.viele .sd-bau b{font-size:calc(11.5px*var(--fs,1))}
     .sd-metall{flex:none;grid-template-columns:repeat(5,1fr)}
     .sd-panel .sd-ertrag{color:#1d5a30}
+    .sd-leute{position:relative;overflow:hidden}
+    .sd-wachs{position:absolute;left:6px;right:6px;bottom:4px;height:4px;border-radius:3px;background:#ffffff26}
+    .sd-wachs > i{display:block;height:100%;width:0;border-radius:3px;background:#82e2b4;transition:width .25s linear}
+    .sd-leute.stopp .sd-wachs > i{background:#9aa4ab}
+    .sd-leute.freude{animation:sdFreude .9s ease-out}
+    @keyframes sdFreude{0%{transform:scale(1)}30%{transform:scale(1.18);background:#2f9e5fcc}100%{transform:scale(1)}}
+    .sd-panel .sd-wachs-info{color:#1d5a30;font-weight:800}
+    .sd-panel .sd-wachs-info.stopp{color:#a3322a}
+    .sd-dorfname{color:#8a5a0c}
+    .sd-name input{width:100%;box-sizing:border-box;margin:4px 0 12px;padding:12px;border-radius:12px;border:2px solid #e3d7bf;font:inherit;font-size:calc(18px*var(--fs,1));font-weight:800;text-align:center;color:#192f36;background:#fff}
+    .sd-name input:focus{outline:none;border-color:#f5b73d;box-shadow:0 0 0 3px #f5b73d55}
     .sd-abbau{display:block;margin:8px 0 0 auto;min-height:36px;padding:6px 12px;border-radius:10px;border:1.5px solid #d8cbb2;background:#fff;color:#6b5a44;font:inherit;font-size:calc(12.5px*var(--fs,1));font-weight:800}
     .sd-abbau.frage{border-color:#c0473d;background:#fdece7;color:#8a3b28}
     .sd-panel .sd-hat{color:#8a5a0c;font-weight:800}
@@ -1066,7 +1156,7 @@
       background:radial-gradient(circle at 20% 30%,#fff 0 1.3px,transparent 2px) 0 0/46px 52px,radial-gradient(circle at 70% 60%,#fff 0 1px,transparent 1.6px) 0 0/34px 38px,linear-gradient(#e4f3ff5c,#f0f8ff78)}
     .sd-brett.winter::after{opacity:1;animation:sdSchnee 9s linear infinite}
     @keyframes sdSchnee{to{background-position:20px 104px,-12px 76px,0 0}}
-    @media (prefers-reduced-motion:reduce){.sd-brett.winter::after{animation:none}}
+    @media (prefers-reduced-motion:reduce){.sd-brett.winter::after,.sd-leute.freude{animation:none}}
     @keyframes sdZeit{from{opacity:0;transform:scale(.92);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
     .sd-startwahl{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
     .sd-startwahl small{grid-column:1/-1;font-weight:800;color:var(--grau,#6b6255)}
@@ -1077,7 +1167,7 @@
   document.head.append(stil);
 
   window.__erzweltSiedlung = {version:VERSION, werte:WERTE, pruefen, starten, neu, neueKarte, erreicht:() => erreicht(), personal:() => personal(),
-    laeuft:() => !!(S && S.siedlung && S.siedlung.aktiv && !S.siedlung.fertig), barren:() => (S.siedlung && S.siedlung.barren) || 0,
+    name:() => (S && S.siedlung && S.siedlung.name) || "", laeuft:() => !!(S && S.siedlung && S.siedlung.aktiv && !S.siedlung.fertig), barren:() => (S.siedlung && S.siedlung.barren) || 0,
     barrenZahlen:n => { const z = S.siedlung; if (!z || (z.barren || 0) < n) return false; z.barren -= n; aufgabeStand = ""; return true; }, upg:UPG,
     schritt:dt => schritt(dt), istWinter:() => istWinter(), stufe:() => stufe(), feuerProS:() => feuerProS(), wildZeigen:(i, art) => { wild = {i, art, rest:WERTE.wildDa}; gezeichnet = ""; }, wild:() => wild, tun, feldTippen, aktuellerSchritt:() => schritte()[aktuellerSchritt()][0], fragen:FRAGEN, START, N};
 })();
