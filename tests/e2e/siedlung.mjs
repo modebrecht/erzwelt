@@ -319,11 +319,22 @@ assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById(
 const sichtbar = () => page.evaluate(() => [...document.querySelectorAll('#welt .pin')].filter(p => !p.classList.contains('im-nebel')).map(p => p.dataset.id).sort());
 assert.deepEqual(await sichtbar(), ['deutschland', 'distomo', 'portugal', 'r_de', 'r_pori']);
 const kasse = await page.evaluate(() => S.kasse);
-await page.locator('.expedition-karte [data-nb-mission]').click();
+// Freie Wahl: Afrika (Kupfer, Zinn) oder Südamerika (Kupfer, Zinn); Asien nur Zinn – günstigstes zuerst
+assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.expedition-karte [data-nb-ziel]')].map(b => b.dataset.nbZiel)), ['afrika', 'suedamerika', 'asien']);
+await page.locator('.expedition-karte [data-nb-ziel="afrika"]').click();
+assert.match(await page.locator('.expedition-fenster .nb-sicht').textContent(), /1415.*«Entdeckung»/s);
+await page.locator('.expedition-fenster [data-nb="los"]').click();
 assert.equal(await page.evaluate(() => S.nebel.unterwegs.region), 'afrika');
 assert.equal(await page.evaluate(() => S.kasse), kasse - 50000);
-for (let i = 0; i < 5; i++) await page.evaluate(() => window.__erzweltTagTeile.nebel());
-assert.deepEqual(await page.evaluate(() => S.nebel), {offen:['europa', 'afrika'], unterwegs:null});
+// Schiff fährt sichtbar, unterwegs werden Küsten aufgedeckt (nicht der ganze Kontinent)
+await page.waitForSelector('#welt > .nb-schiff');
+for (let i = 0; i < 3; i++) await page.evaluate(() => window.__erzweltTagTeile.nebel());
+const fahrt = await page.evaluate(() => ({gesehen:S.nebel.gesehen.length, route:!!document.querySelector('.nebelebene .nb-route-weg'), pins:[...document.querySelectorAll('#welt .pin')].filter(p => !p.classList.contains('im-nebel')).length}));
+assert.ok(fahrt.gesehen > 5 && fahrt.route, 'Küsten entlang der Route');
+assert.equal(await page.evaluate(() => __erzweltNebel.pruefen(JSON.parse(JSON.stringify(S.nebel)))), true);
+for (let i = 0; i < 2; i++) await page.evaluate(() => window.__erzweltTagTeile.nebel());
+assert.deepEqual(await page.evaluate(() => [S.nebel.offen, S.nebel.unterwegs, !!document.querySelector('#welt > .nb-schiff')]), [['europa', 'afrika'], null, false]);
+assert.equal(await page.evaluate(() => __erzweltNebel.pruefen({offen:['europa'], gesehen:[-1]})), false);
 // Kapitel der Gegenwart hängen an Expeditionen: Goldküste nach Afrika, Potosí erst nach Südamerika
 const kapReg = await page.evaluate(() => { const G = __erzweltGeschichte; S.geschichte.gold = 1;
   const r = {kueste:G.erreichbar('goldkueste')}; S.geschichte.goldkueste = 1;

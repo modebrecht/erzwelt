@@ -59,7 +59,7 @@
     const x = HW * (c + .5 * (r & 1)), y = 1.5 * HR * r;
     ZELLEN.push({x, y, region:region(...lonLat(x, y))});
   }
-  let ebene = null, gezeichnet = "";
+  let ebene = null, gezeichnet = "", nebelGesehen = null;
   function ebeneHolen(){
     const welt = document.getElementById("welt"), karte = welt?.querySelector(":scope > svg.weltkarte");
     if (!karte) return null;
@@ -76,22 +76,26 @@
     const el = aktiv() ? ebeneHolen() : null;
     if (!aktiv()){ document.querySelectorAll("#welt > svg.nebelebene, #welt > .expedition-chip").forEach(e => e.remove()); ebene = null; return; }
     if (!el) return;
-    const stand = S.nebel.offen.join(",");
+    const gesehen = new Set(S.nebel.gesehen || []);
+    const stand = S.nebel.offen.join(",") + "|" + gesehen.size;
     if (stand === gezeichnet) return;
-    const vorher = gezeichnet ? new Set(gezeichnet.split(",")) : null;
+    const vorher = gezeichnet ? new Set(gezeichnet.split("|")[0].split(",")) : null;
+    const vorherGesehen = nebelGesehen; nebelGesehen = gesehen;
     gezeichnet = stand;
     let html = `<defs><symbol id="nb-wolke" viewBox="-22 -22 44 44"><g fill="#cfe3ea" opacity=".13"><circle cx="-6" cy="2" r="7"/><circle cx="3" cy="-2" r="8"/><circle cx="9" cy="5" r="5.5"/></g></symbol></defs>`;
-    for (const z of ZELLEN){
-      if (offenRegion(z.region) && !(vorher && !vorher.has(z.region))) continue;
-      const neu = vorher && !vorher.has(z.region) && offenRegion(z.region);
+    ZELLEN.forEach((z, i) => {
+      const kueste = gesehen.has(i) && !offenRegion(z.region), kuesteNeu = kueste && vorherGesehen && !vorherGesehen.has(i);
+      if (kueste && !kuesteNeu) return;
+      if (offenRegion(z.region) && !(vorher && !vorher.has(z.region)) && !kueste) return;
+      const neu = (vorher && !vorher.has(z.region) && offenRegion(z.region)) || kuesteNeu;
       const m = REGIONEN[z.region].mitte, [mx, my] = punkt(...m);
       const verz = neu ? Math.min(1.6, Math.hypot(z.x - mx, z.y - my) / 260).toFixed(2) : 0;
       html += `<g class="nb-zelle${neu ? " lichtet" : ""}" style="${neu ? `animation-delay:${verz}s` : ""}" transform="translate(${z.x.toFixed(1)} ${z.y.toFixed(1)})">
         <polygon points="${HEX}"/><use href="#nb-wolke" x="-22" y="-22" width="44" height="44"/></g>`;
-    }
+    });
     el.innerHTML = html;
     if (vorher) setTimeout(() => { el.querySelectorAll(".lichtet").forEach(g => g.remove()); }, 2800);
-    chipsZeichnen();
+    chipsZeichnen(); schiffZeichnen();
   }
 
   /* ---------- Expeditions-Knöpfe auf der Karte ---------- */
@@ -116,6 +120,65 @@
     }
   }
 
+  /* ---------- Schiff: fährt sichtbar zum gewählten Kontinent und deckt unterwegs Küsten auf ----------
+     Start im Hafen Hamburg. Wegpunkte (Länge, Breite) über das Meer; Zielhäfen: Lobito (Angola, Bahn nach
+     Katanga), Santos (Brasilien), New York, Singapur (über Suez), Fremantle (Australien). */
+  const UEBER_KANAL = [[9.9, 53.6], [7.5, 54.2], [2.5, 51.3], [-5.5, 49.5]];
+  const NACH_SUEZ = [[-11, 43], [-9.5, 37], [-5.6, 35.9], [5, 37.6], [15, 36.4], [25, 34], [32.3, 31.4], [33, 28], [38, 20], [43.3, 12.6], [52, 12.5], [65, 12], [78, 7]];
+  const ROUTEN = {
+    afrika:[...UEBER_KANAL, [-11, 43], [-14, 34], [-19, 22], [-20, 12], [-12, 3], [2, -1], [9, -6], [13.4, -12.3]],
+    suedamerika:[...UEBER_KANAL, [-15, 40], [-25, 22], [-32, 3], [-36, -8], [-40, -20], [-46.3, -24]],
+    nordamerika:[...UEBER_KANAL, [-20, 48], [-40, 44], [-60, 41], [-74, 40.5]],
+    asien:[...UEBER_KANAL, ...NACH_SUEZ, [88, 6], [96, 6], [101.5, 2.5], [103.8, 1.3]],
+    australien:[...UEBER_KANAL, ...NACH_SUEZ, [95, -2], [105, -12], [112, -22], [115.7, -32]]
+  };
+  const SICHT_R = 42;   // so weit sieht das Schiff an die Küste (Karten-Einheiten)
+  const routeXY = n => ROUTEN[n].map(p => punkt(...p));
+  function aufRoute(n, f){
+    const p = routeXY(n), l = [0];
+    for (let k = 1; k < p.length; k++) l.push(l[k - 1] + Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]));
+    const ziel = Math.max(0, Math.min(1, f)) * l[l.length - 1];
+    for (let k = 1; k < p.length; k++) if (ziel <= l[k] || k === p.length - 1){
+      const a = (ziel - l[k - 1]) / (l[k] - l[k - 1] || 1);
+      return {x:p[k - 1][0] + (p[k][0] - p[k - 1][0]) * a, y:p[k - 1][1] + (p[k][1] - p[k - 1][1]) * a, links:p[k][0] < p[k - 1][0], laenge:l[l.length - 1], ziel};
+    }
+    return {x:p[0][0], y:p[0][1], links:false, laenge:0, ziel:0};
+  }
+  // Zellen in Sichtweite der bisher gefahrenen Strecke als «gesehen» merken (Küsten, nicht der ganze Kontinent)
+  function kuesteSehen(n, f){
+    const g = new Set(S.nebel.gesehen || []), weg = aufRoute(n, f);
+    for (let s = 0; s <= weg.ziel; s += 8){
+      const q = aufRoute(n, s / (weg.laenge || 1));
+      ZELLEN.forEach((z, i) => { if (!g.has(i) && !offenRegion(z.region) && Math.hypot(z.x - q.x, z.y - q.y) <= SICHT_R) g.add(i); });
+    }
+    S.nebel.gesehen = [...g].sort((a, b) => a - b);
+  }
+  const tagMs = () => typeof SPIELTAG_MS !== "undefined" && typeof tempo !== "undefined" && tempo > 0 ? Math.max(120, SPIELTAG_MS / tempo * (100 / ((typeof OPT !== "undefined" && OPT.tempo) || 100))) : 600;
+  function schiffZeichnen(){
+    const welt = document.getElementById("welt"), u = aktiv() && S.nebel.unterwegs;
+    let schiff = welt?.querySelector(":scope > .nb-schiff");
+    const route = ebene?.querySelector(".nb-route");
+    if (!u || !welt){ schiff?.remove(); route?.remove(); return; }
+    const f = 1 - u.rest / (u.dauer || 1), q = aufRoute(u.region, f);
+    if (!schiff){
+      schiff = document.createElement("div"); schiff.className = "nb-schiff"; schiff.setAttribute("aria-hidden", "true");
+      schiff.innerHTML = `<svg viewBox="0 0 48 28"><path d="M3 18 H45 L40 26 H8Z" fill="#173743"/><path d="M3 18 H45" stroke="#c9473f" stroke-width="2"/>
+        <rect x="8" y="11" width="7" height="7" fill="#cc7a45"/><rect x="15" y="11" width="7" height="7" fill="#2fae74"/><rect x="22" y="11" width="7" height="7" fill="#f5b73d"/><rect x="11" y="5" width="7" height="6" fill="#1a8dc3"/><rect x="18" y="5" width="7" height="6" fill="#aeb6bb"/>
+        <rect x="33" y="5" width="9" height="13" rx="1" fill="#fffaf0"/><rect x="35" y="8" width="5" height="2" fill="#173743"/><rect x="37" y="1" width="3" height="5" fill="#c9473f"/></svg><i class="nb-welle"></i>`;
+      schiff.style.left = q.x.toFixed(1) + "px"; schiff.style.top = q.y.toFixed(1) + "px";
+      welt.append(schiff);
+    }
+    schiff.style.transitionDuration = Math.round(tagMs() * .95) + "ms";
+    schiff.style.left = q.x.toFixed(1) + "px"; schiff.style.top = q.y.toFixed(1) + "px";
+    schiff.classList.toggle("links", q.links);
+    if (ebene){
+      let g = route;
+      if (!g){ g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.setAttribute("class", "nb-route"); ebene.append(g); }
+      const d = "M" + routeXY(u.region).map(p => p.map(v => v.toFixed(1)).join(" ")).join(" L");
+      g.innerHTML = `<path d="${d}" class="nb-route-plan"/><path d="${d}" class="nb-route-weg" pathLength="1" style="stroke-dasharray:${f.toFixed(3)} 1"/>`;
+    }
+  }
+
   /* ---------- Expedition starten ---------- */
   let fenster = null;
   function fragen(n){
@@ -133,7 +196,7 @@
     }
     const zuWenig = S.kasse < r.kosten;
     fenster.innerHTML = `<div class="tafel"><button type="button" class="xzu" data-nb="zu" aria-label="Schliessen">${typeof IK !== "undefined" ? IK.x : "×"}</button>
-      <h2>${t("titel", {region:t("region." + n)})}</h2><p>${t("text." + n)}</p><p class="nb-hinweis">${t("bewilligung")}</p>
+      <h2>${t("titel", {region:t("region." + n)})}</h2><p>${t("text." + n)}</p><p class="nb-sicht">${t("sicht." + n)}</p><p class="nb-hinweis">${t("bewilligung")}</p>
       ${u ? `<p class="nb-hinweis">${t("schon-unterwegs", {region:t("region." + u.region), tage:u.rest})}</p>`
         : `<button type="button" class="nb-los" data-nb="los" data-region="${n}" ${zuWenig ? "disabled" : ""}>${t("starten", {kosten:chf(r.kosten), tage:r.tage})}</button>
            ${zuWenig ? `<p class="nb-hinweis">${t("zu-wenig-geld")}</p>` : ""}`}</div>`;
@@ -145,6 +208,7 @@
     if (S.kasse < r.kosten) return;
     S.kasse -= r.kosten; S.ausgegeben += r.kosten;
     S.nebel.unterwegs = {region:n, rest:r.tage, dauer:r.tage};
+    kuesteSehen(n, 0);
     notiz(t("gestartet", {region:t("region." + n), tage:r.tage}), "geld");
     window.__erzweltErfolgFeier?.kaufTon?.();
     if (typeof tempo !== "undefined" && tempo === 0) tempoSetzen(1);
@@ -158,13 +222,18 @@
     notiz(t("erkundet", {region:t("region." + u.region), funde:funde.slice(0, 6).join(", ")}), "gut");
     window.__erzweltErfolgFeier?.kaufTon?.();
     nebelZeichnen(); pinsPruefen(); speichern();
-    if (typeof zeigeAuf === "function" && u.region === "afrika") zeigeAuf("katanga", 1.15);
+    // Kamera zur günstigsten Mine dort, die fürs Ladekabel noch fehlt (Afrika: Katanga, Südamerika: San Rafael …)
+    const brauch = new Set((PRODUKT[typeof START_PRODUKT !== "undefined" ? START_PRODUKT : "kabel"]?.rezept && Object.keys(PRODUKT[START_PRODUKT].rezept)) || []);
+    const ziel = MINEN.filter(m => regionVonOrt(m.id) === u.region && brauch.has(m.mat)).sort((a, b) => a.erschliessung - b.erschliessung)[0];
+    if (typeof zeigeAuf === "function" && ziel) zeigeAuf(ziel.id, 1.15);
     zeichnen();
   }
   (window.__erzweltTagTeile ||= {}).nebel = () => {
     if (!aktiv() || !S.nebel.unterwegs) return;
-    S.nebel.unterwegs.rest--;
-    if (S.nebel.unterwegs.rest <= 0) ankommen(); else chipsZeichnen();
+    const u = S.nebel.unterwegs;
+    u.rest--;
+    kuesteSehen(u.region, 1 - u.rest / (u.dauer || 1));
+    if (u.rest <= 0) ankommen(); else { chipsZeichnen(); nebelZeichnen(); schiffZeichnen(); missionStand = ""; missionZeichnen(); }
   };
 
   /* ---------- Pins unter Nebel ausblenden ---------- */
@@ -216,25 +285,32 @@
 
   /* ---------- Expeditions-Aufgabe vor dem Tutorial ---------- */
   let karte = null, missionStand = "";
+  const startFehlt = () => fehlend(typeof START_PRODUKT !== "undefined" ? START_PRODUKT : "kabel");
   function missionZeichnen(){
-    const zeigen = aktiv() && !offenRegion("afrika") && typeof spielAktiv !== "undefined" && spielAktiv &&
+    const fehlt = aktiv() ? startFehlt() : [];
+    const zeigen = aktiv() && (fehlt.length > 0 || S.nebel.unterwegs && S.nebel.offen.length === 1) && typeof spielAktiv !== "undefined" && spielAktiv &&
       (typeof aktiveSeite === "undefined" || aktiveSeite === "karte") && !(typeof offenesBlatt !== "undefined" && offenesBlatt);
     document.body.classList.toggle("expedition-auf", !!zeigen);
     if (!karte){
       karte = document.createElement("section");
       karte.className = "expedition-karte"; karte.setAttribute("aria-live", "polite");
       document.getElementById("spiel")?.append(karte);
-      karte.addEventListener("click", e => { const b = e.target.closest("[data-nb-mission]"); if (b && !b.disabled) starten("afrika"); });
+      karte.addEventListener("click", e => { const b = e.target.closest("[data-nb-ziel]"); if (b) fragen(b.dataset.nbZiel); });
     }
     karte.hidden = !zeigen;
     if (!zeigen) return;
-    const u = S.nebel.unterwegs, r = REGIONEN.afrika;
-    const stand = JSON.stringify([u, S.kasse >= r.kosten]);
+    const u = S.nebel.unterwegs;
+    // Ziele: Kontinente unter Nebel, die etwas vom Fehlenden haben – günstigste zuerst
+    const ziele = NAMEN.filter(n => !offenRegion(n)).map(n => ({n, hat:fehlt.filter(x => x.regionen.includes(n)).map(x => MATERIAL[x.k]?.name || x.k)}))
+      .filter(z => z.hat.length).sort((a, b) => REGIONEN[a.n].kosten - REGIONEN[b.n].kosten);
+    const stand = JSON.stringify([u, S.kasse, ziele.map(z => z.n + z.hat.join())]);
     if (stand === missionStand) return;
     missionStand = stand;
-    karte.innerHTML = `<small>${t("mission-art")}</small><b>${t("mission-titel")}</b><p>${t("mission-text")}</p>` + (u
+    const erste = S.nebel.offen.length === 1;
+    karte.innerHTML = `<small>${t("mission-art")}</small><b>${erste ? t("mission-titel") : t("mission-titel-mehr")}</b><p>${erste ? t("mission-text") : t("mission-fehlt", {liste:fehlt.map(x => MATERIAL[x.k]?.name || x.k).join(", ")})}</p>` + (u
       ? `<p class="nb-unterwegs">${t("unterwegs", {region:t("region." + u.region), tage:u.rest})}</p><div class="nb-balken"><i style="width:${Math.round((1 - u.rest / u.dauer) * 100)}%"></i></div>`
-      : `<button type="button" class="nb-los" data-nb-mission ${S.kasse < r.kosten ? "disabled" : ""}>${t("starten", {kosten:chf(r.kosten), tage:r.tage})}</button>`);
+      : `<div class="nb-ziele">${ziele.map(z => { const r = REGIONEN[z.n];
+          return `<button type="button" class="nb-ziel" data-nb-ziel="${z.n}" ${S.kasse < r.kosten ? "disabled" : ""}><b>${t("region." + z.n)}</b><span>${t("ziel-hat", {liste:z.hat.join(", ")})}</span><small>${t("ziel-reise", {tage:r.tage, kosten:chf(r.kosten)})}</small></button>`; }).join("")}</div>`);
   }
 
   /* ---------- Weitere Kontinente: Hinweis und Katalog ---------- */
@@ -304,6 +380,7 @@
   /* ---------- Spielstand prüfen ---------- */
   function pruefen(x){
     if (!x || typeof x !== "object" || !Array.isArray(x.offen) || x.offen.length > NAMEN.length || x.offen.some(n => !NAMEN.includes(n))) return false;
+    if (x.gesehen !== undefined && (!Array.isArray(x.gesehen) || x.gesehen.length > ZELLEN.length || x.gesehen.some(i => !Number.isInteger(i) || i < 0 || i >= ZELLEN.length))) return false;
     if (x.unterwegs === null || x.unterwegs === undefined) return true;
     const u = x.unterwegs;
     return typeof u === "object" && NAMEN.includes(u.region) && Number.isInteger(u.rest) && u.rest >= 0 && u.rest <= 60 && Number.isInteger(u.dauer) && u.dauer <= 60;
@@ -338,11 +415,26 @@
     .expedition-karte b{display:block;font-family:"Baloo 2",sans-serif;font-size:var(--f2,16px);line-height:1.2}
     .expedition-karte p{margin:3px 0 0;font-weight:600;font-size:var(--f1,14px);line-height:1.4}
     .nb-braucht{margin:6px 0 0;padding:6px 9px;border-radius:10px;background:#fff2c9;color:#6b4a0a;font-weight:800;font-size:var(--f0,12.5px)}
+    .nb-schiff{position:absolute;z-index:7;width:44px;height:26px;margin:-13px 0 0 -22px;transform:scale(var(--nb-s,1));transition-property:left,top;transition-timing-function:linear;pointer-events:none;filter:drop-shadow(0 2px 3px #0007)}
+    .nb-schiff svg{display:block;width:100%;height:100%;animation:nbSchaukeln 1.6s ease-in-out infinite}
+    .nb-schiff.links svg{scale:-1 1}
+    .nb-schiff .nb-welle{position:absolute;left:-6px;right:-6px;bottom:-3px;height:5px;border-radius:50%;background:#ffffffaa;filter:blur(1.5px)}
+    @keyframes nbSchaukeln{50%{transform:translateY(-1.5px) rotate(-2deg)}}
+    @media(prefers-reduced-motion:reduce){.nb-schiff svg{animation:none}.nb-schiff{transition:none}}
+    .nb-route-plan{fill:none;stroke:#fffaf0;stroke-opacity:.55;stroke-width:2;stroke-dasharray:3 6;stroke-linecap:round}
+    .nb-route-weg{fill:none;stroke:#f5b73d;stroke-width:3;stroke-linecap:round}
+    .nb-ziele{display:grid;gap:6px;margin-top:8px}
+    .nb-ziel{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:baseline;text-align:left;padding:8px 10px;border-radius:12px;border:2px solid #f5b73d;background:#fff6dc;color:#192f36;font:inherit}
+    .nb-ziel b{font-family:"Baloo 2",sans-serif;font-size:var(--f2,16px)}
+    .nb-ziel span{font-weight:700;font-size:var(--f0,12.5px);color:#1d5a30}
+    .nb-ziel small{grid-column:1/-1;font-weight:700;font-size:var(--f0,12px);color:#7a6a55}
+    .nb-ziel:disabled{opacity:.5}
+    .nb-sicht{margin:6px 0;padding:7px 10px;border-radius:10px;background:#eef4f6;color:#294650;font-weight:600;font-size:var(--f0,13px);line-height:1.4}
     .nb-balken{height:8px;border-radius:99px;background:#00000014;margin-top:6px;overflow:hidden}
     .nb-balken i{display:block;height:100%;background:#2fbe7e;border-radius:inherit;transition:width .6s}
   `;
   document.head.append(stil);
 
   window.__erzweltNebel = {version:VERSION, regionen:REGIONEN, fehlend, regionZeigen, hinweisRegion:() => hinweisRegion, region, regionVonOrt, offen, offenRegion, imNebel, pruefen, starten, ankommen,
-    europaZeigen, zeichnen:() => { gezeichnet = ""; nebelZeichnen(); pinsPruefen(); missionZeichnen(); }};
+    europaZeigen, routen:ROUTEN, aufRoute, zeichnen:() => { gezeichnet = ""; nebelZeichnen(); pinsPruefen(); missionZeichnen(); }};
 })();

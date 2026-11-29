@@ -119,3 +119,10 @@ Bei Unterrichtsfragen zu aktuellen Produktionsanteilen oder Marktanteilen sollte
   Ältestes Holzrad mit Achse, Laibacher Moor (Slowenien), 5100–5350 Jahre (Ljubljana City Museum / slovenia.si).
 - Hühner erst um 800 v. Chr. in Europa (Peters et al., PNAS 2022; Best et al., Antiquity 2022; LMU-Pressemitteilung «Verlockender Reis»). Bronzezeitliches Pökeln in Hallstatt (Naturhistorisches Museum Wien, «Bronze Age meat processing»). Pfahlbauten: 56 der 111 UNESCO-Fundstellen in der Schweiz, Entdeckung 1854 am Zürichsee (Kanton Solothurn, Medienmitteilung 2021; Historisches Lexikon der Schweiz). Abgerufen 29.11.2026.
 - Savognin-Padnal (GR): bronzezeitliche Siedlung, Häuser vorwiegend in Blockbauweise mit Rundhölzern, Kupferverhüttung, Rinder als Milch- und Arbeitstiere (Porta Cultura GR, Archäologischer Dienst Graubünden; Historisches Lexikon der Schweiz, «Savognin»; Tierknochen-Studie Savognin-Padnal). Abgerufen 29.11.2026.
+
+## Reisen und Sicht der Europäer (nebel.js, Reisefenster «nebel.sicht.*»)
+- Portugal erobert 1415 Ceuta; danach Fahrten entlang der westafrikanischen Küste (Allgemeinwissen Geschichte; z. B. Historisches Lexikon der Schweiz / Lehrmittel Geschichte Sek I).
+- Kolumbus erreicht 1492 die Karibik; Vasco da Gama erreicht 1498 Indien auf dem Seeweg.
+- Wikinger-Siedlung L'Anse aux Meadows (Neufundland) um das Jahr 1000 (UNESCO-Welterbe).
+- Willem Janszoon landet 1606 als erster belegter Europäer in Australien; Aborigines leben seit über 50'000 Jahren dort.
+- Zielhäfen der Schiffsroute: Lobito (Angola, Bahnlinie zum Kupfergürtel Katanga), Santos (Brasilien), New York, Singapur (über Suez), Fremantle.
