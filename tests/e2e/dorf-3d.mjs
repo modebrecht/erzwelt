@@ -33,6 +33,9 @@ assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('
 assert.equal(await page.evaluate(() => __erzweltDorf3d.info().gelaende), 96);
 // Anleitung: Zeiger (Rand + Pfeil) auch in 3D
 await page.waitForFunction(() => __erzweltDorf3d.info().zeiger >= 1 && __erzweltDorf3d.info().zeiger === __erzweltSiedlung.zeiger().felder.length);
+// Wolkendecke über dem Nebel; Leute bekommen Rollen (am Feuer, beim Fällen)
+assert.ok(await page.evaluate(() => __erzweltDorf3d.info().wolken > 20), 'Wolken über dem Nebel');
+assert.ok(await page.evaluate(() => __erzweltDorf3d.info().rollen.every(r => r.startsWith('feuer'))), 'Am Anfang alle am Feuer');
 // Ein Tipp auf ein Waldfeld in der 3D-Fläche setzt es auf die Fäll-Liste und öffnet das Panel
 const wald = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung, sicht = new Set(A.sicht());
   return [...sicht].filter(j => 'wd'.includes(z.typ[j]) && A.nachbarn(j).some(k => A.erreicht().has(k))).sort((a, b) => A.abstand(a, A.START) - A.abstand(b, A.START))[0]; });
@@ -41,6 +44,7 @@ const [x, y] = await page.evaluate(i => __erzweltDorf3d.bildschirmVon(i), wald);
 assert.equal(await page.evaluate(([x, y]) => __erzweltDorf3d.feldBei(x, y), [x, y]), wald, 'Raycast trifft das Feld');
 await page.mouse.click(x, y);
 await page.waitForFunction(i => S.siedlung.liste.includes(i), wald);
+await page.waitForFunction(() => __erzweltDorf3d.info().rollen.some(r => r.startsWith('fall')), null, {timeout:5000});
 assert.match(await page.locator('.sd-panel h3').textContent(), /Wald/);
 // Neues Gebäude wächst hoch (Effekt), gefällter Wald: «+Holz» fliegt zum Zähler
 await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.holz = 50; const i = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); A.tun('abwaehlen'); A.feldTippen(i); A.tun('bauen', 'brunnen'); });
