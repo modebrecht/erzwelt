@@ -48,12 +48,12 @@
     // Barren: 5 Bronze → 1 Barren; Händler: 1 Barren → 15 Nahrung; übrige Barren werden beim Zeitsprung
     // zum Hortfund (je CHF 5000, höchstens 20 Barren)
     stall:.35, upgFaktor:1.5, hundS:2.5, barrenBronze:5, barrenNahrung:15, hortCHF:5000, hortMax:20,
-    // Einladen am Feuer: Nahrung (steigt um 5 pro Einladung, höchstens 60) + Wasser → sofort 1 Person
-    einladenNahrung:20, einladenPlus:5, einladenMax:60, einladenWasser:10,
-    // Vorräte: bis vorratBasis (+ Speicher, Räucherhaus) ist Nahrung sicher gelagert, der Rest verdirbt –
+    // Einladen am Feuer: Nahrung (Start je Stufe, +5 pro Einladung, höchstens 60) + Wasser → sofort 1 Person
+    einladenPlus:5, einladenMax:60, einladenWasser:10,
+    // Vorräte: bis stufe().vorrat (+ Speicher, Räucherhaus) ist Nahrung sicher gelagert, der Rest verdirbt –
     // im Sommer schneller als im Winter. Räucherhaus braucht etwas Holz; Salz (Bronzezeit) verdoppelt es.
     // Pfahlbau: Hütte am Wasser, fischt ein wenig ohne Person.
-    vorratBasis:30, speicherPlus:50, raeucherPlus:50, raeucherHolz:.02, verderbSommer:.008, verderbWinter:.002, pfahlFisch:.08
+    speicherPlus:50, raeucherPlus:50, raeucherHolz:.02, verderbSommer:.008, verderbWinter:.002, pfahlFisch:.08
   };
   // Dorfnamen (Vorschlag beim Start) und Namen für neue Leute (erfunden; echte Namen aus der Steinzeit kennt man nicht)
   const DORFNAMEN = ["Bachwil", "Eibenau", "Birkenhof", "Steinach", "Erlenbach", "Seewil", "Haselberg", "Moosrain"];
@@ -78,9 +78,10 @@
   ];
   // Schwierigkeit (Matty, 29.11.2026): Startvorrat, Verbrauch, Wachsen; Feuerholz im Winter +50 % / +100 % / +200 %
   const STUFEN = {
-    einfach:{start:25, verbrauch:.7, wachsenS:20, winter:1.5},
-    mittel:{start:15, verbrauch:1, wachsenS:25, winter:2},
-    schwer:{start:10, verbrauch:1.25, wachsenS:30, winter:3}
+    // vorrat: sicher gelagert ohne Speicher · verderb: Faktor fürs Verderben · einladen: Nahrung für die erste Einladung
+    einfach:{start:25, verbrauch:.7, wachsenS:20, winter:1.5, vorrat:40, verderb:.5, einladen:15},
+    mittel:{start:15, verbrauch:1, wachsenS:25, winter:2, vorrat:30, verderb:1, einladen:20},
+    schwer:{start:10, verbrauch:1.25, wachsenS:30, winter:3, vorrat:20, verderb:1.5, einladen:25}
   };
   const stufe = () => STUFEN[typeof S !== "undefined" && S && S.schwierigkeit] || STUFEN.mittel;
   const t = (k, w) => textVon("siedlung." + k, w);
@@ -193,12 +194,12 @@
     return null;
   }
   const istPfahlbau = i => geb(i) === "huette" && nachbarn(i).some(j => typ(j) === "b");
-  const vorratSchutz = () => WERTE.vorratBasis + WERTE.speicherPlus * anzahl("speicher") + WERTE.raeucherPlus * anzahl("raeucher") * (hat("salz") ? 2 : 1);
+  const vorratSchutz = () => stufe().vorrat + WERTE.speicherPlus * anzahl("speicher") + WERTE.raeucherPlus * anzahl("raeucher") * (hat("salz") ? 2 : 1);
   const naechstesUpg = g => UPG.find(u => u.geb === g && u.ep <= Z().epoche && !hat(u.id) && (!u.nach || hat(u.nach)));
   const leisten = k => Object.entries(k).every(([r, n]) => (Z()[r] || 0) >= n);
   const abbauHolz = g => Math.floor((WERTE.kosten[g] || 0) / 2);
   const dorf = () => esc(Z().name || DORFNAMEN[0]);
-  const einladenKosten = () => ({nahrung:Math.min(WERTE.einladenMax, WERTE.einladenNahrung + WERTE.einladenPlus * (Z().eingeladen || 0)), wasser:WERTE.einladenWasser});
+  const einladenKosten = () => ({nahrung:Math.min(WERTE.einladenMax, stufe().einladen + WERTE.einladenPlus * (Z().eingeladen || 0)), wasser:WERTE.einladenWasser});
   // Warum gerade niemand zuzieht (null = es wächst)
   function wachsGrund(){
     const z = Z();
@@ -864,7 +865,7 @@
     z.holz = Math.max(0, z.holz - feuerProS() * dt);
     // Vorräte: was über dem sicheren Lager liegt, verdirbt langsam (im Winter langsamer)
     const ueber = z.nahrung - vorratSchutz();
-    if (ueber > 0) z.nahrung -= ueber * (istWinter() ? WERTE.verderbWinter : WERTE.verderbSommer) * dt;
+    if (ueber > 0) z.nahrung -= ueber * (istWinter() ? WERTE.verderbWinter : WERTE.verderbSommer) * stufe().verderb * dt;
     // Jahreszeiten: Warnung vor dem Winter, Meldung bei Winter und Frühling
     if (jahrLaeuft()){
       const vorher = imJahr();

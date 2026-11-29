@@ -72,7 +72,7 @@ const zuzug = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.sie
   delete z.geb[i]; A.tun('abwaehlen'); return r; });
 assert.equal(zuzug.plus, 1);
 assert.match(zuzug.meldung, new RegExp(zuzug.name + '.*Ötziwil'));
-assert.deepEqual([zuzug.nahrung, zuzug.eingeladen], [60, 1]);
+assert.deepEqual([zuzug.nahrung, zuzug.eingeladen], [65, 1]);
 assert.equal(await page.locator('.sd-leute .sd-wachs').count(), 1);
 await page.waitForFunction(() => /Niemand zieht zu|Nächste Person/.test(document.querySelector('.sd-panel').textContent));
 
@@ -174,8 +174,8 @@ const vorrat = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.si
   const vorher = A.vorratSchutz();
   const i = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); A.feldTippen(i); A.tun('bauen', 'speicher');
   z.jahr = 0; z.nahrung = 300; const leute = z.leute; z.leute = 0; A.schritt(1); const verlust = 300 - z.nahrung; z.leute = leute;
-  return {vorher, nachher:A.vorratSchutz(), verdirbt:verlust > 1}; });
-assert.deepEqual(vorrat, {vorher:30, nachher:80, verdirbt:true});
+  return {vorher, nachher:A.vorratSchutz(), verdirbt:verlust > .5}; });
+assert.deepEqual(vorrat, {vorher:40, nachher:90, verdirbt:true});
 // Pfahlbau: Hütte am Bach sieht anders aus und fischt
 await page.evaluate(() => { const z = S.siedlung, t = [...z.typ];
   const nachbar = (i, k) => { const c = i % 8, r = Math.floor(i / 8), u = r & 1; const d = u ? [[0,-1],[1,-1],[-1,0],[1,0],[0,1],[1,1]] : [[-1,-1],[0,-1],[-1,0],[1,0],[-1,1],[0,1]];
