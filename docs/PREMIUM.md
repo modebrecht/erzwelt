@@ -48,9 +48,9 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 | Fabrik-Ablauf: Maschine (fabrikSvg) | SVG | 7–8 | Pass 3c: Montagestrasse – Förderband mit Platine, Roboterarm (schwenkt bei Produktion), Zahnrad, Kontrolllicht |
 
 ## Backlog (highest impact per hour first)
-- [ ] Dorf 3D – Gebäude sind Platzhalter: Holzlager wirkt wie ein Tisch, Brunnen wie ein Klotz, Feld wie eine Platte → echte Modelle (Pfosten, Strohdach, Holzstapel, Furchen mit Ähren)
-- [ ] Dorf 3D – Fällen: graue Platte über dem Wald → Fortschrittsring mit Beil, Späne, Baum kippt
-- [ ] Dorf 3D – Rückmeldung beim Bauen/Ernten: Gebäude wächst hoch mit Staubwolke, «+8 Holz» fliegt zum Zähler
+- [x] Dorf 3D – Gebäude sind Platzhalter: Holzlager wirkt wie ein Tisch, Brunnen wie ein Klotz, Feld wie eine Platte → echte Modelle (Pfosten, Strohdach, Holzstapel, Furchen mit Ähren)
+- [x] Dorf 3D – Fällen: graue Platte über dem Wald → Fortschrittsring mit Beil, Späne, Baum kippt
+- [x] Dorf 3D – Rückmeldung beim Bauen/Ernten: Gebäude wächst hoch mit Staubwolke, «+8 Holz» fliegt zum Zähler
 - [ ] Dorf 3D – Nebel wirkt wie graue Betonklötze → weiche Wolkendecke, die beim Aufdecken wegzieht
 - [ ] Dorf 3D – Leute arbeiten sichtbar (zum Wald laufen, Holz tragen, am Brunnen/Feld), nicht nur ums Feuer
 - [ ] Dorf 3D – Lichtungen voller gleicher Baumstümpfe → weniger und gemischt (Gras, Blumen, Steine); Ufer mit Sand/Schaum
@@ -119,3 +119,4 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 - Pass 5b (29.11.2026, Grafik-Tiefe): Felder als Spielbrett-Modell (Oberseite 95 %, Seitenkante 62 % Helligkeit, Lichtverlauf), feste Varianten pro Feld, Schnee per CSS-Variable `--schnee` (wird in <use>-Kopien vererbt), Wasser-Glitzern und Vögel (stehen still bei «Bewegung aus»/reduziert, `--bewegung`). Messung: Leerlauf 16,7 ms Median wie vorher; Neuzeichnen 10,4 ms. Bronzezeit-Start mit Speicher (Test war wacklig: Pfahlbau-Fisch brachte Nahrung über den Vorrat).
 - Pass 6 (29.11.2026, Branch `dorf-3d`): Dorf in 3D eingebaut (Schritt 1): Three.js r128, Raycast-Antippen, Wischen/Zoomen, Grafikstufen mit Auto-Messung, Rückfall 2D, Schalter 2D/3D, Winter-Schnee; Test `tests/e2e/dorf-3d.mjs` (SwiftShader). Galaxy S23: 120 fps im Prototyp.
 - Dorf 3D (Branch dorf-3d, 29.11.2026): Anleitung mit Zeiger (Rand + Pfeil, leuchtender Bauknopf), Bauliste wächst mit den Aufgaben, kompaktes HUD (eine Aufgabenzeile, Ortsschild, Bauleiste zum Wischen), Überblick beim Feuer
+- Dorf 3D (Branch dorf-3d, 29.11.2026): Gebäude neu modelliert (Strohdach mit Lagen, Giebel zur Kamera, Brunnen aus Steinen mit Winde, Feld mit Ähren und Zaun, Lager mit Holzstapel, Stall mit Zaun und Tieren, Speicher auf Stelzen, Räucherhaus mit Fischen, Jägerzelt), je Gebäude ein Mesh pro Material; Fäll-Ring mit Beil, Späne, Baum kippt; Gebäude wächst mit Staub; «+Holz/+Nahrung» fliegt zum Zähler

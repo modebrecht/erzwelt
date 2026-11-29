@@ -42,6 +42,12 @@ assert.equal(await page.evaluate(([x, y]) => __erzweltDorf3d.feldBei(x, y), [x, 
 await page.mouse.click(x, y);
 await page.waitForFunction(i => S.siedlung.liste.includes(i), wald);
 assert.match(await page.locator('.sd-panel h3').textContent(), /Wald/);
+// Neues Gebäude wächst hoch (Effekt), gefällter Wald: «+Holz» fliegt zum Zähler
+await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.holz = 50; const i = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); A.tun('abwaehlen'); A.feldTippen(i); A.tun('bauen', 'brunnen'); });
+await page.waitForFunction(() => __erzweltDorf3d.info().effekte >= 1, null, {timeout:5000});
+await page.evaluate(i => { const z = S.siedlung; if (!z.liste.includes(i)) z.liste.push(i); z.arbeit[i] = 999; __erzweltSiedlung.schritt(.1); }, wald);
+assert.equal(await page.locator('body > .sd-plus').count(), 1, '+Holz fliegt');
+await page.waitForFunction(() => !document.querySelector('.sd-plus'), null, {timeout:8000});
 // Wischen wählt nichts aus
 const vorher = await page.evaluate(() => S.siedlung.liste.length);
 await page.mouse.move(200, 400); await page.mouse.down(); await page.mouse.move(260, 460, {steps:6}); await page.mouse.up();

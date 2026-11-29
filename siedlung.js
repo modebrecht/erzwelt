@@ -928,6 +928,7 @@
     if (was === "nuesse"){
       if (auswahl < 0 || !sammelbar(auswahl, erreicht()) || !nussBereit(auswahl)) return;
       z.nahrung = Math.min(WERTE.max, z.nahrung + WERTE.nussNahrung);
+      ertragZeigen(auswahl, WERTE.nussNahrung, "nahrung");
       (z.nuss ||= {})[auswahl] = Math.ceil(z.zeit + WERTE.nussS);
       melden(t("nuesse-gesammelt", {n:WERTE.nussNahrung}), "gut"); window.__erzweltErfolgFeier?.verkaufTon?.();
       gezeichnet = ""; panelStand = ""; speichern(); alles(); return;
@@ -1056,6 +1057,27 @@
         {duration:650, delay:300 + k * 220, easing:"ease-out", fill:"backwards"});
     });
   }
+  // Ertrag fliegt vom Feld zum Zähler oben («+8 Holz»), der Zähler hüpft kurz
+  function ertragZeigen(i, n, art){
+    if (!ebene || ebene.hidden || !(n > 0)) return;
+    const ziel = ebene.querySelector(".sd-" + art); if (!ziel) return;
+    const ruhig = (typeof OPT !== "undefined" && OPT.anim === 0) || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const hupf = () => ziel.animate?.([{transform:"scale(1)"}, {transform:"scale(1.16)"}, {transform:"scale(1)"}], {duration:300, easing:"ease-out"});
+    if (ruhig){ hupf(); return; }
+    const d3 = window.__erzweltDorf3d;
+    let xy = d3?.info?.().aktiv ? d3.bildschirmVon(i) : null;
+    if (!xy){ const el = ebene.querySelector(`.sd-feldkarte .sd-feld[data-i="${i}"]`); if (!el) return; const b = el.getBoundingClientRect(); xy = [b.left + b.width / 2, b.top + b.height / 2]; }
+    const zr = ziel.getBoundingClientRect();
+    const x0 = xy[0], y0 = xy[1], dx = zr.left + zr.width / 2 - x0, dy = zr.top + zr.height / 2 - y0;
+    const el = document.createElement("div");
+    el.className = "sd-plus"; el.innerHTML = `${IKON[art] || ""}<b>+${Math.round(n)}</b>`;
+    el.style.left = x0 + "px"; el.style.top = y0 + "px";
+    document.body.append(el);
+    const a = el.animate([{transform:"translate(-50%,-50%) scale(.5)", opacity:0}, {transform:"translate(-50%,-110%) scale(1.15)", opacity:1, offset:.22},
+      {transform:"translate(-50%,-110%) scale(1)", opacity:1, offset:.45}, {transform:`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.6)`, opacity:.9}],
+      {duration:1150, easing:"cubic-bezier(.55,0,.5,1)"});
+    a.onfinish = () => { el.remove(); hupf(); };
+  }
   function setzeTyp(i, neu){ const a = Z().typ.split(""); a[i] = neu; Z().typ = a.join(""); }
   function gefaellt(i){
     const z = Z(), ty = typ(i);
@@ -1063,6 +1085,7 @@
     z.holz = Math.min(holzPlatz(), z.holz + WERTE.ertrag[ty]);
     if (voll && !warnung.lager) melden(t("lager-voll"), "warn");
     warnung.lager = voll;
+    ertragZeigen(i, WERTE.ertrag[ty], "holz");
     setzeTyp(i, "l"); delete z.arbeit[i]; z.gefaellt++;
     setTimeout(() => holzTragen(i), 60);
     const k = z.liste.indexOf(i); if (k >= 0) z.liste.splice(k, 1);
@@ -1090,6 +1113,7 @@
   }
   function wildFangen(hund){
     const z = Z(), art = wild.art, n = Math.round(WERTE.wildNahrung * mal("bogen"));
+    ertragZeigen(wild.i, n, "nahrung");
     wild = null;
     z.nahrung = Math.min(WERTE.max, z.nahrung + n);
     melden(t(hund ? "wild-hund" : "wild-erlegt", {tier:t("wild." + art), n}), "gut");
@@ -1556,6 +1580,9 @@
     .sd-aufgabe .sd-knopf{margin:6px 0 0 44px;min-height:36px;padding:6px 14px;font-size:calc(13.5px*var(--fs,1))}
     .sd-ort{position:absolute;left:8px;top:6px;z-index:2;max-width:calc(100% - 16px);padding:2px 9px;border-radius:999px;background:#0b231b99;color:#fff;font-size:calc(11.5px*var(--fs,1));font-weight:700;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .sd-ort:empty{display:none}
+    .sd-plus{position:fixed;z-index:9000;display:flex;align-items:center;gap:3px;padding:3px 9px 3px 5px;border-radius:999px;background:#fffaf0;color:#1d5a30;
+      font-family:"Baloo 2",sans-serif;font-weight:800;font-size:calc(15px*var(--fs,1));box-shadow:0 3px 10px #0005;pointer-events:none;white-space:nowrap}
+    .sd-plus svg{width:20px;height:20px}
     .sd-ort .sd-dorfname{color:#ffd98a}
     .sd-panel{padding:8px 10px;min-height:0;border-radius:14px;max-height:44vh;overflow-y:auto;box-shadow:0 -2px 12px #0003}
     .sd-panel h3{margin:0 34px 4px 0;font-size:calc(14.5px*var(--fs,1))}

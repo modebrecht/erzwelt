@@ -70,7 +70,7 @@
   /* ---------- Bühne ---------- */
   let welt, gelaende = [], baumGruppe, dekoGruppe, wolkenGruppe, gebGruppe, bergGruppe, wasser, wasserGeo, wasserBasis;
   let zeigerObj = [], zeigerMat = null;
-  let ring, balken = [], leute = [], rauch = [], voegel, rauchTex, kameraZiel = null, blickZiel = new THREE.Vector3();
+  let ring, letzteTyp = "", letzteArbeit = {}, spanUhr = 0, leute = [], rauch = [], voegel, rauchTex, kameraZiel = null, blickZiel = new THREE.Vector3();
   const versatz = {x:0, z:0}; let zoom = 1;   // vom Kind verschoben/gezoomt
   const gebaut = new Map();   // Feld → {art, obj}
   function aufbauen(){
@@ -143,6 +143,7 @@
       versatz.x -= (e.clientX - vorher[0]) * f; versatz.z -= (e.clientY - vorher[1]) * f * 1.15;
       versatz.x = Math.max(-7, Math.min(7, versatz.x)); versatz.z = Math.max(-12, Math.min(8, versatz.z));
     });
+    leinwand.addEventListener("wheel", e => { e.preventDefault(); zoom = Math.min(1.8, Math.max(.45, zoom * (e.deltaY > 0 ? 1.1 : .9))); }, {passive:false});
     const loslassen = e => {
       finger.delete(e.pointerId);
       if (e.type === "pointerup" && druck && !gewischt && finger.size === 0){ const i = feldBei(e.clientX, e.clientY); if (i >= 0) A().feldTippen(i); }
@@ -196,95 +197,176 @@
     const g = new THREE.ExtrudeGeometry(s, {depth:t, bevelEnabled:false}); g.translate(0, 0, -t / 2);
     const x = new THREE.Mesh(g, m); x.castShadow = x.receiveShadow = true; return x;
   }
+  // Strohdach mit Dicke, Überstand, Firstbalken und gekreuzten Giebelstangen
+  function strohdach(spann, lang, h, m, rand){
+    const g = new THREE.Group(), hang = Math.hypot(spann / 2, h), w = Math.atan2(h, spann / 2);
+    for (const s of [-1, 1]){
+      const f = box(hang + .08, .075, lang, m); f.rotation.z = -s * w; f.position.set(s * spann / 4, h / 2, 0); g.add(f);
+      const kante = box(.05, .09, lang + .01, rand || mat.dachDunkel); kante.position.set(s * (spann / 2 + .02), -.02, 0); g.add(kante);
+      for (const q of [.3, .55, .8]){ const l = box(.035, .03, lang + .005, rand || mat.dachDunkel); l.rotation.z = -s * w;
+        l.position.set(s * spann / 2 * q + s * Math.sin(w) * .04, h * (1 - q) + Math.cos(w) * .04, 0); g.add(l); }
+    }
+    const first = zyl(.035, .035, lang + .06, 6, mat.stamm); first.rotation.x = Math.PI / 2; first.position.y = h + .03; g.add(first);
+    for (const z of [-1, 1]) for (const s of [-1, 1]){ const st = zyl(.014, .014, .15, 4, mat.stamm); st.position.set(s * .03, h + .07, z * (lang / 2 + .01)); st.rotation.z = s * .6; g.add(st); }
+    return g;
+  }
+  const pfosten = (g, x, z, h, r = .03, y = 0) => { const p = zyl(r, r * 1.1, h, 6, mat.stamm); p.position.set(x, y + h / 2, z); g.add(p); return p; };
   const schneeDaecher = [];
-  function schneeDach(g, b, h, t, y){ const sd = dach(b, h, t, mat.schnee); sd.position.y = y; sd.rotation.y = Math.PI / 2; sd.visible = false; sd.userData.schnee = true; g.add(sd); }
+  function schneeDach(g, b, h, t, y){ const sd = dach(b, h, t, mat.schnee); sd.position.y = y; sd.visible = false; sd.userData.schnee = true; g.add(sd); }
   function huette(stelzen, block){
     const g = new THREE.Group(), y0 = stelzen ? .32 : 0;
-    if (stelzen){ for (const [x, z] of [[-.3, -.24], [.3, -.24], [-.3, .24], [.3, .24]]){ const p = zyl(.035, .035, .5, 5, mat.stamm); p.position.set(x, .1, z); g.add(p); }
-      const boden = box(.82, .06, .66, mat.holz); boden.position.y = y0; g.add(boden); }
+    if (stelzen){
+      for (const [x, z] of [[-.32, -.26], [.32, -.26], [-.32, .26], [.32, .26], [0, -.26], [0, .26]]) pfosten(g, x, z, .46, .03, -.12);
+      const boden = box(.86, .05, .7, mat.holz); boden.position.y = y0; g.add(boden);
+      for (let k = 0; k < 4; k++){ const sp = box(.05, .02, .02, mat.holzHell); sp.position.set(.46, y0 - .08 - k * .08, .16); g.add(sp); }
+      for (const z of [.13, .19]) pfosten(g, .46, z, .36, .012, -.05);
+    } else {
+      for (let k = 0; k < 9; k++){ const a = k / 9 * Math.PI * 2, st = new THREE.Mesh(new THREE.DodecahedronGeometry(.055, 0), mat.steinDunkel);
+        st.position.set(Math.cos(a) * .4, .02, Math.sin(a) * .32); st.scale.y = .6; st.castShadow = true; g.add(st); }
+    }
     if (block){
-      for (let k = 0; k < 4; k++){ const l = zyl(.045, .045, .7, 6, k % 2 ? mat.holz : mat.holzHell); l.rotation.z = Math.PI / 2; l.position.set(0, y0 + .06 + k * .085, .24); g.add(l);
-        const l2 = l.clone(); l2.position.z = -.24; g.add(l2); }
-      const w = box(.6, .34, .46, mat.holz); w.position.y = y0 + .19; g.add(w);
-      const sockel = box(.72, .06, .58, mat.stein); sockel.position.y = y0 + .02; g.add(sockel);
-    } else { const w = box(.62, .34, .48, mat.wand); w.position.y = y0 + .2; g.add(w); }
-    const d = dach(.84, .42, .64, block ? mat.holz : mat.dach); d.position.y = y0 + .37; d.rotation.y = Math.PI / 2; g.add(d);
-    schneeDach(g, .5, .26, .65, y0 + .53);
-    const t = box(.14, .22, .02, mat.tuer); t.position.set(0, y0 + .14, .25); g.add(t);
+      for (let k = 0; k < 4; k++) for (const z of [-.27, .27]){ const l = zyl(.045, .045, .66, 6, k % 2 ? mat.holz : mat.holzHell); l.rotation.z = Math.PI / 2; l.position.set(0, y0 + .06 + k * .085, z); g.add(l); }
+      for (let k = 0; k < 4; k++) for (const x of [-.29, .29]){ const l = zyl(.043, .043, .62, 6, k % 2 ? mat.holzHell : mat.holz); l.rotation.x = Math.PI / 2; l.position.set(x, y0 + .1 + k * .085, 0); g.add(l); }
+      const sockel = box(.74, .06, .6, mat.stein); sockel.position.y = y0 + .02; g.add(sockel);
+    } else {
+      const w = box(.56, .32, .54, mat.wand); w.position.y = y0 + .18; g.add(w);
+      for (const [x, z] of [[-.28, -.27], [.28, -.27], [-.28, .27], [.28, .27], [-.285, 0], [.285, 0]]) pfosten(g, x, z, .36, .022, y0);
+      for (const x of [-.285, .285]){ const r = box(.04, .035, .62, mat.stamm); r.position.set(x, y0 + .36, 0); g.add(r); }
+    }
+    const d = strohdach(.8, .74, .4, block ? mat.holz : mat.dach, block ? mat.stamm : mat.dachDunkel); d.position.y = y0 + .36; g.add(d);
+    for (const z of [-.27, .27]){ const gw = dach(.56, .37, .03, block ? mat.holz : mat.wand); gw.position.set(0, y0 + .36, z); g.add(gw); }
+    schneeDach(g, .6, .34, .76, y0 + .46);
+    const t = box(.15, .22, .03, mat.tuer); t.position.set(0, y0 + .13, .285); g.add(t);
+    for (const x of [-.09, .09]) pfosten(g, x, .295, .25, .016, y0);
+    const fenster = box(.08, .06, .02, mat.tuer); fenster.position.set(0, y0 + .48, .29); g.add(fenster);
     g.userData.rauch = y0 + .85;
     return g;
   }
   function feuer(){
     const g = new THREE.Group();
-    for (let k = 0; k < 8; k++){ const s = new THREE.Mesh(new THREE.DodecahedronGeometry(.07, 0), mat.steinDunkel); const a = k / 8 * Math.PI * 2; s.position.set(Math.cos(a) * .24, .04, Math.sin(a) * .24); s.castShadow = true; g.add(s); }
-    for (const r of [.6, -.6]){ const l = zyl(.035, .035, .36, 6, mat.stamm); l.rotation.set(Math.PI / 2, 0, r); l.position.y = .06; g.add(l); }
+    for (let k = 0; k < 9; k++){ const s = new THREE.Mesh(new THREE.DodecahedronGeometry(.07, 0), mat.steinDunkel); const a = k / 9 * Math.PI * 2; s.position.set(Math.cos(a) * .25, .035, Math.sin(a) * .25); s.scale.y = .7; s.castShadow = true; g.add(s); }
+    for (const r of [.6, -.6, 1.6]){ const l = zyl(.035, .035, .36, 6, mat.stamm); l.rotation.set(Math.PI / 2, 0, r); l.position.y = .06; g.add(l); }
+    const asche = zyl(.17, .17, .015, 10, mat.kopf); asche.position.y = .01; g.add(asche);
     const f1 = new THREE.Mesh(new THREE.ConeGeometry(.12, .34, 6), mat.flamme); f1.position.y = .22; g.add(f1);
     const f2 = new THREE.Mesh(new THREE.ConeGeometry(.07, .22, 6), mat.glut); f2.position.set(.05, .16, .03); g.add(f2);
     const licht = new THREE.PointLight(lin("#ff9a3c"), .9, 3.2, 2); licht.position.y = .4; g.add(licht);
+    for (const a of [.4, 2.5, 4.4]){ const l = zyl(.05, .05, .34, 7, mat.holz); l.rotation.set(0, -a, Math.PI / 2); l.position.set(Math.cos(a) * .58, .05, Math.sin(a) * .58); g.add(l); }
+    f1.userData.einzeln = f2.userData.einzeln = true;
     g.userData.flammen = [f1, f2, licht];
     return g;
   }
   function brunnen(){
     const g = new THREE.Group();
-    const r = zyl(.22, .24, .22, 10, mat.stein); r.position.y = .11; g.add(r);
-    const w = zyl(.17, .17, .02, 10, mat.wasser); w.position.y = .2; g.add(w);
-    for (const x of [-.22, .22]){ const p = zyl(.025, .025, .5, 5, mat.stamm); p.position.set(x, .3, 0); g.add(p); }
-    const d = dach(.6, .18, .3, mat.holz); d.position.y = .52; d.rotation.y = Math.PI / 2; g.add(d);
+    for (let lage = 0; lage < 3; lage++) for (let k = 0; k < 11; k++){
+      const a = (k + lage * .5) / 11 * Math.PI * 2, st = new THREE.Mesh(new THREE.DodecahedronGeometry(.065, 0), lage % 2 ? mat.stein : mat.steinDunkel);
+      st.position.set(Math.cos(a) * .22, .05 + lage * .075, Math.sin(a) * .22); st.scale.set(1.1, .75, 1); st.rotation.y = a; st.castShadow = true; g.add(st); }
+    const w = zyl(.17, .17, .02, 12, mat.wasser); w.position.y = .16; g.add(w);
+    for (const x of [-.27, .27]) pfosten(g, x, 0, .58, .028);
+    const welle = zyl(.03, .03, .6, 6, mat.holz); welle.rotation.z = Math.PI / 2; welle.position.y = .46; g.add(welle);
+    const kurbel = box(.02, .1, .02, mat.stamm); kurbel.position.set(.32, .42, 0); g.add(kurbel);
+    const seil = zyl(.006, .006, .2, 4, mat.stoff); seil.position.set(.04, .35, 0); g.add(seil);
+    const eimer = zyl(.05, .04, .08, 8, mat.holz); eimer.position.set(.04, .24, 0); g.add(eimer);
+    const d = strohdach(.36, .66, .16, mat.holz, mat.stamm); d.position.y = .58; d.rotation.y = Math.PI / 2; g.add(d);
     return g;
   }
   function feld(){
-    const g = new THREE.Group();
-    const b = box(1.2, .03, 1.0, mat.erde); b.position.y = .015; g.add(b);
-    for (let k = 0; k < 6; k++){ const r = box(1.1, .1, .07, mat.ernte); r.position.set(0, .07, -.4 + k * .16); g.add(r); }
+    const g = new THREE.Group(), r = zufall(7);
+    const b = box(1.16, .04, .96, mat.erde); b.position.y = .02; g.add(b);
+    for (let k = 0; k < 6; k++){
+      const reihe = box(1.04, .05, .08, mat.erde); reihe.position.set(0, .05, -.38 + k * .152); g.add(reihe);
+      for (let j = 0; j < 9; j++){ const h = .16 + r() * .08, a = new THREE.Mesh(new THREE.ConeGeometry(.035, h, 4), j % 3 ? mat.ernte : mat.holzHell);
+        a.position.set(-.46 + j * .115 + (r() - .5) * .03, .07 + h / 2, -.38 + k * .152 + (r() - .5) * .03); a.castShadow = true; g.add(a); }
+    }
+    for (const [x, z] of [[-.6, -.5], [.6, -.5], [-.6, .5], [.6, .5], [0, -.5], [0, .5]]) pfosten(g, x, z, .2, .018);
+    for (const z of [-.5, .5]){ const lat = box(1.2, .02, .02, mat.holzHell); lat.position.set(0, .15, z); g.add(lat); }
     g.rotation.y = Math.PI / 6;
     return g;
   }
+  function holzstapel(g, x, z, n = 3, l = .56){
+    for (let lage = 0; lage < n; lage++) for (let k = 0; k < n + 1 - lage; k++){
+      const zz = z - .2 + k * .13 + lage * .065, y = .065 + lage * .11;
+      const s = zyl(.06, .06, l, 7, k % 2 ? mat.holz : mat.stamm); s.rotation.z = Math.PI / 2; s.position.set(x, y, zz); g.add(s);
+      for (const e of [-1, 1]){ const c = zyl(.052, .052, .01, 7, mat.schnitt); c.rotation.z = Math.PI / 2; c.position.set(x + e * (l / 2 + .003), y, zz); g.add(c); }
+    }
+  }
+  function axtImBlock(g, x, z){
+    const block = zyl(.1, .11, .16, 8, mat.holzHell); block.position.set(x, .08, z); g.add(block);
+    const stiel = zyl(.012, .012, .26, 4, mat.stamm); stiel.position.set(x + .05, .26, z); stiel.rotation.z = -.5; g.add(stiel);
+    const kopf = box(.08, .04, .02, mat.steinDunkel); kopf.position.set(x, .17, z); kopf.rotation.z = -.5; g.add(kopf);
+  }
   function lager(){
     const g = new THREE.Group();
-    for (let lage = 0; lage < 3; lage++) for (let k = 0; k < 4 - lage; k++){ const l = zyl(.07, .07, .62, 7, k % 2 ? mat.holz : mat.holzHell); l.rotation.z = Math.PI / 2; l.position.set(0, .07 + lage * .12, -.21 + k * .14 + lage * .07); g.add(l); }
-    for (const [x, z] of [[-.36, -.3], [.36, -.3], [-.36, .3], [.36, .3]]){ const p = zyl(.025, .025, .55, 5, mat.stamm); p.position.set(x, .27, z); g.add(p); }
-    const d = box(.86, .04, .78, mat.dachDunkel); d.position.y = .56; d.rotation.x = .12; g.add(d);
+    for (const [x, z] of [[-.38, -.32], [.38, -.32], [-.38, .32], [.38, .32]]) pfosten(g, x, z, .5, .03);
+    const d = strohdach(.94, .78, .3, mat.dach, mat.dachDunkel); d.position.y = .5; g.add(d);
+    schneeDach(g, .7, .24, .8, .6);
+    const stapel = new THREE.Group(); holzstapel(stapel, 0, .02, 3, .58); stapel.rotation.y = Math.PI / 2; g.add(stapel);
+    axtImBlock(g, .5, .38);
     return g;
   }
   function stall(){
     const g = new THREE.Group();
-    const s = box(.5, .3, .4, mat.holz); s.position.set(-.25, .15, -.15); g.add(s);
-    const d = dach(.66, .26, .5, mat.dachDunkel); d.position.set(-.25, .3, -.15); d.rotation.y = Math.PI / 2; g.add(d);
-    schneeDach(g, .4, .16, .51, .4); g.children[g.children.length - 1].position.x = -.25; g.children[g.children.length - 1].position.z = -.15;
-    for (let k = 0; k < 6; k++){ const p = zyl(.02, .02, .22, 4, mat.stamm); p.position.set(.05 + k * .12, .11, .32); g.add(p); }
-    const latte = box(.64, .025, .025, mat.holzHell); latte.position.set(.35, .16, .32); g.add(latte);
-    for (const [x, z] of [[.2, .1], [.45, .02], [.35, -.2]]){ const k = new THREE.Mesh(new THREE.IcosahedronGeometry(.09, 0), mat.schaf); k.position.set(x, .1, z); k.scale.set(1.25, .9, .9); k.castShadow = true; g.add(k);
-      const kopf = new THREE.Mesh(new THREE.BoxGeometry(.06, .06, .06), mat.kopf); kopf.position.set(x + .11, .12, z); g.add(kopf); }
+    const s = box(.46, .28, .36, mat.wand); s.position.set(-.26, .14, -.22); g.add(s);
+    for (const [x, z] of [[-.49, -.4], [-.03, -.4], [-.49, -.04], [-.03, -.04]]) pfosten(g, x, z, .3, .02);
+    const d = strohdach(.6, .5, .24, mat.dach, mat.dachDunkel); d.position.set(-.26, .28, -.22); g.add(d);
+    const sd = dach(.44, .2, .52, mat.schnee); sd.position.set(-.26, .36, -.22); sd.visible = false; sd.userData.schnee = true; g.add(sd);
+    const zaun = [[-.5, .42], [.5, .42], [.5, -.3]];
+    for (let k = 0; k < zaun.length - 1; k++){
+      const [x0, z0] = zaun[k], [x1, z1] = zaun[k + 1], n = 6;
+      for (let j = 0; j <= n; j++) pfosten(g, x0 + (x1 - x0) * j / n, z0 + (z1 - z0) * j / n, .22, .016);
+      for (const y of [.1, .18]){ const lat = box(Math.hypot(x1 - x0, z1 - z0), .02, .02, mat.holzHell); lat.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); lat.rotation.y = -Math.atan2(z1 - z0, x1 - x0); g.add(lat); }
+    }
+    for (const [x, z, w, m] of [[.15, .15, .3, mat.schaf], [.32, -.05, 1.9, mat.schaf], [-.05, .25, -.6, mat.reh]]){
+      const tier = new THREE.Group();
+      const k = new THREE.Mesh(new THREE.IcosahedronGeometry(.085, 0), m); k.scale.set(1.35, .9, .9); k.position.y = .14; k.castShadow = true; tier.add(k);
+      const kopf = box(.06, .06, .055, mat.kopf); kopf.position.set(.12, .18, 0); tier.add(kopf);
+      for (const [bx, bz] of [[-.06, -.035], [-.06, .035], [.06, -.035], [.06, .035]]){ const b = zyl(.012, .012, .1, 4, mat.kopf); b.position.set(bx, .05, bz); tier.add(b); }
+      tier.position.set(x, 0, z); tier.rotation.y = w; g.add(tier);
+    }
+    const trog = box(.24, .06, .08, mat.holz); trog.position.set(.25, .03, .32); g.add(trog);
     return g;
   }
   function holzfaeller(){
-    const gr = new THREE.Group(), h = huette(false, false); h.scale.setScalar(.8); h.position.set(-.18, 0, -.1); gr.add(h);
-    const block = zyl(.1, .11, .14, 8, mat.holzHell); block.position.set(.32, .07, .25); gr.add(block);
-    for (let k = 0; k < 3; k++){ const l = zyl(.06, .06, .4, 7, mat.holz); l.rotation.set(0, 0, Math.PI / 2); l.position.set(.3, .06 + (k === 2 ? .1 : 0), -.12 + (k === 2 ? .06 : k * .12)); gr.add(l); }
+    const gr = new THREE.Group(), h = huette(false, false); h.scale.setScalar(.72); h.position.set(-.2, 0, -.16); gr.add(h);
+    gr.userData.rauch = .62;
+    holzstapel(gr, .28, -.08, 2, .4);
+    axtImBlock(gr, .1, .36);
+    for (let k = 0; k < 5; k++){ const sp = box(.05, .012, .025, mat.schnitt); sp.position.set(.2 + Math.cos(k * 1.3) * .12, .008, .36 + Math.sin(k * 1.3) * .1); sp.rotation.y = k; gr.add(sp); }
     return gr;
   }
   function speicher(){
     const g = new THREE.Group();
-    for (const [x, z] of [[-.18, -.15], [.18, -.15], [-.18, .15], [.18, .15]]){ const p = zyl(.03, .03, .3, 5, mat.stamm); p.position.set(x, .15, z); g.add(p);
-      const sch = zyl(.06, .06, .02, 8, mat.stein); sch.position.set(x, .3, z); g.add(sch); }
-    const k = box(.48, .28, .4, mat.holzHell); k.position.y = .45; g.add(k);
-    const d = dach(.62, .26, .5, mat.dach); d.position.y = .59; d.rotation.y = Math.PI / 2; g.add(d);
-    schneeDach(g, .38, .15, .51, .7);
+    for (const [x, z] of [[-.2, -.17], [.2, -.17], [-.2, .17], [.2, .17]]){ pfosten(g, x, z, .3, .03);
+      const sch = zyl(.075, .06, .025, 8, mat.stein); sch.position.set(x, .31, z); g.add(sch); }
+    const boden = box(.54, .04, .46, mat.holz); boden.position.y = .34; g.add(boden);
+    const k = box(.48, .26, .4, mat.holzHell); k.position.y = .49; g.add(k);
+    for (let j = 0; j < 6; j++){ const brett = box(.012, .26, .41, mat.holz); brett.position.set(-.2 + j * .08, .49, 0); g.add(brett); }
+    const d = strohdach(.62, .54, .24, mat.dach, mat.dachDunkel); d.position.y = .62; g.add(d);
+    schneeDach(g, .46, .18, .56, .7);
+    for (const z of [.08, .2]){ const h = zyl(.012, .012, .46, 4, mat.stamm); h.position.set(.34, .22, z); h.rotation.z = .35; g.add(h); }
+    for (let j = 0; j < 4; j++){ const sp = box(.012, .012, .13, mat.holzHell); sp.position.set(.4 - j * .04, .06 + j * .1, .14); g.add(sp); }
     return g;
   }
   function raeucher(){
     const g = new THREE.Group();
-    const w = box(.5, .36, .42, mat.steinDunkel); w.position.y = .18; g.add(w);
-    const d = dach(.66, .26, .5, mat.dachDunkel); d.position.y = .36; d.rotation.y = Math.PI / 2; g.add(d);
-    for (let k = 0; k < 3; k++){ const f = new THREE.Mesh(new THREE.IcosahedronGeometry(.05, 0), mat.rot); f.position.set(-.12 + k * .12, .2, .22); g.add(f); }
-    g.userData.rauch = .75;
+    const w = box(.48, .3, .4, mat.steinDunkel); w.position.set(-.08, .15, -.08); g.add(w);
+    const d = strohdach(.64, .5, .24, mat.dachDunkel, mat.stamm); d.position.set(-.08, .3, -.08); g.add(d);
+    const sd = dach(.44, .18, .52, mat.schnee); sd.position.set(-.08, .38, -.08); sd.visible = false; sd.userData.schnee = true; g.add(sd);
+    for (const x of [.1, .48]) pfosten(g, x, .3, .36, .016);
+    const stange = zyl(.012, .012, .42, 4, mat.stamm); stange.rotation.z = Math.PI / 2; stange.position.set(.29, .35, .3); g.add(stange);
+    for (let k = 0; k < 4; k++){ const f = new THREE.Mesh(new THREE.IcosahedronGeometry(.04, 0), mat.zinn); f.scale.set(.6, 2, .6); f.position.set(.16 + k * .1, .26, .3); g.add(f); }
+    g.userData.rauch = .7;
     return g;
   }
   function jaeger(){
     const g = new THREE.Group();
-    for (let k = 0; k < 7; k++){ const a = k / 7 * Math.PI * 2, p = zyl(.022, .022, .7, 4, mat.stamm); p.position.set(Math.cos(a) * .14, .3, Math.sin(a) * .14); p.rotation.set(Math.sin(a) * .35, 0, -Math.cos(a) * .35); g.add(p); }
-    const huelle = new THREE.Mesh(new THREE.ConeGeometry(.3, .55, 7, 1, true), mat.holz); huelle.position.y = .27; huelle.castShadow = true; g.add(huelle);
-    const fell = box(.3, .24, .02, mat.reh); fell.position.set(.38, .22, .1); fell.rotation.y = -.4; g.add(fell);
+    for (let k = 0; k < 7; k++){ const a = k / 7 * Math.PI * 2, p = zyl(.02, .02, .74, 4, mat.stamm); p.position.set(Math.cos(a) * .13 - .1, .32, Math.sin(a) * .13 - .05); p.rotation.set(Math.sin(a) * .38, 0, -Math.cos(a) * .38); g.add(p); }
+    const huelle = new THREE.Mesh(new THREE.ConeGeometry(.3, .56, 8, 1, true), mat.reh); huelle.position.set(-.1, .28, -.05); huelle.castShadow = true; g.add(huelle);
+    const eingang = new THREE.Mesh(new THREE.PlaneGeometry(.14, .2), mat.tuer); eingang.position.set(-.1, .11, .2); eingang.rotation.x = -.45; g.add(eingang);
+    // Trockengestell mit Fell
+    for (const x of [.2, .5]) pfosten(g, x, .18, .4, .016);
+    const st = zyl(.012, .012, .36, 4, mat.stamm); st.rotation.z = Math.PI / 2; st.position.set(.35, .39, .18); g.add(st);
+    const fell = box(.24, .2, .015, mat.holz); fell.position.set(.35, .27, .18); g.add(fell);
+    const bogen = new THREE.Mesh(new THREE.TorusGeometry(.12, .01, 4, 10, Math.PI), mat.stamm); bogen.position.set(.42, .14, -.2); bogen.rotation.set(0, .5, -1.3); g.add(bogen);
     return g;
   }
   function mine(){
@@ -342,6 +424,113 @@
     const stab = zyl(.012, .012, .4, 4, mat.stamm); stab.position.set(.09, .2, 0); g.add(stab);
     return g;
   }
+  /* ---------- Teile eines Gebäudes zu wenigen Meshes zusammenfassen (je Material eines) ---------- */
+  const _inv = new THREE.Matrix4(), _rel = new THREE.Matrix4();
+  function verschmelzen(g){
+    g.updateMatrixWorld(true); _inv.copy(g.matrixWorld).invert();
+    const proMat = new Map(), weg = [];
+    g.traverse(o => {
+      if (!o.isMesh || o.userData.einzeln || o.userData.schnee) return;
+      const geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+      _rel.multiplyMatrices(_inv, o.matrixWorld); geo.applyMatrix4(_rel);
+      if (!proMat.has(o.material)) proMat.set(o.material, []);
+      proMat.get(o.material).push(geo); weg.push(o);
+    });
+    if (weg.length < 4){ proMat.forEach(l => l.forEach(x => x.dispose())); return g; }
+    for (const o of weg){ o.parent.remove(o); o.geometry.dispose(); }
+    for (const [m, geos] of proMat){
+      let n = 0; for (const x of geos) n += x.attributes.position.count;
+      const p = new Float32Array(n * 3), nr = new Float32Array(n * 3); let k = 0;
+      for (const x of geos){ p.set(x.attributes.position.array, k * 3); nr.set(x.attributes.normal.array, k * 3); k += x.attributes.position.count; x.dispose(); }
+      const bg = new THREE.BufferGeometry(); bg.setAttribute("position", new THREE.BufferAttribute(p, 3)); bg.setAttribute("normal", new THREE.BufferAttribute(nr, 3));
+      bg.computeBoundingSphere();
+      const mesh = new THREE.Mesh(bg, m); mesh.castShadow = mesh.receiveShadow = true; g.add(mesh);
+    }
+    return g;
+  }
+
+  /* ---------- Effekte: Gebäude wächst hoch, Staub, Baum kippt, Späne ---------- */
+  const effekte = [];
+  const ausBack = x => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+  function effekt(dauer, schritt, ende){ effekte.push({t:0, dauer, schritt, ende}); }
+  function effekteLaufen(dt){
+    for (let k = effekte.length - 1; k >= 0; k--){
+      const e = effekte[k]; e.t += dt; const f = Math.min(1, e.t / e.dauer);
+      e.schritt(f, dt);
+      if (f >= 1){ e.ende?.(); effekte.splice(k, 1); }
+    }
+  }
+  function staub(p, y, farbe = "#d8c49c", n = 9){
+    const sps = [];
+    for (let k = 0; k < n; k++){
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:rauchTex, color:lin(farbe), transparent:true, depthWrite:false, opacity:.8}));
+      const a = k / n * Math.PI * 2 + Math.random() * .5; sp.userData = {dx:Math.cos(a), dz:Math.sin(a), v:.5 + Math.random() * .4};
+      sp.position.set(p.x, y + .08, p.z); szene.add(sp); sps.push(sp);
+    }
+    effekt(.9, f => { const e = 1 - Math.pow(1 - f, 2);
+      for (const sp of sps){ const u = sp.userData; sp.position.set(p.x + u.dx * u.v * e * .8, y + .08 + e * .25, p.z + u.dz * u.v * e * .8); sp.scale.setScalar(.25 + e * .55); sp.material.opacity = .8 * (1 - f); } },
+      () => sps.forEach(sp => { szene.remove(sp); sp.material.dispose(); }));
+  }
+  function wachsenLassen(obj, i){
+    obj.scale.setScalar(.01);
+    effekt(.6, f => { const e = Math.max(.01, ausBack(f)); obj.scale.set(e, Math.max(.01, ausBack(Math.min(1, f * 1.15))), e); }, () => obj.scale.setScalar(1));
+    staub(pos(i), hoehe[i] || .34);
+  }
+  let spanGeo = null; const spaene = [];
+  function spaeneWerfen(i, n = 3){
+    spanGeo ||= new THREE.BoxGeometry(.05, .016, .03);
+    const p = pos(i), y = (hoehe[i] || .4) + .25;
+    for (let k = 0; k < n; k++){
+      let m = spaene.find(x => !x.visible);
+      if (!m){ if (spaene.length > 40) return; m = new THREE.Mesh(spanGeo, mat.schnitt); szene.add(m); spaene.push(m); }
+      m.visible = true; m.position.set(p.x + (Math.random() - .5) * .5, y, p.z + (Math.random() - .5) * .5);
+      m.userData = {vx:(Math.random() - .5) * 1.2, vy:1 + Math.random() * .9, vz:(Math.random() - .5) * 1.2, rest:.75, boden:y - .25};
+    }
+  }
+  function spaeneLaufen(dt){
+    for (const m of spaene){ if (!m.visible) continue; const u = m.userData;
+      u.rest -= dt; u.vy -= 4.5 * dt; m.position.x += u.vx * dt; m.position.y = Math.max(u.boden, m.position.y + u.vy * dt); m.position.z += u.vz * dt;
+      m.rotation.x += dt * 9; m.rotation.z += dt * 7; if (u.rest <= 0) m.visible = false; }
+  }
+  function baumFaellt(i){
+    const p = pos(i), y = hoehe[i] || .4, g = new THREE.Group(), kipp = new THREE.Group();
+    const st = zyl(.06, .08, .3, 6, mat.stamm); st.position.y = .15; kipp.add(st);
+    for (let k = 0; k < 3; k++){ const c = new THREE.Mesh(new THREE.ConeGeometry(.36 - k * .07, .5, 7), nadelMat[k]); c.position.y = .45 + k * .26; c.castShadow = true; kipp.add(c); }
+    g.add(kipp); g.position.set(p.x, y, p.z); g.rotation.y = Math.random() * Math.PI * 2; szene.add(g);
+    spaeneWerfen(i, 6);
+    effekt(1.15, f => {
+      const k1 = Math.min(1, f / .65); kipp.rotation.z = -Math.PI / 2 * k1 * k1;
+      if (f > .65){ const k2 = (f - .65) / .35; kipp.scale.setScalar(1 - k2); }
+    }, () => { szene.remove(g); g.traverse(o => o.geometry?.dispose()); staub(p, y, "#cdb98f", 7); });
+  }
+
+  /* ---------- Fortschrittsring mit Beil (statt Balken) ---------- */
+  let beilTex = null; const ringe = [];
+  function ringNeu(){
+    if (!beilTex){
+      const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d");
+      x.lineCap = "round"; x.strokeStyle = "#2a1a08"; x.lineWidth = 11; x.beginPath(); x.moveTo(20, 52); x.lineTo(42, 16); x.stroke();
+      x.strokeStyle = "#d9a96a"; x.lineWidth = 6; x.beginPath(); x.moveTo(20, 52); x.lineTo(42, 16); x.stroke();
+      x.beginPath(); x.moveTo(34, 8); x.lineTo(56, 16); x.lineTo(52, 32); x.lineTo(32, 22); x.closePath();
+      x.lineJoin = "round"; x.lineWidth = 5; x.strokeStyle = "#2a1a08"; x.stroke(); x.fillStyle = "#e5ecef"; x.fill();
+      beilTex = new THREE.CanvasTexture(c); beilTex.encoding = THREE.sRGBEncoding;
+    }
+    const g = new THREE.Group();
+    const hg = new THREE.Mesh(new THREE.CircleGeometry(.25, 28), mat.balkenHg); g.scale.setScalar(1.4); g.add(hg);
+    const bogen = new THREE.Mesh(new THREE.RingGeometry(.19, .25, 28), mat.balken); bogen.position.z = .002; g.add(bogen);
+    const icon = new THREE.Mesh(new THREE.PlaneGeometry(.3, .3), new THREE.MeshBasicMaterial({map:beilTex, transparent:true, depthTest:false})); icon.position.z = .004; g.add(icon);
+    g.traverse(o => { o.renderOrder = 7; });
+    g.userData = {bogen, schritt:-1};
+    szene.add(g);
+    return g;
+  }
+  function ringSetzen(g, anteil){
+    const schritt = Math.round(anteil * 28);
+    if (schritt === g.userData.schritt) return;
+    g.userData.schritt = schritt;
+    const b = g.userData.bogen; b.geometry.dispose();
+    b.geometry = new THREE.RingGeometry(.19, .25, 28, 1, Math.PI / 2, -Math.max(.001, schritt / 28) * Math.PI * 2);
+  }
   const BAU = {feuer, brunnen, feld, lager, stall, holzfaeller, speicher, raeucher, jaeger, mine, ofen, handel, bruecke};
 
   /* ---------- Bäume, Deko, Berge, Wolken (bei jeder Änderung neu) ---------- */
@@ -380,6 +569,13 @@
         m.position.y = h / 2;
       }
     }
+    // Gefällt seit dem letzten Aufbau → Baum kippt (nicht beim ersten Aufbau oder bei vielen auf einmal)
+    if (letzteTyp.length === N && !ruhig()){
+      const weg = [...Array(N).keys()].filter(i => s.sicht.has(i) && "wd".includes(letzteTyp[i]) && s.typ[i] === "l");
+      if (weg.length <= 3) weg.forEach(baumFaellt);
+    }
+    const ersterAufbau = letzteTyp.length !== N;
+    letzteTyp = s.typ;
     // Bäume (nur sichtbare Waldfelder)
     leeren(baumGruppe);
     const stamm = [], nadel = [[], [], []], laub = [], kappen = [];
@@ -437,16 +633,18 @@
     for (let i = 0; i < N; i++){ if (s.typ[i] === "h" && s.sicht.has(i) && !s.geb[i]) soll.set(i, "hasel"); }
     if (s.wild && s.sicht.has(s.wild.i)) soll.set(s.wild.i, "wild:" + (soll.get(s.wild.i) || ""));
     for (const [i, e] of gebaut){ if (soll.get(i) !== e.art){ gebGruppe.remove(e.obj); gebaut.delete(i); } }
+    const neuGebaut = [...soll].filter(([i, art]) => !gebaut.has(i) && !art.startsWith("wild:") && art !== "hasel").length;
     for (const [i, art] of soll){
       if (gebaut.has(i)) continue;
       const p = pos(i), b = hoehe[i], basis = art.replace(/^wild:/, "");
       const obj = new THREE.Group();
       const teil = basis === "huette" ? huette(false, false) : basis === "blockhaus" ? huette(false, true) : basis === "pfahlbau" ? huette(true, false)
         : basis === "hasel" ? hasel() : BAU[basis] ? BAU[basis]() : basis ? huette(false, false) : null;
-      if (teil){ teil.rotation.y += ((i * 37) % 10 - 5) * .05; obj.add(teil); }
+      if (teil){ verschmelzen(teil); teil.rotation.y += ((i * 37) % 10 - 5) * .05; obj.add(teil); }
       if (art.startsWith("wild:")){ const w = wildtier(); w.position.set(.25, 0, .2); obj.add(w); obj.userData.wild = w; }
       obj.position.set(p.x, b, p.z); obj.userData.i = i;
       gebGruppe.add(obj); gebaut.set(i, {art, obj});
+      if (!ersterAufbau && neuGebaut <= 2 && !art.startsWith("wild:") && art !== "hasel" && !ruhig()) wachsenLassen(obj, i);
     }
     // Wolken über dem Nebel
     leeren(wolkenGruppe);
@@ -498,7 +696,7 @@
   }
 
   /* ---------- Kamera: von Süden, leicht schräg, passt das Erkundete ein ---------- */
-  const richtung = new THREE.Vector3(.2, .86, .62).normalize();
+  const richtung = new THREE.Vector3(.2, .78, .7).normalize();
   function kameraFuehren(dt, sofort){
     if (!kameraZiel) return;
     // Einpassen in die freie Fläche (nicht in die ganze Leinwand)
@@ -558,14 +756,16 @@
     zeigerObj.forEach((g, k) => { const i = zf[k]; g.visible = i !== undefined; if (!g.visible) return;
       const p = pos(i); g.position.set(p.x, hoehe[i] || .34, p.z);
       g.userData.pfeil.position.y = .55 + (ruhig() ? 0 : Math.abs(Math.sin(t * 5.7)) * .25); });
-    // Fäll-Fortschritt als Balken über dem Feld
+    // Fäll-Fortschritt: Ring mit Beil über dem Feld, Späne fliegen, solange gearbeitet wird
     const arbeit = Object.keys(s.arbeit).map(Number).concat(s.liste).filter((i, k, a) => a.indexOf(i) === k && s.sicht.has(i));
-    while (balken.length < arbeit.length){ const hg = new THREE.Mesh(new THREE.PlaneGeometry(.9, .14), mat.balkenHg), vg = new THREE.Mesh(new THREE.PlaneGeometry(.86, .1), mat.balken);
-      vg.position.z = .001; const g = new THREE.Group(); g.add(hg, vg); g.renderOrder = 6; hg.renderOrder = 6; vg.renderOrder = 7; szene.add(g); balken.push(g); }
-    balken.forEach((g, k) => { const i = arbeit[k]; g.visible = i !== undefined; if (!g.visible) return;
-      const p = pos(i), anteil = Math.min(1, (s.arbeit[i] || 0) / (A().werte.arbeit[s.typ[i]] || 14));
-      g.position.set(p.x, (hoehe[i] || .4) + 1.15, p.z); g.quaternion.copy(kamera.quaternion);
-      const vg = g.children[1]; vg.scale.x = Math.max(.001, anteil); vg.position.x = -.43 * (1 - anteil); });
+    while (ringe.length < arbeit.length) ringe.push(ringNeu());
+    spanUhr += dt; const spanJetzt = spanUhr > .35; if (spanJetzt) spanUhr = 0;
+    ringe.forEach((g, k) => { const i = arbeit[k]; g.visible = i !== undefined; if (!g.visible) return;
+      const p = pos(i), a = s.arbeit[i] || 0, anteil = Math.min(1, a / (A().werte.arbeit[s.typ[i]] || 14));
+      g.position.set(p.x, (hoehe[i] || .4) + 1.25, p.z); g.quaternion.copy(kamera.quaternion); ringSetzen(g, anteil);
+      if (spanJetzt && !ruhig() && a > (letzteArbeit[i] || 0)) spaeneWerfen(i, 2);
+      if (spanJetzt) letzteArbeit[i] = a; });
+    effekteLaufen(dt); spaeneLaufen(dt);
     if (!ruhig()){
       const a = wasserGeo.attributes.position.array;
       for (let k = 0; k < a.length; k += 3) a[k + 1] = wasserBasis[k + 1] + Math.sin(wasserBasis[k] * 1.7 + t * 1.3) * .018 + Math.cos(wasserBasis[k + 2] * 1.3 + t) * .014;
@@ -641,7 +841,7 @@
   `;
   document.head.append(stil);
 
-  window.__erzweltDorf3d = {neu:() => { schmutzig = true; }, info:() => ({aktiv, stufe, webgl, zeiger:zeigerObj.filter(g => g.visible).length, gelaende:gelaende.length, gebaeude:gebaut.size, winter:!!istWinter, schnee:!!schneeKappen?.visible}),
+  window.__erzweltDorf3d = {neu:() => { schmutzig = true; }, zoom:z => { zoom = Math.min(1.8, Math.max(.45, z)); }, info:() => ({aktiv, stufe, webgl, calls:renderer?.info.render.calls || 0, dreiecke:renderer?.info.render.triangles || 0, effekte:effekte.length, zeiger:zeigerObj.filter(g => g.visible).length, gelaende:gelaende.length, gebaeude:gebaut.size, winter:!!istWinter, schnee:!!schneeKappen?.visible}),
     feldBei, bildschirmVon:i => { if (!renderer) return null; const p = pos(i); p.y = hoehe[i] || .34; p.project(kamera); const r = leinwand.getBoundingClientRect();
       return [r.left + (p.x + 1) / 2 * r.width, r.top + (1 - p.y) / 2 * r.height]; }};
 })();
