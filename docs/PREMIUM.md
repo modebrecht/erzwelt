@@ -25,12 +25,21 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 | Performance | 8 | spätes Spiel (alle Standorte), 4× Drossel: Karte mit laufendem Spiel/Ziehen Median 33 ms statt 83 ms (Lieferpunkte auf eigener Ebene, Pass 3e) |
 | Sound / Musik | 6 | 3 Titel, SFX; Musik startet erst nach Wahl |
 | Language | 3 | nur Deutsch (bewusst) |
+| Siedlung-Grafik | 7,5 | Pass 5: Wald, Feld, Lichtung, Wasser, Hütten, Mine, Handel neu; Neuzeichnen 81 statt 67 ms (4× Drossel, nur bei Änderungen) |
 | Spielmodi | 7 | Start-Wahl Steinzeit / Bronzezeit / Gegenwart (Bronzezeit = fertiges Dorf für die 2. Lektion); Schwierigkeit wirkt in allen Epochen |
 | Geschichts-Kapitel (Einbindung) | 8 | der Reihe nach, Preis je Stufe, an Expeditionen gekoppelt, «Im Spiel»-Kasten mit Ort auf der Karte bzw. eigenem Dorf |
 
 ## Asset ratings (worst first – a pass replaces from the top)
 | Asset | Kind | Rating | Why |
 |---|---|---|---|
+| Siedlung: Jäger (Unterstand, Fellgestell, Bogen) | SVG | 7 | Pass 5: Steinzeit-Lager statt Zelt-Optik; Form noch nah am alten Zelt |
+| Siedlung: Lichtung, Platz unter Gebäuden | SVG | 7 | Pass 5: Stümpfe mit Jahrringen, Gras, Steine; eigener ruhiger «Platz» unter Gebäuden |
+| Siedlung: Wasser, Brücke | SVG | 7 | Pass 5: Tiefe, Wellen, Schilf |
+| Siedlung: Feld | SVG | 7 | Pass 5: Furchen mit Ähren und Garbe (vorher 5, las sich wie Bretter) |
+| Siedlung: Wald, dichter Wald | SVG | 8 | Pass 5: Nadelbäume in drei Stufen mit Licht/Schatten, Laubbäume, Bodenschatten |
+| Siedlung: Hütte, Pfahlbau, Blockhaus | SVG | 8 | Pass 5: Flechtwerk-Wände, Schilfdach mit Halmen; Blockhaus mit Rundholz-Enden |
+| Siedlung: Mine, Handelsplatz | SVG | 8 | Pass 5: Stollen mit Schienen, Erzwagen, Laterne; Marktstand mit Kupfer, Zinn, Getreide |
+| Siedlung: heute (Haus, Kirche, Dorfbrunnen, Scheune, Museum, UNESCO) | SVG | 7 | neu, einfach, gut lesbar |
 | Karten-Pins (Rohstoff-Kreis mit Symbol) | UI | 8 | Typen klar (rund = Quelle mit Elementsymbol als Lernstoff, Kolben = Raffinerie, Fabrik-Symbol); Namen/Hinweise überdecken keine Nachbar-Pins mehr (Pass 3f) |
 | Raffinerie-Ablauf | Szene | 7 | Erz → Anlage → Barren + Abraum |
 | Rohstoffquelle (szeneMine) | Szene | 7 | Erzschichten in Rohstofffarbe |
@@ -96,3 +105,4 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 - Pass 3j (29.11.2026, Tiere): alle 2 statt 3 Minuten laufender Spielzeit; in ¾ der Fälle kommt zuerst ein Tier, das im Album fehlt. Simulation (38 Tiere, 80 % angetippt): volles Album vorher ≈ 10 h, rein zufällig mit 2 min ≈ 7 h, jetzt ≈ 2 h laufende Spielzeit. Album-Text angepasst. Album gilt jetzt pro Gerät (META.tierAlbum, Matty 29.11.): neue Runden sammeln weiter; jeder Spielstand trägt eine Kopie (Export/Import), beim Laden wird zusammengeführt (höchste Anzahl gewinnt). Test in produktentwicklung.mjs.
 - Pass 4 (29.11.2026, Spielmodi + Kapitel, Branch `gamification`): Start-Wahl mit 3 Modi (neu: Bronzezeit mit fertigem Dorf aus Blockhäusern, Kupferbeil, 10 Leuten – für die zweite Lektion), Start-Wahl als Zeilen statt Spalten (360 px); jedes offene Kapitel hat einen Kasten «Im Spiel» mit Ort aus dem Spiel und Knopf «auf der Karte zeigen» (im Nebel: Expedition zeigen), Ötzi/Bronze/Eisen führen ins eigene Dorf. Neuer Test `tests/e2e/siedlung-modi.mjs` (auch im CI).
 - Pass 4b (29.11.2026): 12 Denkfragen «Denk weiter» (geschichte.js, texte `geschichte.<id>.denk-*`), Stand `S.geschichte2` (validiert), Zertifikat zählt gelöste Denkfragen; Test in siedlung-modi.mjs.
+- Pass 5 (29.11.2026, Grafik Siedlung): Musterblatt aller 24 Symbole bewertet; neu gezeichnet: Wald, dichter Wald (Nadel- und Laubbäume mit Licht/Schatten), Lichtung + eigener Platz unter Gebäuden, Feld (Furchen, Ähren, Garbe), Wasser (Tiefe, Schilf), Hütte, Pfahlbau, Jäger, Mine, Handelsplatz. Messung Neuzeichnen 67 → 81 ms (4× Drossel).

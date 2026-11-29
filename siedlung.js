@@ -296,37 +296,61 @@
   const HEX = [0,1,2,3,4,5].map(k => { const a = Math.PI / 180 * (60 * k - 90); return (R * Math.cos(a)).toFixed(2) + "," + (R * Math.sin(a)).toFixed(2); }).join(" ");
   const FARBE = {w:"#5c9a45", d:"#467f37", g:"#a3cb6f", l:"#dcc690", b:"#5aa9d9", f:"#a3abb0", e:"#a3abb0", h:"#8fbf5f"};
   const HEX_GROSS = [0,1,2,3,4,5].map(k => { const a = Math.PI / 180 * (60 * k - 90); return (R * 1.08 * Math.cos(a)).toFixed(2) + "," + (R * 1.08 * Math.sin(a)).toFixed(2); }).join(" ");
-  const baum = (x, y, k = 1, dunkel = false) => `<g transform="translate(${x} ${y}) scale(${k})">
-      <rect x="-1.4" y="4" width="2.8" height="4.5" rx=".8" fill="#6b4a2b"/>
-      <path d="M0 -10 L7 3 H-7Z" fill="${dunkel ? "#2c5e2a" : "#367a31"}"/><path d="M0 -14 L5.5 -3 H-5.5Z" fill="${dunkel ? "#3a7334" : "#4b9440"}"/>
-      <path d="M0 -14 L2 -10 L0 -9Z" fill="#ffffff2e"/></g>`;
+  // Nadelbaum: drei Stufen, Licht von links oben, Schatten am Boden; Laubbaum: runde Krone
+  const baum = (x, y, k = 1, dunkel = false) => {
+    const [a1, a2, a3] = dunkel ? ["#1f4d24", "#2a6230", "#367a3a"] : ["#2d6a2c", "#3d8a3a", "#56a84c"];
+    return `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="1.5" cy="8.6" rx="6.5" ry="1.8" fill="#0000002e"/>
+      <rect x="-1.3" y="4.5" width="2.6" height="4.4" rx=".8" fill="#5e3f24"/>
+      <path d="M0 -3 L7.6 5.6 H-7.6Z" fill="${a1}"/><path d="M0 -8.5 L6.2 1.6 H-6.2Z" fill="${a2}"/><path d="M0 -14 L4.6 -3 H-4.6Z" fill="${a3}"/>
+      <path d="M0 -14 L-4.6 -3 H-1.6Z M0 -8.5 L-6.2 1.6 H-2.4Z M0 -3 L-7.6 5.6 H-3Z" fill="#ffffff1f"/>
+      <path d="M0 -3 L7.6 5.6 H3Z" fill="#00000024"/></g>`;
+  };
+  const laubbaum = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="1.5" cy="8.4" rx="6.8" ry="1.8" fill="#0000002e"/>
+      <path d="M-.9 8.4 V1.5 M.9 8.4 V1.5" stroke="#5e3f24" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="-3.6" cy="-1" r="4.6" fill="#4a8f3a"/><circle cx="3.4" cy="-1.6" r="4.8" fill="#3f7f33"/><circle cx="0" cy="-5.6" r="5.2" fill="#5aa547"/>
+      <circle cx="-2.2" cy="-6.8" r="2.2" fill="#ffffff26"/><circle cx="4" cy="0" r="2.6" fill="#00000018"/></g>`;
   const DEFS = `<defs>
-    <symbol id="sd-w" viewBox="-24 -24 48 48">${baum(-9, 3, .95)}${baum(8, -5, 1)}${baum(5, 10, .85)}</symbol>
-    <symbol id="sd-d" viewBox="-24 -24 48 48">${baum(-11, -4, .9, true)}${baum(0, -9, 1.05, true)}${baum(11, -2, .95, true)}${baum(-6, 10, .95, true)}${baum(7, 11, .9, true)}</symbol>
+    <symbol id="sd-w" viewBox="-24 -24 48 48"><g fill="#6aa94f"><path d="M-14 12 q2 -3 4 0Z"/><path d="M10 -12 q2 -3 4 0Z"/></g>
+      ${baum(-10, 1, .95)}${laubbaum(9, -6, .95)}${baum(1, -11, .8)}${baum(6, 9, .9)}${laubbaum(-4, 12, .7)}</symbol>
+    <symbol id="sd-d" viewBox="-24 -24 48 48">${baum(-12, -5, .9, true)}${baum(0, -11, 1, true)}${baum(12, -4, .95, true)}
+      ${baum(-7, 7, 1, true)}${baum(6, 8, .95, true)}${baum(-14, 13, .7, true)}${baum(14, 12, .75, true)}${baum(0, 16, .7, true)}</symbol>
     <symbol id="sd-g" viewBox="-24 -24 48 48"><g stroke="#6f9a43" stroke-width="1.4" stroke-linecap="round" fill="none">
       <path d="M-10 6 l-2 -5 M-10 6 l0 -6 M-10 6 l2 -5"/><path d="M7 -6 l-2 -5 M7 -6 l0 -6 M7 -6 l2 -5"/><path d="M4 12 l-2 -4 M4 12 l2 -4"/></g>
       <circle cx="-3" cy="-8" r="1.8" fill="#fff6c9"/><circle cx="12" cy="6" r="1.6" fill="#f3a7c0"/><circle cx="-12" cy="-4" r="1.5" fill="#fff6c9"/></symbol>
-    <symbol id="sd-l" viewBox="-24 -24 48 48"><ellipse cx="-8" cy="4" rx="4" ry="2.4" fill="#8a6038"/><ellipse cx="-8" cy="3.3" rx="3" ry="1.6" fill="#d9b07a"/>
-      <ellipse cx="8" cy="-6" rx="3.4" ry="2" fill="#8a6038"/><ellipse cx="8" cy="-6.6" rx="2.5" ry="1.3" fill="#d9b07a"/>
-      <path d="M2 10 l-1.5 -3.5 M2 10 l1.5 -3.5" stroke="#9aa65a" stroke-width="1.2" stroke-linecap="round"/></symbol>
-    <symbol id="sd-b" viewBox="-24 -24 48 48"><g fill="none" stroke="#e8f6ff" stroke-width="1.6" stroke-linecap="round" opacity=".75">
-      <path d="M-13 -6 q3 -3 6 0 t6 0"/><path d="M-2 6 q3 -3 6 0 t6 0"/><path d="M-11 13 q2.5 -2.5 5 0"/></g></symbol>
+    <symbol id="sd-l" viewBox="-24 -24 48 48"><g fill="#c9b07a"><ellipse cx="2" cy="1" rx="13" ry="6" opacity=".5"/></g>
+      <g><ellipse cx="-9" cy="5" rx="4.2" ry="2.6" fill="#7a5332"/><ellipse cx="-9" cy="4.2" rx="3.3" ry="1.8" fill="#e0bb84"/><ellipse cx="-9" cy="4.2" rx="1.8" ry=".9" fill="none" stroke="#b98a55" stroke-width=".5"/></g>
+      <g><ellipse cx="9" cy="-6" rx="3.6" ry="2.2" fill="#7a5332"/><ellipse cx="9" cy="-6.7" rx="2.8" ry="1.5" fill="#e0bb84"/><ellipse cx="9" cy="-6.7" rx="1.4" ry=".7" fill="none" stroke="#b98a55" stroke-width=".5"/></g>
+      <g stroke="#7fa047" stroke-width="1.2" stroke-linecap="round"><path d="M3 11 l-1.6 -3.4 M3 11 l0 -3.8 M3 11 l1.6 -3.4"/><path d="M-12 -7 l-1.2 -2.8 M-12 -7 l1.2 -2.8"/><path d="M14 6 l-1.2 -2.8 M14 6 l1.2 -2.8"/></g>
+      <g fill="#a99c86"><ellipse cx="-2" cy="-10" rx="1.6" ry="1.1"/><ellipse cx="11" cy="12" rx="1.3" ry=".9"/></g></symbol>
+    <symbol id="sd-platz" viewBox="-24 -24 48 48"><ellipse cx="0" cy="2" rx="17" ry="9" fill="#c7a76e" opacity=".55"/>
+      <g stroke="#8fa552" stroke-width="1.1" stroke-linecap="round"><path d="M-16 8 l-1 -2.6 M-16 8 l1 -2.6"/><path d="M16 -6 l-1 -2.6 M16 -6 l1 -2.6"/></g></symbol>
+    <symbol id="sd-b" viewBox="-24 -24 48 48"><ellipse cx="0" cy="0" rx="16" ry="12" fill="#4a98cc" opacity=".55"/>
+      <g fill="none" stroke="#e8f6ff" stroke-linecap="round" opacity=".8"><path d="M-14 -7 q3.5 -3 7 0 t7 0" stroke-width="1.5"/><path d="M-2 4 q3.5 -3 7 0 t7 0" stroke-width="1.5"/><path d="M-12 12 q2.5 -2.2 5 0" stroke-width="1.2"/></g>
+      <g stroke="#4f7d3a" stroke-width="1.2" stroke-linecap="round"><path d="M15 9 v-6 M17 10 v-4.5 M13 10 v-3.6"/></g>
+      <g fill="#7a5332"><ellipse cx="15" cy="2.6" rx=".9" ry="2"/></g></symbol>
     <symbol id="sd-f" viewBox="-24 -24 48 48"><path d="M-18 12 L-6 -10 L1 1 L7 -6 L18 12Z" fill="#7d878d"/>
       <path d="M-6 -10 L-2 -3 L-5 -4 L-8 -2 L-10 -3Z" fill="#fff"/><path d="M7 -6 L10 -1 L7 -2 L4 0Z" fill="#fff"/><path d="M-6 -10 L1 1 L-3 12 H-18Z" fill="#00000014"/></symbol>
     <symbol id="sd-feuer" viewBox="-24 -24 48 48"><g fill="#8d969b" stroke="#5e676c" stroke-width=".8">
       <circle cx="-8" cy="7" r="3"/><circle cx="-2" cy="10" r="3"/><circle cx="5" cy="10" r="3"/><circle cx="10" cy="5" r="2.8"/><circle cx="-10" cy="1" r="2.6"/></g>
       <path d="M-6 6 L6 2 M-5 2 L7 7" stroke="#6b4a2b" stroke-width="2.4" stroke-linecap="round"/>
       <g class="sd-flamme"><path d="M0 -14 C6 -6 8 0 3 5 C1 2 -1 2 -3 5 C-8 0 -5 -6 0 -14Z" fill="#f08c2e"/><path d="M0 -6 C3 -2 3 2 1 4 C0 2 -1 2 -2 4 C-3 1 -2 -2 0 -6Z" fill="#ffd66b"/></g></symbol>
-    <symbol id="sd-huette" viewBox="-24 -24 48 48"><ellipse cx="0" cy="11" rx="14" ry="3" fill="#0002"/>
-      <rect x="-10" y="-1" width="20" height="12" rx="2" fill="#b07b4a"/><path d="M-14 1 L0 -14 L14 1Z" fill="#d6a54e"/>
-      <path d="M-14 1 L0 -14 L0 1Z" fill="#c4913e"/><path d="M-9 -4 h18 M-5 -8 h10" stroke="#a9772f" stroke-width="1"/><rect x="-3" y="3" width="6" height="8" rx="3" fill="#5a3a1c"/></symbol>
+    <symbol id="sd-huette" viewBox="-24 -24 48 48"><ellipse cx="0" cy="11.5" rx="15" ry="3" fill="#0000002e"/>
+      <path d="M-11 -1 H11 V11 H-11Z" fill="#b98557"/>
+      <g stroke="#946338" stroke-width=".9" fill="none"><path d="M-11 3 q2.75 -1.6 5.5 0 t5.5 0 t5.5 0 t5.5 0"/><path d="M-11 7 q2.75 -1.6 5.5 0 t5.5 0 t5.5 0 t5.5 0"/></g>
+      <path d="M-11 -1 V11 M11 -1 V11 M-3.5 -1 V11 M3.5 -1 V11" stroke="#7a5332" stroke-width="1.3"/>
+      <path d="M-15 1 L0 -16 L15 1Z" fill="#d9b25c"/><path d="M-15 1 L0 -16 L0 1Z" fill="#c79d48"/>
+      <g stroke="#a98236" stroke-width=".8" stroke-linecap="round"><path d="M-11 -2 l3 -4 M-6 -2 l3 -6 M-1 -2 l1.5 -8 M4 -2 l-2 -7 M9 -2 l-3 -5"/></g>
+      <path d="M-15 1 L0 -16 L15 1" fill="none" stroke="#9c7a2e" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M-2.6 11 V5 Q0 2.6 2.6 5 V11Z" fill="#4a2f17"/></symbol>
     <symbol id="sd-brunnen" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="12" ry="3" fill="#0002"/>
       <path d="M-9 0 V9 Q0 13 9 9 V0" fill="#9ba4a9" stroke="#6b7479" stroke-width="1"/><ellipse cx="0" cy="0" rx="9" ry="3" fill="#3d86b8" stroke="#6b7479" stroke-width="1"/>
       <path d="M-9 0 V-11 M9 0 V-11" stroke="#7a5532" stroke-width="2.2"/><path d="M-12 -10 L0 -17 L12 -10Z" fill="#b8762f"/>
       <path d="M0 -10 V-4" stroke="#5a3a1c" stroke-width="1"/><rect x="-2.5" y="-5" width="5" height="4" rx="1" fill="#8a6038"/></symbol>
-    <symbol id="sd-feld" viewBox="-24 -24 48 48"><path d="M-17 -2 L-4 -13 L17 2 L4 13Z" fill="#c99a4b"/>
-      <g stroke="#f0cf62" stroke-width="3" stroke-linecap="round"><path d="M-12 -2 L-1 -10"/><path d="M-6 2 L5 -6"/><path d="M0 6 L11 -2"/><path d="M5 10 L13 4"/></g>
-      <g stroke="#a7802f" stroke-width=".8"><path d="M-12 -2 L-1 -10"/><path d="M-6 2 L5 -6"/><path d="M0 6 L11 -2"/></g></symbol>
+    <symbol id="sd-feld" viewBox="-24 -24 48 48"><ellipse cx="0" cy="11" rx="18" ry="3.4" fill="#0000001f"/>
+      <path d="M-19 0 L-2 -12 L19 0 L2 12Z" fill="#9c6b3e"/>
+      <g fill="#e3b94f">${[0, 1, 2, 3, 4].map(k => `<path d="M${-15 + k * 4.2} ${2.4 - k * 3} L${-12.6 + k * 4.2} ${0.7 - k * 3} L${3.8 + k * 4.2} ${10.9 - k * 3} L${1.4 + k * 4.2} ${12.6 - k * 3}Z"/>`).join("")}</g>
+      <g fill="#f4d675">${[0, 1, 2, 3, 4].map(k => [0, 1, 2, 3].map(j => `<ellipse cx="${-12.4 + k * 4.2 + j * 4.2}" cy="${1.6 - k * 3 + j * 2.6}" rx=".9" ry="1.9" transform="rotate(-30 ${-12.4 + k * 4.2 + j * 4.2} ${1.6 - k * 3 + j * 2.6})"/>`).join("")).join("")}</g>
+      <g transform="translate(13 7)"><path d="M-3 4 L0 -5 L3 4Z" fill="#d8a93e"/><path d="M-2.4 0 H2.4" stroke="#8a5a1c" stroke-width="1"/><path d="M0 -5 l-1.6 -2 M0 -5 l1.6 -2 M0 -5 v-2.4" stroke="#d8a93e" stroke-width=".9" stroke-linecap="round"/></g></symbol>
     <symbol id="sd-holzfaeller" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="14" ry="3" fill="#0002"/>
       <rect x="-12" y="-2" width="13" height="12" rx="1.5" fill="#9c6b3e"/><path d="M-14 -1 L-5.5 -11 L3 -1Z" fill="#7a5532"/>
       <g fill="#a57240" stroke="#6b4a2b" stroke-width=".8"><circle cx="7" cy="9" r="3"/><circle cx="12" cy="9" r="3"/><circle cx="9.5" cy="4.5" r="3"/></g>
@@ -336,25 +360,33 @@
       <path d="M-6 -10 L-2 -3 L-5 -4 L-8 -2 L-10 -3Z" fill="#fff"/><path d="M-6 -10 L1 1 L-3 12 H-18Z" fill="#00000014"/>
       <g fill="#2fae74" stroke="#145c3c" stroke-width=".7"><path d="M-6 4 l3 -2 l2 3 l-3 2Z"/><path d="M4 6 l3 -3 l3 2 l-2 3Z"/><path d="M-1 9 l2 -2 l2 2 l-2 1Z"/><path d="M8 -1 l2 -2 l2 2 l-2 2Z"/></g>
       <g fill="#7be0b0"><circle cx="-4" cy="3" r=".7"/><circle cx="6" cy="5" r=".7"/></g></symbol>
-    <symbol id="sd-mine" viewBox="-24 -24 48 48"><path d="M-12 12 V-2 Q0 -12 12 -2 V12Z" fill="#2a2622"/>
-      <path d="M-12 12 V-2 M12 12 V-2 M-14 -3 H14" stroke="#8a6038" stroke-width="3" stroke-linecap="round"/>
-      <path d="M-6 12 L-2 4 H4 L8 12" fill="none" stroke="#6b7479" stroke-width="1.2"/>
-      <rect x="-5" y="5" width="9" height="5" rx="1" fill="#8a6038"/><g fill="#2fae74"><circle cx="-2.5" cy="5" r="1.6"/><circle cx="1" cy="4.5" r="1.6"/></g>
-      <circle cx="-3" cy="11" r="1.4" fill="#3d3a36"/><circle cx="3" cy="11" r="1.4" fill="#3d3a36"/></symbol>
+    <symbol id="sd-mine" viewBox="-24 -24 48 48"><path d="M-19 12 L-7 -11 L0 -1 L7 -9 L19 12Z" fill="#8a9398"/><path d="M-7 -11 L0 -1 L-4 12 H-19Z" fill="#ffffff14"/>
+      <g fill="#2fae74" stroke="#145c3c" stroke-width=".5"><path d="M-13 4 l2 -1.6 l1.6 2 l-2 1.4Z"/><path d="M12 6 l2 -1.6 l1.8 1.6 l-2 1.6Z"/></g>
+      <path d="M-9 12 V0 Q0 -7 9 0 V12Z" fill="#1f1b18"/>
+      <path d="M-10 12 V-1 M10 12 V-1" stroke="#7a5532" stroke-width="2.6" stroke-linecap="round"/><path d="M-12 -2 H12" stroke="#8a6038" stroke-width="2.8" stroke-linecap="round"/>
+      <g stroke="#9aa3a8" stroke-width="1"><path d="M-6 12 L-3 5 M6 12 L3 5"/><path d="M-5.2 10 H5.2 M-4.2 7.6 H4.2" stroke-width=".7"/></g>
+      <g transform="translate(0 6)"><path d="M-4.6 -2.2 H4.6 L3.6 2 H-3.6Z" fill="#6b4a2b"/><g fill="#2fae74"><circle cx="-2" cy="-2.4" r="1.6"/><circle cx="1" cy="-3" r="1.7"/><circle cx="3" cy="-2.2" r="1.2"/></g>
+        <circle cx="-2.4" cy="2.6" r="1.1" fill="#3d3a36"/><circle cx="2.4" cy="2.6" r="1.1" fill="#3d3a36"/></g>
+      <g transform="translate(11.5 -4)"><path d="M0 0 v3" stroke="#5a3a1c" stroke-width=".8"/><rect x="-1.4" y="3" width="2.8" height="3.4" rx=".6" fill="#f5c04a" stroke="#6b4a2b" stroke-width=".5"/></g></symbol>
     <symbol id="sd-ofen" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="12" ry="3" fill="#0002"/>
       <path d="M-10 11 Q-11 -4 -4 -10 H4 Q11 -4 10 11Z" fill="#b5683a"/><path d="M-4 -10 H4 V-15 H-4Z" fill="#8c4f2b"/>
       <path d="M-4 11 V4 Q0 0 4 4 V11Z" fill="#3a1d10"/><path class="sd-glut" d="M-3 11 V6 Q0 3 3 6 V11Z" fill="#ff9f3a"/>
       <path d="M-8 2 Q0 -2 8 2" stroke="#8c4f2b" stroke-width="1" fill="none"/><path d="M-2 -16 q-2 -3 1 -6 M2 -16 q2 -3 -1 -6" stroke="#ffffff66" stroke-width="1.2" fill="none"/></symbol>
-    <symbol id="sd-handel" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="14" ry="3" fill="#0002"/>
-      <path d="M-13 -3 L0 -12 L13 -3Z" fill="#c9473f"/><path d="M-13 -3 L-6.5 -7.5 L0 -3Z M0 -3 L6.5 -7.5 L13 -3Z" fill="#e8e1cf"/>
-      <path d="M-11 -3 V10 M11 -3 V10" stroke="#7a5532" stroke-width="2"/><rect x="-9" y="3" width="18" height="4" rx="1" fill="#a57240"/>
-      <rect x="-7" y="-1" width="5" height="4" rx="1" fill="#c2c9ce"/><path d="M1 3 q2 -5 5 0Z" fill="#d6a54e"/><circle cx="7" cy="1" r="1.6" fill="#f0cf62"/></symbol>
-    <symbol id="sd-jaeger" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="14" ry="3" fill="#0002"/>
-      <path d="M-13 10 L-2 -12 L9 10Z" fill="#8a6038"/><path d="M-2 -12 L9 10 H2Z" fill="#6b4a2b"/><path d="M-5 10 L-2 3 L1 10Z" fill="#3a2614"/>
-      <path d="M-2 -12 L-5 -17 M-2 -12 L1 -17" stroke="#6b4a2b" stroke-width="1.4" stroke-linecap="round"/>
-      <path d="M8 -9 Q16 -2 8 6" fill="none" stroke="#7a5532" stroke-width="1.6"/><path d="M8 -9 V6" stroke="#e8e1cf" stroke-width=".7"/>
-      <path d="M4 -2 H15" stroke="#5a3a1c" stroke-width="1"/><path d="M15 -2 l-2 -1.4 v2.8Z" fill="#9aa4ab"/>
-      <path d="M10 8 h5 v3 h-5z" fill="#c9a06b"/></symbol>
+    <symbol id="sd-handel" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="16" ry="3" fill="#0000002e"/>
+      <path d="M-12 -3 V11 M12 -3 V11" stroke="#6b4a2b" stroke-width="2"/>
+      <path d="M-15 -3 L-11 -11 H11 L15 -3Z" fill="#e8e1cf"/><g fill="#c9473f"><path d="M-11 -11 H-6.6 L-8.6 -3 H-15Z"/><path d="M-2.2 -11 H2.2 L2.2 -3 H-2.2Z"/><path d="M6.6 -11 H11 L15 -3 H8.6Z"/></g>
+      <path d="M-15 -3 q1.9 2 3.75 0 t3.75 0 t3.75 0 t3.75 0 t3.75 0 t3.75 0 t3.75 0 t3.75 0" fill="#c9473f"/>
+      <rect x="-11" y="4" width="22" height="3.6" rx="1" fill="#a57240"/><rect x="-11" y="7.6" width="22" height="3.4" fill="#8a6038"/>
+      <g transform="translate(-6 2.4)"><path d="M-3 1.6 L-2 -.6 H2 L3 1.6Z" fill="#cc7a45"/><path d="M-2 -.6 H2 L1.4 -1.8 H-1.4Z" fill="#e59a63"/></g>
+      <g transform="translate(0 2.4)"><path d="M-3 1.6 L-2 -.6 H2 L3 1.6Z" fill="#9aa4ab"/><path d="M-2 -.6 H2 L1.4 -1.8 H-1.4Z" fill="#c6ced3"/></g>
+      <g transform="translate(6.6 1.4)"><path d="M-2.6 2.6 Q-3 -1 0 -2.4 Q3 -1 2.6 2.6Z" fill="#d6b45a"/><path d="M-1 -2.2 q1 -1.4 2 0" stroke="#8a6038" stroke-width=".7" fill="none"/></g></symbol>
+    <symbol id="sd-jaeger" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="15" ry="3" fill="#0000002e"/>
+      <path d="M-14 11 L-4 -10 L6 11Z" fill="#8a6038"/><path d="M-4 -10 L6 11 H0Z" fill="#6b4a2b"/>
+      <g stroke="#5a3a1c" stroke-width=".8"><path d="M-11 5 L-1 5 M-9 0 L-2 0"/></g><path d="M-7 11 L-4 3 L-1 11Z" fill="#3a2614"/>
+      <path d="M-4 -10 L-7 -15 M-4 -10 L-1 -15" stroke="#6b4a2b" stroke-width="1.4" stroke-linecap="round"/>
+      <g transform="translate(10 -1)"><path d="M-2 -9 V9" stroke="#7a5532" stroke-width="1.6"/><path d="M-2 -6 L6 -6 L6 6 L-2 6Z" fill="#c9a06b" stroke="#8a6038" stroke-width=".7"/>
+        <path d="M0 -4 h4 M0 0 h4 M0 4 h3" stroke="#a5784a" stroke-width=".6"/></g>
+      <g transform="translate(-14 -2) rotate(-12)"><path d="M0 -9 Q6 0 0 9" fill="none" stroke="#7a5532" stroke-width="1.6"/><path d="M0 -9 V9" stroke="#efe6d2" stroke-width=".6"/></g></symbol>
     <symbol id="sd-wild-reh" viewBox="-14 -14 28 28"><ellipse cx="0" cy="2" rx="7.5" ry="4" fill="#a86b3c"/><path d="M-5 5 v7 M-2 5 v7 M3 5 v7 M6 5 v7" stroke="#6b4a2b" stroke-width="1.5" stroke-linecap="round"/>
       <path d="M5 0 Q8 -6 9 -8" stroke="#a86b3c" stroke-width="3" stroke-linecap="round"/><ellipse cx="9.5" cy="-8.5" rx="3" ry="2.2" fill="#a86b3c"/>
       <path d="M8 -10 l-1 -4 M10 -10 l1 -4 M7.5 -12.5 l-2 -1 M11.5 -12.5 l2 -1" stroke="#6b4a2b" stroke-width="1" stroke-linecap="round"/><circle cx="10.4" cy="-9" r=".6" fill="#222"/>
@@ -420,11 +452,14 @@
       <g stroke="#6b4a2b" stroke-width="2" stroke-linecap="round"><path d="M-12 6 V13 M-6 7 V13 M10 6 V13"/></g>
       <path d="M-4 9 V-2 M4 9 V-2" stroke="#5f6a70" stroke-width="1.6"/><rect x="-9" y="-13" width="18" height="12" rx="1.5" fill="#1f5fa8" stroke="#123c6b" stroke-width=".8"/>
       <path d="M-5.5 -4 L0 -9.5 L5.5 -4Z" fill="none" stroke="#fff" stroke-width="1"/><path d="M-4 -4 V-6 M-1.4 -4 V-6.6 M1.4 -4 V-6.6 M4 -4 V-6" stroke="#fff" stroke-width=".8"/></symbol>
-    <symbol id="sd-pfahlbau" viewBox="-24 -24 48 48"><path d="M-17 12 q4 -2.4 8 0 t8 0 t8 0 t8 0" stroke="#bfe6fb" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-      <g stroke="#6b4a2b" stroke-width="2" stroke-linecap="round"><path d="M-9 2 V13 M-3 2 V12 M3 2 V13 M9 2 V12"/></g>
-      <rect x="-13" y="0" width="26" height="3.4" rx="1" fill="#8a6038"/>
-      <rect x="-9" y="-9" width="18" height="10" rx="1.5" fill="#b07b4a"/><path d="M-13 -7 L0 -19 L13 -7Z" fill="#d6a54e"/><path d="M-13 -7 L0 -19 L0 -7Z" fill="#c4913e"/>
-      <path d="M-9 -11 h18 M-5 -15 h10" stroke="#a9772f" stroke-width=".9"/><rect x="-2.5" y="-5.5" width="5" height="6.5" rx="2.5" fill="#5a3a1c"/></symbol>
+    <symbol id="sd-pfahlbau" viewBox="-24 -24 48 48"><path d="M-18 12 q4.5 -2.4 9 0 t9 0 t9 0 t9 0" stroke="#d8f0fc" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <g stroke="#5e3f24" stroke-width="2" stroke-linecap="round"><path d="M-10 2 V13 M-4 2 V12.5 M4 2 V13 M10 2 V12.5"/></g>
+      <rect x="-14" y="0" width="28" height="3.4" rx="1" fill="#8a6038"/><path d="M-14 1.7 H14" stroke="#6b4a2b" stroke-width=".6"/>
+      <path d="M-10 -9 H10 V0 H-10Z" fill="#b98557"/><g stroke="#946338" stroke-width=".8" fill="none"><path d="M-10 -5 q2.5 -1.4 5 0 t5 0 t5 0 t5 0"/></g>
+      <path d="M-13.5 -7 L0 -20 L13.5 -7Z" fill="#d9b25c"/><path d="M-13.5 -7 L0 -20 L0 -7Z" fill="#c79d48"/>
+      <g stroke="#a98236" stroke-width=".8" stroke-linecap="round"><path d="M-9 -8 l3 -4 M-4 -8 l2 -6 M2 -8 l-1 -6 M7 -8 l-3 -4"/></g>
+      <path d="M-13.5 -7 L0 -20 L13.5 -7" fill="none" stroke="#9c7a2e" stroke-width="1.1" stroke-linejoin="round"/>
+      <path d="M-2.4 0 V-4.6 Q0 -6.6 2.4 -4.6 V0Z" fill="#4a2f17"/></symbol>
     <symbol id="sd-speicher" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="12" ry="3" fill="#0002"/>
       <g stroke="#6b4a2b" stroke-width="2" stroke-linecap="round"><path d="M-7 4 V12 M7 4 V12 M0 4 V12"/></g>
       <rect x="-10" y="-6" width="20" height="11" rx="2" fill="#c99a5b" stroke="#8a6038" stroke-width=".8"/><path d="M-13 -5 L0 -16 L13 -5Z" fill="#d6b45a"/><path d="M-13 -5 L0 -16 L0 -5Z" fill="#c4a04a"/>
@@ -513,7 +548,7 @@
       html += `<g class="sd-feld${kann ? " kann" : ""}${i === auswahl ? " gewaehlt" : ""}" data-i="${i}" ${pos}>
         <polygon points="${HEX}" fill="${heute && (g || ty === "l") && g !== "bruecke" ? FARBE.g : FARBE[ty]}"/>`;
       {
-        const grund = ty === "e" ? (z.epoche >= 2 && !g ? "e" : "f") : g === "bruecke" ? "b" : heute && (g || ty === "l") ? "g" : (g ? "l" : ty);
+        const grund = ty === "e" ? (z.epoche >= 2 && !g ? "e" : "f") : g === "bruecke" ? "b" : heute && (g || ty === "l") ? "g" : (g ? "platz" : ty);
         html += `<use href="#sd-${grund}" x="-24" y="-24" width="48" height="48"/>`;
         if (g) html += `<use class="sd-geb-bild" data-bild="${bild(i)}" href="#sd-${bild(i)}" x="-28" y="-29" width="56" height="56"/>`;
         if (g && !heute && UPG.some(u => u.geb === g && hat(u.id))) html += `<use href="#sd-upg-marke" x="8" y="-20" width="12" height="12"/>`;
