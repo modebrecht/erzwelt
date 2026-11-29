@@ -11,14 +11,17 @@
    - Falsch: alle vier wackeln rot, nochmals versuchen, ohne Belohnung.
    Reihenfolge (Matty, 29.11.2026): Ein Kapitel öffnet sich erst, wenn das vorherige richtig
    beantwortet ist, und kostet etwas – in der Siedlung Barren (Bronze 1, Eisen 2; Ötzi gratis),
-   in der Gegenwart CHF (PREIS). Bereits angefangene Kapitel bleiben offen (alte Spielstände).
+   in der Gegenwart CHF (PREISE je Stufe). Bereits angefangene Kapitel bleiben offen (alte Spielstände).
    Stand in S.geschichte[kapitel]: 0 = falsch versucht, 1 = sofort richtig,
    2 = richtig nach Fehlversuch. Texte: texte.de.js (geschichte.*), die Fakten
    wurden im November 2026 geprüft.
    ============================================================ */
 (function(){
   const VERSION = 1;
-  const BELOHNUNG = 15000, PREIS = 10000;
+  const BELOHNUNG = 15000;
+  // Preis für ein neues Kapitel in der Gegenwart, je Stufe (Belohnung bleibt gleich)
+  const PREISE = {einfach:5000, mittel:10000, schwer:15000};
+  const preisCHF = () => PREISE[S && S.schwierigkeit] || PREISE.mittel;
   const BARREN = {bronze:1, eisen:2};
   const KAPITEL = ["oetzi", "bronze", "eisen", "gold", "goldkueste", "potosi", "kongo", "selten", "chile", "konflikt", "lithium", "schweiz"];
   const RICHTIG = {oetzi:2, bronze:3, eisen:1, gold:4, goldkueste:2, potosi:2, kongo:3, selten:1, chile:3, konflikt:4, lithium:2, schweiz:1};
@@ -33,7 +36,7 @@
   function preis(id){
     if (id === "oetzi") return null;
     if (SD()?.laeuft?.() && BARREN[id]) return {barren:BARREN[id]};
-    return {chf:PREIS};
+    return {chf:preisCHF()};
   }
   const bezahlt = id => stand(id) !== undefined || !!(S.geschichteFrei || {})[id] || !preis(id);
   const preisText = p => p.barren ? t("preis-barren", {n:p.barren}) : chf(p.chf);
@@ -208,7 +211,7 @@
     }).join("");
     return `<section class="karte gs-bereich" aria-labelledby="gs-titel">
       <h3 id="gs-titel">${t("titel")}</h3>
-      <div class="unter">${t("unter", {betrag:betrag(), preis:chf(PREIS)})}</div>
+      <div class="unter">${t("unter", {betrag:betrag(), preis:chf(preisCHF())})}</div>
       <div class="gs-liste">${zeilen}</div>
       <small class="gs-stand">${t("stand", {n:gelesen, gesamt:KAPITEL.length})}</small>
     </section>`;

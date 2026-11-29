@@ -234,7 +234,7 @@ assert.deepEqual(await page.evaluate(k => [S.siedlung.hort, S.siedlung.barren, S
 const kap = await page.evaluate(() => { const G = __erzweltGeschichte, k = S.kasse;
   const r = {gold:G.erreichbar('gold'), preis:G.preis('gold'), kueste:G.erreichbar('goldkueste')};
   G.kaufen('gold'); r.bezahlt = G.bezahlt('gold'); r.diff = Math.round(k - S.kasse); document.querySelector('#lupe .xzu')?.click(); return r; });
-assert.deepEqual(kap, {gold:true, preis:{chf:10000}, kueste:false, bezahlt:true, diff:10000});
+assert.deepEqual(kap, {gold:true, preis:{chf:5000}, kueste:false, bezahlt:true, diff:5000}, 'Einfach: Kapitel CHF 5000');
 await page.waitForFunction(() => document.getElementById('siedlung').hidden && tempo > 0);
 assert.equal(await page.evaluate(() => S.siedlung.fertig), true);
 assert.equal(await page.evaluate(() => S.tutorial), 0);

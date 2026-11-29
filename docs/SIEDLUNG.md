@@ -50,6 +50,10 @@ Korrigiert: Zeitsprung nach der Eisenzeit «rund 2800 Jahre» (vorher fälschlic
 | Verbrauch (Feuer, Wasser, Nahrung) | ×0,7 | ×1 | ×1,25 |
 | Neue Person alle | 20 s | 25 s | 30 s |
 | Feuerholz im Winter | +50 % | +100 % | +200 % |
+| Sicher gelagerte Nahrung ohne Speicher | 40 | 30 | 20 |
+| Verderben (Faktor) | ×0,5 | ×1 | ×1,5 |
+| Erste Einladung (Nahrung) | 15 | 20 | 25 |
+| Neues Kapitel in der Gegenwart | CHF 5'000 | CHF 10'000 | CHF 15'000 |
 - Jahreszeiten ab der ersten Hütte (Schritt 5), auch in der Bronzezeit: 90 s Sommer, 30 s Winter. 10 s vorher Warnung «Leg Holz und Nahrung auf Vorrat», im Winter gibt das Feld nichts (Jagd geht weiter). Anzeige unten links auf dem Brett, Schnee (ohne Bewegung bei «Bewegung reduzieren»).
 - Feuer-Info im Panel rechnet mit der Stufe (z. B. Mittel: etwa 4 Holz/min, im Winter etwa 7).
 - Hütten heizen im Winter mit, je halb so viel wie das Feuer. Holz pro Winter (30 s) bei Feuer + 3 Hütten: Einfach ≈ 5, Mittel ≈ 9, Schwer ≈ 17. Meldung nennt den Gesamtverbrauch pro Minute.
