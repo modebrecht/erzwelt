@@ -78,6 +78,7 @@ Korrigiert: Zeitsprung nach der Eisenzeit «rund 2800 Jahre» (vorher fälschlic
 - Vorräte: bis 30 Nahrung sicher gelagert; Speicher (20 Holz) +50, Räucherhaus (25 Holz, 1,2 Holz/min) +50. Darüber verdirbt Nahrung: 0,8 %/s im Sommer, 0,2 %/s im Winter. Anzeige: gelber Rand am Nahrungs-Zähler, Hinweis im Panel, Meldung (wartet, bis andere Meldungen weg sind).
 - Salz zum Pökeln (Bronzezeit, Verbesserung am Räucherhaus, 1 Barren): Räucherhäuser lagern doppelt so viel (Hallstatt).
 - Pfahlbau: Hütte neben dem Bach wird zum Pfahlbau (eigenes Bild), fischt 5 Nahrung/min ohne Person; UNESCO-Fakt (56 von 111 Fundstellen in der Schweiz).
+- Bootssteg mit Einbaum (30.11.2026): baubar am Ufer ab Aufgabe 7 (18 Holz), eine Person fischt 18 Nahrung/min (Winter halb). Mit dem Einbaum ist Wasser bis 3 Felder vom Steg befahrbar – Ufer und Haselsträucher dahinter werden ohne Brücke erreichbar. Fakt: über 4000 Jahre alter Einbaum aus dem Bodensee.
 - Rind (Verbesserung am Stall, 15 Holz + 20 Nahrung): Stall +50 %; der Hakenpflug braucht jetzt zuerst ein Rind.
 - Frage 1.3 vor der Bronzezeit: «Was gab es zu Ötzis Zeit noch nicht?» – Hühner (erst um 800 v. Chr.) und Kartoffeln (nach 1500 aus Südamerika).
 - Fehler behoben: Seit der Jahreszeit-Anzeige wurde das Spielfeld ins kleine Jahreszeit-Symbol gezeichnet (Selektor `svg:not(.sd-leben)`), das Brett blieb stehen. Jetzt eigene Klasse `sd-feldkarte`; Test prüft es.

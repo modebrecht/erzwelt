@@ -25,6 +25,23 @@ assert.deepEqual(dorf, {epoche:2, start:2, leute:10, axt:2, huetten:3, schritt:'
 assert.equal(await page.locator('.sd-geb-bild[data-bild="blockhaus"], .sd-geb-bild[data-bild="pfahlbau"]').count(), 3);
 assert.equal(await page.locator('.sd-metall').isVisible(), true);
 
+// Bootssteg mit Einbaum: nur am Ufer; Wasser bis 3 Felder vom Steg wird befahrbar; eine Person fischt
+const ufer = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung, err = A.erreicht();
+  const istUfer = i => A.nachbarn(i).some(j => z.typ[j] === 'b');
+  let i = [...err].find(i => z.typ[i] === 'l' && !z.geb[i] && istUfer(i));
+  if (i === undefined){ i = [...err].find(k => !z.geb[k] && 'lg'.includes(z.typ[k]) && A.nachbarn(k).some(j => !'b'.includes(z.typ[j]))); const w = A.nachbarn(i).find(j => !err.has(j) && !z.geb[j]); const a = [...z.typ]; a[w] = 'b'; z.typ = a.join(''); }
+  const binnen = [...err].find(k => z.typ[k] === 'l' && !z.geb[k] && !istUfer(k));
+  return {i, binnen, vorher:err.size}; });
+await page.evaluate(i => { S.siedlung.holz = 100; __erzweltSiedlung.feldTippen(i); }, ufer.binnen);
+assert.equal(await page.locator('.sd-bau[data-wert="steg"]').count(), 0, 'Kein Steg ohne Wasser daneben');
+await page.evaluate(() => __erzweltSiedlung.tun('abwaehlen'));
+await page.evaluate(i => __erzweltSiedlung.feldTippen(i), ufer.i);
+await page.locator('.sd-bau[data-wert="steg"]').click();
+const steg = await page.evaluate(i => { const A = __erzweltSiedlung, z = S.siedlung, err = A.erreicht();
+  return {geb:z.geb[i], wasser:[...err].some(k => z.typ[k] === 'b' && !z.geb[k]), mehr:err.size, pruef:A.pruefen(JSON.parse(JSON.stringify(z))), bild:!!document.querySelector('.sd-feldkarte use[href="#sd-steg"]')}; }, ufer.i);
+assert.equal(steg.geb, 'steg'); assert.ok(steg.wasser && steg.mehr > ufer.vorher, 'Einbaum: Wasser befahrbar, mehr erreichbar');
+assert.equal(steg.pruef, true); assert.equal(steg.bild, true);
+
 // Kapitel «Bronze» kostet auch hier 1 Barren; nach dem Zeitsprung zeigt «Im Spiel» das eigene Dorf
 await page.evaluate(() => { S.siedlung.barren = 1; __erzweltGeschichte.kapitelZeigen('bronze'); });
 await page.locator('[data-gs-kaufen="bronze"]').click();

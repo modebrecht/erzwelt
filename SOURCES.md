@@ -126,3 +126,4 @@ Bei Unterrichtsfragen zu aktuellen Produktionsanteilen oder Marktanteilen sollte
 - Wikinger-Siedlung L'Anse aux Meadows (Neufundland) um das Jahr 1000 (UNESCO-Welterbe).
 - Willem Janszoon landet 1606 als erster belegter Europäer in Australien; Aborigines leben seit über 50'000 Jahren dort.
 - Zielhäfen der Schiffsroute: Lobito (Angola, Bahnlinie zum Kupfergürtel Katanga), Santos (Brasilien), New York, Singapur (über Suez), Fremantle.
+- Einbaum (Bootssteg im Dorf): Einbaum aus dem Bodensee, über 4000 Jahre alt (24.–23. Jh. v. Chr.), belegt den See als Wasserstrasse oder Fischereigewässer (Land Baden-Württemberg, Pressemitteilung «Bergung eines über 4000 Jahre alten Einbaums im Bodensee»; Nachrichtenblatt der Landesdenkmalpflege BW). Abgerufen 30.11.2026.

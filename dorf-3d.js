@@ -587,7 +587,30 @@
     const b = g.userData.bogen; b.geometry.dispose();
     b.geometry = new THREE.RingGeometry(.19, .25, 28, 1, Math.PI / 2, -Math.max(.001, schritt / 28) * Math.PI * 2);
   }
-  const BAU = {feuer, brunnen, feld, lager, stall, holzfaeller, speicher, raeucher, jaeger, mine, ofen, handel, bruecke};
+  // Einbaum: ausgehöhlter Stamm (Rumpf + dunkle Höhlung), längs der z-Achse
+  function einbaum(){
+    const g = new THREE.Group();
+    const rumpf = new THREE.Mesh(new THREE.SphereGeometry(.1, 10, 6), mat.holz); rumpf.scale.set(1, .55, 4.2); rumpf.castShadow = true; g.add(rumpf);
+    const hoehle = new THREE.Mesh(new THREE.SphereGeometry(.08, 10, 5), mat.tuer); hoehle.scale.set(.75, .3, 4.4); hoehle.position.y = .03; g.add(hoehle);
+    return g;
+  }
+  // Bootssteg (zeigt nach +z, wird zum Wasser gedreht): Bretter auf Pfählen, vertäuter Einbaum, Netzgestell, Fischkorb
+  function steg(){
+    const g = new THREE.Group(), w = -.08;   // Wasserspiegel relativ zum Ufer
+    for (let k = 0; k < 8; k++){ const b = box(.36, .03, .12, k % 2 ? mat.holz : mat.holzHell); b.position.set(0, .05, .2 + k * .135); g.add(b); }
+    for (const z of [.45, .8, 1.15]) for (const x of [-.16, .16]) pfosten(g, x, z, .34, .025, w - .25);
+    pfosten(g, .16, 1.24, .42, .03, w - .2);
+    const boot = einbaum(); boot.position.set(.38, w + .02, .95); boot.rotation.y = .08; g.add(boot);
+    const paddel = zyl(.01, .01, .34, 4, mat.stamm); paddel.rotation.set(Math.PI / 2, 0, .2); paddel.position.set(.3, w + .07, .9); g.add(paddel);
+    const seil = zyl(.006, .006, .26, 4, mat.stoff); seil.rotation.z = Math.PI / 2 - .3; seil.position.set(.27, w + .1, 1.2); g.add(seil);
+    for (const x of [-.42, -.1]) pfosten(g, x, -.25, .34, .018);
+    const stange = zyl(.012, .012, .36, 4, mat.stamm); stange.rotation.z = Math.PI / 2; stange.position.set(-.26, .33, -.25); g.add(stange);
+    const netz = box(.3, .2, .01, mat.stoff); netz.position.set(-.26, .22, -.25); g.add(netz);
+    const korb = zyl(.07, .055, .09, 8, mat.holzHell); korb.position.set(.28, .045, .05); g.add(korb);
+    for (let k = 0; k < 3; k++){ const f = new THREE.Mesh(new THREE.IcosahedronGeometry(.03, 0), mat.zinn); f.scale.set(.6, .6, 2); f.position.set(.26 + k * .03, .1, .04 + (k % 2) * .03); g.add(f); }
+    return g;
+  }
+  const BAU = {feuer, steg, brunnen, feld, lager, stall, holzfaeller, speicher, raeucher, jaeger, mine, ofen, handel, bruecke};
 
   /* ---------- Bäume, Deko, Berge, Wolken (bei jeder Änderung neu) ---------- */
   function instanzen(gruppe, geo, material, liste, setze, schatten = true){
@@ -726,7 +749,12 @@
       const obj = new THREE.Group();
       const teil = basis === "huette" ? huette(false, false) : basis === "blockhaus" ? huette(false, true) : basis === "pfahlbau" ? huette(true, false)
         : basis === "hasel" ? hasel() : BAU[basis] ? BAU[basis]() : basis ? huette(false, false) : null;
-      if (teil){ verschmelzen(teil); teil.rotation.y += ((i * 37) % 10 - 5) * .05; obj.add(teil); }
+      if (teil){ verschmelzen(teil);
+        // Steg zeigt zum Wasser; sonst etwas zufällig gedreht
+        const wj = basis === "steg" ? A().nachbarn(i).find(j => s.typ[j] === "b") : undefined;
+        if (wj !== undefined){ const q = pos(wj); teil.rotation.y = Math.atan2(q.x - p.x, q.z - p.z); }
+        else teil.rotation.y += ((i * 37) % 10 - 5) * .05;
+        obj.add(teil); }
       if (art.startsWith("wild:")){ const w = wildtier(); w.position.set(.25, 0, .2); obj.add(w); obj.userData.wild = w; }
       obj.position.set(p.x, b, p.z); obj.userData.i = i;
       gebGruppe.add(obj); gebaut.set(i, {art, obj});
@@ -775,10 +803,11 @@
       const axt = new THREE.Group(); const stiel = zyl(.01, .01, .2, 4, mat.stamm); stiel.position.y = .1; axt.add(stiel);
       const blatt = box(.06, .035, .015, mat.steinDunkel); blatt.position.set(.025, .19, 0); axt.add(blatt);
       axt.position.set(.06, .12, .03); axt.visible = false; koerper.add(axt);
+      const boot = einbaum(); boot.position.y = -.02; boot.visible = false; g.add(boot);
       g.add(koerper);
       const m0 = pos(START()), w = k / 12 * Math.PI * 2 + k, rad = .42 + (k % 3) * .13;
       g.position.set(m0.x + Math.cos(w) * rad, .36, m0.z + Math.sin(w) * rad);
-      g.userData = {winkel:w, radius:rad, tempo:(k % 2 ? 1 : -1) * (.12 + (k % 4) * .03), koerper, scheit, axt, rolle:"", phase:"", uhr:0, k};
+      g.userData = {winkel:w, radius:rad, tempo:(k % 2 ? 1 : -1) * (.12 + (k % 4) * .03), koerper, scheit, axt, boot, rolle:"", phase:"", uhr:0, k, bootW:k};
       welt.add(g); leute.push(g);
     }
     winterSetzen(s.winter, true);
@@ -888,7 +917,7 @@
     const lager = [START(), ...Object.keys(s.geb).map(Number).filter(i => s.geb[i] === "lager")];
     leute.forEach((m, k) => {
       const u = m.userData, rolle = rollen[k] || "feuer";
-      if (u.rolle !== rolle){ u.rolle = rolle; u.phase = "hin"; u.uhr = 0; u.scheit.visible = false; u.axt.visible = false; }
+      if (u.rolle !== rolle){ u.rolle = rolle; u.phase = "hin"; u.uhr = 0; u.scheit.visible = false; u.axt.visible = false; u.boot.visible = false; }
       const [art, nr] = rolle.split(":"), i = +nr;
       let gehend = false;
       u.koerper.rotation.x = 0;
@@ -897,6 +926,16 @@
         const x = feuer.x + Math.cos(u.winkel) * u.radius, z = feuer.z + Math.sin(u.winkel) * u.radius;
         if (u.phase === "hin" && !still){ gehend = !gehen(m, x, z, dt); if (!gehend) u.phase = "da"; }
         else { m.position.x = x; m.position.z = z; m.rotation.y = -u.winkel + (u.tempo > 0 ? 0 : Math.PI); }
+      } else if (art === "geb" && s.geb[i] === "steg"){
+        // Fischer: läuft zum Steg, fährt dann im Einbaum Kreise auf dem Wasser davor
+        const wj = A().nachbarn(i).find(j => s.typ[j] === "b"), c = pos(wj ?? i), p = pos(i);
+        if (u.phase === "hin" && !still){ gehend = !gehen(m, p.x + (c.x - p.x) * .45, p.z + (c.z - p.z) * .45, dt); if (!gehend) u.phase = "boot"; }
+        else {
+          u.phase = "boot"; u.boot.visible = true; u.bootW += dt * (still ? 0 : .35);
+          const x = c.x + Math.cos(u.bootW) * .42, z = c.z + Math.sin(u.bootW) * .3;
+          m.rotation.y = Math.atan2(-Math.sin(u.bootW) * .42, Math.cos(u.bootW) * .3);
+          m.position.x = x; m.position.z = z; u.koerper.rotation.x = still ? 0 : Math.sin(t * 2.2 + u.k) * .12;
+        }
       } else if (art === "geb"){
         const [x, z] = zielPunkt(i, u.k, .48);
         if (still){ m.position.x = x; m.position.z = z; }
@@ -917,7 +956,7 @@
         } else if (u.phase === "tragen"){ gehend = !gehen(m, lp.x + (u.k % 3 - 1) * .2, lp.z + .35, dt, .7); if (!gehend){ u.phase = "ab"; u.uhr = .4; u.scheit.visible = false; } }
         else if (u.phase === "ab"){ if ((u.uhr -= dt) <= 0) u.phase = "hin"; }
       }
-      m.position.y = y0 + (gehend && !still ? Math.abs(Math.sin(t * 11 + u.k)) * .03 : 0);
+      m.position.y = u.phase === "boot" && u.rolle === rolle && art === "geb" ? .25 + Math.sin(t * 1.7 + u.k) * .008 : y0 + (gehend && !still ? Math.abs(Math.sin(t * 11 + u.k)) * .03 : 0);
     });
   }
 

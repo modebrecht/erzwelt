@@ -24,11 +24,11 @@
   const SP = 8, ZE = 12, N = SP * ZE;          // Spalten, Zeilen, Felder
   const R = 24, W3 = Math.sqrt(3) * R;          // Sechseck-Radius (spitz oben)
   const TYPEN = "wdglbfeh";                     // Wald, dicht, Wiese (grass), Lichtung, Bach, Fels, Erz im Fels, Haselstrauch
-  const GEBAEUDE = ["feuer", "huette", "brunnen", "feld", "jaeger", "holzfaeller", "lager", "mine", "ofen", "handel", "stall", "speicher", "raeucher", "bruecke"];
-  const MIT_PERSON = ["brunnen", "feld", "jaeger", "stall", "holzfaeller", "mine", "ofen", "handel"];
+  const GEBAEUDE = ["feuer", "huette", "brunnen", "feld", "jaeger", "holzfaeller", "lager", "mine", "ofen", "handel", "stall", "speicher", "raeucher", "bruecke", "steg"];
+  const MIT_PERSON = ["brunnen", "feld", "jaeger", "stall", "holzfaeller", "mine", "ofen", "handel", "steg"];
   const WERTE = {
     start:{holz:15, wasser:15, nahrung:15, leute:3},
-    kosten:{huette:20, brunnen:12, feld:15, jaeger:12, stall:25, holzfaeller:25, lager:15, speicher:20, raeucher:25, mine:30, ofen:25, handel:20},
+    kosten:{huette:20, brunnen:12, feld:15, jaeger:12, stall:25, holzfaeller:25, lager:15, speicher:20, raeucher:25, mine:30, ofen:25, handel:20, steg:18},
     lagerBasis:60, lagerPlus:100,
     arbeit:{w:14, d:22}, ertrag:{w:8, d:13},
     brunnen:.55, brunnenBach:1.5, feld:.45, holzfaellerArbeit:.6,
@@ -53,7 +53,10 @@
     // Vorräte: bis stufe().vorrat (+ Speicher, Räucherhaus) ist Nahrung sicher gelagert, der Rest verdirbt –
     // im Sommer schneller als im Winter. Räucherhaus braucht etwas Holz; Salz (Bronzezeit) verdoppelt es.
     // Pfahlbau: Hütte am Wasser, fischt ein wenig ohne Person.
-    speicherPlus:50, raeucherPlus:50, raeucherHolz:.02, verderbSommer:.008, verderbWinter:.002, pfahlFisch:.08
+    speicherPlus:50, raeucherPlus:50, raeucherHolz:.02, verderbSommer:.008, verderbWinter:.002, pfahlFisch:.08,
+    // Bootssteg mit Einbaum (Vorbild: über 4000 Jahre alter Einbaum aus dem Bodensee): eine Person fischt
+    // (.3 Nahrung/s, im Winter die Hälfte); mit dem Einbaum ist Wasser bis 3 Felder vom Steg befahrbar
+    stegFisch:.3, stegReichweite:3
   };
   // Dorfnamen (Vorschlag beim Start) und Namen für neue Leute (erfunden; echte Namen aus der Steinzeit kennt man nicht)
   const DORFNAMEN = ["Bachwil", "Eibenau", "Birkenhof", "Steinach", "Erlenbach", "Seewil", "Haselberg", "Moosrain"];
@@ -155,11 +158,22 @@
   const geb = i => Z().geb[i];
   const anzahl = art => Object.values(Z().geb).filter(g => g === art).length;
   const offen = i => typ(i) === "l" || typ(i) === "g" || !!geb(i);
+  // Mit dem Einbaum befahrbares Wasser: zusammenhängende Wasserfelder bis stegReichweite vom Steg
+  function bootWasser(){
+    const w = new Set();
+    for (const [k, g] of Object.entries(Z().geb)){
+      if (g !== "steg") continue;
+      const st = +k, weg = nachbarn(st).filter(j => typ(j) === "b");
+      weg.forEach(j => w.add(j));
+      while (weg.length){ const i = weg.pop(); for (const j of nachbarn(i)) if (!w.has(j) && typ(j) === "b" && abstand(j, st) <= WERTE.stegReichweite){ w.add(j); weg.push(j); } }
+    }
+    return w;
+  }
   function erreicht(){
-    const ok = new Set([START]), weg = [START];
+    const ok = new Set([START]), weg = [START], boot = bootWasser();
     while (weg.length){
       const i = weg.pop();
-      for (const j of nachbarn(i)) if (!ok.has(j) && (typ(j) === "l" || !!geb(j) || (typ(j) === "g" && nachbarn(j).some(k => typ(k) === "l" || geb(k))))){
+      for (const j of nachbarn(i)) if (!ok.has(j) && (typ(j) === "l" || !!geb(j) || boot.has(j) || (typ(j) === "g" && nachbarn(j).some(k => typ(k) === "l" || geb(k))))){
         ok.add(j); weg.push(j);
       }
     }
@@ -211,6 +225,7 @@
     if (g === "mine") return {art:"erz", n:WERTE.mine * mal("feuersetzen", extra)};
     if (g === "ofen") return {art:"kupfer", n:WERTE.ofen * mal("blasebalg", extra)};
     if (g === "handel") return {art:"zinn", n:1 / handelS(extra)};
+    if (g === "steg") return {art:"nahrung", n:WERTE.stegFisch * (istWinter() && !sommer ? .5 : 1)};
     return null;
   }
   let heute = false;   // Dorfbesuch: Ansicht «heute» (gleicher Ort, heutiges Dorf)
@@ -284,8 +299,8 @@
   const schritte = () => Z().epoche >= 2 ? SCHRITTE_2 : SCHRITTE_1;
   const aktuellerSchritt = () => schritte().findIndex(([, f]) => !f());
   /* Bauliste wächst mit der Anleitung: am Anfang nur, was die Aufgabe braucht (Steinzeit ab Aufgabe Nr.) */
-  const BAU_ALLE = ["brunnen", "feld", "jaeger", "huette", "holzfaeller", "lager", "stall", "speicher", "raeucher"];
-  const BAU_AB = {brunnen:1, feld:2, jaeger:2, huette:3, holzfaeller:5, lager:6, stall:6, speicher:6, raeucher:6};
+  const BAU_ALLE = ["brunnen", "feld", "jaeger", "huette", "holzfaeller", "lager", "stall", "speicher", "raeucher", "steg"];
+  const BAU_AB = {brunnen:1, feld:2, jaeger:2, huette:3, holzfaeller:5, lager:6, stall:6, speicher:6, raeucher:6, steg:6};
   const BAU_AB_2 = {ofen:2, handel:3};
   function bauListe(){
     const nr = aktuellerSchritt();
@@ -529,6 +544,11 @@
       <g stroke="#6b4a2b" stroke-width="2" stroke-linecap="round"><path d="M-7 4 V12 M7 4 V12 M0 4 V12"/></g>
       <rect x="-10" y="-6" width="20" height="11" rx="2" fill="#c99a5b" stroke="#8a6038" stroke-width=".8"/><path d="M-13 -5 L0 -16 L13 -5Z" fill="#d6b45a"/><path d="M-13 -5 L0 -16 L0 -5Z" fill="#c4a04a"/>
       <g fill="#f0cf62" stroke="#a7802f" stroke-width=".6"><ellipse cx="-4" cy="0" rx="1.4" ry="2.4" transform="rotate(-20 -4 0)"/><ellipse cx="0" cy="-.6" rx="1.4" ry="2.4"/><ellipse cx="4" cy="0" rx="1.4" ry="2.4" transform="rotate(20 4 0)"/></g></symbol>
+    <symbol id="sd-steg" viewBox="-24 -24 48 48"><ellipse cx="0" cy="13" rx="17" ry="3" fill="#2f78a8" opacity=".5"/>
+      <g stroke="#5a3a1c" stroke-width="2"><path d="M-12 -2 V11 M-4 -2 V12 M4 -2 V12 M12 -2 V11"/></g>
+      <rect x="-15" y="-5" width="30" height="5" rx="1" fill="#a57240"/><g stroke="#6b4a2b" stroke-width=".7"><path d="M-9 -5 v5 M-3 -5 v5 M3 -5 v5 M9 -5 v5"/></g>
+      <path d="M-18 7 Q-6 13 10 7 Q-4 9 -18 7Z" fill="#7a5530"/><path d="M-14 8 Q-6 10.5 5 8" stroke="#3d2614" stroke-width="1.4" fill="none"/>
+      <path d="M8 -12 L14 8" stroke="#6b4a2b" stroke-width="1.6"/><ellipse cx="7.5" cy="-13" rx="2" ry="3" fill="#a57240"/></symbol>
     <symbol id="sd-raeucher" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="13" ry="3" fill="#0002"/>
       <rect x="-10" y="-3" width="20" height="14" rx="1.5" fill="#7d5a3a"/><path d="M-13 -2 L0 -13 L13 -2Z" fill="#5a3a1c"/>
       <g stroke="#3d2a18" stroke-width=".8"><path d="M-6 1 v3 M0 1 v3 M6 1 v3"/></g>
@@ -864,7 +884,7 @@
       if (g !== "feuer") status += `<button type="button" class="sd-abbau${abbauFrage === i ? " frage" : ""}" data-sd-tun="abbauen">${t(abbauFrage === i ? "abbauen-frage" : "abbauen", {holz:abbauHolz(g)})}${MIT_PERSON.includes(g) && p.besetzt.has(i) ? t("abbauen-person") : ""}</button>`;
       const gName = g === "huette" ? hausBild(g, istPfahlbau(i)) : g;
       html = g === "feuer" ? `<h3>${t("geb.feuer")} · ${dorf()}</h3>${status}<p class="sd-klein sd-feuer-info">${t("geb.feuer-kurz", {holz:proMin(1), winter:proMin(stufe().winter)})}</p>`
-        : `<h3>${t("geb." + gName)}</h3><p>${t("geb." + gName + "-info", {nahrung:WERTE.handelNahrung, fisch:Math.round(WERTE.pfahlFisch * 60), schutz:WERTE.speicherPlus, holzMin:Math.round(WERTE.raeucherHolz * 60 * 10) / 10, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus, holz:proMin(1), winter:proMin(stufe().winter), heizen:proMin(stufe().winter * WERTE.huetteHeizen), platz:hausPlatz()})}</p>${status}`;
+        : `<h3>${t("geb." + gName)}</h3><p>${t("geb." + gName + "-info", {nahrung:WERTE.handelNahrung, fisch:Math.round(WERTE.pfahlFisch * 60), fischSteg:Math.round(WERTE.stegFisch * 60), schutz:WERTE.speicherPlus, holzMin:Math.round(WERTE.raeucherHolz * 60 * 10) / 10, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus, holz:proMin(1), winter:proMin(stufe().winter), heizen:proMin(stufe().winter * WERTE.huetteHeizen), platz:hausPlatz()})}</p>${status}`;
     } else if (i >= 0 && "wd".includes(typ(i))){
       const imAuftrag = z.liste.includes(i), dicht = typ(i) === "d";
       html = `<h3>${t(dicht ? "dichter-wald" : "wald", {holz:WERTE.ertrag[typ(i)]})}</h3>` + (!faellbar(i, err) ? `<p>${t("zu-weit")}</p>`
@@ -872,7 +892,8 @@
           <button type="button" class="sd-knopf zweit" data-sd-tun="faellen" data-wert="${i}">${t("faellen-stopp")}</button>`
         : `<p class="sd-klein">${t("faellen-info")}</p><button type="button" class="sd-knopf" data-sd-tun="faellen" data-wert="${i}">${t("faellen")}</button>`);
     } else if (i >= 0 && baubar(i, err)){
-      const liste = bauListe(), ziel = zeiger().bau;
+      const amUfer = nachbarn(i).some(j => typ(j) === "b");
+      const liste = bauListe().filter(g => g !== "steg" || amUfer), ziel = zeiger().bau;
       html = `<h3>${t(typ(i) === "g" ? "wiese" : "lichtung")}</h3><div class="sd-bauen${liste.length > 4 ? " viele" : ""}">` + liste.map(g => {
         const k = WERTE.kosten[g], fehlt = Math.ceil(k - z.holz);
         const amWasser = nachbarn(i).some(j => typ(j) === "b"), bach = g === "brunnen" && amWasser;
@@ -976,6 +997,7 @@
     if (was === "bauen"){
       const k = WERTE.kosten[wert];
       if (auswahl < 0 || z.holz < k || !baubar(auswahl, erreicht())) return;
+      if (wert === "steg" && !nachbarn(auswahl).some(j => typ(j) === "b")) return;
       z.holz -= k; z.geb[auswahl] = wert; if (typ(auswahl) === "g") setzeTyp(auswahl, "l");
       melden(t("gebaut", {name:t("geb." + wert)}), "gut");
       window.__erzweltErfolgFeier?.kaufTon?.();
