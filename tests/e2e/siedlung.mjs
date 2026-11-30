@@ -205,7 +205,7 @@ assert.equal(await page.locator('.sd-metall').isVisible(), true);
 const erz = await page.evaluate(() => {
   const z = S.siedlung, e = [...z.typ].map((c, i) => c === 'e' ? i : -1).filter(i => i >= 0)[0];
   // Weg: alles unter dem Erz bis zum Dorf zu Lichtung machen (wie nach vielem Fällen)
-  z.typ = [...z.typ].map((c, i) => 'wd'.includes(c) ? 'l' : c).join('');
+  z.typ = [...z.typ].map((c, i) => 'wd'.includes(c) && i % 12 >= 4 && i >= 48 ? 'l' : c).join('');   // nur im Heimtal (sonst wäre das Westtal übers Hochtal offen)
   z.holz = 300; return e; });
 await page.waitForFunction(() => __erzweltSiedlung.aktuellerSchritt() === 'mine');
 await page.locator(`.sd-feld[data-i="${erz}"]`).dispatchEvent('click');
