@@ -532,5 +532,12 @@
       menueZeigen();
     }
   });
-  menueZeigen("start", alteSpielstaendeUebernehmen());
+  // Spielstände mit Dorf, Nebel usw. prüfen die später geladenen Teile (siedlung.js, nebel.js …). Während die Seite
+  // noch lädt, fehlen diese Prüfungen – der Spielstand sähe beschädigt aus und «Weiterspielen» fehlte nach dem Neuladen.
+  // Darum: Menü sofort zeigen, nach dem Laden aller Teile noch einmal mit den echten Spielständen.
+  const startMenue = () => menueZeigen("start", alteSpielstaendeUebernehmen());
+  if (document.readyState === "loading"){
+    menueZeigen("start");
+    document.addEventListener("DOMContentLoaded", () => { if (!menue.hidden && ansichtMenue === "start") startMenue(); }, {once:true});
+  } else startMenue();
 })();
