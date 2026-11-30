@@ -78,7 +78,7 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 - [x] Kapitel: Kasten «Im Spiel» – passender Ort auf der Karte (Kolwezi, Potosí, Atacama …) oder eigenes Dorf; im Nebel Knopf zur Expedition
 - [ ] Spielmodi: «Klassen-Code» – gleiche Karte für alle per Code, Vergleich im Zertifikat/an der Wandtafel, alles bleibt auf dem Gerät (keine Namen, kein Server)
 - [x] Kapitel: zweite Frage «Denk weiter» pro Kapitel (Ursache, Folge, Bedeutung für die Firma), Hinweis statt Lösung, CHF 5000 beim ersten Versuch, im Zertifikat
-- [ ] Lehrpersonen-Info: Lernziele pro Epoche, Zeitbedarf, Diskussionsfragen, Modus-Empfehlung pro Lektion
+- [x] Lehrpersonen-Info: Lernziele pro Epoche, Zeitbedarf, Diskussionsfragen, Modus-Empfehlung pro Lektion → docs/LEHRPERSONEN.md
 - [ ] Performance: Bestätigung auf einem echten älteren Handy (Chrome Remote-Debugging)
 - [x] Performance: Messung Karte mit allen Pins (29.11., siehe Done 3c)
 - [ ] Performance: Karte ziehen auf einem echten älteren Handy messen (Chrome Remote-Debugging, Performance-Tab) – die Sandbox zeichnet ohne Grafikchip, ihre Zeichen-Zahlen sind nicht übertragbar. Verdacht: zwei kartengrosse Wellen-Ebenen (`.karten-wellen .welle`, 1150×644 × Zoom × Pixeldichte). Gegenmittel bereit: beim Ziehen pausieren (`#sicht.zieht`). Achtung: Messungen vor 29.11. 11 Uhr hatten einen kaputten Test-Spielstand (Tick brach ab) – nur die Zahlen ab Pass 3d gelten.
