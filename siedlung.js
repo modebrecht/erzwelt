@@ -1252,6 +1252,7 @@
     const stand = i + "|" + html;
     if (stand === panelStand) return;
     panelStand = stand;
+    ebene.classList.toggle("sd-gewaehlt", i >= 0);   // Feld gewählt: Aufgabe oben kürzer, damit die Karte sichtbar bleibt
     ebene.querySelector(".sd-panel").innerHTML = html + (i >= 0 ? `<button type="button" class="sd-zu" data-sd-tun="abwaehlen" aria-label="${t("schliessen")}">×</button>` : "");
   }
   function alles(){ brettZeichnen(); lebenZeichnen(); kopfZeichnen(); aufgabeZeichnen(); panelZeichnen(); }
@@ -1697,6 +1698,8 @@
     const besetztMeldung = ebene && !ebene.querySelector(".sd-meldung").hidden;
     for (const [k, an] of Object.entries(jetzt)){
       if (an && !warnung[k] && besetztMeldung && (k === "verderb" || k === "voll")) continue;
+      // «Hütten voll» steht bei «Dorf wachsen» schon in der Aufgabe (rot) – nicht doppelt als Meldung
+      if (k === "voll" && an && !warnung[k] && String(schritte()[aktuellerSchritt()]?.[0]).startsWith("wachsen")){ warnung[k] = an; continue; }
       if (an && !warnung[k]) melden(t({durst:"durst", hunger:"hunger", feuer:"feuer-aus", voll:"platz-voll", verderb:"verderb"}[k], {schutz:vorratSchutz()}), k === "voll" ? "" : "warn");
       warnung[k] = an;
     }
@@ -2473,6 +2476,12 @@
     .sd-bau:disabled small{color:#a3322a}
     .sd-bau .sd-neu{top:-5px;right:-2px;font-size:calc(9.5px*var(--fs,1));padding:0 5px}
     .sd-meldung{padding:7px 10px;border-radius:11px;font-size:calc(13.5px*var(--fs,1))}
+    /* Nie zu viel Text über der Karte: Aufgabe, Meldung und Panel haben eine Höchsthöhe und scrollen sonst */
+    .sd-aufgabe{max-height:min(30vh,230px);overflow-y:auto;padding-bottom:0;border-bottom:6px solid transparent;overscroll-behavior:contain;scrollbar-width:thin}
+    #siedlung.sd-gewaehlt .sd-aufgabe{max-height:min(19vh,150px)}
+    #siedlung.sd-gewaehlt .sd-aufgabe .sd-neu-info{display:none}
+    .sd-meldung{line-height:1.35;box-sizing:content-box;max-height:calc(3 * 1.35em);padding-bottom:0;border-bottom:7px solid transparent;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+    .sd-panel{max-height:34vh}
     /* Schnee auf Bäumen und Dächern im Winter (Variable wird in die <use>-Kopien vererbt) */
     .sd-schnee{fill:#f4f8fb;opacity:var(--schnee,0);transition:opacity 1.2s}
     .sd-brett.winter{--schnee:.95}
