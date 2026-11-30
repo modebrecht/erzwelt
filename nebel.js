@@ -171,6 +171,7 @@
     schiff.style.transitionDuration = Math.round(tagMs() * .95) + "ms";
     schiff.style.left = q.x.toFixed(1) + "px"; schiff.style.top = q.y.toFixed(1) + "px";
     schiff.classList.toggle("links", q.links);
+    schiff.classList.toggle("hochsee", brauchtHochsee(u.region));
     if (ebene){
       let g = route;
       if (!g){ g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.setAttribute("class", "nb-route"); ebene.append(g); }
@@ -181,6 +182,12 @@
 
   /* ---------- Expedition starten ---------- */
   let fenster = null;
+  /* Hochseefrachter: Der Küstenfrachter schafft nur die Fahrt der Küste entlang nach Afrika. Über den
+     Ozean (Amerika, Australien) und den langen Weg über Suez nach Asien braucht es einmal einen Hochseefrachter. */
+  const HOCHSEE_KOSTEN = 100000;
+  const brauchtHochsee = n => n !== "afrika" && n !== "europa";
+  const fehltHochsee = n => brauchtHochsee(n) && !S.nebel.hochsee;
+  const reiseKosten = n => REGIONEN[n].kosten + (fehltHochsee(n) ? HOCHSEE_KOSTEN : 0);
   function fragen(n){
     if (!aktiv() || offenRegion(n)) return;
     const u = S.nebel.unterwegs, r = REGIONEN[n];
@@ -194,19 +201,20 @@
         if (b && b.dataset.nb === "los"){ starten(b.dataset.region); fenster.hidden = true; fensterKlasse?.(); }
       });
     }
-    const zuWenig = S.kasse < r.kosten;
+    const kosten = reiseKosten(n), zuWenig = S.kasse < kosten, kauf = fehltHochsee(n);
     fenster.innerHTML = `<div class="tafel"><button type="button" class="xzu" data-nb="zu" aria-label="Schliessen">${typeof IK !== "undefined" ? IK.x : "×"}</button>
-      <h2>${t("titel", {region:t("region." + n)})}</h2><p>${t("text." + n)}</p><p class="nb-sicht">${t("sicht." + n)}</p><p class="nb-hinweis">${t("bewilligung")}</p>
+      <h2>${t("titel", {region:t("region." + n)})}</h2><p>${t("text." + n)}</p><p class="nb-sicht">${t("sicht." + n)}</p>${kauf ? `<p class="nb-hochsee">${t("hochsee-info", {kosten:chf(HOCHSEE_KOSTEN)})}</p>` : ""}<p class="nb-hinweis">${t("bewilligung")}</p>
       ${u ? `<p class="nb-hinweis">${t("schon-unterwegs", {region:t("region." + u.region), tage:u.rest})}</p>`
-        : `<button type="button" class="nb-los" data-nb="los" data-region="${n}" ${zuWenig ? "disabled" : ""}>${t("starten", {kosten:chf(r.kosten), tage:r.tage})}</button>
+        : `<button type="button" class="nb-los" data-nb="los" data-region="${n}" ${zuWenig ? "disabled" : ""}>${t(kauf ? "starten-hochsee" : "starten", {kosten:chf(kosten), tage:r.tage})}</button>
            ${zuWenig ? `<p class="nb-hinweis">${t("zu-wenig-geld")}</p>` : ""}`}</div>`;
     fenster.hidden = false; fensterKlasse?.();
   }
   function starten(n){
     if (!aktiv() || offenRegion(n) || S.nebel.unterwegs) return;
-    const r = REGIONEN[n];
-    if (S.kasse < r.kosten) return;
-    S.kasse -= r.kosten; S.ausgegeben += r.kosten;
+    const r = REGIONEN[n], kosten = reiseKosten(n);
+    if (S.kasse < kosten) return;
+    if (fehltHochsee(n)){ S.nebel.hochsee = true; notiz(t("hochsee-gekauft"), "geld"); }
+    S.kasse -= kosten; S.ausgegeben += kosten;
     S.nebel.unterwegs = {region:n, rest:r.tage, dauer:r.tage};
     kuesteSehen(n, 0);
     notiz(t("gestartet", {region:t("region." + n), tage:r.tage}), "geld");
@@ -302,7 +310,7 @@
     const u = S.nebel.unterwegs;
     // Ziele: Kontinente unter Nebel, die etwas vom Fehlenden haben – günstigste zuerst
     const ziele = NAMEN.filter(n => !offenRegion(n)).map(n => ({n, hat:fehlt.filter(x => x.regionen.includes(n)).map(x => MATERIAL[x.k]?.name || x.k)}))
-      .filter(z => z.hat.length).sort((a, b) => REGIONEN[a.n].kosten - REGIONEN[b.n].kosten);
+      .filter(z => z.hat.length).sort((a, b) => reiseKosten(a.n) - reiseKosten(b.n));
     const stand = JSON.stringify([u, S.kasse, ziele.map(z => z.n + z.hat.join())]);
     if (stand === missionStand) return;
     missionStand = stand;
@@ -310,7 +318,7 @@
     karte.innerHTML = `<small>${t("mission-art")}</small><b>${erste ? t("mission-titel") : t("mission-titel-mehr")}</b><p>${erste ? t("mission-text") : t("mission-fehlt", {liste:fehlt.map(x => MATERIAL[x.k]?.name || x.k).join(", ")})}</p>` + (u
       ? `<p class="nb-unterwegs">${t("unterwegs", {region:t("region." + u.region), tage:u.rest})}</p><div class="nb-balken"><i style="width:${Math.round((1 - u.rest / u.dauer) * 100)}%"></i></div>`
       : `<div class="nb-ziele">${ziele.map(z => { const r = REGIONEN[z.n];
-          return `<button type="button" class="nb-ziel" data-nb-ziel="${z.n}" ${S.kasse < r.kosten ? "disabled" : ""}><b>${t("region." + z.n)}</b><span>${t("ziel-hat", {liste:z.hat.join(", ")})}</span><small>${t("ziel-reise", {tage:r.tage, kosten:chf(r.kosten)})}</small></button>`; }).join("")}</div>`);
+          return `<button type="button" class="nb-ziel" data-nb-ziel="${z.n}" ${S.kasse < reiseKosten(z.n) ? "disabled" : ""}><b>${t("region." + z.n)}</b><span>${t("ziel-hat", {liste:z.hat.join(", ")})}</span><small>${t(fehltHochsee(z.n) ? "ziel-reise-hochsee" : "ziel-reise", {tage:r.tage, kosten:chf(reiseKosten(z.n))})}</small></button>`; }).join("")}</div>`);
   }
 
   /* ---------- Weitere Kontinente: Hinweis und Katalog ---------- */
@@ -380,6 +388,7 @@
   /* ---------- Spielstand prüfen ---------- */
   function pruefen(x){
     if (!x || typeof x !== "object" || !Array.isArray(x.offen) || x.offen.length > NAMEN.length || x.offen.some(n => !NAMEN.includes(n))) return false;
+    if (x.hochsee !== undefined && typeof x.hochsee !== "boolean") return false;
     if (x.gesehen !== undefined && (!Array.isArray(x.gesehen) || x.gesehen.length > ZELLEN.length || x.gesehen.some(i => !Number.isInteger(i) || i < 0 || i >= ZELLEN.length))) return false;
     if (x.unterwegs === null || x.unterwegs === undefined) return true;
     const u = x.unterwegs;
@@ -418,6 +427,8 @@
     .nb-schiff{position:absolute;z-index:7;width:44px;height:26px;margin:-13px 0 0 -22px;transform:scale(var(--nb-s,1));transition-property:left,top;transition-timing-function:linear;pointer-events:none;filter:drop-shadow(0 2px 3px #0007)}
     .nb-schiff svg{display:block;width:100%;height:100%;animation:nbSchaukeln 1.6s ease-in-out infinite}
     .nb-schiff.links svg{scale:-1 1}
+    .nb-schiff.hochsee{width:58px;height:32px;margin:-16px 0 0 -29px}
+    .nb-hochsee{margin:6px 0;padding:7px 10px;border-radius:10px;background:#fff6dc;border:1.5px solid #f5b73d;color:#3d2a00;font-weight:700;font-size:var(--f0,13px);line-height:1.4}
     .nb-schiff .nb-welle{position:absolute;left:-6px;right:-6px;bottom:-3px;height:5px;border-radius:50%;background:#ffffffaa;filter:blur(1.5px)}
     @keyframes nbSchaukeln{50%{transform:translateY(-1.5px) rotate(-2deg)}}
     @media(prefers-reduced-motion:reduce){.nb-schiff svg{animation:none}.nb-schiff{transition:none}}
@@ -436,5 +447,5 @@
   document.head.append(stil);
 
   window.__erzweltNebel = {version:VERSION, regionen:REGIONEN, fehlend, regionZeigen, hinweisRegion:() => hinweisRegion, region, regionVonOrt, offen, offenRegion, imNebel, pruefen, starten, ankommen,
-    europaZeigen, routen:ROUTEN, aufRoute, zeichnen:() => { gezeichnet = ""; nebelZeichnen(); pinsPruefen(); missionZeichnen(); }};
+    europaZeigen, routen:ROUTEN, aufRoute, fragen, reiseKosten, zeichnen:() => { gezeichnet = ""; nebelZeichnen(); pinsPruefen(); missionZeichnen(); }};
 })();

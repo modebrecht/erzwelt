@@ -1411,7 +1411,7 @@
     </svg>`
   };
   /* ---------- Zeitreise: Zeitstrahl mit hochzählender Jahreszahl vor der Zeitsprung-Karte ----------
-     Jahre negativ = v. Chr. Meilensteine (Schweiz/Europa): Ötzi um 3300 v. Chr., erste Räder um 3000 v. Chr.,
+     Jahre negativ = v. Chr. Meilensteine (Schweiz/Europa): Ötzi um 3300 v. Chr., ältestes Rad (Laibacher Moor) um 3100 v. Chr.,
      Bronze ab etwa 2200 v. Chr.; Eisen ab etwa 800 v. Chr., Römer in den Alpen 15 v. Chr., Buchdruck um 1450,
      Dampfmaschine 1769 (James Watt), Smartphones mit Touchscreen ab 2007. */
   const ZR_IKON = {
@@ -1426,7 +1426,7 @@
     dorf:`<path d="M3 20 V12 L12 5 L21 12 V20Z" fill="#b98557"/><path d="M1 13 L12 3 L23 13 L20 14 L12 7 L4 14Z" fill="#d4a64a"/><rect x="10" y="14" width="4" height="6" fill="#3d2614"/>`
   };
   const ZEITREISE = {
-    bronzezeit:{von:-3300, bis:-2200, farben:["#1c3a2c", "#4a3418"], stationen:[[-3300, "beil", "zr.oetzi"], [-3000, "rad", "zr.rad"], [-2200, "bronze", "zr.bronze"]]},
+    bronzezeit:{von:-3300, bis:-2200, farben:["#1c3a2c", "#4a3418"], stationen:[[-3300, "beil", "zr.oetzi"], [-3100, "rad", "zr.rad"], [-2200, "bronze", "zr.bronze"]]},
     gegenwart:{von:-800, bis:2026, farben:["#4a3418", "#0d3550"], stationen:[[-800, "eisen", "zr.eisen"], [-15, "roemer", "zr.roemer"], [1450, "buch", "zr.buch"], [1769, "dampf", "zr.dampf"], [2007, "handy", "zr.handy"]]}
   };
   const jahrText = j => j < 0 ? t("zr.vchr", {n:Math.round(-j)}) : j >= 2026 ? t("zr.jetzt") : String(Math.round(j));
