@@ -32,6 +32,14 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 ## Asset ratings (worst first – a pass replaces from the top)
 | Asset | Kind | Rating | Why |
 |---|---|---|---|
+| 3D-Dorf: Feuer (Flammen) | 3D | 5 | zwei glatte Kegel als Flammen, Holzscheite liegen lose – nächster Kandidat |
+| 3D-Dorf: Leute (Figuren) | 3D | 5 | Spielfiguren-Stil (Kegel + Kopf), passt zum Brett, aber ohne Kleidung/Werkzeug |
+| 3D-Dorf: Brunnen | 3D | 6 | Brettdach wirkt wie Kiste |
+| 3D-Dorf: Stall, Holzfäller | 3D | 6 | Holzfäller: Holzstapel zu gross neben der Hütte |
+| 3D-Dorf: Hütte, Pfahlbau, Speicher, Holzlager | 3D | 7 | Giebel zur Kamera, Strohdach mit Lagen |
+| 3D-Dorf: Feld | 3D | 7 | Pass 6a (30.11.): Einkorn-Büschel mit Ähren statt Kegel-«Nägeln», Furchen, Flechtzaun, Garbe, Grabstock; im Winter nur Stoppeln (vorher 4) |
+| 3D-Dorf: Jäger | 3D | 7 | Pass 6a: Windschirm mit gewellten Fellen und Riemen, Spannrahmen mit Fell, Bogen, Speer, Feuerstelle (vorher 4: Zelt mit abstehenden Stangen, schwebender Bogen) |
+| 3D-Dorf: Räucherhütte | 3D | 7 | Pass 6a: runde Lehmhütte auf Steinsockel, Rindendach mit Rauchloch, Gestell mit Fischen und Fleisch (vorher 4: graue Kiste) |
 | Siedlung: Jäger (Unterstand, Fellgestell, Bogen) | SVG | 7 | Pass 5: Steinzeit-Lager statt Zelt-Optik; Form noch nah am alten Zelt |
 | Siedlung: Lichtung, Platz unter Gebäuden | SVG | 7 | Pass 5: Stümpfe mit Jahrringen, Gras, Steine; eigener ruhiger «Platz» unter Gebäuden |
 | Siedlung: Wasser, Brücke | SVG | 7 | Pass 5: Tiefe, Wellen, Schilf |
@@ -130,3 +138,4 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 - Bootssteg mit Einbaum (Branch dorf-3d, 30.11.2026): neues Gebäude am Ufer (ab Aufgabe 7), eine Person fischt (.3 Nahrung/s, Winter halb), Wasser bis 3 Felder vom Steg wird befahrbar (Ufer erreichbar); 3D-Steg mit vertäutem Einbaum, Fischer fährt im Einbaum auf dem See
 - Handelsboot und Uluburun (Branch dorf-3d, 30.11.2026): Verbesserung «Händler mit Boot» am Handelsplatz (nach dem Karren, 40 Holz + 5 Bronze, Zinn +50 %), in 3D Boot auf Rollen mit Zinnbarren; Kapitel Bronze mit Uluburun-Wrack (10 t Kupfer, 1 t Zinn) im Text und als Denkfrage (Mischverhältnis); Quellen geprüft
 - Pass (30.11.2026): Jahreszahlen in Reisefenstern und Zeitreise mit Quellen geprüft (SOURCES.md mit Links: HLS, Britannica, Parks Canada, NLA …); Rad auf 3100 v. Chr. korrigiert, Ceuta-Satz präzisiert. Hochseefrachter: Afrika mit Küstenfrachter, Amerika/Asien/Australien einmal CHF 100'000 für den Hochseefrachter (S.nebel.hochsee, geprüft), grösseres Schiff auf der Karte.
+- Pass 6a (30.11.2026, Branch dorf-3d): Phase 1 – drei schwächste 3D-Modelle neu (Feld, Jäger, Räucherhütte); Schnee/Ähren erscheinen beim Bauen gleich passend zur Jahreszeit; volles Dorf 400 statt 389 Zeichenaufrufe, 33k statt 23k Dreiecke

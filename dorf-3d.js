@@ -60,6 +60,8 @@
       schnitt:M("#e0bb84"), grasHell:M("#9bbd4f"), blumeRot:M("#e0786a", {flatShading:false}), busch:M("#4b8a37"), fleck:M("#a98b57"),
       sand:M("#e6d4a2"), steinHell:M("#b9b6ad"), schilf:M("#6d8a3c"),
       gischt:new THREE.MeshBasicMaterial({color:lin("#ffffff"), transparent:true, opacity:.5, depthWrite:false}), kupfer:M("#cc7a45"), zinn:M("#aeb6bb"), ofen:M("#b5683a"), rot:M("#c9473f"), stoff:M("#e8e1cf"), nuss:M("#b98a4a"), reh:M("#a86b3c"),
+      halm:M("#a9a447"), aehre:M("#e8c35a"), fell:M("#c99a62"), fellDunkel:M("#7b5132"), fellMittel:M("#a8784a"), fellBahn:M("#c99a62", {side:THREE.DoubleSide}), fellBahn2:M("#9c6d42", {side:THREE.DoubleSide}), lehm:M("#b08458"), rinde:M("#5d4632"),
+      fisch:M("#8f6236", {roughness:.6}), fischBauch:M("#c39a62", {roughness:.6}), fleisch:M("#8f3d2c"), tanne:M("#3d6b37"),
       flamme:new THREE.MeshBasicMaterial({color:lin("#ffc35c")}), glut:new THREE.MeshBasicMaterial({color:lin("#ff7a2f")}),
       wasser:new THREE.MeshStandardMaterial({color:lin("#3f95c9"), roughness:.15, metalness:.05, transparent:true, opacity:.9}),
       ring:new THREE.MeshBasicMaterial({color:lin("#f5b73d"), transparent:true, opacity:.95, depthTest:false}),
@@ -243,7 +245,17 @@
   }
   const pfosten = (g, x, z, h, r = .03, y = 0) => { const p = zyl(r, r * 1.1, h, 6, mat.stamm); p.position.set(x, y + h / 2, z); g.add(p); return p; };
   const schneeDaecher = [];
-  function schneeDach(g, b, h, t, y){ const sd = dach(b, h, t, mat.schnee); sd.position.y = y; sd.visible = false; sd.userData.schnee = true; g.add(sd); }
+  let istWinter = null;
+  function schneeDach(g, b, h, t, y){ const sd = dach(b, h, t, mat.schnee); sd.position.y = y; sd.visible = !!istWinter; sd.userData.schnee = true; g.add(sd); }
+  function sommerTeil(g, teil){
+    verschmelzen(teil);
+    teil.children.forEach(o => { o.userData.sommer = true; o.visible = !istWinter; });
+    g.add(teil);
+  }
+  // Grabstock / Werkzeug: Stiel mit Spitze
+  function stock(g, x, z, l, kippen, dreh, m = mat.stamm){
+    const st = zyl(.012, .014, l, 5, m); st.position.set(x, l / 2 * Math.cos(kippen), z); st.rotation.set(0, dreh, kippen); g.add(st); return st;
+  }
   function huette(stelzen, block){
     const g = new THREE.Group(), y0 = stelzen ? .32 : 0;
     if (stelzen){
@@ -301,15 +313,39 @@
     return g;
   }
   function feld(){
-    const g = new THREE.Group(), r = zufall(7);
-    const b = box(1.16, .04, .96, mat.erde); b.position.y = .02; g.add(b);
+    const g = new THREE.Group(), r = zufall(7), ueber = new THREE.Group();
+    const boden = box(1.12, .03, .92, mat.erde); boden.position.y = .015; g.add(boden);
+    // Furchen: flache Erdwälle mit dunkleren Rinnen dazwischen
     for (let k = 0; k < 6; k++){
-      const reihe = box(1.04, .05, .08, mat.erde); reihe.position.set(0, .05, -.38 + k * .152); g.add(reihe);
-      for (let j = 0; j < 9; j++){ const h = .16 + r() * .08, a = new THREE.Mesh(new THREE.ConeGeometry(.035, h, 4), j % 3 ? mat.ernte : mat.holzHell);
-        a.position.set(-.46 + j * .115 + (r() - .5) * .03, .07 + h / 2, -.38 + k * .152 + (r() - .5) * .03); a.castShadow = true; g.add(a); }
+      const wall = zyl(.05, .06, 1.0, 5, mat.erde); wall.rotation.z = Math.PI / 2; wall.scale.set(1, 1, .55); wall.position.set(0, .035, -.375 + k * .15); g.add(wall);
     }
-    for (const [x, z] of [[-.6, -.5], [.6, -.5], [-.6, .5], [.6, .5], [0, -.5], [0, .5]]) pfosten(g, x, z, .2, .018);
-    for (const z of [-.5, .5]){ const lat = box(1.2, .02, .02, mat.holzHell); lat.position.set(0, .15, z); g.add(lat); }
+    // Halmbüschel: 3–4 dünne Halme (Stoppeln bleiben im Winter), darauf Ähren (nur im Sommer)
+    for (let k = 0; k < 6; k++) for (let j = 0; j < 8; j++){
+      const x0 = -.42 + j * .12 + (r() - .5) * .04, z0 = -.375 + k * .15 + (r() - .5) * .03, n = 3 + (r() < .5 ? 1 : 0);
+      for (let h = 0; h < n; h++){
+        const a = r() * 6.28, kipp = .12 + r() * .2, l = .2 + r() * .07;
+        const halm = zyl(.006, .008, l, 3, mat.halm), dx = Math.cos(a) * Math.sin(kipp) * l / 2, dz = Math.sin(a) * Math.sin(kipp) * l / 2;
+        const stoppel = zyl(.007, .008, .05, 3, mat.halm); stoppel.position.set(x0 + Math.cos(a) * .01, .075, z0 + Math.sin(a) * .01); g.add(stoppel);
+        halm.position.set(x0 + dx, .05 + l / 2 * Math.cos(kipp), z0 + dz); halm.rotation.set(Math.sin(a) * kipp, 0, -Math.cos(a) * kipp); ueber.add(halm);
+        const aehre = new THREE.Mesh(new THREE.OctahedronGeometry(.022, 0), h % 3 ? mat.aehre : mat.ernte); aehre.scale.set(.7, 2.1, .7);
+        aehre.position.set(x0 + dx * 2.05, .05 + l * Math.cos(kipp) + .03, z0 + dz * 2.05); aehre.rotation.copy(halm.rotation); ueber.add(aehre);
+      }
+    }
+    sommerTeil(g, ueber);
+    // Flechtzaun an zwei Seiten: Pfosten mit waagrechten Ruten
+    for (const z of [-.5, .5]){
+      for (let j = 0; j <= 6; j++) pfosten(g, -.57 + j * .19, z, .22, .015);
+      for (const y of [.07, .12, .17]){ const rute = zyl(.01, .01, 1.16, 4, y === .12 ? mat.holzHell : mat.holz); rute.rotation.z = Math.PI / 2; rute.position.set(0, y, z + (y === .12 ? .012 : -.008)); g.add(rute); }
+    }
+    // Garbe an der Ecke: gebundenes Bündel mit Ähren oben
+    const garbe = new THREE.Group();
+    for (let h = 0; h < 9; h++){ const a = h / 9 * 6.28, st = zyl(.007, .007, .24, 3, mat.halm); st.position.set(Math.cos(a) * .025, .12, Math.sin(a) * .025); st.rotation.set(Math.sin(a) * .2, 0, -Math.cos(a) * .2); garbe.add(st);
+      const ae = new THREE.Mesh(new THREE.OctahedronGeometry(.02, 0), mat.aehre); ae.scale.set(.7, 1.8, .7); ae.position.set(Math.cos(a) * .05, .25, Math.sin(a) * .05); garbe.add(ae); }
+    const band = zyl(.032, .032, .025, 7, mat.stamm); band.position.y = .13; garbe.add(band);
+    garbe.position.set(.64, 0, .28); g.add(garbe);
+    // Grabstock und Erntemesser-Korb
+    stock(g, .66, -.2, .36, .5, .4);
+    const korb = zyl(.07, .05, .07, 8, mat.holzHell); korb.position.set(.66, .035, .02); g.add(korb);
     g.rotation.y = Math.PI / 6;
     return g;
   }
@@ -339,7 +375,7 @@
     const s = box(.46, .28, .36, mat.wand); s.position.set(-.26, .14, -.22); g.add(s);
     for (const [x, z] of [[-.49, -.4], [-.03, -.4], [-.49, -.04], [-.03, -.04]]) pfosten(g, x, z, .3, .02);
     const d = strohdach(.6, .5, .24, mat.dach, mat.dachDunkel); d.position.set(-.26, .28, -.22); g.add(d);
-    const sd = dach(.44, .2, .52, mat.schnee); sd.position.set(-.26, .36, -.22); sd.visible = false; sd.userData.schnee = true; g.add(sd);
+    const sd = dach(.44, .2, .52, mat.schnee); sd.position.set(-.26, .36, -.22); sd.visible = !!istWinter; sd.userData.schnee = true; g.add(sd);
     const zaun = [[-.5, .42], [.5, .42], [.5, -.3]];
     for (let k = 0; k < zaun.length - 1; k++){
       const [x0, z0] = zaun[k], [x1, z1] = zaun[k + 1], n = 6;
@@ -378,26 +414,90 @@
     return g;
   }
   function raeucher(){
-    const g = new THREE.Group();
-    const w = box(.48, .3, .4, mat.steinDunkel); w.position.set(-.08, .15, -.08); g.add(w);
-    const d = strohdach(.64, .5, .24, mat.dachDunkel, mat.stamm); d.position.set(-.08, .3, -.08); g.add(d);
-    const sd = dach(.44, .18, .52, mat.schnee); sd.position.set(-.08, .38, -.08); sd.visible = false; sd.userData.schnee = true; g.add(sd);
-    for (const x of [.1, .48]) pfosten(g, x, .3, .36, .016);
-    const stange = zyl(.012, .012, .42, 4, mat.stamm); stange.rotation.z = Math.PI / 2; stange.position.set(.29, .35, .3); g.add(stange);
-    for (let k = 0; k < 4; k++){ const f = new THREE.Mesh(new THREE.IcosahedronGeometry(.04, 0), mat.zinn); f.scale.set(.6, 2, .6); f.position.set(.16 + k * .1, .26, .3); g.add(f); }
-    g.userData.rauch = .7;
+    const g = new THREE.Group(), x0 = -.12, z0 = -.1;
+    // Steinsockel
+    for (let k = 0; k < 12; k++){ const a = k / 12 * 6.28, st = new THREE.Mesh(new THREE.DodecahedronGeometry(.05, 0), k % 3 ? mat.steinDunkel : mat.stein);
+      st.position.set(x0 + Math.cos(a) * .25, .03, z0 + Math.sin(a) * .21); st.scale.y = .7; st.castShadow = true; g.add(st); }
+    // Lehmwand mit Flechtwerk-Pfosten
+    const w = zyl(.22, .24, .3, 9, mat.lehm); w.scale.z = .85; w.position.set(x0, .19, z0); g.add(w);
+    for (let k = 0; k < 9; k++){ const a = k / 9 * 6.28 + .35; pfosten(g, x0 + Math.cos(a) * .235, z0 + Math.sin(a) * .2, .32, .014, .03); }
+    const tuer = box(.12, .17, .02, mat.tuer); tuer.position.set(x0, .14, z0 + .2); g.add(tuer);
+    // Kegeldach aus Rinde, oben offenes Rauchloch mit Glut-Schimmer
+    const dach = new THREE.Mesh(new THREE.ConeGeometry(.33, .34, 9, 1, true), mat.rinde); dach.scale.z = .85; dach.position.set(x0, .5, z0); dach.castShadow = true; g.add(dach);
+    for (const [y, rr] of [[.4, .265], [.5, .17]]){ const band = new THREE.Mesh(new THREE.TorusGeometry(rr, .014, 4, 12), mat.stamm); band.rotation.x = Math.PI / 2; band.scale.y = .85; band.position.set(x0, y, z0); g.add(band); }
+    const kragen = zyl(.06, .07, .05, 8, mat.stamm); kragen.position.set(x0, .68, z0); g.add(kragen);
+    const glut = new THREE.Mesh(new THREE.CircleGeometry(.045, 8), mat.glut); glut.rotation.x = -Math.PI / 2; glut.position.set(x0, .705, z0); glut.userData.einzeln = true; g.add(glut);
+    const sd = new THREE.Mesh(new THREE.ConeGeometry(.34, .2, 9, 1, true), mat.schnee); sd.scale.z = .85; sd.position.set(x0, .55, z0); sd.visible = !!istWinter; sd.userData.schnee = true; g.add(sd);
+    // Trockengestell: zwei Böcke, Querstange, Fische mit Schwanzflosse und Fleischstreifen
+    const gx = .3, gz = .22;
+    for (const x of [gx - .2, gx + .2]) for (const s2 of [-1, 1]){ const b2 = zyl(.012, .012, .42, 4, mat.stamm); b2.position.set(x, .2, gz + s2 * .05); b2.rotation.x = s2 * .22; g.add(b2); }
+    const stange = zyl(.012, .012, .5, 4, mat.stamm); stange.rotation.z = Math.PI / 2; stange.position.set(gx, .4, gz); g.add(stange);
+    for (let k = 0; k < 4; k++){
+      const x = gx - .15 + k * .1;
+      if (k === 2){ const f = box(.035, .13, .012, mat.fleisch); f.position.set(x, .31, gz); f.rotation.z = .08; g.add(f); continue; }
+      const koerper = new THREE.Mesh(new THREE.SphereGeometry(.03, 6, 4), mat.fisch); koerper.scale.set(.55, 2.2, .4); koerper.position.set(x, .3, gz); g.add(koerper);
+      const bauch = new THREE.Mesh(new THREE.SphereGeometry(.024, 6, 4), mat.fischBauch); bauch.scale.set(.5, 1.8, .4); bauch.position.set(x, .29, gz + .006); g.add(bauch);
+      const flosse = new THREE.Mesh(new THREE.ConeGeometry(.03, .05, 3), mat.fisch); flosse.rotation.z = Math.PI; flosse.scale.z = .3; flosse.position.set(x, .39, gz); g.add(flosse);
+    }
+    // Holzvorrat für das Räucherfeuer
+    for (const [x, y, z] of [[-.44, .03, .2], [-.44, .03, .27], [-.44, .085, .235]]){ const l = zyl(.032, .032, .24, 6, y > .05 ? mat.holz : mat.stamm); l.rotation.x = Math.PI / 2; l.position.set(x, y, z); g.add(l);
+      for (const e of [-1, 1]){ const c = zyl(.028, .028, .006, 6, mat.schnitt); c.rotation.x = Math.PI / 2; c.position.set(x, y, z + e * .121); g.add(c); } }
+    g.userData.rauch = .78;
     return g;
   }
   function jaeger(){
-    const g = new THREE.Group();
-    for (let k = 0; k < 7; k++){ const a = k / 7 * Math.PI * 2, p = zyl(.02, .02, .74, 4, mat.stamm); p.position.set(Math.cos(a) * .13 - .1, .32, Math.sin(a) * .13 - .05); p.rotation.set(Math.sin(a) * .38, 0, -Math.cos(a) * .38); g.add(p); }
-    const huelle = new THREE.Mesh(new THREE.ConeGeometry(.3, .56, 8, 1, true), mat.reh); huelle.position.set(-.1, .28, -.05); huelle.castShadow = true; g.add(huelle);
-    const eingang = new THREE.Mesh(new THREE.PlaneGeometry(.14, .2), mat.tuer); eingang.position.set(-.1, .11, .2); eingang.rotation.x = -.45; g.add(eingang);
-    // Trockengestell mit Fell
-    for (const x of [.2, .5]) pfosten(g, x, .18, .4, .016);
-    const st = zyl(.012, .012, .36, 4, mat.stamm); st.rotation.z = Math.PI / 2; st.position.set(.35, .39, .18); g.add(st);
-    const fell = box(.24, .2, .015, mat.holz); fell.position.set(.35, .27, .18); g.add(fell);
-    const bogen = new THREE.Mesh(new THREE.TorusGeometry(.12, .01, 4, 10, Math.PI), mat.stamm); bogen.position.set(.42, .14, -.2); bogen.rotation.set(0, .5, -1.3); g.add(bogen);
+    const g = new THREE.Group(), aussen = g, ws = new THREE.Group();
+    { const g = ws;
+    // Windschirm: Firststange auf zwei Astgabeln, schräge Stangen nach hinten, mit Fellen gedeckt
+    const fx = -.12, fz = -.12;
+    for (const x of [-.26, .26]){ pfosten(g, fx + x, fz + .12, .4, .02);
+      for (const s2 of [-1, 1]){ const gabel = zyl(.01, .01, .08, 4, mat.stamm); gabel.position.set(fx + x + s2 * .02, .42, fz + .12); gabel.rotation.z = -s2 * .5; g.add(gabel); } }
+    const first = zyl(.018, .018, .66, 5, mat.stamm); first.rotation.z = Math.PI / 2; first.position.set(fx, .41, fz + .12); g.add(first);
+    const neig = .62;   // Neigung der Dachfläche nach hinten
+    for (const x of [-.3, .3]){ const st = zyl(.013, .015, .54, 4, mat.stamm); st.position.set(fx + x, .2, fz - .06); st.rotation.x = neig; g.add(st); }
+    // Felle: zwei weiche, leicht gewellte Häute mit unregelmässigem Rand, mit Riemen festgebunden
+    const dachFl = new THREE.Group(); dachFl.position.set(fx, .2, fz - .06); dachFl.rotation.x = -(Math.PI / 2 - neig); g.add(dachFl);
+    const rz = zufall(41);
+    for (const [x, w, m] of [[-.15, .34, mat.fellBahn], [.15, .33, mat.fellBahn2]]){
+      const geo = new THREE.PlaneGeometry(w, .54, 5, 6), pa = geo.attributes.position;
+      for (let k = 0; k < pa.count; k++){
+        const px = pa.getX(k), py = pa.getY(k), rand = Math.abs(px) > w / 2 - .01 || Math.abs(py) > .26;
+        pa.setZ(k, Math.sin(px * 18 + py * 9) * .008 + (rz() - .5) * .01);
+        if (rand){ pa.setX(k, px * (.86 + rz() * .14)); pa.setY(k, py * (.9 + rz() * .1)); }
+      }
+      geo.computeVertexNormals(); geo.rotateX(-Math.PI / 2);
+      const haut = new THREE.Mesh(geo, m); haut.position.set(x, .02 + (x > 0 ? .006 : 0), 0); haut.castShadow = haut.receiveShadow = true; dachFl.add(haut);
+    }
+    for (const z of [-.16, .1]){ const riemen = box(.64, .012, .018, mat.fellDunkel); riemen.position.set(0, .034, z); dachFl.add(riemen); }
+    const saum = box(.66, .03, .03, mat.stamm); saum.position.set(fx, .02, fz - .23); g.add(saum);
+    // Tannenzweige als Seitenwand
+    for (const s2 of [-1, 1]){ const z = new THREE.Mesh(new THREE.ConeGeometry(.05, .2, 5), mat.tanne); z.position.set(fx + s2 * .34, .09, fz - .06); z.rotation.set(-.5, 0, s2 * .4); z.castShadow = true; g.add(z); }
+    // Lager im Schirm: Fell am Boden
+    const decke = box(.36, .015, .2, mat.fell); decke.position.set(fx, .01, fz - .02); g.add(decke);
+    }
+    // offene Seite nach hinten: von vorne sieht man die Fellbahnen im Licht
+    ws.rotation.y = Math.PI; ws.position.set(-.24, 0, -.22); aussen.add(ws);
+    // Spannrahmen mit Fell (aufrecht, leicht schräg)
+    const rx = .32, rz = .24, rahmen = new THREE.Group();
+    for (const x of [-.13, .13]){ const p2 = zyl(.012, .012, .42, 4, mat.stamm); p2.position.set(x, .21, 0); rahmen.add(p2); }
+    for (const y of [.08, .36]){ const q = zyl(.01, .01, .3, 4, mat.stamm); q.rotation.z = Math.PI / 2; q.position.set(0, y, 0); rahmen.add(q); }
+    const haut = box(.2, .22, .01, mat.fell); haut.position.set(0, .22, 0); rahmen.add(haut);
+    const fleck = box(.12, .1, .012, mat.fellDunkel); fleck.position.set(.02, .25, .002); rahmen.add(fleck);
+    for (const [x, y] of [[-.1, .33], [.1, .33], [-.1, .11], [.1, .11]]){ const schnur = zyl(.003, .003, .04, 3, mat.stoff); schnur.position.set(x * 1.15, y, 0); schnur.rotation.z = x > 0 ? -.8 : .8; rahmen.add(schnur); }
+    rahmen.position.set(rx, 0, rz); rahmen.rotation.set(-.12, -.5, 0); g.add(rahmen);
+    // Bogen mit Sehne und Speer an den Rahmen gelehnt
+    const bg = new THREE.Group();
+    const bogen = new THREE.Mesh(new THREE.TorusGeometry(.16, .009, 4, 12, Math.PI), mat.stamm); bogen.rotation.z = -Math.PI / 2; bogen.scale.x = .45; bg.add(bogen);
+    const sehne = zyl(.003, .003, .32, 3, mat.stoff); bg.add(sehne);
+    bg.position.set(.54, .17, .04); bg.rotation.set(0, -1.1, .18); g.add(bg);
+    const sp = new THREE.Group();
+    const schaft = zyl(.011, .013, .6, 5, mat.stamm); schaft.position.y = .3; sp.add(schaft);
+    const spitze = new THREE.Mesh(new THREE.ConeGeometry(.02, .07, 4), mat.steinDunkel); spitze.position.y = .63; sp.add(spitze);
+    sp.position.set(.12, 0, .36); sp.rotation.set(-.12, 0, -.28); g.add(sp);
+    // kleine Feuerstelle mit Steinkranz vor dem Schirm
+    for (let k = 0; k < 7; k++){ const a = k / 7 * 6.28, st = new THREE.Mesh(new THREE.DodecahedronGeometry(.035, 0), mat.steinDunkel); st.position.set(-.12 + Math.cos(a) * .1, .02, .26 + Math.sin(a) * .1); st.scale.y = .7; g.add(st); }
+    for (const a of [.5, 2.1]){ const l = zyl(.015, .015, .16, 5, mat.stamm); l.rotation.set(Math.PI / 2, 0, a); l.position.set(-.12, .025, .26); g.add(l); }
+    const glut = new THREE.Mesh(new THREE.CircleGeometry(.05, 7), mat.glut); glut.rotation.x = -Math.PI / 2; glut.position.set(-.12, .03, .26); glut.userData.einzeln = true; g.add(glut);
     return g;
   }
   function mine(){
@@ -486,7 +586,7 @@
     g.updateMatrixWorld(true); _inv.copy(g.matrixWorld).invert();
     const proMat = new Map(), weg = [];
     g.traverse(o => {
-      if (!o.isMesh || o.userData.einzeln || o.userData.schnee) return;
+      if (!o.isMesh || o.userData.einzeln || o.userData.schnee || o.userData.sommer) return;
       const geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
       _rel.multiplyMatrices(_inv, o.matrixWorld); geo.applyMatrix4(_rel);
       if (!proMat.has(o.material)) proMat.set(o.material, []);
@@ -827,7 +927,7 @@
       if (Math.hypot(dx, dz) > 1.6){ versatz.x = Math.max(-7, Math.min(7, versatz.x + dx * .7)); versatz.z = Math.max(-12, Math.min(8, versatz.z + dz * .7)); }
       fokusFeld = -1; }
   }
-  let istWinter = null;
+
   function winterSetzen(an, sofort){
     if (istWinter === an && !sofort) return;
     istWinter = an;
@@ -838,7 +938,7 @@
     if (schneeKappen) schneeKappen.visible = an;
     mat.gras.color.copy(lin(an ? "#c9d4cc" : "#6f9a3e")); mat.grasHell.color.copy(lin(an ? "#dfe6e2" : "#9bbd4f")); mat.busch.color.copy(lin(an ? "#a9b9ad" : "#4b8a37"));
     mat.fleck.color.copy(lin(an ? "#d5dcdf" : "#a98b57")); mat.sand.color.copy(lin(an ? "#e4e9ec" : "#e6d4a2"));
-    gebGruppe.traverse(o => { if (o.userData.schnee) o.visible = an; });
+    gebGruppe.traverse(o => { if (o.userData.schnee) o.visible = an; if (o.userData.sommer) o.visible = !an; });
     mat.wasser.color.copy(lin(an ? "#6aa6c9" : "#3f95c9"));
 
   }
@@ -1078,7 +1178,7 @@
   `;
   document.head.append(stil);
 
-  window.__erzweltDorf3d = {neu:() => { schmutzig = true; }, zoom:z => { zoom = Math.min(1.8, Math.max(.45, z)); }, schwenk:(x, z) => { versatz.x = x; versatz.z = z; }, info:() => ({aktiv, stufe, webgl, herbst:Math.round(herbstAnteil * 100) / 100, laub:"#" + (laubMat?.color.clone().convertLinearToSRGB().getHexString() || ""), calls:renderer?.info.render.calls || 0, dreiecke:renderer?.info.render.triangles || 0, effekte:effekte.length, wolken:wolken.size, rollen:leute.map(m => m.userData.rolle.split(":")[0] + (m.userData.phase ? "/" + m.userData.phase : "")), zeiger:zeigerObj.filter(g => g.visible).length, gelaende:gelaende.length, gebaeude:gebaut.size, winter:!!istWinter, schnee:!!schneeKappen?.visible}),
+  window.__erzweltDorf3d = {neu:() => { schmutzig = true; }, zoom:z => { zoom = Math.min(1.8, Math.max(.45, z)); }, schwenk:(x, z) => { versatz.x = x; versatz.z = z; }, info:() => ({aktiv, stufe, webgl, herbst:Math.round(herbstAnteil * 100) / 100, laub:"#" + (laubMat?.color.clone().convertLinearToSRGB().getHexString() || ""), calls:renderer?.info.render.calls || 0, dreiecke:renderer?.info.render.triangles || 0, effekte:effekte.length, wolken:wolken.size, rollen:leute.map(m => m.userData.rolle.split(":")[0] + (m.userData.phase ? "/" + m.userData.phase : "")), zeiger:zeigerObj.filter(g => g.visible).length, gelaende:gelaende.length, gebaeude:gebaut.size, winter:!!istWinter, schnee:!!schneeKappen?.visible, aehren:(() => { let n = 0; gebGruppe?.traverse(o => { if (o.userData.sommer && o.visible) n++; }); return n; })()}),
     feldBei, bildschirmVon:i => { if (!renderer) return null; const p = pos(i); p.y = hoehe[i] || .34; p.project(kamera); const r = leinwand.getBoundingClientRect();
       return [r.left + (p.x + 1) / 2 * r.width, r.top + (1 - p.y) / 2 * r.height]; }};
 })();
