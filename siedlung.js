@@ -21,7 +21,7 @@
    ============================================================ */
 (function(){
   const VERSION = 1;
-  const SP = 8, ZE = 12, N = SP * ZE;          // Spalten, Zeilen, Felder
+  const SP = 12, ZE = 16, N = SP * ZE;         // Spalten, Zeilen, Felder (Heimtal 8 × 12 darin, siehe Karte)
   const R = 24, W3 = Math.sqrt(3) * R;          // Sechseck-Radius (spitz oben)
   const TYPEN = "wdglbfeh";                     // Wald, dicht, Wiese (grass), Lichtung, Bach, Fels, Erz im Fels, Haselstrauch
   const GEBAEUDE = ["feuer", "huette", "brunnen", "feld", "jaeger", "holzfaeller", "lager", "mine", "ofen", "handel", "stall", "speicher", "raeucher", "bruecke", "steg"];
@@ -94,24 +94,36 @@
   const t = (k, w) => textVon("siedlung." + k, w);
   const zahl = n => Math.floor(n).toLocaleString("de-CH");
 
-  /* ---------- Karte ---------- */
-  const cr = i => [i % SP, Math.floor(i / SP)];
-  const idx = (c, r) => (c < 0 || r < 0 || c >= SP || r >= ZE) ? -1 : r * SP + c;
-  function nachbarn(i){
-    const [c, r] = cr(i), ungerade = r & 1;
-    const d = ungerade ? [[0,-1],[1,-1],[-1,0],[1,0],[0,1],[1,1]] : [[-1,-1],[0,-1],[-1,0],[1,0],[-1,1],[0,1]];
-    return d.map(([dc, dr]) => idx(c + dc, r + dr)).filter(j => j >= 0);
+  /* ---------- Karte ----------
+     Ganze Karte 12 × 16 Felder. Das Heimtal (die frühere Karte, 8 × 12) liegt unten rechts (ab Spalte 4, Zeile 4);
+     dazu kommen das Westtal hinter dem Bach (mit See) und oben das Hochtal hinter dem Grat (mit Bergsee).
+     Neue Gebiete sind im Nebel und gehen mit Kundschafter, Brücke, Einbaum oder Pass auf. */
+  function gitter(sp, ze){
+    const cr = i => [i % sp, Math.floor(i / sp)];
+    const idx = (c, r) => (c < 0 || r < 0 || c >= sp || r >= ze) ? -1 : r * sp + c;
+    const nachbarn = i => {
+      const [c, r] = cr(i), ungerade = r & 1;
+      const d = ungerade ? [[0,-1],[1,-1],[-1,0],[1,0],[0,1],[1,1]] : [[-1,-1],[0,-1],[-1,0],[1,0],[-1,1],[0,1]];
+      return d.map(([dc, dr]) => idx(c + dc, r + dr)).filter(j => j >= 0);
+    };
+    const wuerfel = i => { const [c, r] = cr(i); const x = c - (r - (r & 1)) / 2; return [x, r, -x - r]; };
+    const abstand = (a, b) => { const p = wuerfel(a), q = wuerfel(b); return Math.max(Math.abs(p[0]-q[0]), Math.abs(p[1]-q[1]), Math.abs(p[2]-q[2])); };
+    return {sp, ze, n:sp * ze, cr, idx, nachbarn, abstand};
   }
-  function wuerfel(i){ const [c, r] = cr(i); const x = c - (r - (r & 1)) / 2; return [x, r, -x - r]; }
-  function abstand(a, b){ const p = wuerfel(a), q = wuerfel(b); return Math.max(Math.abs(p[0]-q[0]), Math.abs(p[1]-q[1]), Math.abs(p[2]-q[2])); }
+  const {cr, idx, nachbarn, abstand} = gitter(SP, ZE);
   const mitte = i => { const [c, r] = cr(i); return [W3 * (c + .5 * (r & 1)) + W3 / 2, 1.5 * R * r + R]; };
-  const START = idx(3, 9);
+  const TAL = {sp:8, ze:12, c:4, r:4};          // Lage des Heimtals (Versatz gerade → Sechseck-Nachbarn bleiben gleich)
+  const START = idx(7, 13);
+  const imTal = i => cr(i)[0] >= TAL.c && cr(i)[1] >= TAL.r;
+  const vomTal = k => idx(k % TAL.sp + TAL.c, Math.floor(k / TAL.sp) + TAL.r);   // Feld der alten 8×12-Karte → grosse Karte
 
   function zufall(seed){ // mulberry32
     return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let x = Math.imul(seed ^ seed >>> 15, 1 | seed);
       x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
   }
-  function neueKarte(seed){
+  // Heimtal wie bisher (gleicher Zufall → alte Spielstände und neue Karten passen zusammen)
+  function talKarte(seed){
+    const g = gitter(TAL.sp, TAL.ze), {cr, idx, nachbarn, abstand} = g, N = g.n, SP = TAL.sp, ZE = TAL.ze, START = idx(3, 9);
     const z = zufall(seed), typ = Array(N).fill("w");
     for (let i = 0; i < N; i++){
       const r = cr(i)[1];
@@ -146,6 +158,41 @@
     const hinten = [...Array(N).keys()].filter(i => !drin.has(i) && "wdg".includes(typ[i]) && cr(i)[1] >= 3).sort(() => z() - .5);
     for (const i of hinten.slice(0, 2)) typ[i] = "h";
     return typ.join("");
+  }
+  // Rund ums Heimtal: Westtal (Wald, Wiesen, See, Hasel), Hochtal hinter dem Grat (Wald, Wiesen, Bergsee als Quelle des Bachs)
+  function erweitern(tal, seed){
+    const z = zufall((seed ^ 0x2545f491) >>> 0), t = Array(N).fill("w");
+    for (let r = 0; r < ZE; r++) for (let c = 0; c < SP; c++){
+      const i = idx(c, r), ic = c - TAL.c, ir = r - TAL.r;
+      if (ic >= 0 && ir >= 0){ t[i] = tal[ir * TAL.sp + ic]; continue; }
+      if (r === 0) t[i] = "f";
+      else if (r === 1) t[i] = z() < .6 ? "f" : "d";
+      else if (r <= 3) t[i] = z() < .3 ? "d" : z() < .25 ? "g" : "w";
+      else if (r === TAL.r) t[i] = c >= 2 ? "f" : "d";
+      else t[i] = z() < .35 ? "d" : z() < .12 ? "g" : "w";
+    }
+    for (const [c, r] of [[1, 10], [2, 10], [1, 11], [0, 11]]) t[idx(c, r)] = "b";
+    const quelle = [...Array(SP).keys()].map(c => idx(c, TAL.r)).find(i => t[i] === "b");
+    if (quelle !== undefined){ const qc = cr(quelle)[0]; for (const j of [idx(qc, 3), idx(qc, 2), idx(qc + 1, 2)]) if (j >= 0) t[j] = "b"; }
+    // Pass im Grat: ein Waldfeld im Fels, dahinter kein Fels
+    const offen = [8, 9, 10].some(c => "wdg".includes(t[idx(c, TAL.r)]));   // schon da (z. B. zweimal erweitert) → nichts tun
+    const pass = offen ? undefined : [9, 8, 10].map(c => idx(c, TAL.r)).find(i => t[i] === "f");
+    if (pass !== undefined){ t[pass] = "d"; for (const j of nachbarn(pass)) if (cr(j)[1] === TAL.r + 1 && t[j] === "f"){ t[j] = "d"; break; } }
+    const west = [...Array(N).keys()].filter(i => cr(i)[0] <= 2 && cr(i)[1] >= TAL.r + 1 && "wdg".includes(t[i])).sort(() => z() - .5);
+    for (const i of west.slice(0, 2)) t[i] = "h";
+    return t.join("");
+  }
+  const neueKarte = seed => erweitern(talKarte(seed), seed);
+  // Alte Spielstände (8 × 12) in die grosse Karte setzen: Felder umrechnen, Rand dazu erzeugen
+  function alteKarteUmziehen(x){
+    if (!x || typeof x !== "object" || typeof x.typ !== "string" || x.typ.length !== TAL.sp * TAL.ze || !Number.isInteger(x.seed)) return;
+    const umz = k => /^\d+$/.test(String(k)) && +k < TAL.sp * TAL.ze ? vomTal(+k) : k;
+    const tabelle = o => o && typeof o === "object" && !Array.isArray(o) ? Object.fromEntries(Object.entries(o).map(([k, v]) => [umz(k), v])) : o;
+    x.typ = erweitern(x.typ, x.seed);
+    x.geb = tabelle(x.geb); x.arbeit = tabelle(x.arbeit); x.nuss = tabelle(x.nuss);
+    if (Array.isArray(x.liste)) x.liste = x.liste.map(umz);
+    if (Array.isArray(x.erkundet)) x.erkundet = x.erkundet.map(umz);
+    if (x.kunde && Number.isInteger(x.kunde.ziel)) x.kunde.ziel = umz(x.kunde.ziel);
   }
   function neu(){
     const seed = Math.floor(Math.random() * 1e9);
@@ -190,7 +237,7 @@
     for (const [k, g] of Object.entries(Z().geb)) if (g === "jaeger") for (let i = 0; i < N; i++) if (abstand(i, +k) <= WERTE.jaegerSicht) s.add(i);
     for (const i of Z().erkundet || []) s.add(i);
     // Bronzezeit: die Berge mit dem grünen Erz sieht man schon von weitem – das Ziel ist klar
-    if (Z().epoche >= 2) for (let i = 0; i < N; i++) if ("fe".includes(typ(i))) s.add(i);
+    if (Z().epoche >= 2) for (let i = 0; i < N; i++) if ("fe".includes(typ(i)) && imTal(i)) s.add(i);
     return s;
   }
   const faellbar = (i, err) => "wd".includes(typ(i)) && nachbarn(i).some(j => err.has(j));
@@ -676,9 +723,18 @@
       + "|" + [...sicht].length + "|" + (z.kunde ? z.kunde.ziel : "") + "|" + JSON.stringify(z.nuss || {}) + "|" + zeiger().felder.join(",");
     if (schluessel === gezeichnet) return;
     gezeichnet = schluessel;
+    // Kamera folgt dem Erkundeten: sichtbare Felder plus ein Nebelring, mindestens 5 Felder breit
+    const blick = heute ? sichtbar(err) : sicht;   // «heute»: gleicher Ausschnitt wie damals
+    const rand = new Set(blick); for (const i of blick) for (const j of nachbarn(i)) rand.add(j);
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const i of rand){ const [x, y] = mitte(i); x0 = Math.min(x0, x - W3 / 2); x1 = Math.max(x1, x + W3 / 2); y0 = Math.min(y0, y - R); y1 = Math.max(y1, y + R); }
+    const minB = W3 * 5.5, minH = R * 7;
+    if (x1 - x0 < minB){ const m = (x0 + x1) / 2; x0 = m - minB / 2; x1 = m + minB / 2; }
+    if (y1 - y0 < minH){ const m = (y0 + y1) / 2; y0 = m - minH / 2; y1 = m + minH / 2; }
     let html = DEFS, nebel = "", wolken = "", oben = "";
     for (let i = 0; i < N; i++){
       const [x, y] = mitte(i), sieht = sicht.has(i), g = geb(i), ty = typ(i);
+      if (!sieht && (x < x0 - W3 * 1.5 || x > x1 + W3 * 1.5 || y < y0 - R * 2 || y > y1 + R * 2)) continue;   // Nebel ausserhalb des Ausschnitts nicht zeichnen
       const pos = `transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"`;
       // Nebel: eine zusammenhängende, weiche Wand (alle Nebelfelder in einer weichgezeichneten Gruppe)
       if (!sieht){
@@ -715,14 +771,6 @@
     html += `<g class="sd-nebelwand" filter="url(#sd-weich)">${nebel}</g><g class="sd-wolken" pointer-events="none">${wolken}</g>${oben}`;
     const svg = ebene.querySelector(".sd-brett > svg.sd-feldkarte");
     svg.innerHTML = html;
-    // Kamera folgt dem Erkundeten: sichtbare Felder plus ein Nebelring, mindestens 5 Felder breit
-    const blick = heute ? sichtbar(err) : sicht;   // «heute»: gleicher Ausschnitt wie damals
-    const rand = new Set(blick); for (const i of blick) for (const j of nachbarn(i)) rand.add(j);
-    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    for (const i of rand){ const [x, y] = mitte(i); x0 = Math.min(x0, x - W3 / 2); x1 = Math.max(x1, x + W3 / 2); y0 = Math.min(y0, y - R); y1 = Math.max(y1, y + R); }
-    const minB = W3 * 5.5, minH = R * 7;
-    if (x1 - x0 < minB){ const m = (x0 + x1) / 2; x0 = m - minB / 2; x1 = m + minB / 2; }
-    if (y1 - y0 < minH){ const m = (y0 + y1) / 2; y0 = m - minH / 2; y1 = m + minH / 2; }
     svg.setAttribute("viewBox", [x0, y0, x1 - x0, y1 - y0].map(n => n.toFixed(1)).join(" "));
     window.__erzweltDorf3d?.neu?.();   // 3D-Brett (dorf-3d.js) neu aufbauen
     ebene.querySelector(".sd-leben").setAttribute("viewBox", svg.getAttribute("viewBox"));
@@ -1762,6 +1810,7 @@
   const zahlOk = (n, a, b) => typeof n === "number" && Number.isFinite(n) && n >= a && n <= b;
   function pruefen(x){
     if (!x || typeof x !== "object" || Array.isArray(x)) return false;
+    try { alteKarteUmziehen(x); } catch (e){ return false; }   // Spielstand von vor der grossen Karte
     if (typeof x.typ !== "string" || x.typ.length !== N || [...x.typ].some(c => !TYPEN.includes(c))) return false;
     if (!x.geb || typeof x.geb !== "object" || Object.entries(x.geb).some(([i, g]) => !/^\d+$/.test(i) || +i >= N || !GEBAEUDE.includes(g))) return false;
     if (!x.arbeit || typeof x.arbeit !== "object" || Object.entries(x.arbeit).some(([i, n]) => !/^\d+$/.test(i) || +i >= N || !zahlOk(n, 0, 100))) return false;

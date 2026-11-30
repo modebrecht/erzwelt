@@ -24,6 +24,13 @@ const dorf = await page.evaluate(() => { const z = S.siedlung, A = __erzweltSied
 assert.deepEqual(dorf, {epoche:2, start:2, leute:14, axt:2, huetten:2, schritt:'weg', pruef:true, meta:true, bronze:true, eisen:false, verdirbt:false});
 assert.equal(await page.locator('.sd-geb-bild[data-bild="blockhaus"], .sd-geb-bild[data-bild="pfahlbau"]').count(), 2);
 assert.equal(await page.locator('.sd-metall').isVisible(), true);
+// Alte Spielstände (Karte 8 × 12) ziehen in die grosse Karte um: Gebäude bleiben am gleichen Ort
+const umzug = await page.evaluate(() => { const A = __erzweltSiedlung, z = JSON.parse(JSON.stringify(S.siedlung)), sp = 12, alt = i => (Math.floor(i / sp) - 4) * 8 + (i % sp - 4);
+  const x = {...z, typ:[...Array(96).keys()].map(k => z.typ[(Math.floor(k / 8) + 4) * sp + k % 8 + 4]).join(''), geb:Object.fromEntries(Object.entries(z.geb).map(([k, g]) => [alt(+k), g])),
+    arbeit:{}, liste:[], erkundet:[], nuss:{}, kunde:null};
+  const ok = A.pruefen(x);
+  return {ok, len:x.typ.length, gleich:JSON.stringify(x.geb) === JSON.stringify(z.geb), tal:x.typ === z.typ}; });
+assert.deepEqual(umzug, {ok:true, len:192, gleich:true, tal:true});
 // Metall-Zähler kommen nacheinander: bei «Weg zum Erz» nur Erz, Kupfer/Zinn/Bronze/Barren erst mit ihrer Aufgabe
 assert.deepEqual(await page.evaluate(() => ['erz', 'kupfer', 'zinn', 'bronze', 'barren'].map(k => !document.querySelector('.sd-metall .sd-' + k).hidden)), [true, false, false, false, false]);
 // Wald wächst im Frühling nicht auf dem Weg zum Erz nach (sonst sprang die Aufgabe zurück auf «Weg fällen»)

@@ -235,7 +235,7 @@ const hasel = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.sie
   const n = z.nahrung; A.tun('nuesse'); const plus = Math.round(z.nahrung - n);
   const nochmal = document.querySelector('.sd-panel [data-sd-tun="nuesse"]').disabled; A.tun('abwaehlen');
   return {h:h.length, vorher, bruecken, kostenProBruecke:(holz - z.holz) / Math.max(1, bruecken), plus, nochmal}; });
-assert.equal(hasel.h, 2);
+assert.equal(hasel.h, 4);   // 2 hinter dem Bach im Heimtal, 2 im Westtal
 assert.equal(hasel.vorher, 0, 'Ohne Brücke kommt man nicht an die Haselsträucher');
 assert.ok(hasel.bruecken >= 1);
 assert.equal(hasel.kostenProBruecke, 20);
@@ -275,10 +275,9 @@ const vorrat = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.si
 assert.deepEqual(vorrat, {vorher:vorrat.basis + 50, nachher:vorrat.vorher + 50, verdirbt:true, basis:40}, 'Einfach 40 sicher, jeder Speicher +50');
 // Pfahlbau: Hütte am Bach sieht anders aus und fischt
 await page.evaluate(() => { const z = S.siedlung, t = [...z.typ];
-  const nachbar = (i, k) => { const c = i % 8, r = Math.floor(i / 8), u = r & 1; const d = u ? [[0,-1],[1,-1],[-1,0],[1,0],[0,1],[1,1]] : [[-1,-1],[0,-1],[-1,0],[1,0],[-1,1],[0,1]];
-    return d.map(([dc, dr]) => [c + dc, r + dr]).filter(([x, y]) => x >= 0 && y >= 0 && x < 8 && y < 12).map(([x, y]) => y * 8 + x).includes(k); };
+  const A = __erzweltSiedlung, nachbar = (i, k) => A.nachbarn(i).includes(k);
   const err = __erzweltSiedlung.erreicht();
-  const j = [...Array(96).keys()].find(k => err.has(k) && !z.geb[k] && 'wdlg'.includes(t[k]) && t.some((c, b) => c === 'b' && nachbar(k, b)));
+  const j = [...Array(A.N).keys()].find(k => err.has(k) && !z.geb[k] && 'wdlg'.includes(t[k]) && t.some((c, b) => c === 'b' && nachbar(k, b)));
   t[j] = 'l'; z.typ = t.join(''); z.geb[j] = 'huette'; window.__pfahl = j; __erzweltSiedlung.tun('abwaehlen'); });
 await page.waitForFunction(() => document.querySelector('.sd-brett use[href="#sd-pfahlbau"]'));
 assert.equal(await page.locator('.sd-jahreszeit .sd-feld').count(), 0, 'Spielfeld wird nicht ins Jahreszeit-Symbol gezeichnet');

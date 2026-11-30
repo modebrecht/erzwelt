@@ -38,7 +38,9 @@
   /* ---------- Hilfen ---------- */
   const SP = () => A().SP, START = () => A().START;
   const cr = i => [i % SP(), Math.floor(i / SP())];
-  const pos = i => { const [c, r] = cr(i); return new THREE.Vector3(W3 * (c + .5 * (r & 1)) - W3 * 3.75, 0, 1.5 * R * r - 1.5 * R * 9); };
+  // Weltkoordinaten: das Lagerfeuer liegt immer gleich (bei der alten 8×12-Karte war es Spalte 3, Zeile 9)
+  const nullpunkt = () => { const [c, r] = cr(START()); return [W3 * (c + .75), 1.5 * R * r]; };
+  const pos = i => { const [c, r] = cr(i), [x0, z0] = nullpunkt(); return new THREE.Vector3(W3 * (c + .5 * (r & 1)) - x0, 0, 1.5 * R * r - z0); };
   function zufall(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let x = Math.imul(seed ^ seed >>> 15, 1 | seed);
     x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
   const M = (farbe, extra = {}) => { const m = new THREE.MeshStandardMaterial(Object.assign({roughness:.9, metalness:0, flatShading:true}, extra)); m.color = lin(farbe); if (extra.emissive) m.emissive = lin(extra.emissive); return m; };
@@ -125,15 +127,15 @@
     szene.add(sonne, sonne.target);
     welt = new THREE.Group(); szene.add(welt);
     [baumGruppe, dekoGruppe, wolkenGruppe, gebGruppe, bergGruppe] = [0, 1, 2, 3, 4].map(() => { const g = new THREE.Group(); welt.add(g); return g; });
-    // Gelände: 96 Plättchen, Material und Höhe je nach Feldart
+    // Gelände: ein Plättchen je Feld (12 × 16), Material und Höhe je nach Feldart
     for (let i = 0; i < SP() * A().ZE; i++){
       const m = new THREE.Mesh(tileGeo(.34), [mat.seite, mat.l, mat.seite]);
       const p = pos(i); m.position.set(p.x, .17, p.z); m.receiveShadow = true; m.userData = {i, art:""};
       welt.add(m); gelaende.push(m);
     }
     // Wasser: bewegte Fläche unter dem Gelände
-    wasserGeo = new THREE.PlaneGeometry(30, 34, 40, 46); wasserGeo.rotateX(-Math.PI / 2);
-    wasser = new THREE.Mesh(wasserGeo, mat.wasser); wasser.position.set(0, .26, -6.5); wasser.receiveShadow = true; szene.add(wasser);
+    wasserGeo = new THREE.PlaneGeometry(44, 44, 50, 50); wasserGeo.rotateX(-Math.PI / 2);
+    wasser = new THREE.Mesh(wasserGeo, mat.wasser); wasser.position.set(-4, .26, -9); wasser.receiveShadow = true; szene.add(wasser);
     wasserBasis = wasserGeo.attributes.position.array.slice();
     // Auswahl-Ring und Fäll-Fortschritt
     ring = new THREE.Mesh(new THREE.RingGeometry(.84, .98, 6, 1), mat.ring); ring.rotation.set(-Math.PI / 2, 0, Math.PI / 6); ring.renderOrder = 5; ring.visible = false; szene.add(ring);
@@ -1073,7 +1075,7 @@
   const platzGeo = new THREE.CircleGeometry(.7, 11).rotateX(-Math.PI / 2), pfadGeo = new THREE.PlaneGeometry(.26, .13).rotateX(-Math.PI / 2);
   // Feld unter einem Punkt (Sechseck-Raster wie pos())
   function feldBeiPunkt(x, z){
-    const r = Math.round((z + 1.5 * R * 9) / (1.5 * R)), c = Math.round((x + W3 * 3.75) / W3 - .5 * (r & 1));
+    const [x0, z0] = nullpunkt(), r = Math.round((z + z0) / (1.5 * R)), c = Math.round((x + x0) / W3 - .5 * (r & 1));
     let best = -1, bd = 9;
     for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++){ const rr = r + dr, cc = c + dc; if (rr < 0 || cc < 0 || cc >= SP() || rr >= A().ZE) continue;
       const i = rr * SP() + cc, q = pos(i), d = Math.hypot(q.x - x, q.z - z); if (d < bd){ bd = d; best = i; } }
@@ -1095,8 +1097,14 @@
     const schluessel = s.typ + JSON.stringify(s.geb) + s.sicht.size + "|" + s.epoche + "|" + (s.wild ? s.wild.i + s.wild.art : "") + "|" + (s.kunde ? s.kunde.ziel : "") + "|" + s.leute + "|" + (s.heute ? "|heute" : "") + (s.upg?.boot ? 1 : 0) + (s.upg?.rind ? 1 : 0) + (s.upg?.hund ? 1 : 0) + (s.upg?.pflug ? 1 : 0) + (s.upg?.eimer ? 1 : 0) + (s.upg?.feuersetzen ? 1 : 0) + (s.upg?.blasebalg ? 1 : 0) + (s.upg?.wagen ? 1 : 0);
     if (schluessel === stand3d) return;
     stand3d = schluessel;
+    // Abstand jedes Nebelfelds zum Sichtbaren: weit weg (> 4) wird gar nicht gezeichnet, 3–4 nur mit einer Wolke
+    // (spart Zeichenaufrufe auf der grossen Karte; die Kamera zeigt das Erreichte plus Rand)
+    const nebelWeit = new Array(N).fill(99), q = [];
+    for (const i of s.sicht){ nebelWeit[i] = 0; q.push(i); }
+    for (let k = 0; k < q.length; k++){ const i = q[k]; if (nebelWeit[i] >= 5) continue; for (const j of A().nachbarn(i)) if (nebelWeit[j] > nebelWeit[i] + 1){ nebelWeit[j] = nebelWeit[i] + 1; q.push(j); } }
     // Gelände
     for (let i = 0; i < N; i++){
+      gelaende[i].visible = nebelWeit[i] <= 4;
       const t = s.heute && s.typ[i] === "l" ? "g" : s.typ[i], sieht = s.sicht.has(i), art = sieht ? t : "nebel";
       const h = sieht ? HOEHE[t] + (((i * 7919) % 13) / 13 - .5) * .04 : .3;
       hoehe[i] = h;
@@ -1264,13 +1272,15 @@
     // Wolkendecke über dem Nebel: je Feld drei weiche Wolken; beim Aufdecken ziehen sie weg
     const mitte0 = pos(START());
     for (let i = 0; i < N; i++){
-      const nebel = !s.sicht.has(i);
+      const nebel = !s.sicht.has(i) && nebelWeit[i] <= 4, anzahlW = nebelWeit[i] <= 2 ? 3 : 1;
+      if (nebel && wolken.has(i) && wolken.get(i).length !== anzahlW){ wolken.get(i).forEach(sp => { wolkenGruppe.remove(sp); sp.material.dispose(); }); wolken.delete(i); }
+      if (!nebel && !s.sicht.has(i) && wolken.has(i)){ wolken.get(i).forEach(sp => { wolkenGruppe.remove(sp); sp.material.dispose(); }); wolken.delete(i); continue; }
       if (nebel && !wolken.has(i)){
         const r = zufall(s.seed + i * 7), p = pos(i), liste = [];
-        for (let k = 0; k < 3; k++){
+        for (let k = 0; k < anzahlW; k++){
           const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:wolkenTex()[k % 3], color:lin(["#ffffff", "#f1f5f8", "#e6edf1"][Math.floor(r() * 3)]), transparent:true, opacity:.97, depthWrite:false, fog:false}));
           sp.position.set(p.x + (r() - .5) * 1.1, .55 + k * .14 + r() * .2, p.z + (r() - .5) * 1.1);
-          const g = 2 + r() * 1.3; sp.scale.set(g, g * .62, 1); sp.userData = {x:sp.position.x, phase:r() * 6}; wolkenGruppe.add(sp); liste.push(sp);
+          const g = (2 + r() * 1.3) * (anzahlW === 1 ? 1.5 : 1); sp.scale.set(g, g * .62, 1); sp.userData = {x:sp.position.x, phase:r() * 6}; wolkenGruppe.add(sp); liste.push(sp);
         }
         wolken.set(i, liste);
       } else if (!nebel && wolken.has(i)){

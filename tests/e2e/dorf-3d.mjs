@@ -30,7 +30,7 @@ await flach.context().close();
 const page = await starten(basis + '?dorf3d=1');
 await page.waitForFunction(() => __erzweltDorf3d.info().aktiv && document.querySelector('#siedlung canvas.sd-3d:not([hidden])'), null, {timeout:15000});
 assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#siedlung .sd-feldkarte')).visibility), 'hidden');
-assert.equal(await page.evaluate(() => __erzweltDorf3d.info().gelaende), 96);
+assert.equal(await page.evaluate(() => __erzweltDorf3d.info().gelaende), await page.evaluate(() => __erzweltSiedlung.N));
 // Anleitung: Zeiger (Rand + Pfeil) auch in 3D
 await page.waitForFunction(() => __erzweltDorf3d.info().zeiger >= 1 && __erzweltDorf3d.info().zeiger === __erzweltSiedlung.zeiger().felder.length);
 // Wolkendecke über dem Nebel; Leute bekommen Rollen (am Feuer, beim Fällen)
