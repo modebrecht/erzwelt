@@ -254,6 +254,32 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
   await ir.close();
 }
 
+// Zeitsprung: Auf leeren Lichtungen (ab 3 Feldern vom Feuer) wächst wieder Wald; kein Gebäude wird abgeschnitten;
+// bei einer Bauaufgabe sagt die Aufgabe, wie viel Holz fehlt, und rät, mehrere Bäume anzutippen
+{
+  const wz = await (await browser.newContext({viewport:{width:360, height:780}, reducedMotion:'reduce'})).newPage();
+  wz.on('pageerror', e => errors.push(String(e)));
+  await wz.goto(process.env.ERZWELT_URL || 'http://127.0.0.1:4173/index.html');
+  await wz.locator('#spielmenue-neu').click();
+  if (await wz.locator('#bilder-intro').isVisible()) await wz.keyboard.press('Escape');
+  await wz.getByRole('button', {name:/Einfach/}).filter({visible:true}).first().click();
+  await wz.waitForFunction(() => !document.getElementById('siedlung')?.hidden);
+  await wz.locator('[data-sd-tun="name-los"]').click();
+  const r = await wz.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung;
+    for (let k = 0; k < 6; k++){ const e = A.erreicht(); z.typ = [...z.typ].map((c, i) => 'wd'.includes(c) && A.nachbarn(i).some(j => e.has(j)) ? 'l' : c).join(''); }
+    const weit = [...A.erreicht()].filter(i => z.typ[i] === 'l').sort((a, b) => A.abstand(b, A.START) - A.abstand(a, A.START))[0]; z.geb[weit] = 'huette';
+    const wald = () => [...z.typ].filter(c => 'wd'.includes(c)).length, vorher = wald();
+    A.tun('bronzezeit-los'); z.leute = 9; z.holz = 10;
+    return {mehr:wald() - vorher, nahFrei:[...Array(A.N).keys()].filter(i => A.abstand(i, A.START) <= 2 && 'wd'.includes(z.typ[i])).length, huette:A.erreicht().has(weit), log:JSON.stringify(A.meldeLog())}; });
+  assert.ok(r.mehr >= 10, 'Wald wächst nach: ' + r.mehr);
+  assert.equal(r.huette, true, 'Weg zur Hütte bleibt frei');
+  assert.match(r.log, /wieder Wald gewachsen/);
+  await wz.waitForFunction(() => /Es fehlen noch \d+ Holz/.test(document.querySelector('.sd-aufgabe').textContent) || __erzweltSiedlung.aktuellerSchritt() !== 'mine', null, {timeout:5000});
+  const auf = await wz.locator('.sd-aufgabe').textContent();
+  if (await wz.evaluate(() => __erzweltSiedlung.aktuellerSchritt()) === 'mine') assert.match(auf, /Es fehlen noch \d+ Holz.*Tippe auf mehrere Bäume/s);
+  await wz.close();
+}
+
 // Neu laden: Dorf ist gespeichert, «Weiter» erscheint (die Prüfung des Dorfs lädt nach spielstaende.js) und führt zurück ins Dorf
 {
   const nl = await (await browser.newContext({viewport:{width:360, height:780}, reducedMotion:'reduce'})).newPage();

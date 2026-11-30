@@ -1088,7 +1088,8 @@
     const liste = schritte(), nr = aktuellerSchritt(), [id] = liste[nr], z = Z();
     const stand = neuAktuell() + "|" + z.epoche + "|" + nr + "|" + z.maxLeute + "|" + (id === "axt" && z.holz >= WERTE.axtKosten[1]) + "|" + (id === "bronzeaxt" && z.bronze >= WERTE.bronzeAxt) + "|" + (id === "bronze" ? Math.floor(z.bronzeGesamt) : "") + "|" + (z.barren || 0) + "|" + (id === "barren" && z.bronze >= WERTE.barrenBronze) + "|" + z.name + "|" + (id === "bronze" ? bronzeGrund() : "") + "|" + (id.startsWith("wachsen") ? wachsGrund() + z.leute : "") + "|" + (id.startsWith("wachsen") || id === "bronze" || id === "eisen" ? nebenTipp() : "")
       + "|" + (id === "eisen" ? Math.floor(z.eisenGesamt || 0) + eisenGrund() : "") + "|" + (id === "eisenaxt" && (z.eisen || 0) >= WERTE.eisenAxt)
-      + "|" + (id === "verkaufen" ? Math.floor(z.garn || 0) + "/" + Math.floor(z.frankenGesamt || 0) + "/" + Math.floor(z.baumwolle || 0) : "") + "|" + (id === "spinnerei" || id === "dampf" ? istWinter() : "");
+      + "|" + (id === "verkaufen" ? Math.floor(z.garn || 0) + "/" + Math.floor(z.frankenGesamt || 0) + "/" + Math.floor(z.baumwolle || 0) : "") + "|" + (id === "spinnerei" || id === "dampf" ? istWinter() : "")
+      + "|" + (WERTE.kosten[id] && z.holz < WERTE.kosten[id] ? Math.ceil(WERTE.kosten[id] - z.holz) + nebenTipp() : "");
     if (stand === aufgabeStand) return;
     aufgabeStand = stand;
     if (letzteAufgabe && letzteAufgabe[0] === z.epoche && nr > letzteAufgabe[1]) ton("aufgabe", 1);
@@ -1116,7 +1117,9 @@
       : id === "bronze" ? t("schritt.bronze") + ` <b>${Math.min(WERTE.bronzeZiel, Math.floor(z.bronzeGesamt))}/${WERTE.bronzeZiel}</b>` + (bronzeGrund() ? `<br><small class="sd-grund">${bronzeGrund()}</small>` : tippZeile())
       : id === "eisen" ? t("schritt.eisen") + ` <b>${Math.min(WERTE.eisenZiel, Math.floor(z.eisenGesamt || 0))}/${WERTE.eisenZiel}</b>` + (eisenGrund() ? `<br><small class="sd-grund">${eisenGrund()}</small>` : tippZeile())
       : id === "verkaufen" ? t("schritt.verkaufen", {n:WERTE.garnVerkauf}) + ` <b>${Math.min(WERTE.verkaufZiel, Math.floor(z.frankenGesamt || 0))}/${WERTE.verkaufZiel} Fr.</b>` + ((z.baumwolle || 0) < 1 && (z.garn || 0) < WERTE.garnVerkauf ? `<br><small class="sd-grund">${t("baumwolle-leer")}</small>` : "")
-      : t("schritt." + id, {bronze:WERTE.barrenBronze, eisen:WERTE.eisenAxt, holz:WERTE.kosten.grube});
+      : t("schritt." + id, {bronze:WERTE.barrenBronze, eisen:WERTE.eisenAxt, holz:WERTE.kosten.grube})
+        // Bauaufgabe und zu wenig Holz: sagen, wie viel fehlt (und wer helfen kann)
+        + (WERTE.kosten[id] && z.holz < WERTE.kosten[id] ? `<br><small class="sd-grund">${t("grund-holz-bau", {n:Math.ceil(WERTE.kosten[id] - z.holz)})}</small>` + tippZeile() : "");
     const nrText = Math.min(nr + 1, liste.length) + "/" + liste.length;
     const neuZeile = neuG ? `<small class="sd-neu-info"><em class="sd-neu">${t("neu")}</em> <b>${t("geb." + neuG)}</b> – ${t("neu-info." + neuG)}</small>` : "";
     ebene.querySelector(".sd-aufgabe").innerHTML = `<div class="sd-auf"><b class="sd-auf-nr" title="${t("aufgabe", {nr:Math.min(nr + 1, liste.length), gesamt:liste.length})}">${nrText}</b><p>${text}${neuZeile}</p></div>${knopf}`;
@@ -1144,6 +1147,9 @@
     const z = Z(), err = erreicht(), alle = [...Array(N).keys()];
     if (wild && sichtbar(err).has(wild.i)) return t("tipp-wild", {tier:t("wild." + wild.art)});
     if (alle.some(i => sammelbar(i, err) && nussBereit(i))) return t("tipp-nuesse");
+    // Holz knapp und Leute ohne Arbeit: mehrere Bäume antippen (freie Leute fällen sie der Reihe nach)
+    const ohneArbeit = personal().frei - z.liste.length * WERTE.proBaum;   // je Baum arbeiten 2 Leute
+    if (ohneArbeit >= 3 && z.holz < 40 && alle.some(i => faellbar(i, err) && !z.liste.includes(i))) return t("tipp-faellen", {n:ohneArbeit});
     const u = Object.values(z.geb).map(g => naechstesUpg(g)).find(u => u && leisten(u.kosten) && (!u.braucht || hat(u.braucht)));
     if (u) return t("tipp-verbessern", {upg:t("upg." + u.id), geb:t("geb." + u.geb)});
     const sicht = sichtbar(err);
@@ -1450,9 +1456,11 @@
     if (was === "bronzezeit"){ fragenZeigen("1", 0); return; }
     if (was === "bronzezeit-los"){
       z.epoche = 2; delete z.neuLetzt; ebene.querySelector(".sd-zeitsprung").hidden = true;
+      const wald = waldZurueck();
       gezeichnet = ""; aufgabeStand = ""; panelStand = ""; speichern(); alles();
       verwandeln();
       if (anzahl("huette")) melden(t("verwandelt", {n:WERTE.platzBlockhaus}) + (Object.keys(Z().geb).some(i => istPfahlbau(+i)) ? " " + t("verwandelt-pfahlbau") : ""), "gut");
+      if (wald) melden(t("wald-zurueck", {n:wald}), "gut");
       return;
     }
     if (was === "zeitsprung"){ fragenZeigen(String(Math.min(4, Math.max(2, Z().epoche))), 0); return; }
@@ -1774,13 +1782,29 @@
   }
   // Zeitsprung in die Industrialisierung: Häuser werden Arbeiterhäuser; Erzgrube, Köhlerei, Rennofen und der alte
   // Händler werden aufgegeben (Eisen und Kohle kommen jetzt mit der Bahn); erste Baumwolle und etwas Geld
+  // Zeitsprung: In Hunderten von Jahren wächst auf leeren Lichtungen wieder Wald (nicht nahe beim Feuer, und nur
+  // wo dadurch kein Gebäude abgeschnitten wird). Sonst wäre das Tal in der nächsten Epoche ohne Holz (Durchlauf 1.12.).
+  function waldZurueck(){
+    const z = Z(), vorher = erreicht(), gebaeude = Object.keys(z.geb).map(Number).filter(i => vorher.has(i));
+    const kand = [...Array(N).keys()].filter(i => typ(i) === "l" && !geb(i) && !z.liste.includes(i) && abstand(i, START) >= 3)
+      .sort((a, b) => abstand(b, START) - abstand(a, START) || a - b);
+    let n = 0;
+    for (const i of kand){
+      const alt = z.typ; z.typ = alt.slice(0, i) + "w" + alt.slice(i + 1);
+      const err = erreicht();
+      if (gebaeude.every(g => err.has(g))){ n++; delete z.arbeit[i]; } else z.typ = alt;
+    }
+    return n;
+  }
   function industrieBeginnen(){
     const z = Z();
     z.epoche = 4; delete z.neuLetzt; ebene.querySelector(".sd-zeitsprung").hidden = true;
     industrieUmbau(z);
+    const wald = waldZurueck();
     gezeichnet = ""; aufgabeStand = ""; panelStand = ""; speichern(); alles();
     verwandeln();
     melden(t("verwandelt-4", {n:WERTE.platzArbeiter}), "gut");
+    if (wald) melden(t("wald-zurueck", {n:wald}), "gut");
   }
   function industrieUmbau(z){
     for (const [k, g] of Object.entries(z.geb)) if (["grube", "koehler", "rennofen", "handel", "mine", "ofen"].includes(g)) delete z.geb[k];
@@ -1899,7 +1923,7 @@
         <text x="30" y="52" text-anchor="middle" font-family="inherit" font-weight="800" font-size="10" fill="#3d2a00">Bronze</text>
       </g>
     </svg>`,
-    // Bronzezeit → Gegenwart: Dorf, Zeitlinie über 2800 Jahre, Stadt mit Fabrik und Smartphone
+    // Industrialisierung → Gegenwart: Dorf, Zeitlinie über 170 Jahre, Stadt mit Fabrik und Smartphone
     // Bronzezeit → Eisenzeit: Keltendorf am Waldrand, rauchender Kohlenmeiler, Rennofen mit Glut, Amboss; Erz + Holzkohle = Eisen
     eisenzeit:`<svg class="sd-zs-bild" viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Keltendorf mit Kohlenmeiler und Rennofen; Bohnerz und Holzkohle ergeben Eisen">
       <defs><linearGradient id="zs3-himmel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fc3d1"/><stop offset=".8" stop-color="#efe0bd"/></linearGradient>
@@ -1977,7 +2001,7 @@
       </g>
       <path d="M58 132 C110 124 130 144 176 134 S236 124 262 130" fill="none" stroke="#fffaf0" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 11"/>
       <g fill="#3d2a00" font-family="inherit" font-weight="800" font-size="10" text-anchor="middle">
-        <circle cx="58" cy="132" r="5" fill="#cc7a45"/><text x="58" y="150">vor 4000 J.</text>
+        <circle cx="58" cy="132" r="5" fill="#cc7a45"/><text x="58" y="150">um 1850</text>
         <circle cx="262" cy="130" r="5" fill="#1a8dc3"/><text x="262" y="150">heute</text>
       </g>
       <g transform="translate(150 34)" fill="#5f7480">
@@ -1991,7 +2015,7 @@
         <circle cx="12" cy="18" r="4.5" fill="#cc7a45"/><circle cx="26" cy="18" r="4.5" fill="#aeb6bb"/><circle cx="12" cy="32" r="4.5" fill="#d9dfe3"/><circle cx="26" cy="32" r="4.5" fill="#f5b73d"/><circle cx="12" cy="46" r="4.5" fill="#2fae74"/><circle cx="26" cy="46" r="4.5" fill="#8a6fd1"/>
         <rect x="14" y="64" width="10" height="2" rx="1" fill="#5f7480"/>
       </g>
-      <text x="160" y="154" text-anchor="middle" font-family="inherit" font-weight="800" font-size="11" fill="#fffaf0" stroke="#3d2a00" stroke-width="3" paint-order="stroke">2800 Jahre</text>
+      <text x="160" y="154" text-anchor="middle" font-family="inherit" font-weight="800" font-size="11" fill="#fffaf0" stroke="#3d2a00" stroke-width="3" paint-order="stroke">170 Jahre</text>
     </svg>`
   };
   /* ---------- Zeitreise: Zeitstrahl mit hochzählender Jahreszahl vor der Zeitsprung-Karte ----------
@@ -2074,8 +2098,8 @@
       : art === "bronzezeit"
       ? `<div class="sd-zs-karte">${ZS_BILD.bronzezeit}<small>${t("zeit.2")}</small><h2>${t("bronzezeit-titel")}</h2><p>${t("bronzezeit-text")}</p>
         ${codeKarte("bronzezeit")}<button type="button" class="sd-knopf" data-sd-tun="bronzezeit-los">${t("bronzezeit-los")}</button></div>`
-      : `<div class="sd-zs-karte">${ZS_BILD.gegenwart}<small>${epocheText()}</small><h2>${t("zeitsprung-titel")}</h2><p class="sd-vergleich">${t("zeitsprung-text")}</p>
-        ${hortBarren() ? `<p class="sd-hort">${IKON.barren}<span>${t("hortfund", {n:hortBarren(), betrag:chf(hortBarren() * WERTE.hortCHF)})}</span></p>` : ""}
+      : `<div class="sd-zs-karte">${ZS_BILD.gegenwart}<small>${t("zeit.heute")}</small><h2>${t("zeitsprung-titel")}</h2><p class="sd-vergleich">${t("zeitsprung-text")}</p>
+        ${hortBarren() ? `<p class="sd-hort">${IKON.barren}<span>${t(hortBarren() === 1 ? "hortfund-1" : "hortfund", {n:hortBarren(), betrag:chf(hortBarren() * WERTE.hortCHF)})}</span></p>` : ""}
         ${codeKarte("gegenwart")}<button type="button" class="sd-knopf" data-sd-tun="gegenwart">${t("zeitsprung-los")}</button></div>`;
     el.hidden = false;
   }
@@ -2089,9 +2113,11 @@
     z.kupfer = 0; z.zinn = 0; z.bronze = 0; z.kohle = 0; z.eisen = 0; z.eisenGesamt = 0;
     z.bohnerz = bohnerzFelder();
     delete z.neuLetzt;   // ein «Neu»-Hinweis aus der Bronzezeit gilt nicht mehr
+    const wald = waldZurueck();
     gezeichnet = ""; aufgabeStand = ""; panelStand = ""; speichern(); alles();
     verwandeln();
     melden(t("verwandelt-3", {n:WERTE.platzKelten}), "gut");
+    if (wald) melden(t("wald-zurueck", {n:wald}), "gut");
   }
   function beenden(){
     const z = Z(), hort = hortBarren();
