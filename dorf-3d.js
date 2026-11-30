@@ -1091,9 +1091,8 @@
         if (r() < .5) for (let k = 0; k < 5; k++){ const o = (r() - .5) * .7; schilf.push([mx + ux * .05 - uz * o, .26, mz + uz * .05 + ux * o, .9 + r() * .6, r() * 6]); }
       }
     }
-    const grasStellen = (o, [x, y, z, sc, rr]) => { o.position.set(x, y + .06 * sc, z); o.scale.setScalar(sc); o.rotation.set((rr % 1) * .4 - .2, rr, (rr % .5) * .5 - .12); };
-    instanzen(dekoGruppe, grasGeo, mat.gras, gras, grasStellen, false);
-    instanzen(dekoGruppe, grasGeo, mat.grasHell, grasHell, grasStellen, false);
+    // Grasbüschel (kleine grüne Kegel) bewusst nicht mehr gezeichnet – wirkten wie Miniatur-Tannen (Matty 30.11.);
+    // die Listen bleiben, damit die übrigen Bodendetails gleich verteilt bleiben
     instanzen(dekoGruppe, stumpfGeo, mat.holz, stumpf, (o, [x, y, z, sc]) => { o.position.set(x, y, z); o.scale.setScalar(sc); });
     instanzen(dekoGruppe, schnittGeo, mat.schnitt, stumpf, (o, [x, y, z, sc]) => { o.position.set(x, y + .042 * sc, z); o.scale.setScalar(sc); }, false);
     instanzen(dekoGruppe, steinGeo, mat.stein, steine, (o, [x, y, z, sc, rr]) => { o.position.set(x, y, z); o.scale.set(sc * 1.3, sc * .7, sc); o.rotation.y = rr; });
