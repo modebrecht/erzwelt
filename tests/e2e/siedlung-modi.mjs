@@ -42,6 +42,14 @@ const steg = await page.evaluate(i => { const A = __erzweltSiedlung, z = S.siedl
 assert.equal(steg.geb, 'steg'); assert.ok(steg.wasser && steg.mehr > ufer.vorher, 'Einbaum: Wasser befahrbar, mehr erreichbar');
 assert.equal(steg.pruef, true); assert.equal(steg.bild, true);
 
+// Handelsplatz: nach dem Karren die Verbesserung «Händler mit Boot» (Uluburun) – Zinn kommt schneller
+const handel = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.holz = 100; z.bronze = 20; z.upg = {...(z.upg || {}), wagen:true};
+  const i = [...A.erreicht()].find(k => z.typ[k] === 'l' && !z.geb[k]); z.geb[i] = 'handel'; A.tun('abwaehlen'); A.feldTippen(i); return i; });
+assert.match(await page.locator('.sd-panel .sd-upg').first().textContent(), /Händler mit Boot.*Uluburun/s);
+await page.locator('.sd-panel [data-sd-tun="upg"][data-wert="boot"]').click();
+assert.deepEqual(await page.evaluate(() => [S.siedlung.upg.boot, Math.round(S.siedlung.holz), S.siedlung.bronze]), [true, 60, 15]);
+assert.match(await page.evaluate(() => textVon('geschichte.bronze.t2')), /Uluburun.*10 Tonnen Kupfer und 1 Tonne Zinn/);
+
 // Kapitel «Bronze» kostet auch hier 1 Barren; nach dem Zeitsprung zeigt «Im Spiel» das eigene Dorf
 await page.evaluate(() => { S.siedlung.barren = 1; __erzweltGeschichte.kapitelZeigen('bronze'); });
 await page.locator('[data-gs-kaufen="bronze"]').click();

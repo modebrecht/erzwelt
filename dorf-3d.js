@@ -633,7 +633,7 @@
   function aufbauenAusZustand(){
     const s = A().zustand3d(), N = SP() * A().ZE;
     // nur neu aufbauen, wenn sich die Welt geändert hat (Auswahl und Fortschritt laufen pro Bild)
-    const schluessel = s.typ + JSON.stringify(s.geb) + s.sicht.size + "|" + s.epoche + "|" + (s.wild ? s.wild.i + s.wild.art : "") + "|" + (s.kunde ? s.kunde.ziel : "") + "|" + s.leute;
+    const schluessel = s.typ + JSON.stringify(s.geb) + s.sicht.size + "|" + s.epoche + "|" + (s.wild ? s.wild.i + s.wild.art : "") + "|" + (s.kunde ? s.kunde.ziel : "") + "|" + s.leute + "|" + (s.upg?.boot ? 1 : 0);
     if (schluessel === stand3d) return;
     stand3d = schluessel;
     // Gelände
@@ -738,17 +738,23 @@
     }
     // Gebäude (nur geänderte neu)
     const soll = new Map();
-    for (const [k, g] of Object.entries(s.geb)){ const i = +k; if (!s.sicht.has(i)) continue; soll.set(i, A().bild(i)); }
+    for (const [k, g] of Object.entries(s.geb)){ const i = +k; if (!s.sicht.has(i)) continue; soll.set(i, A().bild(i) + (g === "handel" && s.upg?.boot ? "+boot" : "")); }
     for (let i = 0; i < N; i++){ if (s.typ[i] === "h" && s.sicht.has(i) && !s.geb[i]) soll.set(i, "hasel"); }
     if (s.wild && s.sicht.has(s.wild.i)) soll.set(s.wild.i, "wild:" + (soll.get(s.wild.i) || ""));
     for (const [i, e] of gebaut){ if (soll.get(i) !== e.art){ gebGruppe.remove(e.obj); gebaut.delete(i); } }
     const neuGebaut = [...soll].filter(([i, art]) => !gebaut.has(i) && !art.startsWith("wild:") && art !== "hasel").length;
     for (const [i, art] of soll){
       if (gebaut.has(i)) continue;
-      const p = pos(i), b = hoehe[i], basis = art.replace(/^wild:/, "");
+      const p = pos(i), b = hoehe[i], basis = art.replace(/^wild:/, "").replace(/\+boot$/, "");
       const obj = new THREE.Group();
       const teil = basis === "huette" ? huette(false, false) : basis === "blockhaus" ? huette(false, true) : basis === "pfahlbau" ? huette(true, false)
         : basis === "hasel" ? hasel() : BAU[basis] ? BAU[basis]() : basis ? huette(false, false) : null;
+      // Händler mit Boot: Handelsboot auf Rollen neben dem Stand, mit Zinnbarren beladen
+      if (teil && art.endsWith("+boot")){
+        const boot = einbaum(); boot.scale.set(1.4, 1.2, 1.15); boot.position.set(-.5, .08, .3); boot.rotation.y = .5; teil.add(boot);
+        for (const z of [.05, .5]){ const rolle = zyl(.03, .03, .34, 6, mat.stamm); rolle.rotation.z = Math.PI / 2; rolle.position.set(-.5 + Math.sin(.5) * (z - .3), .03, z); teil.add(rolle); }
+        for (let k = 0; k < 3; k++){ const b = box(.08, .03, .05, mat.zinn); b.position.set(-.5 + Math.sin(.5) * (k * .12 - .12), .15, .3 + Math.cos(.5) * (k * .12 - .12)); b.rotation.y = .5; teil.add(b); }
+      }
       if (teil){ verschmelzen(teil);
         // Steg zeigt zum Wasser; sonst etwas zufällig gedreht
         const wj = basis === "steg" ? A().nachbarn(i).find(j => s.typ[j] === "b") : undefined;

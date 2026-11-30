@@ -77,6 +77,7 @@
     {id:"feuersetzen", geb:"mine", ep:2, kosten:{holz:30}},
     {id:"blasebalg", geb:"ofen", ep:2, kosten:{bronze:10}},
     {id:"wagen", geb:"handel", ep:2, kosten:{bronze:10}},
+    {id:"boot", geb:"handel", ep:2, kosten:{holz:40, bronze:5}, nach:"wagen"},
     {id:"salz", geb:"raeucher", ep:2, kosten:{barren:1}}
   ];
   // Schwierigkeit (Matty, 29.11.2026): Startvorrat, Verbrauch, Wachsen; Feuerholz im Winter +50 % / +100 % / +200 %
@@ -213,7 +214,8 @@
   const jagdAnteil = i => Math.min(1, waldUm(i) / WERTE.jaegerWald);
   const hat = (id, extra) => extra === id || !!(Z().upg || {})[id];
   const mal = (id, extra) => hat(id, extra) ? WERTE.upgFaktor : 1;
-  const handelS = extra => WERTE.handelS / mal("wagen", extra);
+  // Händler: Karren (+50 %) und Boot (+50 %) bringen Zinn schneller
+  const handelS = extra => WERTE.handelS / mal("wagen", extra) / mal("boot", extra);
   // Ertrag eines besetzten Gebäudes pro Sekunde (extra = angenommene Verbesserung für die Vorschau)
   function ertrag(i, extra, sommer){
     const g = geb(i);
@@ -1865,7 +1867,7 @@
     const z = Z(), err = erreicht();
     return {err, typ:z.typ, geb:z.geb, sicht:heute ? new Set(Array.from({length:N}, (_, k) => k)) : sichtbar(err), epoche:z.epoche, heute, besuch,
       wild, kunde:z.kunde, auswahl, liste:z.liste, arbeit:z.arbeit, winter:istWinter(), leute:z.leute, seed:z.seed,
-      sammelbar:i => sammelbar(i, err) && nussBereit(i), kann:i => faellbar(i, err) || baubar(i, err) || minebar(i, err), zeiger:zeiger().felder, jahr:jahrLaeuft() ? imJahr() / WERTE.sommerS : -1,
+      sammelbar:i => sammelbar(i, err) && nussBereit(i), kann:i => faellbar(i, err) || baubar(i, err) || minebar(i, err), zeiger:zeiger().felder, upg:z.upg || {}, jahr:jahrLaeuft() ? imJahr() / WERTE.sommerS : -1,
       ...(() => { const p = personal(); return {besetzt:[...p.besetzt], frei:p.frei}; })()};
   }
   window.__erzweltSiedlung = {version:VERSION, werte:WERTE, zustand3d, zeiger:() => zeiger(), bauListe:() => bauListe(), bild:i => bild(i), pfahlbau:i => istPfahlbau(i), START, SP, ZE, pruefen, starten, neu, neueKarte, erreicht:() => erreicht(), personal:() => personal(),
