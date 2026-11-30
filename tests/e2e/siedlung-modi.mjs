@@ -192,6 +192,68 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
   await ez.close();
 }
 
+// Industrialisierung mit Code FB6RK (vierte Lektion): Wasserrad nur am Ufer, Spinnerei braucht Kraft (Winter: Bach gefroren),
+// Garn verkaufen → Franken, Kontor kauft Baumwolle, Bahnhof doppelt so schnell, Dampfmaschine mit Kohle, Schule, Arbeiterhäuser
+{
+  const ir = await (await browser.newContext({viewport:{width:360, height:780}, reducedMotion:'reduce'})).newPage();
+  ir.on('pageerror', e => errors.push(String(e)));
+  await ir.goto(process.env.ERZWELT_URL || 'http://127.0.0.1:4173/index.html');
+  await ir.locator('#spielmenue-neu').click();
+  if (await ir.locator('#bilder-intro').isVisible()) await ir.keyboard.press('Escape');
+  await ir.locator('.sd-startwahl').evaluate(d => { d.open = true; });
+  await ir.locator('.sd-code input').fill('fb6rk');
+  await ir.locator('.sd-code-einloesen').click();
+  await ir.getByRole('button', {name:/Einfach/}).filter({visible:true}).first().click();
+  await ir.waitForFunction(() => !document.getElementById('siedlung')?.hidden);
+  await ir.locator('[data-sd-tun="name-los"]').click();
+  const start = await ir.evaluate(() => { const z = S.siedlung, A = __erzweltSiedlung;
+    return {epoche:z.epoche, start:z.start, schritt:A.aktuellerSchritt(), bw:z.baumwolle, fr:z.franken, alt:Object.values(z.geb).some(g => ['mine', 'ofen', 'grube', 'koehler', 'rennofen'].includes(g)),
+      pruef:A.pruefen(JSON.parse(JSON.stringify(z))), chips:[...document.querySelectorAll('.sd-metall .sd-wert')].filter(e => !e.hidden).map(e => e.className.split(' ').pop()), eisenFrei:__erzweltGeschichte.erreichbar('eisen')}; });
+  assert.deepEqual(start, {epoche:4, start:4, schritt:'wasserrad', bw:25, fr:20, alt:false, pruef:true, chips:['sd-baumwolle', 'sd-franken'], eisenFrei:true});
+  // Platz schaffen und bauen (Hilfsfunktion im Seitenkontext)
+  await ir.evaluate(() => { window.__bauTest = (g, bedingung = () => true) => { const A = __erzweltSiedlung, z = S.siedlung; z.holz = 150;
+    let f = [...A.erreicht()].find(i => 'lg'.includes(z.typ[i]) && !z.geb[i] && bedingung(i));
+    if (f === undefined){ f = [...Array(A.N).keys()].find(i => 'wd'.includes(z.typ[i]) && A.nachbarn(i).some(j => A.erreicht().has(j)) && bedingung(i)); const t = [...z.typ]; t[f] = 'l'; z.typ = t.join(''); }
+    A.tun('abwaehlen'); A.feldTippen(f); const da = !!document.querySelector(`.sd-bau[data-wert="${g}"]`); A.tun('bauen', g); A.tun('abwaehlen'); return {f, da, gebaut:z.geb[f] === g}; }; });
+  const amBach = 'i => __erzweltSiedlung.nachbarn(i).some(j => S.siedlung.typ[j] === "b")';
+  const weg = await ir.evaluate(b => window.__bauTest('wasserrad', i => !eval(b)(i)), amBach);
+  assert.deepEqual([weg.da, weg.gebaut], [false, false], 'Wasserrad nur am Bach');
+  const rad = await ir.evaluate(b => window.__bauTest('wasserrad', eval(b)), amBach);
+  assert.deepEqual([rad.da, rad.gebaut], [true, true]);
+  assert.equal(await ir.evaluate(() => __erzweltSiedlung.aktuellerSchritt()), 'spinnerei');
+  assert.equal((await ir.evaluate(() => window.__bauTest('spinnerei'))).gebaut, true);
+  // Spinnerei: Sommer → Garn; Winter → Bach gefroren, steht still
+  const spinnen = await ir.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.leute = Math.max(z.leute, 30);
+    const lauf = (jahr, s) => { z.jahr = jahr; z.garn = 0; z.baumwolle = 20; z.nahrung = 99; z.wasser = 99; for (let k = 0; k < s; k++) A.schritt(1); return Math.round(z.garn * 10) / 10; };
+    return {sommer:lauf(0, 20), winter:lauf(95, 20)}; });
+  assert.ok(spinnen.sommer >= 5, 'Spinnerei macht im Sommer Garn: ' + spinnen.sommer);
+  assert.equal(spinnen.winter, 0, 'Im Winter steht das Wasserrad');
+  // Garn verkaufen: Knopf mit grünem Preis, +30 Fr. pro 10 Garn
+  await ir.evaluate(() => { S.siedlung.garn = 20; S.siedlung.jahr = 0; });
+  await ir.locator('.sd-aufgabe [data-sd-tun="garn-verkaufen"]:not([disabled])').click();
+  assert.deepEqual(await ir.evaluate(() => [S.siedlung.franken, S.siedlung.frankenGesamt, Math.floor(S.siedlung.garn), __erzweltSiedlung.aktuellerSchritt()]), [50, 30, 10, 'kontor']);
+  // Kontor: verkauft Garn von selbst, kauft Baumwolle (alle 5 s); mit Bahnhof doppelt so schnell
+  assert.equal((await ir.evaluate(() => window.__bauTest('kontor'))).gebaut, true);
+  const handel = await ir.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung;
+    // Baumwolle immer leer halten: gezählt wird, wie oft das Kontor in 20 s einkauft (je 15 Fr.)
+    const lauf = s => { z.franken = 400; z.garn = 25; z.jahr = 95; for (let k = 0; k < s; k++){ z.baumwolle = 0; z.nahrung = 99; z.wasser = 99; A.schritt(1); } return Math.round((400 + 25 * 3 - z.franken) / 15); };
+    const ohne = lauf(20); window.__bauTest('bahnhof'); const mit = lauf(20); return {ohne, mit, schritt:A.aktuellerSchritt()}; });
+  assert.ok(handel.ohne >= 3 && handel.ohne <= 5, 'Kontor: etwa alle 5 s ein Einkauf: ' + handel.ohne);
+  assert.ok(handel.mit >= handel.ohne * 1.6, 'Mit Bahnhof doppelt so schnell: ' + JSON.stringify(handel));
+  assert.equal(handel.schritt, 'dampf');
+  // Dampfmaschine: läuft mit Kohle (Kontor + Bahn liefern), auch im Winter
+  assert.equal((await ir.evaluate(() => window.__bauTest('dampf'))).gebaut, true);
+  const dampf = await ir.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.jahr = 95; z.kohle = 0; z.franken = 200; z.garn = 0; z.baumwolle = 20;
+    for (let k = 0; k < 20; k++){ z.nahrung = 99; z.wasser = 99; A.schritt(1); } return {kohle:z.kohle > 0, garn:z.garn > 0, schritt:A.aktuellerSchritt(), chips:[...document.querySelectorAll('.sd-metall .sd-wert')].filter(e => !e.hidden).map(e => e.className.split(' ').pop())}; });
+  assert.deepEqual(dampf, {kohle:true, garn:true, schritt:'schule', chips:['sd-baumwolle', 'sd-garn', 'sd-franken', 'sd-kohle']});
+  // Schule → Wachsen bis 75 (Arbeiterhaus: 15 Plätze)
+  assert.equal((await ir.evaluate(() => window.__bauTest('schule'))).gebaut, true);
+  const ende = await ir.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; const vor = +document.querySelector('[data-sd="leute"]').textContent.split('/')[1];
+    window.__bauTest('huette'); return {schritt:A.aktuellerSchritt(), plus:+document.querySelector('[data-sd="leute"]').textContent.split('/')[1] - vor, bild:!!document.querySelector('.sd-geb-bild[data-bild="arbeiterhaus"]')}; });
+  assert.deepEqual(ende, {schritt:'wachsen4', plus:15, bild:true});
+  await ir.close();
+}
+
 assert.deepEqual(errors, []);
 await browser.close();
-console.log('PASS Spielmodi: Start-Wahl mit 3 Modi, Eisenzeit (Bohnerz, Köhlerei, Rennofen, Schmiede, Niederwald), Bronzezeit-Start (Dorf, Blockhäuser, Bronze ohne Ötzi), Kapitel «Im Spiel» (Dorf, Kolwezi, Expedition), Denkfragen');
+console.log('PASS Spielmodi: Start-Wahl mit 3 Modi, Eisenzeit (Bohnerz, Köhlerei, Rennofen, Schmiede, Niederwald), Industrialisierung (Wasserrad, Spinnerei, Kontor, Bahn, Dampf, Schule), Bronzezeit-Start (Dorf, Blockhäuser, Bronze ohne Ötzi), Kapitel «Im Spiel» (Dorf, Kolwezi, Expedition), Denkfragen');

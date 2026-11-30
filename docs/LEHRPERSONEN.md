@@ -18,7 +18,9 @@ Zwischen den Zeiten erklären kurze Geschichtskapitel (Ötzi, Bronze, Eisen …)
 | 2 Bronzezeit | Weg zum Kupfererz fällen, Mine, Schmelzofen, Handelsplatz (Zinn von weit her), Bronze giessen, Dorf auf 27 Leute (Blockhaus für 8) | 12–16 min (Testlauf ohne Pausen: 10 min) |
 | Zeitreise | Zeitstrahl bis zur Eisenzeit (Salz aus Hallstatt, Eisen) | 2 min |
 | 3 Eisenzeit | Kelten: Bohnerz im Westtal finden (Kundschafter, Brücke), Erzgrube, Köhlerei (Holzkohle frisst Wald), Rennofen, Schmiede, Eisenaxt, Niederwald, Dorf auf 35 Leute (Pfostenhaus für 10), Kapitel «Eisen» | 12–16 min (Testlauf ohne Pausen: 11–13 min) |
-| Zeitreise | Zeitstrahl bis heute (Kelten, Römer, Buchdruck, Dampfmaschine, Smartphone) | 2 min |
+| Zeitreise | Zeitstrahl bis 1850 (Kelten, Römer, Buchdruck, Dampfmaschine, erste Eisenbahn) | 2 min |
+| 4 Industrialisierung | Schweiz um 1850–1880: Wasserrad am Bach (friert im Winter), Spinnerei (Baumwolle → Garn), Garn verkaufen (zum ersten Mal Geld: Franken), Kontor (kauft Baumwolle aus Übersee, Nahrung, Holz), Bahnhof, Dampfmaschine mit Kohle, Schule (Fabrikgesetz 1877 gegen Kinderarbeit), Dorf auf 75 Leute (Arbeiterhaus für 15) | 12–16 min (Testlauf ohne Pausen: 13–14 min) |
+| Zeitreise | Zeitstrahl bis heute (Gotthardbahn, Mondlandung, Smartphone) | 2 min |
 | 4 Gegenwart | Firma mit Startkapital; Schiff zu einem Kontinent schicken, Minen und Fabrik aufbauen, Ladekabel verkaufen | ab 1 Lektion, offen |
 
 Jede Epoche passt in etwa eine halbe Lektion; mit den Codes kann jede Lektion bei einer anderen Zeit beginnen. Die Gegenwart ist offen und eignet sich für
@@ -36,6 +38,7 @@ Ein neues Spiel beginnt immer in der Steinzeit. Wer eine Zeit abschliesst, sieht
 |---|---|
 | **BZ7KQ** | Bronzezeit |
 | **EZ5HT** | Eisenzeit |
+| **FB6RK** | Industrialisierung |
 | **GW4XR** | Gegenwart |
 
 Eingabe: Neues Spiel → bei der Schwierigkeit unten «Code eingeben (später einsteigen)».

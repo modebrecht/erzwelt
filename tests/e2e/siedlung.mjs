@@ -341,11 +341,28 @@ assert.equal(await page.locator('[data-gs-kaufen="eisen"]').count(), 0, 'Eisen-K
 await page.locator('[data-gs-antwort="eisen"][data-nr="1"]').click();
 await page.locator('#lupe .xzu').click();
 
-// Zeitsprung → Gegenwart: Siedlung weg, Hauptspiel läuft, Tutorial bei Schritt 1
+// Zeitsprung → Industrialisierung: Fragen, Code FB6RK, Arbeiterhäuser (15), Kirche als Dorfmitte, Erzgrube/Köhler/Ofen weg
 await page.waitForFunction(() => __erzweltSiedlung.aktuellerSchritt() === 'fertig3');
 await page.locator('.sd-aufgabe [data-sd-tun="zeitsprung"]').click();
 await fragen(3);
-assert.deepEqual(await page.evaluate(() => S.siedlung.fragen), {1:[false, true, true], 2:[true, true, true], 3:[true, true, true]});
+assert.match(await page.locator('.sd-zeitsprung .sd-code-karte').textContent(), /FB6RK/);
+await page.locator('[data-sd-tun="industrie-los"]').click();
+const indus = await page.evaluate(() => { const z = S.siedlung, A = __erzweltSiedlung, h = Object.values(z.geb).filter(g => g === 'huette').length;
+  return {epoche:z.epoche, schritt:A.aktuellerSchritt(), alt:Object.values(z.geb).filter(g => ['grube', 'koehler', 'rennofen', 'handel'].includes(g)).length, bw:z.baumwolle, fr:z.franken,
+    platz:+document.querySelector('[data-sd="leute"]').textContent.split('/')[1] === 3 + 15 * h, kirche:!!document.querySelector('.sd-geb-bild[data-bild="kirche"]'), pruef:A.pruefen(JSON.parse(JSON.stringify(z)))}; });
+assert.deepEqual(indus, {epoche:4, schritt:'wasserrad', alt:0, bw:25, fr:20, platz:true, kirche:true, pruef:true});
+// Industrialisierung im Schnelldurchlauf (Einzelheiten: siedlung-modi.mjs)
+await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung;
+  for (const g of ['wasserrad', 'spinnerei', 'kontor', 'bahnhof', 'dampf', 'schule']){ let i = [...A.erreicht()].find(i => 'lg'.includes(z.typ[i]) && !z.geb[i]);
+    if (i === undefined){ i = [...Array(A.N).keys()].find(j => 'wd'.includes(z.typ[j]) && A.nachbarn(j).some(k => A.erreicht().has(k))); const t = [...z.typ]; t[i] = 'l'; z.typ = t.join(''); }
+    z.geb[i] = g; }
+  z.frankenGesamt = 40; z.maxLeute = 75; });
+await page.waitForFunction(() => __erzweltSiedlung.aktuellerSchritt() === 'fertig4');
+
+// Zeitsprung → Gegenwart: Siedlung weg, Hauptspiel läuft, Tutorial bei Schritt 1
+await page.locator('.sd-aufgabe [data-sd-tun="zeitsprung"]').click();
+await fragen(3);
+assert.deepEqual(await page.evaluate(() => S.siedlung.fragen), {1:[false, true, true], 2:[true, true, true], 3:[true, true, true], 4:[true, true, true]});
 // Hortfund: übrige Barren werden in der Gegenwart zu Geld (je CHF 5000)
 assert.match(await page.locator('.sd-hort').textContent(), /4 übrigen Barren.*20.000/s);
 const kasseVor = await page.evaluate(() => S.kasse);
@@ -431,13 +448,13 @@ await page.waitForFunction(() => !document.getElementById('siedlung').hidden);
 const holzBesuch = await page.evaluate(() => S.siedlung.holz);
 await page.waitForTimeout(1200);
 assert.equal(await page.evaluate(() => S.siedlung.holz), holzBesuch, 'Im Besuch läuft nichts');
-// Damals / heute: gleicher Ort, heutiges Dorf (Feuer → Kirche, Mine → Museum)
+// Damals / heute: gleicher Ort, heutiges Dorf (Feuer → Kirche, Spinnerei → Museum)
 await page.locator('.sd-aufgabe [data-sd-tun="heute"]').click();
 await page.waitForFunction(() => document.querySelector('.sd-geb-bild[data-bild="kirche"]') && document.querySelector('.sd-geb-bild[data-bild="museum"]'));
 assert.equal(await page.locator('.sd-geb-bild[data-bild="huette"], .sd-geb-bild[data-bild="blockhaus"], .sd-geb-bild[data-bild="keltenhaus"]').count(), 0);
 assert.match(await page.locator('.sd-panel').textContent(), /Savognin/);
 await page.locator('.sd-aufgabe [data-sd-tun="damals"]').click();
-await page.waitForFunction(() => document.querySelector('.sd-geb-bild[data-bild="feuer"]'));
+await page.waitForFunction(() => document.querySelector('.sd-geb-bild[data-bild="spinnerei"]'));   // damals = Industrialisierung
 await page.locator('.sd-aufgabe [data-sd-tun="besuch-ende"]').click();
 await page.waitForFunction(() => document.getElementById('siedlung').hidden);
 
@@ -446,7 +463,7 @@ const zert = await page.evaluate(() => __erzweltCertificate.report());
 assert.equal(zert.siedlung.leute >= 3, true);
 assert.deepEqual(zert.erkundet, ['Europa', 'Afrika']);
 assert.equal(zert.kapitel.n, 3);
-assert.deepEqual(zert.siedlung.fragen, [false, true, true, true, true, true, true, true, true]);
+assert.deepEqual(zert.siedlung.fragen, [false, true, true, true, true, true, true, true, true, true, true, true]);
 assert.deepEqual([zert.siedlung.upg, zert.siedlung.barren, zert.siedlung.eisen], [6, 6, 10], 'Eimer (Aufgabe «Verbessern») + Bogen, Hund, Rind, Pflug + Niederwald');
 
 assert.deepEqual(errors, []);
