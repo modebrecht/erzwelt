@@ -45,7 +45,7 @@
 
   /* ---------- Farben und Materialien ---------- */
   const FARBEN = {
-    sommer:{l:"#c9ab6e", g:"#86b552", w:"#5f9441", d:"#4c7f37", b:"#3d86b6", f:"#8d969b", e:"#8d969b", h:"#7fae55", nebel:"#d3dfe5", nadel:["#24572b", "#2f6d33", "#3f863d"], laub:"#4f9a3c", himmel:"#a9cbd8"},
+    sommer:{l:"#a3ab62", g:"#86b552", w:"#5f9441", d:"#4c7f37", b:"#3d86b6", f:"#8d969b", e:"#8d969b", h:"#7fae55", nebel:"#d3dfe5", nadel:["#24572b", "#2f6d33", "#3f863d"], laub:"#4f9a3c", himmel:"#a9cbd8"},
     winter:{l:"#e9edf0", g:"#eef2f4", w:"#e4ebee", d:"#dde5e9", b:"#4d8fb8", f:"#c9d1d6", e:"#c9d1d6", h:"#e4ebee", nebel:"#e1e9ed", nadel:["#3b6a48", "#47784f", "#5a8a5c"], laub:"#9aa58f", himmel:"#c9dbe3"}
   };
   const HOEHE = {l:.34, g:.36, w:.38, d:.4, b:.16, f:.5, e:.5, h:.38};
@@ -58,7 +58,7 @@
       stein:M("#9aa3a8"), steinDunkel:M("#7d868b"), tuer:M("#3d2614"), ernte:M("#e3b94f"), erde:M("#8a5f37"), schaf:M("#f4efe4"), kopf:M("#3d332b"),
       erz:M("#2fae74", {emissive:"#0d4a2c", emissiveIntensity:.6, roughness:.4}), schnee:M("#f6f9fb"), gras:M("#6f9a3e"), blume:M("#f3e17a", {flatShading:false}),
       schnitt:M("#e0bb84"), grasHell:M("#9bbd4f"), blumeRot:M("#e0786a", {flatShading:false}), busch:M("#4b8a37"), fleck:M("#a98b57"),
-      sand:M("#e6d4a2"), steinHell:M("#b9b6ad"), schilf:M("#6d8a3c"), farn:M("#4f8a34"), moos:M("#3f7030"), pilz:M("#c8553d", {flatShading:false}),
+      sand:M("#e6d4a2"), steinHell:M("#b9b6ad"), schilf:M("#6d8a3c"), farn:M("#4f8a34"), platz:M("#b0915d"), pfad:M("#a3845a"), moos:M("#3f7030"), pilz:M("#c8553d", {flatShading:false}),
       gischt:new THREE.MeshBasicMaterial({color:lin("#ffffff"), transparent:true, opacity:.5, depthWrite:false}), kupfer:M("#cc7a45"), zinn:M("#aeb6bb"), ofen:M("#b5683a"), rot:M("#c9473f"), stoff:M("#e8e1cf"), nuss:M("#b98a4a"), reh:M("#a86b3c"),
       halm:M("#a9a447"), aehre:M("#e8c35a"), fell:M("#c99a62"), fellDunkel:M("#7b5132"), fellMittel:M("#a8784a"), fellBahn:M("#c99a62", {side:THREE.DoubleSide}), fellBahn2:M("#9c6d42", {side:THREE.DoubleSide}), lehm:M("#b08458"), lehmHell:M("#cfae80"), rinde:M("#5d4632"),
       fisch:M("#8f6236", {roughness:.6}), fischBauch:M("#c39a62", {roughness:.6}), fleisch:M("#8f3d2c"), tanne:M("#3d6b37"),
@@ -897,13 +897,22 @@
     const c = new THREE.CylinderGeometry(d * .45, d, l, 4); c.translate(0, l / 2, 0); c.rotateZ(k); c.rotateY(a); c.translate(0, -.2 + (j ? .06 + (j % 3) * .05 : 0), 0); return c; }));
   // Waldboden: Farn (fünf flache Wedel), Pilz (Hut, Stiel), Totholz
   const farnGeo = vereinen([0, 1, 2, 3, 4].map(k => { const w = new THREE.ConeGeometry(.035, .2, 3); w.scale(1, 1, .25); w.translate(0, .1, 0); w.rotateZ(1.05); w.rotateY(k / 5 * Math.PI * 2 + .3); return w; }));
+  const platzGeo = new THREE.CircleGeometry(.7, 11).rotateX(-Math.PI / 2), pfadGeo = new THREE.PlaneGeometry(.26, .13).rotateX(-Math.PI / 2);
+  // Feld unter einem Punkt (Sechseck-Raster wie pos())
+  function feldBeiPunkt(x, z){
+    const r = Math.round((z + 1.5 * R * 9) / (1.5 * R)), c = Math.round((x + W3 * 3.75) / W3 - .5 * (r & 1));
+    let best = -1, bd = 9;
+    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++){ const rr = r + dr, cc = c + dc; if (rr < 0 || cc < 0 || cc >= SP() || rr >= A().ZE) continue;
+      const i = rr * SP() + cc, q = pos(i), d = Math.hypot(q.x - x, q.z - z); if (d < bd){ bd = d; best = i; } }
+    return best;
+  }
   const pilzHutGeo = new THREE.SphereGeometry(.03, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2), pilzStielGeo = new THREE.CylinderGeometry(.009, .012, .045, 5);
   const totholzGeo = new THREE.CylinderGeometry(.045, .05, .5, 6).rotateZ(Math.PI / 2);
   const grasGeo = new THREE.ConeGeometry(.035, .14, 4), stumpfGeo = new THREE.CylinderGeometry(.08, .1, .08, 8), schnittGeo = new THREE.CylinderGeometry(.075, .075, .005, 8);
   const buschGeo = new THREE.IcosahedronGeometry(.13, 0), fleckGeo = new THREE.CircleGeometry(.16, 9).rotateX(-Math.PI / 2);
   const sandGeo = new THREE.BoxGeometry(.98, .01, .2), gischtGeo = new THREE.PlaneGeometry(1.02, .13).rotateX(-Math.PI / 2);
   const steinGeo = new THREE.DodecahedronGeometry(.06, 0), blumeGeo = new THREE.SphereGeometry(.025, 6, 4), kappeGeo = new THREE.ConeGeometry(.16, .18, 7);
-  let schneeKappen = null, laubMesh = null, aesteMesh = null, pilzHut = null;
+  let schneeKappen = null, laubMesh = null, aesteMesh = null, pilzHut = null, nurSommer = [];
   const hoehe = [];
 
   let stand3d = "";
@@ -959,7 +968,21 @@
     // Bodendetails: Gras in zwei Tönen, Blumen, Büsche, Erdflecken, wenige Stümpfe, Steingruppen
     leeren(dekoGruppe);
     const gras = [], grasHell = [], stumpf = [], steine = [], blumen = [], blumenRot = [], busch = [], erde = [];
-    const sand = [], kiesel = [], schilf = [], gischt = [], farn = [], pilze = [], totholz = [], moos = [];
+    const sand = [], kiesel = [], schilf = [], gischt = [], farn = [], pilze = [], totholz = [], moos = [], plaetze = [], pfade = [];
+    // Festgetretene Plätze unter den Gebäuden und Trampelpfade vom Feuer zu jedem Gebäude (nur über offenes Land)
+    const feuerP = pos(START()), offen = j => j >= 0 && s.sicht.has(j) && "lgh".includes(s.typ[j]);
+    for (const [k, g] of Object.entries(s.geb)){
+      const i = +k; if (!s.sicht.has(i) || g === "bruecke" || g === "steg") continue;
+      const r = zufall(s.seed + i * 5), p = pos(i);
+      plaetze.push([p.x, hoehe[i] + .0025, p.z, i === START() ? 1.05 : .95, r() * 6]);
+      if (i === START()) continue;
+      const dx = p.x - feuerP.x, dz = p.z - feuerP.z, d = Math.hypot(dx, dz), w = Math.atan2(-dz, dx), n = Math.ceil(d / .2);
+      for (let k2 = 1; k2 < n; k2++){
+        const f = k2 / n, kr = Math.sin(f * Math.PI) * (r() - .5) * .25, x = feuerP.x + dx * f - dz / d * kr, z = feuerP.z + dz * f + dx / d * kr, j = feldBeiPunkt(x, z);
+        if (!offen(j) || (s.geb[j] && j !== i && Math.hypot(x - pos(j).x, z - pos(j).z) < .5)) continue;
+        pfade.push([x, hoehe[j] + .004, z, w + (r() - .5) * .3, .8 + r() * .4]);
+      }
+    }
     for (let i = 0; i < N; i++){
       const t = s.typ[i]; if (!s.sicht.has(i)) continue;
       const r = zufall(s.seed + i * 17), p = pos(i), b = hoehe[i], bebaut = !!s.geb[i];
@@ -1004,19 +1027,23 @@
     instanzen(dekoGruppe, stumpfGeo, mat.holz, stumpf, (o, [x, y, z, sc]) => { o.position.set(x, y, z); o.scale.setScalar(sc); });
     instanzen(dekoGruppe, schnittGeo, mat.schnitt, stumpf, (o, [x, y, z, sc]) => { o.position.set(x, y + .042 * sc, z); o.scale.setScalar(sc); }, false);
     instanzen(dekoGruppe, steinGeo, mat.stein, steine, (o, [x, y, z, sc, rr]) => { o.position.set(x, y, z); o.scale.set(sc * 1.3, sc * .7, sc); o.rotation.y = rr; });
-    instanzen(dekoGruppe, blumeGeo, mat.blume, blumen, (o, [x, y, z]) => { o.position.set(x, y + .05, z); }, false);
-    instanzen(dekoGruppe, blumeGeo, mat.blumeRot, blumenRot, (o, [x, y, z]) => { o.position.set(x, y + .05, z); }, false);
+    // Blumen und Pilze nur ohne Schnee
+    nurSommer = [instanzen(dekoGruppe, blumeGeo, mat.blume, blumen, (o, [x, y, z]) => { o.position.set(x, y + .05, z); }, false),
+      instanzen(dekoGruppe, blumeGeo, mat.blumeRot, blumenRot, (o, [x, y, z]) => { o.position.set(x, y + .05, z); }, false)].filter(Boolean);
     instanzen(dekoGruppe, buschGeo, mat.busch, busch, (o, [x, y, z, sc, rr]) => { o.position.set(x, y, z); o.scale.set(sc, sc * .7, sc); o.rotation.y = rr; });
     instanzen(dekoGruppe, fleckGeo, mat.fleck, erde, (o, [x, y, z, sc, rr]) => { o.position.set(x, y, z); o.scale.set(sc, 1, sc * .7); o.rotation.y = rr; }, false);
     instanzen(dekoGruppe, sandGeo, mat.sand, sand, (o, [x, y, z, rot]) => { o.position.set(x, y, z); o.rotation.y = rot; }, false);
     instanzen(dekoGruppe, steinGeo, mat.steinHell, kiesel, (o, [x, y, z, sc, rr]) => { o.position.set(x, y, z); o.scale.set(sc * 1.2, sc * .6, sc); o.rotation.y = rr; }, false);
     instanzen(dekoGruppe, grasGeo, mat.schilf, schilf, (o, [x, y, z, sc, rr]) => { o.position.set(x, y + .12 * sc, z); o.scale.set(sc * .7, sc * 2.4, sc * .7); o.rotation.set(0, rr, (rr % 1) * .2 - .1); }, false);
+    instanzen(dekoGruppe, platzGeo, mat.platz, plaetze, (o, [x, y, z, sc, rr]) => { o.position.set(x, y, z); o.scale.set(sc, 1, sc * .92); o.rotation.y = rr; }, false);
+    instanzen(dekoGruppe, pfadGeo, mat.pfad, pfade, (o, [x, y, z, w, sc]) => { o.position.set(x, y, z); o.rotation.y = w; o.scale.set(1, 1, sc); }, false);
     instanzen(dekoGruppe, farnGeo, mat.farn, farn, (o, [x, y, z, sc, rr]) => { o.position.set(x, y + .005, z); o.scale.setScalar(sc); o.rotation.y = rr; }, false, e => .85 + (e[4] % 1) * .3);
     instanzen(dekoGruppe, fleckGeo, mat.moos, moos, (o, [x, y, z, sc, rr]) => { o.position.set(x, y, z); o.scale.set(sc, 1, sc * .8); o.rotation.y = rr; }, false);
     instanzen(dekoGruppe, totholzGeo, mat.stamm, totholz, (o, [x, y, z, sc, rr]) => { o.position.set(x, y, z); o.scale.setScalar(sc); o.rotation.y = rr; });
     instanzen(dekoGruppe, pilzStielGeo, mat.stoff, pilze, (o, [x, y, z, sc]) => { o.position.set(x, y + .022 * sc, z); o.scale.setScalar(sc); }, false);
     pilzHut = instanzen(dekoGruppe, pilzHutGeo, mat.pilz, pilze, (o, [x, y, z, sc]) => { o.position.set(x, y + .04 * sc, z); o.scale.set(sc, sc * .8, sc); }, false);
-    if (pilzHut) pilzHut.visible = !istWinter;
+    if (pilzHut) nurSommer.push(pilzHut);
+    nurSommer.forEach(m => { m.visible = !istWinter; });
     instanzen(dekoGruppe, gischtGeo, mat.gischt, gischt, (o, [x, z, rot]) => { o.position.set(x, .272, z); o.rotation.y = rot; }, false);
     // Berge und Erz
     leeren(bergGruppe);
@@ -1123,8 +1150,8 @@
     nadelMat.forEach((m, k) => m.color.copy(lin(f.nadel[k])));
     if (schneeKappen) schneeKappen.visible = an;
     mat.gras.color.copy(lin(an ? "#c9d4cc" : "#6f9a3e")); mat.grasHell.color.copy(lin(an ? "#dfe6e2" : "#9bbd4f")); mat.busch.color.copy(lin(an ? "#a9b9ad" : "#4b8a37"));
-    mat.fleck.color.copy(lin(an ? "#d5dcdf" : "#a98b57")); mat.farn.color.copy(lin(an ? "#9a8f72" : "#4f8a34")); mat.moos.color.copy(lin(an ? "#dbe2e5" : "#3f7030"));
-    if (pilzHut) pilzHut.visible = !an;
+    mat.fleck.color.copy(lin(an ? "#d5dcdf" : "#a98b57")); mat.farn.color.copy(lin(an ? "#9a8f72" : "#4f8a34")); mat.platz.color.copy(lin(an ? "#d6d3cc" : "#b0915d")); mat.pfad.color.copy(lin(an ? "#cdc7bc" : "#a3845a")); mat.moos.color.copy(lin(an ? "#dbe2e5" : "#3f7030"));
+    nurSommer.forEach(m => { m.visible = !an; });
     if (laubMesh) laubMesh.visible = !an; if (aesteMesh) aesteMesh.visible = an; mat.sand.color.copy(lin(an ? "#e4e9ec" : "#e6d4a2"));
     gebGruppe.traverse(o => { if (o.userData.schnee) o.visible = an; if (o.userData.sommer) o.visible = !an; });
     mat.wasser.color.copy(lin(an ? "#6aa6c9" : "#3f95c9"));
