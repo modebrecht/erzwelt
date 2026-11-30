@@ -32,11 +32,13 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 ## Asset ratings (worst first – a pass replaces from the top)
 | Asset | Kind | Rating | Why |
 |---|---|---|---|
-| 3D-Dorf: Leute (Figuren) | 3D | 5 | Spielfiguren-Stil (Kegel + Kopf), passt zum Brett, aber ohne Kleidung/Werkzeug |
-| 3D-Dorf: Stall, Holzfäller | 3D | 6 | Holzfäller: Holzstapel zu gross neben der Hütte |
+| 3D-Dorf: Holzlager | 3D | 6 | Stämme unter dem Dach zu dick (wirken wie Röhren), Hackklotz gross; nächster Kandidat |
+| 3D-Dorf: Leute (Figuren) | 3D | 7 | Pass 6c (30.11.): Kleid mit Gürtel und Tasche, Arme und Beine bewegen sich, 4 Frisuren (lang, Knoten, Bart, Zopf), Augen; Winter: Fellmantel in hellen/dunklen Streifen und Fellmütze wie Ötzi; Werkzeug je Arbeit (Steinbeil, Grabstock, Krug, Bogen); sitzen auf den Stämmen am Feuer, paddeln im Einbaum (vorher 5: Kegel + Kopf). Glieder noch aus einem Stück |
+| 3D-Dorf: Tiere | 3D | 7 | Pass 6c: Schaf, Ziege, Rind, Reh, Wildschwein, Steinbock, Hund als eigene Modelle; Wild steht vorne auf dem Feld (vorher Kiste, oft hinter Bäumen) |
+| 3D-Dorf: Stall, Holzfäller | 3D | 7 | Pass 6c: Stall = Unterstand mit Pultdach und Flechtwand, Pferch mit Flechtzaun, Heu, Trog, Schafe und Ziegen, Rind nach der Verbesserung; Holzfäller = Scheiterbeige aus gespaltenem Holz, gefällter Stamm, kleiner Hackklotz, Keile (vorher 6) |
 | 3D-Dorf: Feuer | 3D | 7 | Pass 6b (30.11.): gedrehte Flammenzungen in drei Farben (bewegt), Scheiter-Pyramide mit verkohlten Enden, Glut, Bratspiess, Sitzstämme (vorher 5) |
 | 3D-Dorf: Brunnen | 3D | 7 | Pass 6b: Strohdach wie die Hütten, Holzkante, Welle mit Seil und Eimer mit Reifen, Trog, Kelle, nasser Boden (vorher 6: Brettdach wie Kiste) |
-| 3D-Dorf: Hütte, Pfahlbau, Speicher, Holzlager | 3D | 7 | Giebel zur Kamera, Strohdach mit Lagen |
+| 3D-Dorf: Hütte, Pfahlbau, Speicher | 3D | 7 | Giebel zur Kamera, Strohdach mit Lagen |
 | 3D-Dorf: Feld | 3D | 7 | Pass 6a (30.11.): Einkorn-Büschel mit Ähren statt Kegel-«Nägeln», Furchen, Flechtzaun, Garbe, Grabstock; im Winter nur Stoppeln (vorher 4) |
 | 3D-Dorf: Jäger | 3D | 7 | Pass 6a: Windschirm mit gewellten Fellen und Riemen, Spannrahmen mit Fell, Bogen, Speer, Feuerstelle (vorher 4: Zelt mit abstehenden Stangen, schwebender Bogen) |
 | 3D-Dorf: Räucherhütte | 3D | 7 | Pass 6a: runde Lehmhütte auf Steinsockel, Rindendach mit Rauchloch, Gestell mit Fischen und Fleisch (vorher 4: graue Kiste) |
@@ -140,3 +142,4 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 - Pass (30.11.2026): Jahreszahlen in Reisefenstern und Zeitreise mit Quellen geprüft (SOURCES.md mit Links: HLS, Britannica, Parks Canada, NLA …); Rad auf 3100 v. Chr. korrigiert, Ceuta-Satz präzisiert. Hochseefrachter: Afrika mit Küstenfrachter, Amerika/Asien/Australien einmal CHF 100'000 für den Hochseefrachter (S.nebel.hochsee, geprüft), grösseres Schiff auf der Karte.
 - Pass 6a (30.11.2026, Branch dorf-3d): Phase 1 – drei schwächste 3D-Modelle neu (Feld, Jäger, Räucherhütte); Schnee/Ähren erscheinen beim Bauen gleich passend zur Jahreszeit; volles Dorf 400 statt 389 Zeichenaufrufe, 33k statt 23k Dreiecke
 - Pass 6b (30.11.2026, Branch dorf-3d): Feuer und Brunnen neu; nächster Kandidat: Leute (Figuren) und Holzfäller-Stapel
+- Pass 6c (30.11.2026, Branch dorf-3d, Steinzeit aufwerten): Leute neu (`figur()`: Teile mit Farbe pro Ecke zu einem Mesh verschmolzen, `farbMesh()`; Arme/Beine je ein Mesh, Haltungen gehen, schlendern, sitzen, hacken mit Ausholen, graben, Seil ziehen, bücken, paddeln; Winterkleidung schaltet mit der Jahreszeit). Die ersten drei Leute am Feuer sitzen auf den Stämmen (Stämme lagen vorher radial, Schnittflächen schwebten daneben – behoben). Tiere als Modelle (`tier()`), Verbesserungen sichtbar: Rind im Stall, Jagdhund beim Jäger. Wild steht vorne auf dem Feld. Kundschafter als Figur mit Mütze, Stab, Bündel. Stall und Holzfäller neu. Geschichte-Bilder neu aufgenommen (Bild 1: drei Leute sitzen am Feuer). Messung (SwiftShader, gleiche Szene): Nahansicht 445 → 466 Zeichenaufrufe, volles Winterdorf 556 → 577; Dreiecke 29k → 37k. Tests dorf-3d, siedlung, siedlung-modi und alle übrigen grün.

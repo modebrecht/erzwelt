@@ -296,6 +296,7 @@
     geo.computeVertexNormals();
     const f = new THREE.Mesh(geo, m); f.userData.einzeln = true; return f;
   }
+  const SITZE = [.4, 2.5, 4.4];
   function feuer(){
     const g = new THREE.Group(), r = zufall(3);
     // Steinkranz: grosse und kleine Steine, leicht verschieden
@@ -323,8 +324,9 @@
     const spiess = zyl(.008, .008, .56, 4, mat.stamm); spiess.rotation.z = Math.PI / 2; spiess.position.set(0, .31, -.02); g.add(spiess);
     const fleisch = new THREE.Mesh(new THREE.DodecahedronGeometry(.045, 0), mat.fleisch); fleisch.scale.set(1.5, .9, .9); fleisch.position.set(.1, .31, -.02); fleisch.castShadow = true; g.add(fleisch);
     // Sitzstämme rund ums Feuer
-    for (const a of [.4, 2.5, 4.4]){ const l = zyl(.05, .05, .34, 7, mat.holz); l.rotation.set(0, -a, Math.PI / 2); l.position.set(Math.cos(a) * .58, .05, Math.sin(a) * .58); g.add(l);
-      for (const e of [-1, 1]){ const c = zyl(.044, .044, .006, 7, mat.schnitt); c.rotation.set(0, -a, Math.PI / 2); c.position.set(Math.cos(a) * .58 + Math.sin(a) * e * .171, .05, Math.sin(a) * .58 - Math.cos(a) * e * .171); g.add(c); } }
+    // (quer zum Feuer liegend; die Leute sitzen darauf, siehe SITZE)
+    for (const a of SITZE){ const l = zyl(.05, .05, .34, 7, mat.holz); l.rotation.set(0, Math.PI / 2 - a, Math.PI / 2); l.position.set(Math.cos(a) * .58, .05, Math.sin(a) * .58); g.add(l);
+      for (const e of [-1, 1]){ const c = zyl(.044, .044, .006, 7, mat.schnitt); c.rotation.set(0, Math.PI / 2 - a, Math.PI / 2); c.position.set(Math.cos(a) * .58 + Math.sin(a) * e * .171, .05, Math.sin(a) * .58 - Math.cos(a) * e * .171); g.add(c); } }
     g.userData.flammen = [fl, f2, licht, f1, f3, zungen];
     return g;
   }
@@ -401,10 +403,10 @@
       for (const e of [-1, 1]){ const c = zyl(.052, .052, .01, 7, mat.schnitt); c.rotation.z = Math.PI / 2; c.position.set(x + e * (l / 2 + .003), y, zz); g.add(c); }
     }
   }
-  function axtImBlock(g, x, z){
-    const block = zyl(.1, .11, .16, 8, mat.holzHell); block.position.set(x, .08, z); g.add(block);
-    const stiel = zyl(.012, .012, .26, 4, mat.stamm); stiel.position.set(x + .05, .26, z); stiel.rotation.z = -.5; g.add(stiel);
-    const kopf = box(.08, .04, .02, mat.steinDunkel); kopf.position.set(x, .17, z); kopf.rotation.z = -.5; g.add(kopf);
+  function axtImBlock(g, x, z, f = 1){
+    const block = zyl(.1 * f, .11 * f, .16 * f, 8, mat.holzHell); block.position.set(x, .08 * f, z); g.add(block);
+    const stiel = zyl(.012, .012, .26 * f, 4, mat.stamm); stiel.position.set(x + .05 * f, .26 * f, z); stiel.rotation.z = -.5; g.add(stiel);
+    const kopf = box(.08 * f, .04 * f, .02, mat.steinDunkel); kopf.position.set(x, .17 * f, z); kopf.rotation.z = -.5; g.add(kopf);
   }
   function lager(){
     const g = new THREE.Group();
@@ -415,34 +417,67 @@
     axtImBlock(g, .5, .38);
     return g;
   }
-  function stall(){
+  // Stall: Unterstand mit Pultdach und Flechtwand, Pferch mit Flechtzaun, Heu, Trog; Schafe und Ziegen, mit Verbesserung ein Rind
+  function flechtzaun(g, punkte, h = .2, tor = -1){
+    for (let k = 0; k < punkte.length - 1; k++){
+      const [x0, z0] = punkte[k], [x1, z1] = punkte[k + 1], l = Math.hypot(x1 - x0, z1 - z0), n = Math.max(2, Math.round(l / .17)), w = -Math.atan2(z1 - z0, x1 - x0);
+      for (let j = 0; j <= n; j++) pfosten(g, x0 + (x1 - x0) * j / n, z0 + (z1 - z0) * j / n, h + .02, .014);
+      if (k === tor) continue;
+      for (const [y, m, d] of [[h * .35, mat.holz, -.007], [h * .6, mat.holzHell, .007], [h * .85, mat.holz, -.007]]){
+        const rute = zyl(.009, .009, l, 4, m); rute.rotation.set(0, w, Math.PI / 2); rute.position.set((x0 + x1) / 2 + Math.sin(-w) * d, y, (z0 + z1) / 2 + Math.cos(w) * d); g.add(rute); }
+    }
+  }
+  function stall(art = ""){
     const g = new THREE.Group();
-    const s = box(.46, .28, .36, mat.wand); s.position.set(-.26, .14, -.22); g.add(s);
-    for (const [x, z] of [[-.49, -.4], [-.03, -.4], [-.49, -.04], [-.03, -.04]]) pfosten(g, x, z, .3, .02);
-    const d = strohdach(.6, .5, .24, mat.dach, mat.dachDunkel); d.position.set(-.26, .28, -.22); g.add(d);
-    const sd = dach(.44, .2, .52, mat.schnee); sd.position.set(-.26, .36, -.22); sd.visible = !!istWinter; sd.userData.schnee = true; g.add(sd);
-    const zaun = [[-.5, .42], [.5, .42], [.5, -.3]];
-    for (let k = 0; k < zaun.length - 1; k++){
-      const [x0, z0] = zaun[k], [x1, z1] = zaun[k + 1], n = 6;
-      for (let j = 0; j <= n; j++) pfosten(g, x0 + (x1 - x0) * j / n, z0 + (z1 - z0) * j / n, .22, .016);
-      for (const y of [.1, .18]){ const lat = box(Math.hypot(x1 - x0, z1 - z0), .02, .02, mat.holzHell); lat.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); lat.rotation.y = -Math.atan2(z1 - z0, x1 - x0); g.add(lat); }
-    }
-    for (const [x, z, w, m] of [[.15, .15, .3, mat.schaf], [.32, -.05, 1.9, mat.schaf], [-.05, .25, -.6, mat.reh]]){
-      const tier = new THREE.Group();
-      const k = new THREE.Mesh(new THREE.IcosahedronGeometry(.085, 0), m); k.scale.set(1.35, .9, .9); k.position.y = .14; k.castShadow = true; tier.add(k);
-      const kopf = box(.06, .06, .055, mat.kopf); kopf.position.set(.12, .18, 0); tier.add(kopf);
-      for (const [bx, bz] of [[-.06, -.035], [-.06, .035], [.06, -.035], [.06, .035]]){ const b = zyl(.012, .012, .1, 4, mat.kopf); b.position.set(bx, .05, bz); tier.add(b); }
-      tier.position.set(x, 0, z); tier.rotation.y = w; g.add(tier);
-    }
-    const trog = box(.24, .06, .08, mat.holz); trog.position.set(.25, .03, .32); g.add(trog);
+    // Unterstand hinten links: vorne hohe, hinten tiefe Pfosten, Pultdach aus Stroh, Rückwand aus Flechtwerk mit Lehm
+    const ux = -.3, uz = -.3;
+    for (const x of [-.27, 0, .27]){ pfosten(g, ux + x, uz + .2, .4, .022); pfosten(g, ux + x, uz - .2, .26, .022); }
+    const dachG = new THREE.Group(); dachG.position.set(ux, .34, uz); dachG.rotation.x = -.3; g.add(dachG);
+    // Stroh in vier überlappenden Lagen (wie die Hütten)
+    for (let k = 0; k < 4; k++){ const lage = box(.72, .045, .17, k % 2 ? mat.dachDunkel : mat.dach); lage.position.set(0, .012 * (3 - k), -.19 + k * .13); lage.rotation.x = -.06; dachG.add(lage); }
+    const kante = box(.72, .05, .04, mat.dachDunkel); kante.position.set(0, -.005, .25); dachG.add(kante);
+    const sdG = box(.66, .03, .46, mat.schnee); sdG.position.set(0, .04, 0); sdG.visible = !!istWinter; sdG.userData.schnee = true; dachG.add(sdG);
+    const wand = box(.56, .22, .035, mat.lehm); wand.position.set(ux, .11, uz - .2); g.add(wand);
+    for (const y of [.05, .11, .17]){ const rute = zyl(.008, .008, .56, 4, mat.holz); rute.rotation.z = Math.PI / 2; rute.position.set(ux, y, uz - .18); g.add(rute); }
+    // Heu unter dem Dach, Futterraufe davor
+    for (const [x, z, s2] of [[-.44, -.38, 1], [-.3, -.4, .8]]){ const heu = new THREE.Mesh(new THREE.DodecahedronGeometry(.09 * s2, 0), mat.ernte); heu.scale.set(1.3, .6, 1); heu.position.set(x, .04 * s2, z); heu.castShadow = true; g.add(heu); }
+    const raufe = box(.3, .012, .012, mat.stamm); raufe.position.set(-.14, .2, -.36); g.add(raufe);
+    for (let k = 0; k < 6; k++){ const st = zyl(.005, .005, .16, 3, mat.stamm); st.position.set(-.27 + k * .052, .12, -.33); st.rotation.x = -.35; g.add(st); }
+    // Pferch: Flechtzaun um den Platz, Tor vorne rechts offen
+    flechtzaun(g, [[-.62, -.1], [-.62, .48], [.18, .48], [.5, .48], [.6, .1], [.4, -.42], [.02, -.5]], .2, 2);
+    // Trog aus einem ausgehöhlten Stamm, Wasser darin
+    const trog = box(.3, .065, .1, mat.holz); trog.position.set(.2, .033, .3); g.add(trog);
+    const trogW = box(.26, .01, .066, mat.wasser); trogW.position.set(.2, .068, .3); g.add(trogW);
+    // Tiere
+    const tiere = [["schaf", 0, -.25, .2, .4], ["schaf", 2, -.05, .05, 2.4], ["ziege", 0, .28, -.1, 1.9], ["schaf", 1, -.4, .32, -.5], ["ziege", 1, .1, -.32, .7]];
+    if (art.includes("+rind")) tiere.splice(1, 2, ["rind", 0, .05, .1, 2.8]);
+    for (const [a, v, x, z, w] of tiere){ const t = tier(a, v); t.position.set(x, 0, z); t.rotation.y = w; g.add(t); }
     return g;
   }
+  // Holzfäller: kleine Hütte, Scheiterbeige aus gespaltenem Holz zwischen Pflöcken, gefällter Stamm, Hackklotz, Keile, Späne
   function holzfaeller(){
-    const gr = new THREE.Group(), h = huette(false, false); h.scale.setScalar(.72); h.position.set(-.2, 0, -.16); gr.add(h);
+    const gr = new THREE.Group(), r = zufall(17), h = huette(false, false); h.scale.setScalar(.72); h.position.set(-.24, 0, -.2); gr.add(h);
     gr.userData.rauch = .62;
-    holzstapel(gr, .28, -.08, 2, .4);
-    axtImBlock(gr, .1, .36);
-    for (let k = 0; k < 5; k++){ const sp = box(.05, .012, .025, mat.schnitt); sp.position.set(.2 + Math.cos(k * 1.3) * .12, .008, .36 + Math.sin(k * 1.3) * .1); sp.rotation.y = k; gr.add(sp); }
+    // Scheiterbeige: Scheite als Dreiecksprismen (gespalten), Schnittflächen hell
+    const bx = .28, bz = -.2;
+    for (let lage = 0; lage < 4; lage++) for (let k = 0; k < 7; k++){
+      const zz = bz - .18 + k * .06 + (lage % 2) * .02, y = .03 + lage * .052, dreh = r() * 6.28;
+      const sch = zyl(.032, .032, .2, 3, (k + lage) % 3 ? mat.holz : mat.stamm); sch.rotation.set(dreh, 0, Math.PI / 2); sch.position.set(bx, y, zz); gr.add(sch);
+      for (const e of [-1, 1]){ const kopf = zyl(.029, .029, .005, 3, mat.schnitt); kopf.rotation.set(dreh, 0, Math.PI / 2); kopf.position.set(bx + e * .101, y, zz); gr.add(kopf); }
+    }
+    for (const z of [bz - .22, bz + .22]) for (const x of [bx - .07, bx + .07]) pfosten(gr, x, z, .26, .012);
+    // gefällter Stamm mit Aststummeln, eine Schnittfläche
+    const st = new THREE.Group(); st.position.set(-.05, .055, .36); st.rotation.y = .25; gr.add(st);
+    const stamm = zyl(.04, .05, .44, 7, mat.stamm); stamm.rotation.z = Math.PI / 2; st.add(stamm);
+    const schnitt = zyl(.049, .049, .006, 7, mat.schnitt); schnitt.rotation.z = Math.PI / 2; schnitt.position.x = .222; st.add(schnitt);
+    for (const [x, a] of [[-.1, 1.25], [.05, -1.35], [-.17, -1.1]]){ const ast = zyl(.01, .014, .08, 4, mat.stamm); ast.position.set(x, .05 * Math.cos(a), .05 * Math.sin(a)); ast.rotation.x = a; st.add(ast); }
+    // Hackklotz mit Beil, gespaltene Stücke, Keile, Späne
+    axtImBlock(gr, .42, .2, .7);
+    for (let k = 0; k < 3; k++){ const s2 = zyl(.022, .022, .1, 3, mat.holz); s2.rotation.set(r() * 6, k * 1.3, Math.PI / 2); s2.position.set(.32 + k * .05, .025, .34 + (k % 2) * .05); gr.add(s2); }
+    for (const [x, z] of [[.2, .1], [.24, .12]]){ const keil = new THREE.Mesh(new THREE.ConeGeometry(.018, .06, 4), mat.holzHell); keil.position.set(x, .012, z); keil.rotation.z = Math.PI / 2; keil.castShadow = true; gr.add(keil); }
+    for (let k = 0; k < 9; k++){ const sp = box(.04, .01, .022, mat.schnitt); sp.position.set(.38 + Math.cos(k * 1.3) * (.08 + r() * .1), .006, .22 + Math.sin(k * 1.3) * (.06 + r() * .08)); sp.rotation.y = k; gr.add(sp); }
+    // Stangen an die Hütte gelehnt
+    for (let k = 0; k < 3; k++){ const sg = zyl(.012, .014, .5, 4, mat.stamm); sg.position.set(-.56 + k * .03, .22, .02 + k * .04); sg.rotation.z = -.3 - k * .05; gr.add(sg); }
     return gr;
   }
   function speicher(){
@@ -490,7 +525,7 @@
     g.userData.rauch = .78;
     return g;
   }
-  function jaeger(){
+  function jaeger(art = ""){
     const g = new THREE.Group(), aussen = g, ws = new THREE.Group();
     { const g = ws;
     // Windschirm: Firststange auf zwei Astgabeln, schräge Stangen nach hinten, mit Fellen gedeckt
@@ -543,6 +578,8 @@
     for (let k = 0; k < 7; k++){ const a = k / 7 * 6.28, st = new THREE.Mesh(new THREE.DodecahedronGeometry(.035, 0), mat.steinDunkel); st.position.set(-.12 + Math.cos(a) * .1, .02, .26 + Math.sin(a) * .1); st.scale.y = .7; g.add(st); }
     for (const a of [.5, 2.1]){ const l = zyl(.015, .015, .16, 5, mat.stamm); l.rotation.set(Math.PI / 2, 0, a); l.position.set(-.12, .025, .26); g.add(l); }
     const glut = new THREE.Mesh(new THREE.CircleGeometry(.05, 7), mat.glut); glut.rotation.x = -Math.PI / 2; glut.position.set(-.12, .03, .26); glut.userData.einzeln = true; g.add(glut);
+    // Verbesserung Jagdhund: liegt vor dem Schirm
+    if (art.includes("+hund")){ const hund = tier("hund", 0); hund.position.set(-.4, 0, .34); hund.rotation.y = -.6; g.add(hund); }
     return g;
   }
   function mine(){
@@ -610,19 +647,18 @@
     for (let k = 0; k < 5; k++){ const n = new THREE.Mesh(new THREE.SphereGeometry(.035, 6, 4), mat.nuss); n.position.set(-.2 + k * .1, .14 + (k % 2) * .08, .2); g.add(n); }
     return g;
   }
-  function wildtier(){
+  function wildtier(art){
     const g = new THREE.Group();
-    const k = box(.3, .14, .12, mat.reh); k.position.y = .26; g.add(k);
-    const h = box(.08, .16, .08, mat.reh); h.position.set(.15, .38, 0); g.add(h);
-    for (const [x, z] of [[-.1, -.04], [-.1, .04], [.1, -.04], [.1, .04]]){ const b = zyl(.018, .018, .2, 4, mat.stamm); b.position.set(x, .1, z); g.add(b); }
+    const t = tier(art === "steinbock" || art === "wildschwein" ? art : "reh", 0); t.scale.setScalar(1.25); g.add(t);
     const m = new THREE.Mesh(new THREE.RingGeometry(.32, .4, 24), mat.ring); m.rotation.x = -Math.PI / 2; m.position.y = .02; g.add(m);
     return g;
   }
+  // Kundschafter: Figur mit Fellumhang, Wanderstab und Bündel auf dem Rücken
   function kundschafterMarke(){
     const g = new THREE.Group();
-    const k = zyl(.06, .08, .22, 6, M("#7d5532")); k.position.y = .11; g.add(k);
-    const kopf = new THREE.Mesh(new THREE.SphereGeometry(.05, 8, 6), M("#f2c18d")); kopf.position.y = .27; g.add(kopf);
-    const stab = zyl(.012, .012, .4, 4, mat.stamm); stab.position.set(.09, .2, 0); g.add(stab);
+    g.add(farbMesh([[Zy(.016, .013, .1, 5), "#5a3c22", [-.024, .05, 0]], [Zy(.016, .013, .1, 5), "#5a3c22", [.024, .05, 0]], [Zy(.04, .064, .18, 8), "#9c6b3e", [0, .17, 0]],
+      [Zy(.034, .068, .07, 8), "#c79a64", [0, .23, 0]], [Ku(.046, 9, 7), "#e7b68a", [0, .3, 0]], [Kappe(.05, .55), "#4a3020", [0, .303, -.004], [-.2, 0, 0]],
+      [Zy(.009, .009, .46, 4), "#7a5634", [.08, .22, .03], [.1, 0, -.08]], [Ik(.05), "#d8c6a0", [0, .22, -.07], [0, 0, 0], [1, 1.2, .8]]]));
     return g;
   }
   /* ---------- Teile eines Gebäudes zu wenigen Meshes zusammenfassen (je Material eines) ---------- */
@@ -778,7 +814,7 @@
   function aufbauenAusZustand(){
     const s = A().zustand3d(), N = SP() * A().ZE;
     // nur neu aufbauen, wenn sich die Welt geändert hat (Auswahl und Fortschritt laufen pro Bild)
-    const schluessel = s.typ + JSON.stringify(s.geb) + s.sicht.size + "|" + s.epoche + "|" + (s.wild ? s.wild.i + s.wild.art : "") + "|" + (s.kunde ? s.kunde.ziel : "") + "|" + s.leute + "|" + (s.upg?.boot ? 1 : 0);
+    const schluessel = s.typ + JSON.stringify(s.geb) + s.sicht.size + "|" + s.epoche + "|" + (s.wild ? s.wild.i + s.wild.art : "") + "|" + (s.kunde ? s.kunde.ziel : "") + "|" + s.leute + "|" + (s.upg?.boot ? 1 : 0) + (s.upg?.rind ? 1 : 0) + (s.upg?.hund ? 1 : 0);
     if (schluessel === stand3d) return;
     stand3d = schluessel;
     // Gelände
@@ -883,17 +919,17 @@
     }
     // Gebäude (nur geänderte neu)
     const soll = new Map();
-    for (const [k, g] of Object.entries(s.geb)){ const i = +k; if (!s.sicht.has(i)) continue; soll.set(i, A().bild(i) + (g === "handel" && s.upg?.boot ? "+boot" : "")); }
+    for (const [k, g] of Object.entries(s.geb)){ const i = +k; if (!s.sicht.has(i)) continue; soll.set(i, A().bild(i) + (g === "handel" && s.upg?.boot ? "+boot" : "") + (g === "stall" && s.upg?.rind ? "+rind" : "") + (g === "jaeger" && s.upg?.hund ? "+hund" : "")); }
     for (let i = 0; i < N; i++){ if (s.typ[i] === "h" && s.sicht.has(i) && !s.geb[i]) soll.set(i, "hasel"); }
-    if (s.wild && s.sicht.has(s.wild.i)) soll.set(s.wild.i, "wild:" + (soll.get(s.wild.i) || ""));
+    if (s.wild && s.sicht.has(s.wild.i)) soll.set(s.wild.i, "wild:" + s.wild.art + "|" + (soll.get(s.wild.i) || ""));
     for (const [i, e] of gebaut){ if (soll.get(i) !== e.art){ gebGruppe.remove(e.obj); gebaut.delete(i); } }
     const neuGebaut = [...soll].filter(([i, art]) => !gebaut.has(i) && !art.startsWith("wild:") && art !== "hasel").length;
     for (const [i, art] of soll){
       if (gebaut.has(i)) continue;
-      const p = pos(i), b = hoehe[i], basis = art.replace(/^wild:/, "").replace(/\+boot$/, "");
+      const p = pos(i), b = hoehe[i], basis = art.replace(/^wild:\w*\|/, "").replace(/\+.*$/, "");
       const obj = new THREE.Group();
       const teil = basis === "huette" ? huette(false, false) : basis === "blockhaus" ? huette(false, true) : basis === "pfahlbau" ? huette(true, false)
-        : basis === "hasel" ? hasel() : BAU[basis] ? BAU[basis]() : basis ? huette(false, false) : null;
+        : basis === "hasel" ? hasel() : BAU[basis] ? BAU[basis](art) : basis ? huette(false, false) : null;
       // Händler mit Boot: Handelsboot auf Rollen neben dem Stand, mit Zinnbarren beladen
       if (teil && art.endsWith("+boot")){
         const boot = einbaum(); boot.scale.set(1.4, 1.2, 1.15); boot.position.set(-.5, .08, .3); boot.rotation.y = .5; teil.add(boot);
@@ -906,7 +942,7 @@
         if (wj !== undefined){ const q = pos(wj); teil.rotation.y = Math.atan2(q.x - p.x, q.z - p.z); }
         else teil.rotation.y += ((i * 37) % 10 - 5) * .05;
         obj.add(teil); }
-      if (art.startsWith("wild:")){ const w = wildtier(); w.position.set(.25, 0, .2); obj.add(w); obj.userData.wild = w; }
+      if (art.startsWith("wild:")){ const w = wildtier(s.wild.art); w.position.set(.1, 0, .55); w.rotation.y = .35; obj.add(w); obj.userData.wild = w; }
       obj.position.set(p.x, b, p.z); obj.userData.i = i;
       gebGruppe.add(obj); gebaut.set(i, {art, obj});
       if (!ersterAufbau && neuGebaut <= 2 && !art.startsWith("wild:") && art !== "hasel"){ if (!ruhig()) wachsenLassen(obj, i); fokusFeld = i; }
@@ -946,19 +982,11 @@
     const soviel = Math.min(s.leute, 16);
     while (leute.length > soviel) welt.remove(leute.pop());
     while (leute.length < soviel){
-      const k = leute.length, g = new THREE.Group(), koerper = new THREE.Group();
-      const kleid = zyl(.045, .065, .2, 6, M(["#9c6b3e", "#7d5532", "#a8743e", "#6b8f5a", "#8a6038", "#b5523f"][k % 6])); kleid.position.y = .1; koerper.add(kleid);
-      const kopf = new THREE.Mesh(new THREE.SphereGeometry(.045, 8, 6), M("#f2c18d")); kopf.position.y = .25; kopf.castShadow = true; koerper.add(kopf);
-      const haar = new THREE.Mesh(new THREE.SphereGeometry(.047, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), M(["#5a3a1c", "#2e2016", "#8a5a2c"][k % 3])); haar.position.y = .255; koerper.add(haar);
-      const scheit = zyl(.035, .035, .3, 6, mat.holz); scheit.rotation.z = Math.PI / 2; scheit.position.set(0, .2, -.02); scheit.visible = false; koerper.add(scheit);
-      const axt = new THREE.Group(); const stiel = zyl(.01, .01, .2, 4, mat.stamm); stiel.position.y = .1; axt.add(stiel);
-      const blatt = box(.06, .035, .015, mat.steinDunkel); blatt.position.set(.025, .19, 0); axt.add(blatt);
-      axt.position.set(.06, .12, .03); axt.visible = false; koerper.add(axt);
+      const k = leute.length, g = figur(k);
       const boot = einbaum(); boot.position.y = -.02; boot.visible = false; g.add(boot);
-      g.add(koerper);
-      const m0 = pos(START()), w = k / 12 * Math.PI * 2 + k, rad = .42 + (k % 3) * .13;
+      const m0 = pos(START()), w = k / 12 * Math.PI * 2 + k, rad = .78 + (k % 3) * .1;
       g.position.set(m0.x + Math.cos(w) * rad, .36, m0.z + Math.sin(w) * rad);
-      g.userData = {winkel:w, radius:rad, tempo:(k % 2 ? 1 : -1) * (.12 + (k % 4) * .03), koerper, scheit, axt, boot, rolle:"", phase:"", uhr:0, k, bootW:k};
+      Object.assign(g.userData, {winkel:w, radius:rad, tempo:(k % 2 ? 1 : -1) * (.1 + (k % 4) * .025), boot, rolle:"", phase:"", uhr:0, k, bootW:k});
       welt.add(g); leute.push(g);
     }
     winterSetzen(s.winter, true);
@@ -1047,6 +1075,120 @@
     return g;
   }
 
+  /* ---------- Figuren und Tiere ----------
+     Teile mit Farbe pro Ecke zu einem einzigen Mesh verschmolzen: eine Figur mit Kleid, Gürtel,
+     Kopf und Haar kostet einen Zeichenaufruf (Arme und Beine je einen, weil sie sich bewegen). */
+  const _m4 = new THREE.Matrix4(), _q4 = new THREE.Quaternion(), _eu = new THREE.Euler(), _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3();
+  const farbLin = {}; let farbMat = null;
+  // teile: [Geometrie, Farbe, [x, y, z], [rx, ry, rz], [sx, sy, sz]]
+  function farbMesh(teile, schatten = true){
+    farbMat ||= new THREE.MeshStandardMaterial({vertexColors:true, roughness:.88, metalness:0, flatShading:true});
+    const geos = []; let n = 0;
+    for (const [g0, farbe, p = [0, 0, 0], r = [0, 0, 0], s = [1, 1, 1]] of teile){
+      const g = g0.index ? g0.toNonIndexed() : g0.clone(); g0.dispose();
+      g.applyMatrix4(_m4.compose(_v1.set(p[0], p[1], p[2]), _q4.setFromEuler(_eu.set(r[0], r[1], r[2])), _v2.set(s[0], s[1], s[2])));
+      g.userData.c = farbLin[farbe] ||= lin(farbe); geos.push(g); n += g.attributes.position.count;
+    }
+    const pa = new Float32Array(n * 3), na = new Float32Array(n * 3), ca = new Float32Array(n * 3); let k = 0;
+    for (const g of geos){ const c = g.userData.c, m = g.attributes.position.count;
+      pa.set(g.attributes.position.array, k * 3); na.set(g.attributes.normal.array, k * 3);
+      for (let j = (k * 3); j < (k + m) * 3; j += 3){ ca[j] = c.r; ca[j + 1] = c.g; ca[j + 2] = c.b; }
+      k += m; g.dispose(); }
+    const bg = new THREE.BufferGeometry();
+    bg.setAttribute("position", new THREE.BufferAttribute(pa, 3)); bg.setAttribute("normal", new THREE.BufferAttribute(na, 3)); bg.setAttribute("color", new THREE.BufferAttribute(ca, 3));
+    bg.computeBoundingSphere();
+    const mesh = new THREE.Mesh(bg, farbMat); mesh.castShadow = schatten; mesh.receiveShadow = true; mesh.userData.einzeln = true;
+    return mesh;
+  }
+  const Zy = (rt, rb, h, n = 6) => new THREE.CylinderGeometry(rt, rb, h, n), Ku = (r, w = 7, h = 5) => new THREE.SphereGeometry(r, w, h), Bx = (x, y, z) => new THREE.BoxGeometry(x, y, z);
+  const Ke = (r, h, n = 5) => new THREE.ConeGeometry(r, h, n), Ik = r => new THREE.IcosahedronGeometry(r, 0);
+  const Kappe = (r, teil = .5) => new THREE.SphereGeometry(r, 9, 4, 0, Math.PI * 2, 0, Math.PI * teil);
+
+  // Jungsteinzeit-Kleidung: Leinen (hell), Leder (braun), mit Krapp oder Wau gefärbt (rot, gelb); im Winter
+  // Fellmantel aus hellen und dunklen Ziegenfell-Streifen und Bärenfellmütze wie bei Ötzi
+  const HAUT = ["#e7b68a", "#d6a072", "#c08a5c", "#efc49a"], HAAR = ["#3b2716", "#5a3a1c", "#241a12", "#7a4e26", "#2e2219"];
+  const KLEID = ["#d8c6a0", "#9c6b3e", "#a8573f", "#7d5532", "#c6a24e", "#b58a5a", "#8d8457"], LEDER = ["#6b4a2b", "#5a3c22", "#7a5634"];
+  function figur(k){
+    const haut = HAUT[k % 4], haar = HAAR[(k * 3 + 1) % 5], kleid = KLEID[k % 7], leder = LEDER[k % 3], frisur = k % 4;
+    const g = new THREE.Group(), huefte = new THREE.Group(), koerper = new THREE.Group();
+    koerper.position.y = .1; huefte.add(koerper); g.add(huefte);
+    // Beine: Leggings aus Leder, Schuhe
+    const beine = [-1, 1].map(s => { const b = new THREE.Group(); b.position.set(s * .021, .1, 0);
+      b.add(farbMesh([[Zy(.016, .013, .088, 5), leder, [0, -.044, 0]], [Bx(.03, .018, .048), "#3a2818", [0, -.088, .008]]])); huefte.add(b); return b; });
+    // Kopf (Hals, Gesicht, Augen, Nase) und Frisur; im Winter Fellmütze statt Haarkappe
+    const kopf = () => [[Zy(.014, .016, .028, 6), haut, [0, .14, 0]], [Ku(.04, 9, 7), haut, [0, .176, 0], [0, 0, 0], [1, 1.06, .98]],
+      [Ku(.0065, 5, 3), "#1e150e", [-.014, .181, .036]], [Ku(.0065, 5, 3), "#1e150e", [.014, .181, .036]], [Ku(.009, 5, 3), haut, [0, .17, .04]]];
+    const frisurTeile = [
+      [[Bx(.074, .075, .028), haar, [0, .152, -.03], [.12, 0, 0]]],                                   // lange Haare
+      [[Ku(.021, 6, 5), haar, [0, .214, -.03]]],                                                         // Knoten
+      [[Ke(.03, .05, 6), haar, [0, .146, .03], [Math.PI + .25, 0, 0]], [Bx(.05, .012, .012), haar, [0, .163, .039]]],   // Bart
+      [[Zy(.013, .008, .08, 5), haar, [0, .15, -.047], [.35, 0, 0]]]][frisur];                         // Zopf
+    const sommer = farbMesh([
+      [Zy(.034, .057, .16, 8), kleid, [0, .05, 0]],
+      [Zy(.051, .051, .014, 8), leder, [0, .015, 0]], [Bx(.024, .028, .014), leder, [.032, -.002, .043]],
+      ...(k % 3 === 0 ? [[Zy(.03, .058, .052, 8), "#b48a5c", [0, .108, 0]]] : []),                     // Fellkragen
+      ...kopf(), [Kappe(.043), haar, [0, .179, -.004], [-.28, 0, 0]], ...frisurTeile]);
+    const streifen = []; for (let j = 0; j < 10; j++) streifen.push([new THREE.CylinderGeometry(.042, .064, .175, 2, 1, false, j / 10 * Math.PI * 2, Math.PI / 5), j % 2 ? "#6e4a2c" : "#c79a64", [0, .04, 0]]);
+    const winter = farbMesh([...streifen, [Zy(.04, .04, .03, 8), "#7a5634", [0, .128, 0]], [Zy(.053, .053, .014, 8), "#3a2818", [0, .015, 0]],
+      ...kopf(), [Kappe(.047, .55), "#4a3020", [0, .177, -.003], [-.2, 0, 0]], [new THREE.TorusGeometry(.044, .009, 4, 10), "#5c3d26", [0, .186, -.004], [Math.PI / 2 - .2, 0, 0]],
+      ...(frisur === 1 ? [] : frisurTeile)]);
+    winter.visible = false; koerper.add(sommer, winter);
+    // Arme: Schulter als Drehpunkt; Sommer kurzer Ärmel, Winter Fellärmel
+    const arme = [-1, 1].map(s => { const a = new THREE.Group(); a.position.set(s * .047, .113, 0); a.rotation.z = s * .12;
+      const so = farbMesh([[Zy(.0145, .013, .046, 5), kleid, [0, -.022, 0]], [Zy(.012, .011, .056, 5), haut, [0, -.07, 0]], [Ku(.014, 5, 4), haut, [0, -.1, .002]]]);
+      const wi = farbMesh([[Zy(.017, .015, .09, 5), s > 0 ? "#6e4a2c" : "#c79a64", [0, -.045, 0]], [Ku(.014, 5, 4), haut, [0, -.1, .002]]]); wi.visible = false;
+      a.add(so, wi); a.userData = {so, wi}; koerper.add(a); return a; });
+    // Werkzeug in der rechten Hand: Steinbeil, Grabstock/Hirtenstab, Tonkrug; Bogen und Köcher auf dem Rücken
+    const hand = arme[1];
+    const axt = farbMesh([[Zy(.007, .008, .19, 4), "#8a5f37", [0, -.1, .075], [Math.PI / 2, 0, 0]], [Bx(.014, .05, .03), "#5f6e66", [0, -.096, .155]], [Bx(.018, .02, .03), "#6b4a2b", [0, -.1, .15]]]);
+    const stock = farbMesh([[Zy(.007, .008, .34, 4), "#7a5634", [0, -.07, .02], [.12, 0, 0]]]);
+    const krug = farbMesh([[Ku(.03, 7, 5), "#a8613a", [0, -.135, .01], [0, 0, 0], [1, 1.15, 1]], [Zy(.015, .02, .025, 6), "#a8613a", [0, -.1, .01]]]);
+    for (const w of [axt, stock, krug]){ w.visible = false; hand.add(w); }
+    const ruecken = farbMesh([[new THREE.TorusGeometry(.1, .006, 3, 10, Math.PI), "#6b4a2b", [-.005, .05, -.06], [0, 0, Math.PI / 2 + .5], [.42, 1, 1]],
+      [Zy(.017, .014, .11, 6), "#7a5634", [.03, .075, -.055], [0, 0, -.35]], [Zy(.004, .004, .05, 3), "#d8c6a0", [.047, .14, -.055], [0, 0, -.35]]]);
+    ruecken.visible = false; koerper.add(ruecken);
+    const scheit = farbMesh([[Zy(.03, .034, .26, 6), "#9c6b3e", [0, .085, .075], [0, 0, Math.PI / 2]], [Zy(.028, .028, .262, 6), "#e0bb84", [0, .085, .075], [0, 0, Math.PI / 2], [.6, 1, .6]]]);
+    scheit.visible = false; koerper.add(scheit);
+    g.userData = {huefte, koerper, beine, arme, kleid:{sommer, winter}, werkzeug:{axt, stock, krug, ruecken}, scheit};
+    return g;
+  }
+  function figurZeigen(u, was){ for (const [n, w] of Object.entries(u.werkzeug)) w.visible = n === was || (n === "ruecken" && was === "bogen"); }
+  // Haltung: Hüfte (Sitzen), Beine, Arme (vor/zurück, seitlich), Oberkörper beugen
+  function haltung(u, sitz, bl, br, al, ar, beugen, seit = .12){
+    u.huefte.position.y = sitz ? -.006 : 0; u.beine[0].rotation.x = bl; u.beine[1].rotation.x = br;
+    u.arme[0].rotation.x = al; u.arme[1].rotation.x = ar; u.arme[0].rotation.z = -seit; u.arme[1].rotation.z = seit; u.koerper.rotation.x = beugen;
+  }
+
+  // Tiere (Blick nach +x): Schaf, Ziege, Rind, Reh, Wildschwein, Steinbock, Hund
+  function tier(art, v = 0){
+    const beine = (x, z, h, r, f) => [[x, z], [x, -z], [-x, z], [-x, -z]].map(([a, b]) => [Zy(r, r * .85, h, 4), f, [a, h / 2, b]]);
+    const ohren = (x, y, z, f, kipp = .5) => [[Ke(.012, .035, 4), f, [x, y, z], [kipp, 0, -.3]], [Ke(.012, .035, 4), f, [x, y, -z], [-kipp, 0, -.3]]];
+    let t;
+    if (art === "schaf"){ const w = ["#f1ebdc", "#e2d8c4", "#5a4a3e"][v % 3], gesicht = v % 3 === 2 ? "#2e2620" : "#3a302a";
+      t = [...beine(.055, .034, .09, .011, "#3a302a"), [Ik(.075), w, [0, .135, 0], [0, 0, 0], [1.45, 1, 1.05]], [Ik(.05), w, [-.06, .17, .03]], [Ik(.05), w, [.045, .18, -.025]], [Ik(.045), w, [-.09, .14, -.03]],
+        [Ku(.033, 6, 5), gesicht, [.125, .165, 0], [0, 0, -.3], [1.35, 1, .9]], [Ik(.03), w, [.1, .195, 0]], [Bx(.034, .01, .016), gesicht, [.112, .182, .036], [0, .5, .3]], [Bx(.034, .01, .016), gesicht, [.112, .182, -.036], [0, -.5, .3]]]; }
+    else if (art === "ziege" || art === "steinbock"){ const bock = art === "steinbock", f = bock ? "#8a7a66" : ["#8b6a4a", "#d9cdb8", "#4e3d30"][v % 3], d = bock ? "#5e5244" : "#3a2c20";
+      t = [...beine(.06, .03, .12, .01, d), [Ku(.07, 8, 6), f, [0, .16, 0], [0, 0, 0], [1.45, .82, .72]], [Zy(.024, .03, .09, 5), f, [.085, .2, 0], [0, 0, -.75]],
+        [Bx(.075, .042, .04), f, [.135, .235, 0], [0, 0, -.45]], [Ke(.012, .04, 4), d, [.165, .195, 0], [0, 0, Math.PI]], [Ke(.012, .04, 4), f, [-.1, .2, 0], [0, 0, .6]], ...ohren(.11, .245, .025, f, 1.1),
+        ...(bock ? [[new THREE.TorusGeometry(.075, .011, 4, 8, Math.PI * .85), "#6b5d4c", [.06, .25, .016], [0, -.1, .4]], [new THREE.TorusGeometry(.075, .011, 4, 8, Math.PI * .85), "#6b5d4c", [.06, .25, -.016], [0, .1, .4]]]
+          : [[Ke(.009, .07, 4), "#cfc3a8", [.105, .285, .014], [0, .25, .75]], [Ke(.009, .07, 4), "#cfc3a8", [.105, .285, -.014], [0, -.25, .75]]])]; }
+    else if (art === "rind"){ const f = "#7a4a2c";
+      t = [...beine(.085, .05, .14, .016, "#4e3220"), [Ku(.1, 8, 6), f, [0, .21, 0], [0, 0, 0], [1.55, .88, .78]], [Bx(.09, .075, .07), f, [.185, .235, 0], [0, 0, -.35]], [Bx(.045, .05, .062), "#c9a88a", [.23, .205, 0], [0, 0, -.35]],
+        [Zy(.008, .006, .09, 4), "#eadfc6", [.17, .29, .05], [1.05, 0, -.3]], [Zy(.008, .006, .09, 4), "#eadfc6", [.17, .29, -.05], [-1.05, 0, -.3]], ...ohren(.17, .265, .045, f, 1.4),
+        [Zy(.006, .006, .14, 3), f, [-.165, .17, 0], [0, 0, -.25]], [Ku(.016, 5, 4), "#3a2618", [-.18, .1, 0]]]; }
+    else if (art === "reh"){ const f = "#a86b3c";
+      t = [...beine(.06, .028, .17, .009, "#6b4a2b"), [Ku(.07, 8, 6), f, [0, .215, 0], [0, 0, 0], [1.6, .8, .68]], [Ku(.03, 6, 4), "#f2e6d0", [-.105, .225, 0]], [Zy(.02, .026, .11, 5), f, [.09, .28, 0], [0, 0, -.45]],
+        [Ku(.032, 7, 5), f, [.14, .335, 0], [0, 0, -.2], [1.45, 1, .85]], [Ku(.01, 4, 3), "#2a1e14", [.185, .328, 0]], ...ohren(.13, .37, .022, f, .6)]; }
+    else if (art === "wildschwein"){ const f = "#4a3a2e";
+      t = [...beine(.06, .04, .08, .015, "#2e241c"), [Ku(.09, 8, 6), f, [0, .135, 0], [0, 0, 0], [1.5, .95, .85]], [Bx(.2, .03, .02), "#2a2018", [-.01, .215, 0]],
+        [Ke(.065, .14, 6), f, [.15, .13, 0], [0, 0, -Math.PI / 2]], [Zy(.02, .02, .014, 6), "#c9a08a", [.225, .128, 0], [0, 0, Math.PI / 2]],
+        [Ke(.006, .03, 3), "#f4efe4", [.2, .11, .022], [0, 0, -.6]], [Ke(.006, .03, 3), "#f4efe4", [.2, .11, -.022], [0, 0, -.6]], ...ohren(.12, .19, .03, f, .4), [Zy(.004, .004, .07, 3), f, [-.14, .13, 0], [0, 0, -.4]]]; }
+    else { const f = ["#8a7258", "#c9b08a", "#4a3e34"][v % 3];   // Hund
+      t = [...beine(.05, .028, .09, .011, f), [Ku(.055, 8, 6), f, [0, .12, 0], [0, 0, 0], [1.6, .82, .74]], [Ku(.036, 7, 5), f, [.1, .165, 0]], [Bx(.045, .026, .028), f, [.14, .155, 0]],
+        [Ku(.008, 4, 3), "#1e150e", [.163, .162, 0]], ...ohren(.095, .2, .018, f, .25), [Zy(.008, .005, .08, 4), f, [-.1, .16, 0], [0, 0, .9]]]; }
+    return farbMesh(t);
+  }
+
   /* ---------- Leute bei der Arbeit ----------
      Rollen aus dem Spielstand: wer ein Gebäude besetzt, steht dort und arbeitet; freie Leute
      fällen den ersten Baum der Liste und tragen Holz zum nächsten Lager; alle anderen sind am Feuer. */
@@ -1058,56 +1200,89 @@
     m.rotation.y = Math.atan2(dx, dz);
     return false;
   }
+  const _sitz = new THREE.Vector3();
+  function sitzPlaetze(){
+    const teil = gebaut.get(START())?.obj.children[0];
+    if (!teil || !teil.userData.flammen) return [];
+    teil.updateMatrixWorld(true);
+    return SITZE.map(a => { teil.localToWorld(_sitz.set(Math.cos(a) * .58, 0, Math.sin(a) * .58)); welt.worldToLocal(_sitz); return {x:_sitz.x, z:_sitz.z}; });
+  }
+  // Werkzeug je Gebäude, an dem jemand arbeitet
+  const WERKZEUG = {holzfaeller:"axt", feld:"stock", brunnen:"krug", stall:"stock", jaeger:"bogen", mine:"axt"};
   function leuteFuehren(s, dt, t){
     if (!leute.length) return;
-    const still = ruhig(), feuer = pos(START()), y0 = (hoehe[START()] || .34) + .01;
+    const still = ruhig(), feuer = pos(START()), y0 = (hoehe[START()] || .34) + .01, winter = !!istWinter;
     const rollen = [];
     for (const i of s.besetzt || []) if (s.sicht.has(i)) rollen.push("geb:" + i);
     const baum = (s.liste || []).find(i => s.sicht.has(i) && "wd".includes(s.typ[i]));
     if (baum !== undefined) for (let k = 0; k < Math.min(s.frei || 0, 6); k++) rollen.push("fall:" + baum);
     const lager = [START(), ...Object.keys(s.geb).map(Number).filter(i => s.geb[i] === "lager")];
+    const sitze = sitzPlaetze(); let amFeuer = 0;
     leute.forEach((m, k) => {
       const u = m.userData, rolle = rollen[k] || "feuer";
-      if (u.rolle !== rolle){ u.rolle = rolle; u.phase = "hin"; u.uhr = 0; u.scheit.visible = false; u.axt.visible = false; u.boot.visible = false; }
-      const [art, nr] = rolle.split(":"), i = +nr;
-      let gehend = false;
-      u.koerper.rotation.x = 0;
+      if (u.rolle !== rolle){ u.rolle = rolle; u.phase = "hin"; u.uhr = 0; u.scheit.visible = false; u.boot.visible = false; figurZeigen(u, ""); }
+      if (u.winter !== winter){ u.winter = winter; u.kleid.sommer.visible = !winter; u.kleid.winter.visible = winter;
+        for (const a of u.arme){ a.userData.so.visible = !winter; a.userData.wi.visible = winter; } }
+      const [art, nr] = rolle.split(":"), i = +nr, tk = t + u.k * .61;
+      let gehend = false, pose = "stehen";
       if (art === "feuer"){
-        u.winkel += u.tempo * dt * (still ? 0 : 1);
-        const x = feuer.x + Math.cos(u.winkel) * u.radius, z = feuer.z + Math.sin(u.winkel) * u.radius;
-        if (u.phase === "hin" && !still){ gehend = !gehen(m, x, z, dt); if (!gehend) u.phase = "da"; }
-        else { m.position.x = x; m.position.z = z; m.rotation.y = -u.winkel + (u.tempo > 0 ? 0 : Math.PI); }
+        const sitz = sitze[amFeuer++];
+        if (sitz){
+          // die ersten drei sitzen auf den Stämmen und wärmen die Hände
+          if (u.phase === "hin" && !still){ gehend = !gehen(m, sitz.x, sitz.z, dt, .6); if (!gehend) u.phase = "sitzt"; }
+          else { m.position.x = sitz.x; m.position.z = sitz.z; u.phase = "sitzt"; }
+          if (!gehend){ m.rotation.y = Math.atan2(feuer.x - m.position.x, feuer.z - m.position.z); pose = "sitzen"; }
+        } else {
+          u.winkel += u.tempo * dt * (still ? 0 : 1);
+          const x = feuer.x + Math.cos(u.winkel) * u.radius, z = feuer.z + Math.sin(u.winkel) * u.radius;
+          if (u.phase === "hin" && !still){ gehend = !gehen(m, x, z, dt); if (!gehend) u.phase = "da"; }
+          else { u.phase = "da"; m.position.x = x; m.position.z = z; m.rotation.y = -u.winkel + (u.tempo > 0 ? 0 : Math.PI); pose = still ? "stehen" : "schlendern"; }
+        }
       } else if (art === "geb" && s.geb[i] === "steg"){
-        // Fischer: läuft zum Steg, fährt dann im Einbaum Kreise auf dem Wasser davor
+        // Fischer: läuft zum Steg, fährt dann im Einbaum Kreise auf dem Wasser davor und paddelt
         const wj = A().nachbarn(i).find(j => s.typ[j] === "b"), c = pos(wj ?? i), p = pos(i);
         if (u.phase === "hin" && !still){ gehend = !gehen(m, p.x + (c.x - p.x) * .45, p.z + (c.z - p.z) * .45, dt); if (!gehend) u.phase = "boot"; }
         else {
           u.phase = "boot"; u.boot.visible = true; u.bootW += dt * (still ? 0 : .35);
           const x = c.x + Math.cos(u.bootW) * .42, z = c.z + Math.sin(u.bootW) * .3;
           m.rotation.y = Math.atan2(-Math.sin(u.bootW) * .42, Math.cos(u.bootW) * .3);
-          m.position.x = x; m.position.z = z; u.koerper.rotation.x = still ? 0 : Math.sin(t * 2.2 + u.k) * .12;
+          m.position.x = x; m.position.z = z; pose = "paddeln";
         }
       } else if (art === "geb"){
-        const [x, z] = zielPunkt(i, u.k, .48);
+        const [x, z] = zielPunkt(i, u.k, .48), g = s.geb[i];
         if (still){ m.position.x = x; m.position.z = z; }
         else gehend = !gehen(m, x, z, dt);
+        figurZeigen(u, WERKZEUG[g] || "");
         if (!gehend){ const p = pos(i); m.rotation.y = Math.atan2(p.x - m.position.x, p.z - m.position.z);
-          const g = s.geb[i];
-          if (g === "holzfaeller"){ u.axt.visible = true; u.koerper.rotation.x = still ? 0 : Math.max(0, Math.sin(t * 5 + u.k)) * .5; }
-          else if (!still) u.koerper.rotation.x = (g === "feld" || g === "brunnen" ? .35 : .12) * Math.max(0, Math.sin(t * 1.6 + u.k * 1.7)); }
+          pose = g === "holzfaeller" || g === "mine" ? "hacken" : g === "feld" ? "graben" : g === "brunnen" ? "ziehen" : g === "stall" || g === "jaeger" ? "stehen" : "buecken"; }
       } else if (art === "fall"){
         const [hx, hz] = zielPunkt(i, u.k, .62);
         const nah = lager.sort((a, b) => pos(a).distanceToSquared(pos(i)) - pos(b).distanceToSquared(pos(i)))[0], lp = pos(nah);
-        if (still){ m.position.x = hx; m.position.z = hz; u.axt.visible = true; }
-        else if (u.phase === "hin"){ u.axt.visible = true; gehend = !gehen(m, hx, hz, dt); if (!gehend){ u.phase = "hacken"; u.uhr = 2.5 + (u.k % 3) * .8; } }
+        if (still){ m.position.x = hx; m.position.z = hz; figurZeigen(u, "axt"); }
+        else if (u.phase === "hin"){ figurZeigen(u, "axt"); gehend = !gehen(m, hx, hz, dt); if (!gehend){ u.phase = "hacken"; u.uhr = 2.5 + (u.k % 3) * .8; } }
         else if (u.phase === "hacken"){
-          const p = pos(i); m.rotation.y = Math.atan2(p.x - m.position.x, p.z - m.position.z);
-          u.koerper.rotation.x = Math.max(0, Math.sin(t * 7 + u.k)) * .55;
-          if ((u.uhr -= dt) <= 0){ u.phase = "tragen"; u.axt.visible = false; u.scheit.visible = true; }
+          const p = pos(i); m.rotation.y = Math.atan2(p.x - m.position.x, p.z - m.position.z); pose = "hacken";
+          if ((u.uhr -= dt) <= 0){ u.phase = "tragen"; figurZeigen(u, ""); u.scheit.visible = true; }
         } else if (u.phase === "tragen"){ gehend = !gehen(m, lp.x + (u.k % 3 - 1) * .2, lp.z + .35, dt, .7); if (!gehend){ u.phase = "ab"; u.uhr = .4; u.scheit.visible = false; } }
-        else if (u.phase === "ab"){ if ((u.uhr -= dt) <= 0) u.phase = "hin"; }
+        else if (u.phase === "ab"){ if ((u.uhr -= dt) <= 0) u.phase = "hin"; pose = "buecken"; }
       }
-      m.position.y = u.phase === "boot" && u.rolle === rolle && art === "geb" ? .25 + Math.sin(t * 1.7 + u.k) * .008 : y0 + (gehend && !still ? Math.abs(Math.sin(t * 11 + u.k)) * .03 : 0);
+      // Haltung: Gehen schwingt Arme und Beine gegengleich; Arbeit je nach Ort
+      const traegt = u.scheit.visible, schritt = Math.sin(tk * 11), ruhe = still;
+      if (gehend && !ruhe) haltung(u, false, schritt * .55, -schritt * .55, traegt ? -1.25 : -schritt * .45, traegt ? -1.25 : schritt * .45, traegt ? -.05 : .06, traegt ? .02 : .12);
+      else if (pose === "schlendern"){ const w = Math.sin(tk * 4.5); haltung(u, false, w * .3, -w * .3, -w * .22, w * .22, 0); }
+      else if (pose === "sitzen"){ const w = ruhe ? 0 : Math.sin(tk * 1.3) * .12; haltung(u, true, -1.05, -.95, -1.05 + w, -1.05 - w, -.08, .05); }
+      else if (pose === "paddeln"){ const w = ruhe ? 0 : Math.sin(tk * 2.4); haltung(u, true, -1.4, -1.4, -.9 + w * .5, -.9 - w * .5, ruhe ? 0 : w * .1, .1); }
+      else if (pose === "hacken" && !ruhe){
+        // ausholen (langsam hoch), zuschlagen (schnell runter)
+        const f = (tk * 1.15) % 1, hoch = f < .72 ? f / .72 : 1 - (f - .72) / .28;
+        haltung(u, false, .12, -.12, -.5 - hoch * 1.9, -.4 - hoch * 2.2, f < .72 ? -.05 * hoch : .32 * (1 - hoch), .05);
+      }
+      else if (pose === "graben" && !ruhe){ const w = Math.max(0, Math.sin(tk * 2.2)); haltung(u, false, .15, -.1, -.7 - w * .4, -.55 - w * .5, .25 + w * .2, .05); }
+      else if (pose === "ziehen" && !ruhe){ const w = Math.sin(tk * 2.6); haltung(u, false, 0, 0, -1.7 + w * .45, -1.7 - w * .45, .08, .04); }
+      else if (pose === "buecken" && !ruhe){ const w = Math.max(0, Math.sin(tk * 1.6 + u.k)); haltung(u, false, 0, 0, -.35 - w * .6, -.35 - w * .6, w * .45, .08); }
+      else haltung(u, false, 0, 0, art === "feuer" && !ruhe ? -.15 : 0, art === "feuer" && !ruhe ? -.15 : 0, 0);
+      const imBoot = u.phase === "boot" && art === "geb";
+      m.position.y = imBoot ? .25 + Math.sin(t * 1.7 + u.k) * .008 : y0 + (gehend && !ruhe ? Math.abs(Math.sin(tk * 11)) * .018 : 0) + (pose === "sitzen" ? .038 : 0);
     });
   }
 
