@@ -36,12 +36,14 @@
   const regionName = id => textVon("nebel.region." + REGION[id]);
   const erreichbar = id => stand(id) !== undefined || ((!vorgaenger(id) || stand(vorgaenger(id)) >= 1 || bronzeStart(id)) && regionOffen(id));
   // Modus «Bronzezeit»: Ötzi wurde nicht gespielt, darum ist Bronze ohne Ötzi offen
-  const bronzeStart = id => id === "bronze" && S.siedlung && S.siedlung.start === 2;
+  const bronzeStart = id => (id === "bronze" && S.siedlung && S.siedlung.start === 2) || (id === "eisen" && S.siedlung && S.siedlung.start === 3);
   const vorgaengerFertig = id => !vorgaenger(id) || stand(vorgaenger(id)) >= 1 || bronzeStart(id);
   const SD = () => window.__erzweltSiedlung;
   // Preis: null = gratis; {barren:n} während der Siedlung; sonst {chf}
   function preis(id){
     if (id === "oetzi") return null;
+    // Eisenzeit: der Schmied erzählt die Geschichte des Eisens gratis (Barren braucht man dort nicht mehr)
+    if (id === "eisen" && S.siedlung && S.siedlung.epoche >= 3 && SD()?.laeuft?.()) return null;
     if (SD()?.laeuft?.() && BARREN[id]) return {barren:BARREN[id]};
     return {chf:preisCHF()};
   }

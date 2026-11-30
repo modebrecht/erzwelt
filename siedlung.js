@@ -24,12 +24,14 @@
   const SP = 12, ZE = 16, N = SP * ZE;         // Spalten, Zeilen, Felder (Heimtal 8 × 12 darin, siehe Karte)
   const R = 24, W3 = Math.sqrt(3) * R;          // Sechseck-Radius (spitz oben)
   const TYPEN = "wdglbfeh";                     // Wald, dicht, Wiese (grass), Lichtung, Bach, Fels, Erz im Fels, Haselstrauch
-  const GEBAEUDE = ["feuer", "huette", "brunnen", "feld", "jaeger", "holzfaeller", "lager", "mine", "ofen", "handel", "stall", "speicher", "raeucher", "bruecke", "steg"];
-  const MIT_PERSON = ["brunnen", "feld", "jaeger", "stall", "holzfaeller", "mine", "ofen", "handel", "steg"];
+  const GEBAEUDE = ["feuer", "huette", "brunnen", "feld", "jaeger", "holzfaeller", "lager", "mine", "ofen", "handel", "stall", "speicher", "raeucher", "bruecke", "steg", "grube", "koehler", "rennofen", "schmiede"];
+  const MIT_PERSON = ["brunnen", "feld", "jaeger", "stall", "holzfaeller", "grube", "koehler", "rennofen", "schmiede", "mine", "ofen", "handel", "steg"];
+  // Eisenzeit: der Händler wartet nur noch auf Barren (kein Zinn mehr nötig) – braucht keine Person
+  const arbeitsplatz = g => MIT_PERSON.includes(g) && !(Z().epoche >= 3 && g === "handel");
   const WERTE = {
     start:{holz:15, wasser:15, nahrung:15, leute:3},
     // Baukosten in Holz (30.11.: verdoppelt – eine Epoche darf 20–30 Minuten dauern, Holz soll knapp sein)
-    kosten:{huette:30, brunnen:24, feld:30, jaeger:24, stall:50, holzfaeller:40, lager:30, speicher:40, raeucher:50, mine:60, ofen:50, handel:40, steg:36},
+    kosten:{huette:30, brunnen:24, feld:30, jaeger:24, stall:50, holzfaeller:40, lager:30, speicher:40, raeucher:50, mine:60, ofen:50, handel:40, steg:36, grube:30, koehler:40, rennofen:50, schmiede:40},
     lagerBasis:60, lagerPlus:100,
     arbeit:{w:14, d:22}, ertrag:{w:8, d:13}, proBaum:2,
     brunnen:.55, brunnenBach:1.5, feld:.45, holzfaellerArbeit:.6,
@@ -58,7 +60,10 @@
     speicherPlus:50, raeucherPlus:50, raeucherHolz:.02, verderbSommer:.008, verderbWinter:.002, pfahlFisch:.08,
     // Bootssteg mit Einbaum (Vorbild: über 4000 Jahre alter Einbaum aus dem Bodensee): eine Person fischt
     // (.3 Nahrung/s, im Winter die Hälfte); mit dem Einbaum ist Wasser bis 3 Felder vom Steg befahrbar
-    stegFisch:.3, stegReichweite:3
+    stegFisch:.3, stegReichweite:3,
+    // Eisenzeit (Kelten): Bohnerz aus flachen Gruben, Holzkohle aus dem Meiler (2 Holz → 1 Kohle), Rennofen:
+    // 1 Erz + 2 Kohle → 1 Eisen (Luppe), Schmiede macht daraus Werkzeug. Keltisches Pfostenhaus: Platz für 10.
+    grube:.25, koehler:.3, koehlerHolz:2, koehlerReserve:25, kohleMax:30, eisenMax:20, rennofen:.15, rennErz:1, rennKohle:2, eisenZiel:8, eisenAxt:5, platzKelten:10, ziel3:35, niederwaldPlus:4
   };
   // Dorfnamen (Vorschlag beim Start) und Namen für neue Leute (erfunden; echte Namen aus der Steinzeit kennt man nicht)
   const DORFNAMEN = ["Bachwil", "Eibenau", "Birkenhof", "Steinach", "Erlenbach", "Seewil", "Haselberg", "Moosrain"];
@@ -80,7 +85,9 @@
     {id:"blasebalg", geb:"ofen", ep:2, kosten:{bronze:10}},
     {id:"wagen", geb:"handel", ep:2, kosten:{bronze:10}},
     {id:"boot", geb:"handel", ep:2, kosten:{holz:40, bronze:5}, nach:"wagen"},
-    {id:"salz", geb:"raeucher", ep:2, kosten:{barren:1}}
+    {id:"salz", geb:"raeucher", ep:2, kosten:{barren:1}},
+    {id:"niederwald", geb:"koehler", ep:3, kosten:{holz:20}},
+    {id:"schar", geb:"feld", ep:3, kosten:{eisen:4}}
   ];
   // Schwierigkeit (Matty, 29.11.2026): Startvorrat, Verbrauch, Wachsen; Feuerholz im Winter +50 % / +100 % / +200 %
   const STUFEN = {
@@ -249,11 +256,12 @@
   const sammelbar = (i, err) => typ(i) === "h" && nachbarn(i).some(j => err.has(j));
   const minebar = (i, err) => Z().epoche >= 2 && typ(i) === "e" && !geb(i) && nachbarn(i).some(j => err.has(j));
   // Bronzezeit: Hütten werden zu Blockhäusern aus Rundholz (Vorbild Savognin-Padnal) mit Platz für 4
-  const hausPlatz = () => Z().epoche >= 2 ? WERTE.platzBlockhaus : WERTE.platzHuette;
+  const hausPlatz = () => Z().epoche >= 3 ? WERTE.platzKelten : Z().epoche >= 2 ? WERTE.platzBlockhaus : WERTE.platzHuette;
+  const hausArt = () => Z().epoche >= 3 ? "keltenhaus" : Z().epoche >= 2 ? "blockhaus" : "huette";
   const platz = () => WERTE.platzFeuer + hausPlatz() * anzahl("huette");
   const holzPlatz = () => WERTE.lagerBasis + WERTE.lagerPlus * anzahl("lager");
   function personal(){
-    const stellen = Object.entries(Z().geb).filter(([, g]) => MIT_PERSON.includes(g))
+    const stellen = Object.entries(Z().geb).filter(([, g]) => arbeitsplatz(g))
       .sort((a, b) => MIT_PERSON.indexOf(a[1]) - MIT_PERSON.indexOf(b[1]) || a[0] - b[0]);
     const besetzt = new Set(stellen.slice(0, Z().leute).map(([i]) => +i));
     return {besetzt, frei:Math.max(0, Z().leute - stellen.length), stellen:stellen.length};
@@ -269,7 +277,7 @@
   function ertrag(i, extra, sommer){
     const g = geb(i);
     if (g === "brunnen") return {art:"wasser", n:WERTE.brunnen * (nachbarn(i).some(j => typ(j) === "b") ? WERTE.brunnenBach : 1) * mal("eimer", extra)};
-    if (g === "feld") return {art:"nahrung", n:istWinter() && !sommer ? 0 : WERTE.feld * mal("pflug", extra)};
+    if (g === "feld") return {art:"nahrung", n:istWinter() && !sommer ? 0 : WERTE.feld * mal("pflug", extra) * mal("schar", extra)};
     if (g === "jaeger") return {art:"nahrung", n:WERTE.jaeger * jagdAnteil(i) * mal("bogen", extra)};
     if (g === "stall") return {art:"nahrung", n:WERTE.stall * mal("rind", extra)};
     if (g === "holzfaeller") return {art:"holz", n:WERTE.holzfaellerArbeit * axtFaktor() * WERTE.ertrag.w / WERTE.arbeit.w};
@@ -277,18 +285,21 @@
     if (g === "ofen") return {art:"kupfer", n:WERTE.ofen * mal("blasebalg", extra)};
     if (g === "handel") return {art:"zinn", n:1 / handelS(extra)};
     if (g === "steg") return {art:"nahrung", n:WERTE.stegFisch * (istWinter() && !sommer ? .5 : 1)};
+    if (g === "grube") return {art:"bohnerz", n:WERTE.grube};
+    if (g === "koehler") return {art:"kohle", n:WERTE.koehler};
+    if (g === "rennofen") return {art:"eisen", n:WERTE.rennofen};
     return null;
   }
   let heute = false;   // Dorfbesuch: Ansicht «heute» (gleicher Ort, heutiges Dorf)
-  const HEUTE = {huette:"haus", feuer:"kirche", brunnen:"dorfbrunnen", stall:"scheune", mine:"museum", feld:"feld", bruecke:"bruecke"};
+  const HEUTE = {huette:"haus", feuer:"kirche", brunnen:"dorfbrunnen", stall:"scheune", mine:"museum", grube:"museum", feld:"feld", bruecke:"bruecke"};
   // Bild eines Gebäudes: Pfahlbau am Wasser, Blockhaus ab der Bronzezeit, im «heute»-Besuch das heutige Gegenstück
   function bild(i){
     const g = geb(i);
     if (heute) return g === "huette" && istPfahlbau(i) ? "unesco" : HEUTE[g] || "haus";
-    if (g === "huette") return istPfahlbau(i) ? "pfahlbau" : Z().epoche >= 2 ? "blockhaus" : "huette";
+    if (g === "huette") return istPfahlbau(i) ? "pfahlbau" : hausArt();
     return g;
   }
-  const hausBild = (g, amWasser) => g !== "huette" ? g : amWasser ? "pfahlbau" : Z().epoche >= 2 ? "blockhaus" : "huette";
+  const hausBild = (g, amWasser) => g !== "huette" ? g : amWasser ? "pfahlbau" : hausArt();
   const istPfahlbau = i => geb(i) === "huette" && nachbarn(i).some(j => typ(j) === "b");
   const vorratSchutz = () => stufe().vorrat + WERTE.speicherPlus * anzahl("speicher") + WERTE.raeucherPlus * anzahl("raeucher") * (hat("salz") ? 2 : 1);
   const naechstesUpg = g => UPG.find(u => u.geb === g && u.ep <= Z().epoche && !hat(u.id) && (!u.nach || hat(u.nach)));
@@ -358,21 +369,46 @@
     ["barren", () => (Z().barrenGesamt || 0) >= 1 || kapitel("bronze")],
     ["wachsen2", () => Z().maxLeute >= WERTE.ziel2],
     ["kap-bronze", () => kapitel("bronze")],
-    ["kap-eisen", () => kapitel("eisen")],
     ["fertig2", () => false]
   ];
-  const schritte = () => Z().epoche >= 2 ? SCHRITTE_2 : SCHRITTE_1;
+  // Eisenzeit (Kelten): Bohnerz im Westtal finden und erreichen, dann je ein neuer Bau oder Schritt pro Aufgabe
+  const SCHRITTE_3 = [
+    ["erkunden", () => anzahl("grube") > 0 || bohnerz().some(i => sichtbar(erreicht()).has(i))],
+    ["uebersetzen", () => { if (anzahl("grube") > 0) return true; const err = erreicht(); return bohnerz().some(i => err.has(i) || nachbarn(i).some(j => err.has(j))); }],
+    ["grube", () => anzahl("grube") > 0],
+    ["koehler", () => anzahl("koehler") > 0],
+    ["rennofen", () => anzahl("rennofen") > 0],
+    ["eisen", () => (Z().eisenGesamt || 0) >= WERTE.eisenZiel || Z().axt >= 4],
+    ["schmiede", () => anzahl("schmiede") > 0],
+    ["eisenaxt", () => Z().axt >= 4],
+    ["niederwald", () => hat("niederwald")],
+    ["wachsen3", () => Z().maxLeute >= WERTE.ziel3],
+    ["kap-eisen", () => kapitel("eisen")],
+    ["fertig3", () => false]
+  ];
+  const schritte = () => Z().epoche >= 3 ? SCHRITTE_3 : Z().epoche >= 2 ? SCHRITTE_2 : SCHRITTE_1;
+  // Bohnerz: rote Erzkörner im Boden des Westtals (wie im Jura) – Felder fest pro Karte, ab der Eisenzeit
+  const bohnerz = () => Z().bohnerz || [];
+  const istBohnerz = i => bohnerz().includes(i);
+  function bohnerzFelder(){
+    const z = Z(), r = zufall((z.seed ^ 0x51ed27) >>> 0);
+    const kand = [...Array(N).keys()].filter(i => cr(i)[0] <= 3 && cr(i)[1] >= 5 && cr(i)[1] <= 14 && "wdgl".includes(typ(i)) && !geb(i)).sort(() => r() - .5);
+    const wahl = [];
+    for (const abst of [2, 1]) for (const i of kand) if (wahl.length < 3 && !wahl.includes(i) && wahl.every(j => abstand(i, j) >= abst)) wahl.push(i);
+    return wahl;
+  }
   const aktuellerSchritt = () => schritte().findIndex(([, f]) => !f());
   /* Bauliste wächst mit der Anleitung: am Anfang nur, was die Aufgabe braucht (Steinzeit ab Aufgabe Nr.) */
   const BAU_ALLE = ["brunnen", "feld", "jaeger", "huette", "holzfaeller", "lager", "stall", "speicher", "raeucher", "steg"];
   const BAU_AB = {brunnen:1, feld:2, jaeger:2, huette:3, holzfaeller:5, lager:6, speicher:7};   // Stall, Räucherhaus, Steg: siehe EXTRA
   const BAU_AB_2 = {ofen:2, handel:3};
+  const BAU_AB_3 = {grube:2, koehler:3, rennofen:4, schmiede:6};
   /* Bauten ohne eigene Aufgabe (Stall, Räucherhaus, Steg) werden einzeln vorgestellt – nie mehrere auf einmal:
      ab «Dorf wachsen» (Steinzeit) bzw. «Bronze sammeln» (Bronzezeit, z. B. nach Code-Start). Der nächste kommt,
      wenn der letzte gebaut ist oder nach 60 s. Gespeichert in z.neu (Liste der vorgestellten). */
   const EXTRA = ["stall", "raeucher", "steg"], NEU_PAUSE = 60;
   const vorgestellt = g => (Z().neu || []).includes(g) || anzahl(g) > 0;
-  const neuAb = () => Z().epoche >= 2 ? 4 : 9;
+  const neuAb = () => Z().epoche >= 3 ? 9 : Z().epoche >= 2 ? 4 : 9;
   function neuFreischalten(){
     const z = Z(), nr = aktuellerSchritt();
     if (besuch || nr < neuAb()) return;
@@ -390,12 +426,32 @@
   const neuAktuell = () => { const z = Z(), g = z.neuLetzt; return g && anzahl(g) === 0 && (z.zeit || 0) - (z.neuZeit || 0) < 2 * NEU_PAUSE ? g : ""; };
   function bauListe(){
     const nr = aktuellerSchritt(), basis = BAU_ALLE.filter(g => EXTRA.includes(g) ? vorgestellt(g) : (Z().epoche >= 2 || nr < 0 || nr >= BAU_AB[g] || anzahl(g) > 0));
+    if (Z().epoche >= 3) return [...basis, ...Object.keys(BAU_AB_3).filter(g => nr < 0 || nr >= BAU_AB_3[g] || anzahl(g) > 0)];
     if (Z().epoche >= 2) return [...basis, ...Object.keys(BAU_AB_2).filter(g => nr < 0 || nr >= BAU_AB_2[g] || anzahl(g) > 0)];
     return basis;
   }
-  const bauNeu = g => { const nr = aktuellerSchritt(); return g === neuAktuell() || (Z().epoche >= 2 ? BAU_AB_2[g] === nr : BAU_AB[g] === nr && nr > 0); };
+  const bauNeu = g => { const nr = aktuellerSchritt(); return g === neuAktuell() || (Z().epoche >= 3 ? BAU_AB_3[g] === nr : Z().epoche >= 2 ? BAU_AB_2[g] === nr : BAU_AB[g] === nr && nr > 0); };
   /* Zeiger der Anleitung: welche Felder blinken, welche Knöpfe in der Bauliste leuchten */
-  const ZIEL_BAU = {brunnen:["brunnen"], feld:["feld", "jaeger"], huette:["huette"], holzfaeller:["holzfaeller"], lager:["lager"], speicher:["speicher"], ofen:["ofen"], handel:["handel"]};
+  const ZIEL_BAU = {brunnen:["brunnen"], feld:["feld", "jaeger"], huette:["huette"], holzfaeller:["holzfaeller"], lager:["lager"], speicher:["speicher"], ofen:["ofen"], handel:["handel"],
+    koehler:["koehler"], rennofen:["rennofen"], schmiede:["schmiede"]};
+  // Weg zum Bohnerz: kürzester Weg vom Erreichten; Wasser braucht eine Brücke, Wald muss gefällt werden.
+  // Liefert das erste Feld dieses Wegs, das noch nicht erreicht ist (dort zeigt der Pfeil hin).
+  function wegZumErz(err, sicht){
+    const ziele = new Set(bohnerz()), kosten = new Map(), von = new Map(), q = [];
+    for (const i of err){ kosten.set(i, 0); q.push(i); }
+    while (q.length){
+      q.sort((a, b) => kosten.get(a) - kosten.get(b));
+      const i = q.shift();
+      if (ziele.has(i)){ let k = i; while (von.has(k) && !err.has(von.get(k))) k = von.get(k); return k; }
+      for (const j of nachbarn(i)){
+        if ("feh".includes(typ(j))) continue;   // Fels und Haselsträucher bleiben stehen
+        // (das erste Feld nach dem Erreichten ist immer sichtbar; dahinter darf der Weg durch den Nebel gehen)
+        const c = kosten.get(i) + (typ(j) === "b" ? 3 : "wd".includes(typ(j)) ? 2 : 1);
+        if (!kosten.has(j) || c < kosten.get(j)){ kosten.set(j, c); von.set(j, i); q.push(j); }
+      }
+    }
+    return -1;
+  }
   function zeiger(){
     const leer = {felder:[], bau:[]};
     if (besuch || heute) return leer;
@@ -408,6 +464,17 @@
       return {felder:z.liste.length ? [] : nahe(i => faellbar(i, err), 2, i => Math.min(...erz.map(e => abstand(i, e)))), bau:[]};
     }
     if (id === "mine") return {felder:nahe(i => minebar(i, err), 2), bau:[]};
+    if (id === "erkunden"){ const sicht = sichtbar(err), erz = bohnerz();
+      return {felder:z.kunde ? [] : nahe(i => amNebelrand(i, sicht), 2, i => Math.min(...erz.map(e => abstand(i, e)))), bau:[]}; }
+    if (id === "uebersetzen"){ const k = wegZumErz(err, sichtbar(err)); return {felder:k >= 0 && !z.liste.includes(k) ? [k] : [], bau:[]}; }
+    if (id === "grube"){
+      const erz = bohnerz().filter(i => !geb(i));
+      if (z.holz < WERTE.kosten.grube) return {felder:wald(), bau:["grube"], holz:true};
+      const offen = erz.filter(i => baubar(i, err)), zuFaellen = erz.filter(i => faellbar(i, err) && !z.liste.includes(i));
+      return {felder:offen.length ? offen.slice(0, 2) : zuFaellen.slice(0, 2), bau:auswahl >= 0 && istBohnerz(auswahl) ? ["grube"] : []};
+    }
+    if (id === "eisenaxt" || id === "eisen"){ return {felder:[], bau:[]}; }
+    if (id === "niederwald"){ return {felder:auswahl >= 0 && geb(auswahl) === "koehler" ? [] : nahe(i => geb(i) === "koehler", 1), bau:[]}; }
     if (id === "axt") return {felder:z.holz < WERTE.axtKosten[1] ? wald() : [], bau:[]};
     if (id === "verbessern"){ const u = UPG.find(x => x.id === "eimer");
       return {felder:z.holz < u.kosten.holz ? wald() : auswahl >= 0 && geb(auswahl) === "brunnen" ? [] : nahe(i => geb(i) === "brunnen", 1), bau:[]}; }
@@ -427,7 +494,7 @@
   const winterEinheit = () => WERTE.verbrauch.feuer * stufe().verbrauch * stufe().winter;   // Holz/s eines Feuers im Winter
   const feuerProS = () => istWinter() ? winterEinheit() * (1 + WERTE.huetteHeizen * anzahl("huette")) : WERTE.verbrauch.feuer * stufe().verbrauch;
 
-  const epocheText = () => Z().epoche >= 2 ? t("zeit.2") : t("zeit");
+  const epocheText = () => Z().epoche >= 3 ? t("zeit.3") : Z().epoche >= 2 ? t("zeit.2") : t("zeit");
 
   /* ---------- Bilder (eigene SVG) ---------- */
   const HEX = [0,1,2,3,4,5].map(k => { const a = Math.PI / 180 * (60 * k - 90); return (R * Math.cos(a)).toFixed(2) + "," + (R * Math.sin(a)).toFixed(2); }).join(" ");
@@ -544,6 +611,34 @@
       <path d="M-10 11 Q-11 -4 -4 -10 H4 Q11 -4 10 11Z" fill="#b5683a"/><path d="M-4 -10 H4 V-15 H-4Z" fill="#8c4f2b"/>
       <path d="M-4 11 V4 Q0 0 4 4 V11Z" fill="#3a1d10"/><path class="sd-glut" d="M-3 11 V6 Q0 3 3 6 V11Z" fill="#ff9f3a"/>
       <path d="M-8 2 Q0 -2 8 2" stroke="#8c4f2b" stroke-width="1" fill="none"/><path d="M-2 -16 q-2 -3 1 -6 M2 -16 q2 -3 -1 -6" stroke="#ffffff66" stroke-width="1.2" fill="none"/></symbol>
+    <!-- Eisenzeit: Erzgrube (Gruben mit rotem Erz, Korb), Köhlerei (rauchender Meiler, Holzstapel), Rennofen (Lehmschacht
+         mit Luppe), Schmiede (Dach, Amboss, Esse), keltisches Pfostenhaus, Bohnerz-Körner auf dem Feld -->
+    <symbol id="sd-grube" viewBox="-24 -24 48 48"><ellipse cx="0" cy="11" rx="16" ry="3.4" fill="#0002"/>
+      <ellipse cx="-6" cy="3" rx="9" ry="4.5" fill="#7a3b1e"/><ellipse cx="-6" cy="3" rx="6.5" ry="3" fill="#4a2312"/>
+      <ellipse cx="8" cy="7" rx="7" ry="3.6" fill="#7a3b1e"/><ellipse cx="8" cy="7" rx="4.6" ry="2.3" fill="#4a2312"/>
+      <g fill="#b0502a"><circle cx="-12" cy="-3" r="1.6"/><circle cx="-9" cy="-5" r="1.3"/><circle cx="-5" cy="-4" r="1.5"/><circle cx="13" cy="1" r="1.4"/></g>
+      <path d="M7 -10 h8 l-1 7 h-6Z" fill="#c8a06a" stroke="#7a5532" stroke-width=".8"/><g fill="#b0502a"><circle cx="9.5" cy="-9.5" r="1.2"/><circle cx="12" cy="-10" r="1.2"/></g>
+      <path d="M-16 -12 L-4 -2" stroke="#7a5532" stroke-width="1.8" stroke-linecap="round"/><path d="M-6 -4 l3 -2 l1 3Z" fill="#8a8f93"/></symbol>
+    <symbol id="sd-koehler" viewBox="-24 -24 48 48"><ellipse cx="0" cy="11" rx="16" ry="3.4" fill="#0002"/>
+      <path d="M-14 10 Q-14 -8 0 -9 Q14 -8 14 10Z" fill="#4e3b2a"/><path d="M-10 8 Q-10 -4 0 -5 Q10 -4 10 8" fill="none" stroke="#6b5440" stroke-width="1.2"/>
+      <path d="M-3 -9 h6 v3 h-6Z" fill="#2a1d14"/><path class="sd-glut" d="M-2 -8 h4 v1.5 h-4Z" fill="#ff8a2e"/>
+      <g fill="#eef2f4"><circle cx="1" cy="-13" r="2.6" opacity=".85"/><circle cx="3" cy="-17" r="3.2" opacity=".6"/><circle cx="0" cy="-21" r="3.4" opacity=".4"/></g>
+      <g fill="#a57240"><rect x="12" y="4" width="10" height="2.6" rx="1.3"/><rect x="13" y="1" width="9" height="2.6" rx="1.3"/><rect x="14" y="-2" width="7" height="2.6" rx="1.3"/></g></symbol>
+    <symbol id="sd-rennofen" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="12" ry="3" fill="#0002"/>
+      <path d="M-8 11 L-6 -12 H6 L8 11Z" fill="#a8613a"/><path d="M-6 -12 H6" stroke="#7d4424" stroke-width="2.5"/>
+      <path d="M-4 11 V4 Q0 1 4 4 V11Z" fill="#2a1408"/><path class="sd-glut" d="M-3 11 V6 Q0 4 3 6 V11Z" fill="#ff8a2e"/>
+      <ellipse cx="-14" cy="9" rx="5" ry="3" fill="#5d6469"/><path d="M-17 8 q3 -2 6 0" stroke="#9aa3a8" stroke-width="1" fill="none"/>
+      <path d="M8 4 L16 1 L18 6 L10 8Z" fill="#8a6038"/><path d="M-1 -14 q-2 -3 1 -6 M2 -14 q2 -3 -1 -6" stroke="#ffffff66" stroke-width="1.2" fill="none"/></symbol>
+    <symbol id="sd-schmiede" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="16" ry="3" fill="#0002"/>
+      <path d="M-14 -2 V11 M14 -2 V11" stroke="#6b4a2b" stroke-width="2"/><path d="M-18 -1 L0 -13 L18 -1 L15 1 L0 -9 L-15 1Z" fill="#c9a24a"/>
+      <rect x="-12" y="3" width="9" height="8" rx="1" fill="#8a8f93"/><path class="sd-glut" d="M-10 5 h5 v3 h-5Z" fill="#ff8a2e"/>
+      <path d="M2 4 h10 l-2 2 h-2 v4 h-4 v-4 h-2Z" fill="#3c4246"/><path d="M7 -1 l4 4" stroke="#7a5532" stroke-width="1.6"/><rect x="9" y="-3" width="4" height="2.5" fill="#5d6469" transform="rotate(45 11 -2)"/></symbol>
+    <symbol id="sd-keltenhaus" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="17" ry="3.4" fill="#0002"/>
+      <path d="M-13 11 V1 H13 V11Z" fill="#c9b08a"/><path d="M-13 1 V11 M-6 1 V11 M6 1 V11 M13 1 V11" stroke="#7a5532" stroke-width="1.6"/>
+      <path d="M-18 3 L0 -18 L18 3 L13 3 L0 -12 L-13 3Z" fill="#c9a24a"/><path d="M-16 2 L0 -16 L16 2" stroke="#a8842e" stroke-width="1" fill="none"/>
+      <rect x="-2.5" y="4" width="5" height="7" fill="#3d2614"/><path d="M-1 -19 V-15" stroke="#7a5532" stroke-width="1.4"/></symbol>
+    <symbol id="sd-bohnerz" viewBox="-24 -24 48 48"><g fill="#b0502a" stroke="#6e2a12" stroke-width=".6">
+      <circle cx="-9" cy="6" r="2.3"/><circle cx="-5" cy="9" r="1.8"/><circle cx="-12" cy="10" r="1.6"/><circle cx="7" cy="8" r="2.1"/><circle cx="11" cy="5" r="1.6"/><circle cx="3" cy="11" r="1.5"/></g></symbol>
     <symbol id="sd-handel" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="16" ry="3" fill="#0000002e"/>
       <path d="M-12 -3 V11 M12 -3 V11" stroke="#6b4a2b" stroke-width="2"/>
       <path d="M-15 -3 L-11 -11 H11 L15 -3Z" fill="#e8e1cf"/><g fill="#c9473f"><path d="M-11 -11 H-6.6 L-8.6 -3 H-15Z"/><path d="M-2.2 -11 H2.2 L2.2 -3 H-2.2Z"/><path d="M6.6 -11 H11 L15 -3 H8.6Z"/></g>
@@ -667,6 +762,9 @@
     zinn:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15 L7 9 H17 L20 15Z" fill="#9aa4ab"/><path d="M7 9 H17 L15.5 12 H8.5Z" fill="#c6ced3"/></svg>',
     bronze:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15 L7 9 H17 L20 15Z" fill="#a8742f"/><path d="M7 9 H17 L15.5 12 H8.5Z" fill="#d1a04f"/></svg>',
     barren:'<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M4 17 Q12 5 20 17" stroke="#8c5f22" stroke-width="4.2"/><path d="M4 17 Q12 5 20 17" stroke="#d9a650" stroke-width="2"/></g><path d="M3 18 h3 M18 18 h3" stroke="#8c5f22" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    bohnerz:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 Q12 13 21 18 V20 H3Z" fill="#c9a77a"/><g fill="#b0502a" stroke="#6e2a12" stroke-width=".7"><circle cx="8" cy="13" r="2.6"/><circle cx="13" cy="10" r="2.2"/><circle cx="16" cy="15" r="2.4"/><circle cx="11" cy="16" r="1.8"/></g></svg>',
+    kohle:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17 L6 11 L11 10 L13 14 L10 18Z" fill="#2b2b2b"/><path d="M11 18 L13 12 L19 11 L21 16 L17 19Z" fill="#3b3b3b"/><path d="M7 7 L11 5 L14 8 L11 10Z" fill="#454545"/><path d="M6 12 L9 11" stroke="#7a7a7a" stroke-width="1"/></svg>',
+    eisen:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15 C3 10 8 7 12 8 C17 7 21 10 20 15 C19 19 6 20 4 15Z" fill="#5d6469"/><path d="M7 12 C9 10 14 10 17 12" stroke="#9aa3a8" stroke-width="1.4" fill="none"/><circle cx="9" cy="15" r="1" fill="#3c4246"/><circle cx="15" cy="15" r="1.2" fill="#3c4246"/></svg>',
     winter:'<svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#9fd8ff" stroke-width="2.2" stroke-linecap="round" fill="none"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6"/><path d="M9.3 4.4 12 6.6l2.7-2.2M9.3 19.6 12 17.4l2.7 2.2"/></g></svg>',
     sommer:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#ffd34d"/><g stroke="#ffd34d" stroke-width="2" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></g></svg>',
     leute:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="#f5c27a"/><path d="M3.5 20 a5.5 5.5 0 0 1 11 0Z" fill="#b8762f"/><circle cx="16.5" cy="9.5" r="2.6" fill="#f5c27a"/><path d="M12.5 20 a4.5 4.5 0 0 1 8.5 -2 V20Z" fill="#8a6038"/></svg>'
@@ -685,7 +783,7 @@
         <div class="sd-werte">${["holz", "wasser", "nahrung", "leute"].map(k =>
           `<span class="sd-wert sd-${k}" title="${t(k)}" role="button" tabindex="0" data-sd-chip="${k}">${IKON[k]}<b data-sd="${k}">0</b></span>`).join("")}</div>
         <button type="button" class="sd-einst" aria-label="Einstellungen"></button></header>
-      <div class="sd-werte sd-metall" hidden>${["erz", "kupfer", "zinn", "bronze", "barren"].map(k =>
+      <div class="sd-werte sd-metall" hidden>${["erz", "kupfer", "zinn", "bronze", "kohle", "eisen", "barren"].map(k =>
           `<span class="sd-wert sd-${k}" title="${t(k)}">${IKON[k]}<b data-sd="${k}">0</b></span>`).join("")}</div>
       <section class="sd-aufgabe" aria-live="polite"></section>
       <div class="sd-brett"><div class="sd-meldung" role="status" data-sd-tun="verlauf" hidden></div><div class="sd-leiste"><div class="sd-jahreszeit" hidden></div><div class="sd-ort"></div><button type="button" class="sd-verlauf-knopf" data-sd-tun="verlauf" aria-label="${t("verlauf-knopf")}" title="${t("verlauf-knopf")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 1-6.4 2.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3.5 3.5v5h5M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="sd-verlauf-zahl">0</b></button></div><div class="sd-verlauf" role="dialog" aria-modal="true" hidden></div><svg class="sd-leben" aria-hidden="true"></svg><svg class="sd-feldkarte" viewBox="0 0 ${(W3 * (SP + .5)).toFixed(1)} ${(1.5 * R * (ZE - 1) + 2 * R).toFixed(1)}" role="img" aria-label="${t("titel")}"></svg></div>
@@ -751,6 +849,7 @@
       {
         const grund = ty === "e" ? (z.epoche >= 2 && !g ? "e" : "f") : g === "bruecke" ? "b" : heute && (g || ty === "l") ? "g" : (g ? "platz" : ty);
         html += `<use href="#sd-${variante(grund, i)}" x="-24" y="-24" width="48" height="48"/>`;
+        if (!g && z.epoche >= 3 && istBohnerz(i) && !heute) html += `<use class="sd-erzboden" href="#sd-bohnerz" x="-24" y="-24" width="48" height="48"/>`;
         if (g) html += `<use class="sd-geb-bild" data-bild="${bild(i)}" href="#sd-${bild(i)}" x="-28" y="-29" width="56" height="56"/>`;
         if (g && !heute && UPG.some(u => u.geb === g && hat(u.id))) html += `<use href="#sd-upg-marke" x="8" y="-20" width="12" height="12"/>`;
         if (z.liste.includes(i) || z.arbeit[i]){
@@ -865,9 +964,13 @@
     chip.classList.toggle("stopp", !besuch && !!wachsGrund());
     const metall = ebene.querySelector(".sd-metall");
     metall.hidden = z.epoche < 2;
-    if (z.epoche >= 2){ setze("erz", zahl(z.erz)); setze("kupfer", zahl(z.kupfer)); setze("zinn", zahl(z.zinn)); setze("bronze", zahl(z.bronze)); setze("barren", zahl(z.barren || 0));
-      // Zähler erscheinen nacheinander, wenn die Aufgabe sie einführt (Erz mit der Mine, Kupfer mit dem Ofen, Zinn mit dem Handel …)
-      const nr = aktuellerSchritt(), ab = {erz:0, kupfer:2, zinn:3, bronze:4, barren:6};
+    if (z.epoche >= 2){ for (const k of ["erz", "kupfer", "zinn", "bronze", "kohle", "eisen", "barren"]) setze(k, zahl(z[k] || 0));
+      // Eisenzeit: der Erz-Zähler zeigt Bohnerz (rote Körner) statt Kupfererz
+      const erzChip = ebene.querySelector(".sd-metall .sd-erz"), art = z.epoche >= 3 ? "bohnerz" : "erz";
+      if (erzChip.dataset.art !== art){ erzChip.dataset.art = art; erzChip.querySelector("svg").outerHTML = IKON[art]; erzChip.title = t(art); }
+      // Zähler erscheinen nacheinander, wenn die Aufgabe sie einführt (Erz mit der Mine, Kupfer mit dem Ofen, Zinn mit dem Handel …;
+      // Eisenzeit: Erz mit der Grube, Kohle mit dem Köhler, Eisen mit dem Rennofen; Bronze-Zähler gibt es dann nicht mehr)
+      const nr = aktuellerSchritt(), ab = z.epoche >= 3 ? {erz:2, kohle:3, eisen:4, barren:99, kupfer:1e9, zinn:1e9, bronze:1e9} : {erz:0, kupfer:2, zinn:3, bronze:4, barren:6, kohle:1e9, eisen:1e9};
       for (const [k, s2] of Object.entries(ab)){ const el = ebene.querySelector(".sd-metall .sd-" + k), da = nr < 0 || nr >= s2 || (z[k] || 0) > 0; if (el.hidden === da) el.hidden = !da; } }
     ebene.querySelector(".sd-wasser").classList.toggle("leer", z.wasser <= 0);
     ebene.querySelector(".sd-nahrung").classList.toggle("leer", z.nahrung <= 0);
@@ -887,7 +990,7 @@
   let aufgabeStand = "", letzteAufgabe = null, wirdGehackt = false;
   const anmarsch = {}, anmarschZeit = i => 1.5 + 1.6 * abstand(i, START);   // Sekunden zum Baum (nicht gespeichert)
   const helferAmBaum = (i, frei) => { const k = Z().liste.indexOf(i); return k < 0 ? 0 : Math.max(0, Math.min(WERTE.proBaum, frei - k * WERTE.proBaum)); };
-  const tonZuletzt = {}, tonUhr = {knistern:.5, vogel:5, maeh:9, wind:3, pickel:3, hacken:.4};
+  const tonZuletzt = {}, tonUhr = {knistern:.5, vogel:5, maeh:9, wind:3, pickel:3, hacken:.4, amboss:2};
   function aufgabeZeichnen(){
     if (besuch){
       if (aufgabeStand === "besuch|" + heute) return;
@@ -902,7 +1005,8 @@
       return;
     }
     const liste = schritte(), nr = aktuellerSchritt(), [id] = liste[nr], z = Z();
-    const stand = neuAktuell() + "|" + z.epoche + "|" + nr + "|" + z.maxLeute + "|" + (id === "axt" && z.holz >= WERTE.axtKosten[1]) + "|" + (id === "bronzeaxt" && z.bronze >= WERTE.bronzeAxt) + "|" + (id === "bronze" ? Math.floor(z.bronzeGesamt) : "") + "|" + (z.barren || 0) + "|" + (id === "barren" && z.bronze >= WERTE.barrenBronze) + "|" + z.name + "|" + (id === "bronze" ? bronzeGrund() : "") + "|" + (id === "wachsen" ? wachsGrund() : "") + "|" + (id === "wachsen" || id === "bronze" ? nebenTipp() : "");
+    const stand = neuAktuell() + "|" + z.epoche + "|" + nr + "|" + z.maxLeute + "|" + (id === "axt" && z.holz >= WERTE.axtKosten[1]) + "|" + (id === "bronzeaxt" && z.bronze >= WERTE.bronzeAxt) + "|" + (id === "bronze" ? Math.floor(z.bronzeGesamt) : "") + "|" + (z.barren || 0) + "|" + (id === "barren" && z.bronze >= WERTE.barrenBronze) + "|" + z.name + "|" + (id === "bronze" ? bronzeGrund() : "") + "|" + (id.startsWith("wachsen") ? wachsGrund() + z.leute : "") + "|" + (id.startsWith("wachsen") || id === "bronze" || id === "eisen" ? nebenTipp() : "")
+      + "|" + (id === "eisen" ? Math.floor(z.eisenGesamt || 0) + eisenGrund() : "") + "|" + (id === "eisenaxt" && (z.eisen || 0) >= WERTE.eisenAxt);
     if (stand === aufgabeStand) return;
     aufgabeStand = stand;
     if (letzteAufgabe && letzteAufgabe[0] === z.epoche && nr > letzteAufgabe[1]) ton("aufgabe", 1);
@@ -918,12 +1022,16 @@
     if (id === "kap-bronze") knopf = `<button type="button" class="sd-knopf" data-geschichte="bronze">${t("kapitel-bronze")}</button>`;
     if (id === "kap-eisen") knopf = `<button type="button" class="sd-knopf" data-geschichte="eisen">${t("kapitel-eisen")}</button>`;
     if (id === "barren") knopf = `<button type="button" class="sd-knopf" data-sd-tun="barren" ${z.bronze >= WERTE.barrenBronze ? "" : "disabled"}>${knopfPreis(t("barren-giessen", {bronze:WERTE.barrenBronze}))}</button>`;
-    if (id === "fertig2") knopf = `<button type="button" class="sd-knopf" data-sd-tun="zeitsprung">${t("weiter-zeitsprung")}</button>`;
+    if (id === "fertig2") knopf = `<button type="button" class="sd-knopf" data-sd-tun="zeitsprung">${t("weiter-eisenzeit")}</button>`;
+    if (id === "eisenaxt") knopf = `<button type="button" class="sd-knopf" data-sd-tun="eisenaxt" ${(z.eisen || 0) >= WERTE.eisenAxt && anzahl("schmiede") ? "" : "disabled"}>${t("eisenaxt-titel")} ${preis({eisen:WERTE.eisenAxt})}</button>`;
+    if (id === "fertig3") knopf = `<button type="button" class="sd-knopf" data-sd-tun="zeitsprung">${t("weiter-zeitsprung")}</button>`;
     const neuG = neuAktuell();
     const tippZeile = () => { const n = nebenTipp(); return n ? `<br><small class="sd-tipp"><b>${t("tipp")}</b> ${n}</small>` : ""; };
-    const zielL = id === "wachsen2" ? WERTE.ziel2 : WERTE.ziel;
-    const text = id === "wachsen" || id === "wachsen2" ? t("schritt." + id, {ziel:zielL, platz:WERTE.platzBlockhaus}) + ` <b>${z.leute}/${zielL}</b>` + (wachsGrund() ? `<br><small class="sd-grund">${t(wachsGrund())}</small>` : tippZeile())
-      : id === "bronze" ? t("schritt.bronze") + ` <b>${Math.min(WERTE.bronzeZiel, Math.floor(z.bronzeGesamt))}/${WERTE.bronzeZiel}</b>` + (bronzeGrund() ? `<br><small class="sd-grund">${bronzeGrund()}</small>` : tippZeile()) : t("schritt." + id, {bronze:WERTE.barrenBronze});
+    const zielL = id === "wachsen3" ? WERTE.ziel3 : id === "wachsen2" ? WERTE.ziel2 : WERTE.ziel;
+    const text = id.startsWith("wachsen") ? t("schritt." + id, {ziel:zielL, platz:hausPlatz()}) + ` <b>${z.leute}/${zielL}</b>` + (wachsGrund() ? `<br><small class="sd-grund">${t(wachsGrund())}</small>` : tippZeile())
+      : id === "bronze" ? t("schritt.bronze") + ` <b>${Math.min(WERTE.bronzeZiel, Math.floor(z.bronzeGesamt))}/${WERTE.bronzeZiel}</b>` + (bronzeGrund() ? `<br><small class="sd-grund">${bronzeGrund()}</small>` : tippZeile())
+      : id === "eisen" ? t("schritt.eisen") + ` <b>${Math.min(WERTE.eisenZiel, Math.floor(z.eisenGesamt || 0))}/${WERTE.eisenZiel}</b>` + (eisenGrund() ? `<br><small class="sd-grund">${eisenGrund()}</small>` : tippZeile())
+      : t("schritt." + id, {bronze:WERTE.barrenBronze, eisen:WERTE.eisenAxt, holz:WERTE.kosten.grube});
     const nrText = Math.min(nr + 1, liste.length) + "/" + liste.length;
     const neuZeile = neuG ? `<small class="sd-neu-info"><em class="sd-neu">${t("neu")}</em> <b>${t("geb." + neuG)}</b> – ${t("neu-info." + neuG)}</small>` : "";
     ebene.querySelector(".sd-aufgabe").innerHTML = `<div class="sd-auf"><b class="sd-auf-nr" title="${t("aufgabe", {nr:Math.min(nr + 1, liste.length), gesamt:liste.length})}">${nrText}</b><p>${text}${neuZeile}</p></div>${knopf}`;
@@ -931,6 +1039,13 @@
     ort.innerHTML = `<b class="sd-dorfname">${dorf()}</b><span class="sd-ort-zeit"> · ${epocheText().split(" · ")[0]}</span>`; ort.title = dorf() + " · " + epocheText();
   }
 
+  // Warum gerade kein Eisen entsteht: Personen, dann Holz für den Köhler, dann Erz
+  function eisenGrund(){
+    const z = Z(), p = personal();
+    for (const g of ["grube", "koehler", "rennofen"]) if (anzahl(g) && ![...p.besetzt].some(i => geb(i) === g)) return t("bronze-grund-person", {geb:t("geb." + g)});
+    if (anzahl("koehler") && z.holz <= WERTE.koehlerReserve + 1 && (z.kohle || 0) < WERTE.rennKohle) return t("eisen-grund-holz");
+    return "";
+  }
   // Warum gerade keine Bronze entsteht (für die Aufgabe «Sammle Bronze»): erst Personen, dann Holz, dann Nahrung für den Händler
   function bronzeGrund(){
     const z = Z(), p = personal();
@@ -981,7 +1096,7 @@
     else if (i >= 0 && geb(i)){
       const g = geb(i);
       let status = "";
-      if (MIT_PERSON.includes(g)) status = p.besetzt.has(i) ? "" : `<p class="sd-warn">${t("geb.ohne-person")}</p>`;
+      if (arbeitsplatz(g)) status = p.besetzt.has(i) ? "" : `<p class="sd-warn">${t("geb.ohne-person")}</p>`;
       if (g === "holzfaeller" && !nachbarn(i).some(j => "wd".includes(typ(j)))) status += `<p class="sd-warn">${t("geb.kein-wald")}</p>`;
       if (g === "jaeger") status += `<p class="sd-klein">${t("geb.jaeger-wald", {wald:waldUm(i), prozent:Math.round(jagdAnteil(i) * 100)})}</p>`;
       if (g === "lager") status += `<p class="sd-klein">${t("lager-stand", {holz:Math.floor(z.holz), platz:holzPlatz()})}</p>`;
@@ -995,10 +1110,12 @@
       const u = naechstesUpg(g);
       if (u){
         const fehlt = u.braucht && !hat(u.braucht);
-        const wirkung = fehlt ? t("upg-braucht." + u.braucht) : ["hund", "salz"].includes(u.id) ? t("upg." + u.id + "-wirkung") : e ? t("upg-wirkung", {vorher:proMinute(undefined, true), nachher:proMinute(u.id, true), art:t(e.art)}) : "";
+        const wirkung = fehlt ? t("upg-braucht." + u.braucht) : ["hund", "salz", "niederwald"].includes(u.id) ? t("upg." + u.id + "-wirkung") : e ? t("upg-wirkung", {vorher:proMinute(undefined, true), nachher:proMinute(u.id, true), art:t(e.art)}) : "";
         status += `<div class="sd-upg"><div><b>${t("upg-titel", {name:t("upg." + u.id)})}</b><small>${t("upg." + u.id + "-info")}</small><small class="sd-upg-wirkung">${wirkung}</small></div>
           <button type="button" class="sd-knopf" data-sd-tun="upg" data-wert="${u.id}" ${leisten(u.kosten) && !fehlt ? "" : "disabled"}>${kostenText(u.kosten)}</button></div>`;
       }
+      if (g === "schmiede" && z.axt < 4) status += `<div class="sd-upg"><div><b>${t("eisenaxt-titel")}</b><small>${t("eisenaxt-info")}</small></div>
+          <button type="button" class="sd-knopf" data-sd-tun="eisenaxt" ${(z.eisen || 0) >= WERTE.eisenAxt ? "" : "disabled"}>${kostenText({eisen:WERTE.eisenAxt})}</button></div>`;
       if (g === "ofen") status += `<div class="sd-upg"><div><b>${t("barren-titel", {n:z.barren || 0})}</b><small>${t("barren-info", {bronze:WERTE.barrenBronze})}</small></div>
           <button type="button" class="sd-knopf" data-sd-tun="barren" ${z.bronze >= WERTE.barrenBronze ? "" : "disabled"}>${t("barren-giessen-kurz", {bronze:WERTE.barrenBronze})}</button></div>`;
       if (g === "handel" && (z.barrenGesamt || 0) > 0) status += `<div class="sd-upg"><div><b>${t("barren-tausch-titel", {n:z.barren || 0})}</b><small>${t("barren-tausch-info", {n:WERTE.barrenNahrung})}</small></div>
@@ -1010,20 +1127,21 @@
           <button type="button" class="sd-knopf" data-sd-tun="einladen" ${!voll && leisten(k) ? "" : "disabled"}>${kostenText(k)}</button></div>
           <button type="button" class="sd-abbau" data-sd-tun="name-aendern">${t("name-aendern", {dorf:dorf()})}</button>`;
       }
-      if (g !== "feuer") status += `<button type="button" class="sd-abbau${abbauFrage === i ? " frage" : ""}" data-sd-tun="abbauen">${t(abbauFrage === i ? "abbauen-frage" : "abbauen", {holz:abbauHolz(g)})}${MIT_PERSON.includes(g) && p.besetzt.has(i) ? t("abbauen-person") : ""}</button>`;
+      if (g !== "feuer") status += `<button type="button" class="sd-abbau${abbauFrage === i ? " frage" : ""}" data-sd-tun="abbauen">${t(abbauFrage === i ? "abbauen-frage" : "abbauen", {holz:abbauHolz(g)})}${arbeitsplatz(g) && p.besetzt.has(i) ? t("abbauen-person") : ""}</button>`;
       const gName = g === "huette" ? hausBild(g, istPfahlbau(i)) : g;
       html = g === "feuer" ? `<h3>${t("geb.feuer")} · ${dorf()}</h3>${status}<p class="sd-klein sd-feuer-info">${t("geb.feuer-kurz", {holz:proMin(1), winter:proMin(stufe().winter)})}</p>`
         : `<h3>${t("geb." + gName)}</h3><p>${t("geb." + gName + "-info", {nahrung:WERTE.handelNahrung, fisch:Math.round(WERTE.pfahlFisch * 60), fischSteg:Math.round(WERTE.stegFisch * 60), schutz:WERTE.speicherPlus, holzMin:Math.round(WERTE.raeucherHolz * 60 * 10) / 10, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus, holz:proMin(1), winter:proMin(stufe().winter), heizen:proMin(stufe().winter * WERTE.huetteHeizen), platz:hausPlatz()})}</p>${status}`;
     } else if (i >= 0 && "wd".includes(typ(i))){
       const imAuftrag = z.liste.includes(i), dicht = typ(i) === "d";
-      html = `<h3>${t(dicht ? "dichter-wald" : "wald", {holz:WERTE.ertrag[typ(i)]})}</h3>` + (!faellbar(i, err) ? `<p>${t("zu-weit")}</p>`
+      html = `<h3>${t(dicht ? "dichter-wald" : "wald", {holz:WERTE.ertrag[typ(i)]})}</h3>` + (istBohnerz(i) && z.epoche >= 3 ? `<p class="sd-klein sd-erz-info">${t("bohnerz-wald")}</p>` : "") + (!faellbar(i, err) ? `<p>${t("zu-weit")}</p>`
         : imAuftrag ? `<p class="sd-ertrag">${(n => t(n > 1 ? "wird-gefaellt" : n === 1 ? "wird-gefaellt-1" : "wird-gefaellt-niemand", {n}))(helferAmBaum(i, p.frei))}</p>${dicht ? `<p class="sd-klein">${t("dichter-wald-info")}</p>` : ""}
           <button type="button" class="sd-knopf zweit" data-sd-tun="faellen" data-wert="${i}">${t("faellen-stopp")}</button>`
         : `<p class="sd-klein">${t("faellen-info")}</p><button type="button" class="sd-knopf" data-sd-tun="faellen" data-wert="${i}">${t("faellen")}</button>`);
     } else if (i >= 0 && baubar(i, err)){
       const amUfer = nachbarn(i).some(j => typ(j) === "b");
-      const liste = bauListe().filter(g => g !== "steg" || amUfer), ziel = zeiger().bau;
-      html = `<h3>${t(typ(i) === "g" ? "wiese" : "lichtung")}</h3><div class="sd-bauen${liste.length > 4 ? " viele" : ""}">` + liste.map(g => {
+      // Erzgrube nur auf Bohnerz; auf Bohnerz zuerst die Grube anbieten
+      const liste = bauListe().filter(g => (g !== "steg" || amUfer) && (g !== "grube" || istBohnerz(i))).sort((a, b) => istBohnerz(i) ? (b === "grube") - (a === "grube") : 0), ziel = zeiger().bau;
+      html = `<h3>${t(istBohnerz(i) && z.epoche >= 3 ? "bohnerz-titel" : typ(i) === "g" ? "wiese" : "lichtung")}</h3><div class="sd-bauen${liste.length > 4 ? " viele" : ""}">` + liste.map(g => {
         const k = WERTE.kosten[g], fehlt = Math.ceil(k - z.holz);
         const amWasser = nachbarn(i).some(j => typ(j) === "b"), bach = g === "brunnen" && amWasser;
         return `<button type="button" class="sd-bau${ziel.includes(g) ? " sd-zeig" : ""}" data-sd-tun="bauen" data-wert="${g}" ${fehlt > 0 ? "disabled" : ""}>
@@ -1174,6 +1292,7 @@
       const k = WERTE.kosten[wert];
       if (auswahl < 0 || z.holz < k || !baubar(auswahl, erreicht())) return;
       if (wert === "steg" && !nachbarn(auswahl).some(j => typ(j) === "b")) return;
+      if (wert === "grube" && !istBohnerz(auswahl)) return;
       z.holz -= k; z.geb[auswahl] = wert; if (typ(auswahl) === "g") setzeTyp(auswahl, "l");
       melden(t("gebaut", {name:t("geb." + wert)}), "gut");
       ton("bauen"); if (wert === "brunnen" || wert === "steg") setTimeout(() => ton("wasser"), 520);
@@ -1223,17 +1342,24 @@
       melden(t("axt-neu", {axt:t("axt.3"), faktor:"2,5"}), "gut"); ton("giessen"); setTimeout(() => ton("klinge"), 900);
       speichern(); alles(); return;
     }
+    if (was === "eisenaxt"){
+      if ((z.eisen || 0) < WERTE.eisenAxt || z.axt >= 4 || !anzahl("schmiede")) return;
+      z.eisen -= WERTE.eisenAxt; z.axt = 4;
+      melden(t("axt-neu", {axt:t("axt.4"), faktor:"3"}), "gut"); ton("klinge");
+      panelStand = ""; speichern(); alles(); return;
+    }
+    if (was === "eisenzeit-los"){ eisenzeitBeginnen(); return; }
     if (was === "bronzezeit"){ fragenZeigen("1", 0); return; }
     if (was === "bronzezeit-los"){
-      z.epoche = 2; ebene.querySelector(".sd-zeitsprung").hidden = true;
+      z.epoche = 2; delete z.neuLetzt; ebene.querySelector(".sd-zeitsprung").hidden = true;
       gezeichnet = ""; aufgabeStand = ""; panelStand = ""; speichern(); alles();
       verwandeln();
       if (anzahl("huette")) melden(t("verwandelt", {n:WERTE.platzBlockhaus}) + (Object.keys(Z().geb).some(i => istPfahlbau(+i)) ? " " + t("verwandelt-pfahlbau") : ""), "gut");
       return;
     }
-    if (was === "zeitsprung"){ fragenZeigen("2", 0); return; }
+    if (was === "zeitsprung"){ fragenZeigen(Z().epoche >= 3 ? "3" : "2", 0); return; }
     if (was === "antwort"){ antworten(wert); return; }
-    if (was === "frage-weiter"){ const f = frage; frage = null; f.nr + 1 < FRAGEN[f.ep] ? fragenZeigen(f.ep, f.nr + 1) : zeitsprungZeigen(f.ep === "1" ? "bronzezeit" : undefined); return; }
+    if (was === "frage-weiter"){ const f = frage; frage = null; f.nr + 1 < FRAGEN[f.ep] ? fragenZeigen(f.ep, f.nr + 1) : zeitsprungZeigen(f.ep === "1" ? "bronzezeit" : f.ep === "2" ? "eisenzeit" : undefined); return; }
     if (was === "besuch-ende"){ besuchEnde(); return; }
     if (was === "heute" || was === "damals"){ heute = was === "heute"; gezeichnet = ""; panelStand = ""; aufgabeStand = ""; lebenStand = ""; alles(); return; }
     if (was === "gegenwart"){ beenden(); return; }
@@ -1247,11 +1373,12 @@
     const leer = i => typ(i) === "l" && !geb(i) && !z.liste.includes(i) && abstand(i, START) >= 3;
     const weit = (a, b) => abstand(b, START) - abstand(a, START);
     const mitWald = [...Array(N).keys()].filter(i => leer(i) && nachbarn(i).some(j => "wd".includes(typ(j)))).sort(weit);
-    const samen = mitWald.length >= stufe().wald ? [] : [...Array(N).keys()].filter(i => leer(i) && !mitWald.includes(i) && !nachbarn(i).some(j => geb(j))).sort(weit);
-    const orte = [...mitWald, ...samen].slice(0, stufe().wald + 4);
+    const soviel = stufe().wald + (hat("niederwald") ? WERTE.niederwaldPlus : 0);
+    const samen = mitWald.length >= soviel ? [] : [...Array(N).keys()].filter(i => leer(i) && !mitWald.includes(i) && !nachbarn(i).some(j => geb(j))).sort(weit);
+    const orte = [...mitWald, ...samen].slice(0, soviel + 4);
     let n = 0;
     for (const i of orte){
-      if (n >= stufe().wald) break;
+      if (n >= soviel) break;
       const vorher = erreicht(), erzVorher = erzErreicht(vorher);
       setzeTyp(i, "w");
       const nachher = erreicht();
@@ -1266,7 +1393,7 @@
   function verwandeln(){
     if (typeof OPT !== "undefined" && OPT.anim === 0) return;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-    ebene.querySelectorAll('.sd-geb-bild[data-bild="blockhaus"]').forEach((el, k) => {
+    ebene.querySelectorAll('.sd-geb-bild[data-bild="blockhaus"], .sd-geb-bild[data-bild="keltenhaus"]').forEach((el, k) => {
       el.style.transformBox = "fill-box"; el.style.transformOrigin = "50% 100%";
       el.animate([{transform:"scale(.35)", opacity:0}, {transform:"scale(1.12)", opacity:1, offset:.7}, {transform:"scale(1)", opacity:1}],
         {duration:650, delay:300 + k * 220, easing:"ease-out", fill:"backwards"});
@@ -1385,7 +1512,17 @@
           melden(t("bronze-gegossen"), "gut"); ton("giessen");
         }
       }
-      if (g === "handel" && z.nahrung >= WERTE.handelNahrung){
+      if (g === "grube") z.erz = Math.min(WERTE.max, z.erz + ertrag(i).n * dt);
+      if (g === "koehler" && (z.kohle || 0) < WERTE.kohleMax){
+        // der Meiler nimmt nur Holz über einer Reserve (Feuer, Bauen) und hört auf, wenn genug Kohle da ist
+        const m = Math.min(ertrag(i).n * dt, Math.max(0, z.holz - WERTE.koehlerReserve) / WERTE.koehlerHolz, WERTE.kohleMax - (z.kohle || 0));
+        if (m > 0){ z.holz -= m * WERTE.koehlerHolz; z.kohle = Math.min(WERTE.max, (z.kohle || 0) + m); }
+      }
+      if (g === "rennofen" && (z.eisen || 0) < WERTE.eisenMax){   // genug Luppen auf Vorrat → Ofen ruht (spart Kohle und Holz)
+        const m = Math.min(ertrag(i).n * dt, z.erz / WERTE.rennErz, (z.kohle || 0) / WERTE.rennKohle);
+        if (m > 0){ z.erz -= m * WERTE.rennErz; z.kohle -= m * WERTE.rennKohle; z.eisen = Math.min(WERTE.max, (z.eisen || 0) + m); z.eisenGesamt = (z.eisenGesamt || 0) + m; }
+      }
+      if (g === "handel" && z.epoche < 3 && z.nahrung >= WERTE.handelNahrung){
         z.handel += dt;
         if (z.handel >= handelS()){ z.handel = 0; z.nahrung -= WERTE.handelNahrung; z.zinn = Math.min(WERTE.max, z.zinn + 1); melden(t("zinn-da"), ""); window.__erzweltErfolgFeier?.verkaufTon?.(); }
       }
@@ -1444,7 +1581,7 @@
     }
     // Ötzi gelesen → Kupferbeil; Kapitel Eisen → Eisenaxt
     if (kapitel("oetzi") && z.axt < 2){ z.axt = 2; melden(t("axt-neu", {axt:t("axt.2"), faktor:"2"}), "gut"); }
-    if (z.epoche >= 2 && kapitel("eisen") && z.axt < 4){ z.axt = 4; melden(t("axt-neu", {axt:t("axt.4"), faktor:"3"}), "gut"); }
+    // Eisenaxt gibt es in der Eisenzeit aus der Schmiede (nicht mehr vom Kapitel)
     z.zeit += dt;
   }
 
@@ -1467,6 +1604,7 @@
     if (anzahl("stall") && zufall("maeh", 14, 16)) ton("maeh", 0);
     const arbeit = g => [...p.besetzt].some(i => geb(i) === g);
     if (arbeit("mine") && zufall("pickel", 4, 5)) ton("pickel", 0);
+    if (arbeit("schmiede") && zufall("amboss", 3, 4)) ton("pickel", 0);
     if (!mit3d && (wirdGehackt || arbeit("holzfaeller")) && zufall("hacken", .75, .35)) ton("hacken", 0);
   }
   let letzte = performance.now(), sicherung = 0;
@@ -1489,7 +1627,8 @@
   /* ---------- Start und Zeitsprung ---------- */
   function starten(ab){
     S.siedlung = neu();
-    if (ab === "bronzezeit") bronzezeitDorf();
+    if (ab === "bronzezeit" || ab === "eisenzeit") bronzezeitDorf();
+    if (ab === "eisenzeit") eisenzeitDorf();
     verlauf.length = 0; verlaufZahl(); if (ebene) verlaufZeigen(false);
     auswahl = -1; warnung = {}; gezeichnet = ""; panelStand = ""; aufgabeStand = ""; lebenStand = "";
     tempoSetzen(0); speichern();
@@ -1508,13 +1647,22 @@
     }
     Object.assign(z, {epoche:2, start:2, leute:14, maxLeute:14, axt:2, gefaellt:8, holz:80, wasser:40, nahrung:stufe().vorrat, jahr:0});
   }
+  // Modus «Eisenzeit» (dritte Lektion): Bronzezeit-Dorf mit 3 Pfostenhäusern, Bronzeaxt, ohne Mine und Ofen
+  function eisenzeitDorf(){
+    const z = Z();
+    for (const [k, g] of Object.entries(z.geb)) if (g === "mine" || g === "ofen" || g === "handel") delete z.geb[k];
+    const frei = () => [...erreicht()].filter(i => typ(i) === "l" && !geb(i)).sort((a, b) => abstand(a, START) - abstand(b, START) || a - b);
+    for (const g of ["huette", "brunnen", "jaeger"]){ const i = frei()[0]; if (i !== undefined) z.geb[i] = g; }
+    Object.assign(z, {epoche:3, start:3, leute:18, maxLeute:WERTE.ziel2, axt:3, holz:80, kohle:0, eisen:0, eisenGesamt:0, upg:{eimer:true}});
+    z.bohnerz = bohnerzFelder();
+  }
   // Dorfname: beim Start und später über das Lagerfeuer änderbar (Vorschlag bleibt, wenn das Kind nichts eingibt)
   // Alle Vorschläge als Knöpfe, zuunterst «Eigener Name …» mit Eingabefeld
   let nameWahl = "";
   function nameZeigen(){
     const el = ebene.querySelector(".sd-zeitsprung"), z = Z(), eigen = !!z.name && !DORFNAMEN.includes(z.name);
     nameWahl = eigen ? "" : (z.name || DORFNAMEN[0]);
-    el.innerHTML = `<div class="sd-zs-karte sd-name"><small>${epocheText()}</small><h2>${t("name-titel")}</h2><p>${t(Z().epoche >= 2 ? "name-text-2" : "name-text")}</p>
+    el.innerHTML = `<div class="sd-zs-karte sd-name"><small>${epocheText()}</small><h2>${t("name-titel")}</h2><p>${t(Z().epoche >= 3 ? "name-text-3" : Z().epoche >= 2 ? "name-text-2" : "name-text")}</p>
       <div class="sd-namen" role="radiogroup" aria-label="${t("name-titel")}">${DORFNAMEN.map(n =>
         `<button type="button" role="radio" data-sd-name="${n}" aria-checked="${n === nameWahl}">${n}</button>`).join("")}
         <button type="button" role="radio" class="sd-eigen" data-sd-name="" aria-checked="${eigen}">${t("name-eigen")}</button></div>
@@ -1534,7 +1682,7 @@
   /* ---------- Fragen vor dem Zeitsprung ----------
      Kurze Lernkontrolle zu dem, was das Kind im Dorf selbst erlebt hat. Falsch = Hinweis und nochmals,
      kein Abzug. Gespeichert wird nur, ob die erste Wahl richtig war (fürs Zertifikat). */
-  const FRAGEN = {"1":3, "2":3};
+  const FRAGEN = {"1":3, "2":3, "3":3};
   let frage = null;
   function fragenZeigen(ep, nr){
     const el = ebene.querySelector(".sd-zeitsprung"), k = `frage.${ep}.${nr + 1}.`;
@@ -1605,6 +1753,39 @@
       </g>
     </svg>`,
     // Bronzezeit → Gegenwart: Dorf, Zeitlinie über 2800 Jahre, Stadt mit Fabrik und Smartphone
+    // Bronzezeit → Eisenzeit: Keltendorf am Waldrand, rauchender Kohlenmeiler, Rennofen mit Glut, Amboss; Erz + Holzkohle = Eisen
+    eisenzeit:`<svg class="sd-zs-bild" viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Keltendorf mit Kohlenmeiler und Rennofen; Bohnerz und Holzkohle ergeben Eisen">
+      <defs><linearGradient id="zs3-himmel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fc3d1"/><stop offset=".8" stop-color="#efe0bd"/></linearGradient>
+        <radialGradient id="zs3-glut" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe27a"/><stop offset=".55" stop-color="#ff7a2e"/><stop offset="1" stop-color="#ff7a2e" stop-opacity="0"/></radialGradient></defs>
+      <rect width="320" height="160" fill="url(#zs3-himmel)"/>
+      <path d="M0 86 L40 52 L76 78 L120 44 L160 80 L210 50 L262 84 L320 60 V100 H0Z" fill="#8d969b"/>
+      <path d="M40 52 L50 62 L42 64 L32 58Z M120 44 L132 56 L122 58 L110 52Z M210 50 L222 62 L212 64 L200 58Z" fill="#f6f9fb"/>
+      <g fill="#3f7a3a"><path d="M0 96 L8 74 L16 96Z"/><path d="M12 98 L22 70 L32 98Z"/><path d="M28 98 L36 78 L44 98Z"/><path d="M284 98 L294 72 L304 98Z"/><path d="M300 98 L310 76 L320 98Z"/></g>
+      <path d="M0 98 Q80 86 160 96 T320 94 V160 H0Z" fill="#86b552"/>
+      <path d="M0 122 Q90 108 180 120 T320 116 V160 H0Z" fill="#c9ab6e"/>
+      <!-- Pfostenhaus -->
+      <g transform="translate(22 78)"><path d="M2 40 V18 H50 V40Z" fill="#d8c29a"/><path d="M2 18 V40 M14 18 V40 M38 18 V40 M50 18 V40" stroke="#7a5532" stroke-width="2"/>
+        <path d="M-6 21 L26 -8 L58 21 L52 22 L26 -1 L0 22Z" fill="#d4a64a"/><rect x="21" y="26" width="10" height="14" fill="#3d2614"/></g>
+      <!-- Kohlenmeiler -->
+      <g transform="translate(118 96)"><path d="M0 18 Q0 -4 26 -6 Q52 -4 52 18Z" fill="#5a4330"/><path d="M8 10 l6 -4 l6 4Z M30 4 l6 -4 l6 4Z" fill="#5e8f3a"/>
+        <g class="sd-zs-rauch" fill="#eef2f4"><circle cx="26" cy="-12" r="5"/><circle cx="30" cy="-22" r="7" opacity=".8"/><circle cx="25" cy="-34" r="8" opacity=".55"/></g></g>
+      <!-- Rennofen mit Glut und Luppe -->
+      <g transform="translate(196 62)"><circle class="sd-zs-flamme" cx="14" cy="0" r="12" fill="url(#zs3-glut)"/>
+        <path d="M2 60 L6 4 H22 L26 60Z" fill="#b5683a"/><path d="M5 18 H23 M4 32 H24 M3 46 H25" stroke="#8a4a24" stroke-width="2"/>
+        <path d="M9 60 V52 Q14 48 19 52 V60Z" fill="#ffb347"/><ellipse cx="40" cy="58" rx="9" ry="5" fill="#5d6469"/></g>
+      <!-- Amboss mit Axt -->
+      <g transform="translate(262 112)"><rect x="0" y="0" width="16" height="12" fill="#7a5532"/><path d="M-6 -6 H22 L18 0 H-2Z" fill="#3c4246"/><path d="M4 -12 L14 -8" stroke="#3c4246" stroke-width="4"/></g>
+      <g transform="translate(24 128)" font-family="inherit" font-weight="800" font-size="10" fill="#3d2a00">
+        <g fill="#b0502a"><circle cx="8" cy="8" r="5"/><circle cx="18" cy="6" r="4"/><circle cx="28" cy="9" r="5"/></g>
+        <text x="18" y="27" text-anchor="middle">Bohnerz</text>
+        <text x="50" y="13" text-anchor="middle" font-size="16">+</text>
+        <g fill="#2b2b2b"><path d="M64 14 L68 4 L76 3 L79 10 L74 15Z"/><path d="M78 15 L80 6 L88 5 L90 12 L85 16Z"/></g>
+        <text x="77" y="27" text-anchor="middle">Holzkohle</text>
+        <text x="108" y="13" text-anchor="middle" font-size="16">=</text>
+        <path d="M120 14 C118 6 128 2 134 4 C142 3 146 8 144 14 C142 19 122 19 120 14Z" fill="#5d6469"/>
+        <text x="132" y="27" text-anchor="middle">Eisen</text>
+      </g>
+    </svg>`,
     gegenwart:`<svg class="sd-zs-bild" viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Vom Dorf der Bronzezeit über eine lange Zeitlinie zur Stadt mit Fabrik und Smartphone">
       <defs><linearGradient id="zs2-himmel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f3d9a6"/><stop offset=".55" stop-color="#b9d3dc"/><stop offset="1" stop-color="#7fb2cf"/></linearGradient>
         <linearGradient id="zs2-schirm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f6f9a"/><stop offset="1" stop-color="#0b3648"/></linearGradient></defs>
@@ -1641,6 +1822,8 @@
      Bronze ab etwa 2200 v. Chr.; Eisen ab etwa 800 v. Chr., Römer in den Alpen 15 v. Chr., Buchdruck um 1450,
      Dampfmaschine 1769 (James Watt), Smartphones mit Touchscreen ab 2007. */
   const ZR_IKON = {
+    salz:`<path d="M6 9 C6 6 18 6 18 9 L19 19 C19 21 5 21 5 19Z" fill="#c9a77a"/><path d="M7 9 C9 11 15 11 17 9" stroke="#8a6a44" stroke-width="1.4" fill="none"/><g fill="#fff"><circle cx="9" cy="6" r="1.4"/><circle cx="12" cy="5" r="1.6"/><circle cx="15" cy="6" r="1.3"/></g>`,
+    kelten:`<path d="M4 20 V12 L12 4 L20 12 V20Z" fill="#9c7a52"/><path d="M2 13 L12 3 L22 13 L19 14 L12 7 L5 14Z" fill="#c9a24a"/><rect x="10" y="14" width="4" height="6" fill="#3d2614"/><circle cx="12" cy="10" r="1.6" fill="#ffd23f"/>`,
     beil:`<path d="M5 19 L15 7" stroke="#7a5530" stroke-width="2.6" stroke-linecap="round"/><path d="M12 3 L20 7 L17 12 L10 8Z" fill="#9aa3a8"/>`,
     rad:`<circle cx="12" cy="12" r="8" fill="none" stroke="#9c6b3e" stroke-width="2.6"/><circle cx="12" cy="12" r="2.4" fill="#9c6b3e"/><path d="M12 4 V20 M4 12 H20" stroke="#9c6b3e" stroke-width="1.6"/>`,
     bronze:`<path d="M5 19 L14 8" stroke="#7a5530" stroke-width="2.6" stroke-linecap="round"/><path d="M11 3 C18 2 22 7 21 13 C19 10 16 9 14 10Z" fill="#d08a3e"/>`,
@@ -1653,7 +1836,8 @@
   };
   const ZEITREISE = {
     bronzezeit:{von:-3300, bis:-2200, farben:["#1c3a2c", "#4a3418"], stationen:[[-3300, "beil", "zr.oetzi"], [-3100, "rad", "zr.rad"], [-2200, "bronze", "zr.bronze"]]},
-    gegenwart:{von:-800, bis:2026, farben:["#4a3418", "#0d3550"], stationen:[[-800, "eisen", "zr.eisen"], [-15, "roemer", "zr.roemer"], [1450, "buch", "zr.buch"], [1769, "dampf", "zr.dampf"], [2007, "handy", "zr.handy"]]}
+    eisenzeit:{von:-2200, bis:-800, farben:["#4a3418", "#3a3030"], stationen:[[-2200, "bronze", "zr.bronze"], [-1500, "salz", "zr.salz"], [-800, "eisen", "zr.eisen"]]},
+    gegenwart:{von:-450, bis:2026, farben:["#3a3030", "#0d3550"], stationen:[[-450, "kelten", "zr.latene"], [-15, "roemer", "zr.roemer"], [1450, "buch", "zr.buch"], [1769, "dampf", "zr.dampf"], [2007, "handy", "zr.handy"]]}
   };
   const jahrText = j => j < 0 ? t("zr.vchr", {n:Math.round(-j)}) : j >= 2026 ? t("zr.jetzt") : String(Math.round(j));
   // Grobe Zeitalter (Schweiz): Jungsteinzeit, Bronzezeit ab ~2200 v. Chr., Eisenzeit ab ~800 v. Chr., Römerzeit ab 15 v. Chr., Mittelalter ab ~500, Neuzeit ab ~1500
@@ -1695,13 +1879,16 @@
     el.onclick = ende;
   }
   function zeitsprungZeigen(art){
-    const el = ebene.querySelector(".sd-zeitsprung");
-    codeMerken(art === "bronzezeit" ? "bronzezeit" : "gegenwart");
-    zeitreise(art === "bronzezeit" ? "bronzezeit" : "gegenwart", () => zeitsprungKarte(art));
+    const ziel = art === "bronzezeit" || art === "eisenzeit" ? art : "gegenwart";
+    codeMerken(ziel);
+    zeitreise(ziel, () => zeitsprungKarte(ziel === "gegenwart" ? undefined : ziel));
   }
   function zeitsprungKarte(art){
     const el = ebene.querySelector(".sd-zeitsprung");
-    el.innerHTML = art === "bronzezeit"
+    el.innerHTML = art === "eisenzeit"
+      ? `<div class="sd-zs-karte">${ZS_BILD.eisenzeit}<small>${t("zeit.3")}</small><h2>${t("eisenzeit-titel")}</h2><p>${t("eisenzeit-text")}</p>
+        ${codeKarte("eisenzeit")}<button type="button" class="sd-knopf" data-sd-tun="eisenzeit-los">${t("eisenzeit-los")}</button></div>`
+      : art === "bronzezeit"
       ? `<div class="sd-zs-karte">${ZS_BILD.bronzezeit}<small>${t("zeit.2")}</small><h2>${t("bronzezeit-titel")}</h2><p>${t("bronzezeit-text")}</p>
         ${codeKarte("bronzezeit")}<button type="button" class="sd-knopf" data-sd-tun="bronzezeit-los">${t("bronzezeit-los")}</button></div>`
       : `<div class="sd-zs-karte">${ZS_BILD.gegenwart}<small>${Z().axt >= 4 ? t("zeit.3") : epocheText()}</small><h2>${t("zeitsprung-titel")}</h2><p class="sd-vergleich">${t("zeitsprung-text")}</p>
@@ -1710,6 +1897,19 @@
     el.hidden = false;
   }
   const hortBarren = () => Math.min(WERTE.hortMax, Z().barren || 0);
+  // Zeitsprung in die Eisenzeit: Blockhäuser werden keltische Pfostenhäuser; Kupfer-Mine und Bronze-Ofen werden
+  // aufgegeben (Eisenerz gibt es näher, Zinn braucht man nicht mehr); Bohnerz liegt im Westtal
+  function eisenzeitBeginnen(){
+    const z = Z();
+    z.epoche = 3; ebene.querySelector(".sd-zeitsprung").hidden = true;
+    for (const [k, g] of Object.entries(z.geb)) if (g === "mine" || g === "ofen") delete z.geb[k];
+    z.kupfer = 0; z.zinn = 0; z.bronze = 0; z.kohle = 0; z.eisen = 0; z.eisenGesamt = 0;
+    z.bohnerz = bohnerzFelder();
+    delete z.neuLetzt;   // ein «Neu»-Hinweis aus der Bronzezeit gilt nicht mehr
+    gezeichnet = ""; aufgabeStand = ""; panelStand = ""; speichern(); alles();
+    verwandeln();
+    melden(t("verwandelt-3", {n:WERTE.platzKelten}), "gut");
+  }
   function beenden(){
     const z = Z(), hort = hortBarren();
     // Hortfund: übrige Barren vergraben, Jahrtausende später verkauft ein Museum sie für die Firma
@@ -1762,7 +1962,7 @@
   /* Codes wie bei alten Gameboy-Spielen (Matty, 29.11.2026): Wer eine Zeit abschliesst, bekommt einen
      5-stelligen Code. Damit beginnt ein neues Spiel direkt in der nächsten Zeit. Ohne Code: immer Steinzeit.
      Codes ohne verwechselbare Zeichen (kein O/0, I/1). */
-  const CODES = {bronzezeit:"BZ7KQ", gegenwart:"GW4XR"};
+  const CODES = {bronzezeit:"BZ7KQ", eisenzeit:"EZ5HT", gegenwart:"GW4XR"};
   const codeVon = eingabe => { const c = String(eingabe || "").toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/O/g, "0").replace(/I/g, "1");
     return Object.keys(CODES).find(k => CODES[k].replace(/O/g, "0").replace(/I/g, "1") === c) || null; };
   function codeMerken(art){
@@ -1827,14 +2027,17 @@
     if (x.nuss !== undefined && (!x.nuss || typeof x.nuss !== "object" || Array.isArray(x.nuss) || Object.entries(x.nuss).some(([i, n]) => !/^\d+$/.test(i) || +i >= N || !zahlOk(n, 0, 1e7)))) return false;
     if (x.namen !== undefined && (!Array.isArray(x.namen) || x.namen.length > 200 || x.namen.some(n => !LEUTE_NAMEN.includes(n)))) return false;
     if (x.name !== undefined && (typeof x.name !== "string" || x.name.length > 24 || nameSauber(x.name) !== x.name)) return false;
-    if (x.start !== undefined && ![1, 2].includes(x.start)) return false;
+    if (x.start !== undefined && ![1, 2, 3].includes(x.start)) return false;
     if (x.neu !== undefined && (!Array.isArray(x.neu) || x.neu.length > 10 || x.neu.some(g => !EXTRA.includes(g)))) return false;
     if (x.neuLetzt !== undefined && !EXTRA.includes(x.neuLetzt)) return false;
     if (x.neuZeit !== undefined && !zahlOk(x.neuZeit, 0, 1e7)) return false;
     for (const k of ["barren", "barrenGesamt", "hort", "eingeladen"]) if (x[k] !== undefined && (!Number.isInteger(x[k]) || x[k] < 0 || x[k] > 1e6)) return false;
     if (x.fragen !== undefined && (!x.fragen || typeof x.fragen !== "object" || Array.isArray(x.fragen) ||
-      Object.entries(x.fragen).some(([ep, l]) => !["1", "2"].includes(ep) || !Array.isArray(l) || l.length > 5 || l.some(v => v !== null && typeof v !== "boolean")))) return false;
-    if (typeof x.aktiv !== "boolean" || typeof x.fertig !== "boolean" || ![1, 2].includes(x.epoche) || x.v !== VERSION || !Number.isInteger(x.seed)) return false;
+      Object.entries(x.fragen).some(([ep, l]) => !["1", "2", "3"].includes(ep) || !Array.isArray(l) || l.length > 5 || l.some(v => v !== null && typeof v !== "boolean")))) return false;
+    for (const k of ["kohle", "eisen"]) if (x[k] !== undefined && !zahlOk(x[k], 0, WERTE.max)) return false;
+    if (x.eisenGesamt !== undefined && !zahlOk(x.eisenGesamt, 0, 1e6)) return false;
+    if (x.bohnerz !== undefined && (!Array.isArray(x.bohnerz) || x.bohnerz.length > 6 || x.bohnerz.some(i => !Number.isInteger(i) || i < 0 || i >= N))) return false;
+    if (typeof x.aktiv !== "boolean" || typeof x.fertig !== "boolean" || ![1, 2, 3].includes(x.epoche) || x.v !== VERSION || !Number.isInteger(x.seed)) return false;
     return true;
   }
 
@@ -1897,7 +2100,7 @@
     .sd-bauen.viele .sd-bau{min-height:70px;padding:4px 1px}
     .sd-bauen.viele .sd-bau svg{width:30px;height:30px}
     .sd-bauen.viele .sd-bau b{font-size:calc(11.5px*var(--fs,1))}
-    .sd-metall{flex:none;grid-template-columns:repeat(5,1fr)}
+    .sd-metall{flex:none;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
     .sd-panel .sd-ertrag{color:#1d5a30}
     .sd-leute{position:relative;overflow:hidden}
     .sd-wachs{position:absolute;left:6px;right:6px;bottom:4px;height:4px;border-radius:3px;background:#ffffff26}
@@ -2130,7 +2333,7 @@
     const z = Z(), err = erreicht();
     return {err, typ:z.typ, geb:z.geb, sicht:heute ? new Set(Array.from({length:N}, (_, k) => k)) : sichtbar(err), epoche:z.epoche, heute, besuch,
       wild, kunde:z.kunde, auswahl, liste:z.liste, arbeit:z.arbeit, winter:istWinter(), leute:z.leute, seed:z.seed, holz:z.holz, holzPlatz:holzPlatz(),
-      sammelbar:i => sammelbar(i, err) && nussBereit(i), kann:i => faellbar(i, err) || baubar(i, err) || minebar(i, err), zeiger:wild ? [...zeiger().felder, wild.i] : zeiger().felder, upg:z.upg || {}, jahr:jahrLaeuft() ? imJahr() / WERTE.sommerS : -1,
+      sammelbar:i => sammelbar(i, err) && nussBereit(i), kann:i => faellbar(i, err) || baubar(i, err) || minebar(i, err), zeiger:wild ? [...zeiger().felder, wild.i] : zeiger().felder, bohnerz:z.bohnerz || [], upg:z.upg || {}, jahr:jahrLaeuft() ? imJahr() / WERTE.sommerS : -1,
       ...(() => { const p = personal(); return {besetzt:[...p.besetzt], frei:p.frei}; })()};
   }
   window.__erzweltSiedlung = {version:VERSION, werte:WERTE, tonErlaubt:() => !!ebene && !ebene.hidden && !besuch && !pausiert(), meldeLog:() => meldeLog.join(" | "), zustand3d, zeiger:() => zeiger(), bauListe:() => bauListe(), bild:i => bild(i), pfahlbau:i => istPfahlbau(i), START, SP, ZE, pruefen, starten, neu, neueKarte, erreicht:() => erreicht(), personal:() => personal(),

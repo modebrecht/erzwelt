@@ -16,10 +16,12 @@ Zwischen den Zeiten erklären kurze Geschichtskapitel (Ötzi, Bronze, Eisen …)
 | 1 Steinzeit | Feuer, Brunnen, Feld, Hütten, Holzfäller, Holzlager, Speicher, eine Verbesserung; Wald ist endlich, Winter braucht Vorrat; Ziel 13 Leute (Hütte = Familienhaus für 5) | 12–16 min (Testlauf ohne Pausen: 10 min) |
 | Zeitreise | Zeitstrahl bis zur Bronzezeit, Kapitel «Ötzi und das erste Kupfer» | 2 min |
 | 2 Bronzezeit | Weg zum Kupfererz fällen, Mine, Schmelzofen, Handelsplatz (Zinn von weit her), Bronze giessen, Dorf auf 27 Leute (Blockhaus für 8) | 12–16 min (Testlauf ohne Pausen: 10 min) |
-| Zeitreise | Zeitstrahl bis heute (Eisen, Römer, Buchdruck, Dampfmaschine, Smartphone) | 2 min |
-| 3 Gegenwart | Firma mit Startkapital; Schiff zu einem Kontinent schicken, Minen und Fabrik aufbauen, Ladekabel verkaufen | ab 1 Lektion, offen |
+| Zeitreise | Zeitstrahl bis zur Eisenzeit (Salz aus Hallstatt, Eisen) | 2 min |
+| 3 Eisenzeit | Kelten: Bohnerz im Westtal finden (Kundschafter, Brücke), Erzgrube, Köhlerei (Holzkohle frisst Wald), Rennofen, Schmiede, Eisenaxt, Niederwald, Dorf auf 35 Leute (Pfostenhaus für 10), Kapitel «Eisen» | 12–16 min (Testlauf ohne Pausen: 11–13 min) |
+| Zeitreise | Zeitstrahl bis heute (Kelten, Römer, Buchdruck, Dampfmaschine, Smartphone) | 2 min |
+| 4 Gegenwart | Firma mit Startkapital; Schiff zu einem Kontinent schicken, Minen und Fabrik aufbauen, Ladekabel verkaufen | ab 1 Lektion, offen |
 
-Steinzeit und Bronzezeit passen zusammen in **eine Lektion**. Die Gegenwart ist offen und eignet sich für
+Jede Epoche passt in etwa eine halbe Lektion; mit den Codes kann jede Lektion bei einer anderen Zeit beginnen. Die Gegenwart ist offen und eignet sich für
 weitere Lektionen (Etappenziel Einfach CHF 1 Mio., Mittel/Schwer CHF 3 Mio.).
 
 ## Schwierigkeit
@@ -33,6 +35,7 @@ Ein neues Spiel beginnt immer in der Steinzeit. Wer eine Zeit abschliesst, sieht
 | Code | Einstieg in |
 |---|---|
 | **BZ7KQ** | Bronzezeit |
+| **EZ5HT** | Eisenzeit |
 | **GW4XR** | Gegenwart |
 
 Eingabe: Neues Spiel → bei der Schwierigkeit unten «Code eingeben (später einsteigen)».

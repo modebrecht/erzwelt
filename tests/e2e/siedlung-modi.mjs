@@ -121,6 +121,77 @@ assert.equal(await page.locator('#lupe .gs-denk').count(), 0);
 await page.locator('#lupe .xzu').click();
 assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().denk, __erzweltCertificate.report().kapitel.denk]), [2, 2]);
 
+// Eisenzeit mit Code EZ5HT (dritte Lektion): Bohnerz finden, Weg bauen, Erzgrube, Köhlerei, Rennofen, Eisen, Schmiede,
+// Eisenaxt, Niederwald – je ein neues Element pro Aufgabe, der Pfeil zeigt immer weiter
+{
+  const ez = await (await browser.newContext({viewport:{width:360, height:780}, reducedMotion:'reduce'})).newPage();
+  ez.on('pageerror', e => errors.push(String(e)));
+  await ez.goto(process.env.ERZWELT_URL || 'http://127.0.0.1:4173/index.html');
+  await ez.locator('#spielmenue-neu').click();
+  if (await ez.locator('#bilder-intro').isVisible()) await ez.keyboard.press('Escape');
+  await ez.locator('.sd-startwahl').evaluate(d => { d.open = true; });
+  await ez.locator('.sd-code input').fill('ez5ht');
+  await ez.locator('.sd-code-einloesen').click();
+  await ez.getByRole('button', {name:/Einfach/}).filter({visible:true}).first().click();
+  await ez.waitForFunction(() => !document.getElementById('siedlung')?.hidden);
+  await ez.locator('[data-sd-tun="name-los"]').click();
+  const start = await ez.evaluate(() => { const z = S.siedlung, A = __erzweltSiedlung;
+    return {epoche:z.epoche, start:z.start, axt:z.axt, bohnerz:z.bohnerz.length >= 2, schritt:A.aktuellerSchritt(), minen:Object.values(z.geb).some(g => ['mine', 'ofen'].includes(g)),
+      pruef:A.pruefen(JSON.parse(JSON.stringify(z))), chips:[...document.querySelectorAll('.sd-metall .sd-wert')].filter(e => !e.hidden).map(e => e.className.split(' ').pop()), eisenFrei:__erzweltGeschichte.erreichbar('eisen')}; });
+  assert.deepEqual(start, {epoche:3, start:3, axt:3, bohnerz:true, schritt:'erkunden', minen:false, pruef:true, chips:[], eisenFrei:true});
+  const schritte = [];
+  const merke = () => ez.evaluate(() => __erzweltSiedlung.aktuellerSchritt());
+  // 1 Erkunden: Pfeil zeigt auf den Nebelrand Richtung Bohnerz, Kundschafter deckt es auf
+  await ez.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.nahrung = 99;
+    for (let k = 0; k < 25 && A.aktuellerSchritt() === 'erkunden'; k++){ if (!z.kunde){ const f = A.zeiger().felder[0]; A.tun('abwaehlen'); A.feldTippen(f); A.tun('kundschafter'); } A.schritt(1); }
+    A.tun('abwaehlen'); });
+  schritte.push(await merke());
+  // 2 Weg: dem Pfeil folgen – Brücke über Wasser oder Wald fällen
+  await ez.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.leute = 30;
+    for (let k = 0; k < 40 && A.aktuellerSchritt() === 'uebersetzen'; k++){ z.holz = 100; const f = A.zeiger().felder[0]; if (f === undefined){ A.schritt(1); continue; }
+      A.tun('abwaehlen'); A.feldTippen(f); if (z.typ[f] === 'b') A.tun('bruecke'); else { if (!z.liste.includes(f)) A.tun('faellen', f); z.arbeit[f] = 999; A.schritt(12); } }
+    A.tun('abwaehlen'); });
+  schritte.push(await merke());
+  // 3 Erzgrube: nur auf Bohnerz (vorher fällen, falls Wald)
+  const nurAufErz = await ez.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.holz = 100; const f = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i] && !z.bohnerz.includes(i));
+    A.feldTippen(f); const r = !!document.querySelector('.sd-bau[data-wert="grube"]'); A.tun('abwaehlen'); return r; });
+  assert.equal(nurAufErz, false, 'Erzgrube nur auf Bohnerz');
+  await ez.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung;
+    for (let k = 0; k < 10 && A.aktuellerSchritt() === 'grube'; k++){ z.holz = 100; const f = A.zeiger().felder[0]; if (f === undefined){ A.schritt(1); continue; }
+      A.tun('abwaehlen'); A.feldTippen(f); if ('wd'.includes(z.typ[f])){ if (!z.liste.includes(f)) A.tun('faellen', f); z.arbeit[f] = 999; A.schritt(12); } else A.tun('bauen', 'grube'); }
+    A.tun('abwaehlen'); });
+  schritte.push(await merke());
+  // 4–5 Köhlerei, Rennofen (Bauknopf leuchtet, kommt erst mit der Aufgabe)
+  for (const g of ['koehler', 'rennofen']){
+    const vorher = await ez.evaluate(g => __erzweltSiedlung.bauListe().includes(g), g === 'koehler' ? 'rennofen' : 'schmiede');
+    assert.equal(vorher, false, 'Kommt erst mit seiner Aufgabe');
+    await ez.evaluate(g => { const A = __erzweltSiedlung, z = S.siedlung; z.holz = 150; let f = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); if (f === undefined){ f = [...Array(A.N).keys()].find(i => 'wdg'.includes(z.typ[i]) && !z.bohnerz.includes(i) && A.nachbarn(i).some(j => A.erreicht().has(j))); const t = [...z.typ]; t[f] = 'l'; z.typ = t.join(''); } A.feldTippen(f); A.tun('bauen', g); A.tun('abwaehlen'); }, g);
+    schritte.push(await merke());
+  }
+  // 6 Eisen: Grube → Erz, Köhler → Kohle (2 Holz : 1), Rennofen → Eisen (1 Erz + 2 Kohle)
+  const kette = await ez.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.leute = 30; const holz0 = z.holz;
+    for (let k = 0; k < 240 && A.aktuellerSchritt() === 'eisen'; k++){ z.holz = Math.max(z.holz, 60); z.nahrung = 99; z.wasser = 99; A.schritt(1); }
+    return {eisen:Math.floor(z.eisenGesamt), chips:[...document.querySelectorAll('.sd-metall .sd-wert')].filter(e => !e.hidden).map(e => e.className.split(' ').pop())}; });
+  assert.ok(kette.eisen >= 8, 'Eisen entsteht aus Erz und Kohle (Ziel 8)');
+  assert.deepEqual(kette.chips, ['sd-erz', 'sd-kohle', 'sd-eisen']);
+  schritte.push(await merke());
+  // 7–9 Schmiede, Eisenaxt (5 Eisen), Niederwald (Verbesserung der Köhlerei)
+  await ez.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.holz = 150; let f = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); if (f === undefined){ f = [...Array(A.N).keys()].find(i => 'wdg'.includes(z.typ[i]) && !z.bohnerz.includes(i) && A.nachbarn(i).some(j => A.erreicht().has(j))); const t = [...z.typ]; t[f] = 'l'; z.typ = t.join(''); } A.feldTippen(f); A.tun('bauen', 'schmiede'); A.tun('abwaehlen'); });
+  schritte.push(await merke());
+  await ez.locator('.sd-aufgabe [data-sd-tun="eisenaxt"]:not([disabled])').click({timeout:5000}).catch(async e => { console.log('DBG', await ez.evaluate(() => JSON.stringify({s:__erzweltSiedlung.aktuellerSchritt(), eisen:S.siedlung.eisen, g:Object.values(S.siedlung.geb), holz:S.siedlung.holz}))); throw e; });
+  schritte.push(await merke());
+  assert.equal(await ez.evaluate(() => S.siedlung.axt), 4);
+  await ez.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.holz = 50; A.feldTippen(A.zeiger().felder[0]); A.tun('upg', 'niederwald'); A.tun('abwaehlen'); });
+  schritte.push(await merke());
+  assert.deepEqual(schritte, ['uebersetzen', 'grube', 'koehler', 'rennofen', 'eisen', 'schmiede', 'eisenaxt', 'niederwald', 'wachsen3'], 'Aufgaben der Reihe nach');
+  // Niederwald: im Frühling wachsen mehr Bäume nach
+  const nach = await ez.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung;
+    for (let k = 0; k < 30; k++){ const err = A.erreicht(); z.typ = [...z.typ].map((c, i) => 'wd'.includes(c) && A.nachbarn(i).some(j => err.has(j)) ? 'l' : c).join(''); }
+    const wald = () => [...z.typ].filter(c => 'wd'.includes(c)).length, v = wald(); z.jahr = Math.ceil(z.jahr / 120) * 120 - .1; A.schritt(.2); return wald() - v; });
+  assert.ok(nach >= 6, 'Niederwald: 3 + 4 Felder wachsen nach (Einfach), mindestens 6');
+  await ez.close();
+}
+
 assert.deepEqual(errors, []);
 await browser.close();
-console.log('PASS Spielmodi: Start-Wahl mit 3 Modi, Bronzezeit-Start (Dorf, Blockhäuser, Bronze ohne Ötzi), Kapitel «Im Spiel» (Dorf, Kolwezi, Expedition), Denkfragen');
+console.log('PASS Spielmodi: Start-Wahl mit 3 Modi, Eisenzeit (Bohnerz, Köhlerei, Rennofen, Schmiede, Niederwald), Bronzezeit-Start (Dorf, Blockhäuser, Bronze ohne Ötzi), Kapitel «Im Spiel» (Dorf, Kolwezi, Expedition), Denkfragen');

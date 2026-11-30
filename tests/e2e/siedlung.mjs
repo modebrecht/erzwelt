@@ -310,30 +310,51 @@ await page.locator('[data-gs-antwort="bronze"][data-nr="3"]').click();
 await page.locator('#lupe .xzu').click();
 await page.evaluate(() => { for (let k = 0; k < 5; k++) __erzweltSiedlung.tun('barren'); });
 assert.equal(await page.evaluate(() => S.siedlung.barren), 5);
-await page.locator('.sd-aufgabe [data-geschichte="eisen"]').click();
-await page.locator('[data-gs-kaufen="eisen"]').click();
-await page.locator('[data-gs-antwort="eisen"][data-nr="1"]').click();
-await page.locator('#lupe .xzu').click();
 // Händler: 1 Barren → 15 Nahrung
 const tausch = await page.evaluate(() => { const z = S.siedlung, n = z.nahrung; __erzweltSiedlung.tun('barren-tauschen'); return [z.barren, Math.round(z.nahrung - n)]; });
-assert.deepEqual(tausch, [2, 15]);
-await page.waitForFunction(() => S.siedlung.axt === 4, null, {timeout:3000});
+assert.deepEqual(tausch, [4, 15]);
 assert.equal(await page.evaluate(() => __erzweltSiedlung.pruefen(JSON.parse(JSON.stringify(S.siedlung)))), true);
 
-// Zeitsprung → Gegenwart: Siedlung weg, Hauptspiel läuft, Tutorial bei Schritt 1
+// Zeitsprung → Eisenzeit: Fragen, Code EZ5HT, Blockhäuser werden Pfostenhäuser (10), Mine und Ofen verlassen, Bohnerz im Westtal
+await page.waitForFunction(() => __erzweltSiedlung.aktuellerSchritt() === 'fertig2');
 await page.locator('.sd-aufgabe [data-sd-tun="zeitsprung"]').click();
 assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.sd-frage')).display !== 'none'), true, 'Lernkontrolle vor dem Zeitsprung');
 await fragen(3);
-assert.deepEqual(await page.evaluate(() => S.siedlung.fragen), {1:[false, true, true], 2:[true, true, true]});
+assert.match(await page.locator('.sd-zeitsprung .sd-code-karte').textContent(), /EZ5HT/);
+await page.locator('[data-sd-tun="eisenzeit-los"]').click();
+const eisen = await page.evaluate(() => { const z = S.siedlung, A = __erzweltSiedlung, h = Object.values(z.geb).filter(g => g === 'huette').length;
+  return {epoche:z.epoche, schritt:A.aktuellerSchritt(), bohnerz:z.bohnerz.length, minen:Object.values(z.geb).filter(g => g === 'mine' || g === 'ofen').length,
+    platz:+document.querySelector('[data-sd="leute"]').textContent.split('/')[1] === 3 + 10 * h, bilder:document.querySelectorAll('.sd-geb-bild[data-bild="keltenhaus"], .sd-geb-bild[data-bild="pfahlbau"]').length === h,
+    pruef:A.pruefen(JSON.parse(JSON.stringify(z))), meldung:/Pfostenhäuser/.test(A.meldeLog())}; });
+assert.deepEqual(eisen, {epoche:3, schritt:eisen.schritt, bohnerz:3, minen:0, platz:true, bilder:true, pruef:true, meldung:true});
+assert.ok(['erkunden', 'uebersetzen', 'grube'].includes(eisen.schritt));   // (hier ist der Wald schon gerodet)
+// Eisenzeit im Schnelldurchlauf (Einzelheiten: siedlung-modi.mjs): Bohnerz erkundet, Bauten stehen, Eisenaxt, Niederwald, 40 Leute
+await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung;
+  z.erkundet = [...new Set([...(z.erkundet || []), ...z.bohnerz])];
+  const t = [...z.typ]; t[z.bohnerz[0]] = 'l'; z.typ = t.join(''); z.geb[z.bohnerz[0]] = 'grube';
+  for (const g of ['koehler', 'rennofen', 'schmiede']){ const i = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); z.geb[i] = g; }
+  z.eisenGesamt = 10; z.axt = 4; z.upg = {...z.upg, niederwald:true}; z.maxLeute = 35; });
+await page.waitForFunction(() => __erzweltSiedlung.aktuellerSchritt() === 'kap-eisen', null, {timeout:5000}).catch(async e => { console.log('DBG', await page.evaluate(() => JSON.stringify({s:__erzweltSiedlung.aktuellerSchritt(), geb:Object.values(S.siedlung.geb), b:S.siedlung.bohnerz}))); throw e; });
+// Kapitel «Eisen»: in der Eisenzeit erzählt es der Schmied gratis
+await page.locator('.sd-aufgabe [data-geschichte="eisen"]').click();
+assert.equal(await page.locator('[data-gs-kaufen="eisen"]').count(), 0, 'Eisen-Kapitel ist in der Eisenzeit gratis');
+await page.locator('[data-gs-antwort="eisen"][data-nr="1"]').click();
+await page.locator('#lupe .xzu').click();
+
+// Zeitsprung → Gegenwart: Siedlung weg, Hauptspiel läuft, Tutorial bei Schritt 1
+await page.waitForFunction(() => __erzweltSiedlung.aktuellerSchritt() === 'fertig3');
+await page.locator('.sd-aufgabe [data-sd-tun="zeitsprung"]').click();
+await fragen(3);
+assert.deepEqual(await page.evaluate(() => S.siedlung.fragen), {1:[false, true, true], 2:[true, true, true], 3:[true, true, true]});
 // Hortfund: übrige Barren werden in der Gegenwart zu Geld (je CHF 5000)
-assert.match(await page.locator('.sd-hort').textContent(), /2 übrigen Barren.*10.000/s);
+assert.match(await page.locator('.sd-hort').textContent(), /4 übrigen Barren.*20.000/s);
 const kasseVor = await page.evaluate(() => S.kasse);
 assert.match(await page.locator('.sd-zeitsprung .sd-code-karte').textContent(), /GW4XR/);
 await page.locator('[data-sd-tun="gegenwart"]').click();
 // Kein zweites Intro nach dem Zeitsprung (die Zeitsprung-Karte hat die Firma schon erklärt); es bleibt über «Intro erneut ansehen»
 await page.waitForTimeout(800);
 assert.equal(await page.evaluate(() => [document.getElementById('bilder-intro').open, META.bilderIntroGesehen]).then(x => x.join()), 'false,true');
-assert.deepEqual(await page.evaluate(k => [S.siedlung.hort, S.siedlung.barren, S.kasse - k >= 9000], kasseVor), [2, 0, true]);
+assert.deepEqual(await page.evaluate(k => [S.siedlung.hort, S.siedlung.barren, S.kasse - k >= 19000], kasseVor), [4, 0, true]);
 // Kapitel der Reihe nach: Gold ist offen (Eisen gelöst) und kostet CHF, Goldküste noch gesperrt
 const kap = await page.evaluate(() => { const G = __erzweltGeschichte, k = S.kasse;
   const r = {gold:G.erreichbar('gold'), preis:G.preis('gold'), kueste:G.erreichbar('goldkueste')};
@@ -413,7 +434,7 @@ assert.equal(await page.evaluate(() => S.siedlung.holz), holzBesuch, 'Im Besuch 
 // Damals / heute: gleicher Ort, heutiges Dorf (Feuer → Kirche, Mine → Museum)
 await page.locator('.sd-aufgabe [data-sd-tun="heute"]').click();
 await page.waitForFunction(() => document.querySelector('.sd-geb-bild[data-bild="kirche"]') && document.querySelector('.sd-geb-bild[data-bild="museum"]'));
-assert.equal(await page.locator('.sd-geb-bild[data-bild="huette"], .sd-geb-bild[data-bild="blockhaus"]').count(), 0);
+assert.equal(await page.locator('.sd-geb-bild[data-bild="huette"], .sd-geb-bild[data-bild="blockhaus"], .sd-geb-bild[data-bild="keltenhaus"]').count(), 0);
 assert.match(await page.locator('.sd-panel').textContent(), /Savognin/);
 await page.locator('.sd-aufgabe [data-sd-tun="damals"]').click();
 await page.waitForFunction(() => document.querySelector('.sd-geb-bild[data-bild="feuer"]'));
@@ -425,8 +446,8 @@ const zert = await page.evaluate(() => __erzweltCertificate.report());
 assert.equal(zert.siedlung.leute >= 3, true);
 assert.deepEqual(zert.erkundet, ['Europa', 'Afrika']);
 assert.equal(zert.kapitel.n, 3);
-assert.deepEqual(zert.siedlung.fragen, [false, true, true, true, true, true]);
-assert.deepEqual([zert.siedlung.upg, zert.siedlung.barren], [5, 6], 'Eimer (Aufgabe «Verbessern») + Bogen, Hund, Rind, Pflug');
+assert.deepEqual(zert.siedlung.fragen, [false, true, true, true, true, true, true, true, true]);
+assert.deepEqual([zert.siedlung.upg, zert.siedlung.barren, zert.siedlung.eisen], [6, 6, 10], 'Eimer (Aufgabe «Verbessern») + Bogen, Hund, Rind, Pflug + Niederwald');
 
 assert.deepEqual(errors, []);
 await browser.close();
