@@ -45,6 +45,7 @@ const ROHSTOFF_ORT = {
   fresnillo: textVon("didacticmodel.silbererz"),
   sanrafael: textVon("didacticmodel.zinnerz-kassiterit"),
   bangka: textVon("didacticmodel.zinnerz-kassiterit"),
+  bisie: textVon("didacticmodel.zinnerz-kassiterit"),
   sulawesi: textVon("didacticmodel.nickelerz"),
   obuasi: textVon("didacticmodel.golderz"),
   boke: textVon("didacticmodel.bauxit"),

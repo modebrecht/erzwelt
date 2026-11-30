@@ -7,7 +7,6 @@ import { chromium } from 'playwright';
 const browser = await chromium.launch({ headless: true });
 const url = 'http://127.0.0.1:4173/index.html';
 const errors = [];
-const {introBilder} = JSON.parse(await readFile('patches.json', 'utf8'));
 const newPage = async viewport => {
   const page = await browser.newPage({viewport, reducedMotion:'reduce', hasTouch:true, acceptDownloads:true});
   page.on('pageerror', error => errors.push(error.message));
@@ -21,11 +20,26 @@ const click = (region, name) => region.getByRole('button', {name}).click();
 const next = page => click(choice(page), 'Weiter');
 const wait = locator => locator.waitFor({state:'visible'});
 
+// Neues Spiel: ohne Spielstand direkt «Geschichte starten», sonst über «Spielstand laden» auf der freien Karte
 async function start(page, nummer){
-  await page.locator('#spielmenue-neu').click();
-  await page.locator(`[data-slot-id="${nummer}"] button`).click();
+  if (nummer === 1 && await page.locator('#spielmenue-neu').isVisible()) await page.locator('#spielmenue-neu').click();
+  else {
+    await page.locator('#spielmenue-slots').click();
+    await page.locator(`[data-slot-id="${nummer}"]`).getByRole('button', {name:/^Neues Spiel/}).click();
+  }
+}
+// Geschichte (Dorf) überspringen, Start in der Gegenwart wählen (Code): erst dann kommt das Firma-Intro (eigene SVG-Bilder)
+async function zurFirma(page){
+  if (await intro(page).isVisible()) await page.locator('#bilder-intro .intro-sprung').evaluate(b => b.click());
+  await page.locator('.sd-startwahl').evaluate(d => { d.open = true; });
+  await page.locator('.sd-code input').fill('GW4XR');   // Code statt direkter Wahl
+  await page.locator('.sd-code-einloesen').click();
+  await click(choice(page), /^Mittel/);
 }
 async function chooseDifficulty(page){
+  await page.locator('.sd-startwahl').evaluate(d => { d.open = true; });
+  await page.locator('.sd-code input').fill('GW4XR');   // Code statt direkter Wahl
+  await page.locator('.sd-code-einloesen').click();
   await click(choice(page), /^Mittel/);
   await page.evaluate(() => tempoSetzen(0));
 }
@@ -33,11 +47,13 @@ async function checkImage(page, nummer){
   assert.equal(await image(page).count(),1);
   await page.waitForFunction(nummer => {
     const img = document.querySelector('#bilder-intro img');
-    return img?.complete && img.naturalWidth >= 1200 &&
-      document.querySelector('#bilder-intro .intro-zaehler').textContent === `${nummer} / 4`;
+    return img?.complete && img.naturalWidth >= 900 &&
+      document.querySelector('#bilder-intro .intro-zaehler').textContent === `${nummer} / 3`;
   }, nummer);
-  assert.equal(await image(page).getAttribute('alt'), introBilder[nummer-1].alt);
-  assert.equal(await intro(page).locator('.intro-text').innerText(), introBilder[nummer-1].text);
+  const [alt, text] = await page.evaluate(n => [textVon('firma.alt' + n), textVon('firma.text' + n)], nummer);
+  assert.equal(await image(page).getAttribute('alt'), alt);
+  assert.equal(await intro(page).locator('.intro-text').innerText(), text);
+  assert.ok((await image(page).getAttribute('src')).startsWith('data:image/svg+xml'), 'Eigenes SVG, keine Bilddatei');
   assert.equal(await image(page).evaluate(img => getComputedStyle(img).objectFit), 'contain');
 }
 async function swipe(page, dx, dy){
@@ -60,46 +76,38 @@ async function checkDiscovery(page, id){
 try {
   await mkdir('artifacts', {recursive:true});
   const page = await newPage({width:360,height:800});
-  const requested = [];
-  page.on('request', req => { if (req.url().includes('/assets/intro/')) requested.push(req.url()); });
-  let bundleFreigeben;
-  const kalterCache = new Promise(resolve => { bundleFreigeben = resolve; });
-  await page.route('**/assets/intro/bilder.json', async route => {
-    await kalterCache;
-    await route.continue();
-  });
+  const geladen = [];
+  page.on('request', req => { if (/\.(png|webp|jpe?g)(\?|$)/.test(req.url())) geladen.push(req.url()); });
   await page.goto(url);
   await wait(page.locator('#spielmenue-neu'));
-  assert.deepEqual(requested,[]);
-  try {
-    await start(page, 1);
-    await wait(intro(page).getByText('Intro wird geladen …'));
-    assert.equal(await intro(page).getByRole('button',{name:'Weiter'}).isDisabled(),true);
-  } finally {
-    bundleFreigeben();
-  }
+  await start(page, 1);
+  // Zuerst die Geschichte des Dorfs (Bilder aus dem eigenen 3D-Dorf)
+  await page.waitForFunction(() => /1 \/ 3/.test(document.querySelector('#bilder-intro .intro-zaehler')?.textContent || ''));
+  assert.equal(await page.locator('#bilder-intro .intro-zurueck').isVisible(), false);
+  await click(intro(page), 'Weiter');
+  await click(intro(page), 'Weiter');
+  await click(intro(page), 'Dorf gründen');
+  assert.equal(await page.evaluate(() => META.geschichteGesehen),true);
+  // Direktstart in der Gegenwart: Firma-Intro aus drei eigenen SVG-Bildern, keine Bilddateien vom Server
+  await zurFirma(page);
   await checkImage(page,1);
-  assert.deepEqual(requested,['http://127.0.0.1:4173/assets/intro/bilder.json']);
-  assert.ok((await image(page).getAttribute('src')).startsWith('data:image/webp;base64,'));
+  assert.deepEqual(geladen,[], 'Keine externen Bilddateien');
+  assert.ok(await image(page).evaluate(img => img.naturalHeight > img.naturalWidth), 'Handy hochkant: Bild im Hochformat');
   assert.equal(await page.locator('#schleier').isVisible(),false);
-  assert.equal(await intro(page).getByRole('button',{name:'Zurück'}).isDisabled(),true);
   await page.screenshot({path:'artifacts/intro-mobil.png'});
   await page.keyboard.press('ArrowRight');
   await checkImage(page,2);
   await swipe(page,-12,90);
-  assert.equal(await intro(page).locator('.intro-zaehler').innerText(),'2 / 4');
+  assert.equal(await intro(page).locator('.intro-zaehler').innerText(),'2 / 3');
   await swipe(page,-100,12);
   await checkImage(page,3);
-  await click(intro(page), 'Zurück');
+  await page.keyboard.press('ArrowLeft');
   await checkImage(page,2);
   await click(intro(page), 'Weiter');
   await checkImage(page,3);
-  await page.keyboard.press('ArrowRight');
-  await checkImage(page,4);
-  assert.equal(requested.length,1);
   await click(intro(page), 'Firma gründen');
   assert.equal(await page.evaluate(() => META.bilderIntroGesehen),true);
-  await chooseDifficulty(page);
+  await page.evaluate(() => tempoSetzen(0));
   await toMenu(page);
   await page.reload();
   await page.locator('#spielmenue-weiter').click();
@@ -233,31 +241,21 @@ try {
   assert.equal(await imported.evaluate(() => META.bilderIntroGesehen),undefined);
   assert.equal(await imported.evaluate(() => S.produktEntdeckungen.kabel.status),'gesehen');
 
-  const fallback = await newPage({width:360,height:800});
-  await fallback.route('**/assets/intro/bilder.json', route => route.fulfill({status:503}));
-  await fallback.goto(url);
-  await start(fallback,1);
-  await checkImage(fallback,1);
-  assert.equal(await image(fallback).getAttribute('src'), `./${introBilder[0].datei}`);
-  await fallback.close();
-
-  // The packaged HTML loads every exact original PNG with external requests blocked.
+  // Offline-Paket: Firma-Intro kommt ohne Netz aus (SVG im Paket)
   const offline = await newPage({width:1280,height:800});
   await offline.route(/^https?:/, route => route.abort());
   await offline.goto(pathToFileURL(resolve('artifacts/erzwelt-offline.html')).href);
   await start(offline,1);
-  for (let i=1;i<=introBilder.length;i++){
+  await zurFirma(offline);
+  for (let i=1;i<=3;i++){
     await checkImage(offline,i);
-    const src = await image(offline).getAttribute('src');
-    assert.ok(src.startsWith('data:image/png;base64,'));
-    assert.ok(Buffer.from(src.split(',')[1],'base64').equals(await readFile(introBilder[i-1].datei)));
-    if (i<introBilder.length) await click(intro(offline),'Weiter');
+    if (i<3) await click(intro(offline),'Weiter');
   }
   await offline.keyboard.press('Escape');
-  await chooseDifficulty(offline);
+  await offline.evaluate(() => tempoSetzen(0));
 
   assert.deepEqual(errors,[]);
-  console.log('PASS AP2: one intro bundle request with a cold cache, original images as fallback and offline, intro controls and replay, production, events, slots and JSON');
+  console.log('PASS AP2: Dorfgeschichte, Firma-Intro aus eigenen SVG-Bildern (auch offline, keine Bilddateien), Steuerung und erneut ansehen, Produktion, Ereignisse, Spielstände und JSON');
 } finally {
   await browser.close();
 }

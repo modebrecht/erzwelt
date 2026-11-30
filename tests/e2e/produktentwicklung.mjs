@@ -17,9 +17,12 @@ async function neuesSpiel(stufe){
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await page.locator('#spielmenue-neu').click();
-  await page.getByRole('button', { name: 'Hier starten · Spielstand 1' }).click();
   await page.locator('#bilder-intro .intro-sprung').evaluate(b => b.click());
+  await page.locator('.sd-startwahl').evaluate(d => { d.open = true; });
+  await page.locator('.sd-code input').fill('GW4XR');   // Code statt direkter Wahl
+  await page.locator('.sd-code-einloesen').click();
   await page.getByRole('button', { name: new RegExp(stufe) }).filter({ visible: true }).first().click();
+  if (await page.locator('#bilder-intro').isVisible()) await page.locator('#bilder-intro .intro-sprung').evaluate(b => b.click());   // Rohstoff-Intro beim Start in der Gegenwart
   await page.evaluate(() => tempoSetzen(0));
 }
 const wissenForschung = async () => {

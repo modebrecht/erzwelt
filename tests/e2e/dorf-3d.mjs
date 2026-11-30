@@ -1,0 +1,90 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+
+// Dorf in 3D (dorf-3d.js): Antippen über die 3D-Fläche, Schalter 2D/3D, Winter, Rückfall 2D im automatischen Test
+const browser = await chromium.launch({args:['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist']});
+const basis = process.env.ERZWELT_URL || 'http://127.0.0.1:4173/index.html';
+const errors = [];
+async function starten(url, art = 'steinzeit'){
+  const page = await (await browser.newContext({viewport:{width:390, height:844}})).newPage();
+  page.on('pageerror', e => errors.push(String(e)));
+  await page.goto(url);
+  await page.locator('#spielmenue-neu').click();
+  if (await page.locator('#bilder-intro').isVisible()) await page.keyboard.press('Escape');
+  await page.locator('.sd-startwahl').evaluate(d => { d.open = true; });
+  if (art !== 'steinzeit'){ await page.locator('.sd-code input').fill(art === 'bronzezeit' ? 'BZ7KQ' : 'GW4XR'); await page.locator('.sd-code-einloesen').click(); }
+  await page.getByRole('button', {name:/Einfach/}).filter({visible:true}).first().click();
+  await page.waitForFunction(() => !document.getElementById('siedlung')?.hidden);
+  await page.locator('[data-sd-tun="name-los"]').click();
+  return page;
+}
+
+// Ohne ?dorf3d=1 bleibt der automatische Test beim 2D-Brett (alle anderen Tests laufen so)
+const flach = await starten(basis);
+await flach.waitForTimeout(900);
+assert.equal(await flach.evaluate(() => __erzweltDorf3d.info().aktiv), false);
+assert.equal(await flach.locator('#siedlung canvas.sd-3d').count(), 0);
+await flach.context().close();
+
+// Mit ?dorf3d=1: 3D-Brett aktiv, 2D-Brett unsichtbar
+const page = await starten(basis + '?dorf3d=1');
+await page.waitForFunction(() => __erzweltDorf3d.info().aktiv && document.querySelector('#siedlung canvas.sd-3d:not([hidden])'), null, {timeout:15000});
+assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#siedlung .sd-feldkarte')).visibility), 'hidden');
+assert.equal(await page.evaluate(() => __erzweltDorf3d.info().gelaende), 96);
+// Anleitung: Zeiger (Rand + Pfeil) auch in 3D
+await page.waitForFunction(() => __erzweltDorf3d.info().zeiger >= 1 && __erzweltDorf3d.info().zeiger === __erzweltSiedlung.zeiger().felder.length);
+// Wolkendecke über dem Nebel; Leute bekommen Rollen (am Feuer, beim Fällen)
+assert.ok(await page.evaluate(() => __erzweltDorf3d.info().wolken > 20), 'Wolken über dem Nebel');
+assert.ok(await page.evaluate(() => __erzweltDorf3d.info().rollen.every(r => r.startsWith('feuer'))), 'Am Anfang alle am Feuer');
+// Ein Tipp auf ein Waldfeld in der 3D-Fläche setzt es auf die Fäll-Liste und öffnet das Panel
+const wald = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung, sicht = new Set(A.sicht());
+  return [...sicht].filter(j => 'wd'.includes(z.typ[j]) && A.nachbarn(j).some(k => A.erreicht().has(k))).sort((a, b) => A.abstand(a, A.START) - A.abstand(b, A.START))[0]; });
+await page.waitForTimeout(800);   // Kamera ist eingeschwenkt
+const [x, y] = await page.evaluate(i => __erzweltDorf3d.bildschirmVon(i), wald);
+assert.equal(await page.evaluate(([x, y]) => __erzweltDorf3d.feldBei(x, y), [x, y]), wald, 'Raycast trifft das Feld');
+await page.mouse.click(x, y);
+await page.waitForFunction(i => S.siedlung.liste.includes(i), wald);
+await page.waitForFunction(() => __erzweltDorf3d.info().rollen.some(r => r.startsWith('fall')), null, {timeout:5000});
+assert.match(await page.locator('.sd-panel h3').textContent(), /Wald/);
+// Neues Gebäude wächst hoch (Effekt), gefällter Wald: «+Holz» fliegt zum Zähler
+await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.holz = 50; const i = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); A.tun('abwaehlen'); A.feldTippen(i); A.tun('bauen', 'brunnen'); });
+await page.waitForFunction(() => __erzweltDorf3d.info().effekte >= 1, null, {timeout:5000});
+await page.evaluate(i => { const z = S.siedlung; if (!z.liste.includes(i)) z.liste.push(i); z.arbeit[i] = 999; __erzweltSiedlung.schritt(.1); }, wald);
+assert.equal(await page.locator('body > .sd-plus').count(), 1, '+Holz fliegt');
+await page.waitForFunction(() => !document.querySelector('.sd-plus'), null, {timeout:8000});
+// Wischen wählt nichts aus
+const vorher = await page.evaluate(() => S.siedlung.liste.length);
+await page.mouse.move(200, 400); await page.mouse.down(); await page.mouse.move(260, 460, {steps:6}); await page.mouse.up();
+assert.equal(await page.evaluate(() => S.siedlung.liste.length), vorher);
+// Winter: Schnee auf den Bäumen
+await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.gefaellt = 1;
+  for (const g of ['brunnen', 'feld', 'huette', 'holzfaeller']){ const i = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); z.geb[i] = g; }
+  z.axt = Math.max(z.axt, 1); z.jahr = 95; A.schritt(.1); });
+await page.waitForFunction(() => __erzweltDorf3d.info().winter && __erzweltDorf3d.info().schnee, null, {timeout:5000});
+assert.equal(await page.evaluate(() => __erzweltDorf3d.info().aehren), 0, 'Im Winter keine Ähren auf dem Feld, nur Stoppeln');
+// Holzvorrat sichtbar: Beige am Feuer füllt sich zuerst, dann das Holzlager
+await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; const i = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); z.geb[i] = 'lager'; z.holz = 30; A.schritt(.01); });
+await page.waitForFunction(() => { const n = __erzweltDorf3d.info().scheite; return n.feuer > 0 && n.lager === 0; }, null, {timeout:5000});
+await page.evaluate(() => { S.siedlung.holz = 150; });
+await page.waitForFunction(() => { const n = __erzweltDorf3d.info().scheite; return n.lager > 50; }, null, {timeout:5000});
+// Schalter 2D/3D: zurück aufs flache Brett und wieder 3D, Wahl wird gemerkt
+await page.locator('#siedlung .sd-grafik').click();
+await page.waitForFunction(() => !__erzweltDorf3d.info().aktiv && META.dorfGrafik === '2d');
+assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#siedlung .sd-feldkarte')).visibility), 'visible');
+await page.locator('#siedlung .sd-grafik').click();
+await page.waitForFunction(() => __erzweltDorf3d.info().aktiv && META.dorfGrafik === '3d');
+
+// Bronzezeit-Start: fertiges Dorf mit Gebäuden in 3D
+const bronze = await starten(basis + '?dorf3d=1', 'bronzezeit');
+await bronze.waitForFunction(() => __erzweltDorf3d.info().aktiv && __erzweltDorf3d.info().gebaeude >= 9, null, {timeout:15000});
+// Dorfbesuch «heute» läuft jetzt auch in 3D (Häuser, Kirche, Scheune …), Leute ausgeblendet; zurück zu «damals»
+await bronze.evaluate(() => { const z = S.siedlung; z.fertig = true; z.aktiv = false; const b = document.createElement('button'); b.dataset.sdBesuch = '1'; document.body.append(b); b.click(); b.remove(); });
+await bronze.waitForFunction(() => document.querySelector('[data-sd-tun="heute"]'), null, {timeout:5000});
+await bronze.evaluate(() => __erzweltSiedlung.tun('heute'));
+await bronze.waitForFunction(() => __erzweltDorf3d.info().aktiv && __erzweltDorf3d.info().gebaeude >= 9 && __erzweltSiedlung.zustand3d().heute, null, {timeout:8000});
+await bronze.evaluate(() => __erzweltSiedlung.tun('damals'));
+await bronze.waitForFunction(() => __erzweltDorf3d.info().aktiv && !__erzweltSiedlung.zustand3d().heute, null, {timeout:8000});
+
+assert.deepEqual(errors, []);
+await browser.close();
+console.log('PASS Dorf 3D: 2D im Test ohne Parameter, 3D mit ?dorf3d=1, Antippen per Raycast, Wischen wählt nichts, Winter-Schnee, Holzbeigen füllen sich, Schalter 2D/3D, Bronzezeit-Dorf, Besuch «heute» in 3D');

@@ -1,0 +1,1948 @@
+"use strict";
+/* ============================================================
+   EPOCHE 1 · SIEDLUNG IN DEN ALPEN (Steinzeit)
+
+   Kleines Aufbauspiel vor der eigentlichen Rohstoff-Firma (Idee: Matty,
+   29.11.2026, angelehnt an «Forest Nothing»). Sechseck-Karte voller Wald und
+   Nebel; von einer Lichtung mit Lagerfeuer aus fällt man Wald, deckt den Nebel
+   auf und baut Brunnen, Felder, Hütten und einen Holzfäller. Werkzeug:
+   Steinbeil → geschliffenes Steinbeil → Kupferbeil (nach dem Kapitel «Ötzi»).
+   Danach Zeitsprung in die Gegenwart (bestehendes Spiel).
+
+   - Sanftes Überleben: Fehlt Wasser, Nahrung oder Holz fürs Feuer, wächst das
+     Dorf nicht und Durst bremst die Arbeit. Niemand stirbt.
+   - Leute: Gebäude mit Arbeit (Brunnen, Feld, Holzfäller) brauchen je 1 Person,
+     alle anderen fällen die angetippten Bäume.
+   - Läuft nur, wenn kein Fenster offen ist und die Seite sichtbar ist; die
+     Hauptspiel-Zeit steht so lange still.
+   - Zustand: S.siedlung (wird gespeichert und beim Import geprüft, pruefen()).
+   - Start: Wahl «Steinzeit-Siedlung / Gegenwart» im Schwierigkeits-Dialog.
+   Texte: texte.de.js (siedlung.*). Zahlen unten (WERTE) sind Spielbalance.
+   ============================================================ */
+(function(){
+  const VERSION = 1;
+  const SP = 8, ZE = 12, N = SP * ZE;          // Spalten, Zeilen, Felder
+  const R = 24, W3 = Math.sqrt(3) * R;          // Sechseck-Radius (spitz oben)
+  const TYPEN = "wdglbfeh";                     // Wald, dicht, Wiese (grass), Lichtung, Bach, Fels, Erz im Fels, Haselstrauch
+  const GEBAEUDE = ["feuer", "huette", "brunnen", "feld", "jaeger", "holzfaeller", "lager", "mine", "ofen", "handel", "stall", "speicher", "raeucher", "bruecke", "steg"];
+  const MIT_PERSON = ["brunnen", "feld", "jaeger", "stall", "holzfaeller", "mine", "ofen", "handel", "steg"];
+  const WERTE = {
+    start:{holz:15, wasser:15, nahrung:15, leute:3},
+    kosten:{huette:20, brunnen:12, feld:15, jaeger:12, stall:25, holzfaeller:25, lager:15, speicher:20, raeucher:25, mine:30, ofen:25, handel:20, steg:18},
+    lagerBasis:60, lagerPlus:100,
+    arbeit:{w:14, d:22}, ertrag:{w:8, d:13},
+    brunnen:.55, brunnenBach:1.5, feld:.45, holzfaellerArbeit:.6,
+    verbrauch:{wasser:.12, nahrung:.10, feuer:.06},
+    platzFeuer:3, platzHuette:3, platzBlockhaus:4, wachsenS:25, ziel:10, max:999,
+    axt:[1, 1.5, 2, 2.5, 3], axtKosten:[0, 30],
+    // Epoche 2: Mine → Erz, Ofen: Erz + ½ Holz → Kupfer, 9 Kupfer + 1 Zinn → 10 Bronze, Händler: 2 Nahrung → 1 Zinn alle 6 s
+    // Jäger: bis .55 Nahrung/s bei 6+ Waldfeldern im Umkreis 2; Wild alle ~35 s, 12 s sichtbar, +8 Nahrung
+    jaeger:.55, jaegerWald:6, wildS:35, wildDa:12, wildNahrung:8,
+    mine:.2, ofen:.5, ofenHolz:.5, handelS:6, handelNahrung:2, bronzeAxt:30, bronzeZiel:30,
+    // Jahreszeiten (ab der ersten Hütte): 90 s Sommer, 30 s Winter; im Winter braucht das Feuer mehr Holz, das Feld gibt nichts
+    sommerS:90, winterS:30, winterWarnS:10,
+    // Im Winter heizt jede Hütte halb so viel wie das Feuer (Matty: Einfach nicht überfordern);
+    // im Frühling wachsen bis 2 leere Lichtungen am Rand wieder zu Wald (der Wald ist sonst endlich: 550–670 Holz)
+    huetteHeizen:.5, jaegerSicht:2, nussNahrung:15, nussS:60,
+    // Stall: Ziegen und Schafe, .35 Nahrung/s auch im Winter. Verbesserungen: je +50 %.
+    // Barren: 5 Bronze → 1 Barren; Händler: 1 Barren → 15 Nahrung; übrige Barren werden beim Zeitsprung
+    // zum Hortfund (je CHF 5000, höchstens 20 Barren)
+    stall:.35, upgFaktor:1.5, hundS:2.5, barrenBronze:5, barrenNahrung:15, hortCHF:5000, hortMax:20,
+    // Einladen am Feuer: Nahrung (Start je Stufe, +5 pro Einladung, höchstens 60) + Wasser → sofort 1 Person
+    einladenPlus:5, einladenMax:60, einladenWasser:10,
+    // Vorräte: bis stufe().vorrat (+ Speicher, Räucherhaus) ist Nahrung sicher gelagert, der Rest verdirbt –
+    // im Sommer schneller als im Winter. Räucherhaus braucht etwas Holz; Salz (Bronzezeit) verdoppelt es.
+    // Pfahlbau: Hütte am Wasser, fischt ein wenig ohne Person.
+    speicherPlus:50, raeucherPlus:50, raeucherHolz:.02, verderbSommer:.008, verderbWinter:.002, pfahlFisch:.08,
+    // Bootssteg mit Einbaum (Vorbild: über 4000 Jahre alter Einbaum aus dem Bodensee): eine Person fischt
+    // (.3 Nahrung/s, im Winter die Hälfte); mit dem Einbaum ist Wasser bis 3 Felder vom Steg befahrbar
+    stegFisch:.3, stegReichweite:3
+  };
+  // Dorfnamen (Vorschlag beim Start) und Namen für neue Leute (erfunden; echte Namen aus der Steinzeit kennt man nicht)
+  const DORFNAMEN = ["Bachwil", "Eibenau", "Birkenhof", "Steinach", "Erlenbach", "Seewil", "Haselberg", "Moosrain"];
+  // 100 alt klingende Namen, je 50 weiblich und 50 männlich (Matty, 29.11.2026); Wiborada, Verena, Regula, Gallus, Otmar,
+  // Notker, Fridolin und Meinrad sind alte Schweizer Heiligennamen. Neue Leute bekommen zufällig einen freien Namen.
+  const NAMEN_W = ["Annelore", "Hildegard", "Gertrud", "Adelheid", "Mechthild", "Kunigunde", "Walburga", "Irmgard", "Hedwig", "Ottilie", "Brunhilde", "Gisela", "Roswitha", "Liselotte", "Erna", "Frieda", "Hermine", "Elfriede", "Waltraud", "Gunhild", "Ida", "Berta", "Klothilde", "Rosalinde", "Wilhelmine", "Theresia", "Notburga", "Reinhild", "Sieglinde", "Ursula", "Margarete", "Agathe", "Ludmilla", "Mathilde", "Edeltraud", "Hiltrud", "Irmtraud", "Kreszentia", "Leokadia", "Philomena", "Wiborada", "Verena", "Regula", "Odilia", "Hulda", "Gundula", "Amalie", "Josefa", "Kunhild", "Elsbeth"];
+  const NAMEN_M = ["Adalbert", "Bertold", "Eberhard", "Gottfried", "Hildebrand", "Kunibert", "Leopold", "Meinrad", "Notker", "Ortwin", "Rupert", "Siegfried", "Theobald", "Ulrich", "Wolfram", "Arnold", "Burkhard", "Dietrich", "Engelbert", "Fridolin", "Gebhard", "Hartmut", "Ingolf", "Konrad", "Lambert", "Gerold", "Oswald", "Pankraz", "Reinhold", "Sebald", "Traugott", "Volkmar", "Walther", "Wendelin", "Wigbert", "Alois", "Benedikt", "Eusebius", "Gallus", "Hermann", "Isidor", "Jodok", "Kasimir", "Ludwig", "Magnus", "Otmar", "Rochus", "Severin", "Vinzenz", "Xaver"];
+  const LEUTE_NAMEN = [...NAMEN_W, ...NAMEN_M];
+  const nameSauber = x => String(x || "").replace(/[^\p{L}\p{N} '\-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 20);
+  const esc = x => String(x).replace(/[&<>"']/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"}[c]));
+  // Verbesserungen je Gebäudeart (gelten für alle Gebäude dieser Art). Kosten in Holz, Nahrung oder Bronze.
+  const UPG = [
+    {id:"eimer", geb:"brunnen", ep:1, kosten:{holz:15}},
+    {id:"pflug", geb:"feld", ep:1, kosten:{holz:25}, braucht:"rind"},
+    {id:"rind", geb:"stall", ep:1, kosten:{holz:15, nahrung:20}},
+    {id:"bogen", geb:"jaeger", ep:1, kosten:{holz:20}},
+    {id:"hund", geb:"jaeger", ep:1, kosten:{holz:15, nahrung:15}, nach:"bogen"},
+    {id:"feuersetzen", geb:"mine", ep:2, kosten:{holz:30}},
+    {id:"blasebalg", geb:"ofen", ep:2, kosten:{bronze:10}},
+    {id:"wagen", geb:"handel", ep:2, kosten:{bronze:10}},
+    {id:"boot", geb:"handel", ep:2, kosten:{holz:40, bronze:5}, nach:"wagen"},
+    {id:"salz", geb:"raeucher", ep:2, kosten:{barren:1}}
+  ];
+  // Schwierigkeit (Matty, 29.11.2026): Startvorrat, Verbrauch, Wachsen; Feuerholz im Winter +50 % / +100 % / +200 %
+  const STUFEN = {
+    // vorrat: sicher gelagert ohne Speicher · verderb: Faktor fürs Verderben · einladen: Nahrung für die erste Einladung
+    // kunde: Kundschafter (Nahrung, Sekunden unterwegs, Felder) · bruecke: Holz · wald: Felder, die im Frühling nachwachsen
+    einfach:{start:25, verbrauch:.7, wachsenS:20, winter:1.5, vorrat:40, verderb:.5, einladen:15, kunde:{n:5, s:3, felder:4}, bruecke:10, wald:3},
+    mittel:{start:15, verbrauch:1, wachsenS:25, winter:2, vorrat:30, verderb:1, einladen:20, kunde:{n:10, s:5, felder:3}, bruecke:15, wald:2},
+    schwer:{start:10, verbrauch:1.25, wachsenS:30, winter:3, vorrat:20, verderb:1.5, einladen:25, kunde:{n:15, s:8, felder:3}, bruecke:20, wald:1}
+  };
+  const stufe = () => STUFEN[typeof S !== "undefined" && S && S.schwierigkeit] || STUFEN.mittel;
+  const t = (k, w) => textVon("siedlung." + k, w);
+  const zahl = n => Math.floor(n).toLocaleString("de-CH");
+
+  /* ---------- Karte ---------- */
+  const cr = i => [i % SP, Math.floor(i / SP)];
+  const idx = (c, r) => (c < 0 || r < 0 || c >= SP || r >= ZE) ? -1 : r * SP + c;
+  function nachbarn(i){
+    const [c, r] = cr(i), ungerade = r & 1;
+    const d = ungerade ? [[0,-1],[1,-1],[-1,0],[1,0],[0,1],[1,1]] : [[-1,-1],[0,-1],[-1,0],[1,0],[-1,1],[0,1]];
+    return d.map(([dc, dr]) => idx(c + dc, r + dr)).filter(j => j >= 0);
+  }
+  function wuerfel(i){ const [c, r] = cr(i); const x = c - (r - (r & 1)) / 2; return [x, r, -x - r]; }
+  function abstand(a, b){ const p = wuerfel(a), q = wuerfel(b); return Math.max(Math.abs(p[0]-q[0]), Math.abs(p[1]-q[1]), Math.abs(p[2]-q[2])); }
+  const mitte = i => { const [c, r] = cr(i); return [W3 * (c + .5 * (r & 1)) + W3 / 2, 1.5 * R * r + R]; };
+  const START = idx(3, 9);
+
+  function zufall(seed){ // mulberry32
+    return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let x = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
+  }
+  function neueKarte(seed){
+    const z = zufall(seed), typ = Array(N).fill("w");
+    for (let i = 0; i < N; i++){
+      const r = cr(i)[1];
+      if (r === 0 || (r === 1 && z() < .55)) typ[i] = "f";
+      else if (z() < (r < 5 ? .45 : .3)) typ[i] = "d";
+    }
+    // Zwei Fels-Felder mit Kupfererz (erst in der Bronzezeit sichtbar), rechts vom Bach
+    const fels = [...Array(SP).keys()].map(c => idx(c, 1)).filter(i => typ[i] === "f" && cr(i)[0] >= 3);
+    const erz = fels.length >= 2 ? fels.sort(() => z() - .5).slice(0, 2) : [idx(4, 1), idx(5, 1)];
+    for (const i of erz) typ[i] = "e";
+    // Bach von oben nach unten, links vom Lager – durchgehend (Lücken geschlossen), damit er eine Grenze ist
+    let c = 1 + (z() < .5 ? 1 : 0), vorher = -1;
+    for (let r = 0; r < ZE; r++){
+      c = Math.max(1, Math.min(2, c + (z() < .33 ? -1 : z() < .5 ? 1 : 0)));
+      let i = idx(c, r);
+      if (abstand(i, START) <= 1) i = idx(Math.max(0, c - 1), r);
+      if (vorher >= 0 && !nachbarn(vorher).includes(i)) typ[idx(cr(vorher)[0], r)] = "b";   // gleiche Spalte ist immer Nachbar
+      typ[i] = "b"; vorher = i;
+      // kleiner See in der Mitte (Platz für Pfahlbauten)
+      const see = idx(cr(i)[0] + 1, r);
+      if (r >= 5 && r <= 7 && see >= 0 && abstand(see, START) >= 2 && !"fe".includes(typ[see])) typ[see] = "b";
+    }
+    // ein paar Wiesen im Wald
+    for (let k = 0; k < 7; k++){
+      const i = Math.floor(z() * N);
+      if ("wd".includes(typ[i]) && cr(i)[1] > 1) typ[i] = "g";
+    }
+    for (const j of [START, ...nachbarn(START)]) typ[j] = "l";
+    // Haselsträucher: nur hinter dem Bach (nicht ohne Brücke erreichbar)
+    const drin = new Set([START]), weg = [START];
+    while (weg.length){ const i = weg.pop(); for (const j of nachbarn(i)) if (!drin.has(j) && !"bfe".includes(typ[j])){ drin.add(j); weg.push(j); } }
+    const hinten = [...Array(N).keys()].filter(i => !drin.has(i) && "wdg".includes(typ[i]) && cr(i)[1] >= 3).sort(() => z() - .5);
+    for (const i of hinten.slice(0, 2)) typ[i] = "h";
+    return typ.join("");
+  }
+  function neu(){
+    const seed = Math.floor(Math.random() * 1e9);
+    return {v:VERSION, aktiv:true, fertig:false, epoche:1, seed, typ:neueKarte(seed), geb:{[START]:"feuer"},
+      arbeit:{}, liste:[], ...WERTE.start, holz:stufe().start, wasser:stufe().start, nahrung:stufe().start, jahr:0, wachsen:0, axt:0, zeit:0, gefaellt:0, maxLeute:WERTE.start.leute,
+      erz:0, kupfer:0, zinn:0, bronze:0, bronzeGesamt:0, handel:0, upg:{}, barren:0, barrenGesamt:0, eingeladen:0,
+      name:DORFNAMEN[seed % DORFNAMEN.length], erkundet:[], kunde:null, nuss:{}};
+  }
+
+  /* ---------- Zustand lesen ---------- */
+  const Z = () => S.siedlung;
+  const typ = i => Z().typ[i];
+  const geb = i => Z().geb[i];
+  const anzahl = art => Object.values(Z().geb).filter(g => g === art).length;
+  const offen = i => typ(i) === "l" || typ(i) === "g" || !!geb(i);
+  // Mit dem Einbaum befahrbares Wasser: zusammenhängende Wasserfelder bis stegReichweite vom Steg
+  function bootWasser(){
+    const w = new Set();
+    for (const [k, g] of Object.entries(Z().geb)){
+      if (g !== "steg") continue;
+      const st = +k, weg = nachbarn(st).filter(j => typ(j) === "b");
+      weg.forEach(j => w.add(j));
+      while (weg.length){ const i = weg.pop(); for (const j of nachbarn(i)) if (!w.has(j) && typ(j) === "b" && abstand(j, st) <= WERTE.stegReichweite){ w.add(j); weg.push(j); } }
+    }
+    return w;
+  }
+  function erreicht(){
+    const ok = new Set([START]), weg = [START], boot = bootWasser();
+    while (weg.length){
+      const i = weg.pop();
+      for (const j of nachbarn(i)) if (!ok.has(j) && (typ(j) === "l" || !!geb(j) || boot.has(j) || (typ(j) === "g" && nachbarn(j).some(k => typ(k) === "l" || geb(k))))){
+        ok.add(j); weg.push(j);
+      }
+    }
+    return ok;
+  }
+  function sichtbar(err){
+    const s = new Set();
+    for (let i = 0; i < N; i++) if (abstand(i, START) <= 2) s.add(i);
+    for (const i of err){ s.add(i); for (const j of nachbarn(i)) s.add(j); }
+    // Jäger kennen den Wald rundherum; Kundschafter haben Felder erkundet
+    for (const [k, g] of Object.entries(Z().geb)) if (g === "jaeger") for (let i = 0; i < N; i++) if (abstand(i, +k) <= WERTE.jaegerSicht) s.add(i);
+    for (const i of Z().erkundet || []) s.add(i);
+    // Bronzezeit: die Berge mit dem grünen Erz sieht man schon von weitem – das Ziel ist klar
+    if (Z().epoche >= 2) for (let i = 0; i < N; i++) if ("fe".includes(typ(i))) s.add(i);
+    return s;
+  }
+  const faellbar = (i, err) => "wd".includes(typ(i)) && nachbarn(i).some(j => err.has(j));
+  const baubar = (i, err) => err.has(i) && !geb(i) && (typ(i) === "l" || typ(i) === "g");
+  const brueckebar = (i, err) => typ(i) === "b" && !geb(i) && nachbarn(i).some(j => err.has(j));
+  const nussBereit = i => ((Z().nuss || {})[i] || 0) <= Z().zeit;
+  // Kundschafter: nur zu Nebelfeldern direkt am Rand des Sichtbaren
+  const amNebelrand = (i, sicht) => !sicht.has(i) && nachbarn(i).some(j => sicht.has(j));
+  const sammelbar = (i, err) => typ(i) === "h" && nachbarn(i).some(j => err.has(j));
+  const minebar = (i, err) => Z().epoche >= 2 && typ(i) === "e" && !geb(i) && nachbarn(i).some(j => err.has(j));
+  // Bronzezeit: Hütten werden zu Blockhäusern aus Rundholz (Vorbild Savognin-Padnal) mit Platz für 4
+  const hausPlatz = () => Z().epoche >= 2 ? WERTE.platzBlockhaus : WERTE.platzHuette;
+  const platz = () => WERTE.platzFeuer + hausPlatz() * anzahl("huette");
+  const holzPlatz = () => WERTE.lagerBasis + WERTE.lagerPlus * anzahl("lager");
+  function personal(){
+    const stellen = Object.entries(Z().geb).filter(([, g]) => MIT_PERSON.includes(g))
+      .sort((a, b) => MIT_PERSON.indexOf(a[1]) - MIT_PERSON.indexOf(b[1]) || a[0] - b[0]);
+    const besetzt = new Set(stellen.slice(0, Z().leute).map(([i]) => +i));
+    return {besetzt, frei:Math.max(0, Z().leute - stellen.length), stellen:stellen.length};
+  }
+  const axtFaktor = () => WERTE.axt[Z().axt] || 1;
+  const waldUm = i => { let n = 0; for (let j = 0; j < N; j++) if ("wd".includes(typ(j)) && abstand(i, j) <= 2) n++; return n; };
+  const jagdAnteil = i => Math.min(1, waldUm(i) / WERTE.jaegerWald);
+  const hat = (id, extra) => extra === id || !!(Z().upg || {})[id];
+  const mal = (id, extra) => hat(id, extra) ? WERTE.upgFaktor : 1;
+  // Händler: Karren (+50 %) und Boot (+50 %) bringen Zinn schneller
+  const handelS = extra => WERTE.handelS / mal("wagen", extra) / mal("boot", extra);
+  // Ertrag eines besetzten Gebäudes pro Sekunde (extra = angenommene Verbesserung für die Vorschau)
+  function ertrag(i, extra, sommer){
+    const g = geb(i);
+    if (g === "brunnen") return {art:"wasser", n:WERTE.brunnen * (nachbarn(i).some(j => typ(j) === "b") ? WERTE.brunnenBach : 1) * mal("eimer", extra)};
+    if (g === "feld") return {art:"nahrung", n:istWinter() && !sommer ? 0 : WERTE.feld * mal("pflug", extra)};
+    if (g === "jaeger") return {art:"nahrung", n:WERTE.jaeger * jagdAnteil(i) * mal("bogen", extra)};
+    if (g === "stall") return {art:"nahrung", n:WERTE.stall * mal("rind", extra)};
+    if (g === "holzfaeller") return {art:"holz", n:WERTE.holzfaellerArbeit * axtFaktor() * WERTE.ertrag.w / WERTE.arbeit.w};
+    if (g === "mine") return {art:"erz", n:WERTE.mine * mal("feuersetzen", extra)};
+    if (g === "ofen") return {art:"kupfer", n:WERTE.ofen * mal("blasebalg", extra)};
+    if (g === "handel") return {art:"zinn", n:1 / handelS(extra)};
+    if (g === "steg") return {art:"nahrung", n:WERTE.stegFisch * (istWinter() && !sommer ? .5 : 1)};
+    return null;
+  }
+  let heute = false;   // Dorfbesuch: Ansicht «heute» (gleicher Ort, heutiges Dorf)
+  const HEUTE = {huette:"haus", feuer:"kirche", brunnen:"dorfbrunnen", stall:"scheune", mine:"museum", feld:"feld", bruecke:"bruecke"};
+  // Bild eines Gebäudes: Pfahlbau am Wasser, Blockhaus ab der Bronzezeit, im «heute»-Besuch das heutige Gegenstück
+  function bild(i){
+    const g = geb(i);
+    if (heute) return g === "huette" && istPfahlbau(i) ? "unesco" : HEUTE[g] || "haus";
+    if (g === "huette") return istPfahlbau(i) ? "pfahlbau" : Z().epoche >= 2 ? "blockhaus" : "huette";
+    return g;
+  }
+  const hausBild = (g, amWasser) => g !== "huette" ? g : amWasser ? "pfahlbau" : Z().epoche >= 2 ? "blockhaus" : "huette";
+  const istPfahlbau = i => geb(i) === "huette" && nachbarn(i).some(j => typ(j) === "b");
+  const vorratSchutz = () => stufe().vorrat + WERTE.speicherPlus * anzahl("speicher") + WERTE.raeucherPlus * anzahl("raeucher") * (hat("salz") ? 2 : 1);
+  const naechstesUpg = g => UPG.find(u => u.geb === g && u.ep <= Z().epoche && !hat(u.id) && (!u.nach || hat(u.nach)));
+  const leisten = k => Object.entries(k).every(([r, n]) => (Z()[r] || 0) >= n);
+  const abbauHolz = g => Math.floor((g === "bruecke" ? stufe().bruecke : WERTE.kosten[g] || 0) / 2);
+  const dorf = () => esc(Z().name || DORFNAMEN[0]);
+  const einladenKosten = () => ({nahrung:Math.min(WERTE.einladenMax, stufe().einladen + WERTE.einladenPlus * (Z().eingeladen || 0)), wasser:WERTE.einladenWasser});
+  // Warum gerade niemand zuzieht (null = es wächst)
+  function wachsGrund(){
+    const z = Z();
+    if (z.leute >= platz()) return "grund-platz";
+    if (z.wasser <= 0) return "grund-wasser";
+    if (z.nahrung <= 0) return "grund-nahrung";
+    if (z.holz <= 0) return "grund-holz";
+    return null;
+  }
+  // Neue Person: Name, Meldung, Funken am Leute-Zähler und Ton
+  function zuzug(eingeladen){
+    const z = Z();
+    z.leute++; z.maxLeute = Math.max(z.maxLeute, z.leute);
+    const vergeben = new Set(z.namen || []), frei = LEUTE_NAMEN.filter(n => !vergeben.has(n));
+    const name = (frei.length ? frei : LEUTE_NAMEN)[Math.floor(Math.random() * (frei.length || LEUTE_NAMEN.length))];
+    (z.namen ||= []).push(name); if (z.namen.length > 200) z.namen.shift();
+    melden(t(eingeladen ? "eingeladen" : "zugezogen", {name, dorf:Z().name || DORFNAMEN[0], leute:z.leute}), "gut");
+    const chip = ebene?.querySelector(".sd-leute");
+    if (chip && (typeof OPT === "undefined" || OPT.anim !== 0)){
+      chip.classList.remove("freude"); void chip.offsetWidth; chip.classList.add("freude");
+      if (typeof funkenAn === "function") funkenAn(chip, ["#f5b73d", "#ffe08a", "#82e2b4", "#fff"], 18);
+    }
+    window.__erzweltErfolgFeier?.verkaufTon?.();
+  }
+  const kostenText = k => Object.entries(k).map(([r, n]) => `${n} ${t(r)}`).join(" + ");
+
+  /* ---------- Aufgaben ---------- */
+  const SCHRITTE_1 = [
+    ["baum", () => Z().gefaellt > 0],
+    ["brunnen", () => anzahl("brunnen") > 0],
+    ["feld", () => anzahl("feld") > 0 || anzahl("jaeger") > 0],
+    ["huette", () => anzahl("huette") > 0],
+    ["axt", () => Z().axt >= 1],
+    ["holzfaeller", () => anzahl("holzfaeller") > 0],
+    ["lager", () => anzahl("lager") > 0],
+    ["speicher", () => anzahl("speicher") > 0 || anzahl("raeucher") > 0],
+    ["verbessern", () => Object.keys(Z().upg || {}).length > 0],
+    ["wachsen", () => Z().maxLeute >= WERTE.ziel],
+    ["oetzi", () => ((S.geschichte || {}).oetzi || 0) >= 1],
+    ["fertig", () => false]
+  ];
+  const kapitel = id => ((S.geschichte || {})[id] || 0) >= 1;
+  const SCHRITTE_2 = [
+    ["weg", () => { const err = erreicht(); return [...Array(N).keys()].some(i => typ(i) === "e" && nachbarn(i).some(j => err.has(j))); }],
+    ["mine", () => anzahl("mine") > 0],
+    ["ofen", () => anzahl("ofen") > 0],
+    ["handel", () => anzahl("handel") > 0],
+    ["bronze", () => Z().bronzeGesamt >= WERTE.bronzeZiel || Z().axt >= 3],
+    ["bronzeaxt", () => Z().axt >= 3],
+    ["barren", () => (Z().barrenGesamt || 0) >= 1 || kapitel("bronze")],
+    ["kap-bronze", () => kapitel("bronze")],
+    ["kap-eisen", () => kapitel("eisen")],
+    ["fertig2", () => false]
+  ];
+  const schritte = () => Z().epoche >= 2 ? SCHRITTE_2 : SCHRITTE_1;
+  const aktuellerSchritt = () => schritte().findIndex(([, f]) => !f());
+  /* Bauliste wächst mit der Anleitung: am Anfang nur, was die Aufgabe braucht (Steinzeit ab Aufgabe Nr.) */
+  const BAU_ALLE = ["brunnen", "feld", "jaeger", "huette", "holzfaeller", "lager", "stall", "speicher", "raeucher", "steg"];
+  const BAU_AB = {brunnen:1, feld:2, jaeger:2, huette:3, holzfaeller:5, lager:6, speicher:7, raeucher:9, stall:9, steg:9};
+  const BAU_AB_2 = {ofen:2, handel:3};
+  function bauListe(){
+    const nr = aktuellerSchritt();
+    if (Z().epoche >= 2) return [...BAU_ALLE, ...Object.keys(BAU_AB_2).filter(g => nr < 0 || nr >= BAU_AB_2[g] || anzahl(g) > 0)];
+    return BAU_ALLE.filter(g => nr < 0 || nr >= BAU_AB[g] || anzahl(g) > 0);
+  }
+  const bauNeu = g => { const nr = aktuellerSchritt(); return Z().epoche >= 2 ? BAU_AB_2[g] === nr : BAU_AB[g] === nr && nr > 0; };
+  /* Zeiger der Anleitung: welche Felder blinken, welche Knöpfe in der Bauliste leuchten */
+  const ZIEL_BAU = {brunnen:["brunnen"], feld:["feld", "jaeger"], huette:["huette"], holzfaeller:["holzfaeller"], lager:["lager"], speicher:["speicher"], ofen:["ofen"], handel:["handel"]};
+  function zeiger(){
+    const leer = {felder:[], bau:[]};
+    if (besuch || heute) return leer;
+    const z = Z(), [id] = schritte()[aktuellerSchritt()] || [], err = erreicht(), alle = [...Array(N).keys()];
+    const nahe = (f, n, d = i => abstand(i, START)) => alle.filter(f).sort((a, b) => d(a) - d(b) || a - b).slice(0, n);
+    const wald = () => z.liste.length ? [] : nahe(i => faellbar(i, err), 2);
+    if (id === "baum") return {felder:wald(), bau:[]};
+    if (id === "weg"){
+      const erz = alle.filter(i => typ(i) === "e");
+      return {felder:z.liste.length ? [] : nahe(i => faellbar(i, err), 2, i => Math.min(...erz.map(e => abstand(i, e)))), bau:[]};
+    }
+    if (id === "mine") return {felder:nahe(i => minebar(i, err), 2), bau:[]};
+    if (id === "axt") return {felder:z.holz < WERTE.axtKosten[1] ? wald() : [], bau:[]};
+    if (id === "verbessern"){ const u = UPG.find(x => x.id === "eimer");
+      return {felder:z.holz < u.kosten.holz ? wald() : auswahl >= 0 && geb(auswahl) === "brunnen" ? [] : nahe(i => geb(i) === "brunnen", 1), bau:[]}; }
+    const bau = ZIEL_BAU[id];
+    if (!bau) return leer;
+    if (z.holz < Math.min(...bau.map(g => WERTE.kosten[g]))) return {felder:wald(), bau, holz:true};
+    if (auswahl >= 0 && baubar(auswahl, err)) return {felder:[], bau};
+    const amWald = i => nachbarn(i).some(j => "wd".includes(typ(j)));
+    const f = nahe(i => baubar(i, err) && (id !== "holzfaeller" || amWald(i)), 3);
+    return {felder:f.length ? f : nahe(i => baubar(i, err), 3), bau};
+  }
+  // Jahreszeit: läuft erst ab der Aufgabe «Holzlager» (Vorrat für den Winter), damit der Anfang ruhig bleibt
+  // und der Winter genau dann kommt, wenn Vorräte das Thema sind
+  const jahrLaeuft = () => Z().epoche >= 2 || aktuellerSchritt() >= 6;
+  const imJahr = () => (Z().jahr || 0) % (WERTE.sommerS + WERTE.winterS);
+  const istWinter = () => jahrLaeuft() && imJahr() >= WERTE.sommerS;
+  const winterEinheit = () => WERTE.verbrauch.feuer * stufe().verbrauch * stufe().winter;   // Holz/s eines Feuers im Winter
+  const feuerProS = () => istWinter() ? winterEinheit() * (1 + WERTE.huetteHeizen * anzahl("huette")) : WERTE.verbrauch.feuer * stufe().verbrauch;
+
+  const epocheText = () => Z().epoche >= 2 ? t("zeit.2") : t("zeit");
+
+  /* ---------- Bilder (eigene SVG) ---------- */
+  const HEX = [0,1,2,3,4,5].map(k => { const a = Math.PI / 180 * (60 * k - 90); return (R * Math.cos(a)).toFixed(2) + "," + (R * Math.sin(a)).toFixed(2); }).join(" ");
+  const FARBE = {w:"#5c9a45", d:"#467f37", g:"#a3cb6f", l:"#c6c98a", b:"#5aa9d9", f:"#a3abb0", e:"#a3abb0", h:"#8fbf5f"};
+  // Tiefe: Oberseite etwas kleiner, darunter eine dunklere Seitenkante (wie ein Spielbrett-Modell)
+  const hexPunkte = (k, dy = 0) => [0,1,2,3,4,5].map(n => { const a = Math.PI / 180 * (60 * n - 90); return (R * k * Math.cos(a)).toFixed(2) + "," + (R * k * Math.sin(a) + dy).toFixed(2); }).join(" ");
+  const HEX_OBEN = hexPunkte(.95), HEX_SEITE = hexPunkte(.95, 3.4);
+  const dunkler = (hex, f) => "#" + [1, 3, 5].map(k => Math.round(parseInt(hex.slice(k, k + 2), 16) * f).toString(16).padStart(2, "0")).join("");
+  // Varianten je Feldart, fest pro Feld gewählt (kein Stempel-Muster)
+  const VARIANTE = {w:["w", "w2", "w3"], d:["d", "d2"], l:["l", "l2"], g:["g", "g2"]};
+  const variante = (art, i) => { const v = VARIANTE[art]; return v ? v[((i * 2654435761) >>> 0) % v.length] : art; };
+  const HEX_GROSS = [0,1,2,3,4,5].map(k => { const a = Math.PI / 180 * (60 * k - 90); return (R * 1.08 * Math.cos(a)).toFixed(2) + "," + (R * 1.08 * Math.sin(a)).toFixed(2); }).join(" ");
+  // Nadelbaum: drei Stufen, Licht von links oben, Schatten am Boden; Laubbaum: runde Krone
+  const baum = (x, y, k = 1, dunkel = false) => {
+    const [a1, a2, a3] = dunkel ? ["#1f4d24", "#2a6230", "#367a3a"] : ["#2d6a2c", "#3d8a3a", "#56a84c"];
+    return `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="1.5" cy="8.6" rx="6.5" ry="1.8" fill="#0000002e"/>
+      <rect x="-1.3" y="4.5" width="2.6" height="4.4" rx=".8" fill="#5e3f24"/>
+      <path d="M0 -3 L7.6 5.6 H-7.6Z" fill="${a1}"/><path d="M0 -8.5 L6.2 1.6 H-6.2Z" fill="${a2}"/><path d="M0 -14 L4.6 -3 H-4.6Z" fill="${a3}"/>
+      <path d="M0 -14 L-4.6 -3 H-1.6Z M0 -8.5 L-6.2 1.6 H-2.4Z M0 -3 L-7.6 5.6 H-3Z" fill="#ffffff1f"/>
+      <path d="M0 -3 L7.6 5.6 H3Z" fill="#00000024"/>
+      <path class="sd-schnee" d="M0 -14 L3 -7.2 Q1.4 -8.4 0 -7.4 Q-1.4 -8.4 -3 -7.2Z M-4 -1.6 L-6.2 1.6 Q-3 .2 0 1.2 Q3 .2 6.2 1.6 L4 -1.6Z"/></g>`;
+  };
+  const laubbaum = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="1.5" cy="8.4" rx="6.8" ry="1.8" fill="#0000002e"/>
+      <path d="M-.9 8.4 V1.5 M.9 8.4 V1.5" stroke="#5e3f24" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="-3.6" cy="-1" r="4.6" fill="#4a8f3a"/><circle cx="3.4" cy="-1.6" r="4.8" fill="#3f7f33"/><circle cx="0" cy="-5.6" r="5.2" fill="#5aa547"/>
+      <circle cx="-2.2" cy="-6.8" r="2.2" fill="#ffffff26"/><circle cx="4" cy="0" r="2.6" fill="#00000018"/>
+      <path class="sd-schnee" d="M-5 -7.4 Q0 -12.6 5 -7.4 Q2.6 -8.6 0 -8 Q-2.6 -8.6 -5 -7.4Z"/></g>`;
+  const busch = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="1" cy="3" rx="5" ry="1.4" fill="#0000002a"/>
+      <circle cx="-2.4" cy="0" r="3" fill="#4a8f3a"/><circle cx="2" cy="-.6" r="3.2" fill="#5aa547"/><circle cx="1" cy="-2" r="1.4" fill="#ffffff22"/></g>`;
+  const stein = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="2.4" rx="5" ry="1.3" fill="#00000026"/>
+      <path d="M-4.6 2 L-3.6 -2.4 L0 -4 L3.8 -2.2 L4.6 2Z" fill="#9aa3a8"/><path d="M-3.6 -2.4 L0 -4 L.6 0 L-4.6 2Z" fill="#b8c0c4"/></g>`;
+  const DEFS = `<defs>
+    <symbol id="sd-w" viewBox="-24 -24 48 48"><g fill="#6aa94f"><path d="M-14 12 q2 -3 4 0Z"/><path d="M10 -12 q2 -3 4 0Z"/></g>
+      ${baum(-10, 1, .95)}${laubbaum(9, -6, .95)}${baum(1, -11, .8)}${baum(6, 9, .9)}${laubbaum(-4, 12, .7)}</symbol>
+    <symbol id="sd-w2" viewBox="-24 -24 48 48"><g fill="#6aa94f"><path d="M12 12 q2 -3 4 0Z"/></g>
+      ${laubbaum(-9, -3, 1)}${laubbaum(8, -9, .9)}${baum(10, 7, .85)}${laubbaum(-2, 10, .8)}${busch(-14, 12, .8)}</symbol>
+    <symbol id="sd-w3" viewBox="-24 -24 48 48">${baum(-9, -6, .95)}${baum(9, 1, .95)}${stein(-7, 11, .9)}${baum(1, 12, .75)}
+      <g fill="#c9473f"><circle cx="13" cy="12" r="1.3"/></g><path d="M13 12.6 v1.4" stroke="#efe6d2" stroke-width=".9"/></symbol>
+    <symbol id="sd-d2" viewBox="-24 -24 48 48">${baum(-12, -6, .95, true)}${baum(1, -12, 1, true)}${baum(12, -3, .9, true)}
+      <g transform="translate(-2 9) rotate(-14)"><rect x="-9" y="-1.8" width="18" height="3.6" rx="1.8" fill="#6b4a2b"/><ellipse cx="9" cy="0" rx="1.4" ry="1.8" fill="#c9a06b"/><path d="M-6 -1.8 v-1.6 M2 -1.8 v-2" stroke="#4f7d3a" stroke-width="1"/></g>
+      ${baum(-12, 12, .75, true)}${baum(13, 12, .8, true)}</symbol>
+    <symbol id="sd-d" viewBox="-24 -24 48 48">${baum(-12, -5, .9, true)}${baum(0, -11, 1, true)}${baum(12, -4, .95, true)}
+      ${baum(-7, 7, 1, true)}${baum(6, 8, .95, true)}${baum(-14, 13, .7, true)}${baum(14, 12, .75, true)}${baum(0, 16, .7, true)}</symbol>
+    <symbol id="sd-g" viewBox="-24 -24 48 48"><g stroke="#6f9a43" stroke-width="1.4" stroke-linecap="round" fill="none">
+      <path d="M-10 6 l-2 -5 M-10 6 l0 -6 M-10 6 l2 -5"/><path d="M7 -6 l-2 -5 M7 -6 l0 -6 M7 -6 l2 -5"/><path d="M4 12 l-2 -4 M4 12 l2 -4"/></g>
+      <circle cx="-3" cy="-8" r="1.8" fill="#fff6c9"/><circle cx="12" cy="6" r="1.6" fill="#f3a7c0"/><circle cx="-12" cy="-4" r="1.5" fill="#fff6c9"/></symbol>
+    <symbol id="sd-l" viewBox="-24 -24 48 48"><g fill="#c9b07a"><ellipse cx="2" cy="1" rx="13" ry="6" opacity=".5"/></g>
+      <g><ellipse cx="-9" cy="5" rx="4.2" ry="2.6" fill="#7a5332"/><ellipse cx="-9" cy="4.2" rx="3.3" ry="1.8" fill="#e0bb84"/><ellipse cx="-9" cy="4.2" rx="1.8" ry=".9" fill="none" stroke="#b98a55" stroke-width=".5"/></g>
+      <g><ellipse cx="9" cy="-6" rx="3.6" ry="2.2" fill="#7a5332"/><ellipse cx="9" cy="-6.7" rx="2.8" ry="1.5" fill="#e0bb84"/><ellipse cx="9" cy="-6.7" rx="1.4" ry=".7" fill="none" stroke="#b98a55" stroke-width=".5"/></g>
+      <g stroke="#7fa047" stroke-width="1.2" stroke-linecap="round"><path d="M3 11 l-1.6 -3.4 M3 11 l0 -3.8 M3 11 l1.6 -3.4"/><path d="M-12 -7 l-1.2 -2.8 M-12 -7 l1.2 -2.8"/><path d="M14 6 l-1.2 -2.8 M14 6 l1.2 -2.8"/></g>
+      <g fill="#a99c86"><ellipse cx="-2" cy="-10" rx="1.6" ry="1.1"/><ellipse cx="11" cy="12" rx="1.3" ry=".9"/></g></symbol>
+    <symbol id="sd-l2" viewBox="-24 -24 48 48"><g fill="#c9b07a"><ellipse cx="-1" cy="2" rx="12" ry="5.5" opacity=".5"/></g>
+      <g transform="translate(-7 -6)"><rect x="-5" y="0" width="10" height="2.6" rx="1.3" fill="#9c6b3e"/><rect x="-4" y="-2.4" width="9" height="2.6" rx="1.3" fill="#a57240"/>
+        <ellipse cx="-5" cy="1.3" rx="1" ry="1.3" fill="#e0bb84"/><ellipse cx="-4" cy="-1.1" rx="1" ry="1.3" fill="#e0bb84"/></g>
+      <g><ellipse cx="8" cy="6" rx="3.8" ry="2.3" fill="#7a5332"/><ellipse cx="8" cy="5.3" rx="3" ry="1.6" fill="#e0bb84"/></g>
+      <g fill="#f3e17a"><circle cx="-10" cy="9" r="1.1"/><circle cx="-6" cy="11" r="1"/></g><g fill="#f3a7c0"><circle cx="12" cy="-8" r="1.1"/></g>
+      <g stroke="#7fa047" stroke-width="1.1" stroke-linecap="round"><path d="M2 -10 l-1 -2.6 M2 -10 l1 -2.6"/><path d="M-1 12 l-1 -2.6 M-1 12 l1 -2.6"/></g></symbol>
+    <symbol id="sd-g2" viewBox="-24 -24 48 48"><g stroke="#6f9a43" stroke-width="1.4" stroke-linecap="round" fill="none"><path d="M-12 -4 l-2 -5 M-12 -4 l0 -6 M-12 -4 l2 -5"/><path d="M9 10 l-2 -5 M9 10 l0 -6 M9 10 l2 -5"/></g>
+      ${stein(6, -6, .8)}<g fill="#fff6c9"><circle cx="-4" cy="6" r="1.7"/><circle cx="-8" cy="10" r="1.4"/></g><g fill="#b58cd6"><circle cx="2" cy="10" r="1.5"/><circle cx="12" cy="1" r="1.3"/></g>
+      <g fill="#f3a7c0"><circle cx="-2" cy="-10" r="1.4"/></g></symbol>
+    <symbol id="sd-platz" viewBox="-24 -24 48 48"><ellipse cx="0" cy="2" rx="17" ry="9" fill="#c7a76e" opacity=".55"/>
+      <g stroke="#8fa552" stroke-width="1.1" stroke-linecap="round"><path d="M-16 8 l-1 -2.6 M-16 8 l1 -2.6"/><path d="M16 -6 l-1 -2.6 M16 -6 l1 -2.6"/></g></symbol>
+    <symbol id="sd-b" viewBox="-24 -24 48 48"><ellipse cx="0" cy="0" rx="16" ry="12" fill="#4a98cc" opacity=".55"/>
+      <g fill="none" stroke="#e8f6ff" stroke-linecap="round" opacity=".8"><path class="sd-welle" d="M-14 -7 q3.5 -3 7 0 t7 0" stroke-width="1.5"/><path class="sd-welle zwei" d="M-2 4 q3.5 -3 7 0 t7 0" stroke-width="1.5"/><path d="M-12 12 q2.5 -2.2 5 0" stroke-width="1.2"/></g>
+      <g stroke="#4f7d3a" stroke-width="1.2" stroke-linecap="round"><path d="M15 9 v-6 M17 10 v-4.5 M13 10 v-3.6"/></g>
+      <g fill="#7a5332"><ellipse cx="15" cy="2.6" rx=".9" ry="2"/></g></symbol>
+    <symbol id="sd-f" viewBox="-24 -24 48 48"><path d="M-18 12 L-6 -10 L1 1 L7 -6 L18 12Z" fill="#7d878d"/>
+      <path d="M-6 -10 L-2 -3 L-5 -4 L-8 -2 L-10 -3Z" fill="#fff"/><path d="M7 -6 L10 -1 L7 -2 L4 0Z" fill="#fff"/><path d="M-6 -10 L1 1 L-3 12 H-18Z" fill="#00000014"/></symbol>
+    <symbol id="sd-feuer" viewBox="-24 -24 48 48"><g fill="#8d969b" stroke="#5e676c" stroke-width=".8">
+      <circle cx="-8" cy="7" r="3"/><circle cx="-2" cy="10" r="3"/><circle cx="5" cy="10" r="3"/><circle cx="10" cy="5" r="2.8"/><circle cx="-10" cy="1" r="2.6"/></g>
+      <path d="M-6 6 L6 2 M-5 2 L7 7" stroke="#6b4a2b" stroke-width="2.4" stroke-linecap="round"/>
+      <g class="sd-flamme"><path d="M0 -14 C6 -6 8 0 3 5 C1 2 -1 2 -3 5 C-8 0 -5 -6 0 -14Z" fill="#f08c2e"/><path d="M0 -6 C3 -2 3 2 1 4 C0 2 -1 2 -2 4 C-3 1 -2 -2 0 -6Z" fill="#ffd66b"/></g></symbol>
+    <symbol id="sd-huette" viewBox="-24 -24 48 48"><ellipse cx="0" cy="11.5" rx="15" ry="3" fill="#0000002e"/>
+      <path d="M-11 -1 H11 V11 H-11Z" fill="#b98557"/>
+      <g stroke="#946338" stroke-width=".9" fill="none"><path d="M-11 3 q2.75 -1.6 5.5 0 t5.5 0 t5.5 0 t5.5 0"/><path d="M-11 7 q2.75 -1.6 5.5 0 t5.5 0 t5.5 0 t5.5 0"/></g>
+      <path d="M-11 -1 V11 M11 -1 V11 M-3.5 -1 V11 M3.5 -1 V11" stroke="#7a5332" stroke-width="1.3"/>
+      <path d="M-15 1 L0 -16 L15 1Z" fill="#d9b25c"/><path d="M-15 1 L0 -16 L0 1Z" fill="#c79d48"/>
+      <g stroke="#a98236" stroke-width=".8" stroke-linecap="round"><path d="M-11 -2 l3 -4 M-6 -2 l3 -6 M-1 -2 l1.5 -8 M4 -2 l-2 -7 M9 -2 l-3 -5"/></g>
+      <path d="M-15 1 L0 -16 L15 1" fill="none" stroke="#9c7a2e" stroke-width="1.2" stroke-linejoin="round"/>
+      <path class="sd-schnee" d="M-9 -6 L0 -16 L9 -6 Q6 -7.6 3 -6.6 Q0 -8 -3 -6.6 Q-6 -7.6 -9 -6Z"/>
+      <path d="M-2.6 11 V5 Q0 2.6 2.6 5 V11Z" fill="#4a2f17"/></symbol>
+    <symbol id="sd-brunnen" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="12" ry="3" fill="#0002"/>
+      <path d="M-9 0 V9 Q0 13 9 9 V0" fill="#9ba4a9" stroke="#6b7479" stroke-width="1"/><ellipse cx="0" cy="0" rx="9" ry="3" fill="#3d86b8" stroke="#6b7479" stroke-width="1"/>
+      <path d="M-9 0 V-11 M9 0 V-11" stroke="#7a5532" stroke-width="2.2"/><path d="M-12 -10 L0 -17 L12 -10Z" fill="#b8762f"/>
+      <path d="M0 -10 V-4" stroke="#5a3a1c" stroke-width="1"/><rect x="-2.5" y="-5" width="5" height="4" rx="1" fill="#8a6038"/></symbol>
+    <symbol id="sd-feld" viewBox="-24 -24 48 48"><ellipse cx="0" cy="11" rx="18" ry="3.4" fill="#0000001f"/>
+      <path d="M-19 0 L-2 -12 L19 0 L2 12Z" fill="#9c6b3e"/>
+      <g fill="#e3b94f">${[0, 1, 2, 3, 4].map(k => `<path d="M${-15 + k * 4.2} ${2.4 - k * 3} L${-12.6 + k * 4.2} ${0.7 - k * 3} L${3.8 + k * 4.2} ${10.9 - k * 3} L${1.4 + k * 4.2} ${12.6 - k * 3}Z"/>`).join("")}</g>
+      <g fill="#f4d675">${[0, 1, 2, 3, 4].map(k => [0, 1, 2, 3].map(j => `<ellipse cx="${-12.4 + k * 4.2 + j * 4.2}" cy="${1.6 - k * 3 + j * 2.6}" rx=".9" ry="1.9" transform="rotate(-30 ${-12.4 + k * 4.2 + j * 4.2} ${1.6 - k * 3 + j * 2.6})"/>`).join("")).join("")}</g>
+      <g transform="translate(13 7)"><path d="M-3 4 L0 -5 L3 4Z" fill="#d8a93e"/><path d="M-2.4 0 H2.4" stroke="#8a5a1c" stroke-width="1"/><path d="M0 -5 l-1.6 -2 M0 -5 l1.6 -2 M0 -5 v-2.4" stroke="#d8a93e" stroke-width=".9" stroke-linecap="round"/></g></symbol>
+    <symbol id="sd-holzfaeller" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="14" ry="3" fill="#0002"/>
+      <rect x="-12" y="-2" width="13" height="12" rx="1.5" fill="#9c6b3e"/><path d="M-14 -1 L-5.5 -11 L3 -1Z" fill="#7a5532"/>
+      <g fill="#a57240" stroke="#6b4a2b" stroke-width=".8"><circle cx="7" cy="9" r="3"/><circle cx="12" cy="9" r="3"/><circle cx="9.5" cy="4.5" r="3"/></g>
+      <g fill="#e3c08d"><circle cx="7" cy="9" r="1.2"/><circle cx="12" cy="9" r="1.2"/><circle cx="9.5" cy="4.5" r="1.2"/></g>
+      <path d="M8 -12 L14 -2" stroke="#6b4a2b" stroke-width="1.8" stroke-linecap="round"/><path d="M6 -13 Q10 -16 12 -11 L9 -9Z" fill="#b9c2c7"/></symbol>
+"    <symbol id="sd-e" viewBox="-24 -24 48 48"><path d="M-18 12 L-6 -10 L1 1 L7 -6 L18 12Z" fill="#7d878d"/>
+      <path d="M-6 -10 L-2 -3 L-5 -4 L-8 -2 L-10 -3Z" fill="#fff"/><path d="M-6 -10 L1 1 L-3 12 H-18Z" fill="#00000014"/>
+      <g fill="#2fae74" stroke="#145c3c" stroke-width=".7"><path d="M-6 4 l3 -2 l2 3 l-3 2Z"/><path d="M4 6 l3 -3 l3 2 l-2 3Z"/><path d="M-1 9 l2 -2 l2 2 l-2 1Z"/><path d="M8 -1 l2 -2 l2 2 l-2 2Z"/></g>
+      <g fill="#7be0b0"><circle cx="-4" cy="3" r=".7"/><circle cx="6" cy="5" r=".7"/></g></symbol>
+    <symbol id="sd-mine" viewBox="-24 -24 48 48"><path d="M-19 12 L-7 -11 L0 -1 L7 -9 L19 12Z" fill="#8a9398"/><path d="M-7 -11 L0 -1 L-4 12 H-19Z" fill="#ffffff14"/>
+      <g fill="#2fae74" stroke="#145c3c" stroke-width=".5"><path d="M-13 4 l2 -1.6 l1.6 2 l-2 1.4Z"/><path d="M12 6 l2 -1.6 l1.8 1.6 l-2 1.6Z"/></g>
+      <path d="M-9 12 V0 Q0 -7 9 0 V12Z" fill="#1f1b18"/>
+      <path d="M-10 12 V-1 M10 12 V-1" stroke="#7a5532" stroke-width="2.6" stroke-linecap="round"/><path d="M-12 -2 H12" stroke="#8a6038" stroke-width="2.8" stroke-linecap="round"/>
+      <g stroke="#9aa3a8" stroke-width="1"><path d="M-6 12 L-3 5 M6 12 L3 5"/><path d="M-5.2 10 H5.2 M-4.2 7.6 H4.2" stroke-width=".7"/></g>
+      <g transform="translate(0 6)"><path d="M-4.6 -2.2 H4.6 L3.6 2 H-3.6Z" fill="#6b4a2b"/><g fill="#2fae74"><circle cx="-2" cy="-2.4" r="1.6"/><circle cx="1" cy="-3" r="1.7"/><circle cx="3" cy="-2.2" r="1.2"/></g>
+        <circle cx="-2.4" cy="2.6" r="1.1" fill="#3d3a36"/><circle cx="2.4" cy="2.6" r="1.1" fill="#3d3a36"/></g>
+      <g transform="translate(11.5 -4)"><path d="M0 0 v3" stroke="#5a3a1c" stroke-width=".8"/><rect x="-1.4" y="3" width="2.8" height="3.4" rx=".6" fill="#f5c04a" stroke="#6b4a2b" stroke-width=".5"/></g></symbol>
+    <symbol id="sd-ofen" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="12" ry="3" fill="#0002"/>
+      <path d="M-10 11 Q-11 -4 -4 -10 H4 Q11 -4 10 11Z" fill="#b5683a"/><path d="M-4 -10 H4 V-15 H-4Z" fill="#8c4f2b"/>
+      <path d="M-4 11 V4 Q0 0 4 4 V11Z" fill="#3a1d10"/><path class="sd-glut" d="M-3 11 V6 Q0 3 3 6 V11Z" fill="#ff9f3a"/>
+      <path d="M-8 2 Q0 -2 8 2" stroke="#8c4f2b" stroke-width="1" fill="none"/><path d="M-2 -16 q-2 -3 1 -6 M2 -16 q2 -3 -1 -6" stroke="#ffffff66" stroke-width="1.2" fill="none"/></symbol>
+    <symbol id="sd-handel" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="16" ry="3" fill="#0000002e"/>
+      <path d="M-12 -3 V11 M12 -3 V11" stroke="#6b4a2b" stroke-width="2"/>
+      <path d="M-15 -3 L-11 -11 H11 L15 -3Z" fill="#e8e1cf"/><g fill="#c9473f"><path d="M-11 -11 H-6.6 L-8.6 -3 H-15Z"/><path d="M-2.2 -11 H2.2 L2.2 -3 H-2.2Z"/><path d="M6.6 -11 H11 L15 -3 H8.6Z"/></g>
+      <path d="M-15 -3 q1.9 2 3.75 0 t3.75 0 t3.75 0 t3.75 0 t3.75 0 t3.75 0 t3.75 0 t3.75 0" fill="#c9473f"/>
+      <rect x="-11" y="4" width="22" height="3.6" rx="1" fill="#a57240"/><rect x="-11" y="7.6" width="22" height="3.4" fill="#8a6038"/>
+      <g transform="translate(-6 2.4)"><path d="M-3 1.6 L-2 -.6 H2 L3 1.6Z" fill="#cc7a45"/><path d="M-2 -.6 H2 L1.4 -1.8 H-1.4Z" fill="#e59a63"/></g>
+      <g transform="translate(0 2.4)"><path d="M-3 1.6 L-2 -.6 H2 L3 1.6Z" fill="#9aa4ab"/><path d="M-2 -.6 H2 L1.4 -1.8 H-1.4Z" fill="#c6ced3"/></g>
+      <g transform="translate(6.6 1.4)"><path d="M-2.6 2.6 Q-3 -1 0 -2.4 Q3 -1 2.6 2.6Z" fill="#d6b45a"/><path d="M-1 -2.2 q1 -1.4 2 0" stroke="#8a6038" stroke-width=".7" fill="none"/></g></symbol>
+    <symbol id="sd-jaeger" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="15" ry="3" fill="#0000002e"/>
+      <path d="M-14 11 L-4 -10 L6 11Z" fill="#8a6038"/><path d="M-4 -10 L6 11 H0Z" fill="#6b4a2b"/>
+      <g stroke="#5a3a1c" stroke-width=".8"><path d="M-11 5 L-1 5 M-9 0 L-2 0"/></g><path d="M-7 11 L-4 3 L-1 11Z" fill="#3a2614"/>
+      <path d="M-4 -10 L-7 -15 M-4 -10 L-1 -15" stroke="#6b4a2b" stroke-width="1.4" stroke-linecap="round"/>
+      <g transform="translate(10 -1)"><path d="M-2 -9 V9" stroke="#7a5532" stroke-width="1.6"/><path d="M-2 -6 L6 -6 L6 6 L-2 6Z" fill="#c9a06b" stroke="#8a6038" stroke-width=".7"/>
+        <path d="M0 -4 h4 M0 0 h4 M0 4 h3" stroke="#a5784a" stroke-width=".6"/></g>
+      <g transform="translate(-14 -2) rotate(-12)"><path d="M0 -9 Q6 0 0 9" fill="none" stroke="#7a5532" stroke-width="1.6"/><path d="M0 -9 V9" stroke="#efe6d2" stroke-width=".6"/></g></symbol>
+    <symbol id="sd-wild-reh" viewBox="-14 -14 28 28"><ellipse cx="0" cy="2" rx="7.5" ry="4" fill="#a86b3c"/><path d="M-5 5 v7 M-2 5 v7 M3 5 v7 M6 5 v7" stroke="#6b4a2b" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M5 0 Q8 -6 9 -8" stroke="#a86b3c" stroke-width="3" stroke-linecap="round"/><ellipse cx="9.5" cy="-8.5" rx="3" ry="2.2" fill="#a86b3c"/>
+      <path d="M8 -10 l-1 -4 M10 -10 l1 -4 M7.5 -12.5 l-2 -1 M11.5 -12.5 l2 -1" stroke="#6b4a2b" stroke-width="1" stroke-linecap="round"/><circle cx="10.4" cy="-9" r=".6" fill="#222"/>
+      <ellipse cx="-6" cy="1" rx="2" ry="1.5" fill="#f3e6cf"/></symbol>
+    <symbol id="sd-wild-wildschwein" viewBox="-14 -14 28 28"><ellipse cx="-1" cy="2" rx="8.5" ry="5.5" fill="#4a3a30"/><path d="M-6 6 v5 M-2 7 v4 M2 7 v4 M5 6 v5" stroke="#2e241d" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M6 -1 L12 1 L12 4 L6 5Z" fill="#5a483c"/><ellipse cx="12" cy="2.5" rx="1.3" ry="1.6" fill="#c99"/><path d="M9.5 4 q2 1 2.5 -1" stroke="#fff" stroke-width="1" fill="none"/>
+      <path d="M3 -4 l1 -3 l2 2.5Z" fill="#4a3a30"/><circle cx="8" cy="0" r=".7" fill="#111"/><path d="M-7 -2 q-4 -2 -3 2" stroke="#4a3a30" stroke-width="1" fill="none"/></symbol>
+    <symbol id="sd-wild-steinbock" viewBox="-14 -14 28 28"><ellipse cx="0" cy="3" rx="7" ry="4" fill="#9a8a74"/><path d="M-4 6 v6 M-1 6 v6 M3 6 v6 M5.5 6 v6" stroke="#5e5446" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M5 1 Q7 -4 8 -6" stroke="#9a8a74" stroke-width="3" stroke-linecap="round"/><ellipse cx="8.5" cy="-6.5" rx="2.6" ry="2" fill="#9a8a74"/>
+      <path d="M7.5 -8 Q2 -16 -4 -10" fill="none" stroke="#5e5446" stroke-width="1.8" stroke-linecap="round"/><path d="M9 -8 Q5 -15 0 -11" fill="none" stroke="#6f6454" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M10 -5 l1 3" stroke="#5e5446" stroke-width="1"/><circle cx="9.3" cy="-7" r=".6" fill="#222"/></symbol>
+    <symbol id="sd-upg-marke" viewBox="-6 -6 12 12"><circle r="5.4" fill="#f5b73d" stroke="#8a5a0c" stroke-width="1"/><path d="M-2.6 1.4 L0 -1.4 L2.6 1.4" fill="none" stroke="#5a3a00" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="sd-stall" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="15" ry="3" fill="#0002"/>
+      <rect x="-13" y="-4" width="13" height="11" rx="1" fill="#a57240"/><path d="M-16 -3 L-6.5 -12 L3 -3Z" fill="#7a5532"/><path d="M-11 -6 h9 M-9 -9 h5" stroke="#6b4a2b" stroke-width=".8"/>
+      <path d="M-9 7 V1 Q-6.5 -1.5 -4 1 V7Z" fill="#4a2f17"/>
+      <g stroke="#c9a06b" stroke-width="1.5" stroke-linecap="round"><path d="M0 4 H16 M0 9 H16"/><path d="M1 2 V11 M8 2 V11 M15 2 V11"/></g>
+      <g transform="translate(9 3)"><ellipse cx="0" cy="0" rx="4.6" ry="3.3" fill="#f6f1e6" stroke="#cfc6b2" stroke-width=".6"/><circle cx="-1.6" cy="-1.2" r="1.6" fill="#fbf7ee"/><circle cx="1.6" cy="-1.3" r="1.6" fill="#fbf7ee"/>
+        <ellipse cx="4.6" cy="-.6" rx="1.7" ry="1.4" fill="#3d332b"/><path d="M-2.5 3 v2.4 M2.5 3 v2.4" stroke="#3d332b" stroke-width="1"/></g>
+      <g transform="translate(6 -6)"><ellipse cx="0" cy="0" rx="4" ry="2.6" fill="#9c7a55"/><path d="M3 -1 l2.4 -1.6 l.6 2.4Z" fill="#9c7a55"/>
+        <path d="M4.6 -2.4 Q3.4 -6 1.6 -5.4" fill="none" stroke="#5e4a36" stroke-width=".9" stroke-linecap="round"/><path d="M-2 2.4 v2.4 M2 2.4 v2.4" stroke="#5e4a36" stroke-width="1"/>
+        <path d="M5.4 0 l.4 1.8" stroke="#5e4a36" stroke-width=".7"/></g></symbol>
+    <linearGradient id="sd-licht" x1="0" y1="0" x2=".55" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient>
+    <filter id="sd-weich" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur stdDeviation="3.2"/></filter>
+    <symbol id="sd-h" viewBox="-24 -24 48 48"><g fill="#3f7d32"><circle cx="-8" cy="2" r="7"/><circle cx="2" cy="-4" r="8"/><circle cx="9" cy="4" r="7"/><circle cx="0" cy="7" r="7"/></g>
+      <g fill="#5a9a43"><circle cx="-6" cy="0" r="4"/><circle cx="4" cy="-6" r="4.5"/><circle cx="9" cy="2" r="3.5"/></g>
+      <g fill="#b98a4a" stroke="#7a5532" stroke-width=".7"><circle cx="-3" cy="5" r="2.2"/><circle cx="1" cy="6.5" r="2.2"/><circle cx="6" cy="-1" r="2"/><circle cx="-7" cy="-3" r="2"/></g></symbol>
+    <symbol id="sd-bruecke" viewBox="-24 -24 48 48"><g stroke="#5a3a1c" stroke-width="1.2"><path d="M-16 -7 H16 M-16 7 H16"/></g>
+      <g fill="#a57240" stroke="#6b4a2b" stroke-width=".8">${[-14, -9, -4, 1, 6, 11].map(x => `<rect x="${x}" y="-6" width="4.2" height="12" rx="1"/>`).join("")}</g>
+      <g fill="#6b4a2b"><circle cx="-16" cy="-7" r="1.6"/><circle cx="16" cy="-7" r="1.6"/><circle cx="-16" cy="7" r="1.6"/><circle cx="16" cy="7" r="1.6"/></g></symbol>
+    <symbol id="sd-kundschafter" viewBox="-12 -12 24 24"><circle r="10" fill="#fff6d6" stroke="#f5b73d" stroke-width="1.6"/>
+      <circle cx="0" cy="-4" r="2.4" fill="#f2c18d"/><path d="M-3 -1.4 Q0 -2.6 3 -1.4 L3.4 4 H-3.4Z" fill="#7d5532"/><path d="M4 -6 V6" stroke="#6b4a2b" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M-1.6 4 v3 M1.6 4 v3" stroke="#5a3a1c" stroke-width="1.3" stroke-linecap="round"/></symbol>
+    <symbol id="sd-blockhaus" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="15" ry="3" fill="#0002"/>
+      <g fill="#9aa3a8" stroke="#6b7479" stroke-width=".7"><rect x="-13" y="8" width="5" height="3.4" rx="1"/><rect x="-7.5" y="8" width="6" height="3.4" rx="1"/><rect x="-1" y="8" width="6" height="3.4" rx="1"/><rect x="5.5" y="8" width="7.5" height="3.4" rx="1"/></g>
+      <rect x="-11" y="-4.6" width="22" height="3.2" rx="1.6" fill="#9c6b3e" stroke="#6b4a2b" stroke-width=".6"/><rect x="-11" y="-1.4" width="22" height="3.2" rx="1.6" fill="#9c6b3e" stroke="#6b4a2b" stroke-width=".6"/><rect x="-11" y="1.8" width="22" height="3.2" rx="1.6" fill="#9c6b3e" stroke="#6b4a2b" stroke-width=".6"/><rect x="-11" y="5" width="22" height="3.2" rx="1.6" fill="#9c6b3e" stroke="#6b4a2b" stroke-width=".6"/>
+      <g fill="#b98a55"><circle cx="-11" cy="-3" r="1.6"/><circle cx="-11" cy=".2" r="1.6"/><circle cx="-11" cy="3.4" r="1.6"/><circle cx="-11" cy="6.6" r="1.6"/>
+        <circle cx="11" cy="-3" r="1.6"/><circle cx="11" cy=".2" r="1.6"/><circle cx="11" cy="3.4" r="1.6"/><circle cx="11" cy="6.6" r="1.6"/></g>
+      <path d="M-15 -4 L0 -16 L15 -4Z" fill="#7a5532"/><path d="M-15 -4 L0 -16 L0 -4Z" fill="#6b4a2b"/>
+      <path class="sd-schnee" d="M-11 -7 L0 -16 L11 -7 Q5.5 -9 0 -8 Q-5.5 -9 -11 -7Z"/>
+      <g stroke="#5a3a1c" stroke-width=".7"><path d="M-10 -8 h20 M-5 -12 h10"/></g>
+      <rect x="-2.6" y="1" width="5.2" height="7" rx="1" fill="#4a2f17"/></symbol>
+    <symbol id="sd-haus" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="14" ry="3" fill="#0002"/>
+      <rect x="-10" y="-4" width="20" height="15" rx="1" fill="#f4efe4" stroke="#cfc6b2" stroke-width=".7"/><path d="M-13 -3 L0 -15 L13 -3Z" fill="#c4473a"/><path d="M-13 -3 L0 -15 L0 -3Z" fill="#a9372c"/>
+      <g fill="#7cb5d8" stroke="#5a6b75" stroke-width=".6"><rect x="-7.5" y="0" width="5" height="4.5"/><rect x="2.5" y="0" width="5" height="4.5"/></g>
+      <rect x="-2" y="5" width="4" height="6" fill="#7a5532"/><rect x="5" y="-13" width="2.6" height="5" fill="#8a8f93"/></symbol>
+    <symbol id="sd-kirche" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="15" ry="3" fill="#0002"/>
+      <rect x="-12" y="-1" width="16" height="12" fill="#f4efe4" stroke="#cfc6b2" stroke-width=".7"/><path d="M-14 0 L-4 -8 L6 0Z" fill="#8a8f93"/>
+      <rect x="4" y="-12" width="8" height="23" fill="#ece5d6" stroke="#cfc6b2" stroke-width=".7"/><path d="M3 -12 L8 -21 L13 -12Z" fill="#5f6a70"/>
+      <circle cx="8" cy="-7" r="2" fill="#fff" stroke="#6b7479" stroke-width=".6"/><path d="M8 -7 v-1.4 M8 -7 h1" stroke="#333" stroke-width=".5"/>
+      <path d="M8 -21 v-2.6 M6.8 -22.4 h2.4" stroke="#c9a03a" stroke-width=".8"/><path d="M-7 11 V6 Q-5 4 -3 6 V11Z" fill="#7a5532"/></symbol>
+    <symbol id="sd-dorfbrunnen" viewBox="-24 -24 48 48"><ellipse cx="0" cy="11" rx="13" ry="3" fill="#0002"/>
+      <path d="M-12 2 H12 L10 10 H-10Z" fill="#a9b1b6" stroke="#6b7479" stroke-width=".8"/><rect x="-11" y="2" width="22" height="2.4" fill="#5aa9d9"/>
+      <rect x="-2" y="-12" width="4" height="14" rx="1" fill="#9aa3a8" stroke="#6b7479" stroke-width=".7"/><path d="M2 -7 h5 v2" fill="none" stroke="#6b7479" stroke-width="1.3"/>
+      <path d="M7 -4 q1 3 0 6" stroke="#7cc3ea" stroke-width="1.2" fill="none"/><path d="M-3.4 -14 h6.8" stroke="#6b7479" stroke-width="1.4" stroke-linecap="round"/>
+      <rect x="-1.2" y="-18" width="2.4" height="4" fill="#d52b1e"/><rect x="-.4" y="-17.4" width=".8" height="2.8" fill="#fff"/><rect x="-1" y="-16.4" width="2" height=".8" fill="#fff"/></symbol>
+    <symbol id="sd-scheune" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="15" ry="3" fill="#0002"/>
+      <rect x="-12" y="-2" width="24" height="13" fill="#b5523f"/><path d="M-14 -1 L0 -13 L14 -1Z" fill="#6f777c"/>
+      <rect x="-4.5" y="2" width="9" height="9" fill="#8a3b2e"/><path d="M-4.5 2 L4.5 11 M4.5 2 L-4.5 11" stroke="#f4efe4" stroke-width="1"/>
+      <path d="M-12 -2 h24" stroke="#f4efe4" stroke-width=".8"/></symbol>
+    <symbol id="sd-museum" viewBox="-24 -24 48 48"><path d="M-18 12 L-6 -10 L1 1 L7 -6 L18 12Z" fill="#7d878d"/>
+      <path d="M-10 12 V2 Q0 -6 10 2 V12Z" fill="#2a2622"/><path d="M-10 12 V2 Q0 -6 10 2 V12" fill="none" stroke="#8a6038" stroke-width="2.4"/>
+      <rect x="-9" y="-16" width="18" height="8" rx="1.5" fill="#f4efe4" stroke="#8a6038" stroke-width=".8"/>
+      <path d="M-5 -10 L1 -14 M-1 -14 q3 -1 4 1" stroke="#5a3a1c" stroke-width="1.2" fill="none" stroke-linecap="round"/><circle cx="5" cy="-12" r="1.6" fill="#2fae74"/></symbol>
+    <symbol id="sd-unesco" viewBox="-24 -24 48 48"><path d="M-17 12 q4 -2.4 8 0 t8 0 t8 0 t8 0" stroke="#bfe6fb" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <g stroke="#6b4a2b" stroke-width="2" stroke-linecap="round"><path d="M-12 6 V13 M-6 7 V13 M10 6 V13"/></g>
+      <path d="M-4 9 V-2 M4 9 V-2" stroke="#5f6a70" stroke-width="1.6"/><rect x="-9" y="-13" width="18" height="12" rx="1.5" fill="#1f5fa8" stroke="#123c6b" stroke-width=".8"/>
+      <path d="M-5.5 -4 L0 -9.5 L5.5 -4Z" fill="none" stroke="#fff" stroke-width="1"/><path d="M-4 -4 V-6 M-1.4 -4 V-6.6 M1.4 -4 V-6.6 M4 -4 V-6" stroke="#fff" stroke-width=".8"/></symbol>
+    <symbol id="sd-pfahlbau" viewBox="-24 -24 48 48"><path d="M-18 12 q4.5 -2.4 9 0 t9 0 t9 0 t9 0" stroke="#d8f0fc" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <g stroke="#5e3f24" stroke-width="2" stroke-linecap="round"><path d="M-10 2 V13 M-4 2 V12.5 M4 2 V13 M10 2 V12.5"/></g>
+      <rect x="-14" y="0" width="28" height="3.4" rx="1" fill="#8a6038"/><path d="M-14 1.7 H14" stroke="#6b4a2b" stroke-width=".6"/>
+      <path d="M-10 -9 H10 V0 H-10Z" fill="#b98557"/><g stroke="#946338" stroke-width=".8" fill="none"><path d="M-10 -5 q2.5 -1.4 5 0 t5 0 t5 0 t5 0"/></g>
+      <path d="M-13.5 -7 L0 -20 L13.5 -7Z" fill="#d9b25c"/><path d="M-13.5 -7 L0 -20 L0 -7Z" fill="#c79d48"/>
+      <g stroke="#a98236" stroke-width=".8" stroke-linecap="round"><path d="M-9 -8 l3 -4 M-4 -8 l2 -6 M2 -8 l-1 -6 M7 -8 l-3 -4"/></g>
+      <path d="M-13.5 -7 L0 -20 L13.5 -7" fill="none" stroke="#9c7a2e" stroke-width="1.1" stroke-linejoin="round"/>
+      <path class="sd-schnee" d="M-8 -12 L0 -20 L8 -12 Q4 -13.6 0 -12.8 Q-4 -13.6 -8 -12Z"/>
+      <path d="M-2.4 0 V-4.6 Q0 -6.6 2.4 -4.6 V0Z" fill="#4a2f17"/></symbol>
+    <symbol id="sd-speicher" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="12" ry="3" fill="#0002"/>
+      <g stroke="#6b4a2b" stroke-width="2" stroke-linecap="round"><path d="M-7 4 V12 M7 4 V12 M0 4 V12"/></g>
+      <rect x="-10" y="-6" width="20" height="11" rx="2" fill="#c99a5b" stroke="#8a6038" stroke-width=".8"/><path d="M-13 -5 L0 -16 L13 -5Z" fill="#d6b45a"/><path d="M-13 -5 L0 -16 L0 -5Z" fill="#c4a04a"/>
+      <g fill="#f0cf62" stroke="#a7802f" stroke-width=".6"><ellipse cx="-4" cy="0" rx="1.4" ry="2.4" transform="rotate(-20 -4 0)"/><ellipse cx="0" cy="-.6" rx="1.4" ry="2.4"/><ellipse cx="4" cy="0" rx="1.4" ry="2.4" transform="rotate(20 4 0)"/></g></symbol>
+    <symbol id="sd-steg" viewBox="-24 -24 48 48"><ellipse cx="0" cy="13" rx="17" ry="3" fill="#2f78a8" opacity=".5"/>
+      <g stroke="#5a3a1c" stroke-width="2"><path d="M-12 -2 V11 M-4 -2 V12 M4 -2 V12 M12 -2 V11"/></g>
+      <rect x="-15" y="-5" width="30" height="5" rx="1" fill="#a57240"/><g stroke="#6b4a2b" stroke-width=".7"><path d="M-9 -5 v5 M-3 -5 v5 M3 -5 v5 M9 -5 v5"/></g>
+      <path d="M-18 7 Q-6 13 10 7 Q-4 9 -18 7Z" fill="#7a5530"/><path d="M-14 8 Q-6 10.5 5 8" stroke="#3d2614" stroke-width="1.4" fill="none"/>
+      <path d="M8 -12 L14 8" stroke="#6b4a2b" stroke-width="1.6"/><ellipse cx="7.5" cy="-13" rx="2" ry="3" fill="#a57240"/></symbol>
+    <symbol id="sd-raeucher" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="13" ry="3" fill="#0002"/>
+      <rect x="-10" y="-3" width="20" height="14" rx="1.5" fill="#7d5a3a"/><path d="M-13 -2 L0 -13 L13 -2Z" fill="#5a3a1c"/>
+      <g stroke="#3d2a18" stroke-width=".8"><path d="M-6 1 v3 M0 1 v3 M6 1 v3"/></g>
+      <g fill="#b5523f"><ellipse cx="-6" cy="6" rx="2" ry="3"/><ellipse cx="0" cy="6.4" rx="2.2" ry="3.2"/><ellipse cx="6" cy="6" rx="2" ry="3"/></g>
+      <g fill="#e8eef0" opacity=".85"><circle cx="2" cy="-15" r="2.4"/><circle cx="5" cy="-19" r="3"/><circle cx="1" cy="-22" r="2.2"/></g></symbol>
+    <symbol id="sd-lager" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="15" ry="3" fill="#0002"/>
+      <path d="M-14 -6 L0 -14 L14 -6Z" fill="#8a6038"/><path d="M-12 -6 V11 M12 -6 V11" stroke="#6b4a2b" stroke-width="2.2"/>
+      <g fill="#a57240" stroke="#6b4a2b" stroke-width=".7"><circle cx="-7" cy="8" r="3.2"/><circle cx="0" cy="8" r="3.2"/><circle cx="7" cy="8" r="3.2"/>
+        <circle cx="-3.5" cy="2.5" r="3.2"/><circle cx="3.5" cy="2.5" r="3.2"/><circle cx="0" cy="-3" r="3.2"/></g>
+      <g fill="#e3c08d"><circle cx="-7" cy="8" r="1.3"/><circle cx="0" cy="8" r="1.3"/><circle cx="7" cy="8" r="1.3"/><circle cx="-3.5" cy="2.5" r="1.3"/><circle cx="3.5" cy="2.5" r="1.3"/><circle cx="0" cy="-3" r="1.3"/></g></symbol>
+    <symbol id="sd-nebel" viewBox="-24 -24 48 48"><g fill="#d8e2e5" opacity=".13"><circle cx="-7" cy="2" r="7"/><circle cx="3" cy="-2" r="8"/><circle cx="9" cy="5" r="6"/></g></symbol>
+    <symbol id="sd-axt" viewBox="-12 -12 24 24"><path d="M-6 8 L5 -5" stroke="#6b4a2b" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M2 -9 Q9 -10 9 -2 L4 -1 Q5 -5 1 -5Z" fill="#cfd6db" stroke="#57606a" stroke-width=".8"/></symbol>
+  </defs>`;
+  const IKON = {
+    holz:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="18" height="7" rx="3.5" fill="#a57240"/><ellipse cx="19" cy="12.5" rx="2.6" ry="3.5" fill="#e3c08d" stroke="#8a6038"/><path d="M6 11h8" stroke="#7a5532" stroke-linecap="round"/></svg>',
+    wasser:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 C16 9 18 12 18 15 a6 6 0 0 1-12 0 C6 12 8 9 12 3Z" fill="#4aa3d8"/><path d="M9 15 a3 3 0 0 0 3 3" stroke="#e8f6ff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>',
+    nahrung:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 V8" stroke="#a7802f" stroke-width="1.6"/><g fill="#f0cf62" stroke="#a7802f" stroke-width=".8"><ellipse cx="9.5" cy="9" rx="2" ry="3.2" transform="rotate(-25 9.5 9)"/><ellipse cx="14.5" cy="9" rx="2" ry="3.2" transform="rotate(25 14.5 9)"/><ellipse cx="9.5" cy="14" rx="2" ry="3.2" transform="rotate(-25 9.5 14)"/><ellipse cx="14.5" cy="14" rx="2" ry="3.2" transform="rotate(25 14.5 14)"/><ellipse cx="12" cy="5" rx="1.8" ry="3"/></g></svg>',
+    erz:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17 L8 8 L15 6 L20 12 L17 19 L8 20Z" fill="#8d969b"/><g fill="#2fae74"><path d="M9 12l2-2 2 2-2 2Z"/><path d="M14 15l2-2 2 2-2 2Z"/></g></svg>',
+    kupfer:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15 L7 9 H17 L20 15Z" fill="#cc7a45"/><path d="M7 9 H17 L15.5 12 H8.5Z" fill="#e59a63"/></svg>',
+    zinn:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15 L7 9 H17 L20 15Z" fill="#9aa4ab"/><path d="M7 9 H17 L15.5 12 H8.5Z" fill="#c6ced3"/></svg>',
+    bronze:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15 L7 9 H17 L20 15Z" fill="#a8742f"/><path d="M7 9 H17 L15.5 12 H8.5Z" fill="#d1a04f"/></svg>',
+    barren:'<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M4 17 Q12 5 20 17" stroke="#8c5f22" stroke-width="4.2"/><path d="M4 17 Q12 5 20 17" stroke="#d9a650" stroke-width="2"/></g><path d="M3 18 h3 M18 18 h3" stroke="#8c5f22" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    winter:'<svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#9fd8ff" stroke-width="2.2" stroke-linecap="round" fill="none"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6"/><path d="M9.3 4.4 12 6.6l2.7-2.2M9.3 19.6 12 17.4l2.7 2.2"/></g></svg>',
+    sommer:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#ffd34d"/><g stroke="#ffd34d" stroke-width="2" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></g></svg>',
+    leute:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="#f5c27a"/><path d="M3.5 20 a5.5 5.5 0 0 1 11 0Z" fill="#b8762f"/><circle cx="16.5" cy="9.5" r="2.6" fill="#f5c27a"/><path d="M12.5 20 a4.5 4.5 0 0 1 8.5 -2 V20Z" fill="#8a6038"/></svg>'
+  };
+
+  /* ---------- Darstellung ---------- */
+  let ebene = null, auswahl = -1, gezeichnet = "", meldungUhr = 0, abbauFrage = -1;
+  let wild = null, wildUhr = 0;
+  let besuch = false, besuchTempo = 1;   // Dorf besuchen (nach dem Zeitsprung): nur anschauen, nichts läuft       // {i, art, rest} – Wildtier für ein paar Sekunden im Wald (nicht gespeichert)
+  function ebeneBauen(){
+    if (ebene) return ebene;
+    ebene = document.createElement("div");
+    ebene.id = "siedlung";
+    ebene.hidden = true;
+    ebene.innerHTML = `<header class="sd-kopf">
+        <div class="sd-werte">${["holz", "wasser", "nahrung", "leute"].map(k =>
+          `<span class="sd-wert sd-${k}" title="${t(k)}" role="button" tabindex="0" data-sd-chip="${k}">${IKON[k]}<b data-sd="${k}">0</b></span>`).join("")}</div>
+        <button type="button" class="sd-einst" aria-label="Einstellungen"></button></header>
+      <div class="sd-werte sd-metall" hidden>${["erz", "kupfer", "zinn", "bronze", "barren"].map(k =>
+          `<span class="sd-wert sd-${k}" title="${t(k)}">${IKON[k]}<b data-sd="${k}">0</b></span>`).join("")}</div>
+      <section class="sd-aufgabe" aria-live="polite"></section>
+      <div class="sd-brett"><div class="sd-ort"></div><div class="sd-meldung" role="status" hidden></div><div class="sd-jahreszeit" hidden></div><svg class="sd-leben" aria-hidden="true"></svg><svg class="sd-feldkarte" viewBox="0 0 ${(W3 * (SP + .5)).toFixed(1)} ${(1.5 * R * (ZE - 1) + 2 * R).toFixed(1)}" role="img" aria-label="${t("titel")}"></svg></div>
+      <section class="sd-panel"></section>
+      <div class="sd-zeitsprung" hidden></div>`;
+    document.getElementById("spiel").append(ebene);
+    const einst = ebene.querySelector(".sd-einst");
+    einst.innerHTML = typeof IK !== "undefined" ? IK.zahnrad : "⚙";
+    einst.addEventListener("click", () => document.getElementById("einstauf")?.click());
+    // Zähler oben antippen: kurz erklären; «Leute» öffnet den Überblick beim Feuer
+    const chipTippen = k => {
+      if (besuch) return;
+      if (k === "leute"){ auswahl = START; abbauFrage = -1; alles(); return; }
+      melden(t("chip." + k, {n:Math.floor(Z().holz), platz:holzPlatz()}));
+    };
+    ebene.querySelectorAll("[data-sd-chip]").forEach(el => {
+      el.addEventListener("click", () => chipTippen(el.dataset.sdChip));
+      el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); chipTippen(el.dataset.sdChip); } });
+    });
+    ebene.querySelector(".sd-brett > svg.sd-feldkarte").addEventListener("click", e => {
+      const f = e.target.closest("[data-i]");
+      if (f) feldTippen(+f.dataset.i);
+    });
+    ebene.addEventListener("click", e => {
+      const b = e.target.closest("[data-sd-tun]");
+      if (b && !b.disabled) tun(b.dataset.sdTun, b.dataset.wert);
+    });
+    return ebene;
+  }
+
+  function brettZeichnen(){
+    const z = Z(), err = erreicht(), sicht = heute ? new Set(Array.from({length:N}, (_, k) => k)) : sichtbar(err);
+    const schluessel = (heute ? "heute|" : "") + z.typ + JSON.stringify(z.geb) + z.liste.join(",") + "|" + auswahl + "|" + z.epoche + "|" + (wild ? wild.i + wild.art : "")
+      + "|" + [...sicht].length + "|" + (z.kunde ? z.kunde.ziel : "") + "|" + JSON.stringify(z.nuss || {}) + "|" + zeiger().felder.join(",");
+    if (schluessel === gezeichnet) return;
+    gezeichnet = schluessel;
+    let html = DEFS, nebel = "", wolken = "", oben = "";
+    for (let i = 0; i < N; i++){
+      const [x, y] = mitte(i), sieht = sicht.has(i), g = geb(i), ty = typ(i);
+      const pos = `transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"`;
+      // Nebel: eine zusammenhängende, weiche Wand (alle Nebelfelder in einer weichgezeichneten Gruppe)
+      if (!sieht){
+        nebel += `<g class="sd-feld nebel" data-i="${i}" ${pos}><polygon points="${HEX_GROSS}" fill="#24363b"/></g>`;
+        if ((i * 7 + 3) % 4 === 0) wolken += `<use href="#sd-nebel" ${pos} x="-34" y="-34" width="68" height="68"/>`;
+        if (i === auswahl) oben += `<polygon ${pos} points="${HEX}" fill="none" stroke="#f5b73d" stroke-width="3"/>`;
+        if (z.kunde && z.kunde.ziel === i) oben += `<g class="sd-kunde-marke" ${pos}><use href="#sd-kundschafter" x="-11" y="-11" width="22" height="22"/></g>`;
+        continue;
+      }
+      const kann = faellbar(i, err) || baubar(i, err) || minebar(i, err) || (sammelbar(i, err) && nussBereit(i));
+      html += `<g class="sd-feld${kann ? " kann" : ""}${i === auswahl ? " gewaehlt" : ""}" data-i="${i}" ${pos}>
+        ${(() => { const f = heute && (g || ty === "l") && g !== "bruecke" ? FARBE.g : FARBE[ty];
+          return `<polygon points="${HEX_SEITE}" fill="${dunkler(f, .62)}"/><polygon points="${HEX_OBEN}" fill="${f}"/><polygon points="${HEX_OBEN}" fill="url(#sd-licht)"/>`; })()}`;
+      {
+        const grund = ty === "e" ? (z.epoche >= 2 && !g ? "e" : "f") : g === "bruecke" ? "b" : heute && (g || ty === "l") ? "g" : (g ? "platz" : ty);
+        html += `<use href="#sd-${variante(grund, i)}" x="-24" y="-24" width="48" height="48"/>`;
+        if (g) html += `<use class="sd-geb-bild" data-bild="${bild(i)}" href="#sd-${bild(i)}" x="-28" y="-29" width="56" height="56"/>`;
+        if (g && !heute && UPG.some(u => u.geb === g && hat(u.id))) html += `<use href="#sd-upg-marke" x="8" y="-20" width="12" height="12"/>`;
+        if (z.liste.includes(i) || z.arbeit[i]){
+          const anteil = Math.min(1, (z.arbeit[i] || 0) / WERTE.arbeit[ty]);
+          html += `<circle r="10" fill="#0b3648cc"/><circle class="sd-ring" data-ring="${i}" r="10" fill="none" stroke="#f5b73d" stroke-width="3"
+            stroke-dasharray="${(anteil * 62.8).toFixed(1)} 62.8" transform="rotate(-90)"/><use href="#sd-axt" x="-8" y="-8" width="16" height="16"/>`;
+        }
+        if (wild && wild.i === i) html += `<g class="sd-wild"><circle r="15" fill="#fff6d6" opacity=".85"/><use href="#sd-wild-${wild.art}" x="-13" y="-13" width="26" height="26"/></g>`;
+      }
+      html += `<polygon class="sd-rand" points="${HEX_OBEN}"/></g>`;
+    }
+    // Zeiger der Anleitung: blinkender Rand und hüpfender Pfeil über den passenden Feldern
+    for (const i of zeiger().felder){
+      const [x, y] = mitte(i);
+      oben += `<g class="sd-zeiger" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" pointer-events="none"><polygon class="sd-zeiger-rand" points="${HEX}" fill="none" stroke="#ffd23f" stroke-width="4"/>
+        <g class="sd-zeiger-pfeil"><path d="M-5 -36 h10 v9 h6 l-11 12 l-11 -12 h6z" fill="#ffd23f" stroke="#3a2a00" stroke-width="1.6" stroke-linejoin="round"/></g></g>`;
+    }
+    html += `<g class="sd-nebelwand" filter="url(#sd-weich)">${nebel}</g><g class="sd-wolken" pointer-events="none">${wolken}</g>${oben}`;
+    const svg = ebene.querySelector(".sd-brett > svg.sd-feldkarte");
+    svg.innerHTML = html;
+    // Kamera folgt dem Erkundeten: sichtbare Felder plus ein Nebelring, mindestens 5 Felder breit
+    const blick = heute ? sichtbar(err) : sicht;   // «heute»: gleicher Ausschnitt wie damals
+    const rand = new Set(blick); for (const i of blick) for (const j of nachbarn(i)) rand.add(j);
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const i of rand){ const [x, y] = mitte(i); x0 = Math.min(x0, x - W3 / 2); x1 = Math.max(x1, x + W3 / 2); y0 = Math.min(y0, y - R); y1 = Math.max(y1, y + R); }
+    const minB = W3 * 5.5, minH = R * 7;
+    if (x1 - x0 < minB){ const m = (x0 + x1) / 2; x0 = m - minB / 2; x1 = m + minB / 2; }
+    if (y1 - y0 < minH){ const m = (y0 + y1) / 2; y0 = m - minH / 2; y1 = m + minH / 2; }
+    svg.setAttribute("viewBox", [x0, y0, x1 - x0, y1 - y0].map(n => n.toFixed(1)).join(" "));
+    window.__erzweltDorf3d?.neu?.();   // 3D-Brett (dorf-3d.js) neu aufbauen
+    ebene.querySelector(".sd-leben").setAttribute("viewBox", svg.getAttribute("viewBox"));
+  }
+
+  /* ---------- Leben im Dorf: Leute am Feuer und bei den Hütten, Holzträger, Rauch ----------
+     Eigene SVG-Ebene über dem Brett (gleiche viewBox), damit das Brett nicht neu gezeichnet wird. */
+  const LEBEN_DEFS = `<defs>
+    <symbol id="sd-mensch" viewBox="-6 -12 12 16"><circle cx="0" cy="-8.6" r="2.4" fill="#f2c18d"/><path d="M-2.4 -9.6 q2.4 -2.6 4.8 0" fill="#5a3a1c"/>
+      <path d="M-3 -6 Q0 -7.4 3 -6 L3.4 0 H-3.4Z" fill="#9c6b3e"/><path d="M-1.6 0 v3.4 M1.6 0 v3.4" stroke="#5a3a1c" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="sd-traeger" viewBox="-8 -14 16 18"><g transform="rotate(-8)"><rect x="-7" y="-12" width="13" height="3.2" rx="1.6" fill="#a57240"/><ellipse cx="6" cy="-10.4" rx="1.3" ry="1.6" fill="#e3c08d"/></g>
+      <circle cx="0" cy="-8.4" r="2.4" fill="#f2c18d"/><path d="M-3 -6 Q0 -7.4 3 -6 L3.4 0 H-3.4Z" fill="#7d5532"/>
+      <path d="M-1.6 0 v3.4 M1.6 0 v3.4" stroke="#5a3a1c" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="sd-rauch" viewBox="-6 -14 12 16"><g fill="#e8eef0"><circle class="sd-rauch1" cx="0" cy="-2" r="2.2"/><circle class="sd-rauch2" cx="1" cy="-2" r="2.6"/></g></symbol></defs>`;
+  let lebenStand = "";
+  function lebenZeichnen(){
+    const z = Z(), leben = ebene.querySelector(".sd-leben");
+    if (!leben.querySelector(".sd-bewohner-ebene")) leben.innerHTML = LEBEN_DEFS + `<g class="sd-bewohner-ebene"></g><g class="sd-traeger-ebene"></g>`;
+    const bewohner = leben.querySelector(".sd-bewohner-ebene");
+    const orte = [START, ...Object.keys(z.geb).map(Number).filter(i => i !== START && z.geb[i] === "huette"),
+      ...Object.keys(z.geb).map(Number).filter(i => !["feuer", "huette", "mine", "bruecke"].includes(z.geb[i]))];
+    const n = Math.min(z.leute, 14);
+    const stand = n + "|" + orte.join(",");
+    if (stand === lebenStand) return;
+    const vorher = bewohner.querySelectorAll(".sd-bewohner").length;
+    lebenStand = stand;
+    let html = "";
+    for (let k = 0; k < n; k++){
+      const ort = orte[k % orte.length], [x, y] = mitte(ort), w = k * 2.39 + (ort === START ? 0 : 1), r = ort === START ? 15 : 13;
+      const neu = vorher > 0 && k >= vorher;
+      html += `<use class="sd-bewohner${neu ? " neu" : ""}" href="#sd-mensch" style="animation-delay:${(k * .37 % 2).toFixed(2)}s" x="${(x + Math.cos(w) * r - 4).toFixed(1)}" y="${(y + Math.sin(w) * r * .7 - 6).toFixed(1)}" width="8" height="11"/>`;
+    }
+    for (const i of Object.keys(z.geb).map(Number).filter(i => z.geb[i] === "huette")){
+      const [x, y] = mitte(i);
+      html += `<use class="sd-rauchwolke" href="#sd-rauch" x="${(x + 2).toFixed(1)}" y="${(y - 26).toFixed(1)}" width="10" height="13"/>`;
+    }
+    bewohner.innerHTML = html;
+  }
+  // Ein kleiner Vogelschwarm zieht ab und zu über das Dorf (nur mit Bewegung)
+  let vogelUhr = 20 + Math.random() * 20;
+  function voegel(dt){
+    vogelUhr -= dt;
+    if (vogelUhr > 0) return;
+    vogelUhr = 35 + Math.random() * 25;
+    if (typeof OPT !== "undefined" && OPT.anim === 0) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const g = ebene?.querySelector(".sd-leben .sd-traeger-ebene"), vb = ebene?.querySelector(".sd-leben")?.viewBox?.baseVal;
+    if (!g || !vb || !vb.width) return;
+    const schwarm = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    schwarm.setAttribute("class", "sd-vogel");
+    schwarm.innerHTML = [[0, 0, 1], [-7, 4, .8], [-6, -5, .85], [-13, 1, .7]].map(([x, y, k]) =>
+      `<path d="M${x - 3 * k} ${y} q${1.5 * k} ${-2 * k} ${3 * k} 0 q${1.5 * k} ${-2 * k} ${3 * k} 0" fill="none" stroke="#24363b" stroke-width="1.1" stroke-linecap="round"/>`).join("");
+    g.append(schwarm);
+    const y0 = vb.y + vb.height * (.2 + Math.random() * .4), links = Math.random() < .5;
+    const xa = links ? vb.x - 20 : vb.x + vb.width + 20, xb = links ? vb.x + vb.width + 20 : vb.x - 20;
+    if (!links) schwarm.style.scale = "-1 1";
+    const a = schwarm.animate([{transform:`translate(${xa}px,${y0}px)`}, {transform:`translate(${(xa + xb) / 2}px,${y0 - vb.height * .08}px)`}, {transform:`translate(${xb}px,${y0 + vb.height * .04}px)`}],
+      {duration:9000, easing:"linear"});
+    a.onfinish = () => schwarm.remove();
+  }
+  function holzTragen(von){
+    if (!ebene || typeof OPT !== "undefined" && OPT.anim === 0) return;
+    const g = ebene.querySelector(".sd-leben .sd-traeger-ebene");
+    if (!g) return;
+    const lager = [START, ...Object.keys(Z().geb).map(Number).filter(i => Z().geb[i] === "lager")].sort((a, b) => abstand(von, a) - abstand(von, b))[0];
+    const [x0, y0] = mitte(von), [x1, y1] = mitte(lager);
+    const el = document.createElementNS("http://www.w3.org/2000/svg", "use");
+    el.setAttribute("href", "#sd-traeger"); el.setAttribute("width", "11"); el.setAttribute("height", "12");
+    el.setAttribute("x", "-5.5"); el.setAttribute("y", "-10");
+    g.append(el);
+    const dauer = 900 + abstand(von, lager) * 650;
+    const a = el.animate([{transform:`translate(${x0}px,${y0}px)`}, {transform:`translate(${x1}px,${y1 + 6}px)`}], {duration:dauer, easing:"ease-in-out"});
+    a.onfinish = () => el.remove();
+  }
+  function ringeAktualisieren(){
+    for (const el of ebene.querySelectorAll("[data-ring]")){
+      const i = +el.dataset.ring, anteil = Math.min(1, (Z().arbeit[i] || 0) / (WERTE.arbeit[typ(i)] || 10));
+      el.setAttribute("stroke-dasharray", (anteil * 62.8).toFixed(1) + " 62.8");
+    }
+  }
+
+  function kopfZeichnen(){
+    const z = Z();
+    const setze = (k, v) => { const el = ebene.querySelector(`[data-sd="${k}"]`); if (el.textContent !== v) el.textContent = v; };
+    setze("holz", zahl(z.holz) + "/" + holzPlatz()); setze("wasser", zahl(z.wasser)); setze("nahrung", zahl(z.nahrung)); setze("leute", z.leute + "/" + platz());
+    // Balken bis zur nächsten Person (grau, wenn das Wachsen stillsteht)
+    const chip = ebene.querySelector(".sd-leute");
+    let balken = chip.querySelector(".sd-wachs");
+    if (!balken){ chip.insertAdjacentHTML("beforeend", `<i class="sd-wachs" aria-hidden="true"><i></i></i>`); balken = chip.querySelector(".sd-wachs"); }
+    const anteil = besuch ? 0 : Math.min(1, z.wachsen / stufe().wachsenS);
+    balken.firstChild.style.width = (anteil * 100).toFixed(1) + "%";
+    chip.classList.toggle("stopp", !besuch && !!wachsGrund());
+    const metall = ebene.querySelector(".sd-metall");
+    metall.hidden = z.epoche < 2;
+    if (z.epoche >= 2){ setze("erz", zahl(z.erz)); setze("kupfer", zahl(z.kupfer)); setze("zinn", zahl(z.zinn)); setze("bronze", zahl(z.bronze)); setze("barren", zahl(z.barren || 0));
+      // Zähler erscheinen nacheinander, wenn die Aufgabe sie einführt (Erz mit der Mine, Kupfer mit dem Ofen, Zinn mit dem Handel …)
+      const nr = aktuellerSchritt(), ab = {erz:0, kupfer:2, zinn:3, bronze:4, barren:6};
+      for (const [k, s2] of Object.entries(ab)){ const el = ebene.querySelector(".sd-metall .sd-" + k), da = nr < 0 || nr >= s2 || (z[k] || 0) > 0; if (el.hidden === da) el.hidden = !da; } }
+    ebene.querySelector(".sd-wasser").classList.toggle("leer", z.wasser <= 0);
+    ebene.querySelector(".sd-nahrung").classList.toggle("leer", z.nahrung <= 0);
+    ebene.querySelector(".sd-holz").classList.toggle("leer", z.holz <= 0);
+    ebene.querySelector(".sd-nahrung").classList.toggle("verdirbt", z.nahrung > vorratSchutz() + 1);
+    // Jahreszeit oben links auf dem Brett, Schnee im Winter
+    const jz = ebene.querySelector(".sd-jahreszeit"), laeuft = jahrLaeuft() && !besuch, winter = laeuft && istWinter();
+    jz.hidden = !laeuft;
+    if (laeuft){
+      const rest = Math.ceil(winter ? WERTE.sommerS + WERTE.winterS - imJahr() : WERTE.sommerS - imJahr());
+      const html = `${IKON[winter ? "winter" : "sommer"]}<b>${t(winter ? "winter" : "sommer")}</b> <span>${t(winter ? "winter-rest" : "sommer-rest", {s:rest})}</span>`;
+      if (jz.innerHTML !== html) jz.innerHTML = html;
+    }
+    ebene.querySelector(".sd-brett").classList.toggle("winter", winter);
+  }
+
+  let aufgabeStand = "";
+  function aufgabeZeichnen(){
+    if (besuch){
+      if (aufgabeStand === "besuch|" + heute) return;
+      aufgabeStand = "besuch|" + heute;
+      ebene.querySelector(".sd-ort").innerHTML = "";
+      ebene.querySelector(".sd-aufgabe").innerHTML = `<small><b class="sd-dorfname">${dorf()}</b> · ${heute ? t("heute-art") : t("besuch-art", {zeit:epocheText()})}</small>
+        <p>${heute ? t("heute-text", {dorf:dorf()}) : t("besuch-text")}</p>
+        <div class="sd-zeitwahl" role="radiogroup" aria-label="${t("zeitwahl")}">
+          <button type="button" role="radio" data-sd-tun="damals" aria-checked="${!heute}">${t("damals-knopf")}</button>
+          <button type="button" role="radio" data-sd-tun="heute" aria-checked="${heute}">${t("heute-knopf")}</button></div>
+        <button type="button" class="sd-knopf" data-sd-tun="besuch-ende">${t("besuch-zurueck")}</button>`;
+      return;
+    }
+    const liste = schritte(), nr = aktuellerSchritt(), [id] = liste[nr], z = Z();
+    const stand = z.epoche + "|" + nr + "|" + z.maxLeute + "|" + (id === "axt" && z.holz >= WERTE.axtKosten[1]) + "|" + (id === "bronzeaxt" && z.bronze >= WERTE.bronzeAxt) + "|" + (id === "bronze" ? Math.floor(z.bronzeGesamt) : "") + "|" + (z.barren || 0) + "|" + (id === "barren" && z.bronze >= WERTE.barrenBronze) + "|" + z.name + "|" + (id === "bronze" ? bronzeGrund() : "") + "|" + (id === "wachsen" ? wachsGrund() : "") + "|" + (id === "wachsen" || id === "bronze" ? nebenTipp() : "");
+    if (stand === aufgabeStand) return;
+    aufgabeStand = stand;
+    let knopf = "";
+    if (id === "oetzi") knopf = `<button type="button" class="sd-knopf" data-geschichte="oetzi">${t("kapitel-lesen")}</button>`;
+    if (id === "axt"){
+      const k = WERTE.axtKosten[1];
+      knopf = `<button type="button" class="sd-knopf" data-sd-tun="axt" ${Z().holz < k ? "disabled" : ""}>${t("axt-verbessern", {axt:t("axt.1"), holz:k})}</button>`;
+    }
+    if (id === "fertig") knopf = `<button type="button" class="sd-knopf" data-sd-tun="bronzezeit">${t("weiter-bronzezeit")}</button>`;
+    if (id === "bronzeaxt") knopf = `<button type="button" class="sd-knopf" data-sd-tun="bronzeaxt" ${z.bronze < WERTE.bronzeAxt ? "disabled" : ""}>${t("bronzeaxt-giessen", {bronze:WERTE.bronzeAxt})}</button>`;
+    if (id === "kap-bronze") knopf = `<button type="button" class="sd-knopf" data-geschichte="bronze">${t("kapitel-bronze")}</button>`;
+    if (id === "kap-eisen") knopf = `<button type="button" class="sd-knopf" data-geschichte="eisen">${t("kapitel-eisen")}</button>`;
+    if (id === "barren") knopf = `<button type="button" class="sd-knopf" data-sd-tun="barren" ${z.bronze >= WERTE.barrenBronze ? "" : "disabled"}>${t("barren-giessen", {bronze:WERTE.barrenBronze})}</button>`;
+    if (id === "fertig2") knopf = `<button type="button" class="sd-knopf" data-sd-tun="zeitsprung">${t("weiter-zeitsprung")}</button>`;
+    const tippZeile = () => { const n = nebenTipp(); return n ? `<br><small class="sd-tipp"><b>${t("tipp")}</b> ${n}</small>` : ""; };
+    const text = id === "wachsen" ? t("schritt.wachsen", {ziel:WERTE.ziel}) + ` <b>${z.leute}/${WERTE.ziel}</b>` + (wachsGrund() ? `<br><small class="sd-grund">${t(wachsGrund())}</small>` : tippZeile())
+      : id === "bronze" ? t("schritt.bronze") + ` <b>${Math.min(WERTE.bronzeZiel, Math.floor(z.bronzeGesamt))}/${WERTE.bronzeZiel}</b>` + (bronzeGrund() ? `<br><small class="sd-grund">${bronzeGrund()}</small>` : tippZeile()) : t("schritt." + id, {bronze:WERTE.barrenBronze});
+    const nrText = Math.min(nr + 1, liste.length) + "/" + liste.length;
+    ebene.querySelector(".sd-aufgabe").innerHTML = `<div class="sd-auf"><b class="sd-auf-nr" title="${t("aufgabe", {nr:Math.min(nr + 1, liste.length), gesamt:liste.length})}">${nrText}</b><p>${text}</p></div>${knopf}`;
+    ebene.querySelector(".sd-ort").innerHTML = `<b class="sd-dorfname">${dorf()}</b> · ${epocheText()}`;
+  }
+
+  // Warum gerade keine Bronze entsteht (für die Aufgabe «Sammle Bronze»): erst Personen, dann Holz, dann Nahrung für den Händler
+  function bronzeGrund(){
+    const z = Z(), p = personal();
+    for (const g of ["mine", "ofen", "handel"]) if (anzahl(g) && ![...p.besetzt].some(i => geb(i) === g)) return t("bronze-grund-person", {geb:t("geb." + g)});
+    if (anzahl("ofen") && z.holz < 1) return t("bronze-grund-holz");
+    if (anzahl("handel") && z.zinn < 1 && z.nahrung < WERTE.handelNahrung) return t("bronze-grund-nahrung", {n:WERTE.handelNahrung});
+    return "";
+  }
+  // Nebenziel für Wartezeiten (Aufgaben «10 Leute», «30 Bronze»): eine Sache, die man jetzt tun kann
+  function nebenTipp(){
+    const z = Z(), err = erreicht(), alle = [...Array(N).keys()];
+    if (wild && sichtbar(err).has(wild.i)) return t("tipp-wild", {tier:t("wild." + wild.art)});
+    if (alle.some(i => sammelbar(i, err) && nussBereit(i))) return t("tipp-nuesse");
+    const u = Object.values(z.geb).map(g => naechstesUpg(g)).find(u => u && leisten(u.kosten) && (!u.braucht || hat(u.braucht)));
+    if (u) return t("tipp-verbessern", {upg:t("upg." + u.id), geb:t("geb." + u.geb)});
+    const sicht = sichtbar(err);
+    if (!z.kunde && z.nahrung >= stufe().kunde.n + 10 && alle.some(i => amNebelrand(i, sicht))) return t("tipp-kundschafter");
+    return "";
+  }
+  // Überblick fürs Feuer-Panel: Wachsen, Vorrat, wer arbeitet, Werkzeug
+  function ueberblick(){
+    const z = Z(), p = personal(), voll = z.leute >= platz(), zeigen = z.epoche >= 2 || aktuellerSchritt() >= 3;
+    const kachel = (ikon, ok, text) => `<span class="sd-check${ok ? "" : " nein"}">${IKON[ikon]}<b aria-hidden="true">${ok ? "✓" : "✗"}</b><small>${text}</small></span>`;
+    const grund = wachsGrund();
+    const wachs = `<p class="sd-klein sd-wachs-info${grund ? " stopp" : ""}">${grund ? t(grund) : t("naechste-person", {s:Math.max(1, Math.ceil(stufe().wachsenS - z.wachsen))})}</p>`;
+    const ueber = z.nahrung > vorratSchutz() + 1;
+    return `<p class="sd-check-titel">${t("check-titel")}</p><div class="sd-checks">${kachel("wasser", z.wasser > 0, t("check.wasser"))}${kachel("nahrung", z.nahrung > 0, t("check.nahrung"))}${kachel("holz", z.holz > 0, t("check.holz"))}${kachel("leute", !voll, voll ? t("check.voll") : t("check.platz", {n:platz() - z.leute}))}</div>
+      ${zeigen ? wachs : ""}${ueber ? `<p class="sd-klein sd-vorrat stopp">${t("vorrat-verdirbt", {schutz:vorratSchutz()})}</p>` : ""}
+      <p class="sd-klein">${p.frei > 0 || !p.stellen ? t("arbeiter", {besetzt:Math.min(z.leute, p.stellen), frei:p.frei}) : t("ohne-arbeiter")} · ${t("werkzeug", {axt:t("axt." + z.axt), faktor:String(axtFaktor()).replace(".", ",")})}</p>`;
+  }
+  let panelStand = "";
+  function panelZeichnen(){
+    if (besuch){
+      const z = Z(), html = heute ? `<p>${t("heute-info")}</p>` : `<p class="sd-klein">${t("arbeiter", {besetzt:Math.min(z.leute, personal().stellen), frei:personal().frei})} · ${t("werkzeug", {axt:t("axt." + z.axt), faktor:String(axtFaktor()).replace(".", ",")})}</p>`;
+      if (panelStand !== "besuch|" + html){ panelStand = "besuch|" + html; ebene.querySelector(".sd-panel").innerHTML = html; }
+      return;
+    }
+    const z = Z(), err = erreicht(), sicht = sichtbar(err), p = personal();
+    const i = auswahl;
+    let html = "";
+    if (i >= 0 && !sicht.has(i)){
+      const k = stufe().kunde;
+      if (z.kunde) html = `<p>${t("nebel")}</p><p class="sd-klein">${t("kundschafter-unterwegs", {s:Math.max(1, Math.ceil(z.kunde.rest))})}</p>`;
+      else if (amNebelrand(i, sicht)) html = `<h3>${t("nebel-titel")}</h3><p>${t("kundschafter-info", {felder:k.felder})}</p>
+        <button type="button" class="sd-knopf" data-sd-tun="kundschafter" ${z.nahrung >= k.n ? "" : "disabled"}>${t("kundschafter-knopf", {n:k.n})}</button>`;
+      else html = `<p>${t("nebel")}</p><p class="sd-klein">${t("nebel-weit")}</p>`;
+    }
+    else if (i >= 0 && geb(i)){
+      const g = geb(i);
+      let status = "";
+      if (MIT_PERSON.includes(g)) status = p.besetzt.has(i) ? "" : `<p class="sd-warn">${t("geb.ohne-person")}</p>`;
+      if (g === "holzfaeller" && !nachbarn(i).some(j => "wd".includes(typ(j)))) status += `<p class="sd-warn">${t("geb.kein-wald")}</p>`;
+      if (g === "jaeger") status += `<p class="sd-klein">${t("geb.jaeger-wald", {wald:waldUm(i), prozent:Math.round(jagdAnteil(i) * 100)})}</p>`;
+      if (g === "lager") status += `<p class="sd-klein">${t("lager-stand", {holz:Math.floor(z.holz), platz:holzPlatz()})}</p>`;
+      if (g === "speicher" || g === "raeucher") status += `<p class="sd-klein">${t("vorrat-stand", {n:Math.floor(z.nahrung), schutz:vorratSchutz()})}</p>`;
+      const proMin = f => Math.max(1, Math.round(WERTE.verbrauch.feuer * stufe().verbrauch * f * 60));
+      // Ertrag pro Minute (nur wenn besetzt) und nächste Verbesserung mit Vorher/Nachher
+      const e = ertrag(i), proMinute = (extra, sommer) => Math.round(ertrag(i, extra, sommer).n * 60);
+      if (e && p.besetzt.has(i)) status = `<p class="sd-ertrag">${t("ertrag-min", {n:proMinute(), art:t(e.art)})}</p>` + status;
+      const fertig = UPG.filter(u => u.geb === g && hat(u.id));
+      if (fertig.length) status += `<p class="sd-klein sd-hat">${fertig.map(u => "✓ " + t("upg." + u.id)).join(" · ")}</p>`;
+      const u = naechstesUpg(g);
+      if (u){
+        const fehlt = u.braucht && !hat(u.braucht);
+        const wirkung = fehlt ? t("upg-braucht." + u.braucht) : ["hund", "salz"].includes(u.id) ? t("upg." + u.id + "-wirkung") : e ? t("upg-wirkung", {vorher:proMinute(undefined, true), nachher:proMinute(u.id, true), art:t(e.art)}) : "";
+        status += `<div class="sd-upg"><div><b>${t("upg-titel", {name:t("upg." + u.id)})}</b><small>${t("upg." + u.id + "-info")}</small><small class="sd-upg-wirkung">${wirkung}</small></div>
+          <button type="button" class="sd-knopf" data-sd-tun="upg" data-wert="${u.id}" ${leisten(u.kosten) && !fehlt ? "" : "disabled"}>${kostenText(u.kosten)}</button></div>`;
+      }
+      if (g === "ofen") status += `<div class="sd-upg"><div><b>${t("barren-titel", {n:z.barren || 0})}</b><small>${t("barren-info", {bronze:WERTE.barrenBronze})}</small></div>
+          <button type="button" class="sd-knopf" data-sd-tun="barren" ${z.bronze >= WERTE.barrenBronze ? "" : "disabled"}>${t("barren-giessen-kurz", {bronze:WERTE.barrenBronze})}</button></div>`;
+      if (g === "handel" && (z.barrenGesamt || 0) > 0) status += `<div class="sd-upg"><div><b>${t("barren-tausch-titel", {n:z.barren || 0})}</b><small>${t("barren-tausch-info", {n:WERTE.barrenNahrung})}</small></div>
+          <button type="button" class="sd-knopf" data-sd-tun="barren-tauschen" ${(z.barren || 0) >= 1 ? "" : "disabled"}>${t("barren-tauschen", {n:WERTE.barrenNahrung})}</button></div>`;
+      if (g === "feuer"){
+        status += ueberblick();
+        const k = einladenKosten(), voll = z.leute >= platz();
+        status += `<div class="sd-upg"><div><b>${t("einladen-titel")}</b><small>${voll ? t("einladen-voll") : t("einladen-info")}</small></div>
+          <button type="button" class="sd-knopf" data-sd-tun="einladen" ${!voll && leisten(k) ? "" : "disabled"}>${kostenText(k)}</button></div>
+          <button type="button" class="sd-abbau" data-sd-tun="name-aendern">${t("name-aendern", {dorf:dorf()})}</button>`;
+      }
+      if (g !== "feuer") status += `<button type="button" class="sd-abbau${abbauFrage === i ? " frage" : ""}" data-sd-tun="abbauen">${t(abbauFrage === i ? "abbauen-frage" : "abbauen", {holz:abbauHolz(g)})}${MIT_PERSON.includes(g) && p.besetzt.has(i) ? t("abbauen-person") : ""}</button>`;
+      const gName = g === "huette" ? hausBild(g, istPfahlbau(i)) : g;
+      html = g === "feuer" ? `<h3>${t("geb.feuer")} · ${dorf()}</h3>${status}<p class="sd-klein sd-feuer-info">${t("geb.feuer-kurz", {holz:proMin(1), winter:proMin(stufe().winter)})}</p>`
+        : `<h3>${t("geb." + gName)}</h3><p>${t("geb." + gName + "-info", {nahrung:WERTE.handelNahrung, fisch:Math.round(WERTE.pfahlFisch * 60), fischSteg:Math.round(WERTE.stegFisch * 60), schutz:WERTE.speicherPlus, holzMin:Math.round(WERTE.raeucherHolz * 60 * 10) / 10, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus, holz:proMin(1), winter:proMin(stufe().winter), heizen:proMin(stufe().winter * WERTE.huetteHeizen), platz:hausPlatz()})}</p>${status}`;
+    } else if (i >= 0 && "wd".includes(typ(i))){
+      const imAuftrag = z.liste.includes(i), dicht = typ(i) === "d";
+      html = `<h3>${t(dicht ? "dichter-wald" : "wald", {holz:WERTE.ertrag[typ(i)]})}</h3>` + (!faellbar(i, err) ? `<p>${t("zu-weit")}</p>`
+        : imAuftrag ? `<p class="sd-ertrag">${t(p.frei > 1 ? "wird-gefaellt" : p.frei === 1 ? "wird-gefaellt-1" : "wird-gefaellt-niemand", {n:p.frei})}</p>${dicht ? `<p class="sd-klein">${t("dichter-wald-info")}</p>` : ""}
+          <button type="button" class="sd-knopf zweit" data-sd-tun="faellen" data-wert="${i}">${t("faellen-stopp")}</button>`
+        : `<p class="sd-klein">${t("faellen-info")}</p><button type="button" class="sd-knopf" data-sd-tun="faellen" data-wert="${i}">${t("faellen")}</button>`);
+    } else if (i >= 0 && baubar(i, err)){
+      const amUfer = nachbarn(i).some(j => typ(j) === "b");
+      const liste = bauListe().filter(g => g !== "steg" || amUfer), ziel = zeiger().bau;
+      html = `<h3>${t(typ(i) === "g" ? "wiese" : "lichtung")}</h3><div class="sd-bauen${liste.length > 4 ? " viele" : ""}">` + liste.map(g => {
+        const k = WERTE.kosten[g], fehlt = Math.ceil(k - z.holz);
+        const amWasser = nachbarn(i).some(j => typ(j) === "b"), bach = g === "brunnen" && amWasser;
+        return `<button type="button" class="sd-bau${ziel.includes(g) ? " sd-zeig" : ""}" data-sd-tun="bauen" data-wert="${g}" ${fehlt > 0 ? "disabled" : ""}>
+          ${bauNeu(g) ? `<em class="sd-neu">${t("neu")}</em>` : ""}<svg viewBox="-24 -24 48 48" aria-hidden="true"><use href="#sd-${hausBild(g, amWasser)}" x="-24" y="-24" width="48" height="48"/></svg>
+          <b>${t("geb." + hausBild(g, amWasser))}${bach ? " ×1,5" : ""}</b><span class="sd-wozu">${t("wozu." + g)}</span><small>${fehlt > 0 ? t("holz-fehlt", {fehlt}) : t("kosten", {holz:k})}</small></button>`;
+      }).join("") + `</div>`;
+    } else if (i >= 0 && typ(i) === "e" && z.epoche >= 2){
+      html = minebar(i, err) ? `<h3>${t("geb.mine")}</h3><p>${t("erzfels")}</p><button type="button" class="sd-knopf" data-sd-tun="mine" ${z.holz < WERTE.kosten.mine ? "disabled" : ""}>${t("mine-bauen", {holz:WERTE.kosten.mine})}</button>`
+        : `<p>${t("erzfels-weit")}</p>`;
+    } else if (i >= 0 && "fe".includes(typ(i))) html = `<p>${t("fels")}</p>`;
+    else if (i >= 0 && typ(i) === "b") html = `<h3>${t("bach-titel")}</h3><p>${t("bach")}</p>` + (brueckebar(i, err)
+      ? `<button type="button" class="sd-knopf" data-sd-tun="bruecke" ${z.holz >= stufe().bruecke ? "" : "disabled"}>${t("bruecke-bauen", {holz:stufe().bruecke})}</button>` : "");
+    else if (i >= 0 && typ(i) === "h"){
+      const bereit = nussBereit(i), nah = sammelbar(i, err);
+      html = `<h3>${t("hasel-titel")}</h3><p>${t("hasel-info")}</p>` + (!nah ? `<p class="sd-klein">${t("hasel-weit")}</p>`
+        : `<button type="button" class="sd-knopf" data-sd-tun="nuesse" ${bereit ? "" : "disabled"}>${bereit ? t("nuesse-knopf", {n:WERTE.nussNahrung}) : t("nuesse-warten", {s:Math.ceil(z.nuss[i] - z.zeit)})}</button>`);
+    }
+    else if (i >= 0) html = `<p>${t("zu-weit")}</p>`;
+    // Nichts ausgewählt: kein zweites Feld unten – die Aufgabe oben reicht (Überblick beim Feuer)
+    const stand = i + "|" + html;
+    if (stand === panelStand) return;
+    panelStand = stand;
+    ebene.querySelector(".sd-panel").innerHTML = html + (i >= 0 ? `<button type="button" class="sd-zu" data-sd-tun="abwaehlen" aria-label="${t("schliessen")}">×</button>` : "");
+  }
+  function alles(){ brettZeichnen(); lebenZeichnen(); kopfZeichnen(); aufgabeZeichnen(); panelZeichnen(); }
+
+  // Meldungen in einer kleinen Warteschlange: eine neue Meldung überschreibt die laufende erst, wenn diese
+  // mindestens kurz zu lesen war (sonst gingen «gebaut», «Zuzug» und «Winter» kurz nacheinander verloren).
+  // Warnungen kommen vor Freude-Meldungen dran; gleiche Texte nur einmal.
+  const meldeSchlange = []; let meldungSeit = 0;
+  const meldeDauer = () => 3600 + (S.schwierigkeit === "einfach" ? 2000 : 0);
+  const meldeMin = () => 2400 + (S.schwierigkeit === "einfach" ? 1000 : 0);
+  function meldungZeigen(text, art){
+    const m = ebene.querySelector(".sd-meldung");
+    m.textContent = text; m.className = "sd-meldung " + art; m.hidden = false; meldungSeit = performance.now();
+    clearTimeout(meldungUhr);
+    meldungUhr = setTimeout(meldungWeiter, meldeSchlange.length ? meldeMin() : meldeDauer());
+  }
+  function meldungWeiter(){
+    const m = ebene.querySelector(".sd-meldung");
+    if (meldeSchlange.length){ const [text, art] = meldeSchlange.shift(); meldungZeigen(text, art); }
+    else m.hidden = true;
+  }
+  const meldeLog = [];   // die letzten Meldungen (auch wartende) – für Tests und Rückblick
+  function melden(text, art = ""){
+    meldeLog.push(text); if (meldeLog.length > 8) meldeLog.shift();
+    const m = ebene.querySelector(".sd-meldung");
+    const offen = !m.hidden && performance.now() - meldungSeit < meldeMin();
+    if (!m.hidden && m.textContent === text) return;
+    if (!offen && !meldeSchlange.length){ meldungZeigen(text, art); return; }
+    if (meldeSchlange.some(([x]) => x === text)) return;
+    if (art === "warn") meldeSchlange.unshift([text, art]); else meldeSchlange.push([text, art]);
+    // Voll: die älteste gewöhnliche Meldung fällt weg, nicht die neue (Warnungen bleiben)
+    if (meldeSchlange.length > 3){ const alt = meldeSchlange.findIndex(([, a]) => a !== "warn"); meldeSchlange.splice(alt >= 0 ? alt : 0, 1); }
+    clearTimeout(meldungUhr);
+    meldungUhr = setTimeout(meldungWeiter, Math.max(0, meldeMin() - (performance.now() - meldungSeit)));
+  }
+
+  /* ---------- Handeln ---------- */
+  function feldTippen(i){
+    if (besuch) return;
+    if (wild && wild.i === i){ wildFangen(); return; }
+    const err = erreicht();
+    auswahl = i === auswahl ? -1 : i; abbauFrage = -1;
+    // Wald direkt fällen: Antippen eines erreichbaren Waldes setzt ihn auf die Liste
+    if (auswahl >= 0 && faellbar(i, err) && !Z().liste.includes(i)) Z().liste.push(i);
+    alles();
+  }
+  function tun(was, wert){
+    const z = Z();
+    if (was === "abwaehlen"){ auswahl = -1; abbauFrage = -1; alles(); return; }
+    if (was === "bruecke"){
+      const k = stufe().bruecke;
+      if (auswahl < 0 || z.holz < k || !brueckebar(auswahl, erreicht())) return;
+      z.holz -= k; z.geb[auswahl] = "bruecke";
+      melden(t("bruecke-gebaut"), "gut"); window.__erzweltErfolgFeier?.kaufTon?.();
+      auswahl = -1; gezeichnet = ""; speichern(); alles(); return;
+    }
+    if (was === "nuesse"){
+      if (auswahl < 0 || !sammelbar(auswahl, erreicht()) || !nussBereit(auswahl)) return;
+      z.nahrung = Math.min(WERTE.max, z.nahrung + WERTE.nussNahrung);
+      ertragZeigen(auswahl, WERTE.nussNahrung, "nahrung");
+      (z.nuss ||= {})[auswahl] = Math.ceil(z.zeit + WERTE.nussS);
+      melden(t("nuesse-gesammelt", {n:WERTE.nussNahrung}), "gut"); window.__erzweltErfolgFeier?.verkaufTon?.();
+      gezeichnet = ""; panelStand = ""; speichern(); alles(); return;
+    }
+    if (was === "kundschafter"){
+      const k = stufe().kunde, sicht = sichtbar(erreicht());
+      if (auswahl < 0 || z.kunde || z.nahrung < k.n || !amNebelrand(auswahl, sicht)) return;
+      z.nahrung -= k.n; z.kunde = {ziel:auswahl, rest:k.s};
+      melden(t("kundschafter-los", {s:k.s}), "");
+      gezeichnet = ""; panelStand = ""; speichern(); alles(); return;
+    }
+    if (was === "einladen"){
+      const k = einladenKosten();
+      if (z.leute >= platz() || !leisten(k)) return;
+      z.nahrung -= k.nahrung; z.wasser -= k.wasser; z.eingeladen = (z.eingeladen || 0) + 1;
+      zuzug(true); panelStand = ""; speichern(); alles(); return;
+    }
+    if (was === "name-aendern"){ nameZeigen(); return; }
+    if (was === "name-los"){
+      const feld = ebene.querySelector(".sd-name input");
+      z.name = nameWahl || nameSauber(feld?.value) || DORFNAMEN[z.seed % DORFNAMEN.length];
+      ebene.querySelector(".sd-zeitsprung").hidden = true;
+      aufgabeStand = ""; panelStand = ""; speichern(); alles(); return;
+    }
+    // Abbauen: halbes Holz zurück, die Person wird frei (zweimal tippen gegen Versehen)
+    if (was === "abbauen"){
+      const i = auswahl, g = geb(i);
+      if (i < 0 || !g || g === "feuer") return;
+      if (g === "huette" && z.leute > platz() - hausPlatz()){ melden(t("abbau-bewohnt"), "warn"); return; }
+      if (abbauFrage !== i){ abbauFrage = i; panelStand = ""; alles(); return; }
+      const zurueck = abbauHolz(g);
+      delete z.geb[i];
+      z.holz = Math.min(holzPlatz(), z.holz + zurueck);
+      abbauFrage = -1; auswahl = -1;
+      melden(t("abgebaut", {name:t("geb." + g), holz:zurueck}), "gut");
+      gezeichnet = ""; panelStand = ""; lebenStand = ""; aufgabeStand = ""; speichern(); alles(); return;
+    }
+    if (was === "faellen"){
+      const i = +wert, k = z.liste.indexOf(i);
+      if (k >= 0){ z.liste.splice(k, 1); delete z.arbeit[i]; } else z.liste.push(i);
+      alles(); return;
+    }
+    if (was === "bauen"){
+      const k = WERTE.kosten[wert];
+      if (auswahl < 0 || z.holz < k || !baubar(auswahl, erreicht())) return;
+      if (wert === "steg" && !nachbarn(auswahl).some(j => typ(j) === "b")) return;
+      z.holz -= k; z.geb[auswahl] = wert; if (typ(auswahl) === "g") setzeTyp(auswahl, "l");
+      melden(t("gebaut", {name:t("geb." + wert)}), "gut");
+      window.__erzweltErfolgFeier?.kaufTon?.();
+      auswahl = -1; speichern(); alles(); return;
+    }
+    if (was === "axt"){
+      const kosten = WERTE.axtKosten[z.axt + 1];
+      if (!kosten || z.holz < kosten) return;
+      z.holz -= kosten; z.axt++;
+      melden(t("axt-neu", {axt:t("axt." + z.axt), faktor:String(axtFaktor()).replace(".", ",")}), "gut");
+      window.__erzweltErfolgFeier?.kaufTon?.();
+      speichern(); alles(); return;
+    }
+    if (was === "mine"){
+      const k = WERTE.kosten.mine;
+      if (auswahl < 0 || z.holz < k || !minebar(auswahl, erreicht())) return;
+      z.holz -= k; z.geb[auswahl] = "mine";
+      melden(t("gebaut", {name:t("geb.mine")}), "gut"); window.__erzweltErfolgFeier?.kaufTon?.();
+      auswahl = -1; speichern(); alles(); return;
+    }
+    if (was === "upg"){
+      const u = UPG.find(x => x.id === wert);
+      if (!u || hat(u.id) || u !== naechstesUpg(u.geb) || !leisten(u.kosten) || (u.braucht && !hat(u.braucht))) return;
+      for (const [r, n] of Object.entries(u.kosten)) z[r] -= n;
+      (z.upg ||= {})[u.id] = true;
+      melden(t("upg-fertig", {name:t("upg." + u.id)}), "gut");
+      window.__erzweltErfolgFeier?.kaufTon?.();
+      gezeichnet = ""; panelStand = ""; speichern(); alles(); return;
+    }
+    if (was === "barren"){
+      if (z.bronze < WERTE.barrenBronze) return;
+      z.bronze -= WERTE.barrenBronze; z.barren = (z.barren || 0) + 1; z.barrenGesamt = (z.barrenGesamt || 0) + 1;
+      melden(t("barren-gegossen", {n:z.barren}), "gut");
+      window.__erzweltErfolgFeier?.kaufTon?.();
+      panelStand = ""; speichern(); alles(); return;
+    }
+    if (was === "barren-tauschen"){
+      if ((z.barren || 0) < 1) return;
+      z.barren--; z.nahrung = Math.min(WERTE.max, z.nahrung + WERTE.barrenNahrung);
+      melden(t("barren-getauscht", {n:WERTE.barrenNahrung}), "gut");
+      window.__erzweltErfolgFeier?.verkaufTon?.();
+      panelStand = ""; speichern(); alles(); return;
+    }
+    if (was === "bronzeaxt"){
+      if (z.bronze < WERTE.bronzeAxt || z.axt >= 3) return;
+      z.bronze -= WERTE.bronzeAxt; z.axt = 3;
+      melden(t("axt-neu", {axt:t("axt.3"), faktor:"2,5"}), "gut"); window.__erzweltErfolgFeier?.kaufTon?.();
+      speichern(); alles(); return;
+    }
+    if (was === "bronzezeit"){ fragenZeigen("1", 0); return; }
+    if (was === "bronzezeit-los"){
+      z.epoche = 2; ebene.querySelector(".sd-zeitsprung").hidden = true;
+      gezeichnet = ""; aufgabeStand = ""; panelStand = ""; speichern(); alles();
+      verwandeln();
+      if (anzahl("huette")) melden(t("verwandelt", {n:WERTE.platzBlockhaus}) + (Object.keys(Z().geb).some(i => istPfahlbau(+i)) ? " " + t("verwandelt-pfahlbau") : ""), "gut");
+      return;
+    }
+    if (was === "zeitsprung"){ fragenZeigen("2", 0); return; }
+    if (was === "antwort"){ antworten(wert); return; }
+    if (was === "frage-weiter"){ const f = frage; frage = null; f.nr + 1 < FRAGEN[f.ep] ? fragenZeigen(f.ep, f.nr + 1) : zeitsprungZeigen(f.ep === "1" ? "bronzezeit" : undefined); return; }
+    if (was === "besuch-ende"){ besuchEnde(); return; }
+    if (was === "heute" || was === "damals"){ heute = was === "heute"; gezeichnet = ""; panelStand = ""; aufgabeStand = ""; lebenStand = ""; alles(); return; }
+    if (was === "gegenwart"){ beenden(); return; }
+  }
+  const erzErreicht = err => [...Array(N).keys()].some(i => typ(i) === "e" && nachbarn(i).some(j => err.has(j)));
+  // Frühling: junge Bäume auf leeren Lichtungen am Rand (mind. 3 Felder vom Feuer, neben Wald)
+  function nachwachsen(){
+    const z = Z();
+    const orte = [...Array(N).keys()].filter(i => typ(i) === "l" && !geb(i) && !z.liste.includes(i) && abstand(i, START) >= 3 && nachbarn(i).some(j => "wd".includes(typ(j))))
+      .sort((a, b) => abstand(b, START) - abstand(a, START)).slice(0, stufe().wald + 2);
+    let n = 0;
+    for (const i of orte){
+      if (n >= stufe().wald) break;
+      const vorher = erreicht(), erzVorher = erzErreicht(vorher);
+      setzeTyp(i, "w");
+      const nachher = erreicht();
+      const getrennt = Object.keys(z.geb).some(k => vorher.has(+k) && !nachher.has(+k)) || (erzVorher && !erzErreicht(nachher));
+      if (getrennt){ setzeTyp(i, "l"); continue; }
+      delete z.arbeit[i]; n++;
+    }
+    if (n) gezeichnet = "";
+    return n;
+  }
+  // Zeitsprung in die Bronzezeit: die Blockhäuser wachsen eines nach dem anderen aus den Hütten
+  function verwandeln(){
+    if (typeof OPT !== "undefined" && OPT.anim === 0) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    ebene.querySelectorAll('.sd-geb-bild[data-bild="blockhaus"]').forEach((el, k) => {
+      el.style.transformBox = "fill-box"; el.style.transformOrigin = "50% 100%";
+      el.animate([{transform:"scale(.35)", opacity:0}, {transform:"scale(1.12)", opacity:1, offset:.7}, {transform:"scale(1)", opacity:1}],
+        {duration:650, delay:300 + k * 220, easing:"ease-out", fill:"backwards"});
+    });
+  }
+  // Ertrag fliegt vom Feld zum Zähler oben («+8 Holz»), der Zähler hüpft kurz
+  function ertragZeigen(i, n, art){
+    if (!ebene || ebene.hidden || !(n > 0)) return;
+    const ziel = ebene.querySelector(".sd-" + art); if (!ziel) return;
+    const ruhig = (typeof OPT !== "undefined" && OPT.anim === 0) || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const hupf = () => ziel.animate?.([{transform:"scale(1)"}, {transform:"scale(1.16)"}, {transform:"scale(1)"}], {duration:300, easing:"ease-out"});
+    if (ruhig){ hupf(); return; }
+    const d3 = window.__erzweltDorf3d;
+    let xy = d3?.info?.().aktiv ? d3.bildschirmVon(i) : null;
+    if (!xy){ const el = ebene.querySelector(`.sd-feldkarte .sd-feld[data-i="${i}"]`); if (!el) return; const b = el.getBoundingClientRect(); xy = [b.left + b.width / 2, b.top + b.height / 2]; }
+    const zr = ziel.getBoundingClientRect();
+    const x0 = xy[0], y0 = xy[1], dx = zr.left + zr.width / 2 - x0, dy = zr.top + zr.height / 2 - y0;
+    const el = document.createElement("div");
+    el.className = "sd-plus"; el.innerHTML = `${IKON[art] || ""}<b>+${Math.round(n)}</b>`;
+    el.style.left = x0 + "px"; el.style.top = y0 + "px";
+    document.body.append(el);
+    const a = el.animate([{transform:"translate(-50%,-50%) scale(.5)", opacity:0}, {transform:"translate(-50%,-110%) scale(1.15)", opacity:1, offset:.22},
+      {transform:"translate(-50%,-110%) scale(1)", opacity:1, offset:.45}, {transform:`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.6)`, opacity:.9}],
+      {duration:1150, easing:"cubic-bezier(.55,0,.5,1)"});
+    a.onfinish = () => { el.remove(); hupf(); };
+  }
+  function setzeTyp(i, neu){ const a = Z().typ.split(""); a[i] = neu; Z().typ = a.join(""); }
+  function gefaellt(i){
+    const z = Z(), ty = typ(i);
+    const voll = z.holz + WERTE.ertrag[ty] > holzPlatz();
+    z.holz = Math.min(holzPlatz(), z.holz + WERTE.ertrag[ty]);
+    if (voll && !warnung.lager) melden(t(anzahl("lager") ? "lager-voll-mehr" : "lager-voll"), "warn");
+    warnung.lager = voll;
+    ertragZeigen(i, WERTE.ertrag[ty], "holz");
+    setzeTyp(i, "l"); delete z.arbeit[i]; z.gefaellt++;
+    setTimeout(() => holzTragen(i), 60);
+    const k = z.liste.indexOf(i); if (k >= 0) z.liste.splice(k, 1);
+    if (auswahl === i) auswahl = -1;
+  }
+
+  /* ---------- Wild: Reh und Wildschwein im Wald, Steinbock am Fels ---------- */
+  function wildZeit(dt){
+    if (wild){
+      wild.rest -= dt;
+      // Jagdhund: stellt das Wild von allein, wenn ein Jäger besetzt ist
+      if (hat("hund") && WERTE.wildDa - wild.rest >= WERTE.hundS && [...personal().besetzt].some(i => geb(i) === "jaeger")){ wildFangen(true); return; }
+      if (wild.rest <= 0){ wild = null; } return;
+    }
+    wildUhr += dt;
+    if (wildUhr < WERTE.wildS) return;
+    const sicht = sichtbar(erreicht());
+    const orte = [...sicht].filter(i => "wdfe".includes(typ(i)) && !geb(i) && !Z().liste.includes(i));
+    if (!orte.length) return;
+    wildUhr = 0;
+    const i = orte[Math.floor(Math.random() * orte.length)];
+    const art = "fe".includes(typ(i)) ? "steinbock" : Math.random() < .5 ? "reh" : "wildschwein";
+    wild = {i, art, rest:WERTE.wildDa};
+    melden(t("wild-da", {tier:t("wild." + art)}), "");
+  }
+  function wildFangen(hund){
+    const z = Z(), art = wild.art, n = Math.round(WERTE.wildNahrung * mal("bogen"));
+    ertragZeigen(wild.i, n, "nahrung");
+    wild = null;
+    z.nahrung = Math.min(WERTE.max, z.nahrung + n);
+    melden(t(hund ? "wild-hund" : "wild-erlegt", {tier:t("wild." + art), n}), "gut");
+    window.__erzweltErfolgFeier?.verkaufTon?.();
+    alles();
+  }
+
+  /* ---------- Zeit ---------- */
+  let warnung = {};
+  function schritt(dt){
+    const z = Z(), p = personal(), durst = z.wasser <= 0;
+    const tempoArbeit = axtFaktor() * (durst ? .5 : 1);
+    // Bäume fällen: freie Leute arbeiten am ersten Baum der Liste
+    const err = erreicht();
+    z.liste = z.liste.filter(i => faellbar(i, err) || z.arbeit[i]);
+    if (z.liste.length && p.frei > 0){
+      const i = z.liste[0];
+      z.arbeit[i] = (z.arbeit[i] || 0) + p.frei * tempoArbeit * dt;
+      if (z.arbeit[i] >= WERTE.arbeit[typ(i)]) gefaellt(i);
+    }
+    // Gebäude mit Personal
+    for (const i of p.besetzt){
+      const g = geb(i);
+      if (g === "brunnen") z.wasser += ertrag(i).n * dt;
+      if (g === "feld" || g === "jaeger" || g === "stall") z.nahrung += ertrag(i).n * dt;
+      if (g === "holzfaeller"){
+        const ziel = nachbarn(i).filter(j => "wd".includes(typ(j)) && !z.liste.includes(j)).sort((a, b) => (z.arbeit[b] || 0) - (z.arbeit[a] || 0) || a - b)[0];
+        if (ziel !== undefined){
+          z.arbeit[ziel] = (z.arbeit[ziel] || 0) + WERTE.holzfaellerArbeit * tempoArbeit * dt;
+          if (z.arbeit[ziel] >= WERTE.arbeit[typ(ziel)]) gefaellt(ziel);
+        }
+      }
+      if (g === "mine") z.erz = Math.min(WERTE.max, z.erz + ertrag(i).n * dt);
+      if (g === "ofen"){
+        const menge = Math.min(ertrag(i).n * dt, z.erz, z.holz / WERTE.ofenHolz);
+        if (menge > 0){ z.erz -= menge; z.holz -= menge * WERTE.ofenHolz; z.kupfer = Math.min(WERTE.max, z.kupfer + menge); }
+        if (z.kupfer >= 9 && z.zinn >= 1){
+          z.kupfer -= 9; z.zinn -= 1; z.bronze = Math.min(WERTE.max, z.bronze + 10); z.bronzeGesamt += 10;
+          melden(t("bronze-gegossen"), "gut");
+        }
+      }
+      if (g === "handel" && z.nahrung >= WERTE.handelNahrung){
+        z.handel += dt;
+        if (z.handel >= handelS()){ z.handel = 0; z.nahrung -= WERTE.handelNahrung; z.zinn = Math.min(WERTE.max, z.zinn + 1); melden(t("zinn-da"), ""); }
+      }
+    }
+    // Kundschafter unterwegs: bei Ankunft werden das Ziel und Nachbarn im Nebel sichtbar
+    if (z.kunde){
+      z.kunde.rest -= dt;
+      if (z.kunde.rest <= 0){
+        const sicht = sichtbar(erreicht()), ziel = z.kunde.ziel;
+        const neu = [ziel, ...nachbarn(ziel).filter(j => !sicht.has(j))].slice(0, stufe().kunde.felder);
+        z.erkundet = [...new Set([...(z.erkundet || []), ...neu])];
+        const fund = neu.some(j => typ(j) === "h") ? t("fund-hasel") : neu.some(j => typ(j) === "e" || typ(j) === "f") ? t("fund-fels") : neu.some(j => typ(j) === "b") ? t("fund-wasser") : "";
+        melden(t("kundschafter-zurueck", {n:neu.length, fund}), "gut");
+        z.kunde = null; gezeichnet = ""; panelStand = "";
+      }
+    }
+    // Pfahlbauten fischen, Räucherhäuser brauchen Holz
+    for (const [k, g] of Object.entries(z.geb)){
+      if (g === "huette" && istPfahlbau(+k)) z.nahrung += WERTE.pfahlFisch * dt;
+      if (g === "raeucher") z.holz = Math.max(0, z.holz - WERTE.raeucherHolz * dt);
+    }
+    // Verbrauch
+    const v = stufe().verbrauch;
+    z.wasser = Math.max(0, Math.min(WERTE.max, z.wasser - WERTE.verbrauch.wasser * v * z.leute * dt));
+    z.nahrung = Math.max(0, Math.min(WERTE.max, z.nahrung - WERTE.verbrauch.nahrung * v * z.leute * dt));
+    z.holz = Math.max(0, z.holz - feuerProS() * dt);
+    // Vorräte: was über dem sicheren Lager liegt, verdirbt langsam (im Winter langsamer)
+    const ueber = z.nahrung - vorratSchutz();
+    if (ueber > 0) z.nahrung -= ueber * (istWinter() ? WERTE.verderbWinter : WERTE.verderbSommer) * stufe().verderb * dt;
+    // Jahreszeiten: Warnung vor dem Winter, Meldung bei Winter und Frühling
+    if (jahrLaeuft()){
+      const vorher = imJahr();
+      z.jahr = (z.jahr || 0) + dt;
+      const jetzt = imJahr(), grenze = WERTE.sommerS - WERTE.winterWarnS;
+      const erstesJahr = z.jahr < WERTE.sommerS + WERTE.winterS;
+      if (vorher < grenze && jetzt >= grenze && jetzt < WERTE.sommerS) melden(t(erstesJahr ? "winter-kommt" : "winter-kommt-kurz"), "warn");
+      else if (vorher < WERTE.sommerS && jetzt >= WERTE.sommerS) melden(t("winter-da", {n:Math.max(1, Math.round(feuerProS() * 60))}), "warn");
+      else if (jetzt < vorher) melden(t(nachwachsen() ? (z.jahr < 2 * (WERTE.sommerS + WERTE.winterS) ? "fruehling-wald" : "fruehling-wald-kurz") : "fruehling"), "gut");
+    }
+    // Wachsen
+    const gut = z.wasser > 0 && z.nahrung > 0 && z.holz > 0;
+    if (gut && z.leute < platz()){
+      z.wachsen += dt;
+      if (z.wachsen >= stufe().wachsenS){
+        z.wachsen = 0; zuzug(false);
+      }
+    } else z.wachsen = Math.max(0, z.wachsen - dt);
+    // Warnungen nur beim Wechsel melden
+    const jetzt = {durst, hunger:z.nahrung <= 0, feuer:z.holz <= 0, verderb:ueber > 5, voll:z.leute >= platz() && gut && (z.epoche >= 2 || aktuellerSchritt() >= 3)};
+    // Weniger dringende Hinweise (Vorrat, Platz) warten, bis die aktuelle Meldung weg ist
+    const besetztMeldung = ebene && !ebene.querySelector(".sd-meldung").hidden;
+    for (const [k, an] of Object.entries(jetzt)){
+      if (an && !warnung[k] && besetztMeldung && (k === "verderb" || k === "voll")) continue;
+      if (an && !warnung[k]) melden(t({durst:"durst", hunger:"hunger", feuer:"feuer-aus", voll:"platz-voll", verderb:"verderb"}[k], {schutz:vorratSchutz()}), k === "voll" ? "" : "warn");
+      warnung[k] = an;
+    }
+    // Ötzi gelesen → Kupferbeil; Kapitel Eisen → Eisenaxt
+    if (kapitel("oetzi") && z.axt < 2){ z.axt = 2; melden(t("axt-neu", {axt:t("axt.2"), faktor:"2"}), "gut"); }
+    if (z.epoche >= 2 && kapitel("eisen") && z.axt < 4){ z.axt = 4; melden(t("axt-neu", {axt:t("axt.4"), faktor:"3"}), "gut"); }
+    z.zeit += dt;
+  }
+
+  const pausiert = () => document.visibilityState !== "visible" || !document.getElementById("einst")?.hidden ||
+    !document.getElementById("lupe")?.hidden || !document.getElementById("schleier")?.hidden || !ebene.querySelector(".sd-zeitsprung").hidden;
+  let letzte = performance.now(), sicherung = 0;
+  setInterval(() => {
+    const jetzt = performance.now(), dt = Math.min(1, (jetzt - letzte) / 1000);
+    letzte = jetzt;
+    if (besuch && !(typeof spielAktiv !== "undefined" && spielAktiv && S && S.siedlung)) besuch = false;
+    const aktiv = typeof spielAktiv !== "undefined" && spielAktiv && S && S.siedlung && (besuch || (S.siedlung.aktiv && !S.siedlung.fertig));
+    if (!ebene) ebeneBauen();
+    if (ebene.hidden === aktiv){ ebene.hidden = !aktiv; document.body.classList.toggle("siedlung-auf", aktiv); gezeichnet = ""; panelStand = ""; aufgabeStand = ""; lebenStand = ""; }
+    if (!aktiv) return;
+    if (typeof tempo !== "undefined" && tempo > 0) tempoSetzen(0);
+    if (!besuch && !pausiert()){ schritt(dt); wildZeit(dt); }
+    if (!pausiert()) voegel(dt);
+    alles(); ringeAktualisieren();
+    sicherung += dt;
+    if (!besuch && sicherung > 5){ sicherung = 0; speichern(); }
+  }, 250);
+
+  /* ---------- Start und Zeitsprung ---------- */
+  function starten(ab){
+    S.siedlung = neu();
+    if (ab === "bronzezeit") bronzezeitDorf();
+    auswahl = -1; warnung = {}; gezeichnet = ""; panelStand = ""; aufgabeStand = ""; lebenStand = "";
+    tempoSetzen(0); speichern();
+    ebeneBauen(); nameZeigen();
+  }
+  // Modus «Bronzezeit» (zweite Lektion): fertiges Dorf von rund 10 Leuten, Kupferbeil, Start bei «Weg zum Erz»
+  function bronzezeitDorf(){
+    const z = Z();
+    z.typ = [...z.typ].map((c, i) => "wdg".includes(c) && abstand(i, START) <= 2 ? "l" : c).join("");
+    const frei = () => [...erreicht()].filter(i => typ(i) === "l" && !geb(i)).sort((a, b) => abstand(a, START) - abstand(b, START) || a - b);
+    const amBach = frei().find(i => nachbarn(i).some(j => typ(j) === "b"));
+    if (amBach !== undefined) z.geb[amBach] = "brunnen";
+    for (const g of ["huette", "huette", "feld", "holzfaeller", "lager", "huette", "speicher", amBach === undefined ? "brunnen" : "stall"]){
+      const i = frei()[0]; if (i !== undefined) z.geb[i] = g;
+    }
+    Object.assign(z, {epoche:2, start:2, leute:10, maxLeute:10, axt:2, gefaellt:8, holz:80, wasser:40, nahrung:stufe().vorrat, jahr:0});
+  }
+  // Dorfname: beim Start und später über das Lagerfeuer änderbar (Vorschlag bleibt, wenn das Kind nichts eingibt)
+  // Alle Vorschläge als Knöpfe, zuunterst «Eigener Name …» mit Eingabefeld
+  let nameWahl = "";
+  function nameZeigen(){
+    const el = ebene.querySelector(".sd-zeitsprung"), z = Z(), eigen = !!z.name && !DORFNAMEN.includes(z.name);
+    nameWahl = eigen ? "" : (z.name || DORFNAMEN[0]);
+    el.innerHTML = `<div class="sd-zs-karte sd-name"><small>${epocheText()}</small><h2>${t("name-titel")}</h2><p>${t(Z().epoche >= 2 ? "name-text-2" : "name-text")}</p>
+      <div class="sd-namen" role="radiogroup" aria-label="${t("name-titel")}">${DORFNAMEN.map(n =>
+        `<button type="button" role="radio" data-sd-name="${n}" aria-checked="${n === nameWahl}">${n}</button>`).join("")}
+        <button type="button" role="radio" class="sd-eigen" data-sd-name="" aria-checked="${eigen}">${t("name-eigen")}</button></div>
+      <input type="text" maxlength="20" autocomplete="off" enterkeyhint="done" value="${eigen ? dorf() : ""}" placeholder="${t("name-platzhalter")}" aria-label="${t("name-eigen")}" ${eigen ? "" : "hidden"}>
+      <button type="button" class="sd-knopf" data-sd-tun="name-los">${t("name-los")}</button></div>`;
+    el.hidden = false;
+    const feld = el.querySelector("input");
+    feld.addEventListener("keydown", e => { if (e.key === "Enter") tun("name-los"); });
+    el.querySelector(".sd-namen").addEventListener("click", e => {
+      const b = e.target.closest("[data-sd-name]"); if (!b) return;
+      nameWahl = b.dataset.sdName;
+      el.querySelectorAll("[data-sd-name]").forEach(x => x.setAttribute("aria-checked", String(x === b)));
+      feld.hidden = !!nameWahl;
+      if (!nameWahl) feld.focus();
+    });
+  }
+  /* ---------- Fragen vor dem Zeitsprung ----------
+     Kurze Lernkontrolle zu dem, was das Kind im Dorf selbst erlebt hat. Falsch = Hinweis und nochmals,
+     kein Abzug. Gespeichert wird nur, ob die erste Wahl richtig war (fürs Zertifikat). */
+  const FRAGEN = {"1":3, "2":3};
+  let frage = null;
+  function fragenZeigen(ep, nr){
+    const el = ebene.querySelector(".sd-zeitsprung"), k = `frage.${ep}.${nr + 1}.`;
+    const wahl = ["a", "b", "c"].sort(() => Math.random() - .5);
+    frage = {ep, nr, erst:true};
+    el.innerHTML = `<div class="sd-zs-karte sd-frage"><small>${t("frage-kopf", {nr:nr + 1, n:FRAGEN[ep]})}</small><h2>${t(k + "f")}</h2>
+      <div class="sd-wahl">${wahl.map(w => `<button type="button" data-sd-tun="antwort" data-wert="${w}">${t(k + w)}</button>`).join("")}</div>
+      <p class="sd-rueck" aria-live="polite"></p></div>`;
+    el.hidden = false;
+  }
+  function antworten(w){
+    if (!frage) return;
+    const el = ebene.querySelector(".sd-zeitsprung"), k = `frage.${frage.ep}.${frage.nr + 1}.`, rueck = el.querySelector(".sd-rueck");
+    const z = Z(), richtig = w === "a";
+    if (frage.erst){
+      z.fragen = z.fragen || {};
+      (z.fragen[frage.ep] = z.fragen[frage.ep] || [])[frage.nr] = richtig;
+      frage.erst = false;
+    }
+    const b = el.querySelector(`[data-wert="${w}"]`);
+    if (!richtig){
+      b.disabled = true; b.classList.add("falsch");
+      rueck.innerHTML = `<b>${t("frage-falsch")}</b> ${t(k + "h")}`;
+      return;
+    }
+    el.querySelectorAll(".sd-wahl button").forEach(x => { x.disabled = true; });
+    b.classList.add("richtig");
+    rueck.innerHTML = `<b>${t("frage-richtig")}</b> ${t(k + "e")}`;
+    rueck.insertAdjacentHTML("afterend", `<button type="button" class="sd-knopf" data-sd-tun="frage-weiter">${t("frage-weiter")}</button>`);
+    window.__erzweltErfolgFeier?.kaufTon?.();
+    speichern();
+  }
+  /* ---------- Bilder der Zeitsprünge (eigene SVG) ---------- */
+  const ZS_BILD = {
+    // Steinzeit → Bronzezeit: Berg mit grünem Erz, Schmelzofen mit Glut, Kupfer + Zinn = Bronze
+    bronzezeit:`<svg class="sd-zs-bild" viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Schmelzofen am Berg mit grünem Erz; Kupfer und Zinn ergeben Bronze">
+      <defs><linearGradient id="zs1-himmel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fbfd3"/><stop offset=".75" stop-color="#f3d9a6"/></linearGradient>
+        <radialGradient id="zs1-glut" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe27a"/><stop offset=".55" stop-color="#ff8a2e"/><stop offset="1" stop-color="#ff8a2e" stop-opacity="0"/></radialGradient>
+        <linearGradient id="zs1-bronze" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0b46a"/><stop offset=".5" stop-color="#c9823e"/><stop offset="1" stop-color="#8f5524"/></linearGradient></defs>
+      <rect width="320" height="160" fill="url(#zs1-himmel)"/>
+      <circle cx="262" cy="46" r="17" fill="#ffe7a8"/><circle cx="262" cy="46" r="26" fill="#ffe7a8" opacity=".35"/>
+      <path d="M0 92 L48 44 L82 74 L122 30 L168 82 L206 52 L250 92Z" fill="#8d969b"/>
+      <path d="M48 44 L60 56 L52 58 L42 52Z M122 30 L136 46 L126 48 L112 42Z" fill="#f6f9fb"/>
+      <path d="M150 92 L214 34 L286 92Z" fill="#7d868b"/><path d="M214 34 L228 48 L216 50 L202 46Z" fill="#f6f9fb"/>
+      <g fill="#2fae74" stroke="#0d4a2c" stroke-width="1"><path d="M232 74 l6 -9 l6 9 l-6 6Z"/><path d="M246 80 l4 -7 l5 7 l-5 5Z"/><path d="M222 82 l4 -6 l4 6 l-4 4Z"/></g>
+      <path d="M0 96 Q80 80 160 92 T320 90 V160 H0Z" fill="#86b552"/>
+      <path d="M0 118 Q90 104 180 116 T320 112 V160 H0Z" fill="#c9ab6e"/>
+      <g transform="translate(36 70)"><path d="M0 34 V16 L22 2 L44 16 V34Z" fill="#b98557"/><path d="M-6 18 L22 -2 L50 18 L44 20 L22 5 L0 20Z" fill="#d4a64a"/><rect x="17" y="21" width="10" height="13" fill="#3d2614"/></g>
+      <g class="sd-zs-rauch" fill="#eef2f4"><circle cx="152" cy="40" r="6"/><circle cx="158" cy="30" r="8" opacity=".8"/><circle cx="150" cy="18" r="9" opacity=".55"/></g>
+      <g transform="translate(130 56)">
+        <circle class="sd-zs-flamme" cx="22" cy="2" r="16" fill="url(#zs1-glut)"/>
+        <path d="M6 58 L10 6 H34 L38 58Z" fill="#b5683a"/><path d="M8 8 H36" stroke="#8a4a24" stroke-width="4"/>
+        <path d="M14 56 a8 8 0 0 1 16 0Z" fill="#ffb347"/>
+        <ellipse cx="-10" cy="52" rx="12" ry="6" fill="#a86b3c"/><path d="M0 51 H10" stroke="#8a4a24" stroke-width="3"/>
+      </g>
+      <g transform="translate(30 128)" font-family="inherit" font-weight="800" font-size="10" fill="#3d2a00">
+        <rect x="0" y="0" width="40" height="16" rx="3" fill="#cc7a45"/><path d="M4 3 H36" stroke="#f0a676" stroke-width="2"/>
+        <text x="20" y="28" text-anchor="middle">Kupfer</text>
+        <text x="58" y="13" text-anchor="middle" font-size="16">+</text>
+        <rect x="74" y="0" width="40" height="16" rx="3" fill="#aeb6bb"/><path d="M78 3 H110" stroke="#e3e9ec" stroke-width="2"/>
+        <text x="94" y="28" text-anchor="middle">Zinn</text>
+        <text x="132" y="13" text-anchor="middle" font-size="16">=</text>
+      </g>
+      <g transform="translate(184 104)" class="sd-zs-glanz">
+        <path d="M6 30 L40 0 L48 8 L14 38Z" fill="#7a5530"/>
+        <path d="M30 -8 C46 -10 58 0 56 16 C52 10 44 8 38 10 Z" fill="url(#zs1-bronze)" stroke="#6b3f18" stroke-width="1.2"/>
+        <text x="30" y="52" text-anchor="middle" font-family="inherit" font-weight="800" font-size="10" fill="#3d2a00">Bronze</text>
+      </g>
+    </svg>`,
+    // Bronzezeit → Gegenwart: Dorf, Zeitlinie über 2800 Jahre, Stadt mit Fabrik und Smartphone
+    gegenwart:`<svg class="sd-zs-bild" viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Vom Dorf der Bronzezeit über eine lange Zeitlinie zur Stadt mit Fabrik und Smartphone">
+      <defs><linearGradient id="zs2-himmel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f3d9a6"/><stop offset=".55" stop-color="#b9d3dc"/><stop offset="1" stop-color="#7fb2cf"/></linearGradient>
+        <linearGradient id="zs2-schirm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f6f9a"/><stop offset="1" stop-color="#0b3648"/></linearGradient></defs>
+      <rect width="320" height="160" fill="url(#zs2-himmel)"/>
+      <path d="M0 112 Q70 100 140 110 T320 104 V160 H0Z" fill="#86b552"/>
+      <path d="M180 108 Q250 100 320 104 V160 H180Z" fill="#9aa3a8" opacity=".55"/>
+      <g transform="translate(14 76)">
+        <g><path d="M0 34 V18 L18 6 L36 18 V34Z" fill="#b98557"/><path d="M-5 20 L18 2 L41 20 L36 22 L18 9 L0 22Z" fill="#d4a64a"/><rect x="14" y="23" width="8" height="11" fill="#3d2614"/></g>
+        <g transform="translate(40 10) scale(.8)"><path d="M0 34 V18 L18 6 L36 18 V34Z" fill="#9c6b3e"/><path d="M-5 20 L18 2 L41 20 L36 22 L18 9 L0 22Z" fill="#d4a64a"/></g>
+        <path d="M70 34 a10 10 0 0 1 20 -2 L86 34Z" fill="#b5683a"/>
+        <g class="sd-zs-rauch" fill="#eef2f4"><circle cx="80" cy="18" r="4"/><circle cx="84" cy="9" r="5" opacity=".7"/></g>
+      </g>
+      <path d="M58 132 C110 124 130 144 176 134 S236 124 262 130" fill="none" stroke="#fffaf0" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 11"/>
+      <g fill="#3d2a00" font-family="inherit" font-weight="800" font-size="10" text-anchor="middle">
+        <circle cx="58" cy="132" r="5" fill="#cc7a45"/><text x="58" y="150">vor 4000 J.</text>
+        <circle cx="262" cy="130" r="5" fill="#1a8dc3"/><text x="262" y="150">heute</text>
+      </g>
+      <g transform="translate(150 34)" fill="#5f7480">
+        <rect x="0" y="40" width="22" height="46"/><rect x="26" y="20" width="26" height="66" fill="#4d6470"/><rect x="56" y="34" width="20" height="52"/>
+        <rect x="80" y="50" width="34" height="36" fill="#6f777c"/><rect x="88" y="26" width="7" height="26" fill="#6f777c"/><rect x="100" y="32" width="6" height="20" fill="#6f777c"/>
+        <g fill="#ffe7a8"><rect x="4" y="46" width="4" height="4"/><rect x="12" y="56" width="4" height="4"/><rect x="31" y="26" width="4" height="4"/><rect x="41" y="38" width="4" height="4"/><rect x="31" y="52" width="4" height="4"/><rect x="60" y="42" width="4" height="4"/><rect x="66" y="60" width="4" height="4"/></g>
+        <g class="sd-zs-rauch" fill="#dfe6ea"><circle cx="92" cy="18" r="5"/><circle cx="97" cy="8" r="7" opacity=".7"/></g>
+      </g>
+      <g transform="translate(272 54)" class="sd-zs-glanz">
+        <rect x="0" y="0" width="38" height="70" rx="7" fill="#192f36"/><rect x="3" y="6" width="32" height="56" rx="3" fill="url(#zs2-schirm)"/>
+        <circle cx="12" cy="18" r="4.5" fill="#cc7a45"/><circle cx="26" cy="18" r="4.5" fill="#aeb6bb"/><circle cx="12" cy="32" r="4.5" fill="#d9dfe3"/><circle cx="26" cy="32" r="4.5" fill="#f5b73d"/><circle cx="12" cy="46" r="4.5" fill="#2fae74"/><circle cx="26" cy="46" r="4.5" fill="#8a6fd1"/>
+        <rect x="14" y="64" width="10" height="2" rx="1" fill="#5f7480"/>
+      </g>
+      <text x="160" y="154" text-anchor="middle" font-family="inherit" font-weight="800" font-size="11" fill="#fffaf0" stroke="#3d2a00" stroke-width="3" paint-order="stroke">2800 Jahre</text>
+    </svg>`
+  };
+  /* ---------- Zeitreise: Zeitstrahl mit hochzählender Jahreszahl vor der Zeitsprung-Karte ----------
+     Jahre negativ = v. Chr. Meilensteine (Schweiz/Europa): Ötzi um 3300 v. Chr., ältestes Rad (Laibacher Moor) um 3100 v. Chr.,
+     Bronze ab etwa 2200 v. Chr.; Eisen ab etwa 800 v. Chr., Römer in den Alpen 15 v. Chr., Buchdruck um 1450,
+     Dampfmaschine 1769 (James Watt), Smartphones mit Touchscreen ab 2007. */
+  const ZR_IKON = {
+    beil:`<path d="M5 19 L15 7" stroke="#7a5530" stroke-width="2.6" stroke-linecap="round"/><path d="M12 3 L20 7 L17 12 L10 8Z" fill="#9aa3a8"/>`,
+    rad:`<circle cx="12" cy="12" r="8" fill="none" stroke="#9c6b3e" stroke-width="2.6"/><circle cx="12" cy="12" r="2.4" fill="#9c6b3e"/><path d="M12 4 V20 M4 12 H20" stroke="#9c6b3e" stroke-width="1.6"/>`,
+    bronze:`<path d="M5 19 L14 8" stroke="#7a5530" stroke-width="2.6" stroke-linecap="round"/><path d="M11 3 C18 2 22 7 21 13 C19 10 16 9 14 10Z" fill="#d08a3e"/>`,
+    eisen:`<path d="M5 19 L14 8" stroke="#5a3a1c" stroke-width="2.6" stroke-linecap="round"/><path d="M11 3 C18 2 22 7 21 13 C19 10 16 9 14 10Z" fill="#6f777c"/>`,
+    roemer:`<path d="M5 15 C5 8 9 5 12 5 C15 5 19 8 19 15Z" fill="#c9a24a"/><path d="M12 2 C15 2 17 4 17 6 H7 C7 4 9 2 12 2Z" fill="#c9473f"/><rect x="5" y="15" width="14" height="3" rx="1" fill="#8a6a2a"/>`,
+    buch:`<path d="M3 6 C7 4 10 5 12 7 C14 5 17 4 21 6 V19 C17 17 14 18 12 20 C10 18 7 17 3 19Z" fill="#e8e1cf" stroke="#7a6a55" stroke-width="1.4"/><path d="M12 7 V20" stroke="#7a6a55" stroke-width="1.4"/>`,
+    dampf:`<rect x="4" y="11" width="13" height="8" rx="2" fill="#5f7480"/><rect x="14" y="6" width="4" height="7" fill="#5f7480"/><circle cx="17" cy="4" r="2.2" fill="#dfe6ea"/><circle cx="20" cy="2.5" r="1.6" fill="#dfe6ea"/><circle cx="8" cy="20" r="2" fill="#192f36"/><circle cx="14" cy="20" r="2" fill="#192f36"/>`,
+    handy:`<rect x="6" y="2" width="12" height="20" rx="2.5" fill="#192f36"/><rect x="7.5" y="4.5" width="9" height="14" rx="1" fill="#1f8ac0"/><circle cx="10" cy="8" r="1.3" fill="#cc7a45"/><circle cx="14" cy="8" r="1.3" fill="#f5b73d"/><circle cx="10" cy="12" r="1.3" fill="#2fae74"/><circle cx="14" cy="12" r="1.3" fill="#d9dfe3"/>`,
+    dorf:`<path d="M3 20 V12 L12 5 L21 12 V20Z" fill="#b98557"/><path d="M1 13 L12 3 L23 13 L20 14 L12 7 L4 14Z" fill="#d4a64a"/><rect x="10" y="14" width="4" height="6" fill="#3d2614"/>`
+  };
+  const ZEITREISE = {
+    bronzezeit:{von:-3300, bis:-2200, farben:["#1c3a2c", "#4a3418"], stationen:[[-3300, "beil", "zr.oetzi"], [-3100, "rad", "zr.rad"], [-2200, "bronze", "zr.bronze"]]},
+    gegenwart:{von:-800, bis:2026, farben:["#4a3418", "#0d3550"], stationen:[[-800, "eisen", "zr.eisen"], [-15, "roemer", "zr.roemer"], [1450, "buch", "zr.buch"], [1769, "dampf", "zr.dampf"], [2007, "handy", "zr.handy"]]}
+  };
+  const jahrText = j => j < 0 ? t("zr.vchr", {n:Math.round(-j)}) : j >= 2026 ? t("zr.jetzt") : String(Math.round(j));
+  // Grobe Zeitalter (Schweiz): Jungsteinzeit, Bronzezeit ab ~2200 v. Chr., Eisenzeit ab ~800 v. Chr., Römerzeit ab 15 v. Chr., Mittelalter ab ~500, Neuzeit ab ~1500
+  const zeitalter = j => t(j < -2200 ? "zr.alter.stein" : j < -800 ? "zr.alter.bronze" : j < -15 ? "zr.alter.eisen" : j < 500 ? "zr.alter.roemer" : j < 1500 ? "zr.alter.mittel" : j < 2000 ? "zr.alter.neu" : "zr.alter.heute");
+  let zeitreiseUhr = 0;
+  function zeitreise(art, danach){
+    const r = ZEITREISE[art], el = ebene.querySelector(".sd-zeitsprung");
+    const ruhig = (typeof OPT !== "undefined" && OPT.anim === 0) || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (!r || ruhig){ danach(); return; }
+    // Stationen gleichmässig auf dem Strahl; die Jahreszahl läuft je Abschnitt verschieden schnell
+    const jahre = r.stationen.map(s => s[0]); if (jahre[0] > r.von) jahre.unshift(r.von); if (jahre[jahre.length - 1] < r.bis) jahre.push(r.bis);
+    const xs = jahre.map((_, k) => 13 + 74 * k / (jahre.length - 1));
+    const zwischen = (a, w, v) => { for (let k = 1; k < a.length; k++) if (v <= a[k] || k === a.length - 1){ const f = (v - a[k - 1]) / (a[k] - a[k - 1] || 1); return w[k - 1] + (w[k] - w[k - 1]) * Math.max(0, Math.min(1, f)); } return w[0]; };
+    const x = j => zwischen(jahre, xs, j), jahrBei = xx => zwischen(xs, jahre, xx);
+    el.innerHTML = `<div class="sd-zr" style="--zr-a:${r.farben[0]};--zr-b:${r.farben[1]}" role="img" aria-label="${t("zr.titel")}: ${jahrText(r.von)} – ${jahrText(r.bis)}">
+      <small class="sd-zr-titel">${t("zr.titel")}</small><b class="sd-zr-jahr">${jahrText(r.von)}</b><span class="sd-zr-alter">${zeitalter(r.von)}</span>
+      <div class="sd-zr-strahl"><i class="sd-zr-linie"></i><i class="sd-zr-fuell"></i>
+        ${r.stationen.map(([j, ikon, text], k) => `<span class="sd-zr-station${k % 2 ? " unten" : ""}" data-j="${j}" style="left:${x(j).toFixed(1)}%"><svg viewBox="0 0 24 24" aria-hidden="true">${ZR_IKON[ikon]}</svg><em>${jahrText(j)}</em><small>${t(text)}</small></span>`).join("")}
+        <span class="sd-zr-du" style="left:${x(r.von).toFixed(1)}%"><i></i><small>${t("zr.du")}</small></span></div>
+      <button type="button" class="sd-zr-weiter">${t("zr.ueberspringen")}</button></div>`;
+    el.hidden = false;
+    const alter = el.querySelector(".sd-zr-alter"), jahr = el.querySelector(".sd-zr-jahr"), du = el.querySelector(".sd-zr-du"), fuell = el.querySelector(".sd-zr-fuell"), box = el.querySelector(".sd-zr");
+    const stationen = [...el.querySelectorAll(".sd-zr-station")];
+    const dauer = 4200, start = performance.now();
+    let fertig = false;
+    const ende = () => { if (fertig) return; fertig = true; cancelAnimationFrame(zeitreiseUhr); el.onclick = null; danach(); };
+    const schritt = jetzt => {
+      if (fertig) return;
+      const p = Math.min(1, (jetzt - start - 500) / dauer), e = p <= 0 ? 0 : p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      const xx = 13 + 74 * e, j = jahrBei(xx);
+      jahr.textContent = jahrText(j);
+      du.style.left = xx.toFixed(2) + "%"; fuell.style.width = (xx - 13).toFixed(2) + "%"; alter.textContent = zeitalter(j);
+      box.style.setProperty("--zr-t", e.toFixed(3));
+      for (const s of stationen) if (!s.classList.contains("da") && xx >= parseFloat(s.style.left) - .2){ s.classList.add("da"); window.__erzweltErfolgFeier?.kaufTon?.(); }
+      if (p < 1) zeitreiseUhr = requestAnimationFrame(schritt);
+      else { box.classList.add("angekommen"); setTimeout(ende, 1100); }
+    };
+    zeitreiseUhr = requestAnimationFrame(schritt);
+    el.onclick = ende;
+  }
+  function zeitsprungZeigen(art){
+    const el = ebene.querySelector(".sd-zeitsprung");
+    codeMerken(art === "bronzezeit" ? "bronzezeit" : "gegenwart");
+    zeitreise(art === "bronzezeit" ? "bronzezeit" : "gegenwart", () => zeitsprungKarte(art));
+  }
+  function zeitsprungKarte(art){
+    const el = ebene.querySelector(".sd-zeitsprung");
+    el.innerHTML = art === "bronzezeit"
+      ? `<div class="sd-zs-karte">${ZS_BILD.bronzezeit}<small>${t("zeit.2")}</small><h2>${t("bronzezeit-titel")}</h2><p>${t("bronzezeit-text")}</p>
+        ${codeKarte("bronzezeit")}<button type="button" class="sd-knopf" data-sd-tun="bronzezeit-los">${t("bronzezeit-los")}</button></div>`
+      : `<div class="sd-zs-karte">${ZS_BILD.gegenwart}<small>${Z().axt >= 4 ? t("zeit.3") : epocheText()}</small><h2>${t("zeitsprung-titel")}</h2><p class="sd-vergleich">${t("zeitsprung-text")}</p>
+        ${hortBarren() ? `<p class="sd-hort">${IKON.barren}<span>${t("hortfund", {n:hortBarren(), betrag:chf(hortBarren() * WERTE.hortCHF)})}</span></p>` : ""}
+        ${codeKarte("gegenwart")}<button type="button" class="sd-knopf" data-sd-tun="gegenwart">${t("zeitsprung-los")}</button></div>`;
+    el.hidden = false;
+  }
+  const hortBarren = () => Math.min(WERTE.hortMax, Z().barren || 0);
+  function beenden(){
+    const z = Z(), hort = hortBarren();
+    // Hortfund: übrige Barren vergraben, Jahrtausende später verkauft ein Museum sie für die Firma
+    if (hort){ S.kasse += hort * WERTE.hortCHF; z.hort = hort; z.barren = 0; }
+    z.fertig = true; z.aktiv = false;
+    S.nebel = {offen:["europa"], unterwegs:null};   // Epoche 3: Start in Europa, Rest unter Nebel (nebel.js)
+    ebene.querySelector(".sd-zeitsprung").hidden = true;
+    ebene.hidden = true; document.body.classList.remove("siedlung-auf");
+    speichern(); tempoSetzen(1); zeichnen();
+    window.__erzweltNebel?.zeichnen();
+    setTimeout(() => window.__erzweltNebel?.europaZeigen(), 50);
+    // Kein eigenes Firma-Intro nach dem Zeitsprung: die Zeitsprung-Karte hat es schon erklärt (das Intro bleibt
+    // über «Intro erneut ansehen» erreichbar)
+    try { metaLaden(); META.bilderIntroGesehen = true; metaSpeichern(); } catch (e) {}
+  }
+
+  /* ---------- Dorf besuchen (zwischen den Zeiten) ----------
+     Nach dem Zeitsprung lässt sich die Siedlung im Wissen → Geschichte wieder anschauen.
+     Nur Besuch: die Siedlung läuft nicht weiter, die Gegenwart steht still, nichts wird gespeichert. */
+  function besuchStart(){
+    if (!S?.siedlung?.fertig) return;
+    besuchTempo = typeof tempo !== "undefined" && tempo > 0 ? tempo : 1;
+    besuch = true; heute = false; auswahl = -1; wild = null;
+    if (ebene){ ebene.querySelector(".sd-meldung").hidden = true; clearTimeout(meldungUhr); meldeSchlange.length = 0; }
+    gezeichnet = ""; panelStand = ""; aufgabeStand = ""; lebenStand = "";
+    tempoSetzen(0);
+  }
+  function besuchEnde(){
+    besuch = false; heute = false; gezeichnet = "";
+    ebene.hidden = true; document.body.classList.remove("siedlung-auf");
+    tempoSetzen(besuchTempo); zeichnen();
+  }
+  document.addEventListener("click", e => { if (e.target.closest?.("[data-sd-besuch]")) besuchStart(); });
+  const seitenTeile = window.__erzweltSeitenTeile ||= {};
+  if (typeof seitenTeile.geschichte === "function"){
+    const altGeschichte = seitenTeile.geschichte;
+    seitenTeile.geschichte = html => {
+      const out = altGeschichte(html);
+      if (!S?.siedlung?.fertig) return out;
+      const knopf = `<button type="button" class="gs-kapitel sd-besuch-knopf" data-sd-besuch><svg class="gs-mini" viewBox="-30 -14 60 28" aria-hidden="true">
+          <rect x="-30" y="-14" width="60" height="28" fill="#5c9a45"/><rect x="-30" y="4" width="60" height="10" fill="#dcc690"/>
+          <path d="M-24 8 L-15 -6 L-6 8Z" fill="#d6a54e"/><rect x="-21" y="3" width="12" height="6" fill="#b07b4a"/><rect x="-16.5" y="4" width="3" height="5" fill="#5a3a1c"/>
+          <path d="M4 9 L10 9 M5 7 L9 10" stroke="#6b4a2b" stroke-width="1.6"/><path d="M7 -3 C10 1 11 4 8 7 C7 5 6 5 5 7 C3 4 4 1 7 -3Z" fill="#f08c2e"/>
+          <path d="M20 -9 L26 3 H14Z" fill="#2c5e2a"/><rect x="19" y="3" width="2" height="4" fill="#6b4a2b"/></svg>
+        <span class="gs-zeit">${epocheText()}</span><b>${t("besuch-knopf")}</b><span class="gs-zeit">${t("besuch-unter")}</span></button>`;
+      return out.replace('<div class="gs-liste">', '<div class="gs-liste">' + knopf);
+    };
+  }
+
+  /* Codes wie bei alten Gameboy-Spielen (Matty, 29.11.2026): Wer eine Zeit abschliesst, bekommt einen
+     5-stelligen Code. Damit beginnt ein neues Spiel direkt in der nächsten Zeit. Ohne Code: immer Steinzeit.
+     Codes ohne verwechselbare Zeichen (kein O/0, I/1). */
+  const CODES = {bronzezeit:"BZ7KQ", gegenwart:"GW4XR"};
+  const codeVon = eingabe => { const c = String(eingabe || "").toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/O/g, "0").replace(/I/g, "1");
+    return Object.keys(CODES).find(k => CODES[k].replace(/O/g, "0").replace(/I/g, "1") === c) || null; };
+  function codeMerken(art){
+    if (typeof META === "undefined") return;
+    META.codes = {...(META.codes || {}), [art]:true}; metaSpeichern?.();
+  }
+  const codeKarte = art => `<p class="sd-code-karte"><span>${t("code-bekommen", {zeit:t("start-" + art)})}</span><b>${CODES[art]}</b><small>${t("code-erklaerung", {zeit:t("start-" + art)})}</small></p>`;
+  let startWahl = "steinzeit";
+  if (typeof schwierigkeitZeigen === "function"){
+    const alt = schwierigkeitZeigen;
+    schwierigkeitZeigen = function(){
+      const out = alt.apply(this, arguments);
+      const wahlen = document.getElementById("d-wahlen");
+      if (!wahlen) return out;
+      startWahl = "steinzeit";
+      // Code eingeben (zugeklappt): ohne Code beginnt jede Geschichte in der Steinzeit
+      const box = document.createElement("details");
+      box.className = "sd-startwahl sd-code";
+      const bekannt = Object.keys(CODES).filter(k => (typeof META !== "undefined" && META.codes || {})[k]);
+      box.innerHTML = `<summary>${t("code-titel")}</summary>
+        <div class="sd-code-zeile"><input type="text" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${t("code-feld")}" placeholder="·····">
+          <button type="button" class="sd-knopf sd-code-einloesen">${t("code-einloesen")}</button></div>
+        <p class="sd-code-info" aria-live="polite">${bekannt.length ? t("code-deine", {liste:bekannt.map(k => t("start-" + k) + " " + CODES[k]).join(" · ")}) : t("code-hinweis")}</p>`;
+      const feld = box.querySelector("input"), info = box.querySelector(".sd-code-info");
+      const einloesen = () => {
+        const art = codeVon(feld.value);
+        if (!art){ info.innerHTML = `<span class="sd-code-falsch">${t("code-falsch")}</span>`; feld.animate?.([{transform:"translateX(0)"}, {transform:"translateX(-6px)"}, {transform:"translateX(6px)"}, {transform:"translateX(0)"}], 260); return; }
+        startWahl = art; codeMerken(art);
+        info.innerHTML = `<span class="sd-code-ok">${t("code-ok", {zeit:t("start-" + art)})}</span> <button type="button" class="sd-code-zurueck" data-sd-start="steinzeit">${t("code-doch-steinzeit")}</button>`;
+      };
+      box.querySelector(".sd-code-einloesen").addEventListener("click", einloesen);
+      feld.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); einloesen(); } });
+      box.addEventListener("click", e => { if (e.target.closest("[data-sd-start='steinzeit']")){ startWahl = "steinzeit"; feld.value = ""; info.textContent = t("code-hinweis"); } });
+      wahlen.append(box);
+      for (const b of wahlen.querySelectorAll(".wahl.schwierigkeit")){
+        const klick = b.onclick;
+        if (klick) b.onclick = function(){ const r = klick.apply(this, arguments); document.body.classList.remove("vor-start");
+          if (startWahl !== "gegenwart") starten(startWahl); else if (typeof firmaIntroZeigen === "function") firmaIntroZeigen(); return r; };
+      }
+      return out;
+    };
+  }
+
+  /* ---------- Spielstand prüfen (Import) ---------- */
+  const zahlOk = (n, a, b) => typeof n === "number" && Number.isFinite(n) && n >= a && n <= b;
+  function pruefen(x){
+    if (!x || typeof x !== "object" || Array.isArray(x)) return false;
+    if (typeof x.typ !== "string" || x.typ.length !== N || [...x.typ].some(c => !TYPEN.includes(c))) return false;
+    if (!x.geb || typeof x.geb !== "object" || Object.entries(x.geb).some(([i, g]) => !/^\d+$/.test(i) || +i >= N || !GEBAEUDE.includes(g))) return false;
+    if (!x.arbeit || typeof x.arbeit !== "object" || Object.entries(x.arbeit).some(([i, n]) => !/^\d+$/.test(i) || +i >= N || !zahlOk(n, 0, 100))) return false;
+    if (!Array.isArray(x.liste) || x.liste.length > N || x.liste.some(i => !Number.isInteger(i) || i < 0 || i >= N)) return false;
+    for (const k of ["holz", "wasser", "nahrung", "erz", "kupfer", "zinn", "bronze"]) if (!zahlOk(x[k], 0, WERTE.max)) return false;
+    if (!zahlOk(x.bronzeGesamt, 0, 1e6) || !zahlOk(x.handel, 0, 100)) return false;
+    if (!Number.isInteger(x.leute) || x.leute < 0 || x.leute > 200 || !Number.isInteger(x.maxLeute) || x.maxLeute > 200) return false;
+    if (!Number.isInteger(x.axt) || x.axt < 0 || x.axt >= WERTE.axt.length) return false;
+    if (!zahlOk(x.wachsen, 0, 100) || !zahlOk(x.zeit, 0, 1e7) || !Number.isInteger(x.gefaellt) || x.gefaellt < 0) return false;
+    if (x.jahr !== undefined && !zahlOk(x.jahr, 0, 1e7)) return false;
+    if (x.upg !== undefined && (!x.upg || typeof x.upg !== "object" || Array.isArray(x.upg) || Object.entries(x.upg).some(([k, v]) => !UPG.some(u => u.id === k) || v !== true))) return false;
+    if (x.erkundet !== undefined && (!Array.isArray(x.erkundet) || x.erkundet.length > N || x.erkundet.some(i => !Number.isInteger(i) || i < 0 || i >= N))) return false;
+    if (x.kunde !== undefined && x.kunde !== null && (typeof x.kunde !== "object" || !Number.isInteger(x.kunde.ziel) || x.kunde.ziel < 0 || x.kunde.ziel >= N || !zahlOk(x.kunde.rest, -5, 60))) return false;
+    if (x.nuss !== undefined && (!x.nuss || typeof x.nuss !== "object" || Array.isArray(x.nuss) || Object.entries(x.nuss).some(([i, n]) => !/^\d+$/.test(i) || +i >= N || !zahlOk(n, 0, 1e7)))) return false;
+    if (x.namen !== undefined && (!Array.isArray(x.namen) || x.namen.length > 200 || x.namen.some(n => !LEUTE_NAMEN.includes(n)))) return false;
+    if (x.name !== undefined && (typeof x.name !== "string" || x.name.length > 24 || nameSauber(x.name) !== x.name)) return false;
+    if (x.start !== undefined && ![1, 2].includes(x.start)) return false;
+    for (const k of ["barren", "barrenGesamt", "hort", "eingeladen"]) if (x[k] !== undefined && (!Number.isInteger(x[k]) || x[k] < 0 || x[k] > 1e6)) return false;
+    if (x.fragen !== undefined && (!x.fragen || typeof x.fragen !== "object" || Array.isArray(x.fragen) ||
+      Object.entries(x.fragen).some(([ep, l]) => !["1", "2"].includes(ep) || !Array.isArray(l) || l.length > 5 || l.some(v => v !== null && typeof v !== "boolean")))) return false;
+    if (typeof x.aktiv !== "boolean" || typeof x.fertig !== "boolean" || ![1, 2].includes(x.epoche) || x.v !== VERSION || !Number.isInteger(x.seed)) return false;
+    return true;
+  }
+
+  /* ---------- Stil ---------- */
+  const stil = document.createElement("style");
+  stil.id = "erzwelt-siedlung-style";
+  stil.textContent = `
+    #siedlung{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 8px calc(env(safe-area-inset-bottom) + 8px);
+      background:radial-gradient(120% 70% at 50% 0%,#2f5b3f 0%,#173528 55%,#0f2620 100%);color:#fff;overflow:hidden}
+    #siedlung[hidden],.sd-metall[hidden],.sd-metall .sd-wert[hidden]{display:none}
+    /* Breite Bildschirme: wie auf dem Handy, mittig */
+    #siedlung > *:not(.sd-zeitsprung){width:100%;max-width:640px;margin-left:auto;margin-right:auto}
+    body.siedlung-auf #toasts,body.siedlung-auf #quest{visibility:hidden}
+    .sd-kopf{display:flex;align-items:center;gap:6px}
+    .sd-werte{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+    .sd-wert{display:flex;align-items:center;justify-content:center;gap:4px;min-height:40px;border-radius:12px;background:#0b3648cc;border:1px solid #ffffff26;
+      font-family:"Baloo 2",sans-serif;font-weight:800;font-size:calc(15px*var(--fs,1));font-variant-numeric:tabular-nums}
+    .sd-wert svg{width:22px;height:22px;flex:none}
+    .sd-wert.leer{background:#8f2c26e6;border-color:#ffb4ad;animation:sdPuls 1.2s ease-in-out infinite}
+    @keyframes sdPuls{50%{transform:scale(1.04)}}
+    .sd-einst{width:44px;height:44px;flex:none;border-radius:12px;border:1px solid #ffffff26;background:#0b3648cc;color:#fff;display:grid;place-items:center}
+    .sd-einst svg{width:22px;height:22px}
+    .sd-aufgabe{background:var(--papier,#fffaf0);color:#192f36;border-radius:16px;padding:9px 12px;box-shadow:0 4px 12px #0004}
+    .sd-aufgabe small{display:block;font-weight:800;color:#7a6a55;font-size:calc(12px*var(--fs,1))}
+    .sd-aufgabe p{margin:2px 0 0;font-weight:700;line-height:1.35;font-size:calc(14.5px*var(--fs,1))}
+    .sd-aufgabe .sd-knopf{margin-top:8px}
+    .sd-brett{position:relative;flex:1;min-height:0;display:grid;place-items:center;overflow:hidden}
+    .sd-brett > svg{width:100%;height:100%;max-height:100%;overflow:hidden;touch-action:manipulation}
+    .sd-brett > svg.sd-leben{position:absolute;inset:0;pointer-events:none;z-index:2}
+    .sd-bewohner{animation:sdBewohner 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+    .sd-bewohner.neu{animation:sdNeu .7s cubic-bezier(.2,1.4,.4,1) both,sdBewohner 2.2s ease-in-out .7s infinite}
+    @keyframes sdBewohner{50%{transform:translateY(-1px) rotate(2deg)}}
+    @keyframes sdNeu{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+    .sd-rauch1,.sd-rauch2{animation:sdRauch 3s ease-out infinite;transform-box:fill-box;transform-origin:center}
+    .sd-rauch2{animation-delay:1.5s}
+    @keyframes sdRauch{0%{opacity:0;transform:translate(0,0) scale(.6)}30%{opacity:.7}100%{opacity:0;transform:translate(2px,-9px) scale(1.4)}}
+    body[data-anim="0"] .sd-bewohner,body[data-anim="0"] .sd-rauch1,body[data-anim="0"] .sd-rauch2{animation:none}
+    @media(prefers-reduced-motion:reduce){.sd-bewohner,.sd-rauch1,.sd-rauch2{animation:none}}
+    .sd-feld{cursor:pointer}
+    .sd-feld .sd-rand{fill:none;stroke:#00000026;stroke-width:1}
+    .sd-feld.kann .sd-rand{stroke:#fff3c4;stroke-width:1.6;stroke-opacity:.75}
+    .sd-feld.gewaehlt .sd-rand{stroke:#f5b73d;stroke-width:3;stroke-opacity:1}
+    .sd-wild{animation:sdWild 1s ease-in-out infinite;transform-origin:0 6px}
+    @keyframes sdWild{50%{transform:translateY(-2px) scale(1.06)}}
+    .sd-flamme{transform-origin:0 4px;animation:sdFlamme 1.1s ease-in-out infinite}
+    @keyframes sdFlamme{0%,100%{transform:scale(1,1)}40%{transform:scale(.92,1.08)}70%{transform:scale(1.05,.95)}}
+    body[data-anim="0"] .sd-flamme,body[data-anim="0"] .sd-wild{animation:none}
+    @media(prefers-reduced-motion:reduce){.sd-flamme,.sd-wert.leer{animation:none}}
+    .sd-panel{position:relative;background:var(--papier,#fffaf0);color:#192f36;border-radius:16px;padding:10px 12px;min-height:92px;box-shadow:0 4px 12px #0004}
+    .sd-panel h3{margin:0 34px 6px 0;font-family:"Baloo 2",sans-serif;font-size:calc(16px*var(--fs,1));line-height:1.2}
+    .sd-panel p{margin:0 0 6px;font-weight:700;font-size:calc(14px*var(--fs,1));line-height:1.35}
+    .sd-panel .sd-klein{font-size:calc(12.5px*var(--fs,1));color:#5f5547}
+    .sd-panel .sd-warn{color:#a3322a}
+    .sd-zu{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:10px;border:0;background:#00000010;font-size:22px;line-height:1;color:#192f36}
+    .sd-knopf{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:12px;border:0;background:#f5b73d;color:#3d2a00;
+      font:800 calc(14.5px*var(--fs,1))/1.2 "Baloo 2",sans-serif;box-shadow:0 3px 0 #b8841f}
+    .sd-knopf.zweit{background:#ece5d6;color:#4f4437;box-shadow:0 3px 0 #cbbfa6}
+    .sd-knopf:disabled{opacity:.5}
+    .sd-bauen{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+    .sd-bauen.viele .sd-bau{min-height:70px;padding:4px 1px}
+    .sd-bauen.viele .sd-bau svg{width:30px;height:30px}
+    .sd-bauen.viele .sd-bau b{font-size:calc(11.5px*var(--fs,1))}
+    .sd-metall{flex:none;grid-template-columns:repeat(5,1fr)}
+    .sd-panel .sd-ertrag{color:#1d5a30}
+    .sd-leute{position:relative;overflow:hidden}
+    .sd-wachs{position:absolute;left:6px;right:6px;bottom:4px;height:4px;border-radius:3px;background:#ffffff26}
+    .sd-wachs > i{display:block;height:100%;width:0;border-radius:3px;background:#82e2b4;transition:width .25s linear}
+    .sd-leute.stopp .sd-wachs > i{background:#9aa4ab}
+    .sd-leute.freude{animation:sdFreude .9s ease-out}
+    @keyframes sdFreude{0%{transform:scale(1)}30%{transform:scale(1.18);background:#2f9e5fcc}100%{transform:scale(1)}}
+    .sd-panel .sd-wachs-info{color:#1d5a30;font-weight:800}
+    .sd-panel .sd-vorrat{color:#1d5a30;font-weight:800}
+    .sd-panel .sd-vorrat.stopp{color:#a35a0a}
+    .sd-wert.verdirbt{border-color:#f5b73d;box-shadow:inset 0 -3px 0 #f5b73d}
+    .sd-panel .sd-wachs-info.stopp{color:#a3322a}
+    .sd-dorfname{color:#8a5a0c}
+    .sd-zeitwahl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 2px}
+    .sd-zeitwahl button{min-height:40px;border-radius:12px;border:2px solid #e3d7bf;background:#fff;color:#192f36;font:inherit;font-weight:800}
+    .sd-zeitwahl button[aria-checked="true"]{border-color:#f5b73d;background:#fff6dc}
+    .sd-namen{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 8px}
+    .sd-namen button{min-height:44px;border-radius:12px;border:2px solid #e3d7bf;background:#fff;color:#192f36;font:inherit;font-weight:800}
+    .sd-namen button[aria-checked="true"]{border-color:#f5b73d;background:#fff6dc;box-shadow:0 0 0 2px #f5b73d55}
+    .sd-namen .sd-eigen{grid-column:1/-1;border-style:dashed}
+    .sd-name input[hidden]{display:none}
+    .sd-name input{width:100%;box-sizing:border-box;margin:4px 0 12px;padding:12px;border-radius:12px;border:2px solid #e3d7bf;font:inherit;font-size:calc(18px*var(--fs,1));font-weight:800;text-align:center;color:#192f36;background:#fff}
+    .sd-name input:focus{outline:none;border-color:#f5b73d;box-shadow:0 0 0 3px #f5b73d55}
+    .sd-abbau{display:block;margin:8px 0 0 auto;min-height:36px;padding:6px 12px;border-radius:10px;border:1.5px solid #d8cbb2;background:#fff;color:#6b5a44;font:inherit;font-size:calc(12.5px*var(--fs,1));font-weight:800}
+    .sd-abbau.frage{border-color:#c0473d;background:#fdece7;color:#8a3b28}
+    .sd-panel .sd-hat{color:#8a5a0c;font-weight:800}
+    .sd-upg{display:flex;align-items:center;gap:8px;margin-top:6px;padding:8px;border-radius:12px;background:#fff3d6;border:1px solid #f0d79a}
+    .sd-upg > div{flex:1;min-width:0;display:grid;gap:1px}
+    .sd-upg b{font-size:calc(13.5px*var(--fs,1));line-height:1.25}
+    .sd-upg small{font-size:calc(12px*var(--fs,1));line-height:1.3;color:#5f5547;font-weight:600}
+    .sd-upg small.sd-upg-wirkung{color:#1d5a30;font-weight:800}
+    .sd-upg .sd-knopf{flex:none;width:auto;margin:0;padding:8px 10px;font-size:calc(13px*var(--fs,1));white-space:nowrap}
+    .sd-metall .sd-wert{min-height:32px;font-size:calc(13.5px*var(--fs,1))}
+    .sd-metall .sd-wert svg{width:20px;height:20px}
+    .sd-glut{animation:sdGlut 1.4s ease-in-out infinite}
+    @keyframes sdGlut{50%{opacity:.55}}
+    .sd-panel:empty{display:none}
+    .sd-wert[role=button]{cursor:pointer}
+    .sd-bau{position:relative}
+    .sd-bau .sd-wozu{font-size:calc(11px*var(--fs,1));font-weight:700;color:#5f5547;line-height:1.15}
+    .sd-bau .sd-neu{position:absolute;top:-7px;right:-4px;font-style:normal;font-weight:900;font-size:calc(10.5px*var(--fs,1));background:#e2553f;color:#fff;border-radius:8px;padding:1px 6px;box-shadow:0 2px 4px #0004}
+    .sd-bau.sd-zeig:not(:disabled),.sd-aufgabe .sd-knopf:not(:disabled):not([data-sd-tun="besuch-ende"]){animation:sd-knopf-puls 1.2s ease-in-out infinite;animation-play-state:var(--bewegung,running)}
+    .sd-bau.sd-zeig:not(:disabled){border-color:#f5b73d;background:#fff6dc}
+    @keyframes sd-knopf-puls{0%,100%{box-shadow:0 0 0 0 #ffd23fcc}50%{box-shadow:0 0 0 7px #ffd23f00}}
+    .sd-zeiger-rand{animation:sd-zeig-rand 1.1s ease-in-out infinite;animation-play-state:var(--bewegung,running)}
+    @keyframes sd-zeig-rand{0%,100%{opacity:.35}50%{opacity:1}}
+    .sd-zeiger-pfeil{animation:sd-zeig-hops .55s ease-in-out infinite alternate;animation-play-state:var(--bewegung,running)}
+    @keyframes sd-zeig-hops{from{transform:translateY(-5px)}to{transform:translateY(0)}}
+    .sd-bau{display:grid;justify-items:center;gap:1px;padding:6px 2px;border-radius:12px;border:2px solid #e3d7bf;background:#fff;color:#192f36;font:inherit;min-height:84px}
+    .sd-bau svg{width:36px;height:36px}
+    .sd-bau b{font-size:calc(12.5px*var(--fs,1));line-height:1.1}
+    .sd-bau small{font-size:calc(11px*var(--fs,1));font-weight:700;color:#7a6a55;line-height:1.1;text-align:center}
+    .sd-bau:disabled{opacity:.55}
+    .sd-meldung{position:absolute;left:4px;right:4px;top:4px;z-index:3;padding:9px 12px;border-radius:12px;
+      background:#0b3648f2;color:#fff;font-weight:700;border-left:5px solid #f5b73d;box-shadow:0 4px 12px #0005;font-size:calc(14px*var(--fs,1))}
+    .sd-meldung.gut{border-left-color:#2fbe7e}
+    .sd-meldung.gut{top:auto;bottom:46px;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);border-left:0;border-radius:999px;
+      padding:7px 14px 7px 10px;background:#fffaf0f2;color:#1d5a30;box-shadow:0 4px 14px #0004;display:flex;align-items:center;gap:6px;animation:sd-toast .35s ease-out}
+    .sd-meldung.warn{background:#7d2620f2;border-left-color:#ffb4ad}
+    @keyframes sd-toast{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+    .sd-check-titel{margin:2px 0 4px!important;font-size:calc(12px*var(--fs,1))!important;color:#5f5547}
+    .sd-checks{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:6px}
+    .sd-check{display:grid;justify-items:center;gap:0;padding:5px 2px 4px;border-radius:10px;background:#e3f2e6;border:1.5px solid #9fd3ab;position:relative}
+    .sd-check svg{width:20px;height:20px}
+    .sd-check b{position:absolute;top:-6px;right:-4px;width:17px;height:17px;border-radius:50%;background:#2fbe7e;color:#fff;font-size:11px;line-height:17px;text-align:center}
+    .sd-check small{font-size:calc(10.5px*var(--fs,1));font-weight:800;color:#1d5a30;text-align:center;line-height:1.15}
+    .sd-check.nein{background:#fbe6e3;border-color:#eaa69e}
+    .sd-check.nein b{background:#d2483f}
+    .sd-check.nein small{color:#a3322a}
+    .sd-feuer-info{margin-top:4px!important}.sd-meldung.warn{border-left-color:#e0504a}
+    .sd-zeitsprung{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:#06202ef2}
+    .sd-zr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;overflow:hidden;
+      background:linear-gradient(160deg,color-mix(in srgb,var(--zr-a) calc((1 - var(--zr-t,0)) * 100%),var(--zr-b)),#06202e);animation:sdZeit .5s ease-out both}
+    .sd-zr-titel{font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#f5b73d;font-size:calc(13px*var(--fs,1))}
+    .sd-zr-jahr{font:800 clamp(38px,12vw,64px)/1 "Baloo 2",sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 4px 22px #0008;min-height:1.1em}
+    .sd-zr-strahl{position:relative;width:min(94%,620px);height:190px;margin-top:8px}
+    .sd-zr-linie,.sd-zr-fuell{position:absolute;left:13%;top:50%;height:4px;border-radius:2px;transform:translateY(-50%)}
+    .sd-zr-linie{right:13%;background:#ffffff33}
+    .sd-zr-alter{font-weight:800;font-size:calc(15px*var(--fs,1));color:#e8eef0;opacity:.85;min-height:1.2em}
+    .sd-zr-fuell{width:0;background:linear-gradient(90deg,#cc7a45,#f5b73d);box-shadow:0 0 12px #f5b73d99}
+    .sd-zr-station{position:absolute;top:50%;width:0;display:flex;flex-direction:column;align-items:center;opacity:.35;transition:opacity .3s}
+    .sd-zr-station svg{width:30px;height:30px;padding:5px;border-radius:50%;background:#0b3648;border:2px solid #ffffff55;transform:translate(0,-50%);flex:none;transition:transform .35s cubic-bezier(.3,1.6,.5,1),border-color .3s,background .3s}
+    .sd-zr-station em,.sd-zr-station small{position:absolute;white-space:nowrap;font-style:normal;text-align:center;transform:translateX(0)}
+    .sd-zr-station em{bottom:calc(50% + 26px);font-weight:800;font-size:calc(11.5px*var(--fs,1));color:#f5b73d}
+    .sd-zr-station small{bottom:calc(50% + 42px);font-weight:700;font-size:calc(11px*var(--fs,1));color:#e8eef0;max-width:110px;white-space:normal;line-height:1.15}
+    .sd-zr-station.unten em{bottom:auto;top:calc(50% + 24px)}
+    .sd-zr-station.unten small{bottom:auto;top:calc(50% + 40px)}
+    .sd-zr-station > *:not(svg){left:50%;transform:translateX(-50%)}
+    .sd-zr-station svg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+    .sd-zr-station.da{opacity:1}
+    .sd-zr-station.da svg{transform:translate(-50%,-50%) scale(1.25);background:#fffaf0;border-color:#f5b73d}
+    .sd-zr-du{position:absolute;top:50%;width:0}
+    .sd-zr-du i{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;background:#fff6dc;box-shadow:0 0 0 5px #f5b73d88,0 0 24px 8px #f5b73daa;animation:sdZrPuls 1s ease-in-out infinite}
+    .sd-zr-du small{position:absolute;top:66px;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:800;font-size:calc(11px*var(--fs,1));background:#f5b73d;color:#3d2a00;border-radius:999px;padding:1px 8px}
+    @keyframes sdZrPuls{50%{box-shadow:0 0 0 9px #f5b73d44,0 0 30px 12px #f5b73dcc}}
+    .sd-zr.angekommen .sd-zr-jahr{animation:sdZrAnkunft .6s ease-out}
+    @keyframes sdZrAnkunft{40%{transform:scale(1.15);color:#f5b73d}}
+    .sd-zr-weiter{position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));border:0;border-radius:999px;background:#ffffff22;color:#fff;font:inherit;font-weight:800;padding:8px 14px}
+    .sd-zeitsprung[hidden]{display:none}
+    .sd-zs-karte{max-width:420px;background:var(--papier,#fffaf0);color:#192f36;border-radius:20px;padding:20px;text-align:center;animation:sdZeit .8s ease-out both}
+    .sd-zs-karte h2{font-family:"Baloo 2",sans-serif;margin:4px 0 8px}
+    .sd-zs-bild{display:block;width:calc(100% + 40px);height:auto;margin:-20px -20px 12px;border-radius:20px 20px 0 0}
+    .sd-zs-rauch circle{animation:sdZsRauch 3.2s ease-out infinite;animation-play-state:var(--bewegung,running);transform-box:fill-box;transform-origin:center}
+    .sd-zs-rauch circle:nth-child(2){animation-delay:1s}.sd-zs-rauch circle:nth-child(3){animation-delay:2s}
+    @keyframes sdZsRauch{0%{transform:translateY(6px) scale(.6);opacity:0}30%{opacity:.85}100%{transform:translateY(-12px) scale(1.3);opacity:0}}
+    .sd-zs-flamme{animation:sdZsFlamme .9s ease-in-out infinite alternate;animation-play-state:var(--bewegung,running);transform-box:fill-box;transform-origin:center}
+    @keyframes sdZsFlamme{from{transform:scale(.85);opacity:.8}to{transform:scale(1.12);opacity:1}}
+    .sd-zs-glanz{animation:sdZsGlanz 2.4s ease-in-out infinite;animation-play-state:var(--bewegung,running)}
+    @keyframes sdZsGlanz{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
+    .sd-zs-karte p{line-height:1.5;font-weight:600;margin:0 0 14px}
+    @media (max-height:780px){.sd-zs-bild{height:120px}.sd-zs-karte h2{font-size:1.3em}}
+    @media (max-height:900px){.sd-zs-karte{padding:16px 18px}.sd-zs-bild{width:calc(100% + 36px);margin:-16px -18px 10px}.sd-zs-karte h2{margin:2px 0 6px}.sd-zs-karte p{line-height:1.4;margin-bottom:10px}}
+    .sd-zs-karte p.sd-vergleich{text-align:left}
+    .sd-zs-karte p.sd-hort{display:flex;gap:8px;align-items:center;text-align:left;background:#fff3d6;border-radius:12px;padding:8px 10px}
+    .sd-zs-karte p.sd-hort svg{width:30px;height:30px;flex:none}
+    .sd-frage h2{font-size:calc(19px*var(--fs,1));line-height:1.25}
+    .sd-wahl{display:grid;gap:8px;margin:12px 0 10px}
+    .sd-wahl button{min-height:48px;padding:10px 12px;border-radius:14px;border:2px solid #e3d7bf;background:#fff;color:#192f36;font:inherit;font-weight:700;text-align:left;line-height:1.3}
+    .sd-wahl button.falsch{border-color:#e07a5f;background:#fdece7;color:#8a3b28;text-decoration:line-through}
+    .sd-wahl button.richtig{border-color:#3f9a5b;background:#e5f5e9;color:#1d5a30}
+    .sd-wahl button:disabled{opacity:1}
+    .sd-frage .sd-rueck{min-height:1.5em;text-align:left;margin:0 0 10px}
+    .sd-frage .sd-rueck:empty{display:none}
+    .sd-jahreszeit{position:absolute;left:8px;bottom:8px;z-index:3;display:flex;align-items:center;gap:4px;padding:3px 9px 3px 5px;border-radius:999px;background:#0b231bcc;color:#fff;font-size:calc(12px*var(--fs,1));font-weight:700;pointer-events:none}
+    .sd-jahreszeit[hidden]{display:none}
+    .sd-meldung[hidden]{display:none!important}
+    .sd-jahreszeit svg{width:18px;height:18px}
+    .sd-jahreszeit span{opacity:.8;font-variant-numeric:tabular-nums}
+    /* Kompaktes HUD: oben eine schlanke Leiste, unten eine Bauleiste – möglichst viel Karte */
+    #siedlung{gap:6px}
+    .sd-werte{gap:4px}
+    .sd-wert{min-height:34px;border-radius:10px;gap:3px;background:#0b3648b8;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-size:calc(14px*var(--fs,1));box-shadow:0 2px 6px #0003}
+    .sd-wert svg{width:18px;height:18px}
+    .sd-einst{width:36px;height:36px;border-radius:10px;background:#0b3648b8}
+    .sd-einst svg{width:19px;height:19px}
+    .sd-aufgabe{padding:6px 10px 6px 6px;border-radius:14px;box-shadow:0 3px 10px #0003}
+    .sd-auf{display:flex;align-items:center;gap:8px}
+    .sd-auf-nr{flex:none;min-width:36px;height:26px;padding:0 6px;border-radius:13px;background:#f5b73d;color:#3d2a00;display:grid;place-items:center;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:calc(12.5px*var(--fs,1));font-variant-numeric:tabular-nums}
+    .sd-aufgabe .sd-auf p{margin:0;font-weight:700;line-height:1.3;font-size:calc(13.5px*var(--fs,1))}
+    .sd-aufgabe .sd-tipp{display:block;margin-top:3px;color:#1f6b46;font-weight:800;font-size:calc(12.5px*var(--fs,1))}
+    .sd-aufgabe .sd-grund{display:block;margin-top:3px;color:#a4471f;font-weight:800;font-size:calc(12.5px*var(--fs,1))}
+    .sd-aufgabe .sd-knopf{margin:6px 0 0 44px;min-height:36px;padding:6px 14px;font-size:calc(13.5px*var(--fs,1))}
+    .sd-ort{position:absolute;left:8px;top:6px;z-index:2;max-width:calc(100% - 16px);padding:2px 9px;border-radius:999px;background:#0b231b99;color:#fff;font-size:calc(11.5px*var(--fs,1));font-weight:700;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .sd-ort:empty{display:none}
+    .sd-plus{position:fixed;z-index:9000;display:flex;align-items:center;gap:3px;padding:3px 9px 3px 5px;border-radius:999px;background:#fffaf0;color:#1d5a30;
+      font-family:"Baloo 2",sans-serif;font-weight:800;font-size:calc(15px*var(--fs,1));box-shadow:0 3px 10px #0005;pointer-events:none;white-space:nowrap}
+    .sd-plus svg{width:20px;height:20px}
+    .sd-ort .sd-dorfname{color:#ffd98a}
+    .sd-panel{padding:8px 10px;min-height:0;border-radius:14px;max-height:44vh;overflow-y:auto;box-shadow:0 -2px 12px #0003}
+    .sd-panel h3{margin:0 34px 4px 0;font-size:calc(14.5px*var(--fs,1))}
+    .sd-panel p{font-size:calc(13.5px*var(--fs,1));margin-bottom:5px}
+    .sd-zu{top:4px;right:4px;width:30px;height:30px;font-size:19px}
+    .sd-bauen,.sd-bauen.viele{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 2px 2px;margin:0 -2px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+    .sd-bauen::-webkit-scrollbar{display:none}
+    .sd-bau,.sd-bauen.viele .sd-bau{flex:0 0 74px;min-height:0;padding:5px 3px 4px;gap:0;border-radius:11px;scroll-snap-align:start}
+    .sd-bau svg,.sd-bauen.viele .sd-bau svg{width:30px;height:30px}
+    .sd-bau b,.sd-bauen.viele .sd-bau b{font-size:calc(11.5px*var(--fs,1));line-height:1.15;text-align:center}
+    .sd-bau .sd-wozu{font-size:calc(10px*var(--fs,1));text-align:center}
+    .sd-bau small{font-size:calc(10.5px*var(--fs,1))}
+    .sd-bau:disabled small{color:#a3322a}
+    .sd-bau .sd-neu{top:-5px;right:-2px;font-size:calc(9.5px*var(--fs,1));padding:0 5px}
+    .sd-meldung{padding:7px 10px;border-radius:11px;font-size:calc(13.5px*var(--fs,1))}
+    /* Schnee auf Bäumen und Dächern im Winter (Variable wird in die <use>-Kopien vererbt) */
+    .sd-schnee{fill:#f4f8fb;opacity:var(--schnee,0);transition:opacity 1.2s}
+    .sd-brett.winter{--schnee:.95}
+    /* Glitzern im Wasser; steht still bei «Bewegung aus» oder «Bewegung reduzieren» */
+    .sd-welle{animation:sdWelle 3.4s ease-in-out infinite alternate;animation-play-state:var(--bewegung,running)}
+    .sd-welle.zwei{animation-duration:4.2s;animation-delay:-1.6s}
+    @keyframes sdWelle{from{transform:translateX(-1.4px);opacity:.55}to{transform:translateX(1.4px);opacity:1}}
+    body[data-anim="0"] .sd-brett,body[data-anim="0"] #siedlung{--bewegung:paused}
+    @media (prefers-reduced-motion:reduce){.sd-brett,#siedlung{--bewegung:paused}}
+    .sd-vogel{pointer-events:none}
+    .sd-brett::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity 1.2s;
+      background:radial-gradient(circle at 20% 30%,#fff 0 1.3px,transparent 2px) 0 0/46px 52px,radial-gradient(circle at 70% 60%,#fff 0 1px,transparent 1.6px) 0 0/34px 38px,linear-gradient(#e4f3ff38,#f0f8ff4a)}
+    .sd-brett.winter::after{opacity:1;animation:sdSchnee 9s linear infinite}
+    @keyframes sdSchnee{to{background-position:20px 104px,-12px 76px,0 0}}
+    @media (prefers-reduced-motion:reduce){.sd-brett.winter::after,.sd-leute.freude{animation:none}}
+    @keyframes sdZeit{from{opacity:0;transform:scale(.92);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+    .sd-startwahl{grid-column:1/-1;margin-top:4px}
+    .sd-startwahl summary{cursor:pointer;font-weight:800;color:var(--grau,#6b6255);font-size:calc(13px*var(--fs,1));padding:6px 2px;list-style-position:inside}
+    .sd-code-zeile{display:flex;gap:6px;margin-top:4px}
+    .sd-code-zeile input{flex:1;min-width:0;min-height:44px;border-radius:12px;border:2px solid #e3d7bf;padding:0 12px;font:800 calc(20px*var(--fs,1))/1 "Baloo 2",monospace;letter-spacing:.3em;text-transform:uppercase;color:#192f36;background:#fff}
+    .sd-code-zeile input:focus{outline:none;border-color:#f5b73d;box-shadow:0 0 0 3px #f5b73d55}
+    .sd-code-zeile .sd-knopf{margin:0}
+    .sd-code-info{margin:6px 2px 0;font-size:calc(12.5px*var(--fs,1));font-weight:700;color:#5f5547}
+    .sd-code-falsch{color:#a3322a}
+    #d-wahlen .sd-code-einloesen{background:#f5b73d;color:#3d2a00;border:0;box-shadow:0 3px 0 #c98f2a;width:auto;flex:none}
+    #d-wahlen .sd-code-zurueck{display:inline;background:none;border:0;box-shadow:none;min-height:0;width:auto;padding:4px 0;color:#7a6a55;text-decoration:underline;font-weight:700}
+    .sd-code-ok{color:#1d5a30}
+    .sd-code-zurueck{border:0;background:none;color:#7a6a55;text-decoration:underline;font:inherit;font-weight:700;padding:4px 0}
+    .sd-code-karte{display:grid;justify-items:center;gap:2px;margin:10px 0;padding:10px;border-radius:12px;background:#fff6dc;border:2px dashed #f5b73d;color:#3d2a00}
+    .sd-code-karte b{font:800 calc(28px*var(--fs,1))/1.1 "Baloo 2",monospace;letter-spacing:.25em}
+    .sd-code-karte small{font-size:calc(12px*var(--fs,1));color:#6b5a3a;text-align:center}
+    .sd-startwahl button{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:8px;text-align:left;padding:8px 10px;min-width:0;border-radius:12px;border:2px solid #e3d7bf;background:#fff;color:#192f36;font:inherit}
+    .sd-startwahl button span{font-size:calc(12px*var(--fs,1));color:#7a6a55;font-weight:700}
+    .sd-startwahl button[aria-checked="true"]{border-color:#f5b73d;background:#fff6dc;box-shadow:0 0 0 2px #f5b73d55}
+  `;
+  document.head.append(stil);
+
+  // Für das 3D-Brett (dorf-3d.js): alles, was es zum Zeichnen braucht – nur lesen, die Logik bleibt hier
+  function zustand3d(){
+    const z = Z(), err = erreicht();
+    return {err, typ:z.typ, geb:z.geb, sicht:heute ? new Set(Array.from({length:N}, (_, k) => k)) : sichtbar(err), epoche:z.epoche, heute, besuch,
+      wild, kunde:z.kunde, auswahl, liste:z.liste, arbeit:z.arbeit, winter:istWinter(), leute:z.leute, seed:z.seed, holz:z.holz, holzPlatz:holzPlatz(),
+      sammelbar:i => sammelbar(i, err) && nussBereit(i), kann:i => faellbar(i, err) || baubar(i, err) || minebar(i, err), zeiger:zeiger().felder, upg:z.upg || {}, jahr:jahrLaeuft() ? imJahr() / WERTE.sommerS : -1,
+      ...(() => { const p = personal(); return {besetzt:[...p.besetzt], frei:p.frei}; })()};
+  }
+  window.__erzweltSiedlung = {version:VERSION, werte:WERTE, meldeLog:() => meldeLog.join(" | "), zustand3d, zeiger:() => zeiger(), bauListe:() => bauListe(), bild:i => bild(i), pfahlbau:i => istPfahlbau(i), START, SP, ZE, pruefen, starten, neu, neueKarte, erreicht:() => erreicht(), personal:() => personal(),
+    name:() => (S && S.siedlung && S.siedlung.name) || "", vorratSchutz:() => vorratSchutz(), sicht:() => [...sichtbar(erreicht())], nachbarn, abstand, laeuft:() => !!(S && S.siedlung && S.siedlung.aktiv && !S.siedlung.fertig), barren:() => (S.siedlung && S.siedlung.barren) || 0,
+    barrenZahlen:n => { const z = S.siedlung; if (!z || (z.barren || 0) < n) return false; z.barren -= n; aufgabeStand = ""; return true; }, upg:UPG,
+    schritt:dt => schritt(dt), istWinter:() => istWinter(), stufe:() => stufe(), feuerProS:() => feuerProS(), wildZeigen:(i, art) => { wild = {i, art, rest:WERTE.wildDa}; gezeichnet = ""; }, wild:() => wild, tun, feldTippen, aktuellerSchritt:() => schritte()[aktuellerSchritt()][0], fragen:FRAGEN, START, N};
+})();

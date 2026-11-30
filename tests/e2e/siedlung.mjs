@@ -1,0 +1,410 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+
+// Epoche 1 (Steinzeit-Siedlung): Start-Wahl, Nebel-Wand + Kundschafter, Fällen, Bauen, Spielstand-Prüfung, Ötzi-Kapitel, Zeitsprung in die Gegenwart
+const browser = await chromium.launch();
+const page = await (await browser.newContext({viewport:{width:360, height:780}, reducedMotion:'reduce'})).newPage();
+const errors = [];
+page.on('pageerror', e => errors.push(String(e)));
+await page.goto(process.env.ERZWELT_URL || 'http://127.0.0.1:4173/index.html');
+await page.locator('#spielmenue-neu').click();
+if (await page.locator('#bilder-intro').isVisible()) await page.keyboard.press('Escape');
+// Kein direkter Start in späteren Zeiten: nur ein Code-Feld (zugeklappt)
+assert.equal(await page.locator('[data-sd-start]').count(), 0, 'Keine Startzeit-Knöpfe');
+assert.equal(await page.locator('.sd-code input').count(), 1);
+await page.locator('.sd-startwahl').evaluate(d => { d.open = true; });
+await page.locator('.sd-code input').fill('ABCDE'); await page.locator('.sd-code-einloesen').click();
+assert.match(await page.locator('.sd-code-info').textContent(), /stimmt nicht/);
+await page.getByRole('button', {name:/Einfach/}).filter({visible:true}).first().click();
+await page.waitForFunction(() => !document.getElementById('siedlung')?.hidden);
+assert.equal(await page.evaluate(() => tempo), 0, 'Hauptspiel steht während der Siedlung');
+assert.equal(await page.evaluate(() => __erzweltSiedlung.aktuellerSchritt()), 'baum');
+// Dorfname: Vorschlag steht im Feld, Sonderzeichen werden entfernt, Name erscheint in der Aufgabe
+assert.equal(await page.locator('.sd-namen [data-sd-name]').count(), 9, '8 Vorschläge + «Eigener Name»');
+assert.equal(await page.locator('.sd-namen [aria-checked="true"]').count(), 1);
+assert.equal(await page.locator('.sd-name input').isVisible(), false);
+await page.locator('.sd-namen [data-sd-name="Eibenau"]').click();
+await page.locator('.sd-namen .sd-eigen').click();
+await page.locator('.sd-name input').fill('<b>Ötziwil</b>');
+await page.locator('[data-sd-tun="name-los"]').click();
+assert.equal(await page.evaluate(() => S.siedlung.name), 'bÖtziwilb');
+await page.evaluate(() => { S.siedlung.name = 'Ötziwil'; });
+await page.waitForFunction(() => document.querySelector('.sd-ort .sd-dorfname')?.textContent === 'Ötziwil');
+// Nebel ist eine weiche Wand; Kundschafter (Einfach: 5 Nahrung, 3 s) deckt ein Randfeld und Nachbarn auf
+assert.equal(await page.locator('.sd-nebelwand').count(), 1);
+const kunde = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung, sicht = new Set(A.sicht());
+  const ziel = [...Array(A.N).keys()].find(i => !sicht.has(i) && A.nachbarn(i).some(j => sicht.has(j)));
+  A.feldTippen(ziel); const knopf = !!document.querySelector('.sd-panel [data-sd-tun="kundschafter"]');
+  const n = z.nahrung; A.tun('kundschafter'); const kosten = Math.round(n - z.nahrung), unterwegs = !!z.kunde;
+  A.schritt(3.1); A.tun('abwaehlen');
+  return {knopf, kosten, unterwegs, zurueck:!z.kunde, sieht:A.sicht().includes(ziel), felder:z.erkundet.length}; });
+assert.deepEqual([kunde.knopf, kunde.kosten, kunde.unterwegs, kunde.zurueck, kunde.sieht], [true, 5, true, true, true]);
+assert.ok(kunde.felder >= 1 && kunde.felder <= 4);
+// Einfach: Startvorrat 25, Verbrauch −30 %; vor der ersten Hütte noch kein Winter
+assert.deepEqual(await page.evaluate(() => [S.siedlung.holz >= 24, S.siedlung.wasser >= 24, __erzweltSiedlung.stufe().verbrauch, S.siedlung.jahr]), [true, true, .7, 0]);
+
+// Anleitung: Zeiger auf Wald neben dem Feuer, unten kein zweites Feld, solange nichts gewählt ist
+const anfang = await page.evaluate(() => ({zeiger:__erzweltSiedlung.zeiger().felder.length, pfeile:document.querySelectorAll('.sd-feldkarte .sd-zeiger').length,
+  panel:getComputedStyle(document.querySelector('.sd-panel')).display}));
+assert.ok(anfang.zeiger >= 1 && anfang.pfeile === anfang.zeiger, 'Zeiger zeigt auf Wald');
+assert.equal(anfang.panel, 'none', 'Ohne Auswahl kein Feld unten');
+// Wald neben dem Feuer antippen → wird gefällt
+const wald = await page.evaluate(() => [...document.querySelectorAll('.sd-feld.kann')].map(e => +e.dataset.i).find(i => 'wd'.includes(S.siedlung.typ[i])));
+await page.locator(`.sd-feld[data-i="${wald}"]`).dispatchEvent('click');
+assert.match(await page.locator('.sd-panel').textContent(), /Wird gefällt.*doch nicht fällen/s);
+assert.equal(await page.evaluate(() => __erzweltSiedlung.zeiger().felder.length), 0, 'Zeiger weg, sobald gefällt wird');
+await page.waitForFunction(() => S.siedlung.gefaellt > 0, null, {timeout:20000});
+assert.equal(await page.evaluate(() => __erzweltSiedlung.aktuellerSchritt()), 'brunnen');
+
+// Lichtung antippen → Brunnen bauen
+const lichtung = await page.evaluate(() => [...__erzweltSiedlung.erreicht()].find(i => S.siedlung.typ[i] === 'l' && !S.siedlung.geb[i]));
+await page.locator(`.sd-feld[data-i="${lichtung}"]`).dispatchEvent('click');
+// Am Anfang nur, was die Aufgabe braucht – und der Knopf dafür leuchtet
+assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.sd-bau')].map(b => b.dataset.wert)), ['brunnen']);
+assert.equal(await page.locator('.sd-bau.sd-zeig[data-wert="brunnen"]').count(), 1);
+await page.locator('.sd-bau[data-wert="brunnen"]').click();
+assert.deepEqual(await page.evaluate(() => __erzweltSiedlung.bauListe()), ['brunnen', 'feld', 'jaeger']);
+assert.equal(await page.evaluate(i => S.siedlung.geb[i], lichtung), 'brunnen');
+
+// Jäger statt Feld: auf einer Lichtung neben dem Wald; Wild antippen gibt Nahrung
+const jagd = await page.evaluate(() => { S.siedlung.holz = 100; return 0; }) || await page.evaluate(() => [...__erzweltSiedlung.erreicht()].find(i => S.siedlung.typ[i] === 'l' && !S.siedlung.geb[i]));
+await page.locator(`.sd-feld[data-i="${jagd}"]`).dispatchEvent('click');
+await page.locator('.sd-bau[data-wert="jaeger"]').click();
+assert.equal(await page.evaluate(i => S.siedlung.geb[i], jagd), 'jaeger');
+assert.equal(await page.evaluate(i => { const A = __erzweltSiedlung, sicht = new Set(A.sicht());
+  return [...Array(A.N).keys()].filter(k => A.abstand(k, i) <= 2).every(k => sicht.has(k)); }, jagd), true, 'Jäger deckt 2 Felder rundum auf');
+const wildFeld = await page.evaluate(() => [...document.querySelectorAll('.sd-feld')].map(e => +e.dataset.i).find(i => 'wd'.includes(S.siedlung.typ[i]) && !S.siedlung.liste.includes(i)));
+const nahrungVor = await page.evaluate(i => { __erzweltSiedlung.wildZeigen(i, 'reh'); return S.siedlung.nahrung; }, wildFeld);
+await page.waitForTimeout(400);
+await page.locator(`.sd-feld[data-i="${wildFeld}"]`).dispatchEvent('click');
+assert.ok(await page.evaluate(n => S.siedlung.nahrung >= n + 7.9, nahrungVor), 'Wild gibt Nahrung');
+
+// Holzlager: am Feuer 60 Platz, jedes Lager +100; mehr Holz verfällt
+const lager = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.holz = 100;
+  const i = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); A.feldTippen(i); A.tun('bauen', 'lager');
+  return {holz:z.holz, anzeige:document.querySelector('[data-sd="holz"]').textContent}; });
+assert.equal(lager.holz, 85);
+await page.waitForFunction(() => document.querySelector('[data-sd="holz"]').textContent.endsWith('/160'));
+
+// Spielstand-Prüfung: gültig, und kaputte Werte werden abgelehnt
+assert.equal(await page.evaluate(() => __erzweltSiedlung.pruefen(JSON.parse(JSON.stringify(S.siedlung)))), true);
+assert.equal(await page.evaluate(() => __erzweltSiedlung.pruefen({...S.siedlung, holz:-5})), false);
+assert.equal(await page.evaluate(() => __erzweltSiedlung.pruefen({...S.siedlung, typ:'x'.repeat(96)})), false);
+
+// Wachsen sichtbar: Balken am Leute-Zähler, Grund im Panel; Einladen am Feuer bringt sofort eine Person mit Namen
+const zuzug = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung;
+  const i = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); z.geb[i] = 'huette';
+  z.nahrung = 80; z.wasser = 80; const vorher = z.leute;
+  A.feldTippen(A.START); A.tun('einladen'); const r = {plus:z.leute - vorher, name:z.namen[0], meldung:__erzweltSiedlung.meldeLog(), nahrung:z.nahrung, eingeladen:z.eingeladen};
+  delete z.geb[i]; A.tun('abwaehlen'); return r; });
+assert.equal(zuzug.plus, 1);
+assert.match(zuzug.meldung, new RegExp(zuzug.name + '.*Ötziwil'));   // Meldungen stehen in einer Warteschlange → Log
+assert.deepEqual([zuzug.nahrung, zuzug.eingeladen], [65, 1]);
+assert.equal(await page.locator('.sd-leute .sd-wachs').count(), 1);
+await page.evaluate(() => document.querySelector('[data-sd-chip="leute"]').click());   // Leute antippen → Überblick am Feuer
+await page.waitForFunction(() => /Niemand zieht zu|Nächste Person/.test(document.querySelector('.sd-panel').textContent));
+await page.evaluate(() => __erzweltSiedlung.tun('abwaehlen'));
+
+// Winter (ab der Aufgabe «Holzlager», vorher kein Jahreslauf): Feuer braucht auf Einfach 1,5× Holz, das Feld gibt nichts, Anzeige + Schnee
+const winter = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung;
+  const i = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); z.geb[i] = 'huette';
+  const j = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); z.geb[j] = 'feld';
+  z.axt = Math.max(z.axt, 1); z.jahr = 0; A.schritt(.1); const vorLager = A.istWinter() || z.jahr > 0;
+  for (const g of ['brunnen', 'holzfaeller']) if (!Object.values(z.geb).includes(g)){ const h = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); if (h !== undefined) z.geb[h] = g; }
+  z.gefaellt = Math.max(z.gefaellt, 1);
+  z.jahr = 89.9; A.schritt(.2);
+  const huetten = Object.values(z.geb).filter(g => g === 'huette').length;
+  return {vorLager, winter:A.istWinter(), feuer:+A.feuerProS().toFixed(4), erwartet:+(.063 * (1 + .5 * huetten)).toFixed(4), huetten, anzeige:__erzweltSiedlung.meldeLog()}; });
+assert.equal(winter.vorLager, false, 'Vor der Aufgabe «Holzlager» läuft noch kein Jahr');
+assert.equal(winter.winter, true);
+assert.equal(winter.feuer, winter.erwartet, 'Einfach: Feuer 1,5× und jede Hütte heizt halb so viel mit');
+assert.ok(winter.huetten >= 1);
+assert.match(winter.anzeige, /Winter!.*Holz pro Minute/);
+await page.waitForFunction(() => document.querySelector('.sd-brett').classList.contains('winter') && !document.querySelector('.sd-jahreszeit').hidden);
+const feldWinter = await page.evaluate(() => { const z = S.siedlung; z.leute = 30; z.nahrung = 50; const n = z.nahrung; __erzweltSiedlung.schritt(1); const winterNahrung = z.nahrung - n;
+  z.jahr = 0; const m = z.nahrung; __erzweltSiedlung.schritt(1); z.leute = 3; return [winterNahrung, z.nahrung - m]; });
+// Frühling (Einfach: 3) leere Lichtungen am Rand (≥ 3 vom Feuer, neben Wald) wachsen wieder zu Wald
+const fruehling = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung, t = [...z.typ];
+  const kandidaten = [];
+  for (let i = 16; i < 48 && kandidaten.length < 3; i++) if (i % 8 < 7 && 'wd'.includes(t[i]) && 'wd'.includes(t[i + 1]) && !kandidaten.includes(i - 1)){ kandidaten.push(i); i++; }
+  for (const i of kandidaten) t[i] = 'l'; z.typ = t.join('');
+  const wald = () => [...z.typ].filter(c => c === 'w').length, vorher = wald();
+  z.jahr = 119.9; A.schritt(.2);
+  return {neu:wald() - vorher, winter:A.istWinter(), text:__erzweltSiedlung.meldeLog()}; });
+assert.deepEqual([fruehling.neu, fruehling.winter], [3, false]);
+assert.match(fruehling.text, /junge Bäume/);
+await page.evaluate(() => { const z = S.siedlung; for (const [i, g] of Object.entries(z.geb)) if (['huette', 'feld'].includes(g)) delete z.geb[i]; z.jahr = 0; });
+assert.ok(feldWinter[1] > feldWinter[0], 'Im Sommer liefert das Feld, im Winter nicht');
+
+// Dorf bis 10 Leute (Zeit vorspulen), dann Ötzi-Kapitel aus der Aufgabe öffnen und richtig beantworten
+// (dazwischen die Aufgaben Holzlager, Speicher, Brunnen verbessern – je ein neues Element)
+await page.evaluate(() => { const z = S.siedlung; z.maxLeute = 10; z.axt = 1; z.upg = Object.assign(z.upg || {}, {eimer:true});
+  for (const g of ['feld', 'huette', 'holzfaeller', 'lager', 'speicher']){ const A = __erzweltSiedlung;
+    let i = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]);
+    if (i === undefined){ i = [...Array(A.N).keys()].find(j => 'wdg'.includes(z.typ[j]) && A.nachbarn(j).some(k => A.erreicht().has(k))); const t = [...z.typ]; t[i] = 'l'; z.typ = t.join(''); }
+    z.geb[i] = g; } });
+await page.waitForFunction(() => __erzweltSiedlung.aktuellerSchritt() === 'oetzi');
+await page.locator('.sd-aufgabe [data-geschichte="oetzi"]').click();
+await page.locator('[data-gs-antwort="oetzi"][data-nr="2"]').click();
+await page.locator('#lupe .xzu').click();
+await page.waitForFunction(() => S.siedlung.axt === 2, null, {timeout:3000});
+
+// Epoche 2: «rund 1000 Jahre später» → Bronzezeit auf derselben Karte
+// Vorher kurze Fragen zum Dorf: falsch → Hinweis, nochmals; richtig → Erklärung, weiter
+await page.locator('.sd-aufgabe [data-sd-tun="bronzezeit"]').click();
+await page.locator('.sd-frage [data-wert="b"]').click();
+assert.equal(await page.locator('.sd-frage [data-wert="b"]').isDisabled(), true);
+assert.match(await page.locator('.sd-rueck').textContent(), /Nicht ganz/);
+assert.equal(await page.locator('[data-sd-tun="frage-weiter"]').count(), 0, 'Weiter erst nach richtiger Antwort');
+const fragen = async n => { for (let k = 0; k < n; k++){
+  await page.locator('.sd-frage [data-wert="a"]').click();
+  assert.match(await page.locator('.sd-rueck').textContent(), /Richtig/);
+  await page.locator('[data-sd-tun="frage-weiter"]').click();
+} };
+await fragen(3);
+// Zeitreise (Zeitstrahl mit Jahreszahl) vor der Karte; Antippen überspringt
+await page.locator('.sd-zr').waitFor({timeout:5000});
+assert.match(await page.locator('.sd-zr-jahr').textContent(), /v\. Chr\./);
+assert.equal(await page.locator('.sd-zr-station').count(), 3);
+await page.locator('.sd-zr-weiter').click();
+// Abschluss Steinzeit: Code für die Bronzezeit auf der Karte und auf dem Gerät gemerkt
+assert.match(await page.locator('.sd-zeitsprung .sd-code-karte').textContent(), /BZ7KQ/);
+assert.equal(await page.evaluate(() => META.codes?.bronzezeit), true);
+await page.locator('[data-sd-tun="bronzezeit-los"]').click();
+assert.equal(await page.evaluate(() => S.siedlung.epoche), 2);
+// Bronzezeit: aus Hütten werden Blockhäuser mit Platz für 4
+const block = await page.evaluate(() => { const z = S.siedlung, huetten = Object.values(z.geb).filter(g => g === 'huette').length;
+  return {huetten, bilder:document.querySelectorAll('.sd-geb-bild[data-bild="blockhaus"], .sd-geb-bild[data-bild="pfahlbau"]').length,
+    platz:+document.querySelector('[data-sd="leute"]').textContent.split('/')[1], meldung:__erzweltSiedlung.meldeLog()}; });
+assert.ok(block.huetten >= 1);
+assert.equal(block.bilder, block.huetten);
+assert.equal(block.platz, 3 + 4 * block.huetten);
+assert.match(block.meldung, /Blockhäuser/);
+assert.equal(await page.locator('.sd-metall').isVisible(), true);
+// Weg zum Erz freilegen, Mine bauen (über die Oberfläche), Ofen und Handelsplatz
+const erz = await page.evaluate(() => {
+  const z = S.siedlung, e = [...z.typ].map((c, i) => c === 'e' ? i : -1).filter(i => i >= 0)[0];
+  // Weg: alles unter dem Erz bis zum Dorf zu Lichtung machen (wie nach vielem Fällen)
+  z.typ = [...z.typ].map((c, i) => 'wd'.includes(c) ? 'l' : c).join('');
+  z.holz = 300; return e; });
+await page.waitForFunction(() => __erzweltSiedlung.aktuellerSchritt() === 'mine');
+await page.locator(`.sd-feld[data-i="${erz}"]`).dispatchEvent('click');
+await page.locator('.sd-panel [data-sd-tun="mine"]').click();
+for (const g of ['ofen', 'handel']){
+  const i = await page.evaluate(() => [...__erzweltSiedlung.erreicht()].find(i => S.siedlung.typ[i] === 'l' && !S.siedlung.geb[i]));
+  await page.locator(`.sd-feld[data-i="${i}"]`).dispatchEvent('click');
+  await page.locator(`.sd-bau[data-wert="${g}"]`).click();
+}
+// Bronze: 9 Kupfer + 1 Zinn → 10 Bronze (Ofen mischt selbst)
+const bronze = await page.evaluate(() => { const z = S.siedlung; z.leute = 30; z.kupfer = 9; z.zinn = 1; const vorher = z.bronze; __erzweltSiedlung.schritt(.01); return [z.bronze - vorher, z.kupfer, z.zinn]; });
+assert.equal(bronze[0], 10, 'Bronze aus 9 Kupfer + 1 Zinn');
+// Bach ist eine Grenze: Haselsträucher dahinter erst mit Brücke (Einfach: 10 Holz); Nüsse +15, dann wächst es nach
+const hasel = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.holz = 300;
+  const h = [...z.typ].map((c, i) => c === 'h' ? i : -1).filter(i => i >= 0);
+  const nah = () => h.filter(i => A.nachbarn(i).some(j => A.erreicht().has(j)));
+  const vorher = nah().length; let bruecken = 0, holz = z.holz;
+  for (let k = 0; k < 30 && !nah().length; k++){
+    const err = A.erreicht(), b = [...Array(A.N).keys()].find(i => z.typ[i] === 'b' && !z.geb[i] && A.nachbarn(i).some(j => err.has(j))
+      && A.nachbarn(i).some(j => !err.has(j) && 'lwdg'.includes(z.typ[j])));
+    if (b === undefined) break;
+    A.tun('abwaehlen'); A.feldTippen(b); A.tun('bruecke'); bruecken++;
+    // Weg hinter der Brücke freilegen (wie nach dem Fällen)
+    z.typ = [...z.typ].map(c => 'wd'.includes(c) ? 'l' : c).join('');
+  }
+  const ziel = nah()[0]; A.tun('abwaehlen'); A.feldTippen(ziel);
+  const n = z.nahrung; A.tun('nuesse'); const plus = Math.round(z.nahrung - n);
+  const nochmal = document.querySelector('.sd-panel [data-sd-tun="nuesse"]').disabled; A.tun('abwaehlen');
+  return {h:h.length, vorher, bruecken, kostenProBruecke:(holz - z.holz) / Math.max(1, bruecken), plus, nochmal}; });
+assert.equal(hasel.h, 2);
+assert.equal(hasel.vorher, 0, 'Ohne Brücke kommt man nicht an die Haselsträucher');
+assert.ok(hasel.bruecken >= 1);
+assert.equal(hasel.kostenProBruecke, 10);
+assert.deepEqual([hasel.plus, hasel.nochmal], [15, true]);
+// Verbesserungen: Jäger → Pfeil und Bogen (+50 %, Vorschau vorher → nachher), dann Jagdhund stellt Wild von allein
+await page.evaluate(() => { const z = S.siedlung; z.holz = 300; z.nahrung = 100;
+  __erzweltSiedlung.feldTippen(+Object.keys(z.geb).find(i => z.geb[i] === 'jaeger')); });
+assert.match(await page.locator('.sd-panel .sd-upg').first().textContent(), /Pfeil und Bogen.*\+50 %/s);
+await page.locator('.sd-panel [data-sd-tun="upg"][data-wert="bogen"]').click();
+assert.equal(await page.evaluate(() => S.siedlung.upg.bogen), true);
+await page.locator('.sd-panel [data-sd-tun="upg"][data-wert="hund"]').click();
+assert.equal(await page.evaluate(() => S.siedlung.upg.hund), true);
+const vorHund = await page.evaluate(() => { const z = S.siedlung, w = [...Array(__erzweltSiedlung.N).keys()].find(i => 'wd'.includes(z.typ[i]));
+  __erzweltSiedlung.wildZeigen(w, 'reh'); return z.nahrung; });
+await page.waitForFunction(() => !__erzweltSiedlung.wild(), null, {timeout:8000});
+assert.ok(await page.evaluate(n => S.siedlung.nahrung > n + 5, vorHund), 'Jagdhund bringt das Wild');
+// Stall: Ziegen und Schafe, Ertrag pro Minute im Panel
+await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; const i = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); A.feldTippen(i); A.tun('bauen', 'stall'); A.feldTippen(i); });
+assert.match(await page.locator('.sd-panel').textContent(), /Stall.*etwa 21 Getreide|Stall.*etwa 21/s);
+// Rind im Stall, erst dann der Hakenpflug fürs Feld
+await page.evaluate(() => { const z = S.siedlung; z.holz = 200; z.nahrung = 100; __erzweltSiedlung.tun('abwaehlen');
+  __erzweltSiedlung.feldTippen(+Object.keys(z.geb).find(i => z.geb[i] === 'feld')); });
+assert.equal(await page.locator('.sd-panel [data-wert="pflug"]').isDisabled(), true);
+assert.match(await page.locator('.sd-panel .sd-upg').textContent(), /Rind/);
+await page.evaluate(() => { const z = S.siedlung; __erzweltSiedlung.feldTippen(+Object.keys(z.geb).find(i => z.geb[i] === 'stall')); });
+await page.locator('.sd-panel [data-sd-tun="upg"][data-wert="rind"]').click();
+await page.evaluate(() => { const z = S.siedlung; __erzweltSiedlung.feldTippen(+Object.keys(z.geb).find(i => z.geb[i] === 'feld')); });
+await page.locator('.sd-panel [data-sd-tun="upg"][data-wert="pflug"]').click();
+assert.deepEqual(await page.evaluate(() => [S.siedlung.upg.rind, S.siedlung.upg.pflug]), [true, true]);
+// Vorräte: 30 sicher, Speicher +50; was darüber liegt, verdirbt (im Sommer)
+const vorrat = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; A.tun('abwaehlen');
+  const vorher = A.vorratSchutz();
+  const i = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); A.feldTippen(i); A.tun('bauen', 'speicher');
+  z.jahr = 0; z.nahrung = 300; const leute = z.leute; z.leute = 0; A.schritt(1); const verlust = 300 - z.nahrung; z.leute = leute;
+  const speicher = Object.values(z.geb).filter(g => g === 'speicher').length;
+  return {vorher, nachher:A.vorratSchutz(), verdirbt:verlust > .5, basis:vorher - 50 * (speicher - 1)}; });
+assert.deepEqual(vorrat, {vorher:vorrat.basis + 50, nachher:vorrat.vorher + 50, verdirbt:true, basis:40}, 'Einfach 40 sicher, jeder Speicher +50');
+// Pfahlbau: Hütte am Bach sieht anders aus und fischt
+await page.evaluate(() => { const z = S.siedlung, t = [...z.typ];
+  const nachbar = (i, k) => { const c = i % 8, r = Math.floor(i / 8), u = r & 1; const d = u ? [[0,-1],[1,-1],[-1,0],[1,0],[0,1],[1,1]] : [[-1,-1],[0,-1],[-1,0],[1,0],[-1,1],[0,1]];
+    return d.map(([dc, dr]) => [c + dc, r + dr]).filter(([x, y]) => x >= 0 && y >= 0 && x < 8 && y < 12).map(([x, y]) => y * 8 + x).includes(k); };
+  const err = __erzweltSiedlung.erreicht();
+  const j = [...Array(96).keys()].find(k => err.has(k) && !z.geb[k] && 'wdlg'.includes(t[k]) && t.some((c, b) => c === 'b' && nachbar(k, b)));
+  t[j] = 'l'; z.typ = t.join(''); z.geb[j] = 'huette'; window.__pfahl = j; __erzweltSiedlung.tun('abwaehlen'); });
+await page.waitForFunction(() => document.querySelector('.sd-brett use[href="#sd-pfahlbau"]'));
+assert.equal(await page.locator('.sd-jahreszeit .sd-feld').count(), 0, 'Spielfeld wird nicht ins Jahreszeit-Symbol gezeichnet');
+await page.evaluate(() => { delete S.siedlung.geb[window.__pfahl]; });
+// Abbauen: zweimal tippen, halbes Holz zurück (Stall 25 → 12), Person wird frei
+const abbau = await page.evaluate(() => { const z = S.siedlung, A = __erzweltSiedlung;
+  const i = +Object.keys(z.geb).find(k => z.geb[k] === 'stall'); z.holz = 50; const stellen = A.personal().stellen;
+  A.tun('abwaehlen'); A.feldTippen(i);
+  A.tun('abbauen'); const nochDa = z.geb[i] === 'stall'; A.tun('abbauen');
+  return {nochDa, weg:!z.geb[i], holz:Math.round(z.holz), stellen:stellen - A.personal().stellen}; });
+assert.deepEqual(abbau, {nochDa:true, weg:true, holz:62, stellen:1});
+await page.evaluate(() => __erzweltSiedlung.tun('abwaehlen'));
+
+await page.evaluate(() => { S.siedlung.bronze = 30; S.siedlung.bronzeGesamt = 30; });
+await page.locator('.sd-aufgabe [data-sd-tun="bronzeaxt"]').click();
+assert.equal(await page.evaluate(() => S.siedlung.axt), 3);
+// Barren: 5 Bronze → 1 Barren; das Kapitel «Bronze» kostet 1 Barren, «Eisen» 2
+await page.evaluate(() => { S.siedlung.bronze = 30; });
+await page.locator('.sd-aufgabe [data-sd-tun="barren"]').click();
+assert.deepEqual(await page.evaluate(() => [S.siedlung.barren, S.siedlung.bronze]), [1, 25]);
+await page.locator('.sd-aufgabe [data-geschichte="bronze"]').click();
+assert.equal(await page.locator('[data-gs-antwort="bronze"]').count(), 0, 'Gesperrt: erst bezahlen');
+await page.locator('[data-gs-kaufen="bronze"]').click();
+assert.equal(await page.evaluate(() => S.siedlung.barren), 0);
+await page.locator('[data-gs-antwort="bronze"][data-nr="3"]').click();
+await page.locator('#lupe .xzu').click();
+await page.evaluate(() => { for (let k = 0; k < 5; k++) __erzweltSiedlung.tun('barren'); });
+assert.equal(await page.evaluate(() => S.siedlung.barren), 5);
+await page.locator('.sd-aufgabe [data-geschichte="eisen"]').click();
+await page.locator('[data-gs-kaufen="eisen"]').click();
+await page.locator('[data-gs-antwort="eisen"][data-nr="1"]').click();
+await page.locator('#lupe .xzu').click();
+// Händler: 1 Barren → 15 Nahrung
+const tausch = await page.evaluate(() => { const z = S.siedlung, n = z.nahrung; __erzweltSiedlung.tun('barren-tauschen'); return [z.barren, Math.round(z.nahrung - n)]; });
+assert.deepEqual(tausch, [2, 15]);
+await page.waitForFunction(() => S.siedlung.axt === 4, null, {timeout:3000});
+assert.equal(await page.evaluate(() => __erzweltSiedlung.pruefen(JSON.parse(JSON.stringify(S.siedlung)))), true);
+
+// Zeitsprung → Gegenwart: Siedlung weg, Hauptspiel läuft, Tutorial bei Schritt 1
+await page.locator('.sd-aufgabe [data-sd-tun="zeitsprung"]').click();
+assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.sd-frage')).display !== 'none'), true, 'Lernkontrolle vor dem Zeitsprung');
+await fragen(3);
+assert.deepEqual(await page.evaluate(() => S.siedlung.fragen), {1:[false, true, true], 2:[true, true, true]});
+// Hortfund: übrige Barren werden in der Gegenwart zu Geld (je CHF 5000)
+assert.match(await page.locator('.sd-hort').textContent(), /2 übrigen Barren.*10.000/s);
+const kasseVor = await page.evaluate(() => S.kasse);
+assert.match(await page.locator('.sd-zeitsprung .sd-code-karte').textContent(), /GW4XR/);
+await page.locator('[data-sd-tun="gegenwart"]').click();
+// Kein zweites Intro nach dem Zeitsprung (die Zeitsprung-Karte hat die Firma schon erklärt); es bleibt über «Intro erneut ansehen»
+await page.waitForTimeout(800);
+assert.equal(await page.evaluate(() => [document.getElementById('bilder-intro').open, META.bilderIntroGesehen]).then(x => x.join()), 'false,true');
+assert.deepEqual(await page.evaluate(k => [S.siedlung.hort, S.siedlung.barren, S.kasse - k >= 9000], kasseVor), [2, 0, true]);
+// Kapitel der Reihe nach: Gold ist offen (Eisen gelöst) und kostet CHF, Goldküste noch gesperrt
+const kap = await page.evaluate(() => { const G = __erzweltGeschichte, k = S.kasse;
+  const r = {gold:G.erreichbar('gold'), preis:G.preis('gold'), kueste:G.erreichbar('goldkueste')};
+  G.kaufen('gold'); r.bezahlt = G.bezahlt('gold'); r.diff = Math.round(k - S.kasse); document.querySelector('#lupe .xzu')?.click(); return r; });
+assert.deepEqual(kap, {gold:true, preis:{chf:5000}, kueste:false, bezahlt:true, diff:5000}, 'Einfach: Kapitel CHF 5000');
+await page.waitForFunction(() => document.getElementById('siedlung').hidden && tempo > 0);
+assert.equal(await page.evaluate(() => S.siedlung.fertig), true);
+assert.equal(await page.evaluate(() => S.tutorial), 0);
+
+// Epoche 3: Start in Europa, Rest unter Nebel; Expedition nach Afrika vor dem Tutorial
+assert.deepEqual(await page.evaluate(() => S.nebel), {offen:['europa'], unterwegs:null});
+await page.waitForFunction(() => !document.querySelector('.expedition-karte').hidden);
+assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('quest')).visibility), 'hidden', 'Tutorial-Karte wartet');
+const sichtbar = () => page.evaluate(() => [...document.querySelectorAll('#welt .pin')].filter(p => !p.classList.contains('im-nebel')).map(p => p.dataset.id).sort());
+assert.deepEqual(await sichtbar(), ['deutschland', 'distomo', 'portugal', 'r_de', 'r_pori']);
+const kasse = await page.evaluate(() => S.kasse);
+// Freie Wahl: Afrika (Kupfer, Zinn) oder Südamerika (Kupfer, Zinn); Asien nur Zinn – günstigstes zuerst
+assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.expedition-karte [data-nb-ziel]')].map(b => b.dataset.nbZiel)), ['afrika', 'suedamerika', 'asien']);
+await page.locator('.expedition-karte [data-nb-ziel="afrika"]').click();
+assert.match(await page.locator('.expedition-fenster .nb-sicht').textContent(), /1415.*«Entdeckung»/s);
+await page.locator('.expedition-fenster [data-nb="los"]').click();
+assert.equal(await page.evaluate(() => S.nebel.unterwegs.region), 'afrika');
+assert.equal(await page.evaluate(() => S.kasse), kasse - 50000);
+// Schiff fährt sichtbar, unterwegs werden Küsten aufgedeckt (nicht der ganze Kontinent)
+await page.waitForSelector('#welt > .nb-schiff');
+for (let i = 0; i < 3; i++) await page.evaluate(() => window.__erzweltTagTeile.nebel());
+const fahrt = await page.evaluate(() => ({gesehen:S.nebel.gesehen.length, route:!!document.querySelector('.nebelebene .nb-route-weg'), pins:[...document.querySelectorAll('#welt .pin')].filter(p => !p.classList.contains('im-nebel')).length}));
+assert.ok(fahrt.gesehen > 5 && fahrt.route, 'Küsten entlang der Route');
+assert.equal(await page.evaluate(() => __erzweltNebel.pruefen(JSON.parse(JSON.stringify(S.nebel)))), true);
+for (let i = 0; i < 2; i++) await page.evaluate(() => window.__erzweltTagTeile.nebel());
+assert.deepEqual(await page.evaluate(() => [S.nebel.offen, S.nebel.unterwegs, !!document.querySelector('#welt > .nb-schiff')]), [['europa', 'afrika'], null, false]);
+assert.equal(await page.evaluate(() => __erzweltNebel.pruefen({offen:['europa'], gesehen:[-1]})), false);
+// Hochseefrachter: Afrika geht mit dem Küstenfrachter; über den Ozean braucht es einmal den Hochseefrachter (CHF 100'000)
+assert.deepEqual(await page.evaluate(() => [__erzweltNebel.reiseKosten('afrika'), __erzweltNebel.reiseKosten('suedamerika')]), [50000, 220000]);
+await page.evaluate(() => { S.kasse = 1000000; __erzweltNebel.fragen('suedamerika'); });
+assert.match(await page.locator('.expedition-fenster .nb-hochsee').textContent(), /Hochseefrachter/);
+const kasseH = await page.evaluate(() => S.kasse);
+await page.locator('.expedition-fenster [data-nb="los"]').click();
+assert.deepEqual(await page.evaluate(k => [S.nebel.hochsee, k - S.kasse, __erzweltNebel.reiseKosten('asien')], kasseH), [true, 220000, 120000]);
+assert.equal(await page.evaluate(() => __erzweltNebel.pruefen({offen:['europa'], hochsee:'ja'})), false);
+await page.evaluate(() => { S.nebel.unterwegs = null; S.nebel.hochsee = false; __erzweltNebel.zeichnen(); });
+// Kapitel der Gegenwart hängen an Expeditionen: Goldküste nach Afrika, Potosí erst nach Südamerika
+const kapReg = await page.evaluate(() => { const G = __erzweltGeschichte; S.geschichte.gold = 1;
+  const r = {kueste:G.erreichbar('goldkueste')}; S.geschichte.goldkueste = 1;
+  r.potosi = G.erreichbar('potosi'); r.suedamerika = G.regionOffen('potosi');
+  G.kapitelZeigen('potosi'); r.knopf = !!document.querySelector('#lupe [data-gs-region="suedamerika"]'); document.querySelector('#lupe .xzu').click();
+  delete S.geschichte.gold; delete S.geschichte.goldkueste; return r; });
+assert.deepEqual(kapReg, {kueste:true, potosi:false, suedamerika:false, knopf:true});
+await page.waitForFunction(() => document.querySelector('.expedition-karte').hidden);
+assert.ok((await sichtbar()).includes('bisie') && (await sichtbar()).includes('katanga'));
+// Einführung schlägt nur Erkundetes vor: Ladekabel aus Europa + Afrika
+assert.deepEqual(await page.evaluate(() => TUTORIAL.filter(t => t.kauf).map(t => t.kauf().id)), ['katanga', 'boke', 'bisie', 'r_pori', 'deutschland']);
+assert.equal(await page.evaluate(() => __erzweltNebel.pruefen(S.nebel)), true);
+assert.equal(await page.evaluate(() => __erzweltNebel.pruefen({offen:['mars']})), false);
+
+// Nach dem Tutorial: Fabrik für ein Produkt mit Material aus unerkundetem Gebiet → Hinweis auf Expedition, Katalog-Notiz
+const hinweis = await page.evaluate(() => { S.tutorial = TUTORIAL.length;
+  S.fabriken = [{produkt:'motor', land:'deutschland', arbeiter:5, restbau:0, ausbau:0}]; return naechsterSchritt(); });
+assert.match(hinweis[0], /Expedition nötig: Seltene Erden/);
+await page.evaluate(() => { S.fabriken = []; blattFuellen('fab', 'portugal'); document.getElementById('blatt').classList.add('auf'); });
+assert.match(await page.locator('#blattinhalt .nb-braucht').first().innerText(), /Braucht eine Expedition/);
+await page.evaluate(() => blattZu());
+
+// «+CHF» über der Fabrik beim Verkauf
+await page.evaluate(() => { S.fabriken = [{produkt:'kabel', land:'deutschland', arbeiter:5, restbau:0, ausbau:0}]; S.ware = {kabel:50};
+  zeichnen(); seiteWechseln('karte'); wareVerkaufen(10); });
+await page.waitForSelector('.geld-plus', {state:'attached', timeout:4000});
+
+// Dorf besuchen (Wissen → Geschichte): Siedlung sichtbar, nichts läuft, zurück in die Gegenwart
+await page.evaluate(() => { seiteWechseln('wissen'); });
+await page.locator('[data-pe-reiter="geschichte"]').click();
+await page.locator('[data-sd-besuch]').click();
+await page.waitForFunction(() => !document.getElementById('siedlung').hidden);
+const holzBesuch = await page.evaluate(() => S.siedlung.holz);
+await page.waitForTimeout(1200);
+assert.equal(await page.evaluate(() => S.siedlung.holz), holzBesuch, 'Im Besuch läuft nichts');
+// Damals / heute: gleicher Ort, heutiges Dorf (Feuer → Kirche, Mine → Museum)
+await page.locator('.sd-aufgabe [data-sd-tun="heute"]').click();
+await page.waitForFunction(() => document.querySelector('.sd-geb-bild[data-bild="kirche"]') && document.querySelector('.sd-geb-bild[data-bild="museum"]'));
+assert.equal(await page.locator('.sd-geb-bild[data-bild="huette"], .sd-geb-bild[data-bild="blockhaus"]').count(), 0);
+assert.match(await page.locator('.sd-panel').textContent(), /Savognin/);
+await page.locator('.sd-aufgabe [data-sd-tun="damals"]').click();
+await page.waitForFunction(() => document.querySelector('.sd-geb-bild[data-bild="feuer"]'));
+await page.locator('.sd-aufgabe [data-sd-tun="besuch-ende"]').click();
+await page.waitForFunction(() => document.getElementById('siedlung').hidden);
+
+// Zertifikat: Abschnitt Geschichte und Erkundung
+const zert = await page.evaluate(() => __erzweltCertificate.report());
+assert.equal(zert.siedlung.leute >= 3, true);
+assert.deepEqual(zert.erkundet, ['Europa', 'Afrika']);
+assert.equal(zert.kapitel.n, 3);
+assert.deepEqual(zert.siedlung.fragen, [false, true, true, true, true, true]);
+assert.deepEqual([zert.siedlung.upg, zert.siedlung.barren], [5, 6], 'Eimer (Aufgabe «Verbessern») + Bogen, Hund, Rind, Pflug');
+
+assert.deepEqual(errors, []);
+await browser.close();
+console.log('PASS Siedlung: Start-Wahl, Nebel-Wand + Kundschafter, Fällen, Bauen, Prüfung, Schwierigkeit, Winter (Hütten heizen), Frühling (Wald wächst nach), Ötzi, Verbesserungen (Bogen, Hund), Stall, Rind + Pflug, Vorräte + Speicher, Pfahlbau, Abbauen, Barren + Kapitel-Kauf, Hortfund, Kapitel der Reihe nach + an Expeditionen, Fragen vor den Zeitsprüngen, Bach + Brücke + Haselnüsse, Bronzezeit (Mine, Ofen, Handel, Bronze 9:1), Bronze-/Eisen-Kapitel, Zeitsprung, Nebel + Expedition Afrika, Jäger/Wild + Jäger-Sicht, Expeditions-Hinweis, +CHF, Holzlager, Blockhäuser, Dorf besuchen damals/heute, Zertifikat');

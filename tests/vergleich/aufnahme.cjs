@@ -213,7 +213,7 @@ const ZUSTAND = () => {
   };
   const neueRunde = async p => {
     await zumIntro(p); await introSchliessen(p);
-    await p.evaluate(() => [...document.querySelectorAll("#d-wahlen .wahl")][0].click());
+    await p.evaluate(() => ((document.querySelector(".sd-code input") && (document.querySelector(".sd-code input").value = "GW4XR", document.querySelector(".sd-code-einloesen").click())), [...document.querySelectorAll("#d-wahlen .wahl")][0].click()));
   };
 
   // ---------- Neue Runde und ganze Einführung ----------
@@ -225,7 +225,7 @@ const ZUSTAND = () => {
   await aufnahme(p, "intro-bild-1");
   await introSchliessen(p);
   await aufnahme(p, "schwierigkeit");
-  await p.evaluate(() => [...document.querySelectorAll("#d-wahlen .wahl")][0].click());
+  await p.evaluate(() => ((document.querySelector(".sd-code input") && (document.querySelector(".sd-code input").value = "GW4XR", document.querySelector(".sd-code-einloesen").click())), [...document.querySelectorAll("#d-wahlen .wahl")][0].click()));
   await aufnahme(p, "karte-start");
 
   await pinKlick(p, "mine", "boke"); await aufnahme(p, "gesperrte-quelle");
@@ -704,7 +704,7 @@ const ZUSTAND = () => {
   await p.evaluate(() => { META.mittelGeschafft = true; metaSpeichern(); schwierigkeitZeigen(); });
   await aufnahmeMehr(p, "e-schwer-frei");
   p = await neuLaden(p); await aufnahmeMehr(p, "e-schwer-frei-neu-geladen");
-  await p.evaluate(() => [...document.querySelectorAll("#d-wahlen .wahl")][2].click());
+  await p.evaluate(() => ((document.querySelector(".sd-code input") && (document.querySelector(".sd-code input").value = "GW4XR", document.querySelector(".sd-code-einloesen").click())), [...document.querySelectorAll("#d-wahlen .wahl")][2].click()));
   await aufnahmeMehr(p, "e-schwer-gewaehlt");
   p = await neuLaden(p); await aufnahmeMehr(p, "e-schwer-gewaehlt-neu-geladen");
   await p.close();
@@ -718,8 +718,8 @@ const ZUSTAND = () => {
   await aufnahmeMehr(p, "e-intro-bild-4");
   await p.evaluate(() => document.querySelector("#bilder-intro .intro-weiter").click()); await p.waitForTimeout(400);
   await aufnahmeMehr(p, "e-schwierigkeit-fokus");
-  await p.evaluate(() => [...document.querySelectorAll("#d-wahlen .wahl")][2].click()); await aufnahmeMehr(p, "e-schwer-gesperrt-klick");
-  await p.evaluate(() => [...document.querySelectorAll("#d-wahlen .wahl")][1].click()); await aufnahmeMehr(p, "e-mittel-gewaehlt");
+  await p.evaluate(() => ((document.querySelector(".sd-code input") && (document.querySelector(".sd-code input").value = "GW4XR", document.querySelector(".sd-code-einloesen").click())), [...document.querySelectorAll("#d-wahlen .wahl")][2].click())); await aufnahmeMehr(p, "e-schwer-gesperrt-klick");
+  await p.evaluate(() => ((document.querySelector(".sd-code input") && (document.querySelector(".sd-code input").value = "GW4XR", document.querySelector(".sd-code-einloesen").click())), [...document.querySelectorAll("#d-wahlen .wahl")][1].click())); await aufnahmeMehr(p, "e-mittel-gewaehlt");
   await p.close();
 
   // Neue Runde nach einer beendeten Runde: zurück ins Hauptmenü, Speicherplatz überschreiben
@@ -733,7 +733,7 @@ const ZUSTAND = () => {
   await p.waitForFunction(() => spielAktiv && (document.getElementById("bilder-intro").open ? !document.querySelector("#bilder-intro .intro-weiter").disabled : !document.getElementById("schleier").hidden));
   await aufnahmeMehr(p, "e-neue-runde-intro");
   await introSchliessen(p); await p.waitForTimeout(400); await aufnahmeMehr(p, "e-neue-runde-schwierigkeit");
-  await p.evaluate(() => [...document.querySelectorAll("#d-wahlen .wahl")][0].click()); await aufnahmeMehr(p, "e-neue-runde-karte");
+  await p.evaluate(() => ((document.querySelector(".sd-code input") && (document.querySelector(".sd-code input").value = "GW4XR", document.querySelector(".sd-code-einloesen").click())), [...document.querySelectorAll("#d-wahlen .wahl")][0].click())); await aufnahmeMehr(p, "e-neue-runde-karte");
   p = await neuLaden(p); await aufnahmeMehr(p, "e-neue-runde-neu-geladen");
   // Neue Runde über die Einstellungen mitten in der Einführung
   await zielKlick(p); await knopf(p, '#blattinhalt [data-tun="mine-auf"]');

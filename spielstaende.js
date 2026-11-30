@@ -18,12 +18,15 @@
         <span class="sm-markenicon" aria-hidden="true">${IK.hacke}</span>
         <h1 id="spielmenue-titel" tabindex="-1">${textVon("menue.titel")}</h1>
       </div>
+      <button type="button" id="spielmenue-audio" class="sm-audio" aria-label="${textVon("menue.audio")}" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
       <section id="spielmenue-inhalt" aria-labelledby="spielmenue-titel"></section>
       <p id="spielmenue-meldung" class="sm-meldung" role="status" hidden></p>
       <input id="spielmenue-datei" type="file" accept=".json,application/json" hidden>
     </div>`;
   menue.setAttribute("aria-labelledby", "spielmenue-titel");
   document.body.append(menue);
+  menue.querySelector("#spielmenue-audio").addEventListener("click", () => menueZeigen("audio"));
+  if (window.GESCHICHTE_BILDER?.[1]) menue.style.setProperty("--sm-bild", `url("${window.GESCHICHTE_BILDER[1]}")`);
   const titel = $("#spielmenue-titel");
   const inhalt = $("#spielmenue-inhalt");
   const meldung = $("#spielmenue-meldung");
@@ -32,7 +35,20 @@
   const stil = document.createElement("style");
   stil.textContent = `
     #spielmenue {position:fixed;inset:0;z-index:150;overflow:auto;overscroll-behavior:contain;
-      background:radial-gradient(130% 120% at 50% 0%,#165676,#0b3648 44%,#082a39 100%);color:#fff}
+      background:linear-gradient(180deg,#0b364800 0%,#0b3648cc 52%,#082a39 78%),var(--sm-bild,none) center top/auto 62% no-repeat,radial-gradient(130% 120% at 50% 0%,#165676,#0b3648 44%,#082a39 100%);color:#fff}
+    #spielmenue:not([data-ansicht="start"]) {background:radial-gradient(130% 120% at 50% 0%,#165676,#0b3648 44%,#082a39 100%)}
+    .sm-audio {position:absolute;top:calc(12px + env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:42px;height:42px;border-radius:50%;
+      border:1px solid #ffffff55;background:#0b3648aa;color:#fff;display:grid;place-items:center;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+    .sm-audio svg {width:22px;height:22px}
+    .sm-audio[hidden] {display:none}
+    #spielmenue[data-ansicht="start"] .spielmenue-innen {justify-content:flex-end}
+    #spielmenue[data-ansicht="start"] .spielmenue-marke {flex-direction:column;align-items:center;text-align:center;margin-bottom:8px}
+    #spielmenue[data-ansicht="start"] h1 {font-size:clamp(40px,12vw,64px);text-shadow:0 3px 14px #0008}
+    .sm-unterzeile {text-align:center;color:#d6eaf5;margin:0 0 22px;font-weight:700}
+    #spielmenue[data-ansicht="start"] .sm-menuaktionen .cta {min-height:54px;font-size:var(--f3)}
+    body.vor-start #spiel > :not(#siedlung) {visibility:hidden}
+    body.vor-start #spiel {background:none}
+    body.vor-start {background:radial-gradient(130% 120% at 50% 0%,#2f6d4a,#173f33 50%,#0d2a24 100%)}
     #spielmenue[hidden],.sm-dialogaktionen [hidden],[data-spielstand][hidden] {display:none!important}
     #spiel.spielmenue-offen {visibility:hidden}
     .spielmenue-innen {width:min(100%,610px);min-height:100%;margin:auto;display:flex;flex-direction:column;
@@ -83,6 +99,8 @@
     return textVon(state.schwierigkeit ? "slot.laeuft" : "slot.spielstart");
   }
   function beschreibung(state){
+    const d = state.siedlung;
+    if (state.schwierigkeit && d && !d.fertig) return textVon("slot.dorfKurz", {dorf:d.name || textVon("slot.deinDorf"), zeit:textVon(d.epoche >= 2 ? "siedlung.zeit-kurz.2" : "siedlung.zeit-kurz"), leute:d.leute, schwierigkeit:schwierigkeit(state)});
     return textVon("slot.beschreibung", {schwierigkeit:schwierigkeit(state), tag:state.tag, etappe:state.etappe || 1, kasse:chf(state.kasse), status:status(state)});
   }
 
@@ -189,8 +207,10 @@
   }
 
   function menueZeigen(modus = "start", hinweis = ""){
-    if (modus === "neu" && !META.bilderIntroGesehen) bilderIntroVorbereiten();
     ansichtMenue = modus;
+    menue.dataset.ansicht = modus;
+    const audioKnopf = $("#spielmenue-audio");
+    audioKnopf.hidden = modus !== "start" || !window.__erzweltAudio;
     if (modus !== "import"){ importVorschau = null; importAnfrage++; }
     menue.hidden = false;
     spiel.inert = true;
@@ -198,23 +218,18 @@
     inhalt.replaceChildren();
     const slots = alleSlots();
     if (modus === "start"){
+      // Startbildschirm: ein grosser Knopf (Weiter oder Geschichte starten), darunter «Spielstand laden»
       titel.textContent = textVon("menue.titel");
       const aktionen = document.createElement("div");
       aktionen.className = "sm-menuaktionen";
       const zuletzt = letzterSlot(slots);
-      if (zuletzt){
-        const detail = document.createElement("p");
-        detail.className = "sm-hinweis";
-        detail.textContent = textVon("menue.zuletzt", {name:zuletzt.name, schwierigkeit:schwierigkeit(zuletzt.state), tag:zuletzt.state.tag});
-        aktionen.append(knopf(textVon("menue.fortsetzen"), () => fortsetzen(zuletzt.id), {id:"spielmenue-weiter"}), detail);
-      }
-      aktionen.append(
-        knopf(textVon("menue.neu"), () => menueZeigen("neu"), {still:!!zuletzt, id:"spielmenue-neu"}),
-        knopf(textVon("menue.spielstaende"), () => menueZeigen("verwalten"), {still:true, id:"spielmenue-slots"}),
-        knopf(textVon("menue.import"), () => datei.click(), {still:true, id:"spielmenue-import"})
-      );
-      if (window.__erzweltAudio) aktionen.append(knopf(textVon("menue.audio"), () => menueZeigen("audio"), {still:true, id:"spielmenue-audio"}));
-      inhalt.append(aktionen);
+      const unter = document.createElement("p");
+      unter.className = "sm-unterzeile";
+      unter.textContent = zuletzt ? textVon("menue.zuletzt", {stand:kurzStand(zuletzt)}) : textVon("menue.unterzeile");
+      if (zuletzt) aktionen.append(knopf(textVon("menue.weiter"), () => fortsetzen(zuletzt.id), {id:"spielmenue-weiter"}));
+      else aktionen.append(knopf(textVon("menue.story"), () => neuStarten(), {id:"spielmenue-neu"}));
+      aktionen.append(knopf(textVon("menue.laden"), () => menueZeigen("verwalten"), {still:true, id:"spielmenue-slots"}));
+      inhalt.append(unter, aktionen);
     } else if (modus === "audio"){
       // Derselbe Bereich wie in den Einstellungen im Spiel (audio.js)
       titel.textContent = textVon("menue.audio");
@@ -256,7 +271,14 @@
       }
       const zurueck = knopf(textVon("menue.zurueck"), () => menueZeigen(), {still:true});
       zurueck.classList.add("sm-zurueck");
-      inhalt.append(karten, zurueck);
+      if (modus === "verwalten"){
+        const extra = document.createElement("div");
+        extra.className = "sm-menuaktionen sm-extra";
+        // «Neues Spiel» steht bei freien Plätzen schon auf der Karte; sonst hier (Platz überschreiben)
+        if (!slots.some(slot => slot.roh === null)) extra.append(knopf(textVon("menue.neu"), () => menueZeigen("neu"), {still:true, id:"spielmenue-neu"}));
+        extra.append(knopf(textVon("menue.import"), () => datei.click(), {still:true, id:"spielmenue-import"}));
+        inhalt.append(karten, extra, zurueck);
+      } else inhalt.append(karten, zurueck);
     }
     menueMeldung([hinweis, SPEICHER.echt ? "" : textVon("menue.nurSitzung")]
       .filter(Boolean).join(" "));
@@ -270,6 +292,18 @@
     catch (e){ menueMeldung(e.message); return false; }
   }
 
+  // Neues Spiel: im ersten freien Speicherplatz, sonst Speicherplatz wählen (überschreiben)
+  function neuStarten(){
+    const frei = alleSlots().find(slot => slot.roh === null);
+    if (frei) neu(frei); else menueZeigen("neu");
+  }
+  // Kurzbeschreibung eines Spielstands: im Dorf «Eibenau · Jungsteinzeit · 6 Leute», sonst Tag und Kasse
+  function kurzStand(slot){
+    const st = slot.state, d = st.siedlung;
+    if (!st.schwierigkeit) return textVon("slot.nochNichtBegonnen", {name:slot.name});
+    if (d && !d.fertig) return textVon("slot.dorfKurz", {dorf:d.name || textVon("slot.deinDorf"), zeit:textVon(d.epoche >= 2 ? "siedlung.zeit-kurz.2" : "siedlung.zeit-kurz"), leute:d.leute, schwierigkeit:schwierigkeit(st)});
+    return textVon("slot.firmaKurz", {name:slot.name, schwierigkeit:schwierigkeit(st), tag:st.tag});
+  }
   function neu(slot){
     const state = neuerZustand();
     if (!slotErsetzen(slot, {name:slotStandardname(slot.id), savedAt:new Date().toISOString(), state})) return;
@@ -373,9 +407,10 @@
     zeigeAuf("obuasi", 1.15);
     masseMessen();
     zeichnen();
+    document.body.classList.toggle("vor-start", !S.schwierigkeit);
     if (!S.schwierigkeit){
       metaLaden();
-      if (neuBegonnen && !META.bilderIntroGesehen) bilderIntroZeigen(true);
+      if (neuBegonnen && !META.geschichteGesehen) geschichteZeigen(true);
       else schwierigkeitZeigen();
     }
     else if (S.ende) window.__erzweltLogikFixes.abschlussZeigen();
@@ -411,6 +446,7 @@
     }
   }
   function spielVerlassen(neuWaehlen = false){
+    document.body.classList.remove("vor-start");
     spielAktiv = false;
     aktiv = null;
     spieloberflaecheSchliessen();

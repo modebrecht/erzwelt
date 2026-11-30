@@ -77,7 +77,7 @@ await page.reload();
 await page.locator('#spielmenue-audio').waitFor();
 await page.waitForTimeout(300);
 assert.deepEqual(requests, [], 'nach dem Neuladen nichts geladen, bevor jemand tippt');
-await page.locator('#spielmenue-neu').click();
+await page.locator('#spielmenue-slots').click();
 await page.waitForFunction(() => window.__erzweltAudio.zustand().laeuft);
 assert.match((await zustand()).quelle, /musik-3-/);
 await page.getByRole('button', { name: 'Zum Hauptmenü' }).click();
@@ -89,9 +89,12 @@ assert.equal(await page.locator('[data-musik-wahl="3"]').getAttribute('aria-chec
 // Im Spiel: derselbe Bereich in den Einstellungen, nur einmal vorhanden
 await page.getByRole('button', { name: 'Zum Hauptmenü' }).click();
 await page.locator('#spielmenue-neu').click();
-await page.getByRole('button', { name: 'Hier starten · Spielstand 1' }).click();
 await page.locator('#bilder-intro .intro-sprung').evaluate(b => b.click());
+await page.locator('.sd-startwahl').evaluate(d => { d.open = true; });
+await page.locator('.sd-code input').fill('GW4XR');   // Code statt direkter Wahl
+await page.locator('.sd-code-einloesen').click();
 await page.getByRole('button', { name: /Einfach/ }).filter({ visible: true }).first().click();
+if (await page.locator('#bilder-intro').isVisible()) await page.locator('#bilder-intro .intro-sprung').evaluate(b => b.click());   // Rohstoff-Intro beim Start in der Gegenwart
 await page.locator('#einstauf').click();
 await page.locator('#einstinhalt .audio-bereich').waitFor();
 assert.equal(await page.locator('.audio-bereich').count(), 1);

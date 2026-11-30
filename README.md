@@ -42,12 +42,11 @@ node scripts/build-standalone.mjs
 ```
 
 Der Build erzeugt `index.html` aus `erzwelt-core.html` und allen Einträgen aus `patches.json`.
-Zum Spielen `index.html` öffnen. Online lädt Erzwelt die vier WebP-Intro-Bilder als
-ein Bündel, sobald «Neues Spiel» gewählt wird. Nach Änderungen an den Originalbildern
-das Bündel mit `python3 scripts/build-intro-bundle.py` (Pillow) neu erstellen.
+Zum Spielen `index.html` öffnen. Alle Bilder stecken im Paket (keine externen Bilddateien):
+die Dorfgeschichte als Aufnahmen aus dem eigenen 3D-Dorf (`geschichte-bilder.js`, neu mit
+`node scripts/geschichte-bilder.mjs`), das Firma-Intro als eigene SVG-Bilder (`firma-intro-bilder.js`).
 Ein direkter Aufruf von `erzwelt-core.html` leitet zu `index.html` weiter.
-Für eine einzelne Offline-Datei inklusive aller Originalbilder
-`node scripts/build-standalone.mjs --offline` ausführen. Die Ausgabe liegt in
+Für eine einzelne Offline-Datei `node scripts/build-standalone.mjs --offline` ausführen. Die Ausgabe liegt in
 `artifacts/erzwelt-offline.html`.
 
 Der Builder prüft dabei automatisch:
@@ -307,12 +306,16 @@ runder Bogen nach rechts oben wie in der Schulschrift. Es steht auf der Grundlin
 unabhängig von der Schrift. Das Symbol bleibt chemisch korrekt «Al»; Screenreader
 lesen weiterhin «Al».
 
-## Bilder-Intro und Produktentdeckungen
+## Intro und Produktentdeckungen
 
-Beim ersten neuen Spiel zeigt Erzwelt vier Originalbilder vor der
-Schwierigkeitswahl. Die Bilder sind auch mit Pfeiltasten und horizontalen
-Wischgesten bedienbar. **Intro erneut ansehen** in den Einstellungen pausiert
-das Spiel für die Dauer der Wiederholung.
+Bei «Geschichte starten» zeigt Erzwelt die **Dorfgeschichte**: drei Bilder aus dem eigenen
+3D-Dorf vor der Schwierigkeitswahl. Nach der Bronzezeit führen drei Fragen, die Zeitreise und
+die Zeitsprung-Karte in die Gegenwart – ohne weiteres Intro. Wer mit dem Code direkt in der
+Gegenwart beginnt, sieht das **Firma-Intro**: drei eigene SVG-Bilder (Rohstoffe aus aller Welt,
+Mine → Raffinerie → Fabrik → Produkt, Schiff ab Hamburg). Die Bilder sind auch mit Pfeiltasten
+und horizontalen Wischgesten bedienbar. **Intro erneut ansehen** in den Einstellungen zeigt im
+Dorf die Dorfgeschichte, sonst das Firma-Intro, und pausiert das Spiel für die Dauer der Wiederholung.
+Keine KI-Bilder: neue Bilder entstehen als SVG oder als Aufnahme aus dem Spiel.
 
 Beim ersten tatsächlich hergestellten Stück erscheint eine Entdeckungskarte.
 Das Ladekabel zeigt Claudes Querschnitt mit Kupfer, Aluminium und Zinn. Die

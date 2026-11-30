@@ -151,6 +151,8 @@ function spielstandZustand(daten, alt = false){
   const optional = {
     startTeam:spielstandGanzzahl, einfuehrung:spielstandGanzzahl, investStartWert:spielstandZahl,
     verkaufsBonus:n => [40, 60].includes(n),
+    siedlung:x => !!window.__erzweltSiedlung && window.__erzweltSiedlung.pruefen(x),
+    nebel:x => !!window.__erzweltNebel && window.__erzweltNebel.pruefen(x),
     tierAlbum:tab => spielstandTabelle(tab, null, n => spielstandGanzzahl(n, 1, 9999)) && Object.keys(tab).length <= 100,
     produktForschung:f => !!window.__erzweltProduktentwicklung && window.__erzweltProduktentwicklung.pruefen(f, daten.tag),
     einstiegGesehen:spielstandBoolean, didaktikVersion:spielstandGanzzahl, shouldDidaktikVersion:spielstandGanzzahl,
@@ -160,6 +162,8 @@ function spielstandZustand(daten, alt = false){
     wissenGesehen:tab => spielstandTabelle(tab, wissenIds, spielstandBoolean),
     wissenQuiz:tab => spielstandTabelle(tab, wissenIds, n => spielstandGanzzahl(n, 0, 2)),
     geschichte:tab => spielstandTabelle(tab, ["oetzi", "bronze", "eisen", "gold", "goldkueste", "potosi", "kongo", "selten", "chile", "konflikt", "lithium", "schweiz"], n => spielstandGanzzahl(n, 0, 2)),
+    geschichte2:tab => spielstandTabelle(tab, ["oetzi", "bronze", "eisen", "gold", "goldkueste", "potosi", "kongo", "selten", "chile", "konflikt", "lithium", "schweiz"], n => spielstandGanzzahl(n, 0, 2)),
+    geschichteFrei:tab => spielstandTabelle(tab, ["bronze", "eisen", "gold", "goldkueste", "potosi", "kongo", "selten", "chile", "konflikt", "lithium", "schweiz"], v => v === true),
     wissenQuestFlow:q => spielstandFelder(q, {}, {
       version:spielstandGanzzahl, startTag:spielstandTag, flags:tab => spielstandTabelle(tab, null, spielstandBoolean),
       collected:tab => spielstandTabelle(tab, null, spielstandBoolean),

@@ -9,7 +9,9 @@
    - Richtig beim ersten Versuch: BELOHNUNG für die Firma (Kasse, nicht
      Verkaufserlös – zählt darum nicht fürs Etappenziel).
    - Falsch: alle vier wackeln rot, nochmals versuchen, ohne Belohnung.
-   Nichts wird freigeschaltet; die Kapitel sind reiner Hintergrund.
+   Reihenfolge (Matty, 29.11.2026): Ein Kapitel öffnet sich erst, wenn das vorherige richtig
+   beantwortet ist, und kostet etwas – in der Siedlung Barren (Bronze 1, Eisen 2; Ötzi gratis),
+   in der Gegenwart CHF (PREISE je Stufe). Bereits angefangene Kapitel bleiben offen (alte Spielstände).
    Stand in S.geschichte[kapitel]: 0 = falsch versucht, 1 = sofort richtig,
    2 = richtig nach Fehlversuch. Texte: texte.de.js (geschichte.*), die Fakten
    wurden im November 2026 geprüft.
@@ -17,12 +19,35 @@
 (function(){
   const VERSION = 1;
   const BELOHNUNG = 15000;
+  // Preis für ein neues Kapitel in der Gegenwart, je Stufe (Belohnung bleibt gleich)
+  const PREISE = {einfach:5000, mittel:10000, schwer:15000};
+  const preisCHF = () => PREISE[S && S.schwierigkeit] || PREISE.mittel;
+  const BARREN = {bronze:1, eisen:2};
   const KAPITEL = ["oetzi", "bronze", "eisen", "gold", "goldkueste", "potosi", "kongo", "selten", "chile", "konflikt", "lithium", "schweiz"];
   const RICHTIG = {oetzi:2, bronze:3, eisen:1, gold:4, goldkueste:2, potosi:2, kongo:3, selten:1, chile:3, konflikt:4, lithium:2, schweiz:1};
   const t = (k, w) => textVon("geschichte." + k, w);
   const stand = id => (S.geschichte || {})[id];
   const setzen = (id, wert) => { (S.geschichte ||= {})[id] = wert; };
   const betrag = () => chf(BELOHNUNG);
+  const vorgaenger = id => KAPITEL[KAPITEL.indexOf(id) - 1];
+  // Kapitel der Gegenwart öffnen sich erst, wenn die Firma die Region erkundet hat (nebel.js)
+  const REGION = {goldkueste:"afrika", kongo:"afrika", konflikt:"afrika", potosi:"suedamerika", chile:"suedamerika", lithium:"suedamerika", selten:"asien"};
+  const regionOffen = id => !REGION[id] || !S.nebel || (S.nebel.offen || []).includes(REGION[id]);
+  const regionName = id => textVon("nebel.region." + REGION[id]);
+  const erreichbar = id => stand(id) !== undefined || ((!vorgaenger(id) || stand(vorgaenger(id)) >= 1 || bronzeStart(id)) && regionOffen(id));
+  // Modus «Bronzezeit»: Ötzi wurde nicht gespielt, darum ist Bronze ohne Ötzi offen
+  const bronzeStart = id => id === "bronze" && S.siedlung && S.siedlung.start === 2;
+  const vorgaengerFertig = id => !vorgaenger(id) || stand(vorgaenger(id)) >= 1 || bronzeStart(id);
+  const SD = () => window.__erzweltSiedlung;
+  // Preis: null = gratis; {barren:n} während der Siedlung; sonst {chf}
+  function preis(id){
+    if (id === "oetzi") return null;
+    if (SD()?.laeuft?.() && BARREN[id]) return {barren:BARREN[id]};
+    return {chf:preisCHF()};
+  }
+  const bezahlt = id => stand(id) !== undefined || !!(S.geschichteFrei || {})[id] || !preis(id);
+  const preisText = p => p.barren ? t("preis-barren", {n:p.barren}) : chf(p.chf);
+  const leisten = p => p.barren ? (SD()?.barren?.() || 0) >= p.barren : S.kasse >= p.chf;
 
   /* ---------- Bilder (eigene SVG, 320×140) ---------- */
   const B = {
@@ -183,15 +208,17 @@
   function bereich(){
     const gelesen = KAPITEL.filter(id => stand(id) >= 1).length;
     const zeilen = KAPITEL.map((id, i) => {
-      const s = stand(id), fertig = s >= 1;
+      const s = stand(id), fertig = s >= 1, zu = !erreichbar(id);
       const marke = fertig ? `<span class="gs-marke ok">✓ ${t("gelesen")}</span>`
+        : zu ? `<span class="gs-marke zu">${vorgaengerFertig(id) ? t("gesperrt-region", {region:regionName(id)}) : t("gesperrt", {nr:i})}</span>`
+        : !bezahlt(id) ? `<span class="gs-marke">${t("oeffnen-fuer", {preis:preisText(preis(id)), betrag:betrag()})}</span>`
         : s === 0 ? "" : `<span class="gs-marke">${t("offen", {betrag:betrag()})}</span>`;
-      return `<button type="button" class="gs-kapitel${fertig ? " fertig" : ""}" data-geschichte="${id}">
+      return `<button type="button" class="gs-kapitel${fertig ? " fertig" : ""}${zu ? " zu" : ""}" data-geschichte="${id}">
         ${bild(id, true)}<span class="gs-zeit">${t("kapitelNr", {nr:i + 1})} · ${t(id + ".zeit")}</span><b>${t(id + ".titel")}</b>${marke}</button>`;
     }).join("");
     return `<section class="karte gs-bereich" aria-labelledby="gs-titel">
       <h3 id="gs-titel">${t("titel")}</h3>
-      <div class="unter">${t("unter", {betrag:betrag()})}</div>
+      <div class="unter">${t("unter", {betrag:betrag(), preis:chf(preisCHF())})}</div>
       <div class="gs-liste">${zeilen}</div>
       <small class="gs-stand">${t("stand", {n:gelesen, gesamt:KAPITEL.length})}</small>
     </section>`;
@@ -204,6 +231,40 @@
   const tafel = lupe?.querySelector(".tafel");
   let offen = null;
 
+  // «Denk weiter»: zweite Frage zum Verstehen (Ursache, Folge, Bedeutung für die Firma). Erst nach der ersten Frage,
+  // blockiert nichts. Stand in S.geschichte2[id]: 0 = falsch versucht, 1 = sofort richtig, 2 = später richtig.
+  const DENK_BONUS = 5000;
+  const stand2 = id => (S.geschichte2 || {})[id];
+  const denkReihe = id => { const r = ["a", "b", "c"], k = KAPITEL.indexOf(id) % 3; return [...r.slice(k), ...r.slice(0, k)]; };
+  function denkkarte(id, rueck){
+    if (stand(id) < 1 || stand(id) === undefined) return "";
+    const s2 = stand2(id), geloest = s2 >= 1;
+    const knoepfe = denkReihe(id).map(w => `<button type="button" class="quiz-antwort${geloest && w === "a" ? " richtig" : ""}" data-gs-denk="${id}" data-wahl="${w}"
+      ${geloest ? "disabled" : ""}>${t(id + ".denk-" + w)}</button>`).join("");
+    const text = rueck || (geloest ? `<b>${t("denk-richtig")}</b> ${t(id + ".denk-e")}` : t("denk-einleitung", {betrag:chf(DENK_BONUS)}));
+    return `<section class="karte quiz-karte gs-denk${geloest ? " geloest" : ""}">
+      <h3>${t("denk-titel")}</h3><p class="quiz-frage">${t(id + ".denk-f")}</p>
+      <div class="quiz-antworten">${knoepfe}</div><p class="quiz-rueckmeldung${geloest ? " gut" : ""}" role="status">${text}</p></section>`;
+  }
+  function denken(b){
+    const id = b.dataset.gsDenk, w = b.dataset.wahl;
+    if (stand2(id) >= 1 || !(stand(id) >= 1)) return;
+    const karte = b.closest(".gs-denk");
+    if (w !== "a"){
+      if (stand2(id) === undefined){ (S.geschichte2 ||= {})[id] = 0; speichern(); }
+      b.disabled = true; b.classList.add("falsch");
+      karte.querySelector(".quiz-rueckmeldung").innerHTML = `<b>${t("denk-falsch")}</b> ${t(id + ".denk-h")}`;
+      karte.querySelector(".quiz-rueckmeldung").className = "quiz-rueckmeldung falsch";
+      return;
+    }
+    const sofort = stand2(id) === undefined;
+    (S.geschichte2 ||= {})[id] = sofort ? 1 : 2;
+    if (sofort){ S.kasse += DENK_BONUS; notiz(t("denk-belohnung", {kapitel:t(id + ".titel"), betrag:chf(DENK_BONUS)}), "gut"); }
+    speichern();
+    karte.outerHTML = denkkarte(id);
+    window.__erzweltErfolgFeier?.kaufTon?.();
+    seitenStand = ""; zeichnen();
+  }
   function fragekarte(id){
     const s = stand(id), geloest = s >= 1;
     const antworten = [1, 2, 3, 4].map(nr => {
@@ -219,6 +280,53 @@
       <p class="quiz-rueckmeldung ${s === 0 ? "falsch" : geloest ? "gut" : ""}" role="status">${rm}</p>
     </section>`;
   }
+  // «Im Spiel»: Ort auf der Karte, der zum Kapitel passt (nur Orte aus dem Spiel, keine neuen Fakten);
+  // Ötzi, Bronze, Eisen führen nach dem Zeitsprung ins eigene Dorf
+  const ORTE = {gold:"muruntau", goldkueste:"obuasi", potosi:"potosi", kongo:"kolwezi", selten:"bayanobo", chile:"escondida", konflikt:"rubaya", lithium:"atacama"};
+  function spielKarte(id){
+    const N = window.__erzweltNebel;
+    if (["oetzi", "bronze", "eisen"].includes(id)){
+      if (!S.siedlung?.fertig) return "";
+      const dorf = window.__erzweltSiedlung?.name?.() || "";
+      return `<section class="karte gs-spiel"><b>${t("im-spiel-titel")}</b><p>${t("im-spiel-dorf", {dorf})}</p>
+        <button type="button" class="cta" data-sd-besuch>${t("dorf-besuchen", {dorf})}</button></section>`;
+    }
+    const o = ORTE[id], m = o && typeof MINEN !== "undefined" && MINEN.find(x => x.id === o);
+    if (!m) return "";
+    const region = N?.regionVonOrt?.(o), offen = !N?.offenRegion || N.offenRegion(region);
+    return `<section class="karte gs-spiel"><b>${t("im-spiel-titel")}</b><p>${t("im-spiel", {ort:m.ort, material:MATERIAL[m.mat]?.name || ""})}</p>
+      ${offen ? `<button type="button" class="cta" data-gs-zeige="${o}">${t("auf-karte", {ort:m.ort})}</button>`
+        : `<button type="button" class="cta" data-gs-region="${region}">${t("zur-expedition", {region:textVon("nebel.region." + region)})}</button>`}</section>`;
+  }
+  // Gesperrt: erst das vorherige Kapitel, dann bezahlen (Barren oder CHF)
+  function sperrkarte(id){
+    if (!erreichbar(id) && vorgaengerFertig(id)){
+      return `<section class="karte gs-sperre"><p>${t("zuerst-region", {region:regionName(id)})}</p>
+        <button type="button" class="cta" data-gs-region="${REGION[id]}">${t("zur-expedition", {region:regionName(id)})}</button></section>`;
+    }
+    if (!erreichbar(id)){
+      const v = vorgaenger(id);
+      return `<section class="karte gs-sperre"><p>${t("zuerst", {nr:KAPITEL.indexOf(v) + 1, titel:t(v + ".titel")})}</p>
+        <button type="button" class="cta" data-geschichte="${v}">${t("zum-kapitel", {nr:KAPITEL.indexOf(v) + 1})}</button></section>`;
+    }
+    const p = preis(id), kann = leisten(p);
+    const text = p.barren ? t("kaufen-barren", {n:p.barren, hast:SD()?.barren?.() || 0}) : t("kaufen-chf", {preis:chf(p.chf), betrag:betrag()});
+    return `<section class="karte gs-sperre"><p>${text}</p>
+      <button type="button" class="cta" data-gs-kaufen="${id}" ${kann ? "" : "disabled"}>${t("kaufen-knopf", {preis:preisText(p)})}</button>
+      ${kann ? "" : `<p class="gs-fehlt">${t(p.barren ? "fehlt-barren" : "fehlt-chf")}</p>`}</section>`;
+  }
+  function kaufen(id){
+    if (!erreichbar(id) || bezahlt(id)) return;
+    const p = preis(id);
+    if (!leisten(p)) return;
+    if (p.barren){ if (!SD()?.barrenZahlen?.(p.barren)) return; }
+    else S.kasse -= p.chf;
+    (S.geschichteFrei ||= {})[id] = true;
+    window.__erzweltErfolgFeier?.kaufTon?.();
+    speichern();
+    kapitelZeigen(id);
+    seitenStand = ""; zeichnen();
+  }
   function kapitelZeigen(id){
     if (!lupe || !inhalt) return;
     offen = id;
@@ -226,8 +334,8 @@
         <span class="sicon gs-icon">${IK.wissen || ""}</span>
         <div><h2>${t(id + ".titel")}</h2><div class="ort">${t("kapitelNr", {nr:KAPITEL.indexOf(id) + 1})} · ${t(id + ".zeit")}</div></div></div>
       ${bild(id)}
-      <div class="karte gs-text">${[1, 2, 3].map(n => `<p>${t(id + ".t" + n)}</p>`).join("")}</div>
-      ${fragekarte(id)}`;
+      ${erreichbar(id) && bezahlt(id) ? `<div class="karte gs-text">${[1, 2, 3].map(n => `<p>${t(id + ".t" + n)}</p>`).join("")}</div>
+      ${fragekarte(id)}${denkkarte(id)}${spielKarte(id)}` : sperrkarte(id)}`;
     tafel?.setAttribute("aria-label", t(id + ".titel"));
     lupe.hidden = false;
     fensterKlasse();
@@ -236,10 +344,29 @@
   document.addEventListener("click", e => {
     const k = e.target.closest && e.target.closest("[data-geschichte]");
     if (k){ kapitelZeigen(k.dataset.geschichte); return; }
+    const denk = e.target.closest && e.target.closest("[data-gs-denk]");
+    if (denk){ if (!denk.disabled) denken(denk); return; }
+    const zeige = e.target.closest && e.target.closest("[data-gs-zeige]");
+    if (zeige){
+      lupe.querySelector(".xzu")?.click();
+      if (typeof blattZu === "function") blattZu();
+      setTimeout(() => { if (typeof zeigeAuf === "function") zeigeAuf(zeige.dataset.gsZeige, 2.2); }, 120);
+      return;
+    }
+    if (e.target.closest && e.target.closest("#lupe [data-sd-besuch]")){ lupe.querySelector(".xzu")?.click(); if (typeof blattZu === "function") blattZu(); }
+    const reg = e.target.closest && e.target.closest("[data-gs-region]");
+    if (reg){
+      lupe.querySelector(".xzu")?.click();
+      if (typeof blattZu === "function") blattZu();
+      setTimeout(() => window.__erzweltNebel?.regionZeigen?.(reg.dataset.gsRegion), 120);
+      return;
+    }
+    const kauf = e.target.closest && e.target.closest("[data-gs-kaufen]");
+    if (kauf){ if (!kauf.disabled) kaufen(kauf.dataset.gsKaufen); return; }
     const b = e.target.closest && e.target.closest("[data-gs-antwort]");
     if (!b || b.disabled) return;
     const id = b.dataset.gsAntwort, nr = +b.dataset.nr;
-    if (stand(id) >= 1) return;
+    if (stand(id) >= 1 || !erreichbar(id) || !bezahlt(id)) return;
     if (nr === RICHTIG[id]){
       const sofort = stand(id) !== 0;
       setzen(id, sofort ? 1 : 2);
@@ -284,6 +411,17 @@
       background:#fff2c9;color:#6b4a0a;white-space:nowrap}
     .gs-kapitel .gs-marke.ok{background:#e3f6ec;color:#155c3b}
     .gs-kapitel.fertig{border-color:#cfe6d8;box-shadow:0 3px 0 #cfe6d8}
+    .gs-kapitel.zu{opacity:.62}
+    .gs-kapitel .gs-marke.zu{background:#eceae4;color:#5f5547}
+    .gs-sperre{display:grid;gap:10px;text-align:center}
+    .gs-sperre p{margin:0;font-weight:700;line-height:1.45}
+    .gs-sperre .cta{justify-self:stretch}
+    .gs-denk .quiz-antwort.falsch{text-decoration:line-through;opacity:.7}
+    .gs-spiel{display:grid;gap:8px;border:2px solid #f0d79a;background:#fff8e6}
+    .gs-spiel b{font-family:"Baloo 2",sans-serif;font-size:var(--f2)}
+    .gs-spiel p{margin:0;font-weight:700;line-height:1.45}
+    .gs-sperre .cta:disabled{opacity:.5}
+    .gs-sperre .gs-fehlt{color:#a3322a;font-size:var(--f0)}
     .gs-mini{grid-column:1;grid-row:1 / span 3;align-self:center;width:76px;height:34px;border-radius:6px;display:block}
     .gs-bild{display:block;width:100%;height:auto;border-radius:16px;margin:0 0 12px;box-shadow:0 2px 8px #0001}
     .gs-stand{display:block;margin-top:8px;color:var(--grau);font-weight:700;font-size:var(--f0)}
@@ -293,6 +431,7 @@
   `;
   document.head.append(stil);
 
-  window.__erzweltGeschichte = {version:VERSION, kapitel:KAPITEL, richtig:RICHTIG, stand, kapitelZeigen,
-    fortschritt:() => ({n:KAPITEL.filter(id => stand(id) >= 1).length, gesamt:KAPITEL.length})};
+  window.__erzweltGeschichte = {version:VERSION, kapitel:KAPITEL, richtig:RICHTIG, stand, kapitelZeigen, preis, erreichbar, bezahlt, kaufen, regionOffen,
+    fortschritt:() => ({n:KAPITEL.filter(id => stand(id) >= 1).length, gesamt:KAPITEL.length,
+      denk:KAPITEL.filter(id => stand2(id) >= 1).length, denkSofort:KAPITEL.filter(id => stand2(id) === 1).length}), stand2};
 })();

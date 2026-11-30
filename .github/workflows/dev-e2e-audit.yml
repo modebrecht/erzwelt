@@ -8,7 +8,6 @@ on:
       - "patches.json"
       - "*.js"
       - "index.html"
-      - "assets/intro/**"
       - "scripts/build-standalone.mjs"
       - "tests/e2e/**"
       - ".github/workflows/dev-e2e-audit.yml"
@@ -19,7 +18,6 @@ on:
       - "patches.json"
       - "*.js"
       - "index.html"
-      - "assets/intro/**"
       - "scripts/build-standalone.mjs"
       - "tests/e2e/**"
       - ".github/workflows/dev-e2e-audit.yml"
@@ -76,6 +74,15 @@ jobs:
         run: |
           node tests/e2e/produktentwicklung.mjs
           node tests/sim/produktentwicklung.mjs >/dev/null
+
+      - name: Verify stone-age settlement (Epoche 1)
+        run: node tests/e2e/siedlung.mjs
+
+      - name: Verify game modes and chapter links
+        run: node tests/e2e/siedlung-modi.mjs
+
+      - name: Verify the 3D village board
+        run: node tests/e2e/dorf-3d.mjs
 
       - name: Verify intro and discoveries, including the offline build
         run: |

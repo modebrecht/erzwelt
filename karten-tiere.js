@@ -115,7 +115,7 @@
     for (let i = 0; i < 14; i++){
       const w = Math.random() * Math.PI * 2, r = i === 0 ? 0 : 8 + Math.random() * 37;
       const x = x0 + Math.cos(w) * r, y = y0 + Math.sin(w) * r;
-      if (istLand(x, y) !== !meer || !freierPlatz(x, y) || !sichtbar(x, y)) continue;
+      if (istLand(x, y) !== !meer || !freierPlatz(x, y) || !sichtbar(x, y) || window.__erzweltNebel?.imNebel(x, y)) continue;
       return {t, x, y};
     }
     return null;
