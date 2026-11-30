@@ -83,6 +83,17 @@ await page.waitForTimeout(400);
 await page.locator(`.sd-feld[data-i="${wildFeld}"]`).dispatchEvent('click');
 assert.ok(await page.evaluate(n => S.siedlung.nahrung >= n + 7.9, nahrungVor), 'Wild gibt Nahrung');
 
+// Fällen: erst hinlaufen (Wegzeit nach Abstand), dann höchstens 2 Leute pro Baum
+const faell = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung;
+  const w = [...Array(A.N).keys()].find(i => 'wd'.includes(z.typ[i]) && A.nachbarn(i).some(j => A.erreicht().has(j)) && !z.liste.includes(i));
+  const leute = z.leute, vorrat = [z.holz, z.wasser, z.nahrung]; z.leute = 9;
+  A.tun('faellen', w); A.schritt(.5); const nachHalb = z.arbeit[w] || 0;
+  A.schritt(1.5 + 1.6 * A.abstand(w, A.START)); const nachWeg = z.arbeit[w] || 0; A.schritt(1); const proS = (z.arbeit[w] || 0) - nachWeg;
+  const frei = A.zustand3d().frei; A.tun('faellen', w); z.leute = leute; [z.holz, z.wasser, z.nahrung] = vorrat;
+  return {nachHalb, nachWeg, proS, frei}; });
+assert.equal(faell.nachHalb, 0, 'Am Anfang laufen die Leute noch zum Baum');
+assert.ok(faell.nachWeg > 0, 'Dann wird gehackt');
+assert.ok(faell.frei < 2 || faell.proS <= 2 * 1.5 + 1e-9, 'Höchstens 2 Leute pro Baum');
 // Holzlager: am Feuer 60 Platz, jedes Lager +100; mehr Holz verfällt
 const lager = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.holz = 100;
   const i = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); A.feldTippen(i); A.tun('bauen', 'lager');

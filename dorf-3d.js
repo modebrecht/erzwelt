@@ -1563,14 +1563,15 @@
     const still = ruhig(), feuer = pos(START()), y0 = (hoehe[START()] || .34) + .01, winter = !!istWinter;
     const rollen = [];
     for (const i of s.besetzt || []) if (s.sicht.has(i)) rollen.push("geb:" + i);
-    const baum = (s.liste || []).find(i => s.sicht.has(i) && "wd".includes(s.typ[i]));
-    if (baum !== undefined) for (let k = 0; k < Math.min(s.frei || 0, 6); k++) rollen.push("fall:" + baum);
+    // je 2 Leute pro Baum, wie in der Spiellogik (siedlung.js: proBaum)
+    const baeume = (s.liste || []).filter(i => s.sicht.has(i) && "wd".includes(s.typ[i]));
+    for (let k = 0; k < Math.min(s.frei || 0, 6) && baeume[k >> 1] !== undefined; k++) rollen.push("fall:" + baeume[k >> 1]);
     const lager = [START(), ...Object.keys(s.geb).map(Number).filter(i => s.geb[i] === "lager")];
     const sitze = sitzPlaetze(); let amFeuer = 0;
     hindernisse = Object.keys(s.geb).map(Number).filter(i => s.sicht.has(i) && !["bruecke", "steg"].includes(s.geb[i])).map(i => { const p = pos(i); return [p.x, p.z, i === START() ? .45 : .5]; });
     leute.forEach((m, k) => {
       const u = m.userData, rolle = rollen[k] || "feuer";
-      if (u.rolle !== rolle){ u.rolle = rolle; u.phase = "hin"; u.uhr = 0; u.scheit.visible = false; u.boot.visible = false; figurZeigen(u, ""); }
+      if (u.rolle !== rolle){ u.rolle = rolle; u.warDa = false; u.phase = "hin"; u.uhr = 0; u.scheit.visible = false; u.boot.visible = false; figurZeigen(u, ""); }
       if (u.winter !== winter){ u.winter = winter; u.kleid.sommer.visible = !winter; u.kleid.winter.visible = winter;
         for (const a of u.arme){ a.userData.so.visible = !winter; a.userData.wi.visible = winter; } }
       const [art, nr] = rolle.split(":"), i = +nr, tk = t + u.k * .61;
@@ -1609,7 +1610,7 @@
         const [hx, hz] = zielPunkt(i, u.k, .62);
         const nah = lager.sort((a, b) => pos(a).distanceToSquared(pos(i)) - pos(b).distanceToSquared(pos(i)))[0], lp = pos(nah);
         if (still){ m.position.x = hx; m.position.z = hz; figurZeigen(u, "axt"); }
-        else if (u.phase === "hin"){ figurZeigen(u, "axt"); gehend = !laufen(m, hx, hz, dt); if (!gehend){ u.phase = "hacken"; u.uhr = 2.5 + (u.k % 3) * .8; } }
+        else if (u.phase === "hin"){ figurZeigen(u, "axt"); gehend = !laufen(m, hx, hz, dt); if (!gehend){ u.phase = "hacken"; u.warDa = true; u.uhr = 2.5 + (u.k % 3) * .8; } }
         else if (u.phase === "hacken"){
           const p = pos(i); m.rotation.y = Math.atan2(p.x - m.position.x, p.z - m.position.z); pose = "hacken";
           if ((u.uhr -= dt) <= 0){ u.phase = "tragen"; figurZeigen(u, ""); u.scheit.visible = true; }
@@ -1723,14 +1724,14 @@
     if (aktiv){ schmutzig = true; groesse(); }
     knopf();
   }
-  // Schalter 2D/3D oben rechts auf dem Brett
+  // Schalter 2D/3D unten rechts in der Leiste des Bretts (neben Jahreszeit und Dorfname)
   function knopf(){
     const b = document.querySelector("#siedlung .sd-brett");
     if (!b || !webgl) return;
     let k = b.querySelector(".sd-grafik");
     if (!k){ k = document.createElement("button"); k.type = "button"; k.className = "sd-grafik";
       k.addEventListener("click", () => { meta().dorfGrafik = meta().dorfGrafik === "2d" ? "3d" : "2d"; if (meta().dorfGrafik === "3d"){ mess = {zeit:0, n:0, summe:0}; } metaSichern(); umschalten(); });
-      b.append(k); }
+      (b.querySelector(".sd-leiste") || b).append(k); }
     const in3d = aktiv;
     k.textContent = in3d ? "2D" : "3D";
     k.setAttribute("aria-label", in3d ? textVon("siedlung.grafik-2d") : textVon("siedlung.grafik-3d"));
@@ -1749,11 +1750,13 @@
     #siedlung.mit-3d .sd-brett > svg{pointer-events:none}
     #siedlung .sd-brett.mit-3d > svg{visibility:hidden}
     #siedlung .sd-brett.mit-3d::after{display:none}
-    #siedlung .sd-grafik{position:absolute;right:8px;bottom:8px;z-index:4;min-width:40px;min-height:30px;border-radius:999px;border:0;background:#0b231bcc;color:#fff;font:inherit;font-weight:800;font-size:calc(12.5px*var(--fs,1))}
+    #siedlung .sd-grafik{margin-left:auto;pointer-events:auto;flex:none;min-width:40px;min-height:30px;border-radius:999px;border:0;background:#0b231bcc;color:#fff;font:inherit;font-weight:800;font-size:calc(12.5px*var(--fs,1))}
   `;
   document.head.append(stil);
 
-  window.__erzweltDorf3d = {neu:() => { schmutzig = true; }, zoom:z => { zoom = Math.min(1.8, Math.max(.45, z)); }, schwenk:(x, z) => { versatz.x = x; versatz.z = z; }, info:() => ({aktiv, stufe, webgl, herbst:Math.round(herbstAnteil * 100) / 100, laub:"#" + (laubMat?.color.clone().convertLinearToSRGB().getHexString() || ""), calls:renderer?.info.render.calls || 0, dreiecke:renderer?.info.render.triangles || 0, effekte:effekte.length, wolken:wolken.size, rollen:leute.map(m => m.userData.rolle.split(":")[0] + (m.userData.phase ? "/" + m.userData.phase : "")), zeiger:zeigerObj.filter(g => g.visible).length, gelaende:gelaende.length, gebaeude:gebaut.size, scheite:(() => { const n = {feuer:0, lager:0}; gebGruppe?.traverse(o => { const b = o.userData.beige; if (b) n[b.art] += Math.max(0, b.n); }); return n; })(), winter:!!istWinter, schnee:!!schneeKappen?.visible, aehren:(() => { let n = 0; gebGruppe?.traverse(o => { if (o.userData.sommer && o.visible) n++; }); return n; })()}),
+  window.__erzweltDorf3d = {neu:() => { schmutzig = true; },
+    // Steht schon jemand am Baum? null = keine Figuren (2D, ruhig, Tab weg) → die Spiellogik nimmt die Wegzeit
+    amBaum:i => !aktiv || ruhig() || document.hidden || !leute.length ? null : leute.some(m => m.userData.rolle === "fall:" + i && m.userData.warDa), zoom:z => { zoom = Math.min(1.8, Math.max(.45, z)); }, schwenk:(x, z) => { versatz.x = x; versatz.z = z; }, info:() => ({aktiv, stufe, webgl, herbst:Math.round(herbstAnteil * 100) / 100, laub:"#" + (laubMat?.color.clone().convertLinearToSRGB().getHexString() || ""), calls:renderer?.info.render.calls || 0, dreiecke:renderer?.info.render.triangles || 0, effekte:effekte.length, wolken:wolken.size, rollen:leute.map(m => m.userData.rolle.split(":")[0] + (m.userData.phase ? "/" + m.userData.phase : "")), zeiger:zeigerObj.filter(g => g.visible).length, gelaende:gelaende.length, gebaeude:gebaut.size, scheite:(() => { const n = {feuer:0, lager:0}; gebGruppe?.traverse(o => { const b = o.userData.beige; if (b) n[b.art] += Math.max(0, b.n); }); return n; })(), winter:!!istWinter, schnee:!!schneeKappen?.visible, aehren:(() => { let n = 0; gebGruppe?.traverse(o => { if (o.userData.sommer && o.visible) n++; }); return n; })()}),
     feldBei, bildschirmVon:i => { if (!renderer) return null; const p = pos(i); p.y = hoehe[i] || .34; p.project(kamera); const r = leinwand.getBoundingClientRect();
       return [r.left + (p.x + 1) / 2 * r.width, r.top + (1 - p.y) / 2 * r.height]; }};
 })();

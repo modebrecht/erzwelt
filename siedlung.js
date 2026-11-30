@@ -30,7 +30,7 @@
     start:{holz:15, wasser:15, nahrung:15, leute:3},
     kosten:{huette:20, brunnen:12, feld:15, jaeger:12, stall:25, holzfaeller:25, lager:15, speicher:20, raeucher:25, mine:30, ofen:25, handel:20, steg:18},
     lagerBasis:60, lagerPlus:100,
-    arbeit:{w:14, d:22}, ertrag:{w:8, d:13},
+    arbeit:{w:14, d:22}, ertrag:{w:8, d:13}, proBaum:2,
     brunnen:.55, brunnenBach:1.5, feld:.45, holzfaellerArbeit:.6,
     verbrauch:{wasser:.12, nahrung:.10, feuer:.06},
     platzFeuer:3, platzHuette:3, platzBlockhaus:4, wachsenS:25, ziel:10, max:999,
@@ -612,7 +612,7 @@
       <div class="sd-werte sd-metall" hidden>${["erz", "kupfer", "zinn", "bronze", "barren"].map(k =>
           `<span class="sd-wert sd-${k}" title="${t(k)}">${IKON[k]}<b data-sd="${k}">0</b></span>`).join("")}</div>
       <section class="sd-aufgabe" aria-live="polite"></section>
-      <div class="sd-brett"><div class="sd-ort"></div><div class="sd-meldung" role="status" hidden></div><div class="sd-jahreszeit" hidden></div><svg class="sd-leben" aria-hidden="true"></svg><svg class="sd-feldkarte" viewBox="0 0 ${(W3 * (SP + .5)).toFixed(1)} ${(1.5 * R * (ZE - 1) + 2 * R).toFixed(1)}" role="img" aria-label="${t("titel")}"></svg></div>
+      <div class="sd-brett"><div class="sd-meldung" role="status" hidden></div><div class="sd-leiste"><div class="sd-jahreszeit" hidden></div><div class="sd-ort"></div></div><svg class="sd-leben" aria-hidden="true"></svg><svg class="sd-feldkarte" viewBox="0 0 ${(W3 * (SP + .5)).toFixed(1)} ${(1.5 * R * (ZE - 1) + 2 * R).toFixed(1)}" role="img" aria-label="${t("titel")}"></svg></div>
       <section class="sd-panel"></section>
       <div class="sd-zeitsprung" hidden></div>`;
     document.getElementById("spiel").append(ebene);
@@ -677,7 +677,7 @@
       html += `<polygon class="sd-rand" points="${HEX_OBEN}"/></g>`;
     }
     // Zeiger der Anleitung: blinkender Rand und hüpfender Pfeil über den passenden Feldern
-    for (const i of zeiger().felder){
+    for (const i of wild ? [...zeiger().felder, wild.i] : zeiger().felder){
       const [x, y] = mitte(i);
       oben += `<g class="sd-zeiger" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" pointer-events="none"><polygon class="sd-zeiger-rand" points="${HEX}" fill="none" stroke="#ffd23f" stroke-width="4"/>
         <g class="sd-zeiger-pfeil"><path d="M-5 -36 h10 v9 h6 l-11 12 l-11 -12 h6z" fill="#ffd23f" stroke="#3a2a00" stroke-width="1.6" stroke-linejoin="round"/></g></g>`;
@@ -806,7 +806,9 @@
     ebene.querySelector(".sd-brett").classList.toggle("winter", winter);
   }
 
-  let aufgabeStand = "", letzteAufgabe = null;
+  let aufgabeStand = "", letzteAufgabe = null, wirdGehackt = false;
+  const anmarsch = {}, anmarschZeit = i => 1.5 + 1.6 * abstand(i, START);   // Sekunden zum Baum (nicht gespeichert)
+  const helferAmBaum = (i, frei) => { const k = Z().liste.indexOf(i); return k < 0 ? 0 : Math.max(0, Math.min(WERTE.proBaum, frei - k * WERTE.proBaum)); };
   const tonZuletzt = {}, tonUhr = {knistern:.5, vogel:5, maeh:9, wind:3, pickel:3, hacken:.4};
   function aufgabeZeichnen(){
     if (besuch){
@@ -844,7 +846,8 @@
       : id === "bronze" ? t("schritt.bronze") + ` <b>${Math.min(WERTE.bronzeZiel, Math.floor(z.bronzeGesamt))}/${WERTE.bronzeZiel}</b>` + (bronzeGrund() ? `<br><small class="sd-grund">${bronzeGrund()}</small>` : tippZeile()) : t("schritt." + id, {bronze:WERTE.barrenBronze});
     const nrText = Math.min(nr + 1, liste.length) + "/" + liste.length;
     ebene.querySelector(".sd-aufgabe").innerHTML = `<div class="sd-auf"><b class="sd-auf-nr" title="${t("aufgabe", {nr:Math.min(nr + 1, liste.length), gesamt:liste.length})}">${nrText}</b><p>${text}</p></div>${knopf}`;
-    ebene.querySelector(".sd-ort").innerHTML = `<b class="sd-dorfname">${dorf()}</b> · ${epocheText()}`;
+    const ort = ebene.querySelector(".sd-ort");   // kurz in der Leiste («Haselberg · Jungsteinzeit»), ganz als Hinweis
+    ort.innerHTML = `<b class="sd-dorfname">${dorf()}</b><span class="sd-ort-zeit"> · ${epocheText().split(" · ")[0]}</span>`; ort.title = dorf() + " · " + epocheText();
   }
 
   // Warum gerade keine Bronze entsteht (für die Aufgabe «Sammle Bronze»): erst Personen, dann Holz, dann Nahrung für den Händler
@@ -933,7 +936,7 @@
     } else if (i >= 0 && "wd".includes(typ(i))){
       const imAuftrag = z.liste.includes(i), dicht = typ(i) === "d";
       html = `<h3>${t(dicht ? "dichter-wald" : "wald", {holz:WERTE.ertrag[typ(i)]})}</h3>` + (!faellbar(i, err) ? `<p>${t("zu-weit")}</p>`
-        : imAuftrag ? `<p class="sd-ertrag">${t(p.frei > 1 ? "wird-gefaellt" : p.frei === 1 ? "wird-gefaellt-1" : "wird-gefaellt-niemand", {n:p.frei})}</p>${dicht ? `<p class="sd-klein">${t("dichter-wald-info")}</p>` : ""}
+        : imAuftrag ? `<p class="sd-ertrag">${(n => t(n > 1 ? "wird-gefaellt" : n === 1 ? "wird-gefaellt-1" : "wird-gefaellt-niemand", {n}))(helferAmBaum(i, p.frei))}</p>${dicht ? `<p class="sd-klein">${t("dichter-wald-info")}</p>` : ""}
           <button type="button" class="sd-knopf zweit" data-sd-tun="faellen" data-wert="${i}">${t("faellen-stopp")}</button>`
         : `<p class="sd-klein">${t("faellen-info")}</p><button type="button" class="sd-knopf" data-sd-tun="faellen" data-wert="${i}">${t("faellen")}</button>`);
     } else if (i >= 0 && baubar(i, err)){
@@ -970,14 +973,15 @@
   // mindestens kurz zu lesen war (sonst gingen «gebaut», «Zuzug» und «Winter» kurz nacheinander verloren).
   // Warnungen kommen vor Freude-Meldungen dran; gleiche Texte nur einmal.
   const meldeSchlange = []; let meldungSeit = 0;
-  const meldeDauer = () => 3600 + (S.schwierigkeit === "einfach" ? 2000 : 0);
-  const meldeMin = () => 2400 + (S.schwierigkeit === "einfach" ? 1000 : 0);
+  // Lesezeit: Grundzeit + Zeit pro Zeichen (Sek B, auf Einfach mehr)
+  const meldeDauer = (n = 60) => 3000 + n * 70 + (S.schwierigkeit === "einfach" ? 1500 : 0);
+  const meldeMin = (n = 60) => 2200 + n * 45 + (S.schwierigkeit === "einfach" ? 800 : 0);
   function meldungZeigen(text, art){
     const m = ebene.querySelector(".sd-meldung");
     m.textContent = text; m.className = "sd-meldung " + art; m.hidden = false; meldungSeit = performance.now();
     if (art === "warn") ton("warn", 1.5);
     clearTimeout(meldungUhr);
-    meldungUhr = setTimeout(meldungWeiter, meldeSchlange.length ? meldeMin() : meldeDauer());
+    meldungUhr = setTimeout(meldungWeiter, meldeSchlange.length ? meldeMin(text.length) : meldeDauer(text.length));
   }
   function meldungWeiter(){
     const m = ebene.querySelector(".sd-meldung");
@@ -988,7 +992,7 @@
   function melden(text, art = ""){
     meldeLog.push(text); if (meldeLog.length > 8) meldeLog.shift();
     const m = ebene.querySelector(".sd-meldung");
-    const offen = !m.hidden && performance.now() - meldungSeit < meldeMin();
+    const offen = !m.hidden && performance.now() - meldungSeit < meldeMin(m.textContent.length);
     if (!m.hidden && m.textContent === text) return;
     if (!offen && !meldeSchlange.length){ meldungZeigen(text, art); return; }
     if (meldeSchlange.some(([x]) => x === text)) return;
@@ -996,7 +1000,7 @@
     // Voll: die älteste gewöhnliche Meldung fällt weg, nicht die neue (Warnungen bleiben)
     if (meldeSchlange.length > 3){ const alt = meldeSchlange.findIndex(([, a]) => a !== "warn"); meldeSchlange.splice(alt >= 0 ? alt : 0, 1); }
     clearTimeout(meldungUhr);
-    meldungUhr = setTimeout(meldungWeiter, Math.max(0, meldeMin() - (performance.now() - meldungSeit)));
+    meldungUhr = setTimeout(meldungWeiter, Math.max(0, meldeMin(m.textContent.length) - (performance.now() - meldungSeit)));
   }
 
   /* ---------- Handeln ---------- */
@@ -1063,6 +1067,7 @@
     }
     if (was === "faellen"){
       const i = +wert, k = z.liste.indexOf(i);
+      delete anmarsch[i];
       if (k >= 0){ z.liste.splice(k, 1); delete z.arbeit[i]; } else z.liste.push(i);
       alles(); return;
     }
@@ -1210,7 +1215,8 @@
     wildUhr += dt;
     if (wildUhr < WERTE.wildS) return;
     const sicht = sichtbar(erreicht());
-    const orte = [...sicht].filter(i => "wdfe".includes(typ(i)) && !geb(i) && !Z().liste.includes(i));
+    // nur Felder mitten im Sichtbaren (nicht am Nebelrand, wo Wolken das Tier verdecken)
+    const orte = [...sicht].filter(i => "wdfe".includes(typ(i)) && !geb(i) && !Z().liste.includes(i) && nachbarn(i).every(j => sicht.has(j)));
     if (!orte.length) return;
     wildUhr = 0;
     const i = orte[Math.floor(Math.random() * orte.length)];
@@ -1236,10 +1242,21 @@
     // Bäume fällen: freie Leute arbeiten am ersten Baum der Liste
     const err = erreicht();
     z.liste = z.liste.filter(i => faellbar(i, err) || z.arbeit[i]);
+    // Höchstens 2 pro Baum; wer übrig ist, nimmt den nächsten Baum der Liste. Gearbeitet wird erst, wenn die Leute
+    // hingelaufen sind (2D: Wegzeit nach Abstand; 3D: bis eine Figur wirklich am Baum steht, sonst nach doppelter Wegzeit)
+    wirdGehackt = false;
     if (z.liste.length && p.frei > 0){
-      const i = z.liste[0];
-      z.arbeit[i] = (z.arbeit[i] || 0) + p.frei * tempoArbeit * dt;
-      if (z.arbeit[i] >= WERTE.arbeit[typ(i)]) gefaellt(i);
+      const d3 = window.__erzweltDorf3d, mit3d = document.getElementById("siedlung")?.classList.contains("mit-3d");
+      z.liste.slice(0, Math.ceil(p.frei / WERTE.proBaum)).forEach((i, k) => {
+        const n = Math.min(WERTE.proBaum, p.frei - k * WERTE.proBaum);
+        if (anmarsch[i] === undefined) anmarsch[i] = anmarschZeit(i);
+        anmarsch[i] -= dt;
+        const am = mit3d && d3?.amBaum ? d3.amBaum(i) : null;
+        if (!(am === null ? anmarsch[i] <= 0 : am || anmarsch[i] <= -anmarschZeit(i))) return;
+        wirdGehackt = true;
+        z.arbeit[i] = (z.arbeit[i] || 0) + n * tempoArbeit * dt;
+        if (z.arbeit[i] >= WERTE.arbeit[typ(i)]){ delete anmarsch[i]; gefaellt(i); }
+      });
     }
     // Gebäude mit Personal
     for (const i of p.besetzt){
@@ -1343,7 +1360,7 @@
     if (anzahl("stall") && zufall("maeh", 14, 16)) ton("maeh", 0);
     const arbeit = g => [...p.besetzt].some(i => geb(i) === g);
     if (arbeit("mine") && zufall("pickel", 4, 5)) ton("pickel", 0);
-    if (!mit3d && ((z.liste.length && p.frei > 0) || arbeit("holzfaeller")) && zufall("hacken", .75, .35)) ton("hacken", 0);
+    if (!mit3d && (wirdGehackt || arbeit("holzfaeller")) && zufall("hacken", .75, .35)) ton("hacken", 0);
   }
   let letzte = performance.now(), sicherung = 0;
   setInterval(() => {
@@ -1897,7 +1914,10 @@
     .sd-wahl button:disabled{opacity:1}
     .sd-frage .sd-rueck{min-height:1.5em;text-align:left;margin:0 0 10px}
     .sd-frage .sd-rueck:empty{display:none}
-    .sd-jahreszeit{position:absolute;left:8px;bottom:8px;z-index:3;display:flex;align-items:center;gap:4px;padding:3px 9px 3px 5px;border-radius:999px;background:#0b231bcc;color:#fff;font-size:calc(12px*var(--fs,1));font-weight:700;pointer-events:none}
+    /* Untere Leiste auf dem Brett: Jahreszeit · Dorfname/Zeit · Schalter 2D/3D (rechts, aus dorf-3d.js) */
+    .sd-leiste{position:absolute;left:8px;right:8px;bottom:8px;z-index:4;display:flex;align-items:center;gap:6px;pointer-events:none}
+    .sd-leiste > *{flex:none}
+    .sd-jahreszeit{display:flex;align-items:center;gap:4px;padding:3px 9px 3px 5px;border-radius:999px;background:#0b231bcc;color:#fff;font-size:calc(12px*var(--fs,1));font-weight:700;pointer-events:none}
     .sd-jahreszeit[hidden]{display:none}
     .sd-meldung[hidden]{display:none!important}
     .sd-jahreszeit svg{width:18px;height:18px}
@@ -1916,8 +1936,9 @@
     .sd-aufgabe .sd-tipp{display:block;margin-top:3px;color:#1f6b46;font-weight:800;font-size:calc(12.5px*var(--fs,1))}
     .sd-aufgabe .sd-grund{display:block;margin-top:3px;color:#a4471f;font-weight:800;font-size:calc(12.5px*var(--fs,1))}
     .sd-aufgabe .sd-knopf{margin:6px 0 0 44px;min-height:36px;padding:6px 14px;font-size:calc(13.5px*var(--fs,1))}
-    .sd-ort{position:absolute;left:8px;top:6px;z-index:2;max-width:calc(100% - 16px);padding:2px 9px;border-radius:999px;background:#0b231b99;color:#fff;font-size:calc(11.5px*var(--fs,1));font-weight:700;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .sd-ort:empty{display:none}
+    .sd-ort{flex:0 1 auto!important;min-width:0;display:block;line-height:22px;padding:2px 10px;border-radius:999px;background:#0b231bcc;color:#fff;font-size:calc(11.5px*var(--fs,1));font-weight:700;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .sd-ort:empty{display:none!important}
+    @media (max-width:380px){ .sd-ort-zeit{display:none} }
     .sd-plus{position:fixed;z-index:9000;display:flex;align-items:center;gap:3px;padding:3px 9px 3px 5px;border-radius:999px;background:#fffaf0;color:#1d5a30;
       font-family:"Baloo 2",sans-serif;font-weight:800;font-size:calc(15px*var(--fs,1));box-shadow:0 3px 10px #0005;pointer-events:none;white-space:nowrap}
     .sd-plus svg{width:20px;height:20px}
@@ -1978,7 +1999,7 @@
     const z = Z(), err = erreicht();
     return {err, typ:z.typ, geb:z.geb, sicht:heute ? new Set(Array.from({length:N}, (_, k) => k)) : sichtbar(err), epoche:z.epoche, heute, besuch,
       wild, kunde:z.kunde, auswahl, liste:z.liste, arbeit:z.arbeit, winter:istWinter(), leute:z.leute, seed:z.seed, holz:z.holz, holzPlatz:holzPlatz(),
-      sammelbar:i => sammelbar(i, err) && nussBereit(i), kann:i => faellbar(i, err) || baubar(i, err) || minebar(i, err), zeiger:zeiger().felder, upg:z.upg || {}, jahr:jahrLaeuft() ? imJahr() / WERTE.sommerS : -1,
+      sammelbar:i => sammelbar(i, err) && nussBereit(i), kann:i => faellbar(i, err) || baubar(i, err) || minebar(i, err), zeiger:wild ? [...zeiger().felder, wild.i] : zeiger().felder, upg:z.upg || {}, jahr:jahrLaeuft() ? imJahr() / WERTE.sommerS : -1,
       ...(() => { const p = personal(); return {besetzt:[...p.besetzt], frei:p.frei}; })()};
   }
   window.__erzweltSiedlung = {version:VERSION, werte:WERTE, tonErlaubt:() => !!ebene && !ebene.hidden && !besuch && !pausiert(), meldeLog:() => meldeLog.join(" | "), zustand3d, zeiger:() => zeiger(), bauListe:() => bauListe(), bild:i => bild(i), pfahlbau:i => istPfahlbau(i), START, SP, ZE, pruefen, starten, neu, neueKarte, erreicht:() => erreicht(), personal:() => personal(),
