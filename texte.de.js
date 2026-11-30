@@ -2283,6 +2283,7 @@ const TEXTE_DE = Object.freeze({
   "siedlung.bronze-grund-holz": "Stillstand: Dem Ofen fehlt Holz für die Holzkohle.",
   "siedlung.bronze-grund-nahrung": "Stillstand: Der Händler will {n} Nahrung für 1 Zinn.",
   "siedlung.schritt.bronzeaxt": "Giesse eine Bronzeaxt. Sie ist härter als Kupfer.",
+  "siedlung.schritt.wachsen2": "Lass dein Dorf auf {ziel} Leute wachsen. Ein Blockhaus hat Platz für {platz}. Mehr Leute brauchen mehr Wasser und Nahrung – am Feuer siehst du, was fehlt.",
   "siedlung.schritt.barren": "Giess einen Barren: {bronze} Bronze ergeben 1 Barren. Münzen gab es noch nicht – mit Barren bezahlst du die Händler.",
   "siedlung.schritt.kap-bronze": "Ein Händler erzählt dir die Geschichte der Bronze – für 1 Barren. Lies sie und beantworte die Frage richtig.",
   "siedlung.schritt.kap-eisen": "Ein Händler aus dem Süden kennt ein neues Metall. Für 2 Barren erzählt er dir vom Eisen. Wer die Frage richtig beantwortet, bekommt eine Eisenaxt.",

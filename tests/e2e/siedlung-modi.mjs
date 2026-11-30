@@ -21,7 +21,7 @@ const dorf = await page.evaluate(() => { const z = S.siedlung, A = __erzweltSied
     schritt:A.aktuellerSchritt(), pruef:A.pruefen(JSON.parse(JSON.stringify(z))), meta:META.codes?.bronzezeit,
     bronze:__erzweltGeschichte.erreichbar('bronze'), eisen:__erzweltGeschichte.erreichbar('eisen'),
     verdirbt:z.nahrung > A.vorratSchutz()}; });
-assert.deepEqual(dorf, {epoche:2, start:2, leute:10, axt:2, huetten:3, schritt:'weg', pruef:true, meta:true, bronze:true, eisen:false, verdirbt:false});
+assert.deepEqual(dorf, {epoche:2, start:2, leute:14, axt:2, huetten:3, schritt:'weg', pruef:true, meta:true, bronze:true, eisen:false, verdirbt:false});
 assert.equal(await page.locator('.sd-geb-bild[data-bild="blockhaus"], .sd-geb-bild[data-bild="pfahlbau"]').count(), 3);
 assert.equal(await page.locator('.sd-metall').isVisible(), true);
 // Metall-Zähler kommen nacheinander: bei «Weg zum Erz» nur Erz, Kupfer/Zinn/Bronze/Barren erst mit ihrer Aufgabe
@@ -38,6 +38,13 @@ const weg = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedl
   return {n, vorher, nachher:A.aktuellerSchritt()}; });
 assert.ok(weg.n >= 1, 'Weg gefällt');
 assert.deepEqual([weg.vorher, weg.nachher], ['mine', 'mine'], 'Nach vier Frühlingen ist der Weg zum Erz noch offen');
+// Keine Sackgasse: Ist rundum alles abgeholzt, bringen Samen im Frühling trotzdem neuen Wald (auch ohne Wald daneben)
+const samen = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung, typ = z.typ, jahr = z.jahr;
+  for (let k = 0; k < 30; k++){ const err = A.erreicht(); z.typ = [...z.typ].map((c, i) => 'wd'.includes(c) && A.nachbarn(i).some(j => err.has(j)) ? 'l' : c).join(''); }
+  const kann = () => [...Array(A.N).keys()].filter(i => 'wd'.includes(z.typ[i]) && A.nachbarn(i).some(j => A.erreicht().has(j))).length;
+  const vorher = kann(); z.jahr = 119.9; A.schritt(.2); const nachher = kann(); z.typ = typ; z.jahr = jahr; return {vorher, nachher}; });
+assert.equal(samen.vorher, 0);
+assert.ok(samen.nachher >= 1, 'Im Frühling wächst wieder Wald');
 
 // Code-Start Bronzezeit: Stall, Räucherhaus, Steg werden erst ab «Bronze sammeln» einzeln vorgestellt
 assert.equal(await page.evaluate(() => __erzweltSiedlung.bauListe().includes('steg')), false, 'Steg noch nicht vorgestellt');

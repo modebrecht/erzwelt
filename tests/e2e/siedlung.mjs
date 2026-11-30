@@ -152,9 +152,9 @@ assert.match(fruehling.text, /junge Bäume/);
 await page.evaluate(() => { const z = S.siedlung; for (const [i, g] of Object.entries(z.geb)) if (['huette', 'feld'].includes(g)) delete z.geb[i]; z.jahr = 0; });
 assert.ok(feldWinter[1] > feldWinter[0], 'Im Sommer liefert das Feld, im Winter nicht');
 
-// Dorf bis 10 Leute (Zeit vorspulen), dann Ötzi-Kapitel aus der Aufgabe öffnen und richtig beantworten
+// Dorf bis 20 Leute (Zeit vorspulen), dann Ötzi-Kapitel aus der Aufgabe öffnen und richtig beantworten
 // (dazwischen die Aufgaben Holzlager, Speicher, Brunnen verbessern – je ein neues Element)
-await page.evaluate(() => { const z = S.siedlung; z.maxLeute = 10; z.axt = 1; z.upg = Object.assign(z.upg || {}, {eimer:true});
+await page.evaluate(() => { const z = S.siedlung; z.maxLeute = 20; z.axt = 1; z.upg = Object.assign(z.upg || {}, {eimer:true});
   for (const g of ['feld', 'huette', 'holzfaeller', 'lager', 'speicher']){ const A = __erzweltSiedlung;
     let i = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]);
     if (i === undefined){ i = [...Array(A.N).keys()].find(j => 'wdg'.includes(z.typ[j]) && A.nachbarn(j).some(k => A.erreicht().has(k))); const t = [...z.typ]; t[i] = 'l'; z.typ = t.join(''); }
@@ -192,13 +192,13 @@ assert.match(await page.locator('.sd-zeitsprung .sd-code-karte').textContent(), 
 assert.equal(await page.evaluate(() => META.codes?.bronzezeit), true);
 await page.locator('[data-sd-tun="bronzezeit-los"]').click();
 assert.equal(await page.evaluate(() => S.siedlung.epoche), 2);
-// Bronzezeit: aus Hütten werden Blockhäuser mit Platz für 4
+// Bronzezeit: aus Hütten werden Blockhäuser mit Platz für 8
 const block = await page.evaluate(() => { const z = S.siedlung, huetten = Object.values(z.geb).filter(g => g === 'huette').length;
   return {huetten, bilder:document.querySelectorAll('.sd-geb-bild[data-bild="blockhaus"], .sd-geb-bild[data-bild="pfahlbau"]').length,
     platz:+document.querySelector('[data-sd="leute"]').textContent.split('/')[1], meldung:__erzweltSiedlung.meldeLog()}; });
 assert.ok(block.huetten >= 1);
 assert.equal(block.bilder, block.huetten);
-assert.equal(block.platz, 3 + 4 * block.huetten);
+assert.equal(block.platz, 3 + 8 * block.huetten);
 assert.match(block.meldung, /Blockhäuser/);
 assert.equal(await page.locator('.sd-metall').isVisible(), true);
 // Weg zum Erz freilegen, Mine bauen (über die Oberfläche), Ofen und Handelsplatz
@@ -299,6 +299,10 @@ assert.equal(await page.evaluate(() => S.siedlung.axt), 3);
 await page.evaluate(() => { S.siedlung.bronze = 30; });
 await page.locator('.sd-aufgabe [data-sd-tun="barren"]').click();
 assert.deepEqual(await page.evaluate(() => [S.siedlung.barren, S.siedlung.bronze]), [1, 25]);
+// Danach wächst das Bronzezeit-Dorf auf 40 Leute (Blockhaus: 8 Plätze), erst dann kommt das Kapitel
+await page.waitForFunction(() => __erzweltSiedlung.aktuellerSchritt() === 'wachsen2');
+assert.match(await page.locator('.sd-aufgabe').textContent(), /40 Leute.*Platz für 8/s);
+await page.evaluate(() => { S.siedlung.maxLeute = 40; });
 await page.locator('.sd-aufgabe [data-geschichte="bronze"]').click();
 assert.equal(await page.locator('[data-gs-antwort="bronze"]').count(), 0, 'Gesperrt: erst bezahlen');
 await page.locator('[data-gs-kaufen="bronze"]').click();

@@ -34,7 +34,8 @@
     arbeit:{w:14, d:22}, ertrag:{w:8, d:13}, proBaum:2,
     brunnen:.55, brunnenBach:1.5, feld:.45, holzfaellerArbeit:.6,
     verbrauch:{wasser:.12, nahrung:.10, feuer:.06},
-    platzFeuer:3, platzHuette:3, platzBlockhaus:4, wachsenS:25, ziel:10, max:999,
+    // Hütte = Familienhaus (Jungsteinzeit 5–8 Leute), Blockhaus grösser; Ziel Steinzeit 20, Bronzezeit 40 Leute (Matty, 30.11.)
+    platzFeuer:3, platzHuette:5, platzBlockhaus:8, wachsenS:25, ziel:20, ziel2:40, max:999,
     axt:[1, 1.5, 2, 2.5, 3], axtKosten:[0, 30],
     // Epoche 2: Mine → Erz, Ofen: Erz + ½ Holz → Kupfer, 9 Kupfer + 1 Zinn → 10 Bronze, Händler: 2 Nahrung → 1 Zinn alle 6 s
     // Jäger: bis .55 Nahrung/s bei 6+ Waldfeldern im Umkreis 2; Wild alle ~35 s, 12 s sichtbar, +8 Nahrung
@@ -308,6 +309,7 @@
     ["bronze", () => Z().bronzeGesamt >= WERTE.bronzeZiel || Z().axt >= 3],
     ["bronzeaxt", () => Z().axt >= 3],
     ["barren", () => (Z().barrenGesamt || 0) >= 1 || kapitel("bronze")],
+    ["wachsen2", () => Z().maxLeute >= WERTE.ziel2],
     ["kap-bronze", () => kapitel("bronze")],
     ["kap-eisen", () => kapitel("eisen")],
     ["fertig2", () => false]
@@ -866,7 +868,8 @@
     if (id === "fertig2") knopf = `<button type="button" class="sd-knopf" data-sd-tun="zeitsprung">${t("weiter-zeitsprung")}</button>`;
     const neuG = neuAktuell();
     const tippZeile = () => { const n = nebenTipp(); return n ? `<br><small class="sd-tipp"><b>${t("tipp")}</b> ${n}</small>` : ""; };
-    const text = id === "wachsen" ? t("schritt.wachsen", {ziel:WERTE.ziel}) + ` <b>${z.leute}/${WERTE.ziel}</b>` + (wachsGrund() ? `<br><small class="sd-grund">${t(wachsGrund())}</small>` : tippZeile())
+    const zielL = id === "wachsen2" ? WERTE.ziel2 : WERTE.ziel;
+    const text = id === "wachsen" || id === "wachsen2" ? t("schritt." + id, {ziel:zielL, platz:WERTE.platzBlockhaus}) + ` <b>${z.leute}/${zielL}</b>` + (wachsGrund() ? `<br><small class="sd-grund">${t(wachsGrund())}</small>` : tippZeile())
       : id === "bronze" ? t("schritt.bronze") + ` <b>${Math.min(WERTE.bronzeZiel, Math.floor(z.bronzeGesamt))}/${WERTE.bronzeZiel}</b>` + (bronzeGrund() ? `<br><small class="sd-grund">${bronzeGrund()}</small>` : tippZeile()) : t("schritt." + id, {bronze:WERTE.barrenBronze});
     const nrText = Math.min(nr + 1, liste.length) + "/" + liste.length;
     const neuZeile = neuG ? `<small class="sd-neu-info"><em class="sd-neu">${t("neu")}</em> <b>${t("geb." + neuG)}</b> – ${t("neu-info." + neuG)}</small>` : "";
@@ -1186,8 +1189,13 @@
   // Frühling: junge Bäume auf leeren Lichtungen am Rand (mind. 3 Felder vom Feuer, neben Wald)
   function nachwachsen(){
     const z = Z();
-    const orte = [...Array(N).keys()].filter(i => typ(i) === "l" && !geb(i) && !z.liste.includes(i) && abstand(i, START) >= 3 && nachbarn(i).some(j => "wd".includes(typ(j))))
-      .sort((a, b) => abstand(b, START) - abstand(a, START)).slice(0, stufe().wald + 2);
+    // zuerst Lichtungen neben Wald; ist kaum Wald mehr da, bringen Wind und Vögel Samen auch auf freie Lichtungen
+    // weiter weg (sonst könnte ein ganz abgeholztes Tal nie mehr Holz geben – Sackgasse)
+    const leer = i => typ(i) === "l" && !geb(i) && !z.liste.includes(i) && abstand(i, START) >= 3;
+    const weit = (a, b) => abstand(b, START) - abstand(a, START);
+    const mitWald = [...Array(N).keys()].filter(i => leer(i) && nachbarn(i).some(j => "wd".includes(typ(j)))).sort(weit);
+    const samen = mitWald.length >= stufe().wald ? [] : [...Array(N).keys()].filter(i => leer(i) && !mitWald.includes(i) && !nachbarn(i).some(j => geb(j))).sort(weit);
+    const orte = [...mitWald, ...samen].slice(0, stufe().wald + 4);
     let n = 0;
     for (const i of orte){
       if (n >= stufe().wald) break;
@@ -1441,10 +1449,10 @@
     const frei = () => [...erreicht()].filter(i => typ(i) === "l" && !geb(i)).sort((a, b) => abstand(a, START) - abstand(b, START) || a - b);
     const amBach = frei().find(i => nachbarn(i).some(j => typ(j) === "b"));
     if (amBach !== undefined) z.geb[amBach] = "brunnen";
-    for (const g of ["huette", "huette", "feld", "holzfaeller", "lager", "huette", "speicher", amBach === undefined ? "brunnen" : "stall"]){
+    for (const g of ["huette", "huette", "feld", "holzfaeller", "lager", "huette", "speicher", "brunnen", "feld", amBach === undefined ? "brunnen" : "stall"]){
       const i = frei()[0]; if (i !== undefined) z.geb[i] = g;
     }
-    Object.assign(z, {epoche:2, start:2, leute:10, maxLeute:10, axt:2, gefaellt:8, holz:80, wasser:40, nahrung:stufe().vorrat, jahr:0});
+    Object.assign(z, {epoche:2, start:2, leute:14, maxLeute:WERTE.ziel, axt:2, gefaellt:8, holz:80, wasser:40, nahrung:stufe().vorrat, jahr:0});
   }
   // Dorfname: beim Start und später über das Lagerfeuer änderbar (Vorschlag bleibt, wenn das Kind nichts eingibt)
   // Alle Vorschläge als Knöpfe, zuunterst «Eigener Name …» mit Eingabefeld
