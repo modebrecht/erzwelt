@@ -45,15 +45,34 @@ die Klasse weitergeben will, behält diese Seite für sich.
 - Gerätewechsel: im Menü «Spielstände» → «Exportieren» (Datei) und auf dem anderen Gerät «Spielstand-Datei laden» – oder mit Code neu einsteigen.
 - **PDF-Abschluss**: In der Gegenwart erstellt das Spiel ein Zertifikat als PDF (Produkte, Verkäufe, Geschichte und Erkundung). Das kann als Abgabe dienen.
 
-## Lehrplan 21 (3. Zyklus) – Bezüge
-- **WAH.1 Produktions- und Arbeitswelten erkunden:** vom Rohstoff über Verarbeitung (Schmelzofen, Raffinerie) zum Produkt.
-- **WAH.2 Märkte und Handel verstehen – über Geld nachdenken:** Handel (Zinn gegen Nahrung), Kosten, Investitionen, Gewinn, Löhne.
-- **WAH.3 Konsum gestalten:** Woher kommen die Rohstoffe in meinem Ladekabel? Herkunftsnachweis, Kinderarbeit, Lieferkettengesetz.
-- **RZG.3 Mensch-Umwelt-Beziehungen analysieren:** Wald roden und nachwachsen lassen, Bergbau, Transportwege.
-- **RZG.6 Weltgeschichtliche Kontinuitäten und Umbrüche erklären:** Steinzeit → Bronzezeit → Gegenwart, Fernhandel, «Entdeckungen» aus der Sicht der Europäer, Kolonialgeschichte in den Kapiteln (Potosí, Kongo, Goldküste).
-- **BNE (Leitidee):** Wirtschaft und Konsum, natürliche Ressourcen, globale Entwicklung.
+## Lehrplan 21 (3. Zyklus) – Bezüge nach Fach
+| Fach | Kompetenzbereich | Wo im Spiel |
+|---|---|---|
+| **WAH** (Firmenführung, Strategie) | WAH.1 Produktions- und Arbeitswelten erkunden | Rohstoff → Verarbeitung (Schmelzofen, Raffinerie) → Fabrik → Produkt; Arbeitsplätze, Löhne, Sicherheit |
+| | WAH.2 Märkte und Handel verstehen – über Geld nachdenken | Tauschhandel (Nahrung gegen Zinn), Preise und Nachfrage, Investitionen, Monatsbilanz, Etappenziel; Entscheidungen: welche Mine, welcher Transport, welches Produkt |
+| | WAH.3 Konsum gestalten | Woher kommen die Rohstoffe in Ladekabel und Smartphone? Herkunftsnachweis, Konfliktmineralien, Kinderarbeit |
+| **Mathematik** | MA.1 Zahl und Variable | Rechnen mit grossen Geldbeträgen, Prozente (20 % Rabatt beim Quiz, +x % Verkaufspreis durch Forschung) |
+| | MA.3 Grössen, Funktionen, Daten und Zufall | Kosten und Gewinn vergleichen, Reisezeit und Kosten der Ziele abwägen, Vorrat und Verbrauch pro Minute (Winter) |
+| **Geschichte** (RZG) | RZG.5 Schweiz in Tradition und Wandel verstehen | Steinzeit-Dorf in den Alpen, Ötzi, Bronzezeit und Römer in der Schweiz, Kapitel «Die Schweiz und die Konzernverantwortung» |
+| | RZG.6 Weltgeschichtliche Kontinuitäten und Umbrüche erklären | Zeitreise Steinzeit → Bronze → Eisen → Buchdruck → Dampfmaschine → Smartphone; Fernhandel (Uluburun), «Entdeckungen», Kolonialgeschichte (Potosí, Kongo, Goldküste) |
+| | RZG.8 Demokratie und Menschenrechte verstehen und sich dafür engagieren | Kinderarbeit, Konfliktmineralien, Lieferkettengesetz, Konzernverantwortung |
+| **Geografie** (RZG) | RZG.1 Natürliche Grundlagen der Erde untersuchen | Lagerstätten: wo es Kupfer, Zinn, Lithium, Seltene Erden gibt und warum nicht überall |
+| | RZG.3 Mensch-Umwelt-Beziehungen analysieren | Wald roden und nachwachsen lassen, Bergbau, Energie für Raffinerien |
+| | RZG.4 Sich in Räumen orientieren | Weltkarte mit Kontinenten, Schiffsrouten (Kanal, Suez, Atlantik), Orte wie Katanga, Atacama, Bangka |
+| **Informatik** (MI) | MI.2.3 Informatiksysteme | Woraus Hardware besteht: Mainboard, Smartphone, Konsole, Smart-TV mit Rezept (Silizium für Chips, Kupfer für Leiterbahnen, Zinn als Lötzinn, Gold für Kontakte, Tantal für Kondensatoren, Indium für den Touchscreen) |
+| **Natur und Technik** | NT.2 Stoffe untersuchen und gewinnen | Erz → Metall, Bronze als Legierung aus Kupfer und Zinn, Silizium aus Quarz |
+| | NT.3 Chemische Reaktionen erforschen | Verhütten im Schmelzofen (Erz + Holz → Kupfer); die Kinder sehen das Ergebnis, nicht die Reaktion |
+| **Überfachlich** | Methodische Kompetenzen (Probleme lösen), BNE | Planen und Entscheiden unter Knappheit; Wirtschaft und Konsum, natürliche Ressourcen, globale Entwicklung |
 
-Die Bezüge sind als Orientierung gedacht; die genauen Kompetenzstufen bitte im kantonalen Lehrplan nachschlagen.
+Die Tabelle nennt Kompetenzbereiche und -nummern, keine Kompetenzstufen (Buchstaben a, b, c …).
+Die genauen Stufen bitte im kantonalen Lehrplan nachschlagen. Am stärksten trägt das Spiel WAH, RZG und MI.2.3;
+für Mathematik und NT ist es ein Anwendungsbeispiel, kein Ersatz für den Fachunterricht.
+
+### Hardware-Auftrag (MI.2.3, passt zum Informatik-Unterricht)
+1. Öffne in der Gegenwart den Fabrik-Katalog und wähle das Mainboard oder das Smartphone.
+2. Schreibe die Rohstoffe aus dem Rezept auf.
+3. Ordne jedem Rohstoff ein Bauteil zu: Chip, Leiterbahn, Lötstelle, Kontakt, Kondensator, Akku, Bildschirm, Gehäuse.
+4. Markiere auf der Weltkarte, woher die Rohstoffe kommen. Welches Bauteil hat den längsten Weg?
 
 ## Lernziele (für die Klasse formuliert)
 1. Ich kann erklären, warum ein Dorf Wasser, Nahrung, Holz und Vorrat für den Winter braucht.
