@@ -1378,16 +1378,9 @@
     return g;
   }
 
-  // Geräusche (nur wenn das 3D-Dorf läuft): Feuer knistert, Vögel im Sommer, Schafe beim Stall; Hacken kommt aus den Figuren
-  const tonUhr = {knistern:.5, vogel:6, maeh:9}, tonZuletzt = {};
-  function tonBald(art, laut){ const jetzt = performance.now(); if (jetzt - (tonZuletzt[art] || 0) < 220) return; tonZuletzt[art] = jetzt; window.__erzweltErfolgFeier?.dorfTon?.(art, laut); }
-  function geraeusche(s, dt){
-    if (s.heute || document.hidden) return;
-    const feuer = gebaut.get(START())?.obj.children[0]?.userData.flammen;
-    if (feuer && (tonUhr.knistern -= dt) <= 0){ tonUhr.knistern = .25 + Math.random() * .9; tonBald("knistern", 1); }
-    if (!istWinter && (tonUhr.vogel -= dt) <= 0){ tonUhr.vogel = 9 + Math.random() * 12; tonBald("vogel", 1); }
-    if (Object.values(s.geb).includes("stall") && (tonUhr.maeh -= dt) <= 0){ tonUhr.maeh = 14 + Math.random() * 16; tonBald("maeh", 1); }
-  }
+  // Geräusche: das Hacken kommt hier aus den Figuren (im Takt der Arme); Umgebung und Ereignisse macht siedlung.js für 2D und 3D
+  const tonZuletzt = {};
+  function tonBald(art, laut){ const jetzt = performance.now(); if (document.hidden || window.__erzweltSiedlung?.tonErlaubt?.() === false || jetzt - (tonZuletzt[art] || 0) < 220) return; tonZuletzt[art] = jetzt; window.__erzweltErfolgFeier?.dorfTon?.(art, laut); }
   // Holzvorrat sichtbar: zuerst füllt sich der Platz am Feuer, dann die Holzlager (alle gleich)
   function beigenFuellen(s){
     if (s.holz === undefined) return;
@@ -1699,7 +1692,6 @@
     }
     leuteFuehren(s, dt, t);
     beigenFuellen(s);
-    geraeusche(s, dt);
     renderer.render(szene, kamera);
     messen(dt);
   }

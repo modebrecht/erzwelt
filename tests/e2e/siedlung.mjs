@@ -62,7 +62,11 @@ await page.locator(`.sd-feld[data-i="${lichtung}"]`).dispatchEvent('click');
 // Am Anfang nur, was die Aufgabe braucht – und der Knopf dafür leuchtet
 assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.sd-bau')].map(b => b.dataset.wert)), ['brunnen']);
 assert.equal(await page.locator('.sd-bau.sd-zeig[data-wert="brunnen"]').count(), 1);
+// Kosten als rotes Abzeichen mit Holz-Symbol; Geräusche: Bauen klopft (dorfTon wird gerufen)
+assert.equal(await page.locator('.sd-bau[data-wert="brunnen"] .sd-preis svg').count(), 1);
+await page.evaluate(() => { const F = __erzweltErfolgFeier, o = F.dorfTon; window.__tonLog = []; F.dorfTon = (a, l) => { __tonLog.push(a); return o(a, l); }; });
 await page.locator('.sd-bau[data-wert="brunnen"]').click();
+assert.ok(await page.evaluate(() => __tonLog.includes('bauen')), 'Bauen hat einen Ton');
 assert.deepEqual(await page.evaluate(() => __erzweltSiedlung.bauListe()), ['brunnen', 'feld', 'jaeger']);
 assert.equal(await page.evaluate(i => S.siedlung.geb[i], lichtung), 'brunnen');
 

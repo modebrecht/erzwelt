@@ -133,7 +133,10 @@
     if (art === "vib" && OPT.vib) vibrieren(22);
   });
 
-  /* Geräusche im Dorf (3D): Feuer knistert, Beil schlägt, Vögel, Schafe – leise, folgen Ton an/aus und dem Regler «Effekte» */
+  /* ---------- Geräusche im Dorf (Steinzeit/Bronzezeit, 2D und 3D) ----------
+     Alles synthetisch (Rauschen + Oszillatoren), kurz und leise. Folgt «Ton an/aus» und dem Regler «Effekte».
+     Arten: knistern, hacken, baum, bauen, abbauen, wasser, jagd, wild, nuesse, zuzug, aufgabe, warn, wind,
+     fruehling, vogel, maeh, pickel, giessen, klinge, schritte, horn, tippen */
   let rauschen = null;
   function rauschPuffer(a){
     if (rauschen) return rauschen;
@@ -141,32 +144,76 @@
     for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
     return (rauschen = b);
   }
-  function huelle(a, t0, spitze, an, dauer){ const g = a.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(spitze, t0 + an); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dauer); return g; }
+  const DORF_LAUT = {knistern:.8, hacken:1.4, baum:1.2, bauen:1.2, abbauen:1, wasser:1, jagd:1.2, wild:1, nuesse:1, wind:1, pickel:.9, giessen:1, klinge:1, schritte:1, tippen:.7};
   function dorfTon(art, laut = 1){
     if (!tonAn()) return;
+    if (art === "aufgabe"){ erfolgTon(false); vibrieren(22); return; }
+    if (art === "zuzug"){ spielen([[523.25, 0, .22], [659.25, .11, .22], [783.99, .22, .42]], .1, WARM); return; }
+    if (art === "warn"){ spielen([[329.63, 0, .2], [261.63, .16, .32]], .1, [["triangle", 1, 1]]); return; }
+    if (art === "horn"){ spielen([[293.66, 0, .35], [392, .3, .5]], .08, [["sawtooth", 1, .25], ["sine", 1, 1]]); return; }
     const a = audio();
     if (!a || a.state !== "running") return;
     const t0 = a.currentTime + 0.01, out = a.createGain();
-    out.gain.value = laut * (window.__erzweltAudio ? window.__erzweltAudio.sfxFaktor() : 1);
+    out.gain.value = laut * (DORF_LAUT[art] || 1) * (window.__erzweltAudio ? window.__erzweltAudio.sfxFaktor() : 1);
     out.connect(a.destination);
-    const rausch = (typ, freq, q, spitze, dauer) => { const s = a.createBufferSource(); s.buffer = rauschPuffer(a); const f = a.createBiquadFilter(); f.type = typ; f.frequency.value = freq; f.Q.value = q;
-      const g = huelle(a, t0, spitze, .004, dauer); s.connect(f); f.connect(g); g.connect(out); s.start(t0, Math.random() * .4, dauer + .02); };
-    if (art === "knistern") rausch("bandpass", 1800 + Math.random() * 2600, 3, .035 + Math.random() * .04, .025 + Math.random() * .035);
-    else if (art === "hacken"){
-      rausch("lowpass", 900, .7, .16, .07);
-      const o = a.createOscillator(); o.type = "sine"; o.frequency.setValueAtTime(150, t0); o.frequency.exponentialRampToValueAtTime(70, t0 + .1);
-      const g = huelle(a, t0, .18, .003, .12); o.connect(g); g.connect(out); o.start(t0); o.stop(t0 + .15);
-    } else if (art === "vogel"){
-      for (const [s0, f0, f1] of [[0, 2600, 3500], [.13, 2800, 3700], [.32, 3000, 2400]]){
-        const o = a.createOscillator(); o.type = "sine"; o.frequency.setValueAtTime(f0, t0 + s0); o.frequency.exponentialRampToValueAtTime(f1, t0 + s0 + .07);
-        const g = a.createGain(); g.gain.setValueAtTime(0.0001, t0 + s0); g.gain.exponentialRampToValueAtTime(.035, t0 + s0 + .01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + s0 + .08);
-        o.connect(g); g.connect(out); o.start(t0 + s0); o.stop(t0 + s0 + .1); }
-    } else if (art === "maeh"){
-      const o = a.createOscillator(), lfo = a.createOscillator(), tiefe = a.createGain(), f = a.createBiquadFilter();
-      o.type = "sawtooth"; o.frequency.value = 300 + Math.random() * 60; lfo.frequency.value = 7; tiefe.gain.value = 22;
-      lfo.connect(tiefe); tiefe.connect(o.frequency); f.type = "lowpass"; f.frequency.value = 1300;
-      const g = huelle(a, t0, .05, .06, .5); o.connect(f); f.connect(g); g.connect(out);
-      o.start(t0); lfo.start(t0); o.stop(t0 + .55); lfo.stop(t0 + .55);
+    // Gefiltertes Rauschen mit Hülle; f1: Filter gleitet bis dahin
+    const rausch = (typ, f0, q, spitze, dauer, start = 0, an = .004, f1 = 0) => {
+      const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = t0 + start;
+      s.buffer = rauschPuffer(a); s.loop = dauer > .45; f.type = typ; f.Q.value = q;
+      f.frequency.setValueAtTime(f0, t); if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dauer);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(spitze, t + an); g.gain.exponentialRampToValueAtTime(0.0001, t + dauer);
+      s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random() * .4); s.stop(t + dauer + .05);
+    };
+    // Ton mit Tonhöhen-Gleiten
+    const ton = (welle, f0, f1, spitze, dauer, start = 0, an = .004) => {
+      const o = a.createOscillator(), g = a.createGain(), t = t0 + start;
+      o.type = welle; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dauer * .8);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(spitze, t + an); g.gain.exponentialRampToValueAtTime(0.0001, t + dauer);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + dauer + .05);
+    };
+    const vogel = (st, h) => { for (const [s0, f0, f1] of [[0, 2600, 3500], [.13, 2800, 3700], [.32, 3000, 2400]]) ton("sine", f0 * h, f1 * h, .035, .08, st + s0, .01); };
+    const r = Math.random;
+    switch (art){
+      case "knistern": rausch("bandpass", 1800 + r() * 2600, 3, .035 + r() * .04, .025 + r() * .035); break;
+      case "hacken":   // Steinbeil ins Holz: dumpfer Schlag + kurzes «Tock»
+        rausch("lowpass", 900, .7, .16, .07); ton("sine", 160, 70, .2, .12); rausch("bandpass", 1300 + r() * 300, 4, .09, .04); break;
+      case "baum":     // Baum ächzt, kracht, schlägt auf
+        { const o = a.createOscillator(), f = a.createBiquadFilter(), g = a.createGain();
+          o.type = "sawtooth"; o.frequency.setValueAtTime(95, t0); o.frequency.linearRampToValueAtTime(62, t0 + .5);
+          f.type = "lowpass"; f.frequency.value = 420; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(.05, t0 + .2); g.gain.exponentialRampToValueAtTime(0.0001, t0 + .55);
+          o.connect(f); f.connect(g); g.connect(out); o.start(t0); o.stop(t0 + .6); }
+        for (const k of [.42, .5, .57, .66]) rausch("bandpass", 2400 + r() * 1600, 2, .07, .03, k);
+        rausch("lowpass", 1400, .6, .22, .75, .48, .01, 250); ton("sine", 85, 38, .3, .35, .52); break;
+      case "bauen":    // drei Hammerschläge auf Holz
+        for (const k of [0, .17, .34]){ ton("sine", 440 - k * 120, 300, .16, .07, k); rausch("bandpass", 1600, 3, .1, .04, k); } break;
+      case "abbauen":
+        for (const k of [0, .2]){ ton("sine", 300, 200, .14, .09, k); rausch("lowpass", 700, .7, .1, .1, k); } rausch("lowpass", 900, .6, .12, .4, .38, .01, 200); break;
+      case "wasser":   // Plopp + Spritzer
+        ton("sine", 950, 280, .12, .13); rausch("bandpass", 2200, 1, .04, .18, .03); ton("sine", 1300, 500, .05, .08, .12); break;
+      case "jagd":     // Bogensehne, Pfeil, Treffer
+        ton("triangle", 210, 170, .14, .28); rausch("highpass", 2500, .7, .035, .16, .02, .03, 6000); ton("sine", 130, 60, .2, .12, .2); rausch("lowpass", 600, .7, .1, .08, .2); break;
+      case "wild":     // Rascheln im Unterholz
+        rausch("bandpass", 1100, .8, .05, .45, 0, .12, 1800); rausch("bandpass", 1500, .8, .04, .3, .4, .08); break;
+      case "nuesse":   // Nüsse klappern in den Korb
+        for (let k = 0; k < 6; k++) rausch("bandpass", 2500 + r() * 1800, 6, .06 + r() * .04, .025, k * .06 + r() * .04); break;
+      case "wind":     // Winterwind
+        rausch("bandpass", 300, .9, .08, 2.6, 0, .9, 900); rausch("bandpass", 700, 1.5, .03, 2, .6, .7, 350); break;
+      case "fruehling": vogel(0, 1); vogel(.55, 1.15); vogel(1.2, .9); break;
+      case "vogel": vogel(0, .9 + r() * .25); break;
+      case "maeh":
+        { const o = a.createOscillator(), lfo = a.createOscillator(), tiefe = a.createGain(), f = a.createBiquadFilter(), g = a.createGain();
+          o.type = "sawtooth"; o.frequency.value = 300 + r() * 60; lfo.frequency.value = 7; tiefe.gain.value = 22;
+          lfo.connect(tiefe); tiefe.connect(o.frequency); f.type = "lowpass"; f.frequency.value = 1300;
+          g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(.05, t0 + .06); g.gain.exponentialRampToValueAtTime(0.0001, t0 + .5);
+          o.connect(f); f.connect(g); g.connect(out); o.start(t0); lfo.start(t0); o.stop(t0 + .55); lfo.stop(t0 + .55); } break;
+      case "pickel":   // Steinhammer auf Fels: hartes Klicken mit Klang
+        for (const k of [0, .28]){ ton("sine", 2100, 2050, .06 - k * .08, .2, k, .002); ton("sine", 3350, 3300, .03, .14, k, .002); rausch("highpass", 3000, .7, .07, .04, k); } break;
+      case "giessen":  // Bronze in die Form: Zischen und Klingen
+        rausch("highpass", 3500, .7, .06, 1.1, 0, .03, 7000); ton("sine", 1480, 1470, .05, .6, .05); ton("sine", 2230, 2220, .025, .4, .05); break;
+      case "klinge":   // neues Werkzeug: Schleifen + heller Klang
+        rausch("bandpass", 3000, 2, .05, .25, 0, .08, 5000); ton("sine", 1760, 1760, .06, .7, .22); ton("sine", 2640, 2640, .03, .5, .22); break;
+      case "schritte": for (let k = 0; k < 4; k++) rausch("lowpass", 500, .7, .09, .07, k * .22); break;
+      case "tippen": ton("sine", 720, 640, .05, .05); rausch("bandpass", 2600, 2, .02, .02); break;
     }
   }
   window.__erzweltErfolgFeier = {version:VERSION, feiern, kaufTon, verkaufTon, dorfTon, kannVibrieren, tonStatus: () => ctx ? ctx.state : textVon("erfolgfeier.kein-ton-bisher")};
