@@ -77,7 +77,14 @@ await page.waitForFunction(() => __erzweltDorf3d.info().aktiv && META.dorfGrafik
 // Bronzezeit-Start: fertiges Dorf mit Gebäuden in 3D
 const bronze = await starten(basis + '?dorf3d=1', 'bronzezeit');
 await bronze.waitForFunction(() => __erzweltDorf3d.info().aktiv && __erzweltDorf3d.info().gebaeude >= 9, null, {timeout:15000});
+// Dorfbesuch «heute» läuft jetzt auch in 3D (Häuser, Kirche, Scheune …), Leute ausgeblendet; zurück zu «damals»
+await bronze.evaluate(() => { const z = S.siedlung; z.fertig = true; z.aktiv = false; const b = document.createElement('button'); b.dataset.sdBesuch = '1'; document.body.append(b); b.click(); b.remove(); });
+await bronze.waitForFunction(() => document.querySelector('[data-sd-tun="heute"]'), null, {timeout:5000});
+await bronze.evaluate(() => __erzweltSiedlung.tun('heute'));
+await bronze.waitForFunction(() => __erzweltDorf3d.info().aktiv && __erzweltDorf3d.info().gebaeude >= 9 && __erzweltSiedlung.zustand3d().heute, null, {timeout:8000});
+await bronze.evaluate(() => __erzweltSiedlung.tun('damals'));
+await bronze.waitForFunction(() => __erzweltDorf3d.info().aktiv && !__erzweltSiedlung.zustand3d().heute, null, {timeout:8000});
 
 assert.deepEqual(errors, []);
 await browser.close();
-console.log('PASS Dorf 3D: 2D im Test ohne Parameter, 3D mit ?dorf3d=1, Antippen per Raycast, Wischen wählt nichts, Winter-Schnee, Holzbeigen füllen sich, Schalter 2D/3D, Bronzezeit-Dorf');
+console.log('PASS Dorf 3D: 2D im Test ohne Parameter, 3D mit ?dorf3d=1, Antippen per Raycast, Wischen wählt nichts, Winter-Schnee, Holzbeigen füllen sich, Schalter 2D/3D, Bronzezeit-Dorf, Besuch «heute» in 3D');

@@ -18,7 +18,8 @@ function geschichteZeigen(gruendung = false){
   const folien = bilder.map((src, k) => ({src, hintergrund:"", alt:textVon("story.alt" + (k + 1)), text:textVon("story.text" + (k + 1))}));
   bilderIntroZeigen(gruendung, {folien, titel:textVon("story.titel"), merken:"geschichteGesehen", schluss:textVon("story.los")});
 }
-const firmaFolien = () => (window.FIRMA_BILDER || []).map((src, k) => ({src, hintergrund:"", alt:textVon("firma.alt" + (k + 1)), text:textVon("firma.text" + (k + 1))}));
+// Handy hochkant: eigene Hochformat-Fassung der Bilder (sonst bliebe ein schmaler Streifen mit viel leerem Platz)
+const firmaFolien = () => ((innerHeight > innerWidth * 1.1 && window.FIRMA_BILDER_HOCH) || window.FIRMA_BILDER || []).map((src, k) => ({src, hintergrund:"", alt:textVon("firma.alt" + (k + 1)), text:textVon("firma.text" + (k + 1))}));
 // Intro der Firma beim Direktstart in der Gegenwart (einmal pro Gerät)
 function firmaIntroZeigen(){
   metaLaden();

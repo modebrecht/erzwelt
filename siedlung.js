@@ -350,7 +350,7 @@
 
   /* ---------- Bilder (eigene SVG) ---------- */
   const HEX = [0,1,2,3,4,5].map(k => { const a = Math.PI / 180 * (60 * k - 90); return (R * Math.cos(a)).toFixed(2) + "," + (R * Math.sin(a)).toFixed(2); }).join(" ");
-  const FARBE = {w:"#5c9a45", d:"#467f37", g:"#a3cb6f", l:"#dcc690", b:"#5aa9d9", f:"#a3abb0", e:"#a3abb0", h:"#8fbf5f"};
+  const FARBE = {w:"#5c9a45", d:"#467f37", g:"#a3cb6f", l:"#c6c98a", b:"#5aa9d9", f:"#a3abb0", e:"#a3abb0", h:"#8fbf5f"};
   // Tiefe: Oberseite etwas kleiner, darunter eine dunklere Seitenkante (wie ein Spielbrett-Modell)
   const hexPunkte = (k, dy = 0) => [0,1,2,3,4,5].map(n => { const a = Math.PI / 180 * (60 * n - 90); return (R * k * Math.cos(a)).toFixed(2) + "," + (R * k * Math.sin(a) + dy).toFixed(2); }).join(" ");
   const HEX_OBEN = hexPunkte(.95), HEX_SEITE = hexPunkte(.95, 3.4);
@@ -811,7 +811,7 @@
       return;
     }
     const liste = schritte(), nr = aktuellerSchritt(), [id] = liste[nr], z = Z();
-    const stand = z.epoche + "|" + nr + "|" + z.maxLeute + "|" + (id === "axt" && z.holz >= WERTE.axtKosten[1]) + "|" + (id === "bronzeaxt" && z.bronze >= WERTE.bronzeAxt) + "|" + (id === "bronze" ? Math.floor(z.bronzeGesamt) : "") + "|" + (z.barren || 0) + "|" + (id === "barren" && z.bronze >= WERTE.barrenBronze) + "|" + z.name + "|" + (id === "bronze" ? bronzeGrund() : "");
+    const stand = z.epoche + "|" + nr + "|" + z.maxLeute + "|" + (id === "axt" && z.holz >= WERTE.axtKosten[1]) + "|" + (id === "bronzeaxt" && z.bronze >= WERTE.bronzeAxt) + "|" + (id === "bronze" ? Math.floor(z.bronzeGesamt) : "") + "|" + (z.barren || 0) + "|" + (id === "barren" && z.bronze >= WERTE.barrenBronze) + "|" + z.name + "|" + (id === "bronze" ? bronzeGrund() : "") + "|" + (id === "wachsen" ? wachsGrund() : "") + "|" + (id === "wachsen" || id === "bronze" ? nebenTipp() : "");
     if (stand === aufgabeStand) return;
     aufgabeStand = stand;
     let knopf = "";
@@ -826,8 +826,9 @@
     if (id === "kap-eisen") knopf = `<button type="button" class="sd-knopf" data-geschichte="eisen">${t("kapitel-eisen")}</button>`;
     if (id === "barren") knopf = `<button type="button" class="sd-knopf" data-sd-tun="barren" ${z.bronze >= WERTE.barrenBronze ? "" : "disabled"}>${t("barren-giessen", {bronze:WERTE.barrenBronze})}</button>`;
     if (id === "fertig2") knopf = `<button type="button" class="sd-knopf" data-sd-tun="zeitsprung">${t("weiter-zeitsprung")}</button>`;
-    const text = id === "wachsen" ? t("schritt.wachsen", {ziel:WERTE.ziel}) + ` <b>${z.leute}/${WERTE.ziel}</b>`
-      : id === "bronze" ? t("schritt.bronze") + ` <b>${Math.min(WERTE.bronzeZiel, Math.floor(z.bronzeGesamt))}/${WERTE.bronzeZiel}</b>` + (bronzeGrund() ? `<br><small class="sd-grund">${bronzeGrund()}</small>` : "") : t("schritt." + id, {bronze:WERTE.barrenBronze});
+    const tippZeile = () => { const n = nebenTipp(); return n ? `<br><small class="sd-tipp"><b>${t("tipp")}</b> ${n}</small>` : ""; };
+    const text = id === "wachsen" ? t("schritt.wachsen", {ziel:WERTE.ziel}) + ` <b>${z.leute}/${WERTE.ziel}</b>` + (wachsGrund() ? `<br><small class="sd-grund">${t(wachsGrund())}</small>` : tippZeile())
+      : id === "bronze" ? t("schritt.bronze") + ` <b>${Math.min(WERTE.bronzeZiel, Math.floor(z.bronzeGesamt))}/${WERTE.bronzeZiel}</b>` + (bronzeGrund() ? `<br><small class="sd-grund">${bronzeGrund()}</small>` : tippZeile()) : t("schritt." + id, {bronze:WERTE.barrenBronze});
     const nrText = Math.min(nr + 1, liste.length) + "/" + liste.length;
     ebene.querySelector(".sd-aufgabe").innerHTML = `<div class="sd-auf"><b class="sd-auf-nr" title="${t("aufgabe", {nr:Math.min(nr + 1, liste.length), gesamt:liste.length})}">${nrText}</b><p>${text}</p></div>${knopf}`;
     ebene.querySelector(".sd-ort").innerHTML = `<b class="sd-dorfname">${dorf()}</b> · ${epocheText()}`;
@@ -839,6 +840,17 @@
     for (const g of ["mine", "ofen", "handel"]) if (anzahl(g) && ![...p.besetzt].some(i => geb(i) === g)) return t("bronze-grund-person", {geb:t("geb." + g)});
     if (anzahl("ofen") && z.holz < 1) return t("bronze-grund-holz");
     if (anzahl("handel") && z.zinn < 1 && z.nahrung < WERTE.handelNahrung) return t("bronze-grund-nahrung", {n:WERTE.handelNahrung});
+    return "";
+  }
+  // Nebenziel für Wartezeiten (Aufgaben «10 Leute», «30 Bronze»): eine Sache, die man jetzt tun kann
+  function nebenTipp(){
+    const z = Z(), err = erreicht(), alle = [...Array(N).keys()];
+    if (wild && sichtbar(err).has(wild.i)) return t("tipp-wild", {tier:t("wild." + wild.art)});
+    if (alle.some(i => sammelbar(i, err) && nussBereit(i))) return t("tipp-nuesse");
+    const u = Object.values(z.geb).map(g => naechstesUpg(g)).find(u => u && leisten(u.kosten) && (!u.braucht || hat(u.braucht)));
+    if (u) return t("tipp-verbessern", {upg:t("upg." + u.id), geb:t("geb." + u.geb)});
+    const sicht = sichtbar(err);
+    if (!z.kunde && z.nahrung >= stufe().kunde.n + 10 && alle.some(i => amNebelrand(i, sicht))) return t("tipp-kundschafter");
     return "";
   }
   // Überblick fürs Feuer-Panel: Wachsen, Vorrat, wer arbeitet, Werkzeug
@@ -941,11 +953,36 @@
   }
   function alles(){ brettZeichnen(); lebenZeichnen(); kopfZeichnen(); aufgabeZeichnen(); panelZeichnen(); }
 
-  function melden(text, art = ""){
+  // Meldungen in einer kleinen Warteschlange: eine neue Meldung überschreibt die laufende erst, wenn diese
+  // mindestens kurz zu lesen war (sonst gingen «gebaut», «Zuzug» und «Winter» kurz nacheinander verloren).
+  // Warnungen kommen vor Freude-Meldungen dran; gleiche Texte nur einmal.
+  const meldeSchlange = []; let meldungSeit = 0;
+  const meldeDauer = () => 3600 + (S.schwierigkeit === "einfach" ? 2000 : 0);
+  const meldeMin = () => 2400 + (S.schwierigkeit === "einfach" ? 1000 : 0);
+  function meldungZeigen(text, art){
     const m = ebene.querySelector(".sd-meldung");
-    m.textContent = text; m.className = "sd-meldung " + art; m.hidden = false;
+    m.textContent = text; m.className = "sd-meldung " + art; m.hidden = false; meldungSeit = performance.now();
     clearTimeout(meldungUhr);
-    meldungUhr = setTimeout(() => { m.hidden = true; }, 3600 + (S.schwierigkeit === "einfach" ? 2000 : 0));
+    meldungUhr = setTimeout(meldungWeiter, meldeSchlange.length ? meldeMin() : meldeDauer());
+  }
+  function meldungWeiter(){
+    const m = ebene.querySelector(".sd-meldung");
+    if (meldeSchlange.length){ const [text, art] = meldeSchlange.shift(); meldungZeigen(text, art); }
+    else m.hidden = true;
+  }
+  const meldeLog = [];   // die letzten Meldungen (auch wartende) – für Tests und Rückblick
+  function melden(text, art = ""){
+    meldeLog.push(text); if (meldeLog.length > 8) meldeLog.shift();
+    const m = ebene.querySelector(".sd-meldung");
+    const offen = !m.hidden && performance.now() - meldungSeit < meldeMin();
+    if (!m.hidden && m.textContent === text) return;
+    if (!offen && !meldeSchlange.length){ meldungZeigen(text, art); return; }
+    if (meldeSchlange.some(([x]) => x === text)) return;
+    if (art === "warn") meldeSchlange.unshift([text, art]); else meldeSchlange.push([text, art]);
+    // Voll: die älteste gewöhnliche Meldung fällt weg, nicht die neue (Warnungen bleiben)
+    if (meldeSchlange.length > 3){ const alt = meldeSchlange.findIndex(([, a]) => a !== "warn"); meldeSchlange.splice(alt >= 0 ? alt : 0, 1); }
+    clearTimeout(meldungUhr);
+    meldungUhr = setTimeout(meldungWeiter, Math.max(0, meldeMin() - (performance.now() - meldungSeit)));
   }
 
   /* ---------- Handeln ---------- */
@@ -1072,7 +1109,7 @@
       z.epoche = 2; ebene.querySelector(".sd-zeitsprung").hidden = true;
       gezeichnet = ""; aufgabeStand = ""; panelStand = ""; speichern(); alles();
       verwandeln();
-      if (anzahl("huette")) melden(t("verwandelt", {n:WERTE.platzBlockhaus}), "gut");
+      if (anzahl("huette")) melden(t("verwandelt", {n:WERTE.platzBlockhaus}) + (Object.keys(Z().geb).some(i => istPfahlbau(+i)) ? " " + t("verwandelt-pfahlbau") : ""), "gut");
       return;
     }
     if (was === "zeitsprung"){ fragenZeigen("2", 0); return; }
@@ -1536,7 +1573,7 @@
     if (!S?.siedlung?.fertig) return;
     besuchTempo = typeof tempo !== "undefined" && tempo > 0 ? tempo : 1;
     besuch = true; heute = false; auswahl = -1; wild = null;
-    if (ebene){ ebene.querySelector(".sd-meldung").hidden = true; clearTimeout(meldungUhr); }
+    if (ebene){ ebene.querySelector(".sd-meldung").hidden = true; clearTimeout(meldungUhr); meldeSchlange.length = 0; }
     gezeichnet = ""; panelStand = ""; aufgabeStand = ""; lebenStand = "";
     tempoSetzen(0);
   }
@@ -1836,6 +1873,7 @@
     .sd-auf{display:flex;align-items:center;gap:8px}
     .sd-auf-nr{flex:none;min-width:36px;height:26px;padding:0 6px;border-radius:13px;background:#f5b73d;color:#3d2a00;display:grid;place-items:center;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:calc(12.5px*var(--fs,1));font-variant-numeric:tabular-nums}
     .sd-aufgabe .sd-auf p{margin:0;font-weight:700;line-height:1.3;font-size:calc(13.5px*var(--fs,1))}
+    .sd-aufgabe .sd-tipp{display:block;margin-top:3px;color:#1f6b46;font-weight:800;font-size:calc(12.5px*var(--fs,1))}
     .sd-aufgabe .sd-grund{display:block;margin-top:3px;color:#a4471f;font-weight:800;font-size:calc(12.5px*var(--fs,1))}
     .sd-aufgabe .sd-knopf{margin:6px 0 0 44px;min-height:36px;padding:6px 14px;font-size:calc(13.5px*var(--fs,1))}
     .sd-ort{position:absolute;left:8px;top:6px;z-index:2;max-width:calc(100% - 16px);padding:2px 9px;border-radius:999px;background:#0b231b99;color:#fff;font-size:calc(11.5px*var(--fs,1));font-weight:700;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1903,7 +1941,7 @@
       sammelbar:i => sammelbar(i, err) && nussBereit(i), kann:i => faellbar(i, err) || baubar(i, err) || minebar(i, err), zeiger:zeiger().felder, upg:z.upg || {}, jahr:jahrLaeuft() ? imJahr() / WERTE.sommerS : -1,
       ...(() => { const p = personal(); return {besetzt:[...p.besetzt], frei:p.frei}; })()};
   }
-  window.__erzweltSiedlung = {version:VERSION, werte:WERTE, zustand3d, zeiger:() => zeiger(), bauListe:() => bauListe(), bild:i => bild(i), pfahlbau:i => istPfahlbau(i), START, SP, ZE, pruefen, starten, neu, neueKarte, erreicht:() => erreicht(), personal:() => personal(),
+  window.__erzweltSiedlung = {version:VERSION, werte:WERTE, meldeLog:() => meldeLog.join(" | "), zustand3d, zeiger:() => zeiger(), bauListe:() => bauListe(), bild:i => bild(i), pfahlbau:i => istPfahlbau(i), START, SP, ZE, pruefen, starten, neu, neueKarte, erreicht:() => erreicht(), personal:() => personal(),
     name:() => (S && S.siedlung && S.siedlung.name) || "", vorratSchutz:() => vorratSchutz(), sicht:() => [...sichtbar(erreicht())], nachbarn, abstand, laeuft:() => !!(S && S.siedlung && S.siedlung.aktiv && !S.siedlung.fertig), barren:() => (S.siedlung && S.siedlung.barren) || 0,
     barrenZahlen:n => { const z = S.siedlung; if (!z || (z.barren || 0) < n) return false; z.barren -= n; aufgabeStand = ""; return true; }, upg:UPG,
     schritt:dt => schritt(dt), istWinter:() => istWinter(), stufe:() => stufe(), feuerProS:() => feuerProS(), wildZeigen:(i, art) => { wild = {i, art, rest:WERTE.wildDa}; gezeichnet = ""; }, wild:() => wild, tun, feldTippen, aktuellerSchritt:() => schritte()[aktuellerSchritt()][0], fragen:FRAGEN, START, N};

@@ -95,10 +95,10 @@ assert.equal(await page.evaluate(() => __erzweltSiedlung.pruefen({...S.siedlung,
 const zuzug = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung;
   const i = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); z.geb[i] = 'huette';
   z.nahrung = 80; z.wasser = 80; const vorher = z.leute;
-  A.feldTippen(A.START); A.tun('einladen'); const r = {plus:z.leute - vorher, name:z.namen[0], meldung:document.querySelector('.sd-meldung').textContent, nahrung:z.nahrung, eingeladen:z.eingeladen};
+  A.feldTippen(A.START); A.tun('einladen'); const r = {plus:z.leute - vorher, name:z.namen[0], meldung:__erzweltSiedlung.meldeLog(), nahrung:z.nahrung, eingeladen:z.eingeladen};
   delete z.geb[i]; A.tun('abwaehlen'); return r; });
 assert.equal(zuzug.plus, 1);
-assert.match(zuzug.meldung, new RegExp(zuzug.name + '.*Ötziwil'));
+assert.match(zuzug.meldung, new RegExp(zuzug.name + '.*Ötziwil'));   // Meldungen stehen in einer Warteschlange → Log
 assert.deepEqual([zuzug.nahrung, zuzug.eingeladen], [65, 1]);
 assert.equal(await page.locator('.sd-leute .sd-wachs').count(), 1);
 await page.evaluate(() => document.querySelector('[data-sd-chip="leute"]').click());   // Leute antippen → Überblick am Feuer
@@ -114,7 +114,7 @@ const winter = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.si
   z.gefaellt = Math.max(z.gefaellt, 1);
   z.jahr = 89.9; A.schritt(.2);
   const huetten = Object.values(z.geb).filter(g => g === 'huette').length;
-  return {vorLager, winter:A.istWinter(), feuer:+A.feuerProS().toFixed(4), erwartet:+(.063 * (1 + .5 * huetten)).toFixed(4), huetten, anzeige:document.querySelector('.sd-meldung').textContent}; });
+  return {vorLager, winter:A.istWinter(), feuer:+A.feuerProS().toFixed(4), erwartet:+(.063 * (1 + .5 * huetten)).toFixed(4), huetten, anzeige:__erzweltSiedlung.meldeLog()}; });
 assert.equal(winter.vorLager, false, 'Vor der Aufgabe «Holzlager» läuft noch kein Jahr');
 assert.equal(winter.winter, true);
 assert.equal(winter.feuer, winter.erwartet, 'Einfach: Feuer 1,5× und jede Hütte heizt halb so viel mit');
@@ -130,7 +130,7 @@ const fruehling = await page.evaluate(() => { const A = __erzweltSiedlung, z = S
   for (const i of kandidaten) t[i] = 'l'; z.typ = t.join('');
   const wald = () => [...z.typ].filter(c => c === 'w').length, vorher = wald();
   z.jahr = 119.9; A.schritt(.2);
-  return {neu:wald() - vorher, winter:A.istWinter(), text:document.querySelector('.sd-meldung').textContent}; });
+  return {neu:wald() - vorher, winter:A.istWinter(), text:__erzweltSiedlung.meldeLog()}; });
 assert.deepEqual([fruehling.neu, fruehling.winter], [3, false]);
 assert.match(fruehling.text, /junge Bäume/);
 await page.evaluate(() => { const z = S.siedlung; for (const [i, g] of Object.entries(z.geb)) if (['huette', 'feld'].includes(g)) delete z.geb[i]; z.jahr = 0; });
@@ -175,7 +175,7 @@ assert.equal(await page.evaluate(() => S.siedlung.epoche), 2);
 // Bronzezeit: aus Hütten werden Blockhäuser mit Platz für 4
 const block = await page.evaluate(() => { const z = S.siedlung, huetten = Object.values(z.geb).filter(g => g === 'huette').length;
   return {huetten, bilder:document.querySelectorAll('.sd-geb-bild[data-bild="blockhaus"], .sd-geb-bild[data-bild="pfahlbau"]').length,
-    platz:+document.querySelector('[data-sd="leute"]').textContent.split('/')[1], meldung:document.querySelector('.sd-meldung').textContent}; });
+    platz:+document.querySelector('[data-sd="leute"]').textContent.split('/')[1], meldung:__erzweltSiedlung.meldeLog()}; });
 assert.ok(block.huetten >= 1);
 assert.equal(block.bilder, block.huetten);
 assert.equal(block.platz, 3 + 4 * block.huetten);

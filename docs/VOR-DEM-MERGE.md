@@ -63,7 +63,7 @@ kürzer und ruhiger; C ist schöner, aber kein Blocker. Das alte Intro bleibt bi
 - [x] **Zeitsprung-Karte gekürzt** (122 → 92 Wörter, Bild bei kleinen Höhen niedriger): Knopf ohne Scrollen sichtbar auf 360×740 und 390×844
 - [ ] **Test auf einem echten Schulgerät** (älteres Tablet/Chromebook/Handy): 3D flüssig oder sauberer Wechsel auf 2D? Bisher nur Galaxy S23 (120 fps) und Software-Grafik gemessen
 - [x] **Alter Spielstand von `main`** geprüft (30.11.): Spielstand aus dem main-Build (Tag 16, Kasse) im neuen Build fortgesetzt – gleicher Tag und gleiche Kasse, ohne Dorf und ohne Nebel, läuft weiter, keine Fehler
-- [ ] **Pull Request** `dorf-3d` → `main` öffnen: dort läuft die CI (E2E-Audit läuft nur auf `dev`/`main` und PRs). Merge erst bei grünem Haken
+- [x] **Pull Request** #48 `dorf-3d` → `main` offen, CI läuft dort mit. Merge erst bei grünem Haken
 - [x] **README** nachgeführt (Dorfgeschichte, Übergang, Firma-Intro als SVG, keine KI-Bilder)
 - [ ] **Zeitpunkt**: nicht während einer laufenden Unterrichtsreihe mergen (neue Aufgaben, andere Abläufe; alte Spielstände bleiben gültig)
 
@@ -71,13 +71,13 @@ kürzer und ruhiger; C ist schöner, aber kein Blocker. Das alte Intro bleibt bi
 - [x] Alte Intro-Bilder entfernt (Lizenzfrage erledigt), Bündel-Skript und Build-Einbettung weg
 - [ ] Bronzezeit einmal ganz von Hand durchspielen (Code BZ7KQ, Einfach) mit den neuen Hinweisen bei Stillstand
 - [ ] Lehrer-Info (`docs/LEHRPERSONEN.md`): Ablauf mit den neuen Aufgaben (Holzlager, Speicher, Verbessern) und Übergang ergänzen
-- [ ] Dorfbesuch «heute» ist nur 2D – kurz ansehen, ob der Wechsel 3D → 2D beim Besuch nicht irritiert
+- [x] Dorfbesuch «heute» jetzt in 3D (kein Wechsel auf 2D mehr)
 - [ ] Branch `gamification` nach dem Merge löschen (steckt vollständig in `dorf-3d`)
 
 ### Kann (nach dem Merge)
 - [x] Variante C umgesetzt als SVG (statt Aufnahme)
-- [ ] Schilf am Ufer feiner (heute dünne Kegel)
-- [ ] Dorfbesuch «heute» in 3D (Kirche, Häuser mit Ziegeldach, Museum)
+- [x] Schilf am Ufer: Halme und Rohrkolben statt Kegel
+- [x] Dorfbesuch «heute» in 3D (Kirche, Häuser mit Ziegeldach, Scheune, Brunnen, Museum, UNESCO-Tafel)
 - [ ] Klassen-Code (gleiche Karte für alle, Vergleich an der Wandtafel)
 - [ ] Musik/Geräusche im Dorf (Feuer, Hacken, Tiere)
 
@@ -87,3 +87,20 @@ kürzer und ruhiger; C ist schöner, aber kein Blocker. Das alte Intro bleibt bi
 3. Matty: kurzer Rundgang lokal (`index.html` aus dem Branch) – Vercel baut keine Vorschau für Branches, nur `main`
 4. «Merge» → Vercel baut `main` → erzwelt.vercel.app
 5. Danach: `gamification` löschen, PREMIUM.md «Ship»-Zeile anpassen (Epochen-Arbeit wieder direkt auf `main`)
+
+## Nachgebessert (30.11., Abend)
+
+- **Intro auf dem Handy klein**: Die SVG-Bilder waren 16:9 – im Hochformat bleibt dann nur ein schmaler Streifen.
+  Jetzt gibt es eigene Hochformat-Bilder (Kette senkrecht, Karte grösser), das Spiel wählt sie im Hochformat.
+- **Meldungen** überschreiben sich nicht mehr: Warteschlange (max. 3), jede steht mindestens 2,4 s (Einfach 3,4 s), Warnungen zuerst.
+- **Leerlauf**: In den Aufgaben «Dorf wachsen» und «Bronze» steht, *warum* gerade niemand zuzieht, und ein Tipp für die Wartezeit
+  (Wild jagen, Haselnüsse, bezahlbare Verbesserung, Kundschafter).
+- **Pfahlbau** in der Bronzezeit: Die Meldung beim Zeitsprung sagt, dass Pfahlbauten bleiben.
+- **Leute**: Knie (Sitzen sieht richtig aus), laufen um Gebäude und Feuer herum statt hindurch.
+- **Geräusche im Dorf** (3D): Feuer knistert, Beil, Vögel im Sommer, Schafe beim Stall – leise, folgen «Ton» und Regler «Effekte».
+- **2D-Ansicht**: Lichtung farblich wie in 3D (grünlicher statt sandig).
+- **Tests**: Besuch «heute» in 3D, Meldungs-Log statt Momentaufnahme.
+
+### Bleibt bei Matty
+- [ ] Echtes Schulgerät (älteres Tablet/Chromebook)
+- [ ] Zeit messen mit einer Klasse (Steinzeit geschätzt 10–12 min)

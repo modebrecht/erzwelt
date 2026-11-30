@@ -133,5 +133,41 @@
     if (art === "vib" && OPT.vib) vibrieren(22);
   });
 
-  window.__erzweltErfolgFeier = {version:VERSION, feiern, kaufTon, verkaufTon, kannVibrieren, tonStatus: () => ctx ? ctx.state : textVon("erfolgfeier.kein-ton-bisher")};
+  /* Geräusche im Dorf (3D): Feuer knistert, Beil schlägt, Vögel, Schafe – leise, folgen Ton an/aus und dem Regler «Effekte» */
+  let rauschen = null;
+  function rauschPuffer(a){
+    if (rauschen) return rauschen;
+    const n = Math.floor(a.sampleRate * .5), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    return (rauschen = b);
+  }
+  function huelle(a, t0, spitze, an, dauer){ const g = a.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(spitze, t0 + an); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dauer); return g; }
+  function dorfTon(art, laut = 1){
+    if (!tonAn()) return;
+    const a = audio();
+    if (!a || a.state !== "running") return;
+    const t0 = a.currentTime + 0.01, out = a.createGain();
+    out.gain.value = laut * (window.__erzweltAudio ? window.__erzweltAudio.sfxFaktor() : 1);
+    out.connect(a.destination);
+    const rausch = (typ, freq, q, spitze, dauer) => { const s = a.createBufferSource(); s.buffer = rauschPuffer(a); const f = a.createBiquadFilter(); f.type = typ; f.frequency.value = freq; f.Q.value = q;
+      const g = huelle(a, t0, spitze, .004, dauer); s.connect(f); f.connect(g); g.connect(out); s.start(t0, Math.random() * .4, dauer + .02); };
+    if (art === "knistern") rausch("bandpass", 1800 + Math.random() * 2600, 3, .035 + Math.random() * .04, .025 + Math.random() * .035);
+    else if (art === "hacken"){
+      rausch("lowpass", 900, .7, .16, .07);
+      const o = a.createOscillator(); o.type = "sine"; o.frequency.setValueAtTime(150, t0); o.frequency.exponentialRampToValueAtTime(70, t0 + .1);
+      const g = huelle(a, t0, .18, .003, .12); o.connect(g); g.connect(out); o.start(t0); o.stop(t0 + .15);
+    } else if (art === "vogel"){
+      for (const [s0, f0, f1] of [[0, 2600, 3500], [.13, 2800, 3700], [.32, 3000, 2400]]){
+        const o = a.createOscillator(); o.type = "sine"; o.frequency.setValueAtTime(f0, t0 + s0); o.frequency.exponentialRampToValueAtTime(f1, t0 + s0 + .07);
+        const g = a.createGain(); g.gain.setValueAtTime(0.0001, t0 + s0); g.gain.exponentialRampToValueAtTime(.035, t0 + s0 + .01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + s0 + .08);
+        o.connect(g); g.connect(out); o.start(t0 + s0); o.stop(t0 + s0 + .1); }
+    } else if (art === "maeh"){
+      const o = a.createOscillator(), lfo = a.createOscillator(), tiefe = a.createGain(), f = a.createBiquadFilter();
+      o.type = "sawtooth"; o.frequency.value = 300 + Math.random() * 60; lfo.frequency.value = 7; tiefe.gain.value = 22;
+      lfo.connect(tiefe); tiefe.connect(o.frequency); f.type = "lowpass"; f.frequency.value = 1300;
+      const g = huelle(a, t0, .05, .06, .5); o.connect(f); f.connect(g); g.connect(out);
+      o.start(t0); lfo.start(t0); o.stop(t0 + .55); lfo.stop(t0 + .55);
+    }
+  }
+  window.__erzweltErfolgFeier = {version:VERSION, feiern, kaufTon, verkaufTon, dorfTon, kannVibrieren, tonStatus: () => ctx ? ctx.state : textVon("erfolgfeier.kein-ton-bisher")};
 })();

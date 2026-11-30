@@ -58,7 +58,8 @@
       stein:M("#9aa3a8"), steinDunkel:M("#7d868b"), tuer:M("#3d2614"), ernte:M("#e3b94f"), erde:M("#8a5f37"), schaf:M("#f4efe4"), kopf:M("#3d332b"),
       erz:M("#2fae74", {emissive:"#0d4a2c", emissiveIntensity:.6, roughness:.4}), schnee:M("#f6f9fb"), gras:M("#6f9a3e"), blume:M("#f3e17a", {flatShading:false}),
       schnitt:M("#e0bb84"), bernstein:M("#e8a33a", {emissive:"#7a3d00", emissiveIntensity:.35, roughness:.35}), schlacke:M("#2c2624", {roughness:.35, metalness:.2}), grasHell:M("#9bbd4f"), blumeRot:M("#e0786a", {flatShading:false}), busch:M("#4b8a37"), fleck:M("#a98b57"), fels:M("#857f76"),
-      sand:M("#e6d4a2"), steinHell:M("#b9b6ad"), schilf:M("#6d8a3c"), farn:M("#4f8a34"), platz:M("#b0915d"), pfad:M("#a3845a"), moos:M("#3f7030"), pilz:M("#c8553d", {flatShading:false}),
+      sand:M("#e6d4a2"), putz:M("#efe9dc"), ziegel:M("#b5523b"), ziegelDunkel:M("#8f3f2c"), fenster:M("#3d5a6b", {roughness:.3}), laden:M("#4f7d4a"),
+      kupferdach:M("#5f8f7a"), strasse:M("#8f938f"), stahl:M("#6f777c", {metalness:.3, roughness:.5}), steinHell:M("#b9b6ad"), schilf:M("#6d8a3c"), kolben:M("#6b4428"), farn:M("#4f8a34"), platz:M("#b0915d"), pfad:M("#a3845a"), moos:M("#3f7030"), pilz:M("#c8553d", {flatShading:false}),
       gischt:new THREE.MeshBasicMaterial({color:lin("#ffffff"), transparent:true, opacity:.5, depthWrite:false}), kupfer:M("#cc7a45"), zinn:M("#aeb6bb"), ofen:M("#b5683a"), rot:M("#c9473f"), stoff:M("#e8e1cf"), nuss:M("#b98a4a"), reh:M("#a86b3c"),
       halm:M("#a9a447"), aehre:M("#e8c35a"), fell:M("#c99a62"), fellDunkel:M("#7b5132"), fellMittel:M("#a8784a"), fellBahn:M("#c99a62", {side:THREE.DoubleSide}), fellBahn2:M("#9c6d42", {side:THREE.DoubleSide}), lehm:M("#b08458"), lehmHell:M("#cfae80"), rinde:M("#5d4632"),
       fisch:M("#8f6236", {roughness:.6}), fischBauch:M("#c39a62", {roughness:.6}), fleisch:M("#8f3d2c"), tanne:M("#3d6b37"),
@@ -928,7 +929,91 @@
     for (let k = 0; k < 3; k++){ const f = new THREE.Mesh(new THREE.IcosahedronGeometry(.03, 0), mat.zinn); f.scale.set(.6, .6, 2); f.position.set(.26 + k * .03, .1, .04 + (k % 2) * .03); g.add(f); }
     return g;
   }
-  const BAU = {feuer, steg, brunnen, feld, lager, stall, holzfaeller, speicher, raeucher, jaeger, mine, ofen, handel, bruecke};
+  /* ---------- Dorf heute (Besuch «heute»): gleiche Orte, heutige Gebäude ---------- */
+  function fensterReihe(g, xs, y, z, breite = .07, hoehe2 = .09){
+    for (const x of xs){ const f = box(breite, hoehe2, .012, mat.fenster); f.position.set(x, y, z); g.add(f);
+      for (const s2 of [-1, 1]){ const l = box(.025, hoehe2, .01, mat.laden); l.position.set(x + s2 * (breite / 2 + .016), y, z); g.add(l); } }
+  }
+  function haus(){
+    const g = new THREE.Group();
+    const sockel = box(.6, .06, .52, mat.stein); sockel.position.y = .03; g.add(sockel);
+    const w = box(.56, .36, .48, mat.putz); w.position.y = .24; g.add(w);
+    for (const z of [-.24, .24]){ const gw = dach(.56, .26, .02, mat.putz); gw.position.set(0, .42, z); g.add(gw); }
+    const d = strohdach(.72, .62, .28, mat.ziegel, mat.ziegelDunkel); d.position.y = .42; g.add(d);
+    const kamin = box(.06, .16, .06, mat.ziegelDunkel); kamin.position.set(.14, .62, -.08); g.add(kamin);
+    fensterReihe(g, [-.16, .16], .3, .245); fensterReihe(g, [0], .5, .245, .06, .07);
+    const tuer = box(.1, .18, .015, mat.holz); tuer.position.set(0, .15, .247); g.add(tuer);
+    for (const x of [-.24, .24]){ const kiste = box(.08, .04, .04, mat.holz); kiste.position.set(x * .66, .23, .27); g.add(kiste);
+      for (let k = 0; k < 3; k++){ const bl = new THREE.Mesh(new THREE.SphereGeometry(.014, 5, 4), k % 2 ? mat.rot : mat.blume); bl.position.set(x * .66 - .025 + k * .025, .26, .27); g.add(bl); } }
+    g.userData.rauch = .78;
+    return g;
+  }
+  function kirche(){
+    const g = new THREE.Group();
+    const schiff = box(.4, .34, .66, mat.putz); schiff.position.set(0, .17, -.06); g.add(schiff);
+    for (const z of [-.39, .27]){ const gw = dach(.4, .24, .02, mat.putz); gw.position.set(0, .34, z); g.add(gw); }
+    const d = strohdach(.52, .74, .26, mat.ziegel, mat.ziegelDunkel); d.position.set(0, .34, -.06); g.add(d);
+    const turm = box(.2, .74, .2, mat.putz); turm.position.set(0, .37, .36); g.add(turm);
+    const spitze = new THREE.Mesh(new THREE.ConeGeometry(.16, .34, 4), mat.kupferdach); spitze.rotation.y = Math.PI / 4; spitze.position.set(0, .91, .36); spitze.castShadow = true; g.add(spitze);
+    const kreuzS = box(.012, .1, .012, mat.ernte); kreuzS.position.set(0, 1.12, .36); g.add(kreuzS);
+    const kreuzQ = box(.06, .012, .012, mat.ernte); kreuzQ.position.set(0, 1.14, .36); g.add(kreuzQ);
+    const uhr = new THREE.Mesh(new THREE.CircleGeometry(.05, 14), mat.stoff); uhr.position.set(0, .6, .461); g.add(uhr);
+    const zeiger = box(.006, .04, .004, mat.kopf); zeiger.position.set(0, .615, .464); g.add(zeiger);
+    const schall = box(.07, .09, .01, mat.fenster); schall.position.set(0, .48, .461); g.add(schall);
+    const tor = box(.09, .16, .015, mat.holz); tor.position.set(0, .08, .466); g.add(tor);
+    for (const z of [-.3, -.1, .1]){ for (const x of [-.201, .201]){ const f = box(.012, .14, .07, mat.fenster); f.position.set(x, .2, z); g.add(f); } }
+    return g;
+  }
+  function dorfbrunnen(){
+    const g = new THREE.Group();
+    const trog = new THREE.Mesh(new THREE.CylinderGeometry(.26, .27, .14, 8), mat.stein); trog.position.y = .07; trog.castShadow = trog.receiveShadow = true; g.add(trog);
+    const wasser = new THREE.Mesh(new THREE.CylinderGeometry(.23, .23, .01, 8), mat.wasser); wasser.position.y = .125; wasser.userData.einzeln = true; g.add(wasser);
+    const saeule = zyl(.04, .05, .42, 8, mat.steinHell); saeule.position.y = .21; g.add(saeule);
+    const kopf = new THREE.Mesh(new THREE.SphereGeometry(.06, 8, 6), mat.steinHell); kopf.position.y = .44; g.add(kopf);
+    for (const a of [0, Math.PI]){ const rohr = zyl(.01, .01, .1, 5, mat.stahl); rohr.rotation.z = Math.PI / 2; rohr.position.set(Math.cos(a) * .07, .34, Math.sin(a) * .07); rohr.rotation.y = a; g.add(rohr); }
+    for (let k = 0; k < 5; k++){ const bl = new THREE.Mesh(new THREE.SphereGeometry(.03, 6, 4), k % 2 ? mat.rot : mat.blume); bl.position.set(-.38 + k * .04, .04, .3); g.add(bl); }
+    const bank = box(.28, .03, .08, mat.holz); bank.position.set(.32, .1, .26); bank.rotation.y = -.5; g.add(bank);
+    for (const x of [-.1, .1]){ const b = box(.02, .1, .06, mat.stahl); b.position.set(.32 + x * Math.cos(.5), .05, .26 + x * Math.sin(.5)); b.rotation.y = -.5; g.add(b); }
+    return g;
+  }
+  function scheune(){
+    const g = new THREE.Group();
+    const sockel = box(.74, .1, .58, mat.stein); sockel.position.y = .05; g.add(sockel);
+    const w = box(.7, .34, .54, mat.holz); w.position.y = .27; g.add(w);
+    for (let k = 0; k < 7; k++){ const brett = box(.012, .34, .545, mat.stamm); brett.position.set(-.33 + k * .11, .27, 0); g.add(brett); }
+    for (const z of [-.27, .27]){ const gw = dach(.7, .3, .02, mat.holz); gw.position.set(0, .44, z); g.add(gw); }
+    const d = strohdach(.88, .68, .32, mat.ziegel, mat.ziegelDunkel); d.position.y = .44; g.add(d);
+    const tor = box(.24, .26, .015, mat.tuer); tor.position.set(0, .23, .277); g.add(tor);
+    for (const x of [-.06, .06]){ const l = box(.11, .26, .01, mat.holzHell); l.position.set(x, .23, .286); g.add(l); }
+    for (const [x, z] of [[.48, .24], [.48, .02]]){ const ballen = zyl(.09, .09, .12, 10, mat.ernte); ballen.rotation.x = Math.PI / 2; ballen.position.set(x, .09, z); g.add(ballen); }
+    return g;
+  }
+  function museum(){
+    const g = new THREE.Group();
+    // Bergbau-Museum: Fels mit verschlossenem Stollen, davor ein Ausstellungsbau und ein alter Erzwagen auf Schienen
+    const wand = fels(.24, .4, .44, 7, 5, mat.fels); wand.position.set(-.2, .2, -.36); g.add(wand);
+    const stollen = box(.16, .2, .06, mat.tuer); stollen.position.set(-.18, .1, -.12); g.add(stollen);
+    const gitter = box(.17, .2, .01, mat.stahl); gitter.position.set(-.18, .1, -.085); g.add(gitter);
+    const bau = box(.4, .24, .3, mat.putz); bau.position.set(.18, .12, .05); g.add(bau);
+    const dachP = box(.46, .03, .36, mat.stahl); dachP.position.set(.18, .255, .05); g.add(dachP);
+    const glas = box(.3, .12, .01, mat.fenster); glas.position.set(.18, .13, .202); g.add(glas);
+    const schild = box(.2, .06, .01, mat.kupfer); schild.position.set(.18, .29, .21); g.add(schild);
+    for (const z of [.3, .38]){ const sch = box(.6, .01, .015, mat.stahl); sch.position.set(-.1, .005, z); g.add(sch); }
+    const wagen = box(.14, .07, .09, mat.stahl); wagen.position.set(-.18, .06, .34); g.add(wagen);
+    for (let k = 0; k < 3; k++){ const e = new THREE.Mesh(new THREE.OctahedronGeometry(.025, 0), mat.erz); e.position.set(-.22 + k * .04, .11, .34); g.add(e); }
+    return g;
+  }
+  function unesco(){
+    const g = new THREE.Group();
+    // Pfahlbau-Fundstelle: nachgebaute Pfahlhütte, Pfähle im Boden, Infotafel des UNESCO-Welterbes
+    const h = huette(true, false); h.scale.setScalar(.62); h.position.set(-.16, 0, -.18); g.add(h);
+    for (let k = 0; k < 7; k++){ const p2 = zyl(.018, .02, .08 + (k % 3) * .03, 5, mat.stamm); p2.position.set(.12 + (k % 4) * .08, .04, .1 + Math.floor(k / 4) * .1); g.add(p2); }
+    for (const x of [.26, .44]) pfosten(g, x, .36, .2, .012);
+    const tafel = box(.24, .14, .015, mat.fenster); tafel.position.set(.35, .23, .36); tafel.rotation.x = -.2; g.add(tafel);
+    const rand2 = box(.25, .02, .02, mat.stoff); rand2.position.set(.35, .3, .37); g.add(rand2);
+    return g;
+  }
+  const BAU = {haus, kirche, dorfbrunnen, scheune, museum, unesco, feuer, steg, brunnen, feld, lager, stall, holzfaeller, speicher, raeucher, jaeger, mine, ofen, handel, bruecke};
 
   /* ---------- Bäume, Deko, Berge, Wolken (bei jeder Änderung neu) ---------- */
   // hell: optional Helligkeit je Exemplar (Faktor um 1), z. B. damit nicht alle Bäume gleich grün sind
@@ -965,6 +1050,11 @@
   // Laubbaum im Winter: kahle Äste statt Krone
   const aesteGeo = vereinen([[0, 0, .42, .022], [.4, .55, .3, .014], [1.6, .5, .32, .014], [2.7, .6, .26, .012], [3.6, .45, .34, .014], [4.8, .55, .28, .012], [5.6, .35, .24, .01], [2.2, .9, .2, .009]].map(([a, k, l, d], j) => {
     const c = new THREE.CylinderGeometry(d * .45, d, l, 4); c.translate(0, l / 2, 0); c.rotateZ(k); c.rotateY(a); c.translate(0, -.2 + (j ? .06 + (j % 3) * .05 : 0), 0); return c; }));
+  // Schilf: ein Büschel aus schmalen, leicht gebogenen Halmen; dazu Rohrkolben (braune Kolben auf Stängeln)
+  const schilfGeo = vereinen([[0, .0, .3], [1.3, .18, .26], [2.5, .14, .22], [3.7, .2, .28], [4.9, .12, .24], [5.7, .16, .2]].map(([a, k, h]) => {
+    const b = new THREE.ConeGeometry(.012, h, 3); b.scale(1, 1, .35); b.translate(0, h / 2, 0); b.rotateZ(k); b.rotateY(a); return b; }));
+  const kolbenGeo = vereinen([(() => { const st = new THREE.CylinderGeometry(.003, .004, .3, 3); st.translate(.03, .15, .02); return st; })(),
+    (() => { const k = new THREE.CylinderGeometry(.011, .011, .06, 5); k.translate(.03, .3, .02); return k; })()]);
   // Waldboden: Farn (fünf flache Wedel), Pilz (Hut, Stiel), Totholz
   const farnGeo = vereinen([0, 1, 2, 3, 4].map(k => { const w = new THREE.ConeGeometry(.035, .2, 3); w.scale(1, 1, .25); w.translate(0, .1, 0); w.rotateZ(1.05); w.rotateY(k / 5 * Math.PI * 2 + .3); return w; }));
   const platzGeo = new THREE.CircleGeometry(.7, 11).rotateX(-Math.PI / 2), pfadGeo = new THREE.PlaneGeometry(.26, .13).rotateX(-Math.PI / 2);
@@ -989,12 +1079,12 @@
   function aufbauenAusZustand(){
     const s = A().zustand3d(), N = SP() * A().ZE;
     // nur neu aufbauen, wenn sich die Welt geändert hat (Auswahl und Fortschritt laufen pro Bild)
-    const schluessel = s.typ + JSON.stringify(s.geb) + s.sicht.size + "|" + s.epoche + "|" + (s.wild ? s.wild.i + s.wild.art : "") + "|" + (s.kunde ? s.kunde.ziel : "") + "|" + s.leute + "|" + (s.upg?.boot ? 1 : 0) + (s.upg?.rind ? 1 : 0) + (s.upg?.hund ? 1 : 0) + (s.upg?.pflug ? 1 : 0) + (s.upg?.feuersetzen ? 1 : 0) + (s.upg?.blasebalg ? 1 : 0) + (s.upg?.wagen ? 1 : 0);
+    const schluessel = s.typ + JSON.stringify(s.geb) + s.sicht.size + "|" + s.epoche + "|" + (s.wild ? s.wild.i + s.wild.art : "") + "|" + (s.kunde ? s.kunde.ziel : "") + "|" + s.leute + "|" + (s.heute ? "|heute" : "") + (s.upg?.boot ? 1 : 0) + (s.upg?.rind ? 1 : 0) + (s.upg?.hund ? 1 : 0) + (s.upg?.pflug ? 1 : 0) + (s.upg?.feuersetzen ? 1 : 0) + (s.upg?.blasebalg ? 1 : 0) + (s.upg?.wagen ? 1 : 0);
     if (schluessel === stand3d) return;
     stand3d = schluessel;
     // Gelände
     for (let i = 0; i < N; i++){
-      const t = s.typ[i], sieht = s.sicht.has(i), art = sieht ? t : "nebel";
+      const t = s.heute && s.typ[i] === "l" ? "g" : s.typ[i], sieht = s.sicht.has(i), art = sieht ? t : "nebel";
       const h = sieht ? HOEHE[t] + (((i * 7919) % 13) / 13 - .5) * .04 : .3;
       hoehe[i] = h;
       const m = gelaende[i];
@@ -1044,7 +1134,7 @@
     for (const [k, g] of Object.entries(s.geb)){
       const i = +k; if (!s.sicht.has(i) || g === "bruecke" || g === "steg" || g === "mine") continue;
       const r = zufall(s.seed + i * 5), p = pos(i);
-      plaetze.push([p.x, hoehe[i] + .0025, p.z, i === START() ? 1.05 : .95, r() * 6]);
+      if (!s.heute) plaetze.push([p.x, hoehe[i] + .0025, p.z, i === START() ? 1.05 : .95, r() * 6]);
       if (i === START()) continue;
       const dx = p.x - feuerP.x, dz = p.z - feuerP.z, d = Math.hypot(dx, dz), w = Math.atan2(-dz, dx), n = Math.ceil(d / .2);
       for (let k2 = 1; k2 < n; k2++){
@@ -1103,9 +1193,11 @@
     instanzen(dekoGruppe, fleckGeo, mat.fleck, erde, (o, [x, y, z, sc, rr]) => { o.position.set(x, y, z); o.scale.set(sc, 1, sc * .7); o.rotation.y = rr; }, false);
     instanzen(dekoGruppe, sandGeo, mat.sand, sand, (o, [x, y, z, rot]) => { o.position.set(x, y, z); o.rotation.y = rot; }, false);
     instanzen(dekoGruppe, steinGeo, mat.steinHell, kiesel, (o, [x, y, z, sc, rr]) => { o.position.set(x, y, z); o.scale.set(sc * 1.2, sc * .6, sc); o.rotation.y = rr; }, false);
-    instanzen(dekoGruppe, grasGeo, mat.schilf, schilf, (o, [x, y, z, sc, rr]) => { o.position.set(x, y + .12 * sc, z); o.scale.set(sc * .7, sc * 2.4, sc * .7); o.rotation.set(0, rr, (rr % 1) * .2 - .1); }, false);
+    const schilfStellen = (o, [x, y, z, sc, rr]) => { o.position.set(x, y, z); o.scale.setScalar(sc); o.rotation.set(0, rr, (rr % 1) * .16 - .08); };
+    instanzen(dekoGruppe, schilfGeo, mat.schilf, schilf, schilfStellen, false, e => .85 + (e[4] % 1) * .3);
+    nurSommer.push(...[instanzen(dekoGruppe, kolbenGeo, mat.kolben, schilf.filter((e, k) => k % 2 === 0), schilfStellen, false)].filter(Boolean));
     instanzen(dekoGruppe, platzGeo, mat.platz, plaetze, (o, [x, y, z, sc, rr]) => { o.position.set(x, y, z); o.scale.set(sc, 1, sc * .92); o.rotation.y = rr; }, false);
-    instanzen(dekoGruppe, pfadGeo, mat.pfad, pfade, (o, [x, y, z, w, sc]) => { o.position.set(x, y, z); o.rotation.y = w; o.scale.set(1, 1, sc); }, false);
+    instanzen(dekoGruppe, pfadGeo, s.heute ? mat.strasse : mat.pfad, pfade, (o, [x, y, z, w, sc]) => { o.position.set(x, y, z); o.rotation.y = w; o.scale.set(1, 1, sc); }, false);
     instanzen(dekoGruppe, farnGeo, mat.farn, farn, (o, [x, y, z, sc, rr]) => { o.position.set(x, y + .005, z); o.scale.setScalar(sc); o.rotation.y = rr; }, false, e => .85 + (e[4] % 1) * .3);
     instanzen(dekoGruppe, fleckGeo, mat.moos, moos, (o, [x, y, z, sc, rr]) => { o.position.set(x, y, z); o.scale.set(sc, 1, sc * .8); o.rotation.y = rr; }, false);
     instanzen(dekoGruppe, totholzGeo, mat.stamm, totholz, (o, [x, y, z, sc, rr]) => { o.position.set(x, y, z); o.scale.setScalar(sc); o.rotation.y = rr; });
@@ -1286,6 +1378,16 @@
     return g;
   }
 
+  // Geräusche (nur wenn das 3D-Dorf läuft): Feuer knistert, Vögel im Sommer, Schafe beim Stall; Hacken kommt aus den Figuren
+  const tonUhr = {knistern:.5, vogel:6, maeh:9}, tonZuletzt = {};
+  function tonBald(art, laut){ const jetzt = performance.now(); if (jetzt - (tonZuletzt[art] || 0) < 220) return; tonZuletzt[art] = jetzt; window.__erzweltErfolgFeier?.dorfTon?.(art, laut); }
+  function geraeusche(s, dt){
+    if (s.heute || document.hidden) return;
+    const feuer = gebaut.get(START())?.obj.children[0]?.userData.flammen;
+    if (feuer && (tonUhr.knistern -= dt) <= 0){ tonUhr.knistern = .25 + Math.random() * .9; tonBald("knistern", 1); }
+    if (!istWinter && (tonUhr.vogel -= dt) <= 0){ tonUhr.vogel = 9 + Math.random() * 12; tonBald("vogel", 1); }
+    if (Object.values(s.geb).includes("stall") && (tonUhr.maeh -= dt) <= 0){ tonUhr.maeh = 14 + Math.random() * 16; tonBald("maeh", 1); }
+  }
   // Holzvorrat sichtbar: zuerst füllt sich der Platz am Feuer, dann die Holzlager (alle gleich)
   function beigenFuellen(s){
     if (s.holz === undefined) return;
@@ -1337,8 +1439,12 @@
     const g = new THREE.Group(), huefte = new THREE.Group(), koerper = new THREE.Group();
     koerper.position.y = .1; huefte.add(koerper); g.add(huefte);
     // Beine: Leggings aus Leder, Schuhe
+    // Beine mit Knie: Oberschenkel an der Hüfte, Unterschenkel mit Schuh am Knie (zum Sitzen und Gehen)
+    const knie = [];
     const beine = [-1, 1].map(s => { const b = new THREE.Group(); b.position.set(s * .021, .1, 0);
-      b.add(farbMesh([[Zy(.016, .013, .088, 5), leder, [0, -.044, 0]], [Bx(.03, .018, .048), "#3a2818", [0, -.088, .008]]])); huefte.add(b); return b; });
+      b.add(farbMesh([[Zy(.016, .015, .048, 5), leder, [0, -.024, 0]]]));
+      const k = new THREE.Group(); k.position.y = -.047; b.add(k); knie.push(k);
+      k.add(farbMesh([[Zy(.015, .013, .044, 5), leder, [0, -.022, 0]], [Bx(.03, .018, .048), "#3a2818", [0, -.043, .008]]])); huefte.add(b); return b; });
     // Kopf (Hals, Gesicht, Augen, Nase) und Frisur; im Winter Fellmütze statt Haarkappe
     const kopf = () => [[Zy(.014, .016, .028, 6), haut, [0, .14, 0]], [Ku(.04, 9, 7), haut, [0, .176, 0], [0, 0, 0], [1, 1.06, .98]],
       [Ku(.0065, 5, 3), "#1e150e", [-.014, .181, .036]], [Ku(.0065, 5, 3), "#1e150e", [.014, .181, .036]], [Ku(.009, 5, 3), haut, [0, .17, .04]]];
@@ -1373,13 +1479,15 @@
     ruecken.visible = false; koerper.add(ruecken);
     const scheit = farbMesh([[Zy(.03, .034, .26, 6), "#9c6b3e", [0, .085, .075], [0, 0, Math.PI / 2]], [Zy(.028, .028, .262, 6), "#e0bb84", [0, .085, .075], [0, 0, Math.PI / 2], [.6, 1, .6]]]);
     scheit.visible = false; koerper.add(scheit);
-    g.userData = {huefte, koerper, beine, arme, kleid:{sommer, winter}, werkzeug:{axt, stock, krug, ruecken}, scheit};
+    g.userData = {huefte, koerper, beine, knie, arme, kleid:{sommer, winter}, werkzeug:{axt, stock, krug, ruecken}, scheit};
     return g;
   }
   function figurZeigen(u, was){ for (const [n, w] of Object.entries(u.werkzeug)) w.visible = n === was || (n === "ruecken" && was === "bogen"); }
   // Haltung: Hüfte (Sitzen), Beine, Arme (vor/zurück, seitlich), Oberkörper beugen
   function haltung(u, sitz, bl, br, al, ar, beugen, seit = .12){
     u.huefte.position.y = sitz ? -.006 : 0; u.beine[0].rotation.x = bl; u.beine[1].rotation.x = br;
+    // Knie: beim Sitzen Unterschenkel senkrecht, beim Gehen leicht gebeugt, wenn das Bein hinten ist
+    u.knie[0].rotation.x = sitz ? -bl : Math.max(0, bl) * .9; u.knie[1].rotation.x = sitz ? -br : Math.max(0, br) * .9;
     u.arme[0].rotation.x = al; u.arme[1].rotation.x = ar; u.arme[0].rotation.z = -seit; u.arme[1].rotation.z = seit; u.koerper.rotation.x = beugen;
   }
 
@@ -1417,6 +1525,27 @@
      Rollen aus dem Spielstand: wer ein Gebäude besetzt, steht dort und arbeitet; freie Leute
      fällen den ersten Baum der Liste und tragen Holz zum nächsten Lager; alle anderen sind am Feuer. */
   const zielPunkt = (i, k, r = .5) => { const p = pos(i), a = 1.1 + k * 1.3; return [p.x + Math.cos(a) * r, p.z + Math.sin(a) * r * .8 + .15]; };
+  // Umweg statt quer durch Gebäude: Liegt ein fremdes Gebäude auf der geraden Linie, geht die Person zuerst
+  // zum Rand des Feuerplatzes in Richtung Ziel (dort beginnt der Trampelpfad) – und wenn nötig vorher zum Rand
+  // auf ihrer Seite. Liefert den nächsten Punkt und ob es schon das Ziel ist.
+  let hindernisse = [];
+  const abstandZurStrecke = (px, pz, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, l = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / l));
+    return Math.hypot(px - ax - t * dx, pz - az - t * dz); };
+  function umweg(m, x, z){
+    const f = pos(START()), frei = (ax, az, bx, bz) => !hindernisse.some(([hx, hz, r]) => Math.hypot(hx - bx, hz - bz) > .6 && Math.hypot(hx - ax, hz - az) > .6 && abstandZurStrecke(hx, hz, ax, az, bx, bz) < r);
+    if (frei(m.position.x, m.position.z, x, z)) return [x, z, true];
+    const rand = (px, pz) => { const dx = px - f.x, dz = pz - f.z, d = Math.hypot(dx, dz) || 1; return [f.x + dx / d * .95, f.z + dz / d * .95]; };
+    const [zx, zz] = rand(x, z);
+    if (Math.hypot(m.position.x - zx, m.position.z - zz) < .08) return [x, z, true];   // am Pfadanfang: jetzt direkt (Pfad führt hin)
+    if (frei(m.position.x, m.position.z, zx, zz)) return [zx, zz, false];
+    const [sx, sz] = rand(m.position.x, m.position.z);
+    if (Math.hypot(m.position.x - sx, m.position.z - sz) < .08) return [zx, zz, false];
+    return [sx, sz, false];
+  }
+  function laufen(m, x, z, dt, tempo){
+    const [wx, wz, istZiel] = umweg(m, x, z);
+    return gehen(m, wx, wz, dt, tempo) && istZiel;
+  }
   function gehen(m, x, z, dt, tempo = .9){
     const dx = x - m.position.x, dz = z - m.position.z, d = Math.hypot(dx, dz);
     if (d < .03) return true;
@@ -1435,6 +1564,9 @@
   const WERKZEUG = {holzfaeller:"axt", feld:"stock", brunnen:"krug", stall:"stock", jaeger:"bogen", mine:"axt"};
   function leuteFuehren(s, dt, t){
     if (!leute.length) return;
+    // Besuch «heute»: keine Steinzeit-Leute im heutigen Dorf
+    if (leute[0].visible === !!s.heute) leute.forEach(m => { m.visible = !s.heute; });
+    if (s.heute) return;
     const still = ruhig(), feuer = pos(START()), y0 = (hoehe[START()] || .34) + .01, winter = !!istWinter;
     const rollen = [];
     for (const i of s.besetzt || []) if (s.sicht.has(i)) rollen.push("geb:" + i);
@@ -1442,6 +1574,7 @@
     if (baum !== undefined) for (let k = 0; k < Math.min(s.frei || 0, 6); k++) rollen.push("fall:" + baum);
     const lager = [START(), ...Object.keys(s.geb).map(Number).filter(i => s.geb[i] === "lager")];
     const sitze = sitzPlaetze(); let amFeuer = 0;
+    hindernisse = Object.keys(s.geb).map(Number).filter(i => s.sicht.has(i) && !["bruecke", "steg"].includes(s.geb[i])).map(i => { const p = pos(i); return [p.x, p.z, i === START() ? .45 : .5]; });
     leute.forEach((m, k) => {
       const u = m.userData, rolle = rollen[k] || "feuer";
       if (u.rolle !== rolle){ u.rolle = rolle; u.phase = "hin"; u.uhr = 0; u.scheit.visible = false; u.boot.visible = false; figurZeigen(u, ""); }
@@ -1475,7 +1608,7 @@
       } else if (art === "geb"){
         const [x, z] = zielPunkt(i, u.k, .48), g = s.geb[i];
         if (still){ m.position.x = x; m.position.z = z; }
-        else gehend = !gehen(m, x, z, dt);
+        else gehend = !laufen(m, x, z, dt);
         figurZeigen(u, WERKZEUG[g] || "");
         if (!gehend){ const p = pos(i); m.rotation.y = Math.atan2(p.x - m.position.x, p.z - m.position.z);
           pose = g === "holzfaeller" || g === "mine" ? "hacken" : g === "feld" ? "graben" : g === "brunnen" ? "ziehen" : g === "stall" || g === "jaeger" ? "stehen" : "buecken"; }
@@ -1483,22 +1616,24 @@
         const [hx, hz] = zielPunkt(i, u.k, .62);
         const nah = lager.sort((a, b) => pos(a).distanceToSquared(pos(i)) - pos(b).distanceToSquared(pos(i)))[0], lp = pos(nah);
         if (still){ m.position.x = hx; m.position.z = hz; figurZeigen(u, "axt"); }
-        else if (u.phase === "hin"){ figurZeigen(u, "axt"); gehend = !gehen(m, hx, hz, dt); if (!gehend){ u.phase = "hacken"; u.uhr = 2.5 + (u.k % 3) * .8; } }
+        else if (u.phase === "hin"){ figurZeigen(u, "axt"); gehend = !laufen(m, hx, hz, dt); if (!gehend){ u.phase = "hacken"; u.uhr = 2.5 + (u.k % 3) * .8; } }
         else if (u.phase === "hacken"){
           const p = pos(i); m.rotation.y = Math.atan2(p.x - m.position.x, p.z - m.position.z); pose = "hacken";
           if ((u.uhr -= dt) <= 0){ u.phase = "tragen"; figurZeigen(u, ""); u.scheit.visible = true; }
-        } else if (u.phase === "tragen"){ gehend = !gehen(m, lp.x + (u.k % 3 - 1) * .2, lp.z + .35, dt, .7); if (!gehend){ u.phase = "ab"; u.uhr = .4; u.scheit.visible = false; } }
+        } else if (u.phase === "tragen"){ gehend = !laufen(m, lp.x + (u.k % 3 - 1) * .2, lp.z + .35, dt, .7); if (!gehend){ u.phase = "ab"; u.uhr = .4; u.scheit.visible = false; } }
         else if (u.phase === "ab"){ if ((u.uhr -= dt) <= 0) u.phase = "hin"; pose = "buecken"; }
       }
       // Haltung: Gehen schwingt Arme und Beine gegengleich; Arbeit je nach Ort
       const traegt = u.scheit.visible, schritt = Math.sin(tk * 11), ruhe = still;
       if (gehend && !ruhe) haltung(u, false, schritt * .55, -schritt * .55, traegt ? -1.25 : -schritt * .45, traegt ? -1.25 : schritt * .45, traegt ? -.05 : .06, traegt ? .02 : .12);
       else if (pose === "schlendern"){ const w = Math.sin(tk * 4.5); haltung(u, false, w * .3, -w * .3, -w * .22, w * .22, 0); }
-      else if (pose === "sitzen"){ const w = ruhe ? 0 : Math.sin(tk * 1.3) * .12; haltung(u, true, -1.05, -.95, -1.05 + w, -1.05 - w, -.08, .05); }
+      else if (pose === "sitzen"){ const w = ruhe ? 0 : Math.sin(tk * 1.3) * .12; haltung(u, true, -1.5, -1.4, -1.05 + w, -1.05 - w, -.08, .05); }
       else if (pose === "paddeln"){ const w = ruhe ? 0 : Math.sin(tk * 2.4); haltung(u, true, -1.4, -1.4, -.9 + w * .5, -.9 - w * .5, ruhe ? 0 : w * .1, .1); }
       else if (pose === "hacken" && !ruhe){
         // ausholen (langsam hoch), zuschlagen (schnell runter)
         const f = (tk * 1.15) % 1, hoch = f < .72 ? f / .72 : 1 - (f - .72) / .28;
+        if (u.schlag !== undefined && u.schlag < .72 && f >= .72) tonBald("hacken", .8);
+        u.schlag = f;
         haltung(u, false, .12, -.12, -.5 - hoch * 1.9, -.4 - hoch * 2.2, f < .72 ? -.05 * hoch : .32 * (1 - hoch), .05);
       }
       else if (pose === "graben" && !ruhe){ const w = Math.max(0, Math.sin(tk * 2.2)); haltung(u, false, .15, -.1, -.7 - w * .4, -.55 - w * .5, .25 + w * .2, .05); }
@@ -1506,7 +1641,7 @@
       else if (pose === "buecken" && !ruhe){ const w = Math.max(0, Math.sin(tk * 1.6 + u.k)); haltung(u, false, 0, 0, -.35 - w * .6, -.35 - w * .6, w * .45, .08); }
       else haltung(u, false, 0, 0, art === "feuer" && !ruhe ? -.15 : 0, art === "feuer" && !ruhe ? -.15 : 0, 0);
       const imBoot = u.phase === "boot" && art === "geb";
-      m.position.y = imBoot ? .25 + Math.sin(t * 1.7 + u.k) * .008 : y0 + (gehend && !ruhe ? Math.abs(Math.sin(tk * 11)) * .018 : 0) + (pose === "sitzen" ? .038 : 0);
+      m.position.y = imBoot ? .25 + Math.sin(t * 1.7 + u.k) * .008 : y0 + (gehend && !ruhe ? Math.abs(Math.sin(tk * 11)) * .018 : 0) + (pose === "sitzen" ? .022 : 0);
     });
   }
 
@@ -1564,6 +1699,7 @@
     }
     leuteFuehren(s, dt, t);
     beigenFuellen(s);
+    geraeusche(s, dt);
     renderer.render(szene, kamera);
     messen(dt);
   }
@@ -1586,7 +1722,7 @@
   function umschalten(){
     const ebene = document.getElementById("siedlung");
     const s = typeof S !== "undefined" && S && S.siedlung ? A()?.zustand3d?.() : null;
-    const soll = !!ebene && !ebene.hidden && !!s && gewuenscht() && !s.heute;
+    const soll = !!ebene && !ebene.hidden && !!s && gewuenscht();
     if (soll && !renderer && !aufbauen()){ meta().dorfGrafik = "2d"; return; }
     aktiv = soll && !!renderer;
     brett?.classList.toggle("mit-3d", aktiv);

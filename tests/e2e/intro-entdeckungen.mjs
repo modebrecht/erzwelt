@@ -47,7 +47,7 @@ async function checkImage(page, nummer){
   assert.equal(await image(page).count(),1);
   await page.waitForFunction(nummer => {
     const img = document.querySelector('#bilder-intro img');
-    return img?.complete && img.naturalWidth >= 1200 &&
+    return img?.complete && img.naturalWidth >= 900 &&
       document.querySelector('#bilder-intro .intro-zaehler').textContent === `${nummer} / 3`;
   }, nummer);
   const [alt, text] = await page.evaluate(n => [textVon('firma.alt' + n), textVon('firma.text' + n)], nummer);
@@ -92,6 +92,7 @@ try {
   await zurFirma(page);
   await checkImage(page,1);
   assert.deepEqual(geladen,[], 'Keine externen Bilddateien');
+  assert.ok(await image(page).evaluate(img => img.naturalHeight > img.naturalWidth), 'Handy hochkant: Bild im Hochformat');
   assert.equal(await page.locator('#schleier').isVisible(),false);
   await page.screenshot({path:'artifacts/intro-mobil.png'});
   await page.keyboard.press('ArrowRight');
