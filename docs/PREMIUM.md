@@ -32,10 +32,10 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 ## Asset ratings (worst first – a pass replaces from the top)
 | Asset | Kind | Rating | Why |
 |---|---|---|---|
-| 3D-Dorf: Feuer (Flammen) | 3D | 5 | zwei glatte Kegel als Flammen, Holzscheite liegen lose – nächster Kandidat |
 | 3D-Dorf: Leute (Figuren) | 3D | 5 | Spielfiguren-Stil (Kegel + Kopf), passt zum Brett, aber ohne Kleidung/Werkzeug |
-| 3D-Dorf: Brunnen | 3D | 6 | Brettdach wirkt wie Kiste |
 | 3D-Dorf: Stall, Holzfäller | 3D | 6 | Holzfäller: Holzstapel zu gross neben der Hütte |
+| 3D-Dorf: Feuer | 3D | 7 | Pass 6b (30.11.): gedrehte Flammenzungen in drei Farben (bewegt), Scheiter-Pyramide mit verkohlten Enden, Glut, Bratspiess, Sitzstämme (vorher 5) |
+| 3D-Dorf: Brunnen | 3D | 7 | Pass 6b: Strohdach wie die Hütten, Holzkante, Welle mit Seil und Eimer mit Reifen, Trog, Kelle, nasser Boden (vorher 6: Brettdach wie Kiste) |
 | 3D-Dorf: Hütte, Pfahlbau, Speicher, Holzlager | 3D | 7 | Giebel zur Kamera, Strohdach mit Lagen |
 | 3D-Dorf: Feld | 3D | 7 | Pass 6a (30.11.): Einkorn-Büschel mit Ähren statt Kegel-«Nägeln», Furchen, Flechtzaun, Garbe, Grabstock; im Winter nur Stoppeln (vorher 4) |
 | 3D-Dorf: Jäger | 3D | 7 | Pass 6a: Windschirm mit gewellten Fellen und Riemen, Spannrahmen mit Fell, Bogen, Speer, Feuerstelle (vorher 4: Zelt mit abstehenden Stangen, schwebender Bogen) |
@@ -139,3 +139,4 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 - Handelsboot und Uluburun (Branch dorf-3d, 30.11.2026): Verbesserung «Händler mit Boot» am Handelsplatz (nach dem Karren, 40 Holz + 5 Bronze, Zinn +50 %), in 3D Boot auf Rollen mit Zinnbarren; Kapitel Bronze mit Uluburun-Wrack (10 t Kupfer, 1 t Zinn) im Text und als Denkfrage (Mischverhältnis); Quellen geprüft
 - Pass (30.11.2026): Jahreszahlen in Reisefenstern und Zeitreise mit Quellen geprüft (SOURCES.md mit Links: HLS, Britannica, Parks Canada, NLA …); Rad auf 3100 v. Chr. korrigiert, Ceuta-Satz präzisiert. Hochseefrachter: Afrika mit Küstenfrachter, Amerika/Asien/Australien einmal CHF 100'000 für den Hochseefrachter (S.nebel.hochsee, geprüft), grösseres Schiff auf der Karte.
 - Pass 6a (30.11.2026, Branch dorf-3d): Phase 1 – drei schwächste 3D-Modelle neu (Feld, Jäger, Räucherhütte); Schnee/Ähren erscheinen beim Bauen gleich passend zur Jahreszeit; volles Dorf 400 statt 389 Zeichenaufrufe, 33k statt 23k Dreiecke
+- Pass 6b (30.11.2026, Branch dorf-3d): Feuer und Brunnen neu; nächster Kandidat: Leute (Figuren) und Holzfäller-Stapel
