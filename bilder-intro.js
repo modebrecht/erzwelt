@@ -46,7 +46,7 @@ function bilderIntroZeigen(gruendung = false, opt = {}){
   dialog.innerHTML = `
     <div class="intro-innen">
       <header><h2 id="bilder-intro-titel">${opt.titel || textVon("firma.titel")}</h2><span class="intro-zaehler" aria-live="polite"></span>
-        <button type="button" class="intro-sprung">${textVon("intro.ueberspringen")}</button></header>
+        <button type="button" class="intro-sprung" hidden>${textVon("intro.ueberspringen")}</button></header>
       <img class="intro-bild" width="1600" height="900" decoding="async">
       <p class="intro-text" aria-live="polite">${textVon("intro.laedt")}</p>
       <div class="intro-punkte" aria-hidden="true">${folien.map(() => "<span></span>").join("")}</div>
@@ -143,11 +143,12 @@ function bilderIntroZeigen(gruendung = false, opt = {}){
   folienwechsel(0);
 }
 
-/* Intro schlicht: «Überspringen» klein oben rechts, ein grosser «Weiter»-Knopf */
+/* Intro schlicht: ein grosser «Weiter»-Knopf; «Überspringen» ist ausgeblendet (Wunsch Matty, 30.11.) – bleibt nur für Esc und Tests */
 (function(){
   const st = document.createElement("style");
   st.textContent = `
-    .intro-innen .intro-sprung{display:inline-flex!important;align-items:center;min-height:36px;padding:0 12px;border:0;border-radius:999px;
+    .intro-innen .intro-sprung[hidden]{display:none!important}
+    .intro-innen .intro-sprung:not([hidden]){display:inline-flex!important;align-items:center;min-height:36px;padding:0 12px;border:0;border-radius:999px;
       background:#00000055;color:#fff;font:inherit;font-size:var(--f1);font-weight:800;margin-left:auto}
     .intro-innen header .intro-zaehler{margin-left:auto}
     .intro-innen header .intro-zaehler + .intro-sprung{margin-left:10px}

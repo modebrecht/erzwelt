@@ -131,7 +131,7 @@ Steinzeit (jetzt 12 Aufgaben, je ein neues Element):
 | 7 | Holzlager | Jahreszeiten beginnen hier; Holzvorrat |
 | 8 | Speicher | Nahrungsvorrat, Verderben |
 | 9 | Brunnen verbessern (Eimer, 15 Holz) | Verbesserungen |
-| 10 | 10 Leute | Stall, Räucherhaus, Bootssteg kommen dazu |
+| 10 | 20 Leute (seit 30.11.; vorher 10) | Stall, Räucherhaus, Bootssteg kommen einzeln dazu (je mit Meldung «Neu: …») |
 | 11 | Kapitel Ötzi | – |
 
 Vorher: Aufgabe «10 Leute» schaltete 5 Gebäude auf einmal frei und erklärte Wachsen, Verbessern und den Feuer-Überblick in einem Text; der Winter kam schon ab der ersten Hütte, mitten in «Steinbeil», ohne dass Vorräte ein Thema waren; Verbessern wurde nie geübt.
