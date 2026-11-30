@@ -253,6 +253,13 @@
     return s;
   }
   const faellbar = (i, err) => "wd".includes(typ(i)) && nachbarn(i).some(j => err.has(j));
+  // Warum ist ein Feld zu weit weg? Nur Wald dazwischen → fällen; Wasser dazwischen → Brücke; sonst Berge
+  function zuWeit(i, err){
+    const kommt = ueber => { const ok = new Set(err), weg = [...err];
+      while (weg.length){ const k = weg.pop(); for (const j of nachbarn(k)){ if (j === i) return true; if (!ok.has(j) && ueber.includes(typ(j))){ ok.add(j); weg.push(j); } } }
+      return false; };
+    return kommt("wdlgh") ? "zu-weit" : kommt("wdlghb") ? "zu-weit-wasser" : "zu-weit-berg";
+  }
   const baubar = (i, err) => err.has(i) && !geb(i) && (typ(i) === "l" || typ(i) === "g");
   const brueckebar = (i, err) => typ(i) === "b" && !geb(i) && nachbarn(i).some(j => err.has(j));
   const nussBereit = i => ((Z().nuss || {})[i] || 0) <= Z().zeit;
@@ -1214,7 +1221,7 @@
         : `<h3>${t("geb." + gName)}</h3><p>${t("geb." + gName + "-info", {nahrung:WERTE.handelNahrung, fisch:Math.round(WERTE.pfahlFisch * 60), fischSteg:Math.round(WERTE.stegFisch * 60), schutz:WERTE.speicherPlus, holzMin:Math.round(WERTE.raeucherHolz * 60 * 10) / 10, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus, holz:proMin(1), winter:proMin(stufe().winter), heizen:proMin(stufe().winter * WERTE.huetteHeizen), platz:hausPlatz()})}</p>${status}`;
     } else if (i >= 0 && "wd".includes(typ(i))){
       const imAuftrag = z.liste.includes(i), dicht = typ(i) === "d";
-      html = `<h3>${t(dicht ? "dichter-wald" : "wald", {holz:WERTE.ertrag[typ(i)]})}</h3>` + (istBohnerz(i) && z.epoche >= 3 ? `<p class="sd-klein sd-erz-info">${t("bohnerz-wald")}</p>` : "") + (!faellbar(i, err) ? `<p>${t("zu-weit")}</p>`
+      html = `<h3>${t(dicht ? "dichter-wald" : "wald", {holz:WERTE.ertrag[typ(i)]})}</h3>` + (istBohnerz(i) && z.epoche >= 3 ? `<p class="sd-klein sd-erz-info">${t("bohnerz-wald")}</p>` : "") + (!faellbar(i, err) ? `<p>${t(zuWeit(i, err))}</p>`
         : imAuftrag ? `<p class="sd-ertrag">${(n => t(n > 1 ? "wird-gefaellt" : n === 1 ? "wird-gefaellt-1" : "wird-gefaellt-niemand", {n}))(helferAmBaum(i, p.frei))}</p>${dicht ? `<p class="sd-klein">${t("dichter-wald-info")}</p>` : ""}
           <button type="button" class="sd-knopf zweit" data-sd-tun="faellen" data-wert="${i}">${t("faellen-stopp")}</button>`
         : `<p class="sd-klein">${t("faellen-info")}</p><button type="button" class="sd-knopf" data-sd-tun="faellen" data-wert="${i}">${t("faellen")}</button>`);
@@ -1240,7 +1247,7 @@
       html = `<h3>${t("hasel-titel")}</h3><p>${t("hasel-info")}</p>` + (!nah ? `<p class="sd-klein">${t("hasel-weit")}</p>`
         : `<button type="button" class="sd-knopf" data-sd-tun="nuesse" ${bereit ? "" : "disabled"}>${bereit ? t("nuesse-knopf", {n:WERTE.nussNahrung}) : t("nuesse-warten", {s:Math.ceil(z.nuss[i] - z.zeit)})}</button>`);
     }
-    else if (i >= 0) html = `<p>${t("zu-weit")}</p>`;
+    else if (i >= 0) html = `<p>${t(zuWeit(i, err))}</p>`;
     // Nichts ausgewählt: kein zweites Feld unten – die Aufgabe oben reicht (Überblick beim Feuer)
     const stand = i + "|" + html;
     if (stand === panelStand) return;

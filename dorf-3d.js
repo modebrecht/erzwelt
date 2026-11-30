@@ -1443,7 +1443,8 @@
       if (!s.sicht.has(i) || !"fe".includes(s.typ[i]) || s.geb[i]) continue;
       const r = zufall(s.seed + i * 13), p = pos(i), b = hoehe[i], h = .9 + r() * .7;
       const berg = new THREE.Mesh(new THREE.ConeGeometry(.8, h, 6), mat.stein); berg.position.set(p.x + (r() - .5) * .2, b + h / 2, p.z); berg.rotation.y = r(); berg.castShadow = berg.receiveShadow = true; bergGruppe.add(berg);
-      const spitze = new THREE.Mesh(new THREE.ConeGeometry(.8 * .32, h * .32, 6), mat.schnee); spitze.position.set(berg.position.x, b + h - h * .16, p.z); spitze.rotation.y = berg.rotation.y; bergGruppe.add(spitze);
+      // Schneekappe etwas grösser und höher als der Berg, sonst liegen beide Flächen aufeinander und flimmern (Z-Fighting)
+      const spitze = new THREE.Mesh(new THREE.ConeGeometry(.8 * .34 * 1.06, h * .34, 6), mat.schnee); spitze.position.set(berg.position.x, b + h + .025 - h * .17, p.z); spitze.rotation.y = berg.rotation.y; bergGruppe.add(spitze);
       if (s.typ[i] === "e" && s.epoche >= 2) for (let k = 0; k < 4; k++){
         const kr = new THREE.Mesh(new THREE.OctahedronGeometry(.08 + r() * .05, 0), mat.erz); const a = k * 1.6 + r();
         kr.position.set(p.x + Math.cos(a) * .55, b + .08, p.z + Math.sin(a) * .55); kr.castShadow = true; bergGruppe.add(kr);
@@ -1759,8 +1760,30 @@
   const abstandZurStrecke = (px, pz, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, l = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / l));
     return Math.hypot(px - ax - t * dx, pz - az - t * dz); };
   const wegFrei = (ax, az, bx, bz) => !hindernisse.some(([hx, hz, r]) => Math.hypot(hx - bx, hz - bz) > .6 && Math.hypot(hx - ax, hz - az) > .6 && abstandZurStrecke(hx, hz, ax, az, bx, bz) < r);
+  /* Wasser und Berge: Führt die gerade Linie über Wasser (ohne Brücke) oder Fels, geht die Person über die Felder
+     des Dorfs (Breitensuche, Wegpunkte auf den Kanten zwischen zwei Feldern) – niemand läuft über den Bach. */
+  function feldWeg(px, pz, x, z){
+    const s = A().zustand3d(), a = feldBeiPunkt(px, pz), b = feldBeiPunkt(x, z);
+    if (a < 0 || b < 0 || a === b) return null;
+    const nahe = new Set(s.err); for (const i of s.err) for (const j of A().nachbarn(i)) nahe.add(j);
+    const geht = i => i === a || i === b || (i >= 0 && nahe.has(i) && s.typ[i] !== "f" && (s.typ[i] !== "b" || s.geb[i] === "bruecke"));
+    const n = Math.ceil(Math.hypot(x - px, z - pz) / .12);
+    let frei = true;
+    for (let k = 1; k < n && frei; k++) frei = geht(feldBeiPunkt(px + (x - px) * k / n, pz + (z - pz) * k / n));
+    if (frei) return null;
+    const von = new Map([[a, -1]]), weg = [a];
+    while (weg.length && !von.has(b)){ const i = weg.shift(); for (const j of A().nachbarn(i)) if (!von.has(j) && geht(j)){ von.set(j, i); weg.push(j); } }
+    if (!von.has(b)) return null;
+    const felder = []; for (let i = b; i !== -1; i = von.get(i)) felder.unshift(i);
+    const punkte = [];
+    for (let k = 1; k < felder.length; k++){ const p = pos(felder[k - 1]), q = pos(felder[k]); punkte.push([(p.x + q.x) / 2, (p.z + q.z) / 2]); }
+    punkte.push([x, z]);
+    return punkte;
+  }
   function route(m, x, z){
     const px = m.position.x, pz = m.position.z;
+    const ueberFelder = feldWeg(px, pz, x, z);
+    if (ueberFelder) return ueberFelder;
     if (wegFrei(px, pz, x, z)) return [[x, z]];
     const f = pos(START()), R = .95, a1 = Math.atan2(pz - f.z, px - f.x), a2 = Math.atan2(z - f.z, x - f.x);
     let d = a2 - a1; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
@@ -2010,6 +2033,8 @@
   document.head.append(stil);
 
   window.__erzweltDorf3d = {neu:() => { schmutzig = true; },
+    // Test: Wegpunkte von Feld zu Feld (null = gerade Linie geht)
+    weg:(von, nach) => { const p = pos(von), q = pos(nach), w = feldWeg(p.x, p.z, q.x, q.z); return w && w.map(([x, z]) => feldBeiPunkt(x, z)); },
     // Steht schon jemand am Baum? null = keine Figuren (2D, ruhig, Tab weg) → die Spiellogik nimmt die Wegzeit
     amBaum:i => !aktiv || ruhig() || document.hidden || !leute.length ? null : leute.some(m => m.userData.rolle === "fall:" + i && m.userData.warDa), zoom:z => { zoom = Math.min(1.8, Math.max(.45, z)); }, schwenk:(x, z) => { versatz.x = x; versatz.z = z; }, info:() => ({aktiv, stufe, webgl, herbst:Math.round(herbstAnteil * 100) / 100, laub:"#" + (laubMat?.color.clone().convertLinearToSRGB().getHexString() || ""), calls:renderer?.info.render.calls || 0, dreiecke:renderer?.info.render.triangles || 0, effekte:effekte.length, wolken:wolken.size, rollen:leute.map(m => m.userData.rolle.split(":")[0] + (m.userData.phase ? "/" + m.userData.phase : "")), figuren:leute.map(m => [m.userData.rolle, m.userData.gehend ? "geht" : m.userData.phase, +m.position.x.toFixed(3), +m.position.z.toFixed(3)]), zeiger:zeigerObj.filter(g => g.visible).length, gelaende:gelaende.length, gebaeude:gebaut.size, scheite:(() => { const n = {feuer:0, lager:0}; gebGruppe?.traverse(o => { const b = o.userData.beige; if (b) n[b.art] += Math.max(0, b.n); }); return n; })(), winter:!!istWinter, schnee:!!schneeKappen?.visible, aehren:(() => { let n = 0; gebGruppe?.traverse(o => { if (o.userData.sommer && o.visible) n++; }); return n; })()}),
     feldBei, bildschirmVon:i => { if (!renderer) return null; const p = pos(i); p.y = hoehe[i] || .34; p.project(kamera); const r = leinwand.getBoundingClientRect();

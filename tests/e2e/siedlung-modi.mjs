@@ -254,6 +254,24 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
   await ir.close();
 }
 
+// Neu laden: Dorf ist gespeichert, «Weiter» erscheint (die Prüfung des Dorfs lädt nach spielstaende.js) und führt zurück ins Dorf
+{
+  const nl = await (await browser.newContext({viewport:{width:360, height:780}, reducedMotion:'reduce'})).newPage();
+  nl.on('pageerror', e => errors.push(String(e)));
+  await nl.goto(process.env.ERZWELT_URL || 'http://127.0.0.1:4173/index.html');
+  await nl.locator('#spielmenue-neu').click();
+  if (await nl.locator('#bilder-intro').isVisible()) await nl.keyboard.press('Escape');
+  await nl.getByRole('button', {name:/Einfach/}).filter({visible:true}).first().click();
+  await nl.waitForFunction(() => !document.getElementById('siedlung')?.hidden);
+  await nl.locator('[data-sd-tun="name-los"]').click();
+  const name = await nl.evaluate(() => { const A = __erzweltSiedlung; for (let k = 0; k < 30; k++) A.schritt(.5); speichern(); return S.siedlung.name; });
+  await nl.reload();
+  await nl.locator('#spielmenue-weiter').click({timeout:5000});
+  await nl.waitForFunction(() => !document.getElementById('siedlung')?.hidden);
+  assert.equal(await nl.evaluate(() => S.siedlung.name), name, 'Nach dem Neuladen geht es im gleichen Dorf weiter');
+  await nl.close();
+}
+
 assert.deepEqual(errors, []);
 await browser.close();
 console.log('PASS Spielmodi: Start-Wahl mit 3 Modi, Eisenzeit (Bohnerz, Köhlerei, Rennofen, Schmiede, Niederwald), Industrialisierung (Wasserrad, Spinnerei, Kontor, Bahn, Dampf, Schule), Bronzezeit-Start (Dorf, Blockhäuser, Bronze ohne Ötzi), Kapitel «Im Spiel» (Dorf, Kolwezi, Expedition), Denkfragen');
