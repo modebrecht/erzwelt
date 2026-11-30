@@ -58,7 +58,7 @@
       stein:M("#9aa3a8"), steinDunkel:M("#7d868b"), tuer:M("#3d2614"), ernte:M("#e3b94f"), erde:M("#8a5f37"), schaf:M("#f4efe4"), kopf:M("#3d332b"),
       erz:M("#2fae74", {emissive:"#0d4a2c", emissiveIntensity:.6, roughness:.4}), schnee:M("#f6f9fb"), gras:M("#6f9a3e"), blume:M("#f3e17a", {flatShading:false}),
       schnitt:M("#e0bb84"), grasHell:M("#9bbd4f"), blumeRot:M("#e0786a", {flatShading:false}), busch:M("#4b8a37"), fleck:M("#a98b57"),
-      sand:M("#e6d4a2"), steinHell:M("#b9b6ad"), schilf:M("#6d8a3c"),
+      sand:M("#e6d4a2"), steinHell:M("#b9b6ad"), schilf:M("#6d8a3c"), farn:M("#4f8a34"), moos:M("#3f7030"), pilz:M("#c8553d", {flatShading:false}),
       gischt:new THREE.MeshBasicMaterial({color:lin("#ffffff"), transparent:true, opacity:.5, depthWrite:false}), kupfer:M("#cc7a45"), zinn:M("#aeb6bb"), ofen:M("#b5683a"), rot:M("#c9473f"), stoff:M("#e8e1cf"), nuss:M("#b98a4a"), reh:M("#a86b3c"),
       halm:M("#a9a447"), aehre:M("#e8c35a"), fell:M("#c99a62"), fellDunkel:M("#7b5132"), fellMittel:M("#a8784a"), fellBahn:M("#c99a62", {side:THREE.DoubleSide}), fellBahn2:M("#9c6d42", {side:THREE.DoubleSide}), lehm:M("#b08458"), lehmHell:M("#cfae80"), rinde:M("#5d4632"),
       fisch:M("#8f6236", {roughness:.6}), fischBauch:M("#c39a62", {roughness:.6}), fleisch:M("#8f3d2c"), tanne:M("#3d6b37"),
@@ -861,20 +861,49 @@
   const BAU = {feuer, steg, brunnen, feld, lager, stall, holzfaeller, speicher, raeucher, jaeger, mine, ofen, handel, bruecke};
 
   /* ---------- Bäume, Deko, Berge, Wolken (bei jeder Änderung neu) ---------- */
-  function instanzen(gruppe, geo, material, liste, setze, schatten = true){
+  // hell: optional Helligkeit je Exemplar (Faktor um 1), z. B. damit nicht alle Bäume gleich grün sind
+  // Eigenes Material für Exemplare mit Farbe (three r128 wechselt das Programm sonst nicht, wenn dasselbe Material
+  // auch an Teilen ohne Exemplar-Farbe hängt); die Farbe bleibt geteilt, damit Jahreszeit und Herbstlaub mitgehen
+  const _hell = new THREE.Color(), hellMats = new Map();
+  function mitHell(m){ if (!hellMats.has(m)){ const c = m.clone(); c.color = m.color; hellMats.set(m, c); } return hellMats.get(m); }
+  function instanzen(gruppe, geo, material, liste, setze, schatten = true, hell = null){
     if (!liste.length) return null;
-    const m = new THREE.InstancedMesh(geo, material, liste.length);
+    const m = new THREE.InstancedMesh(geo, hell ? mitHell(material) : material, liste.length);
     const o = new THREE.Object3D();
-    liste.forEach((e, k) => { o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); setze(o, e); o.updateMatrix(); m.setMatrixAt(k, o.matrix); });
+    liste.forEach((e, k) => { o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); setze(o, e); o.updateMatrix(); m.setMatrixAt(k, o.matrix);
+      if (hell){ const f = hell(e); m.setColorAt(k, _hell.setRGB(f, f * (1 + (f - 1) * .3), f * .97)); } });
     m.castShadow = schatten; m.receiveShadow = true; gruppe.add(m); return m;
   }
   const leeren = g => { while (g.children.length){ const c = g.children.pop(); if (c.isInstancedMesh) c.dispose(); } };
-  const kegel = new THREE.ConeGeometry(.3, .42, 7), stammGeo = new THREE.CylinderGeometry(.05, .07, .22, 6), krone = new THREE.IcosahedronGeometry(.26, 0);
+  // Geometrien zu einer verbinden (nur Lage und Normale)
+  function vereinen(geos){
+    const teile = geos.map(g => { const x = g.index ? g.toNonIndexed() : g; return x; });
+    let n = 0; for (const x of teile) n += x.attributes.position.count;
+    const pa = new Float32Array(n * 3), na = new Float32Array(n * 3); let k = 0;
+    for (const x of teile){ pa.set(x.attributes.position.array, k * 3); na.set(x.attributes.normal.array, k * 3); k += x.attributes.position.count; }
+    const bg = new THREE.BufferGeometry(); bg.setAttribute("position", new THREE.BufferAttribute(pa, 3)); bg.setAttribute("normal", new THREE.BufferAttribute(na, 3)); bg.computeBoundingSphere();
+    return bg;
+  }
+  // Tannen-Stufe: Rand gezackt (Astspitzen) und leicht hängend
+  const kegel = (() => { const g = new THREE.ConeGeometry(.3, .42, 10, 1), pa = g.attributes.position;
+    for (let k = 0; k < pa.count; k++){ const y = pa.getY(k), x = pa.getX(k), z = pa.getZ(k), r = Math.hypot(x, z);
+      if (y < -.2 && r > .01){ const a = Math.atan2(x, z), zacke = Math.round(a / (Math.PI / 5)) % 2 ? .72 : 1.06; pa.setX(k, x * zacke); pa.setZ(k, z * zacke); pa.setY(k, y + (zacke < 1 ? .05 : -.015)); } }
+    g.computeVertexNormals(); return g; })();
+  const stammGeo = new THREE.CylinderGeometry(.05, .07, .22, 6);
+  // Laubkrone: grosser Ballen und zwei kleinere, damit sie wie ein Baum und nicht wie ein Stein aussieht
+  const krone = vereinen([new THREE.IcosahedronGeometry(.24, 0), new THREE.IcosahedronGeometry(.16, 0).translate(.17, -.06, .05), new THREE.IcosahedronGeometry(.15, 0).translate(-.14, -.04, -.1), new THREE.IcosahedronGeometry(.13, 0).translate(.02, .13, -.04)]);
+  // Laubbaum im Winter: kahle Äste statt Krone
+  const aesteGeo = vereinen([[0, 0, .42, .022], [.4, .55, .3, .014], [1.6, .5, .32, .014], [2.7, .6, .26, .012], [3.6, .45, .34, .014], [4.8, .55, .28, .012], [5.6, .35, .24, .01], [2.2, .9, .2, .009]].map(([a, k, l, d], j) => {
+    const c = new THREE.CylinderGeometry(d * .45, d, l, 4); c.translate(0, l / 2, 0); c.rotateZ(k); c.rotateY(a); c.translate(0, -.2 + (j ? .06 + (j % 3) * .05 : 0), 0); return c; }));
+  // Waldboden: Farn (fünf flache Wedel), Pilz (Hut, Stiel), Totholz
+  const farnGeo = vereinen([0, 1, 2, 3, 4].map(k => { const w = new THREE.ConeGeometry(.035, .2, 3); w.scale(1, 1, .25); w.translate(0, .1, 0); w.rotateZ(1.05); w.rotateY(k / 5 * Math.PI * 2 + .3); return w; }));
+  const pilzHutGeo = new THREE.SphereGeometry(.03, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2), pilzStielGeo = new THREE.CylinderGeometry(.009, .012, .045, 5);
+  const totholzGeo = new THREE.CylinderGeometry(.045, .05, .5, 6).rotateZ(Math.PI / 2);
   const grasGeo = new THREE.ConeGeometry(.035, .14, 4), stumpfGeo = new THREE.CylinderGeometry(.08, .1, .08, 8), schnittGeo = new THREE.CylinderGeometry(.075, .075, .005, 8);
   const buschGeo = new THREE.IcosahedronGeometry(.13, 0), fleckGeo = new THREE.CircleGeometry(.16, 9).rotateX(-Math.PI / 2);
   const sandGeo = new THREE.BoxGeometry(.98, .01, .2), gischtGeo = new THREE.PlaneGeometry(1.02, .13).rotateX(-Math.PI / 2);
   const steinGeo = new THREE.DodecahedronGeometry(.06, 0), blumeGeo = new THREE.SphereGeometry(.025, 6, 4), kappeGeo = new THREE.ConeGeometry(.16, .18, 7);
-  let schneeKappen = null, laubMesh = null;
+  let schneeKappen = null, laubMesh = null, aesteMesh = null, pilzHut = null;
   const hoehe = [];
 
   let stand3d = "";
@@ -914,20 +943,23 @@
       const r = zufall(s.seed + i * 31), p = pos(i), n = s.typ[i] === "d" ? 7 : 4 + Math.floor(r() * 2), b = hoehe[i];
       for (let k = 0; k < n; k++){
         const a = r() * Math.PI * 2, rr = Math.sqrt(r()) * .62, x = p.x + Math.cos(a) * rr, z = p.z + Math.sin(a) * rr;
-        const sc = .75 + r() * .55, istLaub = s.typ[i] === "w" && r() < .4, rot = r() * 6;
-        stamm.push([x, b + .1 * sc, z, sc]);
-        if (istLaub) laub.push([x, b + .38 * sc, z, sc * (.9 + r() * .3), rot]);
-        else { for (let st = 0; st < 3; st++) nadel[st].push([x, b + (.3 + st * .2) * sc, z, sc * (1 - st * .22), rot]); kappen.push([x, b + .72 * sc, z, sc * .55]); }
+        const sc = .75 + r() * .55, istLaub = s.typ[i] === "w" && r() < .4, rot = r() * 6, hell = .84 + r() * .3;
+        stamm.push([x, b + .1 * sc, z, sc, 0, .85 + r() * .3]);
+        if (istLaub) laub.push([x, b + .4 * sc, z, sc * (.9 + r() * .3), rot, hell]);
+        else { for (let st = 0; st < 3; st++) nadel[st].push([x, b + (.3 + st * .2) * sc, z, sc * (1 - st * .22), rot + st, hell]); kappen.push([x, b + .72 * sc, z, sc * .55]); }
       }
     }
-    instanzen(baumGruppe, stammGeo, mat.stamm, stamm, (o, [x, y, z, sc]) => { o.position.set(x, y, z); o.scale.setScalar(sc); });
-    nadel.forEach((l, st) => instanzen(baumGruppe, kegel, nadelMat[st], l, (o, [x, y, z, sc, rot]) => { o.position.set(x, y, z); o.scale.setScalar(sc); o.rotation.y = rot; }));
-    laubMesh = instanzen(baumGruppe, krone, laubMat, laub, (o, [x, y, z, sc, rot]) => { o.position.set(x, y, z); o.scale.set(sc, sc * .9, sc); o.rotation.set(rot, rot * .7, 0); });
+    const hellVon = e => e[5];
+    instanzen(baumGruppe, stammGeo, mat.stamm, stamm, (o, [x, y, z, sc]) => { o.position.set(x, y, z); o.scale.setScalar(sc); }, true, hellVon);
+    nadel.forEach((l, st) => instanzen(baumGruppe, kegel, nadelMat[st], l, (o, [x, y, z, sc, rot]) => { o.position.set(x, y, z); o.scale.setScalar(sc); o.rotation.y = rot; }, true, hellVon));
+    laubMesh = instanzen(baumGruppe, krone, laubMat, laub, (o, [x, y, z, sc, rot]) => { o.position.set(x, y, z); o.scale.set(sc, sc * .9, sc); o.rotation.set(0, rot, (rot % 1) * .2 - .1); }, true, hellVon);
+    aesteMesh = instanzen(baumGruppe, aesteGeo, mat.stamm, laub, (o, [x, y, z, sc, rot]) => { o.position.set(x, y, z); o.scale.setScalar(sc); o.rotation.y = rot; });
+    if (laubMesh) laubMesh.visible = !istWinter; if (aesteMesh) aesteMesh.visible = !!istWinter;
     schneeKappen = instanzen(baumGruppe, kappeGeo, mat.schnee, kappen, (o, [x, y, z, sc]) => { o.position.set(x, y, z); o.scale.setScalar(sc * 1.6); }, false);
     // Bodendetails: Gras in zwei Tönen, Blumen, Büsche, Erdflecken, wenige Stümpfe, Steingruppen
     leeren(dekoGruppe);
     const gras = [], grasHell = [], stumpf = [], steine = [], blumen = [], blumenRot = [], busch = [], erde = [];
-    const sand = [], kiesel = [], schilf = [], gischt = [];
+    const sand = [], kiesel = [], schilf = [], gischt = [], farn = [], pilze = [], totholz = [], moos = [];
     for (let i = 0; i < N; i++){
       const t = s.typ[i]; if (!s.sicht.has(i)) continue;
       const r = zufall(s.seed + i * 17), p = pos(i), b = hoehe[i], bebaut = !!s.geb[i];
@@ -946,6 +978,14 @@
         }
         if (r() < .55){ const x = p.x + (r() - .5) * 1.1, z = p.z + (r() - .5) * 1.1, n = 1 + Math.floor(r() * 3);
           for (let k = 0; k < n; k++) steine.push([x + (r() - .5) * .14, b + .02, z + (r() - .5) * .14, .4 + r() * .6, r() * 6]); }
+      }
+      // Waldboden: Farne, Moos, ab und zu ein Pilz oder ein umgestürzter Stamm (vor allem am Rand sichtbar)
+      if ("wd".includes(t)){
+        for (let k = 0; k < 4 + Math.floor(r() * 3); k++){ const a = r() * 6.28, rr = .25 + Math.sqrt(r()) * .62; farn.push([p.x + Math.cos(a) * rr, b, p.z + Math.sin(a) * rr, .7 + r() * .6, r() * 6]); }
+        if (r() < .7) moos.push([p.x + (r() - .5) * .9, b + .003, p.z + (r() - .5) * .9, .8 + r() * .7, r() * 6]);
+        if (r() < .35){ const a = r() * 6.28, rr = .45 + r() * .3, n = 1 + Math.floor(r() * 3);
+          for (let k = 0; k < n; k++) pilze.push([p.x + Math.cos(a) * rr + (r() - .5) * .1, b, p.z + Math.sin(a) * rr + (r() - .5) * .1, .7 + r() * .6]); }
+        if (r() < .25){ const a = r() * 6.28, rr = .4 + r() * .3; totholz.push([p.x + Math.cos(a) * rr, b + .04, p.z + Math.sin(a) * rr, .7 + r() * .5, r() * 6]); }
       }
       // Ufer: Sandstreifen, Kiesel und Schilf an Land, Gischt auf dem Wasser
       if (t !== "b" && !s.geb[i]?.startsWith?.("bruecke")) for (const j of A().nachbarn(i)){
@@ -971,6 +1011,12 @@
     instanzen(dekoGruppe, sandGeo, mat.sand, sand, (o, [x, y, z, rot]) => { o.position.set(x, y, z); o.rotation.y = rot; }, false);
     instanzen(dekoGruppe, steinGeo, mat.steinHell, kiesel, (o, [x, y, z, sc, rr]) => { o.position.set(x, y, z); o.scale.set(sc * 1.2, sc * .6, sc); o.rotation.y = rr; }, false);
     instanzen(dekoGruppe, grasGeo, mat.schilf, schilf, (o, [x, y, z, sc, rr]) => { o.position.set(x, y + .12 * sc, z); o.scale.set(sc * .7, sc * 2.4, sc * .7); o.rotation.set(0, rr, (rr % 1) * .2 - .1); }, false);
+    instanzen(dekoGruppe, farnGeo, mat.farn, farn, (o, [x, y, z, sc, rr]) => { o.position.set(x, y + .005, z); o.scale.setScalar(sc); o.rotation.y = rr; }, false, e => .85 + (e[4] % 1) * .3);
+    instanzen(dekoGruppe, fleckGeo, mat.moos, moos, (o, [x, y, z, sc, rr]) => { o.position.set(x, y, z); o.scale.set(sc, 1, sc * .8); o.rotation.y = rr; }, false);
+    instanzen(dekoGruppe, totholzGeo, mat.stamm, totholz, (o, [x, y, z, sc, rr]) => { o.position.set(x, y, z); o.scale.setScalar(sc); o.rotation.y = rr; });
+    instanzen(dekoGruppe, pilzStielGeo, mat.stoff, pilze, (o, [x, y, z, sc]) => { o.position.set(x, y + .022 * sc, z); o.scale.setScalar(sc); }, false);
+    pilzHut = instanzen(dekoGruppe, pilzHutGeo, mat.pilz, pilze, (o, [x, y, z, sc]) => { o.position.set(x, y + .04 * sc, z); o.scale.set(sc, sc * .8, sc); }, false);
+    if (pilzHut) pilzHut.visible = !istWinter;
     instanzen(dekoGruppe, gischtGeo, mat.gischt, gischt, (o, [x, z, rot]) => { o.position.set(x, .272, z); o.rotation.y = rot; }, false);
     // Berge und Erz
     leeren(bergGruppe);
@@ -1077,7 +1123,9 @@
     nadelMat.forEach((m, k) => m.color.copy(lin(f.nadel[k])));
     if (schneeKappen) schneeKappen.visible = an;
     mat.gras.color.copy(lin(an ? "#c9d4cc" : "#6f9a3e")); mat.grasHell.color.copy(lin(an ? "#dfe6e2" : "#9bbd4f")); mat.busch.color.copy(lin(an ? "#a9b9ad" : "#4b8a37"));
-    mat.fleck.color.copy(lin(an ? "#d5dcdf" : "#a98b57")); mat.sand.color.copy(lin(an ? "#e4e9ec" : "#e6d4a2"));
+    mat.fleck.color.copy(lin(an ? "#d5dcdf" : "#a98b57")); mat.farn.color.copy(lin(an ? "#9a8f72" : "#4f8a34")); mat.moos.color.copy(lin(an ? "#dbe2e5" : "#3f7030"));
+    if (pilzHut) pilzHut.visible = !an;
+    if (laubMesh) laubMesh.visible = !an; if (aesteMesh) aesteMesh.visible = an; mat.sand.color.copy(lin(an ? "#e4e9ec" : "#e6d4a2"));
     gebGruppe.traverse(o => { if (o.userData.schnee) o.visible = an; if (o.userData.sommer) o.visible = !an; });
     mat.wasser.color.copy(lin(an ? "#6aa6c9" : "#3f95c9"));
 
