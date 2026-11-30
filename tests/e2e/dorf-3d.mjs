@@ -30,7 +30,7 @@ await flach.context().close();
 const page = await starten(basis + '?dorf3d=1');
 await page.waitForFunction(() => __erzweltDorf3d.info().aktiv && document.querySelector('#siedlung canvas.sd-3d:not([hidden])'), null, {timeout:15000});
 assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#siedlung .sd-feldkarte')).visibility), 'hidden');
-assert.equal(await page.evaluate(() => __erzweltDorf3d.info().gelaende), 96);
+assert.equal(await page.evaluate(() => __erzweltDorf3d.info().gelaende), await page.evaluate(() => __erzweltSiedlung.N));
 // Anleitung: Zeiger (Rand + Pfeil) auch in 3D
 await page.waitForFunction(() => __erzweltDorf3d.info().zeiger >= 1 && __erzweltDorf3d.info().zeiger === __erzweltSiedlung.zeiger().felder.length);
 // Wolkendecke über dem Nebel; Leute bekommen Rollen (am Feuer, beim Fällen)
@@ -89,6 +89,17 @@ await bronze.waitForFunction(() => __erzweltDorf3d.info().aktiv && __erzweltDorf
     });
   }
   assert.equal(haenger, 0, 'Leute hängen nicht beim Laufen fest'); }
+// Über den Bach nur über die Brücke: Feld hinter dem Bach freimachen, Brücke bauen → Weg führt über die Brücke, nicht durchs Wasser
+{ const r = await bronze.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung, err = A.erreicht();
+    for (const w of [...Array(A.N).keys()].filter(i => z.typ[i] === 'b' && !z.geb[i] && A.nachbarn(i).some(j => err.has(j)))){
+      const da = A.nachbarn(w).find(j => err.has(j)), dort = A.nachbarn(w).find(j => !err.has(j) && 'wdgl'.includes(z.typ[j]) && A.abstand(j, da) === 2 && !A.nachbarn(j).some(k => err.has(k)));
+      if (dort === undefined) continue;
+      const t = [...z.typ]; t[dort] = 'l'; z.typ = t.join(''); z.geb[w] = 'bruecke'; z.geb[dort] = 'feld';
+      const weg = __erzweltDorf3d.weg(da, dort);
+      return {weg, wasser:(weg || []).filter(i => z.typ[i] === 'b' && z.geb[i] !== 'bruecke').length, ueberBruecke:(weg || []).some(i => z.geb[i] === 'bruecke') || weg === null}; }
+    return null; });
+  assert.ok(r, 'Bach mit Land dahinter gefunden');
+  assert.deepEqual([r.wasser, r.ueberBruecke], [0, true], 'Weg über die Brücke: ' + JSON.stringify(r)); }
 // Dorfbesuch «heute» läuft jetzt auch in 3D (Häuser, Kirche, Scheune …), Leute ausgeblendet; zurück zu «damals»
 await bronze.evaluate(() => { const z = S.siedlung; z.fertig = true; z.aktiv = false; const b = document.createElement('button'); b.dataset.sdBesuch = '1'; document.body.append(b); b.click(); b.remove(); });
 await bronze.waitForFunction(() => document.querySelector('[data-sd-tun="heute"]'), null, {timeout:5000});

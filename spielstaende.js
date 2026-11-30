@@ -100,7 +100,7 @@
   }
   function beschreibung(state){
     const d = state.siedlung;
-    if (state.schwierigkeit && d && !d.fertig) return textVon("slot.dorfKurz", {dorf:d.name || textVon("slot.deinDorf"), zeit:textVon(d.epoche >= 2 ? "siedlung.zeit-kurz.2" : "siedlung.zeit-kurz"), leute:d.leute, schwierigkeit:schwierigkeit(state)});
+    if (state.schwierigkeit && d && !d.fertig) return textVon("slot.dorfKurz", {dorf:d.name || textVon("slot.deinDorf"), zeit:textVon(d.epoche >= 2 ? "siedlung.zeit-kurz." + Math.min(4, d.epoche) : "siedlung.zeit-kurz"), leute:d.leute, schwierigkeit:schwierigkeit(state)});
     return textVon("slot.beschreibung", {schwierigkeit:schwierigkeit(state), tag:state.tag, etappe:state.etappe || 1, kasse:chf(state.kasse), status:status(state)});
   }
 
@@ -301,7 +301,7 @@
   function kurzStand(slot){
     const st = slot.state, d = st.siedlung;
     if (!st.schwierigkeit) return textVon("slot.nochNichtBegonnen", {name:slot.name});
-    if (d && !d.fertig) return textVon("slot.dorfKurz", {dorf:d.name || textVon("slot.deinDorf"), zeit:textVon(d.epoche >= 2 ? "siedlung.zeit-kurz.2" : "siedlung.zeit-kurz"), leute:d.leute, schwierigkeit:schwierigkeit(st)});
+    if (d && !d.fertig) return textVon("slot.dorfKurz", {dorf:d.name || textVon("slot.deinDorf"), zeit:textVon(d.epoche >= 2 ? "siedlung.zeit-kurz." + Math.min(4, d.epoche) : "siedlung.zeit-kurz"), leute:d.leute, schwierigkeit:schwierigkeit(st)});
     return textVon("slot.firmaKurz", {name:slot.name, schwierigkeit:schwierigkeit(st), tag:st.tag});
   }
   function neu(slot){
@@ -532,5 +532,12 @@
       menueZeigen();
     }
   });
-  menueZeigen("start", alteSpielstaendeUebernehmen());
+  // Spielstände mit Dorf, Nebel usw. prüfen die später geladenen Teile (siedlung.js, nebel.js …). Während die Seite
+  // noch lädt, fehlen diese Prüfungen – der Spielstand sähe beschädigt aus und «Weiterspielen» fehlte nach dem Neuladen.
+  // Darum: Menü sofort zeigen, nach dem Laden aller Teile noch einmal mit den echten Spielständen.
+  const startMenue = () => menueZeigen("start", alteSpielstaendeUebernehmen());
+  if (document.readyState === "loading"){
+    menueZeigen("start");
+    document.addEventListener("DOMContentLoaded", () => { if (!menue.hidden && ansichtMenue === "start") startMenue(); }, {once:true});
+  } else startMenue();
 })();
