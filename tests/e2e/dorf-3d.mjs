@@ -62,6 +62,11 @@ await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.gefae
   z.jahr = 95; A.schritt(.1); });
 await page.waitForFunction(() => __erzweltDorf3d.info().winter && __erzweltDorf3d.info().schnee, null, {timeout:5000});
 assert.equal(await page.evaluate(() => __erzweltDorf3d.info().aehren), 0, 'Im Winter keine Ähren auf dem Feld, nur Stoppeln');
+// Holzvorrat sichtbar: Beige am Feuer füllt sich zuerst, dann das Holzlager
+await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; const i = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); z.geb[i] = 'lager'; z.holz = 30; A.schritt(.01); });
+await page.waitForFunction(() => { const n = __erzweltDorf3d.info().scheite; return n.feuer > 0 && n.lager === 0; }, null, {timeout:5000});
+await page.evaluate(() => { S.siedlung.holz = 150; });
+await page.waitForFunction(() => { const n = __erzweltDorf3d.info().scheite; return n.lager > 50; }, null, {timeout:5000});
 // Schalter 2D/3D: zurück aufs flache Brett und wieder 3D, Wahl wird gemerkt
 await page.locator('#siedlung .sd-grafik').click();
 await page.waitForFunction(() => !__erzweltDorf3d.info().aktiv && META.dorfGrafik === '2d');
@@ -75,4 +80,4 @@ await bronze.waitForFunction(() => __erzweltDorf3d.info().aktiv && __erzweltDorf
 
 assert.deepEqual(errors, []);
 await browser.close();
-console.log('PASS Dorf 3D: 2D im Test ohne Parameter, 3D mit ?dorf3d=1, Antippen per Raycast, Wischen wählt nichts, Winter-Schnee, Schalter 2D/3D, Bronzezeit-Dorf');
+console.log('PASS Dorf 3D: 2D im Test ohne Parameter, 3D mit ?dorf3d=1, Antippen per Raycast, Wischen wählt nichts, Winter-Schnee, Holzbeigen füllen sich, Schalter 2D/3D, Bronzezeit-Dorf');

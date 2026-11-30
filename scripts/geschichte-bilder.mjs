@@ -28,7 +28,7 @@ async function szene(art, vorbereiten, datei){
 // 1: Ein Feuer im Wald – der Anfang
 await szene('steinzeit', () => { S.siedlung.jahr = 20; __erzweltDorf3d.zoom(.5); __erzweltDorf3d.schwenk(0, -.3); }, '01');
 // 2: Das Dorf wächst – Hütten, Brunnen, Feld, Leute bei der Arbeit
-await szene('steinzeit', () => { const A = __erzweltSiedlung, z = S.siedlung; z.gefaellt = 3; z.jahr = 40;
+await szene('steinzeit', () => { const A = __erzweltSiedlung, z = S.siedlung; z.gefaellt = 3; z.jahr = 40; z.holz = 140;
   const nah = [...Array(A.N).keys()].filter(i => A.abstand(i, A.START) <= 1 && 'wdg'.includes(z.typ[i])); z.typ = [...z.typ].map((c, i) => nah.includes(i) ? 'l' : c).join('');
   const frei = () => [...A.erreicht()].filter(i => z.typ[i] === 'l' && !z.geb[i]).sort((a, b) => A.abstand(a, A.START) - A.abstand(b, A.START));
   for (const g of ['huette', 'brunnen', 'feld', 'huette', 'lager', 'stall']){ const i = frei()[0]; if (i !== undefined) z.geb[i] = g; }

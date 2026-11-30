@@ -327,6 +327,10 @@
     // (quer zum Feuer liegend; die Leute sitzen darauf, siehe SITZE)
     for (const a of SITZE){ const l = zyl(.05, .05, .34, 7, mat.holz); l.rotation.set(0, Math.PI / 2 - a, Math.PI / 2); l.position.set(Math.cos(a) * .58, .05, Math.sin(a) * .58); g.add(l);
       for (const e of [-1, 1]){ const c = zyl(.044, .044, .006, 7, mat.schnitt); c.rotation.set(0, Math.PI / 2 - a, Math.PI / 2); c.position.set(Math.cos(a) * .58 + Math.sin(a) * e * .171, .05, Math.sin(a) * .58 - Math.cos(a) * e * .171); g.add(c); } }
+    // Holzvorrat am Feuer (Platz für die ersten Scheite, füllt sich mit dem Holz bis zur Grenze ohne Lager)
+    const vorrat = new THREE.Group(); vorrat.position.set(Math.cos(5.75) * .6, 0, Math.sin(5.75) * .6); vorrat.rotation.y = -5.75 + Math.PI / 2; g.add(vorrat);
+    beige(vorrat, beigenPlaetze(0, 0, 6, 3, 1), "feuer");
+    for (const x of [-.2, .2]) pfosten(vorrat, x, 0, .2, .01);
     g.userData.flammen = [fl, f2, licht, f1, f3, zungen];
     return g;
   }
@@ -359,7 +363,7 @@
     const schale = new THREE.Mesh(new THREE.SphereGeometry(.03, 6, 4, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mat.holz); schale.position.set(-.38, .03, .3); g.add(schale);
     return g;
   }
-  function feld(){
+  function feld(art = ""){
     const g = new THREE.Group(), r = zufall(7), ueber = new THREE.Group();
     const boden = box(1.12, .03, .92, mat.erde); boden.position.y = .015; g.add(boden);
     // Furchen: flache Erdwälle mit dunkleren Rinnen dazwischen
@@ -393,28 +397,63 @@
     // Grabstock und Erntemesser-Korb
     stock(g, .66, -.2, .36, .5, .4);
     const korb = zyl(.07, .05, .07, 8, mat.holzHell); korb.position.set(.66, .035, .02); g.add(korb);
+    // Verbesserung Hakenpflug: Grindel (Zugbalken), Sohle mit Spitze, Sterz (Griff) – liegt vor dem Zaun
+    if (art.includes("+pflug")){ const pf = new THREE.Group(); pf.position.set(-.1, 0, .64); pf.rotation.y = .1; g.add(pf);
+      const grindel = zyl(.016, .02, .62, 5, mat.holz); grindel.rotation.z = Math.PI / 2 - .2; grindel.position.set(-.06, .1, 0); pf.add(grindel);
+      const sohle = box(.2, .035, .045, mat.holz); sohle.position.set(.25, .025, 0); sohle.rotation.z = -.15; pf.add(sohle);
+      const spitze = new THREE.Mesh(new THREE.ConeGeometry(.025, .09, 4), mat.holzHell); spitze.rotation.z = -Math.PI / 2 - .15; spitze.position.set(.38, .012, 0); spitze.castShadow = true; pf.add(spitze);
+      const sterz = zyl(.013, .015, .3, 5, mat.stamm); sterz.rotation.z = .55; sterz.position.set(.12, .14, 0); pf.add(sterz);
+      const joch = zyl(.014, .014, .3, 5, mat.stamm); joch.rotation.x = Math.PI / 2; joch.position.set(-.36, .04, 0); pf.add(joch); }
     g.rotation.y = Math.PI / 6;
     return g;
-  }
-  function holzstapel(g, x, z, n = 3, l = .56){
-    for (let lage = 0; lage < n; lage++) for (let k = 0; k < n + 1 - lage; k++){
-      const zz = z - .2 + k * .13 + lage * .065, y = .065 + lage * .11;
-      const s = zyl(.06, .06, l, 7, k % 2 ? mat.holz : mat.stamm); s.rotation.z = Math.PI / 2; s.position.set(x, y, zz); g.add(s);
-      for (const e of [-1, 1]){ const c = zyl(.052, .052, .01, 7, mat.schnitt); c.rotation.z = Math.PI / 2; c.position.set(x + e * (l / 2 + .003), y, zz); g.add(c); }
-    }
   }
   function axtImBlock(g, x, z, f = 1){
     const block = zyl(.1 * f, .11 * f, .16 * f, 8, mat.holzHell); block.position.set(x, .08 * f, z); g.add(block);
     const stiel = zyl(.012, .012, .26 * f, 4, mat.stamm); stiel.position.set(x + .05 * f, .26 * f, z); stiel.rotation.z = -.5; g.add(stiel);
     const kopf = box(.08 * f, .04 * f, .02, mat.steinDunkel); kopf.position.set(x, .17 * f, z); kopf.rotation.z = -.5; g.add(kopf);
   }
+  /* Holzbeige, die sich füllt: Scheite als InstancedMesh, Schnittflächen hell.
+     Reihenfolge der Plätze = Reihenfolge beim Füllen (unten zuerst); beigenFuellen() setzt die sichtbare Zahl. */
+  let scheitGeo = null, scheitKopfGeo = null;
+  function beige(g, plaetze, art){
+    if (!scheitGeo){
+      scheitGeo = new THREE.CylinderGeometry(.028, .028, .2, 5).rotateX(Math.PI / 2);
+      const k1 = new THREE.CylinderGeometry(.024, .024, .006, 5).rotateX(Math.PI / 2), k2 = k1.clone();
+      k1.translate(0, 0, .1); k2.translate(0, 0, -.1);
+      const a = k1.toNonIndexed(), b = k2.toNonIndexed(), n = a.attributes.position.count;
+      const pa = new Float32Array(n * 6), na = new Float32Array(n * 6);
+      pa.set(a.attributes.position.array); pa.set(b.attributes.position.array, n * 3); na.set(a.attributes.normal.array); na.set(b.attributes.normal.array, n * 3);
+      scheitKopfGeo = new THREE.BufferGeometry(); scheitKopfGeo.setAttribute("position", new THREE.BufferAttribute(pa, 3)); scheitKopfGeo.setAttribute("normal", new THREE.BufferAttribute(na, 3));
+      [k1, k2, a, b].forEach(x => x.dispose());
+    }
+    const r = zufall(plaetze.length * 7 + 3), o = new THREE.Object3D(), meshes = [];
+    for (const [geo, m] of [[scheitGeo, mat.holz], [scheitKopfGeo, mat.schnitt]]){
+      const im = new THREE.InstancedMesh(geo, m, plaetze.length); im.castShadow = im.receiveShadow = true; im.userData.einzeln = true; meshes.push(im); g.add(im); }
+    plaetze.forEach(([x, y, z, dreh = 0], k) => { o.position.set(x, y, z); o.rotation.set(0, dreh, r() * 6.28); o.scale.set(1, 1, .9 + r() * .2); o.updateMatrix();
+      meshes.forEach(im => im.setMatrixAt(k, o.matrix)); });
+    g.userData.beige = {meshes, max:plaetze.length, art, n:-1};
+    return meshes;
+  }
+  // Plätze einer Beige: Lagen übereinander; je Lage Spalten (x) und Reihen (z). Längs: Scheite zeigen mit der Schnittfläche
+  // nach vorne (z); quer: Scheite liegen in x, Schnittflächen an den Seiten
+  function beigenPlaetze(x0, z0, spalten, lagen, reihen, quer = false){
+    const l = [], dx = quer ? .21 : .062, dz = quer ? .062 : .21, dy = .053, versatz = quer ? [0, 0, .015] : [.015, 0, 0];
+    for (let la = 0; la < lagen; la++) for (let re = 0; re < reihen; re++) for (let sp = 0; sp < spalten; sp++){
+      const v = la % 2 ? 1 : -1;
+      l.push([x0 + (sp - (spalten - 1) / 2) * dx + v * versatz[0], .03 + la * dy, z0 + (re - (reihen - 1) / 2) * dz + v * versatz[2], quer ? Math.PI / 2 : 0]); }
+    return l;
+  }
+  // Holzlager: offener Schopf mit Strohdach; darunter zwei Reihen Scheiter zwischen Pflöcken – füllt sich mit dem Holzvorrat
   function lager(){
     const g = new THREE.Group();
     for (const [x, z] of [[-.38, -.32], [.38, -.32], [-.38, .32], [.38, .32]]) pfosten(g, x, z, .5, .03);
     const d = strohdach(.94, .78, .3, mat.dach, mat.dachDunkel); d.position.y = .5; g.add(d);
     schneeDach(g, .7, .24, .8, .6);
-    const stapel = new THREE.Group(); holzstapel(stapel, 0, .02, 3, .58); stapel.rotation.y = Math.PI / 2; g.add(stapel);
-    axtImBlock(g, .5, .38);
+    // Boden aus Rundhölzern, damit das Holz trocken bleibt
+    for (const x of [-.26, 0, .26]){ const u = zyl(.02, .02, .5, 5, mat.stamm); u.rotation.x = Math.PI / 2; u.position.set(x, .012, -.02); g.add(u); }
+    beige(g, beigenPlaetze(0, 0, 3, 6, 7, true), "lager");
+    for (const x of [-.34, .34]) for (const z of [-.22, .22]) pfosten(g, x, z, .38, .012);
+    axtImBlock(g, .52, .42, .65);
     return g;
   }
   // Stall: Unterstand mit Pultdach und Flechtwand, Pferch mit Flechtzaun, Heu, Trog; Schafe und Ziegen, mit Verbesserung ein Rind
@@ -814,7 +853,7 @@
   function aufbauenAusZustand(){
     const s = A().zustand3d(), N = SP() * A().ZE;
     // nur neu aufbauen, wenn sich die Welt geändert hat (Auswahl und Fortschritt laufen pro Bild)
-    const schluessel = s.typ + JSON.stringify(s.geb) + s.sicht.size + "|" + s.epoche + "|" + (s.wild ? s.wild.i + s.wild.art : "") + "|" + (s.kunde ? s.kunde.ziel : "") + "|" + s.leute + "|" + (s.upg?.boot ? 1 : 0) + (s.upg?.rind ? 1 : 0) + (s.upg?.hund ? 1 : 0);
+    const schluessel = s.typ + JSON.stringify(s.geb) + s.sicht.size + "|" + s.epoche + "|" + (s.wild ? s.wild.i + s.wild.art : "") + "|" + (s.kunde ? s.kunde.ziel : "") + "|" + s.leute + "|" + (s.upg?.boot ? 1 : 0) + (s.upg?.rind ? 1 : 0) + (s.upg?.hund ? 1 : 0) + (s.upg?.pflug ? 1 : 0);
     if (schluessel === stand3d) return;
     stand3d = schluessel;
     // Gelände
@@ -919,7 +958,7 @@
     }
     // Gebäude (nur geänderte neu)
     const soll = new Map();
-    for (const [k, g] of Object.entries(s.geb)){ const i = +k; if (!s.sicht.has(i)) continue; soll.set(i, A().bild(i) + (g === "handel" && s.upg?.boot ? "+boot" : "") + (g === "stall" && s.upg?.rind ? "+rind" : "") + (g === "jaeger" && s.upg?.hund ? "+hund" : "")); }
+    for (const [k, g] of Object.entries(s.geb)){ const i = +k; if (!s.sicht.has(i)) continue; soll.set(i, A().bild(i) + (g === "handel" && s.upg?.boot ? "+boot" : "") + (g === "stall" && s.upg?.rind ? "+rind" : "") + (g === "jaeger" && s.upg?.hund ? "+hund" : "") + (g === "feld" && s.upg?.pflug ? "+pflug" : "")); }
     for (let i = 0; i < N; i++){ if (s.typ[i] === "h" && s.sicht.has(i) && !s.geb[i]) soll.set(i, "hasel"); }
     if (s.wild && s.sicht.has(s.wild.i)) soll.set(s.wild.i, "wild:" + s.wild.art + "|" + (soll.get(s.wild.i) || ""));
     for (const [i, e] of gebaut){ if (soll.get(i) !== e.art){ gebGruppe.remove(e.obj); gebaut.delete(i); } }
@@ -1073,6 +1112,19 @@
     g.userData = {pfeil};
     szene.add(g);
     return g;
+  }
+
+  // Holzvorrat sichtbar: zuerst füllt sich der Platz am Feuer, dann die Holzlager (alle gleich)
+  function beigenFuellen(s){
+    if (s.holz === undefined) return;
+    const basis = A().werte.lagerBasis || 60, platz = Math.max(basis, s.holzPlatz || basis);
+    const fFeuer = Math.min(1, s.holz / basis), fLager = platz > basis ? Math.max(0, Math.min(1, (s.holz - basis) / (platz - basis))) : 0;
+    for (const e of gebaut.values()){
+      const teil = e.obj.children[0]; if (!teil) continue;
+      teil.traverse(o => { const b = o.userData.beige; if (!b) return;
+        const n = Math.round(b.max * (b.art === "feuer" ? fFeuer : fLager));
+        if (n !== b.n){ b.n = n; b.meshes.forEach(im => { im.count = n; im.visible = n > 0; }); } });
+    }
   }
 
   /* ---------- Figuren und Tiere ----------
@@ -1339,6 +1391,7 @@
       voegel.children.forEach((v, k) => { v.scale.y = 1 + Math.sin(t * 8 + k) * .6; });
     }
     leuteFuehren(s, dt, t);
+    beigenFuellen(s);
     renderer.render(szene, kamera);
     messen(dt);
   }
@@ -1400,7 +1453,7 @@
   `;
   document.head.append(stil);
 
-  window.__erzweltDorf3d = {neu:() => { schmutzig = true; }, zoom:z => { zoom = Math.min(1.8, Math.max(.45, z)); }, schwenk:(x, z) => { versatz.x = x; versatz.z = z; }, info:() => ({aktiv, stufe, webgl, herbst:Math.round(herbstAnteil * 100) / 100, laub:"#" + (laubMat?.color.clone().convertLinearToSRGB().getHexString() || ""), calls:renderer?.info.render.calls || 0, dreiecke:renderer?.info.render.triangles || 0, effekte:effekte.length, wolken:wolken.size, rollen:leute.map(m => m.userData.rolle.split(":")[0] + (m.userData.phase ? "/" + m.userData.phase : "")), zeiger:zeigerObj.filter(g => g.visible).length, gelaende:gelaende.length, gebaeude:gebaut.size, winter:!!istWinter, schnee:!!schneeKappen?.visible, aehren:(() => { let n = 0; gebGruppe?.traverse(o => { if (o.userData.sommer && o.visible) n++; }); return n; })()}),
+  window.__erzweltDorf3d = {neu:() => { schmutzig = true; }, zoom:z => { zoom = Math.min(1.8, Math.max(.45, z)); }, schwenk:(x, z) => { versatz.x = x; versatz.z = z; }, info:() => ({aktiv, stufe, webgl, herbst:Math.round(herbstAnteil * 100) / 100, laub:"#" + (laubMat?.color.clone().convertLinearToSRGB().getHexString() || ""), calls:renderer?.info.render.calls || 0, dreiecke:renderer?.info.render.triangles || 0, effekte:effekte.length, wolken:wolken.size, rollen:leute.map(m => m.userData.rolle.split(":")[0] + (m.userData.phase ? "/" + m.userData.phase : "")), zeiger:zeigerObj.filter(g => g.visible).length, gelaende:gelaende.length, gebaeude:gebaut.size, scheite:(() => { const n = {feuer:0, lager:0}; gebGruppe?.traverse(o => { const b = o.userData.beige; if (b) n[b.art] += Math.max(0, b.n); }); return n; })(), winter:!!istWinter, schnee:!!schneeKappen?.visible, aehren:(() => { let n = 0; gebGruppe?.traverse(o => { if (o.userData.sommer && o.visible) n++; }); return n; })()}),
     feldBei, bildschirmVon:i => { if (!renderer) return null; const p = pos(i); p.y = hoehe[i] || .34; p.project(kamera); const r = leinwand.getBoundingClientRect();
       return [r.left + (p.x + 1) / 2 * r.width, r.top + (1 - p.y) / 2 * r.height]; }};
 })();
