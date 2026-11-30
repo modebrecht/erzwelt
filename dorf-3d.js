@@ -54,13 +54,13 @@
     mat = {};
     for (const k of ["l", "g", "w", "d", "b", "f", "e", "h", "nebel"]) mat[k] = M(FARBEN.sommer[k]);
     Object.assign(mat, {seite:M("#7a6248"), seiteGruen:M("#4f6d3a"), seiteStein:M("#6f777c"), seiteNebel:M("#c3d2d9"),
-      stamm:M("#6b4a2b"), holz:M("#9c6b3e"), holzHell:M("#c9a06b"), wand:M("#b98557"), dach:M("#d4a64a"), dachDunkel:M("#b38f3e"),
+      stamm:M("#6b4a2b"), holz:M("#9c6b3e"), holzHell:M("#c9a06b"), dach:M("#d4a64a"), dachDunkel:M("#b38f3e"),
       stein:M("#9aa3a8"), steinDunkel:M("#7d868b"), tuer:M("#3d2614"), ernte:M("#e3b94f"), erde:M("#8a5f37"), schaf:M("#f4efe4"), kopf:M("#3d332b"),
       erz:M("#2fae74", {emissive:"#0d4a2c", emissiveIntensity:.6, roughness:.4}), schnee:M("#f6f9fb"), gras:M("#6f9a3e"), blume:M("#f3e17a", {flatShading:false}),
       schnitt:M("#e0bb84"), grasHell:M("#9bbd4f"), blumeRot:M("#e0786a", {flatShading:false}), busch:M("#4b8a37"), fleck:M("#a98b57"),
       sand:M("#e6d4a2"), steinHell:M("#b9b6ad"), schilf:M("#6d8a3c"),
       gischt:new THREE.MeshBasicMaterial({color:lin("#ffffff"), transparent:true, opacity:.5, depthWrite:false}), kupfer:M("#cc7a45"), zinn:M("#aeb6bb"), ofen:M("#b5683a"), rot:M("#c9473f"), stoff:M("#e8e1cf"), nuss:M("#b98a4a"), reh:M("#a86b3c"),
-      halm:M("#a9a447"), aehre:M("#e8c35a"), fell:M("#c99a62"), fellDunkel:M("#7b5132"), fellMittel:M("#a8784a"), fellBahn:M("#c99a62", {side:THREE.DoubleSide}), fellBahn2:M("#9c6d42", {side:THREE.DoubleSide}), lehm:M("#b08458"), rinde:M("#5d4632"),
+      halm:M("#a9a447"), aehre:M("#e8c35a"), fell:M("#c99a62"), fellDunkel:M("#7b5132"), fellMittel:M("#a8784a"), fellBahn:M("#c99a62", {side:THREE.DoubleSide}), fellBahn2:M("#9c6d42", {side:THREE.DoubleSide}), lehm:M("#b08458"), lehmHell:M("#cfae80"), rinde:M("#5d4632"),
       fisch:M("#8f6236", {roughness:.6}), fischBauch:M("#c39a62", {roughness:.6}), fleisch:M("#8f3d2c"), tanne:M("#3d6b37"),
       flamme:new THREE.MeshBasicMaterial({color:lin("#ffc35c")}), glut:new THREE.MeshBasicMaterial({color:lin("#ff7a2f")}),
       flammeAussen:new THREE.MeshBasicMaterial({color:lin("#ff6a2a"), transparent:true, opacity:.88}), flammeKern:new THREE.MeshBasicMaterial({color:lin("#fff1a6")}),
@@ -238,6 +238,14 @@
     for (const s of [-1, 1]){
       const f = box(hang + .08, .075, lang, m); f.rotation.z = -s * w; f.position.set(s * spann / 4, h / 2, 0); g.add(f);
       const kante = box(.05, .09, lang + .01, rand || mat.dachDunkel); kante.position.set(s * (spann / 2 + .02), -.02, 0); g.add(kante);
+      // Ortgang: dicker Rand an den Giebeln, damit das Dach von vorne Dicke zeigt
+      for (const e of [-1, 1]){ const o = box(hang + .09, .11, .045, rand || mat.dachDunkel); o.rotation.z = -s * w; o.position.set(s * spann / 4, h / 2 - .01, e * (lang / 2 - .005)); g.add(o); }
+      // Schnee liegt im Winter auf der Dachfläche (eigene Fläche, nur im Winter sichtbar)
+      const nx = s * Math.sin(w), ny = Math.cos(w), sn = box(hang + .07, .03, lang + .03, mat.schnee);
+      sn.rotation.z = -s * w; sn.position.set(s * spann / 4 + nx * .052, h / 2 + ny * .052, 0); sn.visible = !!istWinter; sn.userData.schnee = true; g.add(sn);
+      // Stroh: Halme hängen an der Traufe über (nur beim Strohdach)
+      if (m === mat.dach) for (let k = 0; k * .042 < lang; k++){ const z = -lang / 2 + .02 + k * .042, l = .045 + ((k * 7) % 3) * .012;
+        const halm = box(.03, l, .028, k % 3 ? mat.dachDunkel : m); halm.rotation.z = -s * w * .5; halm.position.set(s * (spann / 2 + .055), -.045 - l / 2 + .02, z); g.add(halm); }
       for (const q of [.3, .55, .8]){ const l = box(.035, .03, lang + .005, rand || mat.dachDunkel); l.rotation.z = -s * w;
         l.position.set(s * spann / 2 * q + s * Math.sin(w) * .04, h * (1 - q) + Math.cos(w) * .04, 0); g.add(l); }
     }
@@ -248,7 +256,6 @@
   const pfosten = (g, x, z, h, r = .03, y = 0) => { const p = zyl(r, r * 1.1, h, 6, mat.stamm); p.position.set(x, y + h / 2, z); g.add(p); return p; };
   const schneeDaecher = [];
   let istWinter = null;
-  function schneeDach(g, b, h, t, y){ const sd = dach(b, h, t, mat.schnee); sd.position.y = y; sd.visible = !!istWinter; sd.userData.schnee = true; g.add(sd); }
   function sommerTeil(g, teil){
     verschmelzen(teil);
     teil.children.forEach(o => { o.userData.sommer = true; o.visible = !istWinter; });
@@ -257,6 +264,24 @@
   // Grabstock / Werkzeug: Stiel mit Spitze
   function stock(g, x, z, l, kippen, dreh, m = mat.stamm){
     const st = zyl(.012, .014, l, 5, m); st.position.set(x, l / 2 * Math.cos(kippen), z); st.rotation.set(0, dreh, kippen); g.add(st); return st;
+  }
+  // Hausrat vor der Hütte, je Hütte anders: Mahlstein, Kochtopf, Fell auf dem Rahmen, Sitzbank, Korb
+  let hausNr = 0;
+  function hausrat(g, k){
+    const r = zufall(k * 13 + 5), sachen = [[0, 1], [2, 3], [1, 4], [3, 0], [4, 2]][k % 5];
+    for (const [j, was] of sachen.entries()){
+      const x = j ? -.43 : .43, z = .26 + r() * .1, d = new THREE.Group(); d.position.set(x, 0, z); d.rotation.y = r() * 6; g.add(d);
+      if (was === 0){ const unter = new THREE.Mesh(new THREE.DodecahedronGeometry(.08, 0), mat.stein); unter.scale.set(1.3, .35, .8); unter.position.y = .025; unter.castShadow = true; d.add(unter);
+        const laeufer = new THREE.Mesh(new THREE.DodecahedronGeometry(.035, 0), mat.steinHell); laeufer.scale.set(1.4, .6, .9); laeufer.position.set(.01, .06, 0); d.add(laeufer); }
+      else if (was === 1){ const topf = zyl(.045, .03, .07, 8, mat.ofen); topf.position.y = .035; d.add(topf); const rand = zyl(.048, .048, .012, 8, mat.ofen); rand.position.y = .072; d.add(rand);
+        for (let a = 0; a < 3; a++){ const st = new THREE.Mesh(new THREE.DodecahedronGeometry(.022, 0), mat.steinDunkel); st.position.set(Math.cos(a * 2.1) * .05, .01, Math.sin(a * 2.1) * .05); d.add(st); } }
+      else if (was === 2){ for (const x2 of [-.08, .08]) pfosten(d, x2, 0, .2, .008); const q = zyl(.007, .007, .2, 4, mat.stamm); q.rotation.z = Math.PI / 2; q.position.y = .19; d.add(q);
+        const fell = box(.13, .13, .008, mat.fell); fell.position.y = .115; d.add(fell); }
+      else if (was === 3){ const bank = zyl(.028, .028, .22, 6, mat.holz); bank.rotation.z = Math.PI / 2; bank.position.y = .06; d.add(bank);
+        for (const x2 of [-.08, .08]){ const fuss = zyl(.025, .028, .04, 6, mat.stamm); fuss.position.set(x2, .02, 0); d.add(fuss); } }
+      else { const korb = zyl(.05, .038, .06, 8, mat.holzHell); korb.position.y = .03; d.add(korb);
+        for (let a = 0; a < 3; a++){ const n = new THREE.Mesh(new THREE.SphereGeometry(.018, 5, 4), a % 2 ? mat.ernte : mat.nuss); n.position.set(Math.cos(a * 2) * .02, .065, Math.sin(a * 2) * .02); d.add(n); } }
+    }
   }
   function huette(stelzen, block){
     const g = new THREE.Group(), y0 = stelzen ? .32 : 0;
@@ -274,14 +299,20 @@
       for (let k = 0; k < 4; k++) for (const x of [-.29, .29]){ const l = zyl(.043, .043, .62, 6, k % 2 ? mat.holzHell : mat.holz); l.rotation.x = Math.PI / 2; l.position.set(x, y0 + .1 + k * .085, 0); g.add(l); }
       const sockel = box(.74, .06, .6, mat.stein); sockel.position.y = y0 + .02; g.add(sockel);
     } else {
-      const w = box(.56, .32, .54, mat.wand); w.position.y = y0 + .18; g.add(w);
+      // Flechtwerk mit Lehm verputzt: heller Putz, dunkler Spritzsockel, eine Stelle, wo der Putz abgefallen ist
+      const w = box(.56, .32, .54, mat.lehmHell); w.position.y = y0 + .18; g.add(w);
+      const sockel = box(.57, .05, .55, mat.lehm); sockel.position.y = y0 + .045; g.add(sockel);
+      const fleck = box(.13, .11, .006, mat.lehm); fleck.position.set(.17, y0 + .21, .272); g.add(fleck);
+      for (const x of [.125, .17, .215]){ const st = box(.012, .11, .01, mat.stamm); st.position.set(x, y0 + .21, .276); g.add(st); }
+      for (const y of [.175, .21, .245]){ const r2 = box(.13, .012, .01, mat.holzHell); r2.position.set(.17, y0 + y, .279); g.add(r2); }
       for (const [x, z] of [[-.28, -.27], [.28, -.27], [-.28, .27], [.28, .27], [-.285, 0], [.285, 0]]) pfosten(g, x, z, .36, .022, y0);
       for (const x of [-.285, .285]){ const r = box(.04, .035, .62, mat.stamm); r.position.set(x, y0 + .36, 0); g.add(r); }
     }
     const d = strohdach(.8, .74, .4, block ? mat.holz : mat.dach, block ? mat.stamm : mat.dachDunkel); d.position.y = y0 + .36; g.add(d);
-    for (const z of [-.27, .27]){ const gw = dach(.56, .37, .03, block ? mat.holz : mat.wand); gw.position.set(0, y0 + .36, z); g.add(gw); }
-    schneeDach(g, .6, .34, .76, y0 + .46);
+    for (const z of [-.27, .27]){ const gw = dach(.56, .37, .03, block ? mat.holz : mat.lehmHell); gw.position.set(0, y0 + .36, z); g.add(gw); }
     const t = box(.15, .22, .03, mat.tuer); t.position.set(0, y0 + .13, .285); g.add(t);
+    if (!block){ const vorhang = box(.08, .2, .01, mat.fellMittel); vorhang.position.set(-.035, y0 + .135, .302); vorhang.rotation.y = .15; g.add(vorhang); }
+    if (!stelzen) hausrat(g, hausNr++);
     for (const x of [-.09, .09]) pfosten(g, x, .295, .25, .016, y0);
     const fenster = box(.08, .06, .02, mat.tuer); fenster.position.set(0, y0 + .48, .29); g.add(fenster);
     g.userData.rauch = y0 + .85;
@@ -355,7 +386,6 @@
     for (const y of [.235, .285]){ const reif = new THREE.Mesh(new THREE.TorusGeometry(.047, .006, 3, 10), mat.stamm); reif.rotation.x = Math.PI / 2; reif.position.set(0, y, .04); g.add(reif); }
     // Satteldach mit Stroh (wie die Hütten), quer zur Welle
     const d = strohdach(.5, .72, .24, mat.dach, mat.dachDunkel); d.position.y = .56; d.rotation.y = Math.PI / 2; g.add(d);
-    const sd = dach(.42, .2, .7, mat.schnee); sd.rotation.y = Math.PI / 2; sd.position.y = .63; sd.visible = !!istWinter; sd.userData.schnee = true; g.add(sd);
     // Holztrog zum Tränken und Schöpfkelle
     const trog = box(.3, .07, .11, mat.holz); trog.position.set(.12, .035, .36); trog.rotation.y = -.25; g.add(trog);
     const trogW = box(.26, .01, .07, mat.wasser); trogW.position.set(.12, .072, .36); trogW.rotation.y = -.25; g.add(trogW);
@@ -448,7 +478,6 @@
     const g = new THREE.Group();
     for (const [x, z] of [[-.38, -.32], [.38, -.32], [-.38, .32], [.38, .32]]) pfosten(g, x, z, .5, .03);
     const d = strohdach(.94, .78, .3, mat.dach, mat.dachDunkel); d.position.y = .5; g.add(d);
-    schneeDach(g, .7, .24, .8, .6);
     // Boden aus Rundhölzern, damit das Holz trocken bleibt
     for (const x of [-.26, 0, .26]){ const u = zyl(.02, .02, .5, 5, mat.stamm); u.rotation.x = Math.PI / 2; u.position.set(x, .012, -.02); g.add(u); }
     beige(g, beigenPlaetze(0, 0, 3, 6, 7, true), "lager");
@@ -527,7 +556,6 @@
     const k = box(.48, .26, .4, mat.holzHell); k.position.y = .49; g.add(k);
     for (let j = 0; j < 6; j++){ const brett = box(.012, .26, .41, mat.holz); brett.position.set(-.2 + j * .08, .49, 0); g.add(brett); }
     const d = strohdach(.62, .54, .24, mat.dach, mat.dachDunkel); d.position.y = .62; g.add(d);
-    schneeDach(g, .46, .18, .56, .7);
     for (const z of [.08, .2]){ const h = zyl(.012, .012, .46, 4, mat.stamm); h.position.set(.34, .22, z); h.rotation.z = .35; g.add(h); }
     for (let j = 0; j < 4; j++){ const sp = box(.012, .012, .13, mat.holzHell); sp.position.set(.4 - j * .04, .06 + j * .1, .14); g.add(sp); }
     return g;
