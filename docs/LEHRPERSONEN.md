@@ -13,7 +13,7 @@ Zwischen den Zeiten erklären kurze Geschichtskapitel (Ötzi, Bronze, Eisen …)
 | Teil | Inhalt | Zeit (geschätzt) |
 |---|---|---|
 | Start | «Geschichte starten» → Bildergeschichte → Schwierigkeit wählen | 3–5 min |
-| 1 Steinzeit | Feuer, Brunnen, Feld, Hütten, Holzfäller; Wald ist endlich, Winter braucht Vorrat; Ziel 10 Leute | 8–10 min |
+| 1 Steinzeit | Feuer, Brunnen, Feld, Hütten, Holzfäller, Holzlager, Speicher, eine Verbesserung; Wald ist endlich, Winter braucht Vorrat; Ziel 10 Leute | 10–12 min |
 | Zeitreise | Zeitstrahl bis zur Bronzezeit, Kapitel «Ötzi und das erste Kupfer» | 2 min |
 | 2 Bronzezeit | Weg zum Kupfererz fällen, Mine, Schmelzofen, Handelsplatz (Zinn von weit her), Bronze giessen | 6–8 min |
 | Zeitreise | Zeitstrahl bis heute (Eisen, Römer, Buchdruck, Dampfmaschine, Smartphone) | 2 min |

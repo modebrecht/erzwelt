@@ -54,7 +54,7 @@ Korrigiert: Zeitsprung nach der Eisenzeit «rund 2800 Jahre» (vorher fälschlic
 | Verderben (Faktor) | ×0,5 | ×1 | ×1,5 |
 | Erste Einladung (Nahrung) | 15 | 20 | 25 |
 | Neues Kapitel in der Gegenwart | CHF 5'000 | CHF 10'000 | CHF 15'000 |
-- Jahreszeiten ab der ersten Hütte (Schritt 5), auch in der Bronzezeit: 90 s Sommer, 30 s Winter. 10 s vorher Warnung «Leg Holz und Nahrung auf Vorrat», im Winter gibt das Feld nichts (Jagd geht weiter). Anzeige unten links auf dem Brett, Schnee (ohne Bewegung bei «Bewegung reduzieren»).
+- Jahreszeiten ab der Aufgabe «Holzlager» (seit 30.11., vorher ab der ersten Hütte), in der Bronzezeit von Anfang an: 90 s Sommer, 30 s Winter. 10 s vorher Warnung «Leg Holz und Nahrung auf Vorrat», im Winter gibt das Feld nichts (Jagd geht weiter). Anzeige unten links auf dem Brett, Schnee (ohne Bewegung bei «Bewegung reduzieren»).
 - Feuer-Info im Panel rechnet mit der Stufe (z. B. Mittel: etwa 4 Holz/min, im Winter etwa 7).
 - Hütten heizen im Winter mit, je halb so viel wie das Feuer. Holz pro Winter (30 s) bei Feuer + 3 Hütten: Einfach ≈ 5, Mittel ≈ 9, Schwer ≈ 17. Meldung nennt den Gesamtverbrauch pro Minute.
 - Wald ist endlich (20 Karten: 550–670 Holz; Bedarf Epoche 1+2 ≈ 320 / 360 / 440). Darum wachsen im Frühling bis 2 leere Lichtungen am Rand (≥ 3 Felder vom Feuer, neben Wald) wieder zu Wald – kein Steckenbleiben, und Lerninhalt «Wald wächst langsamer nach, als man ihn fällt».
@@ -115,3 +115,31 @@ Korrigiert: Zeitsprung nach der Eisenzeit «rund 2800 Jahre» (vorher fälschlic
 
 ## Nächste Schritte
 - Danach: «+CHF» über Fabriken, Auftragsbrett, sichtbar wachsende Standorte.
+
+## Didaktische Prüfung Aufgabenkette (30.11.2026)
+Geprüft mit einem automatischen Durchlauf auf dem Handy (390 px, Einfach): Text je Aufgabe, neue Bauknöpfe, Meldungen.
+
+Steinzeit (jetzt 12 Aufgaben, je ein neues Element):
+| Nr | Aufgabe | neu im Spiel |
+|---|---|---|
+| 1 | Baum fällen | Wald antippen |
+| 2 | Brunnen | Wasser |
+| 3 | Feld oder Jäger | Nahrung |
+| 4 | Hütte | Platz für Leute |
+| 5 | Geschliffenes Steinbeil (30 Holz) | Werkzeug; Zeiger auf Wald, solange Holz fehlt |
+| 6 | Holzfäller | Gebäude arbeitet allein |
+| 7 | Holzlager | Jahreszeiten beginnen hier; Holzvorrat |
+| 8 | Speicher | Nahrungsvorrat, Verderben |
+| 9 | Brunnen verbessern (Eimer, 15 Holz) | Verbesserungen |
+| 10 | 10 Leute | Stall, Räucherhaus, Bootssteg kommen dazu |
+| 11 | Kapitel Ötzi | – |
+
+Vorher: Aufgabe «10 Leute» schaltete 5 Gebäude auf einmal frei und erklärte Wachsen, Verbessern und den Feuer-Überblick in einem Text; der Winter kam schon ab der ersten Hütte, mitten in «Steinbeil», ohne dass Vorräte ein Thema waren; Verbessern wurde nie geübt.
+
+Bronzezeit (10 Aufgaben, war schon je ein Element): neu
+- **Fehler behoben:** Im Frühling wuchs Wald auf den äussersten Lichtungen nach – genau auf dem gefällten Weg zum Erz. Die Mine war abgeschnitten, die Aufgabe sprang auf «1/10 Fälle dir einen Weg» zurück. Jetzt wächst kein Wald, der ein Gebäude oder den Weg zum Erz abschneidet (Test in siedlung-modi.mjs, schlägt mit altem Code fehl).
+- Metall-Zähler erscheinen nacheinander (Erz ab Start, Kupfer mit dem Ofen, Zinn mit dem Handel, Bronze, Barren mit ihrer Aufgabe) statt fünf Nullen auf einmal.
+- «Sammle 30 Bronze» nennt den Grund, wenn nichts entsteht (niemand arbeitet in Mine/Ofen/Handel, Holz für Holzkohle fehlt, Nahrung für den Händler fehlt).
+- Start mit Code: Namensdialog passt zum fertigen Dorf (vorher «haben ein Feuer gemacht»).
+
+Meldungen: Winter-Warnung und Frühlings-Erklärung nur im ersten Jahr lang, danach kurz; «so überlebten die Menschen damals» statt «in der Steinzeit» (kam auch in der Bronzezeit); volles Holz mit Lager: «Baue ein weiteres Holzlager».

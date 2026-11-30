@@ -58,8 +58,8 @@ await page.mouse.move(200, 400); await page.mouse.down(); await page.mouse.move(
 assert.equal(await page.evaluate(() => S.siedlung.liste.length), vorher);
 // Winter: Schnee auf den Bäumen
 await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.gefaellt = 1;
-  for (const g of ['brunnen', 'feld', 'huette']){ const i = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); z.geb[i] = g; }
-  z.jahr = 95; A.schritt(.1); });
+  for (const g of ['brunnen', 'feld', 'huette', 'holzfaeller']){ const i = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); z.geb[i] = g; }
+  z.axt = Math.max(z.axt, 1); z.jahr = 95; A.schritt(.1); });
 await page.waitForFunction(() => __erzweltDorf3d.info().winter && __erzweltDorf3d.info().schnee, null, {timeout:5000});
 assert.equal(await page.evaluate(() => __erzweltDorf3d.info().aehren), 0, 'Im Winter keine Ähren auf dem Feld, nur Stoppeln');
 // Holzvorrat sichtbar: Beige am Feuer füllt sich zuerst, dann das Holzlager

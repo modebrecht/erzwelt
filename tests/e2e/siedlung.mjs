@@ -105,13 +105,17 @@ await page.evaluate(() => document.querySelector('[data-sd-chip="leute"]').click
 await page.waitForFunction(() => /Niemand zieht zu|Nächste Person/.test(document.querySelector('.sd-panel').textContent));
 await page.evaluate(() => __erzweltSiedlung.tun('abwaehlen'));
 
-// Winter (ab der ersten Hütte): Feuer braucht auf Einfach 1,5× Holz, das Feld gibt nichts, Anzeige + Schnee
+// Winter (ab der Aufgabe «Holzlager», vorher kein Jahreslauf): Feuer braucht auf Einfach 1,5× Holz, das Feld gibt nichts, Anzeige + Schnee
 const winter = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung;
   const i = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); z.geb[i] = 'huette';
   const j = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); z.geb[j] = 'feld';
+  z.axt = Math.max(z.axt, 1); z.jahr = 0; A.schritt(.1); const vorLager = A.istWinter() || z.jahr > 0;
+  for (const g of ['brunnen', 'holzfaeller']) if (!Object.values(z.geb).includes(g)){ const h = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); if (h !== undefined) z.geb[h] = g; }
+  z.gefaellt = Math.max(z.gefaellt, 1);
   z.jahr = 89.9; A.schritt(.2);
   const huetten = Object.values(z.geb).filter(g => g === 'huette').length;
-  return {winter:A.istWinter(), feuer:+A.feuerProS().toFixed(4), erwartet:+(.063 * (1 + .5 * huetten)).toFixed(4), huetten, anzeige:document.querySelector('.sd-meldung').textContent}; });
+  return {vorLager, winter:A.istWinter(), feuer:+A.feuerProS().toFixed(4), erwartet:+(.063 * (1 + .5 * huetten)).toFixed(4), huetten, anzeige:document.querySelector('.sd-meldung').textContent}; });
+assert.equal(winter.vorLager, false, 'Vor der Aufgabe «Holzlager» läuft noch kein Jahr');
 assert.equal(winter.winter, true);
 assert.equal(winter.feuer, winter.erwartet, 'Einfach: Feuer 1,5× und jede Hütte heizt halb so viel mit');
 assert.ok(winter.huetten >= 1);
@@ -133,8 +137,12 @@ await page.evaluate(() => { const z = S.siedlung; for (const [i, g] of Object.en
 assert.ok(feldWinter[1] > feldWinter[0], 'Im Sommer liefert das Feld, im Winter nicht');
 
 // Dorf bis 10 Leute (Zeit vorspulen), dann Ötzi-Kapitel aus der Aufgabe öffnen und richtig beantworten
-await page.evaluate(() => { const z = S.siedlung; z.maxLeute = 10; z.axt = 1;
-  for (const g of ['feld', 'huette', 'holzfaeller']){ const i = [...__erzweltSiedlung.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); z.geb[i] = g; } });
+// (dazwischen die Aufgaben Holzlager, Speicher, Brunnen verbessern – je ein neues Element)
+await page.evaluate(() => { const z = S.siedlung; z.maxLeute = 10; z.axt = 1; z.upg = Object.assign(z.upg || {}, {eimer:true});
+  for (const g of ['feld', 'huette', 'holzfaeller', 'lager', 'speicher']){ const A = __erzweltSiedlung;
+    let i = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]);
+    if (i === undefined){ i = [...Array(A.N).keys()].find(j => 'wdg'.includes(z.typ[j]) && A.nachbarn(j).some(k => A.erreicht().has(k))); const t = [...z.typ]; t[i] = 'l'; z.typ = t.join(''); }
+    z.geb[i] = g; } });
 await page.waitForFunction(() => __erzweltSiedlung.aktuellerSchritt() === 'oetzi');
 await page.locator('.sd-aufgabe [data-geschichte="oetzi"]').click();
 await page.locator('[data-gs-antwort="oetzi"][data-nr="2"]').click();
@@ -242,8 +250,9 @@ const vorrat = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.si
   const vorher = A.vorratSchutz();
   const i = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); A.feldTippen(i); A.tun('bauen', 'speicher');
   z.jahr = 0; z.nahrung = 300; const leute = z.leute; z.leute = 0; A.schritt(1); const verlust = 300 - z.nahrung; z.leute = leute;
-  return {vorher, nachher:A.vorratSchutz(), verdirbt:verlust > .5}; });
-assert.deepEqual(vorrat, {vorher:40, nachher:90, verdirbt:true});
+  const speicher = Object.values(z.geb).filter(g => g === 'speicher').length;
+  return {vorher, nachher:A.vorratSchutz(), verdirbt:verlust > .5, basis:vorher - 50 * (speicher - 1)}; });
+assert.deepEqual(vorrat, {vorher:vorrat.basis + 50, nachher:vorrat.vorher + 50, verdirbt:true, basis:40}, 'Einfach 40 sicher, jeder Speicher +50');
 // Pfahlbau: Hütte am Bach sieht anders aus und fischt
 await page.evaluate(() => { const z = S.siedlung, t = [...z.typ];
   const nachbar = (i, k) => { const c = i % 8, r = Math.floor(i / 8), u = r & 1; const d = u ? [[0,-1],[1,-1],[-1,0],[1,0],[0,1],[1,1]] : [[-1,-1],[0,-1],[-1,0],[1,0],[-1,1],[0,1]];
@@ -395,7 +404,7 @@ assert.equal(zert.siedlung.leute >= 3, true);
 assert.deepEqual(zert.erkundet, ['Europa', 'Afrika']);
 assert.equal(zert.kapitel.n, 3);
 assert.deepEqual(zert.siedlung.fragen, [false, true, true, true, true, true]);
-assert.deepEqual([zert.siedlung.upg, zert.siedlung.barren], [4, 6]);
+assert.deepEqual([zert.siedlung.upg, zert.siedlung.barren], [5, 6], 'Eimer (Aufgabe «Verbessern») + Bogen, Hund, Rind, Pflug');
 
 assert.deepEqual(errors, []);
 await browser.close();
