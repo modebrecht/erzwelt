@@ -115,6 +115,13 @@ const TEXTE_DE = Object.freeze({
   "story.text2": "Ihr fällt Bäume, baut Hütten, holt Wasser und sät Getreide. Wenn es genug gibt, ziehen neue Leute zu.",
   "story.alt3": "Ein Dorf der Bronzezeit mit Mine, Schmelzofen und Marktstand.",
   "story.text3": "In den Bergen findet ihr grünes Gestein: Erz. Daraus wird Kupfer – und mit Zinn Bronze. Hier beginnt die Geschichte der Rohstoffe.",
+  "firma.titel": "Deine Firma",
+  "firma.alt1": "Weltkarte: Kupfer, Aluminium, Kobalt, Zinn und Lithium aus verschiedenen Ländern führen zu einem Smartphone.",
+  "firma.text1": "In jedem Smartphone stecken Rohstoffe aus vielen Ländern: Kupfer, Zinn, Kobalt, Lithium und mehr.",
+  "firma.alt2": "Kette: Mine, Raffinerie, Fabrik, Produkt.",
+  "firma.text2": "Wie im Dorf: zuerst die Mine, dann der Ofen. Heute heisst die Kette Mine → Raffinerie → Fabrik → Produkt.",
+  "firma.alt3": "Ein Schiff verlässt den Hafen Hamburg, ferne Küsten liegen im Nebel.",
+  "firma.text3": "Du startest in Europa. Schick ein Schiff los, finde Rohstoffe und verkaufe dein erstes Ladekabel.",
   "intro.laedt": "Intro wird geladen …",
   "intro.navigation": "Einführung",
   "intro.zurueck": "Zurück",
@@ -1297,7 +1304,6 @@ const TEXTE_DE = Object.freeze({
   "karteninfo.kartennamen": "Kartennamen",
 
   /* ---------- bilder-intro.js ---------- */
-  "bilderintro.intro-bilder-nicht-verfuegbar": "Intro-Bilder nicht verfügbar",
 
   /* ---------- produktentdeckungen.js ---------- */
   "produktentdeck.chips-berechnen-das-spielbild": "Chips berechnen das Spielbild. Ein Lüfter führt die Wärme ab.",
@@ -1962,7 +1968,7 @@ const TEXTE_DE = Object.freeze({
   "siedlung.code-ok": "✓ Du beginnst in der Zeit «{zeit}». Wähle jetzt die Schwierigkeit.",
   "siedlung.code-doch-steinzeit": "Doch in der Steinzeit beginnen",
   "siedlung.code-bekommen": "Dein Code für die Zeit «{zeit}»:",
-  "siedlung.code-erklaerung": "Schreib ihn auf! Damit kannst du ein neues Spiel direkt in der Zeit «{zeit}» beginnen.",
+  "siedlung.code-erklaerung": "Schreib ihn auf – damit beginnst du ein neues Spiel direkt hier.",
   "siedlung.zeit-kurz": "Jungsteinzeit",
   "siedlung.zeit-kurz.2": "Bronzezeit",
   "siedlung.start-steinzeit": "Steinzeit",
@@ -1993,7 +1999,7 @@ const TEXTE_DE = Object.freeze({
   "siedlung.kapitel-lesen": "Kapitel «Ötzi» lesen",
   "siedlung.weiter-zeitsprung": "Weiter: rund 2800 Jahre später …",
   "siedlung.zeitsprung-titel": "Rund 2800 Jahre später …",
-  "siedlung.zeitsprung-text": "Aus Dörfern wurden Städte, aus Beilen Smartphones. Vergleiche:<br>· <b>Dein Dorf</b> brauchte Holz, Wasser und Nahrung aus der Nähe.<br>· <b>Für Bronze</b> kam Zinn schon von weit her.<br>· <b>Ein Smartphone</b> braucht heute 10 Materialien aus vielen Ländern.<br>Du leitest jetzt eine Firma, die diese Rohstoffe beschafft.",
+  "siedlung.zeitsprung-text": "Aus Dörfern wurden Städte, aus Beilen Smartphones.<br>· <b>Dein Dorf</b>: Holz, Wasser und Nahrung aus der Nähe.<br>· <b>Bronze</b>: Zinn von weit her.<br>· <b>Smartphone</b>: 10 Materialien aus vielen Ländern.<br>Jetzt leitest du eine Firma, die Rohstoffe beschafft.",
   "siedlung.zeitsprung-los": "Los geht’s",
   "siedlung.frage-kopf": "Kurz nachgedacht · Frage {nr} von {n}",
   "siedlung.frage-falsch": "Nicht ganz.",
@@ -2219,7 +2225,7 @@ const TEXTE_DE = Object.freeze({
   "siedlung.barren-tausch-info": "Händler geben dir für 1 Barren {n} Nahrung – gut für den Winter.",
   "siedlung.barren-tauschen": "1 Barren → {n} Nahrung",
   "siedlung.barren-getauscht": "Getauscht: +{n} Nahrung.",
-  "siedlung.hortfund": "Deine {n} übrigen Barren vergräbst du. Jahrtausende später finden Archäologen den Schatz – ein Museum zahlt deiner Firma {betrag}. Solche Funde gibt es wirklich: In Oberding (Bayern) lagen 796 Barren in der Erde.",
+  "siedlung.hortfund": "Deine {n} übrigen Barren findet man Jahrtausende später – ein Museum zahlt deiner Firma {betrag}.",
   "siedlung.geb.lager": "Holzlager",
   "siedlung.geb.lager-info": "Hier stapeln deine Leute das Holz. Am Feuer haben {basis} Holz Platz, jedes Holzlager fasst {mehr} mehr. Braucht keine Person.",
   "siedlung.lager-voll": "Das Holz hat keinen Platz mehr. Baue ein Holzlager.",

@@ -1373,7 +1373,7 @@
   /* ---------- Bilder der Zeitsprünge (eigene SVG) ---------- */
   const ZS_BILD = {
     // Steinzeit → Bronzezeit: Berg mit grünem Erz, Schmelzofen mit Glut, Kupfer + Zinn = Bronze
-    bronzezeit:`<svg class="sd-zs-bild" viewBox="0 0 320 160" role="img" aria-label="Schmelzofen am Berg mit grünem Erz; Kupfer und Zinn ergeben Bronze">
+    bronzezeit:`<svg class="sd-zs-bild" viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Schmelzofen am Berg mit grünem Erz; Kupfer und Zinn ergeben Bronze">
       <defs><linearGradient id="zs1-himmel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fbfd3"/><stop offset=".75" stop-color="#f3d9a6"/></linearGradient>
         <radialGradient id="zs1-glut" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe27a"/><stop offset=".55" stop-color="#ff8a2e"/><stop offset="1" stop-color="#ff8a2e" stop-opacity="0"/></radialGradient>
         <linearGradient id="zs1-bronze" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0b46a"/><stop offset=".5" stop-color="#c9823e"/><stop offset="1" stop-color="#8f5524"/></linearGradient></defs>
@@ -1408,7 +1408,7 @@
       </g>
     </svg>`,
     // Bronzezeit → Gegenwart: Dorf, Zeitlinie über 2800 Jahre, Stadt mit Fabrik und Smartphone
-    gegenwart:`<svg class="sd-zs-bild" viewBox="0 0 320 160" role="img" aria-label="Vom Dorf der Bronzezeit über eine lange Zeitlinie zur Stadt mit Fabrik und Smartphone">
+    gegenwart:`<svg class="sd-zs-bild" viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Vom Dorf der Bronzezeit über eine lange Zeitlinie zur Stadt mit Fabrik und Smartphone">
       <defs><linearGradient id="zs2-himmel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f3d9a6"/><stop offset=".55" stop-color="#b9d3dc"/><stop offset="1" stop-color="#7fb2cf"/></linearGradient>
         <linearGradient id="zs2-schirm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f6f9a"/><stop offset="1" stop-color="#0b3648"/></linearGradient></defs>
       <rect width="320" height="160" fill="url(#zs2-himmel)"/>
@@ -1524,8 +1524,9 @@
     speichern(); tempoSetzen(1); zeichnen();
     window.__erzweltNebel?.zeichnen();
     setTimeout(() => window.__erzweltNebel?.europaZeigen(), 50);
-    // Erst jetzt beginnt die Rohstoff-Firma: dazu das Rohstoff-Intro (einmal pro Gerät)
-    if (typeof firmaIntroZeigen === "function") setTimeout(firmaIntroZeigen, 400);
+    // Kein eigenes Firma-Intro nach dem Zeitsprung: die Zeitsprung-Karte hat es schon erklärt (das Intro bleibt
+    // über «Intro erneut ansehen» erreichbar)
+    try { metaLaden(); META.bilderIntroGesehen = true; metaSpeichern(); } catch (e) {}
   }
 
   /* ---------- Dorf besuchen (zwischen den Zeiten) ----------
@@ -1806,6 +1807,8 @@
     .sd-zs-glanz{animation:sdZsGlanz 2.4s ease-in-out infinite;animation-play-state:var(--bewegung,running)}
     @keyframes sdZsGlanz{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
     .sd-zs-karte p{line-height:1.5;font-weight:600;margin:0 0 14px}
+    @media (max-height:780px){.sd-zs-bild{height:120px}.sd-zs-karte h2{font-size:1.3em}}
+    @media (max-height:900px){.sd-zs-karte{padding:16px 18px}.sd-zs-bild{width:calc(100% + 36px);margin:-16px -18px 10px}.sd-zs-karte h2{margin:2px 0 6px}.sd-zs-karte p{line-height:1.4;margin-bottom:10px}}
     .sd-zs-karte p.sd-vergleich{text-align:left}
     .sd-zs-karte p.sd-hort{display:flex;gap:8px;align-items:center;text-align:left;background:#fff3d6;border-radius:12px;padding:8px 10px}
     .sd-zs-karte p.sd-hort svg{width:30px;height:30px;flex:none}

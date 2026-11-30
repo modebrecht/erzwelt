@@ -12,25 +12,6 @@ const outputPath = path.join(root, offline ? "artifacts/erzwelt-offline.html" : 
 
 const source = await readFile(corePath, "utf8");
 const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
-if (!Array.isArray(manifest.introBilder) || manifest.introBilder.length !== 4) {
-  throw new Error("Für das Intro müssen genau vier Bilder deklariert sein");
-}
-const introBundle = JSON.parse(await readFile(path.join(root, "assets/intro/bilder.json"), "utf8"));
-const introBilder = await Promise.all(manifest.introBilder.map(async ({datei, alt, text}) => {
-  if (!/^assets\/intro\/[a-z0-9-]+\.png$/.test(datei) || ![alt, text].every(s => typeof s === "string" && s.trim())) {
-    throw new Error("Ungültiger Intro-Bildeintrag");
-  }
-  const png = await readFile(path.join(root, datei));
-  if (png.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a" ||
-      png.readUInt32BE(16) !== 1672 || png.readUInt32BE(20) !== 941) {
-    throw new Error("Unerwartetes Bildformat: " + datei);
-  }
-  const {src, hintergrund} = introBundle[datei] ?? {};
-  if (![src, hintergrund].every(url => typeof url === "string" && url.startsWith("data:image/webp;base64,"))) {
-    throw new Error("Intro-WebP fehlt im Bündel: " + datei);
-  }
-  return {src:offline ? "data:image/png;base64," + png.toString("base64") : "./" + datei, hintergrund, alt, text};
-}));
 const sourceRedirect = '<meta data-erzwelt-source-redirect http-equiv="refresh" content="0;url=./index.html">';
 const inertCoreScript = '<script type="text/plain" data-erzwelt-core>';
 if (source.split(sourceRedirect).length !== 2 || source.split(inertCoreScript).length !== 2) {
@@ -104,8 +85,8 @@ const banner = [
   ""
 ].join("\n");
 
-const introDaten = `<script type="application/json" id="erzwelt-intro-bilder">${JSON.stringify(introBilder).replaceAll("<", "\\u003c")}</script>\n`;
-const standalone = banner + core.replace("</body>", introDaten + blocks.join("") + "</body>");
+// Intro-Bilder sind eigene SVGs (firma-intro-bilder.js, geschichte-bilder.js) und stecken als Patch im Paket
+const standalone = banner + core.replace("</body>", blocks.join("") + "</body>");
 
 // Packaging gates: the generated file must contain every patch exactly once,
 // in manifest order, and must not depend on the old HTTP loader at runtime.
@@ -206,4 +187,4 @@ console.log(`Generated ${path.relative(root, outputPath)} with ${entries.length}
 console.log(`JavaScript syntax passed: ${coreScripts.length} core script(s) + ${entries.length} patch scripts + ${bootstrapScripts.length} bootstrap script(s).`);
 console.log(`Packed standalone: ${Buffer.byteLength(standalone, "utf8")} bytes -> ${Buffer.byteLength(bootstrap, "utf8")} bytes.`);
 console.log("Standalone verification passed: lossless payload, no external scripts, patch order exact.");
-console.log(offline ? "Intro: four original PNGs embedded." : "Intro: four WebP images in one on-demand bundle.");
+console.log("Intro: Dorfgeschichte (3 Bilder) und Firma (3 SVG) im Paket, keine externen Bilder.");

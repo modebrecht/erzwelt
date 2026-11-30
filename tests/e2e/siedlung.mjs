@@ -307,10 +307,9 @@ assert.match(await page.locator('.sd-hort').textContent(), /2 übrigen Barren.*1
 const kasseVor = await page.evaluate(() => S.kasse);
 assert.match(await page.locator('.sd-zeitsprung .sd-code-karte').textContent(), /GW4XR/);
 await page.locator('[data-sd-tun="gegenwart"]').click();
-// Erst jetzt kommt das Rohstoff-Intro (Firma); vorher sieht man nichts vom späteren Spiel
-await page.waitForFunction(() => document.getElementById('bilder-intro').open, null, {timeout:3000});
-await page.waitForFunction(() => /1 \/ 4/.test(document.querySelector('#bilder-intro .intro-zaehler').textContent), null, {timeout:8000});
-await page.locator('#bilder-intro .intro-sprung').evaluate(b => b.click());
+// Kein zweites Intro nach dem Zeitsprung (die Zeitsprung-Karte hat die Firma schon erklärt); es bleibt über «Intro erneut ansehen»
+await page.waitForTimeout(800);
+assert.equal(await page.evaluate(() => [document.getElementById('bilder-intro').open, META.bilderIntroGesehen]).then(x => x.join()), 'false,true');
 assert.deepEqual(await page.evaluate(k => [S.siedlung.hort, S.siedlung.barren, S.kasse - k >= 9000], kasseVor), [2, 0, true]);
 // Kapitel der Reihe nach: Gold ist offen (Eisen gelöst) und kostet CHF, Goldküste noch gesperrt
 const kap = await page.evaluate(() => { const G = __erzweltGeschichte, k = S.kasse;

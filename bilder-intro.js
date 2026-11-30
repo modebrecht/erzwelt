@@ -1,9 +1,7 @@
 "use strict";
 
-let introBilderBereit;
-
 async function introBildDekodieren(src){
-  const bild = new Image(1672, 941);
+  const bild = new Image(1600, 900);
   bild.className = "intro-bild";
   bild.decoding = "async";
   bild.src = src;
@@ -11,33 +9,21 @@ async function introBildDekodieren(src){
   catch { return null; }
 }
 
-function bilderIntroVorbereiten(){
-  if (!/^https?:$/.test(location.protocol)) return null;
-  introBilderBereit ??= fetch("./assets/intro/bilder.json")
-    .then(antwort => {
-      if (!antwort.ok) throw new Error(textVon("bilderintro.intro-bilder-nicht-verfuegbar"));
-      return antwort.json();
-    })
-    .then(bundle => Object.fromEntries(Object.entries(bundle).map(([datei, {src}]) => [
-      "./" + datei, introBildDekodieren(src)
-    ])))
-    .catch(() => null);
-  return introBilderBereit;
-}
-
 /* Geschichte zum Spielstart: drei Bilder aus dem eigenen 3D-Dorf (geschichte-bilder.js).
-   Das Rohstoff-Intro (vier Bilder) kommt erst beim Sprung in die Gegenwart. */
+   Intro der Firma (Gegenwart): drei eigene SVG-Bilder (firma-intro-bilder.js) – nur beim Direktstart in der
+   Gegenwart und über «Intro erneut ansehen»; nach dem Zeitsprung erklärt die Zeitsprung-Karte dasselbe. */
 function geschichteZeigen(gruendung = false){
   const bilder = window.GESCHICHTE_BILDER || [];
   if (!bilder.length){ if (gruendung) schwierigkeitZeigen(); return; }
   const folien = bilder.map((src, k) => ({src, hintergrund:"", alt:textVon("story.alt" + (k + 1)), text:textVon("story.text" + (k + 1))}));
   bilderIntroZeigen(gruendung, {folien, titel:textVon("story.titel"), merken:"geschichteGesehen", schluss:textVon("story.los")});
 }
-// Rohstoff-Intro beim Einstieg in die Gegenwart (einmal pro Gerät)
+const firmaFolien = () => (window.FIRMA_BILDER || []).map((src, k) => ({src, hintergrund:"", alt:textVon("firma.alt" + (k + 1)), text:textVon("firma.text" + (k + 1))}));
+// Intro der Firma beim Direktstart in der Gegenwart (einmal pro Gerät)
 function firmaIntroZeigen(){
   metaLaden();
-  if (META.bilderIntroGesehen) return;
-  bilderIntroZeigen(false, {schluss:textVon("intro.gruenden")});
+  if (META.bilderIntroGesehen || !firmaFolien().length) return;
+  bilderIntroZeigen(false, {folien:firmaFolien(), titel:textVon("firma.titel"), schluss:textVon("intro.gruenden")});
 }
 
 function bilderIntroZeigen(gruendung = false, opt = {}){
@@ -45,8 +31,8 @@ function bilderIntroZeigen(gruendung = false, opt = {}){
   if (dialog.open) return;
   // «Intro erneut ansehen» im Dorf: die Geschichte des Dorfs, nicht das Rohstoff-Intro der Firma
   if (!gruendung && !opt.folien && !opt.schluss && S?.siedlung && !S.siedlung.fertig && window.GESCHICHTE_BILDER?.length) return geschichteZeigen(false);
-  const folien = opt.folien || JSON.parse($("#erzwelt-intro-bilder").textContent);
-  const bilderBereit = opt.folien ? null : bilderIntroVorbereiten();
+  const folien = opt.folien || firmaFolien();
+  if (!folien.length) return;
   const vorherigerFokus = document.activeElement;
   const spiel = S, vorherTempo = tempo;
   let index = 0;
@@ -55,12 +41,12 @@ function bilderIntroZeigen(gruendung = false, opt = {}){
   let wechselt = false;
 
   tempoSetzen(0);
-  dialog.classList.toggle("geschichte", !!opt.folien);
+  dialog.classList.toggle("geschichte", !!opt.folien && opt.titel === textVon("story.titel"));
   dialog.innerHTML = `
     <div class="intro-innen">
-      <header><h2 id="bilder-intro-titel">${opt.titel || textVon("intro.titel")}</h2><span class="intro-zaehler" aria-live="polite"></span>
+      <header><h2 id="bilder-intro-titel">${opt.titel || textVon("firma.titel")}</h2><span class="intro-zaehler" aria-live="polite"></span>
         <button type="button" class="intro-sprung">${textVon("intro.ueberspringen")}</button></header>
-      <img class="intro-bild" width="1672" height="941" decoding="async">
+      <img class="intro-bild" width="1600" height="900" decoding="async">
       <p class="intro-text" aria-live="polite">${textVon("intro.laedt")}</p>
       <div class="intro-punkte" aria-hidden="true">${folien.map(() => "<span></span>").join("")}</div>
       <nav aria-label="${textVon("intro.navigation")}">
@@ -81,9 +67,7 @@ function bilderIntroZeigen(gruendung = false, opt = {}){
   async function folienwechsel(nach){
     wechselt = true;
     const {src, hintergrund, alt, text} = folien[nach];
-    const bereit = await bilderBereit;
-    if (!aktiv) return;
-    const geladen = await bereit?.[src] ?? await introBildDekodieren(src);
+    const geladen = await introBildDekodieren(src);
     if (!aktiv) return;
     const hatteFokus = document.activeElement === zurueck;
     const ersteFolie = weiter.disabled;
@@ -95,7 +79,7 @@ function bilderIntroZeigen(gruendung = false, opt = {}){
       bild = geladen;
     } else {
       bild.remove();
-      bild = Object.assign(new Image(1672, 941), {className:"intro-bild", alt});
+      bild = Object.assign(new Image(1600, 900), {className:"intro-bild", alt});
       begleittext.before(bild);
     }
     dialog.style.setProperty("--intro-bg", hintergrund ? `url("${hintergrund}")` : "radial-gradient(120% 90% at 50% 30%,#2f6d4a,#123a30 60%,#0b2620)");

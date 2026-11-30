@@ -41,6 +41,11 @@ Probleme dabei:
 - Zeitsprung-Karte: 122 Wörter, der Knopf «Los geht’s» liegt **unter dem Bildrand** (scrollen nötig).
 - Herkunft/Lizenz der 4 Intro-Bilder steht nicht in `SOURCES.md`.
 
+**Umgesetzt (30.11., 16 Uhr):** Nach dem Zeitsprung kommt kein Intro mehr – nur noch Fragen → Zeitreise → gekürzte
+Zeitsprung-Karte → Europa. Das alte KI-Intro ist ganz entfernt. Beim Direktstart in der Gegenwart (Code) und bei
+«Intro erneut ansehen» zeigt das Spiel drei eigene SVG-Bilder: Rohstoffe aus aller Welt → Mine, Raffinerie,
+Fabrik, Produkt → Schiff ab Hamburg.
+
 ### Neues Intro für die Gegenwart oder das alte übernehmen?
 | Variante | Aufwand | Wirkung |
 |---|---|---|
@@ -54,23 +59,23 @@ kürzer und ruhiger; C ist schöner, aber kein Blocker. Das alte Intro bleibt bi
 ## Checkliste vor dem Merge
 
 ### Muss
-- [ ] **Entscheid Intro** (A/B/C, siehe oben) – und umsetzen, falls B
-- [ ] **Zeitsprung-Karte kürzen**: Knopf ohne Scrollen sichtbar (360 und 390 px)
+- [x] **Entscheid Intro** (30.11., Matty): altes KI-Intro ganz weg; nach dem Zeitsprung kein Intro; Direktstart Gegenwart und «Intro erneut ansehen» mit 3 eigenen SVG-Bildern (`firma-intro-bilder.js`)
+- [x] **Zeitsprung-Karte gekürzt** (122 → 92 Wörter, Bild bei kleinen Höhen niedriger): Knopf ohne Scrollen sichtbar auf 360×740 und 390×844
 - [ ] **Test auf einem echten Schulgerät** (älteres Tablet/Chromebook/Handy): 3D flüssig oder sauberer Wechsel auf 2D? Bisher nur Galaxy S23 (120 fps) und Software-Grafik gemessen
-- [ ] **Alter Spielstand von `main`** (nur Gegenwart, ohne Dorf) importieren: läuft weiter ohne Nebel, nichts geht verloren
+- [x] **Alter Spielstand von `main`** geprüft (30.11.): Spielstand aus dem main-Build (Tag 16, Kasse) im neuen Build fortgesetzt – gleicher Tag und gleiche Kasse, ohne Dorf und ohne Nebel, läuft weiter, keine Fehler
 - [ ] **Pull Request** `dorf-3d` → `main` öffnen: dort läuft die CI (E2E-Audit läuft nur auf `dev`/`main` und PRs). Merge erst bei grünem Haken
-- [ ] **README** nachführen: steht noch «Beim ersten neuen Spiel zeigt Erzwelt vier Originalbilder vor der Schwierigkeitswahl» – stimmt nicht mehr (Dorfgeschichte, Rohstoff-Intro erst in der Gegenwart)
+- [x] **README** nachgeführt (Dorfgeschichte, Übergang, Firma-Intro als SVG, keine KI-Bilder)
 - [ ] **Zeitpunkt**: nicht während einer laufenden Unterrichtsreihe mergen (neue Aufgaben, andere Abläufe; alte Spielstände bleiben gültig)
 
 ### Soll
-- [ ] Herkunft/Lizenz der 4 alten Intro-Bilder in `SOURCES.md` (oder Bilder ersetzen, Variante C)
+- [x] Alte Intro-Bilder entfernt (Lizenzfrage erledigt), Bündel-Skript und Build-Einbettung weg
 - [ ] Bronzezeit einmal ganz von Hand durchspielen (Code BZ7KQ, Einfach) mit den neuen Hinweisen bei Stillstand
 - [ ] Lehrer-Info (`docs/LEHRPERSONEN.md`): Ablauf mit den neuen Aufgaben (Holzlager, Speicher, Verbessern) und Übergang ergänzen
 - [ ] Dorfbesuch «heute» ist nur 2D – kurz ansehen, ob der Wechsel 3D → 2D beim Besuch nicht irritiert
 - [ ] Branch `gamification` nach dem Merge löschen (steckt vollständig in `dorf-3d`)
 
 ### Kann (nach dem Merge)
-- [ ] Variante C: neues Gegenwart-Intro im Spielstil
+- [x] Variante C umgesetzt als SVG (statt Aufnahme)
 - [ ] Schilf am Ufer feiner (heute dünne Kegel)
 - [ ] Dorfbesuch «heute» in 3D (Kirche, Häuser mit Ziegeldach, Museum)
 - [ ] Klassen-Code (gleiche Karte für alle, Vergleich an der Wandtafel)
