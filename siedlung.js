@@ -28,7 +28,8 @@
   const MIT_PERSON = ["brunnen", "feld", "jaeger", "stall", "holzfaeller", "mine", "ofen", "handel", "steg"];
   const WERTE = {
     start:{holz:15, wasser:15, nahrung:15, leute:3},
-    kosten:{huette:20, brunnen:12, feld:15, jaeger:12, stall:25, holzfaeller:25, lager:15, speicher:20, raeucher:25, mine:30, ofen:25, handel:20, steg:18},
+    // Baukosten in Holz (30.11.: verdoppelt – eine Epoche darf 20–30 Minuten dauern, Holz soll knapp sein)
+    kosten:{huette:40, brunnen:24, feld:30, jaeger:24, stall:50, holzfaeller:50, lager:30, speicher:40, raeucher:50, mine:60, ofen:50, handel:40, steg:36},
     lagerBasis:60, lagerPlus:100,
     arbeit:{w:14, d:22}, ertrag:{w:8, d:13}, proBaum:2,
     brunnen:.55, brunnenBach:1.5, feld:.45, holzfaellerArbeit:.6,
@@ -84,9 +85,9 @@
   const STUFEN = {
     // vorrat: sicher gelagert ohne Speicher · verderb: Faktor fürs Verderben · einladen: Nahrung für die erste Einladung
     // kunde: Kundschafter (Nahrung, Sekunden unterwegs, Felder) · bruecke: Holz · wald: Felder, die im Frühling nachwachsen
-    einfach:{start:25, verbrauch:.7, wachsenS:20, winter:1.5, vorrat:40, verderb:.5, einladen:15, kunde:{n:5, s:3, felder:4}, bruecke:10, wald:3},
-    mittel:{start:15, verbrauch:1, wachsenS:25, winter:2, vorrat:30, verderb:1, einladen:20, kunde:{n:10, s:5, felder:3}, bruecke:15, wald:2},
-    schwer:{start:10, verbrauch:1.25, wachsenS:30, winter:3, vorrat:20, verderb:1.5, einladen:25, kunde:{n:15, s:8, felder:3}, bruecke:20, wald:1}
+    einfach:{start:25, verbrauch:.7, wachsenS:20, winter:1.5, vorrat:40, verderb:.5, einladen:15, kunde:{n:5, s:3, felder:4}, bruecke:20, wald:3},
+    mittel:{start:15, verbrauch:1, wachsenS:25, winter:2, vorrat:30, verderb:1, einladen:20, kunde:{n:10, s:5, felder:3}, bruecke:30, wald:2},
+    schwer:{start:10, verbrauch:1.25, wachsenS:30, winter:3, vorrat:20, verderb:1.5, einladen:25, kunde:{n:15, s:8, felder:3}, bruecke:40, wald:1}
   };
   const stufe = () => STUFEN[typeof S !== "undefined" && S && S.schwierigkeit] || STUFEN.mittel;
   const t = (k, w) => textVon("siedlung." + k, w);
@@ -612,7 +613,7 @@
       <div class="sd-werte sd-metall" hidden>${["erz", "kupfer", "zinn", "bronze", "barren"].map(k =>
           `<span class="sd-wert sd-${k}" title="${t(k)}">${IKON[k]}<b data-sd="${k}">0</b></span>`).join("")}</div>
       <section class="sd-aufgabe" aria-live="polite"></section>
-      <div class="sd-brett"><div class="sd-meldung" role="status" hidden></div><div class="sd-leiste"><div class="sd-jahreszeit" hidden></div><div class="sd-ort"></div></div><svg class="sd-leben" aria-hidden="true"></svg><svg class="sd-feldkarte" viewBox="0 0 ${(W3 * (SP + .5)).toFixed(1)} ${(1.5 * R * (ZE - 1) + 2 * R).toFixed(1)}" role="img" aria-label="${t("titel")}"></svg></div>
+      <div class="sd-brett"><div class="sd-meldung" role="status" data-sd-tun="verlauf" hidden></div><div class="sd-leiste"><div class="sd-jahreszeit" hidden></div><div class="sd-ort"></div><button type="button" class="sd-verlauf-knopf" data-sd-tun="verlauf" aria-label="${t("verlauf-knopf")}" title="${t("verlauf-knopf")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 1-6.4 2.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3.5 3.5v5h5M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="sd-verlauf-zahl">0</b></button></div><div class="sd-verlauf" role="dialog" aria-modal="true" hidden></div><svg class="sd-leben" aria-hidden="true"></svg><svg class="sd-feldkarte" viewBox="0 0 ${(W3 * (SP + .5)).toFixed(1)} ${(1.5 * R * (ZE - 1) + 2 * R).toFixed(1)}" role="img" aria-label="${t("titel")}"></svg></div>
       <section class="sd-panel"></section>
       <div class="sd-zeitsprung" hidden></div>`;
     document.getElementById("spiel").append(ebene);
@@ -637,6 +638,7 @@
       const b = e.target.closest("[data-sd-tun]");
       if (b && !b.disabled) tun(b.dataset.sdTun, b.dataset.wert);
     });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && !ebene.querySelector(".sd-verlauf").hidden) verlaufZeigen(false); });
     return ebene;
   }
 
@@ -988,9 +990,12 @@
     if (meldeSchlange.length){ const [text, art] = meldeSchlange.shift(); meldungZeigen(text, art); }
     else m.hidden = true;
   }
-  const meldeLog = [];   // die letzten Meldungen (auch wartende) – für Tests und Rückblick
+  const meldeLog = [];   // die letzten Meldungen (auch wartende) – für Tests
+  // Verlauf: alle Meldungen dieser Sitzung (neueste zuerst, max. 40) – auch die, die in der Warteschlange weggefallen sind
+  const verlauf = [];
   function melden(text, art = ""){
     meldeLog.push(text); if (meldeLog.length > 8) meldeLog.shift();
+    if (verlauf[0]?.text !== text){ verlauf.unshift({text, art, wann:performance.now()}); if (verlauf.length > 40) verlauf.pop(); verlaufZahl(); }
     const m = ebene.querySelector(".sd-meldung");
     const offen = !m.hidden && performance.now() - meldungSeit < meldeMin(m.textContent.length);
     if (!m.hidden && m.textContent === text) return;
@@ -1001,6 +1006,18 @@
     if (meldeSchlange.length > 3){ const alt = meldeSchlange.findIndex(([, a]) => a !== "warn"); meldeSchlange.splice(alt >= 0 ? alt : 0, 1); }
     clearTimeout(meldungUhr);
     meldungUhr = setTimeout(meldungWeiter, Math.max(0, meldeMin(m.textContent.length) - (performance.now() - meldungSeit)));
+  }
+
+  function verlaufZahl(){ const b = ebene?.querySelector(".sd-verlauf-zahl"); if (b) b.textContent = String(verlauf.length); }
+  function verlaufZeigen(auf){
+    const v = ebene.querySelector(".sd-verlauf");
+    if (!auf){ v.hidden = true; return; }
+    const jetzt = performance.now(), wann = ms => { const min = Math.floor((jetzt - ms) / 60000); return min < 1 ? t("verlauf-jetzt") : t("verlauf-min", {n:min}); };
+    v.innerHTML = `<div class="sd-verlauf-kopf"><h3>${t("verlauf-titel")}</h3><button type="button" class="sd-zu" data-sd-tun="verlauf-zu" aria-label="${t("schliessen")}">×</button></div>`
+      + (verlauf.length ? `<ol>${verlauf.map(e => `<li class="${e.art}"><small>${wann(e.wann)}</small>${e.text.replace(/[&<>]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;"})[c])}</li>`).join("")}</ol>`
+        : `<p class="sd-klein">${t("verlauf-leer")}</p>`);
+    v.hidden = false;
+    v.querySelector(".sd-zu").focus({preventScroll:true});
   }
 
   /* ---------- Handeln ---------- */
@@ -1015,6 +1032,7 @@
     alles();
   }
   function tun(was, wert){
+    if (was === "verlauf" || was === "verlauf-zu"){ verlaufZeigen(was === "verlauf"); return; }
     const z = Z();
     if (was === "abwaehlen"){ auswahl = -1; abbauFrage = -1; alles(); return; }
     if (was === "bruecke"){
@@ -1343,7 +1361,8 @@
   }
 
   function pausiert(){ return document.visibilityState !== "visible" || !document.getElementById("einst")?.hidden ||
-    !document.getElementById("lupe")?.hidden || !document.getElementById("schleier")?.hidden || !ebene.querySelector(".sd-zeitsprung").hidden; }
+    !document.getElementById("lupe")?.hidden || !document.getElementById("schleier")?.hidden || !ebene.querySelector(".sd-zeitsprung").hidden
+    || !ebene.querySelector(".sd-verlauf").hidden; }   // beim Lesen im Verlauf steht die Zeit still
   /* Geräusche: Ereignisse (Bauen, Fällen, Jagd …) und Umgebung (Feuer, Vögel/Wind, Schafe, Mine).
      Nur wenn das Dorf sichtbar läuft; im 3D-Dorf kommt das Hacken im Takt der Figuren aus dorf-3d.js. */
   function ton(art, abstand = .25){
@@ -1383,6 +1402,7 @@
   function starten(ab){
     S.siedlung = neu();
     if (ab === "bronzezeit") bronzezeitDorf();
+    verlauf.length = 0; verlaufZahl(); if (ebene) verlaufZeigen(false);
     auswahl = -1; warnung = {}; gezeichnet = ""; panelStand = ""; aufgabeStand = ""; lebenStand = "";
     tempoSetzen(0); speichern();
     ebeneBauen(); nameZeigen();
@@ -1847,6 +1867,22 @@
     .sd-meldung{position:absolute;left:4px;right:4px;top:4px;z-index:3;padding:9px 12px;border-radius:12px;
       background:#0b3648f2;color:#fff;font-weight:700;border-left:5px solid #f5b73d;box-shadow:0 4px 12px #0005;font-size:calc(14px*var(--fs,1))}
     .sd-meldung.gut{border-left-color:#2fbe7e}
+    .sd-meldung{cursor:pointer;pointer-events:auto}
+    .sd-verlauf-knopf{margin-left:auto;pointer-events:auto;display:flex;align-items:center;gap:4px;min-height:30px;padding:0 10px 0 8px;border:0;border-radius:999px;
+      background:#0b231bcc;color:#fff;font:inherit;font-weight:800;font-size:calc(12px*var(--fs,1))}
+    .sd-verlauf-knopf svg{width:15px;height:15px}
+    .sd-verlauf-knopf ~ .sd-grafik{margin-left:0!important}
+    .sd-verlauf{position:absolute;left:6px;right:6px;top:6px;bottom:50px;z-index:6;display:flex;flex-direction:column;border-radius:14px;background:#fffaf0;color:#192f36;box-shadow:0 6px 24px #0007;overflow:hidden}
+    .sd-verlauf[hidden]{display:none}
+    .sd-verlauf-kopf{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 6px 12px;border-bottom:1px solid #eadfca}
+    .sd-verlauf-kopf h3{margin:0;font-size:calc(16px*var(--fs,1))}
+    .sd-verlauf-kopf .sd-zu{position:static}
+    .sd-verlauf ol{list-style:none;margin:0;padding:6px 10px 10px;overflow-y:auto;display:grid;gap:6px}
+    .sd-verlauf li{padding:6px 9px;border-radius:9px;background:#fff;border-left:4px solid #f5b73d;font-weight:700;font-size:calc(13.5px*var(--fs,1));line-height:1.3}
+    .sd-verlauf li.gut{border-left-color:#2fbe7e}
+    .sd-verlauf li.warn{border-left-color:#e2553f}
+    .sd-verlauf li small{display:block;font-weight:700;color:#7a6a55;font-size:calc(11px*var(--fs,1))}
+    .sd-verlauf > p{padding:12px}
     .sd-meldung.gut{top:auto;bottom:46px;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);border-left:0;border-radius:999px;
       padding:7px 14px 7px 10px;background:#fffaf0f2;color:#1d5a30;box-shadow:0 4px 14px #0004;display:flex;align-items:center;gap:6px;animation:sd-toast .35s ease-out}
     .sd-meldung.warn{background:#7d2620f2;border-left-color:#ffb4ad}

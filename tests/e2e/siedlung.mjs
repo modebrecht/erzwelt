@@ -86,19 +86,20 @@ assert.ok(await page.evaluate(n => S.siedlung.nahrung >= n + 7.9, nahrungVor), '
 // Fällen: erst hinlaufen (Wegzeit nach Abstand), dann höchstens 2 Leute pro Baum
 const faell = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung;
   const w = [...Array(A.N).keys()].find(i => 'wd'.includes(z.typ[i]) && A.nachbarn(i).some(j => A.erreicht().has(j)) && !z.liste.includes(i));
-  const leute = z.leute, vorrat = [z.holz, z.wasser, z.nahrung]; z.leute = 9;
+  const leute = z.leute, vorrat = [z.holz, z.wasser, z.nahrung], liste = z.liste; z.leute = 9; z.liste = []; delete z.arbeit[w];
   A.tun('faellen', w); A.schritt(.5); const nachHalb = z.arbeit[w] || 0;
-  A.schritt(1.5 + 1.6 * A.abstand(w, A.START)); const nachWeg = z.arbeit[w] || 0; A.schritt(1); const proS = (z.arbeit[w] || 0) - nachWeg;
-  const frei = A.zustand3d().frei; A.tun('faellen', w); z.leute = leute; [z.holz, z.wasser, z.nahrung] = vorrat;
+  A.schritt(1.5 + 1.6 * A.abstand(w, A.START)); const nachWeg = z.arbeit[w] || 0;
+  z.arbeit[w] = 0; A.schritt(1); const proS = z.arbeit[w] || 0;
+  const frei = A.zustand3d().frei; if (z.liste.includes(w)) A.tun('faellen', w); z.liste = liste; z.leute = leute; [z.holz, z.wasser, z.nahrung] = vorrat;
   return {nachHalb, nachWeg, proS, frei}; });
 assert.equal(faell.nachHalb, 0, 'Am Anfang laufen die Leute noch zum Baum');
 assert.ok(faell.nachWeg > 0, 'Dann wird gehackt');
-assert.ok(faell.frei < 2 || faell.proS <= 2 * 1.5 + 1e-9, 'Höchstens 2 Leute pro Baum');
+assert.ok(faell.frei >= 3 && faell.proS > 0 && faell.proS <= 2 * 1.5 + 1e-9, 'Höchstens 2 Leute pro Baum');
 // Holzlager: am Feuer 60 Platz, jedes Lager +100; mehr Holz verfällt
 const lager = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.holz = 100;
   const i = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); A.feldTippen(i); A.tun('bauen', 'lager');
   return {holz:z.holz, anzeige:document.querySelector('[data-sd="holz"]').textContent}; });
-assert.equal(lager.holz, 85);
+assert.equal(lager.holz, 100 - 30);   // Holzlager kostet 30 Holz
 await page.waitForFunction(() => document.querySelector('[data-sd="holz"]').textContent.endsWith('/160'));
 
 // Spielstand-Prüfung: gültig, und kaputte Werte werden abgelehnt
@@ -213,7 +214,7 @@ for (const g of ['ofen', 'handel']){
 // Bronze: 9 Kupfer + 1 Zinn → 10 Bronze (Ofen mischt selbst)
 const bronze = await page.evaluate(() => { const z = S.siedlung; z.leute = 30; z.kupfer = 9; z.zinn = 1; const vorher = z.bronze; __erzweltSiedlung.schritt(.01); return [z.bronze - vorher, z.kupfer, z.zinn]; });
 assert.equal(bronze[0], 10, 'Bronze aus 9 Kupfer + 1 Zinn');
-// Bach ist eine Grenze: Haselsträucher dahinter erst mit Brücke (Einfach: 10 Holz); Nüsse +15, dann wächst es nach
+// Bach ist eine Grenze: Haselsträucher dahinter erst mit Brücke (Einfach: 20 Holz); Nüsse +15, dann wächst es nach
 const hasel = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.holz = 300;
   const h = [...z.typ].map((c, i) => c === 'h' ? i : -1).filter(i => i >= 0);
   const nah = () => h.filter(i => A.nachbarn(i).some(j => A.erreicht().has(j)));
@@ -233,7 +234,7 @@ const hasel = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.sie
 assert.equal(hasel.h, 2);
 assert.equal(hasel.vorher, 0, 'Ohne Brücke kommt man nicht an die Haselsträucher');
 assert.ok(hasel.bruecken >= 1);
-assert.equal(hasel.kostenProBruecke, 10);
+assert.equal(hasel.kostenProBruecke, 20);
 assert.deepEqual([hasel.plus, hasel.nochmal], [15, true]);
 // Verbesserungen: Jäger → Pfeil und Bogen (+50 %, Vorschau vorher → nachher), dann Jagdhund stellt Wild von allein
 await page.evaluate(() => { const z = S.siedlung; z.holz = 300; z.nahrung = 100;
@@ -278,13 +279,13 @@ await page.evaluate(() => { const z = S.siedlung, t = [...z.typ];
 await page.waitForFunction(() => document.querySelector('.sd-brett use[href="#sd-pfahlbau"]'));
 assert.equal(await page.locator('.sd-jahreszeit .sd-feld').count(), 0, 'Spielfeld wird nicht ins Jahreszeit-Symbol gezeichnet');
 await page.evaluate(() => { delete S.siedlung.geb[window.__pfahl]; });
-// Abbauen: zweimal tippen, halbes Holz zurück (Stall 25 → 12), Person wird frei
+// Abbauen: zweimal tippen, halbes Holz zurück (Stall 50 → 25), Person wird frei
 const abbau = await page.evaluate(() => { const z = S.siedlung, A = __erzweltSiedlung;
   const i = +Object.keys(z.geb).find(k => z.geb[k] === 'stall'); z.holz = 50; const stellen = A.personal().stellen;
   A.tun('abwaehlen'); A.feldTippen(i);
   A.tun('abbauen'); const nochDa = z.geb[i] === 'stall'; A.tun('abbauen');
   return {nochDa, weg:!z.geb[i], holz:Math.round(z.holz), stellen:stellen - A.personal().stellen}; });
-assert.deepEqual(abbau, {nochDa:true, weg:true, holz:62, stellen:1});
+assert.deepEqual(abbau, {nochDa:true, weg:true, holz:75, stellen:1});
 await page.evaluate(() => __erzweltSiedlung.tun('abwaehlen'));
 
 await page.evaluate(() => { S.siedlung.bronze = 30; S.siedlung.bronzeGesamt = 30; });
