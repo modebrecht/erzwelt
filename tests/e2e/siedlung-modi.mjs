@@ -21,8 +21,8 @@ const dorf = await page.evaluate(() => { const z = S.siedlung, A = __erzweltSied
     schritt:A.aktuellerSchritt(), pruef:A.pruefen(JSON.parse(JSON.stringify(z))), meta:META.codes?.bronzezeit,
     bronze:__erzweltGeschichte.erreichbar('bronze'), eisen:__erzweltGeschichte.erreichbar('eisen'),
     verdirbt:z.nahrung > A.vorratSchutz()}; });
-assert.deepEqual(dorf, {epoche:2, start:2, leute:14, axt:2, huetten:3, schritt:'weg', pruef:true, meta:true, bronze:true, eisen:false, verdirbt:false});
-assert.equal(await page.locator('.sd-geb-bild[data-bild="blockhaus"], .sd-geb-bild[data-bild="pfahlbau"]').count(), 3);
+assert.deepEqual(dorf, {epoche:2, start:2, leute:14, axt:2, huetten:2, schritt:'weg', pruef:true, meta:true, bronze:true, eisen:false, verdirbt:false});
+assert.equal(await page.locator('.sd-geb-bild[data-bild="blockhaus"], .sd-geb-bild[data-bild="pfahlbau"]').count(), 2);
 assert.equal(await page.locator('.sd-metall').isVisible(), true);
 // Metall-Zähler kommen nacheinander: bei «Weg zum Erz» nur Erz, Kupfer/Zinn/Bronze/Barren erst mit ihrer Aufgabe
 assert.deepEqual(await page.evaluate(() => ['erz', 'kupfer', 'zinn', 'bronze', 'barren'].map(k => !document.querySelector('.sd-metall .sd-' + k).hidden)), [true, false, false, false, false]);

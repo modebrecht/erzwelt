@@ -152,7 +152,7 @@ assert.match(fruehling.text, /junge Bäume/);
 await page.evaluate(() => { const z = S.siedlung; for (const [i, g] of Object.entries(z.geb)) if (['huette', 'feld'].includes(g)) delete z.geb[i]; z.jahr = 0; });
 assert.ok(feldWinter[1] > feldWinter[0], 'Im Sommer liefert das Feld, im Winter nicht');
 
-// Dorf bis 20 Leute (Zeit vorspulen), dann Ötzi-Kapitel aus der Aufgabe öffnen und richtig beantworten
+// Dorf bis zum Ziel (13 Leute; Zeit vorspulen), dann Ötzi-Kapitel aus der Aufgabe öffnen und richtig beantworten
 // (dazwischen die Aufgaben Holzlager, Speicher, Brunnen verbessern – je ein neues Element)
 await page.evaluate(() => { const z = S.siedlung; z.maxLeute = 20; z.axt = 1; z.upg = Object.assign(z.upg || {}, {eimer:true});
   for (const g of ['feld', 'huette', 'holzfaeller', 'lager', 'speicher']){ const A = __erzweltSiedlung;
@@ -299,10 +299,10 @@ assert.equal(await page.evaluate(() => S.siedlung.axt), 3);
 await page.evaluate(() => { S.siedlung.bronze = 30; });
 await page.locator('.sd-aufgabe [data-sd-tun="barren"]').click();
 assert.deepEqual(await page.evaluate(() => [S.siedlung.barren, S.siedlung.bronze]), [1, 25]);
-// Danach wächst das Bronzezeit-Dorf auf 40 Leute (Blockhaus: 8 Plätze), erst dann kommt das Kapitel
+// Danach wächst das Bronzezeit-Dorf auf 27 Leute (Blockhaus: 8 Plätze), erst dann kommt das Kapitel
 await page.waitForFunction(() => __erzweltSiedlung.aktuellerSchritt() === 'wachsen2');
-assert.match(await page.locator('.sd-aufgabe').textContent(), /40 Leute.*Platz für 8/s);
-await page.evaluate(() => { S.siedlung.maxLeute = 40; });
+assert.match(await page.locator('.sd-aufgabe').textContent(), /27 Leute.*Platz für 8/s);
+await page.evaluate(() => { S.siedlung.maxLeute = 27; });
 await page.locator('.sd-aufgabe [data-geschichte="bronze"]').click();
 assert.equal(await page.locator('[data-gs-antwort="bronze"]').count(), 0, 'Gesperrt: erst bezahlen');
 await page.locator('[data-gs-kaufen="bronze"]').click();

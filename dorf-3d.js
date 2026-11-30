@@ -366,32 +366,45 @@
     g.userData.flammen = [fl, f2, licht, f1, f3, zungen];
     return g;
   }
-  function brunnen(){
+  // Brunnen wie in der Jungsteinzeit (z. B. Kückhoven, um 5100 v. Chr.): ein Schacht, mit Holz ausgekleidet –
+  // ein Kasten aus übereinander gelegten, an den Ecken überkreuzten Stämmen. Ohne Kurbel, Dach und Fass mit Reifen
+  // (die kamen viel später). Wasser schöpft man mit einem Tonkrug; mit «Eimer und Seil» hängt ein Rindeneimer
+  // am Seil über einer Querstange auf zwei Astgabeln.
+  function brunnen(art = ""){
     const g = new THREE.Group(), r = zufall(11);
-    // nasser Boden rund um den Brunnen
-    const nass = zyl(.32, .32, .004, 14, mat.fleck); nass.position.y = .002; nass.scale.z = .9; g.add(nass);
-    // Steinkranz in drei Lagen, versetzt, verschiedene Grössen
-    for (let lage = 0; lage < 3; lage++) for (let k = 0; k < 12; k++){
-      const a = (k + lage * .5) / 12 * Math.PI * 2, gr = .055 + r() * .02, st = new THREE.Mesh(new THREE.DodecahedronGeometry(gr, 0), (k + lage) % 3 ? mat.stein : mat.steinDunkel);
-      st.position.set(Math.cos(a) * .22, .045 + lage * .07, Math.sin(a) * .22); st.scale.set(1.15, .72, 1); st.rotation.set(r() * .4, a, 0); st.castShadow = true; g.add(st); }
-    const kante = new THREE.Mesh(new THREE.TorusGeometry(.215, .025, 4, 14), mat.holz); kante.rotation.x = Math.PI / 2; kante.position.y = .22; g.add(kante);
-    const w = zyl(.17, .17, .02, 14, mat.wasser); w.position.y = .15; g.add(w);
-    // Gestell: zwei Pfosten, Welle mit Seil und Kurbel, Eimer hängt über dem Wasser
-    for (const x of [-.28, .28]) pfosten(g, x, 0, .56, .028);
-    const welle = zyl(.032, .032, .6, 8, mat.holz); welle.rotation.z = Math.PI / 2; welle.position.y = .45; g.add(welle);
-    for (let k = 0; k < 5; k++){ const wick = zyl(.04, .04, .018, 8, mat.stoff); wick.rotation.z = Math.PI / 2; wick.position.set(-.06 + k * .022, .45, 0); g.add(wick); }
-    const kurbel = box(.02, .11, .02, mat.stamm); kurbel.position.set(.33, .41, 0); g.add(kurbel);
-    const griff = zyl(.01, .01, .07, 4, mat.stamm); griff.rotation.z = Math.PI / 2; griff.position.set(.355, .36, 0); g.add(griff);
-    const seil = zyl(.005, .005, .15, 4, mat.stoff); seil.position.set(0, .37, .04); g.add(seil);
-    const eimer = zyl(.05, .04, .08, 9, mat.holz); eimer.position.set(0, .26, .04); g.add(eimer);
-    for (const y of [.235, .285]){ const reif = new THREE.Mesh(new THREE.TorusGeometry(.047, .006, 3, 10), mat.stamm); reif.rotation.x = Math.PI / 2; reif.position.set(0, y, .04); g.add(reif); }
-    // Satteldach mit Stroh (wie die Hütten), quer zur Welle
-    const d = strohdach(.5, .72, .24, mat.dach, mat.dachDunkel); d.position.y = .56; d.rotation.y = Math.PI / 2; g.add(d);
-    // Holztrog zum Tränken und Schöpfkelle
-    const trog = box(.3, .07, .11, mat.holz); trog.position.set(.12, .035, .36); trog.rotation.y = -.25; g.add(trog);
-    const trogW = box(.26, .01, .07, mat.wasser); trogW.position.set(.12, .072, .36); trogW.rotation.y = -.25; g.add(trogW);
-    const kelle = zyl(.008, .008, .2, 4, mat.stamm); kelle.position.set(-.3, .1, .3); kelle.rotation.set(.2, 0, .9); g.add(kelle);
-    const schale = new THREE.Mesh(new THREE.SphereGeometry(.03, 6, 4, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mat.holz); schale.position.set(-.38, .03, .3); g.add(schale);
+    const nass = zyl(.34, .34, .004, 14, mat.fleck); nass.position.y = .002; nass.scale.z = .9; g.add(nass);
+    // Holzkasten: 5 Lagen, je zwei Stämme pro Richtung, Enden stehen über (Blockbau)
+    const halb = .19;
+    for (let lage = 0; lage < 5; lage++){
+      const y = .028 + lage * .043, querX = lage % 2 === 0;
+      for (const s2 of [-1, 1]){
+        const st = zyl(.028, .03, .5, 6, lage % 3 ? mat.stamm : mat.holz);
+        st.rotation.z = Math.PI / 2; if (!querX) st.rotation.y = Math.PI / 2;
+        st.position.set(querX ? (r() - .5) * .02 : s2 * halb, y, querX ? s2 * halb : (r() - .5) * .02); g.add(st);
+      }
+    }
+    // dunkler Schacht und Wasserspiegel tief unten
+    const schacht = box(.34, .02, .34, mat.erdeDunkel || mat.stamm); schacht.position.y = .2; g.add(schacht);
+    const w = box(.3, .012, .3, mat.wasser); w.position.y = .21; g.add(w);
+    // Tonkrug zum Schöpfen am Rand, Holzschale
+    const krug = new THREE.Mesh(new THREE.SphereGeometry(.05, 8, 6), mat.ofen); krug.scale.y = 1.25; krug.position.set(.3, .06, .14); krug.castShadow = true; g.add(krug);
+    const hals = zyl(.022, .03, .035, 7, mat.ofen); hals.position.set(.3, .13, .14); g.add(hals);
+    const schale = new THREE.Mesh(new THREE.SphereGeometry(.03, 6, 4, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mat.holz); schale.position.set(-.33, .03, .26); g.add(schale);
+    if (art.includes("+eimer")){
+      // zwei Astgabeln mit Querstange, Seil, Eimer aus Birkenrinde (genäht, ohne Reifen)
+      for (const x of [-.27, .27]){
+        pfosten(g, x, 0, .5, .024);
+        for (const s2 of [-1, 1]){ const ast = zyl(.012, .014, .1, 5, mat.stamm); ast.position.set(x + s2 * .025, .53, 0); ast.rotation.z = -s2 * .5; g.add(ast); }
+      }
+      const stange = zyl(.022, .022, .64, 7, mat.stamm); stange.rotation.z = Math.PI / 2; stange.position.y = .53; g.add(stange);
+      const seil = zyl(.005, .005, .2, 4, mat.stoff); seil.position.set(0, .42, 0); g.add(seil);
+      const eimer = zyl(.05, .042, .085, 9, mat.rinde); eimer.position.set(0, .29, 0); g.add(eimer);
+      const naht = box(.004, .085, .012, mat.stamm); naht.position.set(.05, .29, 0); g.add(naht);
+      const buegel = new THREE.Mesh(new THREE.TorusGeometry(.04, .004, 3, 8, Math.PI), mat.stamm); buegel.position.set(0, .33, 0); g.add(buegel);
+    }
+    // Trog zum Tränken: ausgehöhlter Stamm
+    const trog = zyl(.06, .06, .34, 8, mat.holz); trog.rotation.z = Math.PI / 2; trog.rotation.y = -.25; trog.position.set(.1, .05, .38); g.add(trog);
+    const trogW = box(.28, .01, .06, mat.wasser); trogW.position.set(.1, .1, .38); trogW.rotation.y = -.25; g.add(trogW);
     return g;
   }
   function feld(art = ""){
@@ -1079,7 +1092,7 @@
   function aufbauenAusZustand(){
     const s = A().zustand3d(), N = SP() * A().ZE;
     // nur neu aufbauen, wenn sich die Welt geändert hat (Auswahl und Fortschritt laufen pro Bild)
-    const schluessel = s.typ + JSON.stringify(s.geb) + s.sicht.size + "|" + s.epoche + "|" + (s.wild ? s.wild.i + s.wild.art : "") + "|" + (s.kunde ? s.kunde.ziel : "") + "|" + s.leute + "|" + (s.heute ? "|heute" : "") + (s.upg?.boot ? 1 : 0) + (s.upg?.rind ? 1 : 0) + (s.upg?.hund ? 1 : 0) + (s.upg?.pflug ? 1 : 0) + (s.upg?.feuersetzen ? 1 : 0) + (s.upg?.blasebalg ? 1 : 0) + (s.upg?.wagen ? 1 : 0);
+    const schluessel = s.typ + JSON.stringify(s.geb) + s.sicht.size + "|" + s.epoche + "|" + (s.wild ? s.wild.i + s.wild.art : "") + "|" + (s.kunde ? s.kunde.ziel : "") + "|" + s.leute + "|" + (s.heute ? "|heute" : "") + (s.upg?.boot ? 1 : 0) + (s.upg?.rind ? 1 : 0) + (s.upg?.hund ? 1 : 0) + (s.upg?.pflug ? 1 : 0) + (s.upg?.eimer ? 1 : 0) + (s.upg?.feuersetzen ? 1 : 0) + (s.upg?.blasebalg ? 1 : 0) + (s.upg?.wagen ? 1 : 0);
     if (schluessel === stand3d) return;
     stand3d = schluessel;
     // Gelände
@@ -1220,7 +1233,7 @@
     }
     // Gebäude (nur geänderte neu)
     const soll = new Map();
-    for (const [k, g] of Object.entries(s.geb)){ const i = +k; if (!s.sicht.has(i)) continue; soll.set(i, A().bild(i) + (g === "handel" && s.upg?.boot ? "+boot" : "") + (g === "stall" && s.upg?.rind ? "+rind" : "") + (g === "jaeger" && s.upg?.hund ? "+hund" : "") + (g === "feld" && s.upg?.pflug ? "+pflug" : "") + (g === "mine" && s.upg?.feuersetzen ? "+feuer" : "") + (g === "ofen" && s.upg?.blasebalg ? "+balg" : "") + (g === "handel" && s.upg?.wagen ? "+wagen" : "")); }
+    for (const [k, g] of Object.entries(s.geb)){ const i = +k; if (!s.sicht.has(i)) continue; soll.set(i, A().bild(i) + (g === "handel" && s.upg?.boot ? "+boot" : "") + (g === "stall" && s.upg?.rind ? "+rind" : "") + (g === "jaeger" && s.upg?.hund ? "+hund" : "") + (g === "feld" && s.upg?.pflug ? "+pflug" : "") + (g === "brunnen" && s.upg?.eimer ? "+eimer" : "") + (g === "mine" && s.upg?.feuersetzen ? "+feuer" : "") + (g === "ofen" && s.upg?.blasebalg ? "+balg" : "") + (g === "handel" && s.upg?.wagen ? "+wagen" : "")); }
     for (let i = 0; i < N; i++){ if (s.typ[i] === "h" && s.sicht.has(i) && !s.geb[i]) soll.set(i, "hasel"); }
     if (s.wild && s.sicht.has(s.wild.i)) soll.set(s.wild.i, "wild:" + s.wild.art + "|" + (soll.get(s.wild.i) || ""));
     for (const [i, e] of gebaut){ if (soll.get(i) !== e.art){ gebGruppe.remove(e.obj); gebaut.delete(i); } }

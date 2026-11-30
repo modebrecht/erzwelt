@@ -29,13 +29,13 @@
   const WERTE = {
     start:{holz:15, wasser:15, nahrung:15, leute:3},
     // Baukosten in Holz (30.11.: verdoppelt – eine Epoche darf 20–30 Minuten dauern, Holz soll knapp sein)
-    kosten:{huette:40, brunnen:24, feld:30, jaeger:24, stall:50, holzfaeller:50, lager:30, speicher:40, raeucher:50, mine:60, ofen:50, handel:40, steg:36},
+    kosten:{huette:30, brunnen:24, feld:30, jaeger:24, stall:50, holzfaeller:40, lager:30, speicher:40, raeucher:50, mine:60, ofen:50, handel:40, steg:36},
     lagerBasis:60, lagerPlus:100,
     arbeit:{w:14, d:22}, ertrag:{w:8, d:13}, proBaum:2,
     brunnen:.55, brunnenBach:1.5, feld:.45, holzfaellerArbeit:.6,
     verbrauch:{wasser:.12, nahrung:.10, feuer:.06},
-    // Hütte = Familienhaus (Jungsteinzeit 5–8 Leute), Blockhaus grösser; Ziel Steinzeit 20, Bronzezeit 40 Leute (Matty, 30.11.)
-    platzFeuer:3, platzHuette:5, platzBlockhaus:8, wachsenS:25, ziel:20, ziel2:40, max:999,
+    // Hütte = Familienhaus (Jungsteinzeit 5–8 Leute), Blockhaus grösser; Ziel Steinzeit 13 (Feuer 3 + 2 Hütten), Bronzezeit 27 Leute – je Epoche 12–16 min (Matty, 30.11.)
+    platzFeuer:3, platzHuette:5, platzBlockhaus:8, wachsenS:25, ziel:13, ziel2:27, max:999,
     axt:[1, 1.5, 2, 2.5, 3], axtKosten:[0, 30],
     // Epoche 2: Mine → Erz, Ofen: Erz + ½ Holz → Kupfer, 9 Kupfer + 1 Zinn → 10 Bronze, Händler: 2 Nahrung → 1 Zinn alle 6 s
     // Jäger: bis .55 Nahrung/s bei 6+ Waldfeldern im Umkreis 2; Wild alle ~35 s, 12 s sichtbar, +8 Nahrung
@@ -86,9 +86,9 @@
   const STUFEN = {
     // vorrat: sicher gelagert ohne Speicher · verderb: Faktor fürs Verderben · einladen: Nahrung für die erste Einladung
     // kunde: Kundschafter (Nahrung, Sekunden unterwegs, Felder) · bruecke: Holz · wald: Felder, die im Frühling nachwachsen
-    einfach:{start:25, verbrauch:.7, wachsenS:20, winter:1.5, vorrat:40, verderb:.5, einladen:15, kunde:{n:5, s:3, felder:4}, bruecke:20, wald:3},
-    mittel:{start:15, verbrauch:1, wachsenS:25, winter:2, vorrat:30, verderb:1, einladen:20, kunde:{n:10, s:5, felder:3}, bruecke:30, wald:2},
-    schwer:{start:10, verbrauch:1.25, wachsenS:30, winter:3, vorrat:20, verderb:1.5, einladen:25, kunde:{n:15, s:8, felder:3}, bruecke:40, wald:1}
+    einfach:{start:25, verbrauch:.7, wachsenS:14, winter:1.5, vorrat:40, verderb:.5, einladen:15, kunde:{n:5, s:3, felder:4}, bruecke:20, wald:3},
+    mittel:{start:15, verbrauch:1, wachsenS:18, winter:2, vorrat:30, verderb:1, einladen:20, kunde:{n:10, s:5, felder:3}, bruecke:30, wald:2},
+    schwer:{start:10, verbrauch:1.25, wachsenS:22, winter:3, vorrat:20, verderb:1.5, einladen:25, kunde:{n:15, s:8, felder:3}, bruecke:40, wald:1}
   };
   const stufe = () => STUFEN[typeof S !== "undefined" && S && S.schwierigkeit] || STUFEN.mittel;
   const t = (k, w) => textVon("siedlung." + k, w);
@@ -462,10 +462,15 @@
       <path d="M-15 1 L0 -16 L15 1" fill="none" stroke="#9c7a2e" stroke-width="1.2" stroke-linejoin="round"/>
       <path class="sd-schnee" d="M-9 -6 L0 -16 L9 -6 Q6 -7.6 3 -6.6 Q0 -8 -3 -6.6 Q-6 -7.6 -9 -6Z"/>
       <path d="M-2.6 11 V5 Q0 2.6 2.6 5 V11Z" fill="#4a2f17"/></symbol>
-    <symbol id="sd-brunnen" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="12" ry="3" fill="#0002"/>
-      <path d="M-9 0 V9 Q0 13 9 9 V0" fill="#9ba4a9" stroke="#6b7479" stroke-width="1"/><ellipse cx="0" cy="0" rx="9" ry="3" fill="#3d86b8" stroke="#6b7479" stroke-width="1"/>
-      <path d="M-9 0 V-11 M9 0 V-11" stroke="#7a5532" stroke-width="2.2"/><path d="M-12 -10 L0 -17 L12 -10Z" fill="#b8762f"/>
-      <path d="M0 -10 V-4" stroke="#5a3a1c" stroke-width="1"/><rect x="-2.5" y="-5" width="5" height="4" rx="1" fill="#8a6038"/></symbol>
+    <symbol id="sd-brunnen" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="13" ry="3" fill="#0002"/>
+      <!-- Jungsteinzeit: Schacht mit Holzkasten aus überkreuzten Stämmen, Seil an einer Querstange auf zwei Astgabeln -->
+      <path d="M-12 0 L0 -6 L12 0 L0 6Z" fill="#3d86b8" stroke="#6b4a2a" stroke-width="2.2"/>
+      <path d="M-12 0 V8 L0 14 V6Z" fill="#9a6a3c"/><path d="M12 0 V8 L0 14 V6Z" fill="#7d532d"/>
+      <g stroke="#5c3b1e" stroke-width="1" fill="none"><path d="M-12 3 L0 9 L12 3"/><path d="M-12 6 L0 12 L12 6"/></g>
+      <path d="M-13 -1 L-15 -2 M13 -1 L15 -2 M-1 7 L1 8" stroke="#6b4a2a" stroke-width="2" stroke-linecap="round"/>
+      <path d="M-10 2 V-14 M10 2 V-14" stroke="#7a5532" stroke-width="2"/><path d="M-10 -14 l-2 -3 M-10 -14 l2 -3 M10 -14 l-2 -3 M10 -14 l2 -3" stroke="#7a5532" stroke-width="1.4"/>
+      <path d="M-12 -15 H12" stroke="#8a6038" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M0 -15 V-6" stroke="#5a3a1c" stroke-width="1"/><path d="M-3 -7 h6 l-1 5 h-4Z" fill="#c8a06a" stroke="#7a5532" stroke-width=".8"/></symbol>
     <symbol id="sd-feld" viewBox="-24 -24 48 48"><ellipse cx="0" cy="11" rx="18" ry="3.4" fill="#0000001f"/>
       <path d="M-19 0 L-2 -12 L19 0 L2 12Z" fill="#9c6b3e"/>
       <g fill="#e3b94f">${[0, 1, 2, 3, 4].map(k => `<path d="M${-15 + k * 4.2} ${2.4 - k * 3} L${-12.6 + k * 4.2} ${0.7 - k * 3} L${3.8 + k * 4.2} ${10.9 - k * 3} L${1.4 + k * 4.2} ${12.6 - k * 3}Z"/>`).join("")}</g>
@@ -1449,10 +1454,11 @@
     const frei = () => [...erreicht()].filter(i => typ(i) === "l" && !geb(i)).sort((a, b) => abstand(a, START) - abstand(b, START) || a - b);
     const amBach = frei().find(i => nachbarn(i).some(j => typ(j) === "b"));
     if (amBach !== undefined) z.geb[amBach] = "brunnen";
-    for (const g of ["huette", "huette", "feld", "holzfaeller", "lager", "huette", "speicher", "brunnen", "feld", amBach === undefined ? "brunnen" : "stall"]){
+    // wie am Ende der Steinzeit: 2 Hütten (werden Blockhäuser für je 8) – für 27 Leute braucht es noch eines
+    for (const g of ["huette", "huette", "feld", "holzfaeller", "lager", "speicher", "brunnen", "feld", amBach === undefined ? "brunnen" : "stall"]){
       const i = frei()[0]; if (i !== undefined) z.geb[i] = g;
     }
-    Object.assign(z, {epoche:2, start:2, leute:14, maxLeute:WERTE.ziel, axt:2, gefaellt:8, holz:80, wasser:40, nahrung:stufe().vorrat, jahr:0});
+    Object.assign(z, {epoche:2, start:2, leute:14, maxLeute:14, axt:2, gefaellt:8, holz:80, wasser:40, nahrung:stufe().vorrat, jahr:0});
   }
   // Dorfname: beim Start und später über das Lagerfeuer änderbar (Vorschlag bleibt, wenn das Kind nichts eingibt)
   // Alle Vorschläge als Knöpfe, zuunterst «Eigener Name …» mit Eingabefeld
