@@ -4432,7 +4432,7 @@ function einstFuellen(){
              90, 175, 5, OPT.schrift, OPT.schrift + " %")), p2:(regler("tempo", "Spieltempo", "Bei 1× und 100 % dauert ein Spieltag 3 Sekunden, bei 4× eine Dreiviertelsekunde.",
              50, 250, 10, OPT.tempo, OPT.tempo + " %")), p3:(regler("anim", "Animationen", "Aus = alles steht still. Verspielt = mehr Funken und Bewegung.",
              0, 2, 1, OPT.anim, ANIM_NAME[OPT.anim])), p4:(Object.entries(LIEFERANZEIGEN).map(([art, label]) =>
-          `<option value="${art}"${OPT.lieferanzeige === art ? " selected" : ""}>${label}</option>`).join("")), p5:(regler("meldungsdauer", "Meldungsdauer", "Lesezeit für kurze und lange Meldungen.",
+          `<option value="${art}"${OPT.lieferanzeige === art ? " selected" : ""}>${label}</option>`).join("")), p5:(regler("meldungsdauer", "Meldungsdauer", "Lesezeit für kurze und lange Meldungen – in der Firma und im Dorf.",
              50, 200, 25, OPT.meldungsdauer, meldungsdauerAnzeige())), p6:(regler("lernfeedbackdauer", "Dauer für Schrittfeedback", "Lesezeit für «Schritt abgeschlossen» und «Tutorial abgeschlossen».",
              50, 200, 25, OPT.lernfeedbackdauer, meldungsdauerAnzeige(OPT.lernfeedbackdauer))), p7:(regler("meldungstakt", "Tempo bei Meldungen", textVon("kern.meldungstakt-hilfe"),
              0, 2, 1, OPT.meldungstakt, MELDUNGSTAKT_NAME[OPT.meldungstakt])), p8:(SPEICHER.echt

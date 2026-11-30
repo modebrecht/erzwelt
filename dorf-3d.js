@@ -1518,31 +1518,51 @@
      Rollen aus dem Spielstand: wer ein Gebäude besetzt, steht dort und arbeitet; freie Leute
      fällen den ersten Baum der Liste und tragen Holz zum nächsten Lager; alle anderen sind am Feuer. */
   const zielPunkt = (i, k, r = .5) => { const p = pos(i), a = 1.1 + k * 1.3; return [p.x + Math.cos(a) * r, p.z + Math.sin(a) * r * .8 + .15]; };
-  // Umweg statt quer durch Gebäude: Liegt ein fremdes Gebäude auf der geraden Linie, geht die Person zuerst
-  // zum Rand des Feuerplatzes in Richtung Ziel (dort beginnt der Trampelpfad) – und wenn nötig vorher zum Rand
-  // auf ihrer Seite. Liefert den nächsten Punkt und ob es schon das Ziel ist.
+  /* Wege: Liegt ein Gebäude auf der geraden Linie, geht die Person über den Ring um den Feuerplatz
+     (Radius .95 – dort steht nie ein Gebäude) bis auf die Seite des Ziels und dann hin.
+     Unterwegs: Abstand zu anderen Leuten halten; wer 1,6 s nicht näher kommt, weicht seitlich aus
+     (abwechselnd links/rechts); nach 4 Versuchen wird der Wegpunkt übersprungen – niemand läuft ewig auf der Stelle. */
   let hindernisse = [];
   const abstandZurStrecke = (px, pz, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, l = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / l));
     return Math.hypot(px - ax - t * dx, pz - az - t * dz); };
-  function umweg(m, x, z){
-    const f = pos(START()), frei = (ax, az, bx, bz) => !hindernisse.some(([hx, hz, r]) => Math.hypot(hx - bx, hz - bz) > .6 && Math.hypot(hx - ax, hz - az) > .6 && abstandZurStrecke(hx, hz, ax, az, bx, bz) < r);
-    if (frei(m.position.x, m.position.z, x, z)) return [x, z, true];
-    const rand = (px, pz) => { const dx = px - f.x, dz = pz - f.z, d = Math.hypot(dx, dz) || 1; return [f.x + dx / d * .95, f.z + dz / d * .95]; };
-    const [zx, zz] = rand(x, z);
-    if (Math.hypot(m.position.x - zx, m.position.z - zz) < .08) return [x, z, true];   // am Pfadanfang: jetzt direkt (Pfad führt hin)
-    if (frei(m.position.x, m.position.z, zx, zz)) return [zx, zz, false];
-    const [sx, sz] = rand(m.position.x, m.position.z);
-    if (Math.hypot(m.position.x - sx, m.position.z - sz) < .08) return [zx, zz, false];
-    return [sx, sz, false];
+  const wegFrei = (ax, az, bx, bz) => !hindernisse.some(([hx, hz, r]) => Math.hypot(hx - bx, hz - bz) > .6 && Math.hypot(hx - ax, hz - az) > .6 && abstandZurStrecke(hx, hz, ax, az, bx, bz) < r);
+  function route(m, x, z){
+    const px = m.position.x, pz = m.position.z;
+    if (wegFrei(px, pz, x, z)) return [[x, z]];
+    const f = pos(START()), R = .95, a1 = Math.atan2(pz - f.z, px - f.x), a2 = Math.atan2(z - f.z, x - f.x);
+    let d = a2 - a1; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+    const n = Math.max(1, Math.ceil(Math.abs(d) / (Math.PI / 6))), punkte = [];
+    for (let k = 0; k <= n; k++) punkte.push([f.x + Math.cos(a1 + d * k / n) * R, f.z + Math.sin(a1 + d * k / n) * R]);
+    punkte.push([x, z]);
+    return punkte;
   }
-  function laufen(m, x, z, dt, tempo){
-    const [wx, wz, istZiel] = umweg(m, x, z);
-    return gehen(m, wx, wz, dt, tempo) && istZiel;
-  }
-  function gehen(m, x, z, dt, tempo = .9){
-    const dx = x - m.position.x, dz = z - m.position.z, d = Math.hypot(dx, dz);
-    if (d < .03) return true;
-    const sch = Math.min(d, tempo * dt); m.position.x += dx / d * sch; m.position.z += dz / d * sch;
+  function laufen(m, x, z, dt, tempo = .9){
+    const u = m.userData;
+    if (!u.weg || Math.hypot(u.weg.x - x, u.weg.z - z) > .12) u.weg = {x, z, punkte:route(m, x, z), uhr:0, best:Infinity, haenger:0, seite:u.k % 2 ? 1 : -1};
+    const W = u.weg;
+    W.punkte[W.punkte.length - 1] = [x, z];   // Ziel darf sich langsam bewegen (Schlendern ums Feuer)
+    const [px, pz] = W.punkte[0], istZiel = W.punkte.length === 1;
+    const d = Math.hypot(px - m.position.x, pz - m.position.z);
+    if (d < .04){ if (istZiel) return true; W.punkte.shift(); W.best = Infinity; W.uhr = 0; return false; }
+    W.uhr += dt;
+    if (d < W.best - .08){ W.best = d; W.uhr = 0; }
+    else if (W.uhr > 1.6){
+      W.uhr = 0; W.best = Infinity;
+      if (++W.haenger >= 4){ W.haenger = 0; if (istZiel){ W.punkte = [[x, z]]; m.position.x += (px - m.position.x) * .5; m.position.z += (pz - m.position.z) * .5; } else W.punkte.shift(); return false; }
+      const a = Math.atan2(px - m.position.x, pz - m.position.z) + W.seite * Math.PI / 2.4;
+      W.seite = -W.seite;
+      W.punkte.unshift([m.position.x + Math.sin(a) * .35, m.position.z + Math.cos(a) * .35]);
+      return false;
+    }
+    // Richtung zum Wegpunkt + sanft weg von anderen Leuten (nicht kurz vor dem Ziel)
+    let dx = (px - m.position.x) / d, dz = (pz - m.position.z) / d;
+    if (d > .2) for (const o of leute){
+      if (o === m || !o.visible) continue;
+      const ox = m.position.x - o.position.x, oz = m.position.z - o.position.z, r = Math.hypot(ox, oz);
+      if (r > 1e-4 && r < .17){ const k = (.17 - r) / .17 * 1.4; dx += ox / r * k; dz += oz / r * k; }
+    }
+    const l = Math.hypot(dx, dz) || 1, sch = Math.min(d, tempo * dt);
+    m.position.x += dx / l * sch; m.position.z += dz / l * sch;
     m.rotation.y = Math.atan2(dx, dz);
     return false;
   }
@@ -1580,19 +1600,19 @@
         const sitz = sitze[amFeuer++];
         if (sitz){
           // die ersten drei sitzen auf den Stämmen und wärmen die Hände
-          if (u.phase === "hin" && !still){ gehend = !gehen(m, sitz.x, sitz.z, dt, .6); if (!gehend) u.phase = "sitzt"; }
+          if (u.phase === "hin" && !still){ gehend = !laufen(m, sitz.x, sitz.z, dt, .6); if (!gehend) u.phase = "sitzt"; }
           else { m.position.x = sitz.x; m.position.z = sitz.z; u.phase = "sitzt"; }
           if (!gehend){ m.rotation.y = Math.atan2(feuer.x - m.position.x, feuer.z - m.position.z); pose = "sitzen"; }
         } else {
           u.winkel += u.tempo * dt * (still ? 0 : 1);
           const x = feuer.x + Math.cos(u.winkel) * u.radius, z = feuer.z + Math.sin(u.winkel) * u.radius;
-          if (u.phase === "hin" && !still){ gehend = !gehen(m, x, z, dt); if (!gehend) u.phase = "da"; }
+          if (u.phase === "hin" && !still){ gehend = !laufen(m, x, z, dt); if (!gehend) u.phase = "da"; }
           else { u.phase = "da"; m.position.x = x; m.position.z = z; m.rotation.y = -u.winkel + (u.tempo > 0 ? 0 : Math.PI); pose = still ? "stehen" : "schlendern"; }
         }
       } else if (art === "geb" && s.geb[i] === "steg"){
         // Fischer: läuft zum Steg, fährt dann im Einbaum Kreise auf dem Wasser davor und paddelt
         const wj = A().nachbarn(i).find(j => s.typ[j] === "b"), c = pos(wj ?? i), p = pos(i);
-        if (u.phase === "hin" && !still){ gehend = !gehen(m, p.x + (c.x - p.x) * .45, p.z + (c.z - p.z) * .45, dt); if (!gehend) u.phase = "boot"; }
+        if (u.phase === "hin" && !still){ gehend = !laufen(m, p.x + (c.x - p.x) * .45, p.z + (c.z - p.z) * .45, dt); if (!gehend) u.phase = "boot"; }
         else {
           u.phase = "boot"; u.boot.visible = true; u.bootW += dt * (still ? 0 : .35);
           const x = c.x + Math.cos(u.bootW) * .42, z = c.z + Math.sin(u.bootW) * .3;
@@ -1634,6 +1654,7 @@
       else if (pose === "ziehen" && !ruhe){ const w = Math.sin(tk * 2.6); haltung(u, false, 0, 0, -1.7 + w * .45, -1.7 - w * .45, .08, .04); }
       else if (pose === "buecken" && !ruhe){ const w = Math.max(0, Math.sin(tk * 1.6 + u.k)); haltung(u, false, 0, 0, -.35 - w * .6, -.35 - w * .6, w * .45, .08); }
       else haltung(u, false, 0, 0, art === "feuer" && !ruhe ? -.15 : 0, art === "feuer" && !ruhe ? -.15 : 0, 0);
+      u.gehend = gehend && !still;
       const imBoot = u.phase === "boot" && art === "geb";
       m.position.y = imBoot ? .25 + Math.sin(t * 1.7 + u.k) * .008 : y0 + (gehend && !ruhe ? Math.abs(Math.sin(tk * 11)) * .018 : 0) + (pose === "sitzen" ? .022 : 0);
     });
@@ -1756,7 +1777,7 @@
 
   window.__erzweltDorf3d = {neu:() => { schmutzig = true; },
     // Steht schon jemand am Baum? null = keine Figuren (2D, ruhig, Tab weg) → die Spiellogik nimmt die Wegzeit
-    amBaum:i => !aktiv || ruhig() || document.hidden || !leute.length ? null : leute.some(m => m.userData.rolle === "fall:" + i && m.userData.warDa), zoom:z => { zoom = Math.min(1.8, Math.max(.45, z)); }, schwenk:(x, z) => { versatz.x = x; versatz.z = z; }, info:() => ({aktiv, stufe, webgl, herbst:Math.round(herbstAnteil * 100) / 100, laub:"#" + (laubMat?.color.clone().convertLinearToSRGB().getHexString() || ""), calls:renderer?.info.render.calls || 0, dreiecke:renderer?.info.render.triangles || 0, effekte:effekte.length, wolken:wolken.size, rollen:leute.map(m => m.userData.rolle.split(":")[0] + (m.userData.phase ? "/" + m.userData.phase : "")), zeiger:zeigerObj.filter(g => g.visible).length, gelaende:gelaende.length, gebaeude:gebaut.size, scheite:(() => { const n = {feuer:0, lager:0}; gebGruppe?.traverse(o => { const b = o.userData.beige; if (b) n[b.art] += Math.max(0, b.n); }); return n; })(), winter:!!istWinter, schnee:!!schneeKappen?.visible, aehren:(() => { let n = 0; gebGruppe?.traverse(o => { if (o.userData.sommer && o.visible) n++; }); return n; })()}),
+    amBaum:i => !aktiv || ruhig() || document.hidden || !leute.length ? null : leute.some(m => m.userData.rolle === "fall:" + i && m.userData.warDa), zoom:z => { zoom = Math.min(1.8, Math.max(.45, z)); }, schwenk:(x, z) => { versatz.x = x; versatz.z = z; }, info:() => ({aktiv, stufe, webgl, herbst:Math.round(herbstAnteil * 100) / 100, laub:"#" + (laubMat?.color.clone().convertLinearToSRGB().getHexString() || ""), calls:renderer?.info.render.calls || 0, dreiecke:renderer?.info.render.triangles || 0, effekte:effekte.length, wolken:wolken.size, rollen:leute.map(m => m.userData.rolle.split(":")[0] + (m.userData.phase ? "/" + m.userData.phase : "")), figuren:leute.map(m => [m.userData.rolle, m.userData.gehend ? "geht" : m.userData.phase, +m.position.x.toFixed(3), +m.position.z.toFixed(3)]), zeiger:zeigerObj.filter(g => g.visible).length, gelaende:gelaende.length, gebaeude:gebaut.size, scheite:(() => { const n = {feuer:0, lager:0}; gebGruppe?.traverse(o => { const b = o.userData.beige; if (b) n[b.art] += Math.max(0, b.n); }); return n; })(), winter:!!istWinter, schnee:!!schneeKappen?.visible, aehren:(() => { let n = 0; gebGruppe?.traverse(o => { if (o.userData.sommer && o.visible) n++; }); return n; })()}),
     feldBei, bildschirmVon:i => { if (!renderer) return null; const p = pos(i); p.y = hoehe[i] || .34; p.project(kamera); const r = leinwand.getBoundingClientRect();
       return [r.left + (p.x + 1) / 2 * r.width, r.top + (1 - p.y) / 2 * r.height]; }};
 })();

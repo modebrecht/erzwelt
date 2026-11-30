@@ -39,8 +39,10 @@ const weg = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedl
 assert.ok(weg.n >= 1, 'Weg gefällt');
 assert.deepEqual([weg.vorher, weg.nachher], ['mine', 'mine'], 'Nach vier Frühlingen ist der Weg zum Erz noch offen');
 
+// Code-Start Bronzezeit: Stall, Räucherhaus, Steg werden erst ab «Bronze sammeln» einzeln vorgestellt
+assert.equal(await page.evaluate(() => __erzweltSiedlung.bauListe().includes('steg')), false, 'Steg noch nicht vorgestellt');
 // Bootssteg mit Einbaum: nur am Ufer; Wasser bis 3 Felder vom Steg wird befahrbar; eine Person fischt
-const ufer = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung, err = A.erreicht();
+const ufer = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung, err = A.erreicht(); z.neu = ['stall', 'raeucher', 'steg'];
   const istUfer = i => A.nachbarn(i).some(j => z.typ[j] === 'b');
   let i = [...err].find(i => z.typ[i] === 'l' && !z.geb[i] && istUfer(i));
   if (i === undefined){ i = [...err].find(k => !z.geb[k] && 'lg'.includes(z.typ[k]) && A.nachbarn(k).some(j => !'b'.includes(z.typ[j]))); const w = A.nachbarn(i).find(j => !err.has(j) && !z.geb[j]); const a = [...z.typ]; a[w] = 'b'; z.typ = a.join(''); }

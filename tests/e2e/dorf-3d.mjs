@@ -78,6 +78,17 @@ await page.waitForFunction(() => __erzweltDorf3d.info().aktiv && META.dorfGrafik
 // Bronzezeit-Start: fertiges Dorf mit Gebäuden in 3D
 const bronze = await starten(basis + '?dorf3d=1', 'bronzezeit');
 await bronze.waitForFunction(() => __erzweltDorf3d.info().aktiv && __erzweltDorf3d.info().gebaeude >= 9, null, {timeout:15000});
+// Wege: niemand läuft länger als ~5 s auf der Stelle (Ausweichen/Überspringen statt Hängen)
+{ const spur = {}; let haenger = 0;
+  for (let k = 0; k < 14; k++){
+    await bronze.waitForTimeout(600);
+    (await bronze.evaluate(() => __erzweltDorf3d.info().figuren)).forEach(([rolle, phase, x, z], n) => {
+      const v = (spur[n] ||= []); v.push({rolle, phase, x, z});
+      const lauf = v.slice(-9);
+      if (lauf.length === 9 && lauf.every(e => e.phase === 'geht' && e.rolle === rolle) && Math.hypot(lauf[0].x - x, lauf[0].z - z) < .03) haenger++;
+    });
+  }
+  assert.equal(haenger, 0, 'Leute hängen nicht beim Laufen fest'); }
 // Dorfbesuch «heute» läuft jetzt auch in 3D (Häuser, Kirche, Scheune …), Leute ausgeblendet; zurück zu «damals»
 await bronze.evaluate(() => { const z = S.siedlung; z.fertig = true; z.aktiv = false; const b = document.createElement('button'); b.dataset.sdBesuch = '1'; document.body.append(b); b.click(); b.remove(); });
 await bronze.waitForFunction(() => document.querySelector('[data-sd-tun="heute"]'), null, {timeout:5000});
@@ -88,4 +99,4 @@ await bronze.waitForFunction(() => __erzweltDorf3d.info().aktiv && !__erzweltSie
 
 assert.deepEqual(errors, []);
 await browser.close();
-console.log('PASS Dorf 3D: 2D im Test ohne Parameter, 3D mit ?dorf3d=1, Antippen per Raycast, Wischen wählt nichts, Winter-Schnee, Holzbeigen füllen sich, Schalter 2D/3D, Bronzezeit-Dorf, Besuch «heute» in 3D');
+console.log('PASS Dorf 3D: 2D im Test ohne Parameter, 3D mit ?dorf3d=1, Antippen per Raycast, Wischen wählt nichts, Winter-Schnee, Holzbeigen füllen sich, Schalter 2D/3D, Bronzezeit-Dorf, Besuch «heute» in 3D, Wege ohne Hänger');

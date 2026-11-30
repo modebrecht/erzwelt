@@ -88,12 +88,12 @@ const faell = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.sie
   const w = [...Array(A.N).keys()].find(i => 'wd'.includes(z.typ[i]) && A.nachbarn(i).some(j => A.erreicht().has(j)) && !z.liste.includes(i));
   const leute = z.leute, vorrat = [z.holz, z.wasser, z.nahrung], liste = z.liste; z.leute = 9; z.liste = []; delete z.arbeit[w];
   A.tun('faellen', w); A.schritt(.5); const nachHalb = z.arbeit[w] || 0;
-  A.schritt(1.5 + 1.6 * A.abstand(w, A.START)); const nachWeg = z.arbeit[w] || 0;
+  A.schritt(1.5 + 1.6 * A.abstand(w, A.START) - .5 + .2); const nachWeg = z.arbeit[w] || 0;   // .2 s nach der Ankunft
   z.arbeit[w] = 0; A.schritt(1); const proS = z.arbeit[w] || 0;
   const frei = A.zustand3d().frei; if (z.liste.includes(w)) A.tun('faellen', w); z.liste = liste; z.leute = leute; [z.holz, z.wasser, z.nahrung] = vorrat;
   return {nachHalb, nachWeg, proS, frei}; });
 assert.equal(faell.nachHalb, 0, 'Am Anfang laufen die Leute noch zum Baum');
-assert.ok(faell.nachWeg > 0, 'Dann wird gehackt');
+assert.ok(faell.nachWeg > 0 && faell.nachWeg <= 2 * 1.5 * .2 + 1e-9, 'Dann wird gehackt – nur die Zeit nach der Ankunft zählt');
 assert.ok(faell.frei >= 3 && faell.proS > 0 && faell.proS <= 2 * 1.5 + 1e-9, 'Höchstens 2 Leute pro Baum');
 // Holzlager: am Feuer 60 Platz, jedes Lager +100; mehr Holz verfällt
 const lager = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.holz = 100;
@@ -160,6 +160,10 @@ await page.evaluate(() => { const z = S.siedlung; z.maxLeute = 10; z.axt = 1; z.
     if (i === undefined){ i = [...Array(A.N).keys()].find(j => 'wdg'.includes(z.typ[j]) && A.nachbarn(j).some(k => A.erreicht().has(k))); const t = [...z.typ]; t[i] = 'l'; z.typ = t.join(''); }
     z.geb[i] = g; } });
 await page.waitForFunction(() => __erzweltSiedlung.aktuellerSchritt() === 'oetzi');
+// Bauten ohne eigene Aufgabe kommen einzeln: zuerst der Stall (Meldung + NEU in der Aufgabe), das Räucherhaus noch nicht
+await page.waitForFunction(() => /Neu: Stall/.test(__erzweltSiedlung.meldeLog()), null, {timeout:5000});
+assert.deepEqual(await page.evaluate(() => ['stall', 'raeucher', 'steg'].map(g => __erzweltSiedlung.bauListe().includes(g))), [true, false, false]);
+assert.match(await page.locator('.sd-aufgabe .sd-neu-info').textContent(), /Stall/);
 await page.locator('.sd-aufgabe [data-geschichte="oetzi"]').click();
 await page.locator('[data-gs-antwort="oetzi"][data-nr="2"]').click();
 await page.locator('#lupe .xzu').click();

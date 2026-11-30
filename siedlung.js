@@ -316,14 +316,35 @@
   const aktuellerSchritt = () => schritte().findIndex(([, f]) => !f());
   /* Bauliste wächst mit der Anleitung: am Anfang nur, was die Aufgabe braucht (Steinzeit ab Aufgabe Nr.) */
   const BAU_ALLE = ["brunnen", "feld", "jaeger", "huette", "holzfaeller", "lager", "stall", "speicher", "raeucher", "steg"];
-  const BAU_AB = {brunnen:1, feld:2, jaeger:2, huette:3, holzfaeller:5, lager:6, speicher:7, raeucher:9, stall:9, steg:9};
+  const BAU_AB = {brunnen:1, feld:2, jaeger:2, huette:3, holzfaeller:5, lager:6, speicher:7};   // Stall, Räucherhaus, Steg: siehe EXTRA
   const BAU_AB_2 = {ofen:2, handel:3};
-  function bauListe(){
-    const nr = aktuellerSchritt();
-    if (Z().epoche >= 2) return [...BAU_ALLE, ...Object.keys(BAU_AB_2).filter(g => nr < 0 || nr >= BAU_AB_2[g] || anzahl(g) > 0)];
-    return BAU_ALLE.filter(g => nr < 0 || nr >= BAU_AB[g] || anzahl(g) > 0);
+  /* Bauten ohne eigene Aufgabe (Stall, Räucherhaus, Steg) werden einzeln vorgestellt – nie mehrere auf einmal:
+     ab «Dorf wachsen» (Steinzeit) bzw. «Bronze sammeln» (Bronzezeit, z. B. nach Code-Start). Der nächste kommt,
+     wenn der letzte gebaut ist oder nach 60 s. Gespeichert in z.neu (Liste der vorgestellten). */
+  const EXTRA = ["stall", "raeucher", "steg"], NEU_PAUSE = 60;
+  const vorgestellt = g => (Z().neu || []).includes(g) || anzahl(g) > 0;
+  const neuAb = () => Z().epoche >= 2 ? 4 : 9;
+  function neuFreischalten(){
+    const z = Z(), nr = aktuellerSchritt();
+    if (besuch || nr < neuAb()) return;
+    const offen = EXTRA.filter(g => !vorgestellt(g));
+    for (const g of EXTRA) if (anzahl(g) > 0 && !(z.neu || []).includes(g)) (z.neu ||= []).push(g);   // schon gebaut: gilt als bekannt
+    if (!offen.length) return;
+    const letzter = z.neuLetzt;
+    if (letzter && anzahl(letzter) === 0 && (z.zeit || 0) - (z.neuZeit || 0) < NEU_PAUSE) return;
+    const g = offen[0];
+    (z.neu ||= []).push(g); z.neuLetzt = g; z.neuZeit = z.zeit || 0;
+    melden(t("neu-frei", {name:t("geb." + g), info:t("neu-info." + g)}), "gut"); ton("aufgabe", 1);
+    panelStand = ""; aufgabeStand = "";
   }
-  const bauNeu = g => { const nr = aktuellerSchritt(); return Z().epoche >= 2 ? BAU_AB_2[g] === nr : BAU_AB[g] === nr && nr > 0; };
+  // Gerade neu vorgestellt und noch nicht gebaut → Hinweis in der Aufgabe und «NEU» am Bauknopf
+  const neuAktuell = () => { const z = Z(), g = z.neuLetzt; return g && anzahl(g) === 0 && (z.zeit || 0) - (z.neuZeit || 0) < 2 * NEU_PAUSE ? g : ""; };
+  function bauListe(){
+    const nr = aktuellerSchritt(), basis = BAU_ALLE.filter(g => EXTRA.includes(g) ? vorgestellt(g) : (Z().epoche >= 2 || nr < 0 || nr >= BAU_AB[g] || anzahl(g) > 0));
+    if (Z().epoche >= 2) return [...basis, ...Object.keys(BAU_AB_2).filter(g => nr < 0 || nr >= BAU_AB_2[g] || anzahl(g) > 0)];
+    return basis;
+  }
+  const bauNeu = g => { const nr = aktuellerSchritt(); return g === neuAktuell() || (Z().epoche >= 2 ? BAU_AB_2[g] === nr : BAU_AB[g] === nr && nr > 0); };
   /* Zeiger der Anleitung: welche Felder blinken, welche Knöpfe in der Bauliste leuchten */
   const ZIEL_BAU = {brunnen:["brunnen"], feld:["feld", "jaeger"], huette:["huette"], holzfaeller:["holzfaeller"], lager:["lager"], speicher:["speicher"], ofen:["ofen"], handel:["handel"]};
   function zeiger(){
@@ -826,7 +847,7 @@
       return;
     }
     const liste = schritte(), nr = aktuellerSchritt(), [id] = liste[nr], z = Z();
-    const stand = z.epoche + "|" + nr + "|" + z.maxLeute + "|" + (id === "axt" && z.holz >= WERTE.axtKosten[1]) + "|" + (id === "bronzeaxt" && z.bronze >= WERTE.bronzeAxt) + "|" + (id === "bronze" ? Math.floor(z.bronzeGesamt) : "") + "|" + (z.barren || 0) + "|" + (id === "barren" && z.bronze >= WERTE.barrenBronze) + "|" + z.name + "|" + (id === "bronze" ? bronzeGrund() : "") + "|" + (id === "wachsen" ? wachsGrund() : "") + "|" + (id === "wachsen" || id === "bronze" ? nebenTipp() : "");
+    const stand = neuAktuell() + "|" + z.epoche + "|" + nr + "|" + z.maxLeute + "|" + (id === "axt" && z.holz >= WERTE.axtKosten[1]) + "|" + (id === "bronzeaxt" && z.bronze >= WERTE.bronzeAxt) + "|" + (id === "bronze" ? Math.floor(z.bronzeGesamt) : "") + "|" + (z.barren || 0) + "|" + (id === "barren" && z.bronze >= WERTE.barrenBronze) + "|" + z.name + "|" + (id === "bronze" ? bronzeGrund() : "") + "|" + (id === "wachsen" ? wachsGrund() : "") + "|" + (id === "wachsen" || id === "bronze" ? nebenTipp() : "");
     if (stand === aufgabeStand) return;
     aufgabeStand = stand;
     if (letzteAufgabe && letzteAufgabe[0] === z.epoche && nr > letzteAufgabe[1]) ton("aufgabe", 1);
@@ -843,11 +864,13 @@
     if (id === "kap-eisen") knopf = `<button type="button" class="sd-knopf" data-geschichte="eisen">${t("kapitel-eisen")}</button>`;
     if (id === "barren") knopf = `<button type="button" class="sd-knopf" data-sd-tun="barren" ${z.bronze >= WERTE.barrenBronze ? "" : "disabled"}>${knopfPreis(t("barren-giessen", {bronze:WERTE.barrenBronze}))}</button>`;
     if (id === "fertig2") knopf = `<button type="button" class="sd-knopf" data-sd-tun="zeitsprung">${t("weiter-zeitsprung")}</button>`;
+    const neuG = neuAktuell();
     const tippZeile = () => { const n = nebenTipp(); return n ? `<br><small class="sd-tipp"><b>${t("tipp")}</b> ${n}</small>` : ""; };
     const text = id === "wachsen" ? t("schritt.wachsen", {ziel:WERTE.ziel}) + ` <b>${z.leute}/${WERTE.ziel}</b>` + (wachsGrund() ? `<br><small class="sd-grund">${t(wachsGrund())}</small>` : tippZeile())
       : id === "bronze" ? t("schritt.bronze") + ` <b>${Math.min(WERTE.bronzeZiel, Math.floor(z.bronzeGesamt))}/${WERTE.bronzeZiel}</b>` + (bronzeGrund() ? `<br><small class="sd-grund">${bronzeGrund()}</small>` : tippZeile()) : t("schritt." + id, {bronze:WERTE.barrenBronze});
     const nrText = Math.min(nr + 1, liste.length) + "/" + liste.length;
-    ebene.querySelector(".sd-aufgabe").innerHTML = `<div class="sd-auf"><b class="sd-auf-nr" title="${t("aufgabe", {nr:Math.min(nr + 1, liste.length), gesamt:liste.length})}">${nrText}</b><p>${text}</p></div>${knopf}`;
+    const neuZeile = neuG ? `<small class="sd-neu-info"><em class="sd-neu">${t("neu")}</em> <b>${t("geb." + neuG)}</b> – ${t("neu-info." + neuG)}</small>` : "";
+    ebene.querySelector(".sd-aufgabe").innerHTML = `<div class="sd-auf"><b class="sd-auf-nr" title="${t("aufgabe", {nr:Math.min(nr + 1, liste.length), gesamt:liste.length})}">${nrText}</b><p>${text}${neuZeile}</p></div>${knopf}`;
     const ort = ebene.querySelector(".sd-ort");   // kurz in der Leiste («Haselberg · Jungsteinzeit»), ganz als Hinweis
     ort.innerHTML = `<b class="sd-dorfname">${dorf()}</b><span class="sd-ort-zeit"> · ${epocheText().split(" · ")[0]}</span>`; ort.title = dorf() + " · " + epocheText();
   }
@@ -976,8 +999,10 @@
   // Warnungen kommen vor Freude-Meldungen dran; gleiche Texte nur einmal.
   const meldeSchlange = []; let meldungSeit = 0;
   // Lesezeit: Grundzeit + Zeit pro Zeichen (Sek B, auf Einfach mehr)
-  const meldeDauer = (n = 60) => 3000 + n * 70 + (S.schwierigkeit === "einfach" ? 1500 : 0);
-  const meldeMin = (n = 60) => 2200 + n * 45 + (S.schwierigkeit === "einfach" ? 800 : 0);
+  // Regler «Meldungsdauer» in den Einstellungen (50–200 %) gilt auch im Dorf
+  const meldeFaktor = () => (typeof OPT !== "undefined" && OPT.meldungsdauer > 0 ? OPT.meldungsdauer : 100) / 100;
+  const meldeDauer = (n = 60) => (3000 + n * 70 + (S.schwierigkeit === "einfach" ? 1500 : 0)) * meldeFaktor();
+  const meldeMin = (n = 60) => (2200 + n * 45 + (S.schwierigkeit === "einfach" ? 800 : 0)) * meldeFaktor();
   function meldungZeigen(text, art){
     const m = ebene.querySelector(".sd-meldung");
     m.textContent = text; m.className = "sd-meldung " + art; m.hidden = false; meldungSeit = performance.now();
@@ -1270,9 +1295,11 @@
         if (anmarsch[i] === undefined) anmarsch[i] = anmarschZeit(i);
         anmarsch[i] -= dt;
         const am = mit3d && d3?.amBaum ? d3.amBaum(i) : null;
-        if (!(am === null ? anmarsch[i] <= 0 : am || anmarsch[i] <= -anmarschZeit(i))) return;
+        // gearbeitet wird nur der Teil des Zeitschritts nach der Ankunft
+        const ab = am === true ? dt : Math.min(dt, -anmarsch[i] - (am === null ? 0 : anmarschZeit(i)));
+        if (ab <= 0) return;
         wirdGehackt = true;
-        z.arbeit[i] = (z.arbeit[i] || 0) + n * tempoArbeit * dt;
+        z.arbeit[i] = (z.arbeit[i] || 0) + n * tempoArbeit * ab;
         if (z.arbeit[i] >= WERTE.arbeit[typ(i)]){ delete anmarsch[i]; gefaellt(i); }
       });
     }
@@ -1391,7 +1418,7 @@
     if (ebene.hidden === aktiv){ ebene.hidden = !aktiv; document.body.classList.toggle("siedlung-auf", aktiv); gezeichnet = ""; panelStand = ""; aufgabeStand = ""; lebenStand = ""; }
     if (!aktiv) return;
     if (typeof tempo !== "undefined" && tempo > 0) tempoSetzen(0);
-    if (!besuch && !pausiert()){ schritt(dt); wildZeit(dt); umgebungTon(dt); }
+    if (!besuch && !pausiert()){ schritt(dt); wildZeit(dt); umgebungTon(dt); neuFreischalten(); }
     if (!pausiert()) voegel(dt);
     alles(); ringeAktualisieren();
     sicherung += dt;
@@ -1738,6 +1765,9 @@
     if (x.namen !== undefined && (!Array.isArray(x.namen) || x.namen.length > 200 || x.namen.some(n => !LEUTE_NAMEN.includes(n)))) return false;
     if (x.name !== undefined && (typeof x.name !== "string" || x.name.length > 24 || nameSauber(x.name) !== x.name)) return false;
     if (x.start !== undefined && ![1, 2].includes(x.start)) return false;
+    if (x.neu !== undefined && (!Array.isArray(x.neu) || x.neu.length > 10 || x.neu.some(g => !EXTRA.includes(g)))) return false;
+    if (x.neuLetzt !== undefined && !EXTRA.includes(x.neuLetzt)) return false;
+    if (x.neuZeit !== undefined && !zahlOk(x.neuZeit, 0, 1e7)) return false;
     for (const k of ["barren", "barrenGesamt", "hort", "eingeladen"]) if (x[k] !== undefined && (!Number.isInteger(x[k]) || x[k] < 0 || x[k] > 1e6)) return false;
     if (x.fragen !== undefined && (!x.fragen || typeof x.fragen !== "object" || Array.isArray(x.fragen) ||
       Object.entries(x.fragen).some(([ep, l]) => !["1", "2"].includes(ep) || !Array.isArray(l) || l.length > 5 || l.some(v => v !== null && typeof v !== "boolean")))) return false;
@@ -1857,6 +1887,8 @@
     .sd-bau svg{width:36px;height:36px}
     .sd-bau b{font-size:calc(12.5px*var(--fs,1));line-height:1.1}
     .sd-bau small{font-size:calc(11px*var(--fs,1));font-weight:700;color:#7a6a55;line-height:1.1;text-align:center}
+    .sd-neu-info{display:block;margin-top:3px;font-weight:700;color:#5f5547}
+    .sd-neu-info .sd-neu{position:static;display:inline-block;font-style:normal;font-weight:900;font-size:calc(10.5px*var(--fs,1));background:#e2553f;color:#fff;border-radius:8px;padding:0 6px;vertical-align:1px}
     .sd-preise{display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:center;vertical-align:middle}
     .sd-preis{display:inline-flex;align-items:center;gap:2px;margin-top:2px;padding:1px 7px 1px 2px;border-radius:999px;background:#d9472f;color:#fff;
       font-weight:900;font-size:calc(12px*var(--fs,1));line-height:1.25;white-space:nowrap;box-shadow:0 1px 0 #9c2a17;vertical-align:middle}
