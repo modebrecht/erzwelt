@@ -278,7 +278,7 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
   await wz.evaluate(() => { const z = S.siedlung; __erzweltSiedlung.feldTippen(+Object.keys(z.geb).find(k => z.geb[k] === 'huette')); });
   assert.equal(await wz.locator('.sd-panel .sd-mehr-text').count(), 0);
   await wz.locator('.sd-panel [data-sd-klapp="mehr"]').click();
-  assert.match(await wz.locator('.sd-panel .sd-mehr-text').textContent(), /Savognin/);
+  assert.match(await wz.locator('.sd-panel .sd-mehr-text').textContent(), /Savognin|UNESCO/);   // Blockhaus oder Pfahlbau (am Wasser)
   await wz.evaluate(() => __erzweltSiedlung.tun('abwaehlen'));
   await wz.waitForFunction(() => document.querySelector('.sd-aufgabe .sd-fehlt') || __erzweltSiedlung.aktuellerSchritt() !== 'mine', null, {timeout:5000});
   const auf = await wz.locator('.sd-aufgabe').textContent();
@@ -348,7 +348,10 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
   await nd.getByRole('button', {name:/Einfach/}).filter({visible:true}).first().click();
   await nd.waitForFunction(() => !document.getElementById('siedlung')?.hidden);
   await nd.locator('[data-sd-tun="name-los"]').click();
-  const vorher = await nd.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung, n = A.nachbarOrt(); const i = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); z.geb[i] = 'stall';
+  const vorher = await nd.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung, n = A.nachbarOrt();
+    let i = [...A.erreicht()].find(i => 'lg'.includes(z.typ[i]) && !z.geb[i] && i !== n);
+    if (i === undefined){ i = [...Array(A.N).keys()].find(j => 'wd'.includes(z.typ[j]) && A.nachbarn(j).some(k => A.erreicht().has(k))); const t = [...z.typ]; t[i] = 'l'; z.typ = t.join(''); }
+    z.geb[i] = 'stall';
     A.feldTippen(i); const stallKnopf = !!document.querySelector('.sd-panel [data-sd-tun="upg"][data-wert="rind"]'); A.tun('abwaehlen');
     return {n, west:n % 12 < 4, sicht:A.sicht().includes(n), baubar:A.bauListe && true, stallKnopf, gefunden:!!z.nachbarGefunden}; });
   assert.deepEqual([vorher.west, vorher.sicht, vorher.stallKnopf, vorher.gefunden], [true, false, false, false], JSON.stringify(vorher));
@@ -358,8 +361,8 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
     A.feldTippen(z.nachbar); const titel = document.querySelector('.sd-panel h3').textContent;   // 20 Holz − 15 (Rind) + 20 (Brennholz) = 25, zweites Brennholz wartet
     A.tun('tauschen', 'rind'); A.tun('tauschen', 'brennholz'); const holz1 = Math.round(z.holz); A.tun('tauschen', 'brennholz'); const holz2 = Math.round(z.holz);
     A.tun('tauschen', 'muehle');
-    return {titel, rind:!!z.upg.rind, muehle:!!z.upg.muehle, holz1, holz2, wartet:/noch \d+ s/.test(document.querySelector('.sd-panel').textContent), log:A.meldeLog(), pruef:A.pruefen(JSON.parse(JSON.stringify(z)))}; });
-  assert.deepEqual([r.titel, r.rind, r.muehle, r.wartet, r.pruef], ['Nachbardorf', true, true, true, true], JSON.stringify(r).slice(0, 300));
+    return {titel, rind:!!z.upg.rind, muehle:!!z.upg.muehle, holz1, holz2, wartet:/noch \d+ s/.test(document.querySelector('.sd-panel').textContent), log:A.meldeLog(), pruef:A.pruefen(JSON.parse(JSON.stringify(z))), stoert:Object.keys(z).filter(k => { const c = JSON.parse(JSON.stringify(z)); c[k] = undefined; delete c[k]; return A.pruefen(c); }).join()}; });
+  assert.deepEqual([r.titel, r.rind, r.muehle, r.wartet, r.pruef], ['Nachbardorf', true, true, true, true], JSON.stringify({...r, log:''}).slice(0, 600));
   assert.ok(r.holz1 >= 23 && r.holz1 <= 25 && r.holz2 <= r.holz1, 'Brennholz einmal, dann Wartezeit (das Feuer brennt weiter): ' + r.holz1 + '/' + r.holz2);
   assert.match(r.log, /Nachbardorf!/);
   await nd.close();
