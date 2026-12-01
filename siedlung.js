@@ -248,8 +248,9 @@
     // Jäger kennen den Wald rundherum; Kundschafter haben Felder erkundet
     for (const [k, g] of Object.entries(Z().geb)) if (g === "jaeger") for (let i = 0; i < N; i++) if (abstand(i, +k) <= WERTE.jaegerSicht) s.add(i);
     for (const i of Z().erkundet || []) s.add(i);
-    // Bronzezeit: die Berge mit dem grünen Erz sieht man schon von weitem – das Ziel ist klar
-    if (Z().epoche >= 2) for (let i = 0; i < N; i++) if ("fe".includes(typ(i)) && imTal(i)) s.add(i);
+    // Ab der Bronzezeit kennen die Leute nach 1000 Jahren ihr ganzes Tal (auch die Berge mit dem grünen Erz).
+    // Nur die Berge zu zeigen ergab Inseln im Nebel – der Nebel liegt jetzt zusammenhängend über den fremden Tälern.
+    if (Z().epoche >= 2) for (let i = 0; i < N; i++) if (imTal(i)) s.add(i);
     return s;
   }
   const faellbar = (i, err) => "wd".includes(typ(i)) && nachbarn(i).some(j => err.has(j));
