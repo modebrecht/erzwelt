@@ -719,20 +719,38 @@
      Vorbilder: Bohnerzgruben und Rennöfen im Jura (z. B. Boécourt), Köhlerei mit Meiler, keltische Pfostenhäuser
      (z. B. La Tène am Neuenburgersee). Kein Mörtel, keine Ziegel, kein Glas. */
   // Erzgrube: flache Gruben im Waldboden, rote Erzkörner, Haufen, Rindenkorb, Holzschaufel
+  // Bohnerz-Gruben (Jura): Löcher im Boden mit rötlichem Aushub ringsum, Leiter in einer Grube, Körbe mit Erzkörnern,
+  // Haspel (Seilwinde) über dem tiefsten Loch, Hacke und Schaufel
   function grube(){
-    const g = new THREE.Group(), r = zufall(51);
-    for (const [x, z, rd] of [[-.2, -.1, .2], [.22, .12, .16], [-.05, .28, .12]]){
-      const wall = new THREE.Mesh(new THREE.TorusGeometry(rd, .045, 5, 12), mat.erzRot); wall.rotation.x = Math.PI / 2; wall.position.set(x, .03, z); wall.scale.z = .6; wall.castShadow = true; g.add(wall);
-      const loch = new THREE.Mesh(new THREE.CircleGeometry(rd * .92, 12), mat.kohleKalt); loch.rotation.x = -Math.PI / 2; loch.position.set(x, .012, z); g.add(loch);
+    const g = new THREE.Group(), r = zufall(12);
+    for (const [x, z, rad, tief] of [[-.16, -.1, .15, 1], [.18, -.04, .12, 0], [.0, .2, .1, 0]]){
+      const loch = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad * .8, .02, 9), mat.kohleKalt); loch.position.set(x, .006, z); g.add(loch);
+      const wall = new THREE.Mesh(new THREE.TorusGeometry(rad + .02, .035, 5, 12), mat.erzRot); wall.rotation.x = Math.PI / 2; wall.position.set(x, .02, z); wall.scale.z = .7; wall.castShadow = true; g.add(wall);
+      for (let k = 0; k < 4; k++){ const brocken = new THREE.Mesh(new THREE.DodecahedronGeometry(.02 + r() * .015, 0), mat.erzRot); const a = r() * 6.28; brocken.position.set(x + Math.cos(a) * (rad + .07), .02, z + Math.sin(a) * (rad + .07)); g.add(brocken); }
+      if (tief){
+        // Haspel: zwei Böcke, Welle mit Kurbel, Seil ins Loch, Kübel
+        for (const s2 of [-1, 1]){ const bock = box(.025, .22, .025, mat.holz); bock.position.set(x + s2 * .17, .11, z); g.add(bock); }
+        const welle = zyl(.025, .025, .36, 6, mat.stamm); welle.rotation.z = Math.PI / 2; welle.position.set(x, .22, z); g.add(welle);
+        const kurbel = box(.015, .07, .015, mat.stamm); kurbel.position.set(x + .19, .2, z + .02); g.add(kurbel);
+        const seil = zyl(.004, .004, .2, 3, mat.stamm); seil.position.set(x, .12, z); g.add(seil);
+        const kuebel = zyl(.03, .025, .04, 8, mat.holz); kuebel.position.set(x, .03, z); g.add(kuebel);
+      } else {
+        const leiter = new THREE.Group();
+        for (const s2 of [-1, 1]){ const h = box(.012, .2, .012, mat.holz); h.position.set(s2 * .03, .1, 0); leiter.add(h); }
+        for (let k = 0; k < 4; k++){ const sp = box(.07, .01, .01, mat.holz); sp.position.set(0, .03 + k * .045, 0); leiter.add(sp); }
+        leiter.position.set(x, 0, z - rad * .4); leiter.rotation.x = -.45; g.add(leiter);
+      }
     }
-    for (let k = 0; k < 14; k++){ const e = new THREE.Mesh(new THREE.DodecahedronGeometry(.02 + r() * .015, 0), mat.erzRot); e.position.set(.25 + (r() - .5) * .22, .02 + r() * .05, -.22 + (r() - .5) * .16); e.castShadow = true; g.add(e); }
-    const haufen = new THREE.Mesh(new THREE.SphereGeometry(.12, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), mat.erzRot); haufen.scale.y = .55; haufen.position.set(.27, 0, -.24); g.add(haufen);
-    const korb = zyl(.07, .055, .09, 9, mat.rinde); korb.position.set(-.38, .045, .2); g.add(korb);
-    for (let k = 0; k < 4; k++){ const e = new THREE.Mesh(new THREE.DodecahedronGeometry(.02, 0), mat.erzRot); e.position.set(-.38 + (k % 2 - .5) * .05, .1, .2 + (k > 1 ? .03 : -.03)); g.add(e); }
-    const stiel = zyl(.01, .01, .42, 4, mat.stamm); stiel.rotation.set(0, 0, 1.15); stiel.position.set(-.05, .1, -.36); g.add(stiel);
-    const blatt = box(.08, .01, .06, mat.holz); blatt.position.set(.13, .03, -.36); blatt.rotation.z = .3; g.add(blatt);
+    // Körbe voller Erzkörner, Hacke und Schaufel
+    for (const [x, z] of [[.3, .2], [.36, .1]]){
+      const korb = zyl(.05, .04, .06, 8, mat.holzHell); korb.position.set(x, .03, z); g.add(korb);
+      for (let k = 0; k < 5; k++){ const e = new THREE.Mesh(new THREE.SphereGeometry(.014, 5, 4), mat.erzRot); e.position.set(x - .025 + (k % 3) * .025, .065, z - .01 + Math.floor(k / 3) * .02); g.add(e); }
+    }
+    const stiel = zyl(.008, .008, .26, 4, mat.holz); stiel.position.set(-.34, .03, .22); stiel.rotation.set(Math.PI / 2, 0, .5); g.add(stiel);
+    const hacke = box(.08, .02, .02, mat.stahl); hacke.position.set(-.27, .03, .33); hacke.rotation.y = .5; g.add(hacke);
     return g;
   }
+
   // Köhlerei: Meiler (Holz unter Erde und Grasplaggen, raucht), Holzstapel, Leiter, Holzkohle im Korb
   function koehler(){
     const g = new THREE.Group(), r = zufall(53);
@@ -846,16 +864,37 @@
     return g;
   }
   // Kontor: kleines Handelshaus aus Stein, Ziegeldach, Kisten und Ballen, Waage
+  // Kontor um 1870: zweistöckiges Handelshaus mit Walmdach, Ladetor oben mit Aufzugsbalken, Rampe mit Ballen,
+  // Kisten und Fass, Waage und Handkarren – hier wird Garn verkauft und Baumwolle eingekauft
   function kontor(){
     const g = new THREE.Group();
-    const bau = box(.5, .32, .4, mat.putz); bau.position.set(-.06, .16, -.04); bau.castShadow = true; g.add(bau);
-    const d = dach(.58, .18, .48, mat.ziegel); d.position.set(-.06, .32, -.04); g.add(d);
-    const tuer = box(.1, .17, .012, mat.tuer); tuer.position.set(-.06, .085, .162); g.add(tuer);
-    for (const x of [-.24, .12]){ const f = box(.08, .08, .01, mat.fenster); f.position.set(x, .2, .162); g.add(f); }
-    for (const [x, z, k] of [[.3, .2, 0], [.36, .05, 1], [.3, -.12, 2], [.32, .12, 3]]){ const b = k % 2 ? box(.1, .08, .08, mat.stoff) : box(.1, .09, .09, mat.holz); b.position.set(x, k === 3 ? .13 : .045, z); g.add(b); }
-    const fass = zyl(.05, .05, .1, 8, mat.holz); fass.position.set(-.34, .05, .22); g.add(fass);
+    const sockel = box(.52, .05, .4, mat.steinHell); sockel.position.set(-.06, .025, -.06); g.add(sockel);
+    const bau = box(.5, .42, .38, mat.putz); bau.position.set(-.06, .26, -.06); bau.castShadow = true; g.add(bau);
+    const gesims = box(.53, .025, .41, mat.steinHell); gesims.position.set(-.06, .26, -.06); g.add(gesims);
+    // Walmdach: vier Flächen (gedrehtes, flaches Pyramidendach)
+    const walm = new THREE.Mesh(new THREE.ConeGeometry(.4, .2, 4, 1), mat.ziegelDunkel); walm.rotation.y = Math.PI / 4; walm.scale.set(1.02, 1, .8); walm.position.set(-.06, .57, -.06); walm.castShadow = true; g.add(walm);
+    for (const x of [-.24, .12]) for (const y of [.15, .36]){ const f = box(.07, .09, .01, mat.fenster); f.position.set(x, y, .132); g.add(f); const l = box(.025, .09, .012, mat.laden); l.position.set(x - .05, y, .133); g.add(l); const l2 = l.clone(); l2.position.x = x + .05; g.add(l2); }
+    const tuer = box(.1, .17, .012, mat.tuer); tuer.position.set(-.06, .11, .132); g.add(tuer);
+    const schild = box(.2, .045, .012, mat.holz); schild.position.set(-.06, .225, .134); g.add(schild);
+    const lade = box(.09, .11, .012, mat.tuer); lade.position.set(-.06, .38, .132); g.add(lade);
+    const balken = box(.025, .025, .14, mat.holz); balken.position.set(-.06, .47, .19); g.add(balken);
+    const seil = zyl(.004, .004, .22, 3, mat.stamm); seil.position.set(-.06, .35, .25); g.add(seil);
+    // Rampe mit Ballen (Baumwolle/Garn) und Kisten
+    const rampe = box(.2, .06, .44, mat.holz); rampe.position.set(.32, .03, -.02); g.add(rampe);
+    for (const [x, z, y] of [[.28, .12, .1], [.36, .12, .1], [.32, -.06, .1], [.32, .03, .19]]){ const b = box(.08, .08, .1, mat.stoff); b.position.set(x, y, z); g.add(b);
+      const schnur = box(.082, .01, .102, mat.holz); schnur.position.set(x, y, z); g.add(schnur); }
+    const kiste = box(.09, .08, .09, mat.holz); kiste.position.set(.32, .1, -.18); g.add(kiste);
+    const fass = zyl(.045, .045, .1, 10, mat.holz); fass.position.set(-.36, .05, .2); g.add(fass);
+    for (const y of [.02, .08]){ const reif = zyl(.047, .047, .01, 10, mat.stahl); reif.position.set(-.36, y, .2); g.add(reif); }
+    // Dezimalwaage vor dem Haus
+    const waage = box(.08, .015, .08, mat.stahl); waage.position.set(.12, .03, .24); g.add(waage);
+    const staender = box(.015, .12, .015, mat.stahl); staender.position.set(.15, .08, .2); g.add(staender);
+    // Handkarren mit zwei Rädern
+    for (const z of [.26, .38]){ const r = new THREE.Mesh(new THREE.TorusGeometry(.04, .008, 4, 10), mat.holz); r.position.set(-.2, .04, z); g.add(r); }
+    const karre = box(.12, .03, .14, mat.holz); karre.position.set(-.2, .06, .32); karre.rotation.z = -.15; g.add(karre);
     return g;
   }
+
   // Bahnhof: Stationsgebäude, Bahnsteig, Gleis mit Schwellen, kleine Dampflok mit Wagen
   function bahnhof(){
     const g = new THREE.Group();
@@ -879,17 +918,42 @@
     return g;
   }
   // Dampfmaschine: Maschinenhaus mit Kamin, Kessel, Kohlenhaufen
+  // Dampfmaschine um 1870: Maschinenhaus aus Backstein mit hohem Kamin, aussen ein grosses Schwungrad (dreht sich),
+  // liegender Kessel mit Feuerloch und Nieten, Kolbenstange, Kohlehaufen mit Schaufel
   function dampf(){
     const g = new THREE.Group();
-    const bau = box(.44, .26, .34, mat.putz); bau.position.set(-.08, .13, -.06); bau.castShadow = true; g.add(bau);
-    const d = dach(.52, .14, .42, mat.ziegelDunkel); d.position.set(-.08, .26, -.06); g.add(d);
-    const kamin = zyl(.04, .05, .7, 8, mat.ziegelDunkel); kamin.position.set(.2, .35, -.18); kamin.castShadow = true; g.add(kamin);
-    const kessel = zyl(.07, .07, .26, 10, mat.stahl); kessel.rotation.z = Math.PI / 2; kessel.position.set(-.08, .08, .2); g.add(kessel);
-    const glut = new THREE.Mesh(new THREE.CircleGeometry(.035, 8), mat.glut); glut.position.set(.06, .08, .2); glut.rotation.y = Math.PI / 2; glut.userData.einzeln = true; g.add(glut);
-    for (let k = 0; k < 12; k++){ const ko = new THREE.Mesh(new THREE.DodecahedronGeometry(.035, 0), mat.kohleKalt); ko.position.set(.25 + (k % 4) * .04 - .06, .025 + Math.floor(k / 4) * .03, .22 + (k % 3) * .03); g.add(ko); }
-    g.userData.rauch = .75;
+    const sockel = box(.5, .05, .38, mat.steinDunkel); sockel.position.set(-.1, .025, -.08); g.add(sockel);
+    const bau = box(.46, .3, .34, mat.ziegelDunkel); bau.position.set(-.1, .2, -.08); bau.castShadow = true; g.add(bau);
+    for (let k = 0; k < 4; k++){ const fuge = box(.465, .008, .345, mat.ziegel); fuge.position.set(-.1, .1 + k * .07, -.08); g.add(fuge); }   // Backstein-Lagen
+    const d = dach(.54, .14, .42, mat.steinDunkel); d.position.set(-.1, .35, -.08); g.add(d);
+    for (const x of [-.24, .04]){ const f = box(.07, .12, .01, mat.fenster); f.position.set(x, .22, .092); g.add(f); const b = box(.09, .02, .015, mat.steinHell); b.position.set(x, .29, .094); g.add(b); }
+    const tor = box(.1, .16, .01, mat.tuer); tor.position.set(-.1, .13, .092); g.add(tor);
+    // Kamin mit Sockel und Kranz
+    const kSockel = box(.12, .14, .12, mat.ziegelDunkel); kSockel.position.set(.24, .07, -.22); g.add(kSockel);
+    const kamin = zyl(.045, .06, .82, 8, mat.ziegelDunkel); kamin.position.set(.24, .55, -.22); kamin.castShadow = true; g.add(kamin);
+    const kranz = zyl(.06, .055, .05, 8, mat.steinDunkel); kranz.position.set(.24, .97, -.22); g.add(kranz);
+    for (const y of [.35, .65]){ const band = zyl(.058, .058, .02, 8, mat.stahl); band.position.set(.24, y, -.22); g.add(band); }
+    // Kessel liegend vor dem Haus, mit Nieten-Ringen und Feuerloch
+    const kessel = zyl(.075, .075, .3, 12, mat.stahl); kessel.rotation.z = Math.PI / 2; kessel.position.set(-.12, .1, .2); g.add(kessel);
+    for (const x of [-.24, -.12, 0]){ const ring = zyl(.079, .079, .012, 12, mat.steinDunkel); ring.rotation.z = Math.PI / 2; ring.position.set(x, .1, .2); g.add(ring); }
+    for (const x of [-.24, .0]){ const bock = box(.03, .05, .12, mat.steinDunkel); bock.position.set(x, .025, .2); g.add(bock); }
+    const glut = new THREE.Mesh(new THREE.CircleGeometry(.04, 10), mat.glut); glut.position.set(.031, .1, .2); glut.rotation.y = Math.PI / 2; glut.userData.einzeln = true; g.add(glut);
+    const dom = zyl(.03, .035, .06, 8, mat.stahl); dom.position.set(-.16, .19, .2); g.add(dom);
+    // Schwungrad an der Seite (dreht sich wie das Wasserrad), Kolbenstange zum Haus
+    const rad = new THREE.Group(); rad.position.set(.18, .19, .1);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(.15, .022, 6, 20), mat.stahl); ring.userData.einzeln = true; rad.add(ring);
+    for (let k = 0; k < 6; k++){ const sp = box(.016, .28, .016, mat.stahl); sp.rotation.z = k / 6 * Math.PI; sp.userData.einzeln = true; rad.add(sp); }
+    const nabe = zyl(.03, .03, .05, 8, mat.steinDunkel); nabe.rotation.x = Math.PI / 2; nabe.userData.einzeln = true; rad.add(nabe);
+    rad.rotation.y = Math.PI / 2; g.add(rad); g.userData.rad = rad;
+    const lager = box(.04, .19, .05, mat.steinDunkel); lager.position.set(.18, .095, .02); g.add(lager);
+    const stange = zyl(.012, .012, .2, 5, mat.stahl); stange.rotation.z = Math.PI / 2; stange.position.set(.06, .19, .1); g.add(stange);
+    // Kohlehaufen mit Schaufel
+    for (let k = 0; k < 16; k++){ const ko = new THREE.Mesh(new THREE.DodecahedronGeometry(.032, 0), mat.kohleKalt); ko.position.set(-.38 + (k % 4) * .045, .022 + Math.floor(k / 8) * .03, .25 + (k % 3) * .035 - Math.floor(k / 4) % 2 * .02); g.add(ko); }
+    const stiel = zyl(.008, .008, .2, 4, mat.holz); stiel.position.set(-.3, .1, .32); stiel.rotation.set(.3, 0, .6); g.add(stiel);
+    g.userData.rauch = 1.02; g.userData.dampf = true;
     return g;
   }
+
   // Schule: Schulhaus mit Dachreiter und Glocke, Fensterreihe, Turnplatz mit Reck
   function schule(){
     const g = new THREE.Group();
@@ -997,12 +1061,31 @@
       for (const x of [-.5, 0, .5]){ const p = zyl(.025, .025, .3, 5, mat.stamm); p.position.set(x, .3, z); g.add(p); } }
     return g;
   }
+  // Haselstrauch: viele dünne Ruten aus einem Stock, Blattbüschel oben, Nüsse in grünen Hüllen
   function hasel(){
-    const g = new THREE.Group();
-    for (const [x, z, s] of [[-.2, .05, 1], [.15, -.1, 1.1], [.05, .22, .9]]){ const b = new THREE.Mesh(new THREE.IcosahedronGeometry(.2 * s, 0), laubMat); b.position.set(x, .18 * s, z); b.castShadow = true; g.add(b); }
-    for (let k = 0; k < 5; k++){ const n = new THREE.Mesh(new THREE.SphereGeometry(.035, 6, 4), mat.nuss); n.position.set(-.2 + k * .1, .14 + (k % 2) * .08, .2); g.add(n); }
+    const g = new THREE.Group(), r = zufall(77);
+    const stock = new THREE.Mesh(new THREE.CylinderGeometry(.05, .07, .03, 7), mat.rinde); stock.position.y = .015; g.add(stock);
+    const spitzen = [];
+    for (let k = 0; k < 11; k++){
+      // Ruten breit gefächert (Strauch, kein Baum): stark geneigt, verschieden lang
+      const a = k / 11 * Math.PI * 2 + r() * .5, neig = .45 + r() * .45, l = .26 + r() * .16;
+      const rute = zyl(.007, .012, l, 4, mat.rinde); rute.position.set(Math.cos(a) * l / 2 * Math.sin(neig), l / 2 * Math.cos(neig), Math.sin(a) * l / 2 * Math.sin(neig));
+      rute.rotation.set(Math.sin(a) * neig, 0, -Math.cos(a) * neig); rute.castShadow = true; g.add(rute);
+      spitzen.push([Math.cos(a) * l * Math.sin(neig), l * Math.cos(neig), Math.sin(a) * l * Math.sin(neig)]);
+    }
+    // Blattbüschel an den Rutenspitzen, unterschiedlich gross und hell (Laub folgt der Jahreszeit)
+    spitzen.forEach(([x, y, z], k) => { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(.08 + r() * .04, 0), laubMat); b.position.set(x, y + .02, z); b.rotation.set(r() * 3, r() * 3, 0); b.scale.y = .8; b.castShadow = true; g.add(b);
+      if (k % 2 === 0){ const b2 = new THREE.Mesh(new THREE.IcosahedronGeometry(.07, 0), laubMat); b2.position.set(x * .7, y * .75, z * .7); g.add(b2); } });
+    // Nüsse: braune Kugel in grüner Hülle, zu zweit oder dritt
+    for (const [x, y, z] of spitzen.slice(0, 5)) for (let n = 0; n < 2; n++){
+      const nuss = new THREE.Mesh(new THREE.SphereGeometry(.024, 6, 5), mat.nuss); nuss.position.set(x * 1.08 + n * .03, y - .06, z * 1.08 + .02); g.add(nuss);
+      const huelle = new THREE.Mesh(new THREE.ConeGeometry(.026, .03, 6, 1, true), mat.busch); huelle.position.set(nuss.position.x, nuss.position.y + .022, nuss.position.z); huelle.rotation.x = Math.PI; g.add(huelle);
+    }
+    // ein paar heruntergefallene Nüsse und Blätter am Boden
+    for (let k = 0; k < 4; k++){ const nuss = new THREE.Mesh(new THREE.SphereGeometry(.022, 6, 5), mat.nuss); nuss.position.set(-.25 + r() * .5, .02, .18 + r() * .1); g.add(nuss); }
     return g;
   }
+
   function wildtier(art){
     const g = new THREE.Group();
     const t = tier(art === "steinbock" || art === "wildschwein" ? art : "reh", 0); t.scale.setScalar(1.25); g.add(t);
@@ -1182,18 +1265,28 @@
     for (const z of [-.3, -.1, .1]){ for (const x of [-.201, .201]){ const f = box(.012, .14, .07, mat.fenster); f.position.set(x, .2, z); g.add(f); } }
     return g;
   }
+  // Schweizer Dorfbrunnen: langer Steintrog, Brunnenstock mit zwei Röhren, Wasserstrahl, Blumen am Trog, Bank daneben
   function dorfbrunnen(){
     const g = new THREE.Group();
-    const trog = new THREE.Mesh(new THREE.CylinderGeometry(.26, .27, .14, 8), mat.stein); trog.position.y = .07; trog.castShadow = trog.receiveShadow = true; g.add(trog);
-    const wasser = new THREE.Mesh(new THREE.CylinderGeometry(.23, .23, .01, 8), mat.wasser); wasser.position.y = .125; wasser.userData.einzeln = true; g.add(wasser);
-    const saeule = zyl(.04, .05, .42, 8, mat.steinHell); saeule.position.y = .21; g.add(saeule);
-    const kopf = new THREE.Mesh(new THREE.SphereGeometry(.06, 8, 6), mat.steinHell); kopf.position.y = .44; g.add(kopf);
-    for (const a of [0, Math.PI]){ const rohr = zyl(.01, .01, .1, 5, mat.stahl); rohr.rotation.z = Math.PI / 2; rohr.position.set(Math.cos(a) * .07, .34, Math.sin(a) * .07); rohr.rotation.y = a; g.add(rohr); }
-    for (let k = 0; k < 5; k++){ const bl = new THREE.Mesh(new THREE.SphereGeometry(.03, 6, 4), k % 2 ? mat.rot : mat.blume); bl.position.set(-.38 + k * .04, .04, .3); g.add(bl); }
-    const bank = box(.28, .03, .08, mat.holz); bank.position.set(.32, .1, .26); bank.rotation.y = -.5; g.add(bank);
-    for (const x of [-.1, .1]){ const b = box(.02, .1, .06, mat.stahl); b.position.set(.32 + x * Math.cos(.5), .05, .26 + x * Math.sin(.5)); b.rotation.y = -.5; g.add(b); }
+    const trog = box(.5, .14, .24, mat.steinHell); trog.position.set(0, .07, .02); g.add(trog);
+    const innen = box(.44, .02, .18, mat.wasser); innen.position.set(0, .135, .02); innen.userData.einzeln = true; innen.castShadow = false; g.add(innen);
+    const rand = box(.52, .025, .26, mat.stein); rand.position.set(0, .15, .02); rand.material = mat.stein; g.add(rand);
+    const loch = box(.46, .03, .2, mat.wasser); loch.position.set(0, .152, .02); loch.userData.einzeln = true; loch.castShadow = false; g.add(loch);
+    // Brunnenstock: Säule auf dem Trogende mit Kapitell und Kugel, zwei Messingröhren
+    const stock = box(.1, .36, .1, mat.steinHell); stock.position.set(-.2, .3, -.12); g.add(stock);
+    const kap = box(.13, .04, .13, mat.stein); kap.position.set(-.2, .5, -.12); g.add(kap);
+    const kugel = new THREE.Mesh(new THREE.SphereGeometry(.045, 10, 8), mat.steinHell); kugel.position.set(-.2, .56, -.12); kugel.castShadow = true; g.add(kugel);
+    for (const x of [-.22, -.18]){ const rohr = zyl(.009, .009, .1, 6, mat.kupfer); rohr.rotation.x = Math.PI / 2 - .2; rohr.position.set(x, .32, -.04); g.add(rohr);
+      const strahl = zyl(.006, .004, .14, 5, mat.wasser); strahl.position.set(x, .23, .02); strahl.userData.einzeln = true; strahl.castShadow = false; g.add(strahl); }
+    // Blumen in Kästen auf dem Trogrand
+    for (let k = 0; k < 6; k++){ const bl = new THREE.Mesh(new THREE.SphereGeometry(.024, 6, 4), k % 2 ? mat.blumeRot : mat.blume); bl.position.set(.08 + k * .028, .19, .13); g.add(bl); }
+    const kasten = box(.18, .03, .04, mat.holz); kasten.position.set(.15, .17, .13); g.add(kasten);
+    // Bank
+    const bank = box(.28, .03, .08, mat.holz); bank.position.set(.3, .1, -.2); bank.rotation.y = -.4; g.add(bank);
+    for (const x of [-.1, .1]){ const b = box(.02, .1, .06, mat.stahl); b.position.set(.3 + x * Math.cos(.4), .05, -.2 + x * Math.sin(.4)); b.rotation.y = -.4; g.add(b); }
     return g;
   }
+
   function scheune(){
     const g = new THREE.Group();
     const sockel = box(.74, .1, .58, mat.stein); sockel.position.y = .05; g.add(sockel);
@@ -1975,7 +2068,7 @@
       for (const sp of rauch){ const u = sp.userData; u.t = (u.t + dt * .25) % 1; sp.position.set(u.x + Math.sin(u.t * 4) * .08 + u.t * .25, u.y + u.t * 1.1, u.z); sp.scale.setScalar(.18 + u.t * .45); sp.material.opacity = .55 * (1 - u.t); }
       for (const w of wolkenGruppe.children){ if (w.isSprite && !w.userData.weg) w.position.x = w.userData.x + Math.sin(t * .15 + w.userData.phase) * .25; }
       for (const e of gebaut.values()){ if (e.obj.userData.wild) e.obj.userData.wild.position.y = Math.abs(Math.sin(t * 4)) * .05;
-        const rad = e.obj.children[0]?.userData.rad; if (rad && !(istWinter)) rad.rotation.z -= dt * 1.4; }   // Wasserrad dreht (im Winter eingefroren)
+        const rad = e.obj.children[0]?.userData.rad; if (rad && (!istWinter || e.obj.children[0].userData.dampf)) rad.rotation.z -= dt * 1.4; }   // Wasserrad dreht (im Winter eingefroren), Schwungrad der Dampfmaschine immer
       mat.gischt.opacity = .38 + Math.sin(t * 1.6) * .14;
       voegel.position.x += dt * 1.2; if (voegel.position.x > 16) voegel.position.x = -16;
       voegel.children.forEach((v, k) => { v.scale.y = 1 + Math.sin(t * 8 + k) * .6; });
@@ -2044,6 +2137,23 @@
   document.head.append(stil);
 
   window.__erzweltDorf3d = {neu:() => { schmutzig = true; },
+    // Entwicklung: ein Gebäude allein auf einem Feld rendern (Bild-URL) – für die Modell-Galerie
+    galerie:(art, groesse = 480, winkel = 0) => {
+      const fn = BAU[art] || (art === "huette" ? () => huette(false, false) : art === "hasel" ? hasel : null);
+      if (!fn || !renderer) return null;
+      const sz = new THREE.Scene(); sz.background = new THREE.Color("#d7e6ea");
+      for (const l of szene.children) if (l.isLight){ const k = l.clone(); if (l.target){ k.target = l.target.clone(); sz.add(k.target); } sz.add(k); }
+      const boden = new THREE.Mesh(new THREE.CylinderGeometry(.92, .92, .08, 6), mat.grasHell); boden.position.y = -.04; boden.rotation.y = Math.PI / 6; sz.add(boden);
+      const m = fn(art); m.rotation.y = winkel; sz.add(m);
+      const b = new THREE.Box3().setFromObject(m), c = b.getCenter(new THREE.Vector3()), r = Math.max(.9, b.getSize(new THREE.Vector3()).length());
+      const k = new THREE.PerspectiveCamera(32, 1, .01, 60); k.position.set(c.x + r * 1.05, c.y + r * .85, c.z + r * 1.45); k.lookAt(c.x, c.y * .7, c.z);
+      const alt = renderer.getSize(new THREE.Vector2()), pr = renderer.getPixelRatio();
+      renderer.setPixelRatio(1); renderer.setSize(groesse, groesse, false); renderer.render(sz, k);
+      const url = renderer.domElement.toDataURL("image/png");
+      renderer.setPixelRatio(pr); renderer.setSize(alt.x, alt.y, false); schmutzig = true;
+      return url;
+    },
+    arten:() => [...Object.keys(BAU), "huette", "hasel"],
     // Test: Wegpunkte von Feld zu Feld (null = gerade Linie geht)
     feldAn:(x, z) => feldBeiPunkt(x, z),
     weg:(von, nach) => { const p = pos(von), q = pos(nach), w = feldWeg(p.x, p.z, q.x, q.z); return w && w.map(([x, z]) => feldBeiPunkt(x, z)); },
