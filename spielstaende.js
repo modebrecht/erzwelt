@@ -213,6 +213,7 @@
     audioKnopf.hidden = modus !== "start" || !window.__erzweltAudio;
     if (modus !== "import"){ importVorschau = null; importAnfrage++; }
     menue.hidden = false;
+    document.documentElement.classList.add("erzwelt-bereit");   // Lade-Schutz aus erzwelt-core.html aufheben: das Menü deckt jetzt alles
     spiel.inert = true;
     spiel.classList.add("spielmenue-offen");
     inhalt.replaceChildren();
