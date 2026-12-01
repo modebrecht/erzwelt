@@ -21,9 +21,9 @@ Bewertung 1 (schwach) bis 5 (stark): Wie gut erkennt ein Kind auf dem Handy, was
 | jaeger | Steinzeit | 3 → 4 | ergänzt: Fellstapel, Köcher mit Pfeilen |
 | steg | Steinzeit | 4 | Einbaum; ergänzt: Reuse, Schwimmer am Netz, Seilrolle, Bank |
 | hasel | Steinzeit | 2 → 4 | **neu:** Strauch aus vielen Ruten, Blattbüschel, Nüsse in Hüllen |
-| mine | Bronzezeit | 4 | Fels mit Stolleneingang |
+| mine | Bronzezeit | 3 → 4 | ergänzt: Scheidehütte, Kienspan, Leiter; «+feuer» mit grossem Feuer, Glut und Rauch |
 | ofen | Bronzezeit | 2 → 4 | **neu:** Schutzdach über Gussplatz, Werkbank mit Gussformen und Bronzebeilen |
-| handel | Bronzezeit | 4 | Marktstand |
+| handel | Bronzezeit | 3 → 4 | ergänzt: Gestell mit Ringbarren, Matte mit Krügen, Markierpfahl mit Banner |
 | keltenhaus | Eisenzeit | 5 | |
 | grube | Eisenzeit | 2 → 4 | **neu:** Gruben mit rotem Aushub, Haspel, Leiter, Erzkörbe |
 | koehler | Eisenzeit | 4 | Meiler |
@@ -36,19 +36,15 @@ Bewertung 1 (schwach) bis 5 (stark): Wie gut erkennt ein Kind auf dem Handy, was
 | dampf | Industrialisierung | 2 → 5 | **neu:** Backstein-Maschinenhaus, hoher Kamin, Kessel mit Feuerloch, drehendes Schwungrad |
 | schule | Industrialisierung | 3 → 5 | **neu:** zweistöckig, Dachreiter mit Glocke und Uhr, Linde mit Rundbank, Reck, Schweizer Fahne |
 | arbeiterhaus | Industrialisierung | 4 → 5 | **neu:** Doppelhaus mit zwei Türen, Holzschopf, Garten mit Zaun, Wäscheleine |
-| haus, kirche, scheune | heute | 4 | |
+| haus, scheune | heute | 4 | |
+| kirche | heute | 3 → 5 | ergänzt: Eckquader, Uhr auf zwei Seiten, Vordach, Friedhofsmauer, Grabkreuze, Linde |
 | dorfbrunnen | heute | 2 → 4 | **neu:** Schweizer Brunnen: Steintrog, Brunnenstock mit Kugel, Röhren, Blumen |
 | museum | heute | 2 → 4 | **neu:** Stollen mit Holzverbau, Lore auf Schienen, Fördergerüst mit drehendem Seilrad, Museumsbau mit Glasfront |
-| unesco | heute | 4 | |
+| unesco | heute | 3 → 4 | **neu:** Seeufer, zwei Pfahlhütten auf Plattform, Steg, Pfahlstümpfe im Wasser, Einbaum, Schilf, Tafel |
 | nachbar | alle | 4 | zwei Hütten, Zaun, Fahne |
 | bruecke | alle | 4 | |
 
-## Nächste Runde (schwächste zuerst)
+## Nächste Runde
 
-Stand nach Runde 2, auch Verbesserungs-Varianten und Tiere angeschaut:
-
-1. mine (Bronzezeit): Fels mit kleinem Eingang, Zubehör verstreut; Verbesserung «+feuer» (Feuersetzen) kaum sichtbar
-2. handel (Bronzezeit): Marktstand klein, viel leere Fläche
-3. kirche (heute): schmal, wenig Detail neben Schule/Spinnerei
-4. unesco (heute): Pfahlbau mit Tafel, schlicht
-5. jaeger+hund: Hund sehr klein
+Alle Gebäude, Verbesserungen und Tiere haben jetzt mindestens Note 4 (Jagdhund grösser).
+Offen: die Figuren der Dorfleute (laufen nur im Spiel, nicht in der Galerie).

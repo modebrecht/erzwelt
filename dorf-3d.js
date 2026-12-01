@@ -670,7 +670,7 @@
     for (const a of [.5, 2.1]){ const l = zyl(.015, .015, .16, 5, mat.stamm); l.rotation.set(Math.PI / 2, 0, a); l.position.set(-.12, .025, .26); g.add(l); }
     const glut = new THREE.Mesh(new THREE.CircleGeometry(.05, 7), mat.glut); glut.rotation.x = -Math.PI / 2; glut.position.set(-.12, .03, .26); glut.userData.einzeln = true; g.add(glut);
     // Verbesserung Jagdhund: liegt vor dem Schirm
-    if (art.includes("+hund")){ const hund = tier("hund", 0); hund.position.set(-.4, 0, .34); hund.rotation.y = -.6; g.add(hund); }
+    if (art.includes("+hund")){ const hund = tier("hund", 0); hund.scale.setScalar(1.6); hund.position.set(-.3, 0, .4); hund.rotation.y = -.9; g.add(hund); }
 
     // Fellstapel (Vorrat zum Tauschen) und Köcher mit Pfeilen
     for (const [y, m, w] of [[.012, mat.fellDunkel, .2], [.03, mat.fell, .18], [.046, mat.fellMittel, .16]]){ const f = box(w, .016, w * .7, m); f.position.set(-.42, y, .12); f.rotation.y = y * 8; g.add(f); }
@@ -708,7 +708,7 @@
     // Abraumhalde: graues Geröll
     const r = zufall(21);
     for (let k = 0; k < 10; k++){ const st = new THREE.Mesh(new THREE.DodecahedronGeometry(.035 + r() * .03, 0), k % 3 ? mat.steinDunkel : mat.stein); const a = r() * 6.28, rr = r() * .14;
-      st.position.set(-.42 + Math.cos(a) * rr, .03 + (.14 - rr) * .5, .3 + Math.sin(a) * rr * .8); st.castShadow = true; g.add(st); }
+      st.position.set(.46 + Math.cos(a) * rr * .7, .03 + (.14 - rr) * .5, -.06 + Math.sin(a) * rr * .7); st.castShadow = true; g.add(st); }
     // Karren mit Erz auf den Brettern
     const karren = new THREE.Group();
     const kasten = box(.18, .08, .12, mat.holz); kasten.position.y = .09; karren.add(kasten);
@@ -720,11 +720,28 @@
     const spitze = box(.07, .02, .02, mat.kupfer); spitze.position.set(-.26, .245, .13); spitze.rotation.z = .35; g.add(spitze);
     if (art.includes("+feuer")){
       // Feuersetzen: Holzstoss brennt an der Felswand, Russ darüber
-      for (const [x, y] of [[-.28, .3], [-.24, .4], [-.33, .22]]){ const russ = new THREE.Mesh(new THREE.DodecahedronGeometry(.06, 0), mat.verkohlt); russ.scale.set(1.2, 1, .35); russ.position.set(x, y, -.08); g.add(russ); }
+      for (const [x, y] of [[-.28, .3], [-.24, .4], [-.33, .22]]){ const russ = new THREE.Mesh(new THREE.DodecahedronGeometry(.085, 0), mat.verkohlt); russ.scale.set(1.3, 1.1, .35); russ.position.set(x, y, -.08); g.add(russ); }
       for (let k = 0; k < 4; k++){ const l = zyl(.016, .016, .2, 5, mat.verkohlt); l.position.set(-.3 + (k - 1.5) * .03, .08, .05); l.rotation.set(-.5, 0, (k - 1.5) * .25); g.add(l); }
-      const fl = flammenForm(.05, .2, mat.flamme); fl.position.set(-.3, .02, .06); g.add(fl);
-      const fl2 = flammenForm(.035, .14, mat.flammeAussen); fl2.position.set(-.27, .02, .09); g.add(fl2);
+      const fl = flammenForm(.08, .32, mat.flamme); fl.position.set(-.3, .02, .06); g.add(fl);
+      const fl2 = flammenForm(.06, .24, mat.flammeAussen); fl2.position.set(-.25, .02, .1); fl2.rotation.y = 1.2; g.add(fl2);
+      const fl3 = flammenForm(.05, .2, mat.flammeAussen); fl3.position.set(-.35, .02, .08); fl3.rotation.y = 2.4; g.add(fl3);
+      for (let k = 0; k < 5; k++){ const l = zyl(.02, .02, .26, 5, k % 2 ? mat.holz : mat.stamm); l.rotation.set(Math.PI / 2, 0, k * .7); l.position.set(-.3, .03, .07); g.add(l); }
+      const glutF = new THREE.Mesh(new THREE.CircleGeometry(.1, 9), mat.glut); glutF.rotation.x = -Math.PI / 2; glutF.position.set(-.3, .012, .07); glutF.userData.einzeln = true; g.add(glutF);
+      g.userData.rauch = .3;
     }
+
+    // Scheidehütte: Schutzdach über dem Scheideplatz, Körbe mit Erz
+    for (const [x, z, h] of [[-.52, .2, .28], [-.32, .2, .32], [-.52, .42, .24], [-.32, .42, .28]]) pfosten(g, x, z, h, .016);
+    const schutz = strohdach(.3, .32, .09, mat.dach); schutz.rotation.y = Math.PI / 2; schutz.position.set(-.42, .28, .31); g.add(schutz);
+    for (const [x, z] of [[-.47, .31], [-.39, .35]]){ const korb = zyl(.045, .035, .06, 8, mat.holzHell); korb.position.set(x, .03, z); g.add(korb);
+      for (let k = 0; k < 3; k++){ const e = new THREE.Mesh(new THREE.OctahedronGeometry(.018, 0), mat.erz); e.position.set(x - .015 + k * .015, .065, z); g.add(e); } }
+    // Kienspan-Fackel am Stollen, Leiter zur oberen Malachit-Ader
+    const fackel = zyl(.008, .01, .16, 4, mat.stamm); fackel.position.set(-.15, .3, .17); fackel.rotation.z = .3; g.add(fackel);
+    const flK = flammenForm(.018, .06, mat.flamme); flK.position.set(-.175, .37, .17); g.add(flK);
+    const leiter = new THREE.Group();
+    for (const sx of [-1, 1]){ const h2 = box(.012, .4, .012, mat.holz); h2.position.set(sx * .035, .2, 0); leiter.add(h2); }
+    for (let k = 0; k < 6; k++){ const sp = box(.08, .01, .01, mat.holz); sp.position.set(0, .04 + k * .065, 0); leiter.add(sp); }
+    leiter.position.set(-.3, 0, .0); leiter.rotation.x = -.3; g.add(leiter);
     return g;
   }
   // Schmelzplatz (Vorbild Mitterberg/Savognin): Schachtofen aus Steinen und Lehm mit Glut, Röstbett für das Erz,
@@ -1236,9 +1253,24 @@
     const waage = zyl(.005, .005, .2, 4, mat.stamm); waage.rotation.z = Math.PI / 2; waage.position.set(0, .4, -.08); g.add(waage);
     const staender = zyl(.006, .006, .14, 4, mat.stamm); staender.position.set(0, .33, -.08); g.add(staender);
     for (const x of [-.09, .09]){ const sch = zyl(.032, .022, .01, 8, mat.kupfer); sch.position.set(x, .35, -.08); g.add(sch); }
+
+    // Gestell mit aufgehängten Ringbarren – von weitem als «Geld» erkennbar
+    for (const x of [.3, .56]) pfosten(g, x, .36, .34, .014);
+    const stange = zyl(.01, .01, .3, 4, mat.stamm); stange.rotation.z = Math.PI / 2; stange.position.set(.43, .33, .36); g.add(stange);
+    for (let k = 0; k < 5; k++){ const ring = new THREE.Mesh(new THREE.TorusGeometry(.035, .009, 5, 10), mat.kupfer); ring.position.set(.33 + k * .05, .28, .36); ring.userData.einzeln = true; g.add(ring); }
+    // Matte am Boden mit Krügen und Schalen
+    const matte = box(.3, .01, .2, mat.fellBahn2); matte.position.set(-.22, .005, .38); matte.rotation.y = .15; g.add(matte);
+    for (const [x, z, sc] of [[-.3, .36, 1], [-.22, .42, .8], [-.14, .35, .9]]){ const krug = new THREE.Mesh(new THREE.SphereGeometry(.04 * sc, 8, 6), mat.ofen); krug.scale.y = 1.3; krug.position.set(x, .05 * sc + .01, z); krug.castShadow = true; g.add(krug);
+      const hals = zyl(.016 * sc, .022 * sc, .035 * sc, 6, mat.ofen); hals.position.set(x, .1 * sc + .01, z); g.add(hals); }
+    const schale2 = zyl(.05, .03, .02, 8, mat.lehmHell); schale2.position.set(-.08, .02, .42); g.add(schale2);
+    // Markierpfahl mit Fellbanner und Hörnern: hier ist der Markt
+    const mast = zyl(.014, .018, .78, 5, mat.stamm); mast.position.set(-.5, .39, -.3); g.add(mast);
+    const banner = box(.01, .2, .14, mat.fellBahn); banner.position.set(-.5, .62, -.23); g.add(banner);
+    for (const s2 of [-1, 1]){ const horn = new THREE.Mesh(new THREE.ConeGeometry(.012, .09, 5), mat.stoff); horn.position.set(-.5, .8, -.3 + s2 * .035); horn.rotation.x = s2 * .7; g.add(horn); }
+    for (const [x, z] of [[.5, -.12]]){ const sack = new THREE.Mesh(new THREE.IcosahedronGeometry(.07, 0), mat.stoff); sack.scale.set(1, 1.15, 1); sack.position.set(x, .07, z); sack.castShadow = true; g.add(sack); }
     if (art.includes("+wagen")){
       // Karren mit zwei Scheibenrädern (das älteste Holzrad ist rund 5200 Jahre alt)
-      const k = new THREE.Group(); k.position.set(.1, 0, .55); k.rotation.y = -.25; g.add(k);
+      const k = new THREE.Group(); k.position.set(.12, 0, .55); k.rotation.y = -.25; g.add(k);
       const kasten = box(.32, .07, .18, mat.holz); kasten.position.y = .13; k.add(kasten);
       for (const z of [-.11, .11]){ const rad = zyl(.085, .085, .03, 10, mat.holzHell); rad.rotation.x = Math.PI / 2; rad.position.set(0, .085, z); k.add(rad);
         const nabe = zyl(.02, .02, .04, 6, mat.stamm); nabe.rotation.x = Math.PI / 2; nabe.position.set(0, .085, z * 1.12); k.add(nabe); }
@@ -1464,6 +1496,24 @@
     const schall = box(.07, .09, .01, mat.fenster); schall.position.set(0, .48, .461); g.add(schall);
     const tor = box(.09, .16, .015, mat.holz); tor.position.set(0, .08, .466); g.add(tor);
     for (const z of [-.3, -.1, .1]){ for (const x of [-.201, .201]){ const f = box(.012, .14, .07, mat.fenster); f.position.set(x, .2, z); g.add(f); } }
+
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (let k = 0; k < 8; k++){
+      const q = box(.035, .04, .035, mat.steinHell); q.position.set(sx * .087, .04 + k * .09, .36 + sz * .087); g.add(q); }
+    for (const [x, z, ry] of [[.101, .36, Math.PI / 2], [-.101, .36, -Math.PI / 2]]){ const sl = box(.07, .09, .01, mat.fenster); sl.position.set(x, .48, z); sl.rotation.y = ry; g.add(sl);
+      const u = new THREE.Mesh(new THREE.CircleGeometry(.045, 14), mat.stoff); u.position.set(x * 1.01, .6, z); u.rotation.y = ry; g.add(u); }
+    const vd = box(.16, .012, .08, mat.ziegelDunkel); vd.position.set(0, .18, .49); vd.rotation.x = .3; g.add(vd);
+    for (const z of [-.3, -.1, .1]) for (const x of [-.203, .203]){ const bogen = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, .012, 8, 1, false, 0, Math.PI), mat.fenster); bogen.rotation.set(0, 0, Math.PI / 2 * Math.sign(x)); bogen.rotation.x = Math.PI / 2; bogen.position.set(x, .27, z); g.add(bogen); }
+    // Friedhofsmauer mit Tor vorne, Grabkreuze links, Linde rechts vorne
+    const mauer = [[-.42, -.04, .025, .78], [.42, -.04, .025, .78], [-.27, .35, .3, .025], [.27, .35, .3, .025]];
+    for (const [x, z, w, t] of mauer){ const m = box(w, .07, t, mat.steinHell); m.position.set(x, .035, z); m.castShadow = true; g.add(m);
+      const deck = box(w + .01, .015, t + .01, mat.stein); deck.position.set(x, .075, z); g.add(deck); }
+    for (const x of [-.12, .12]){ const pf = box(.04, .11, .04, mat.stein); pf.position.set(x, .055, .35); g.add(pf); }
+    for (const [x, z] of [[-.32, -.28], [-.32, -.12], [-.32, .04], [-.26, -.2], [-.26, -.04]]){
+      const s1 = box(.01, .07, .01, mat.kopf); s1.position.set(x, .035, z); g.add(s1);
+      const s2 = box(.035, .01, .01, mat.kopf); s2.position.set(x, .055, z); g.add(s2);
+      const hg = box(.04, .012, .07, mat.busch); hg.position.set(x, .006, z + .045); g.add(hg); }
+    const st = zyl(.022, .03, .2, 6, mat.stamm); st.position.set(.3, .1, .18); g.add(st);
+    for (const [dx, dy, dz, rr] of [[0, .27, 0, .11], [.05, .22, .04, .08], [-.04, .23, -.03, .085]]){ const k = new THREE.Mesh(new THREE.IcosahedronGeometry(rr, 0), laubMat); k.position.set(.3 + dx, dy, .18 + dz); k.castShadow = true; g.add(k); }
     return g;
   }
   // Schweizer Dorfbrunnen: langer Steintrog, Brunnenstock mit zwei Röhren, Wasserstrahl, Blumen am Trog, Bank daneben
@@ -1546,16 +1596,31 @@
     return g;
   }
 
+  // UNESCO-Welterbe Pfahlbauten: Seeufer mit flachem Wasser, zwei rekonstruierte Pfahlhütten auf einer Plattform,
+  // Steg zum Ufer, viele alte Pfahlstümpfe im Wasser, Einbaum, Schilf, Infotafel am Ufer
   function unesco(){
-    const g = new THREE.Group();
-    // Pfahlbau-Fundstelle: nachgebaute Pfahlhütte, Pfähle im Boden, Infotafel des UNESCO-Welterbes
-    const h = huette(true, false); h.scale.setScalar(.62); h.position.set(-.16, 0, -.18); g.add(h);
-    for (let k = 0; k < 7; k++){ const p2 = zyl(.018, .02, .08 + (k % 3) * .03, 5, mat.stamm); p2.position.set(.12 + (k % 4) * .08, .04, .1 + Math.floor(k / 4) * .1); g.add(p2); }
-    for (const x of [.26, .44]) pfosten(g, x, .36, .2, .012);
-    const tafel = box(.24, .14, .015, mat.fenster); tafel.position.set(.35, .23, .36); tafel.rotation.x = -.2; g.add(tafel);
-    const rand2 = box(.25, .02, .02, mat.stoff); rand2.position.set(.35, .3, .37); g.add(rand2);
+    const g = new THREE.Group(), r = zufall(33);
+    const see = box(.92, .012, .56, mat.wasser); see.position.set(0, .006, .1); see.userData.einzeln = true; see.castShadow = false; g.add(see);
+    const ufer = box(.92, .018, .06, mat.sand); ufer.position.set(0, .009, -.2); g.add(ufer);
+    const platt = box(.6, .025, .3, mat.holz); platt.position.set(-.04, .13, .06); platt.castShadow = true; g.add(platt);
+    for (let k = 0; k < 8; k++){ const l = box(.6, .004, .006, mat.holzHell); l.position.set(-.04, .144, -.08 + k * .04); g.add(l); }
+    for (const x of [-.32, -.14, .06, .24]) for (const z of [-.06, .18]) pfosten(g, x, z, .14, .016);
+    const h1 = huette(false, false); h1.scale.setScalar(.5); h1.position.set(-.18, .14, .06); g.add(h1);
+    const h2 = huette(false, false); h2.scale.setScalar(.42); h2.position.set(.13, .14, .08); h2.rotation.y = .3; g.add(h2);
+    // Steg zum Ufer
+    for (let k = 0; k < 4; k++){ const b = box(.1, .015, .05, k % 2 ? mat.holz : mat.holzHell); b.position.set(-.04, .1 - k * .02, -.12 - k * .045); b.rotation.x = .35; g.add(b); }
+    // alte Pfahlstümpfe im Wasser (das eigentliche Welterbe liegt unter Wasser)
+    for (let k = 0; k < 16; k++){ const p2 = zyl(.012, .014, .03 + r() * .05, 5, mat.verkohlt); p2.position.set(-.4 + r() * .8, .02, .26 + r() * .1); g.add(p2); }
+    // Einbaum und Schilf
+    const boot = einbaum(); boot.scale.setScalar(.8); boot.position.set(.34, .02, .3); boot.rotation.y = 1.2; g.add(boot);
+    for (let k = 0; k < 10; k++){ const h3 = zyl(.004, .006, .12 + r() * .08, 3, mat.schilf); h3.position.set(.36 + r() * .1, .07, -.1 + r() * .16); h3.rotation.z = (r() - .5) * .3; g.add(h3); }
+    // Infotafel am Ufer
+    for (const x of [-.36, -.2]) pfosten(g, x, -.32, .2, .012);
+    const tafel = box(.22, .13, .015, mat.fenster); tafel.position.set(-.28, .22, -.31); tafel.rotation.x = -.2; g.add(tafel);
+    const rand2 = box(.23, .02, .02, mat.stoff); rand2.position.set(-.28, .29, -.3); g.add(rand2);
     return g;
   }
+
   // Nachbardorf: zwei kleine Hütten, ein Zaun, eine rote Fahne
   function nachbar(){
     const g = new THREE.Group();
