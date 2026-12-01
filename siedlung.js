@@ -317,11 +317,17 @@
   const hausArt = () => Z().epoche >= 4 ? "arbeiterhaus" : Z().epoche >= 3 ? "keltenhaus" : Z().epoche >= 2 ? "blockhaus" : "huette";
   const platz = () => WERTE.platzFeuer + hausPlatz() * anzahl("huette");
   const holzPlatz = () => WERTE.lagerBasis + WERTE.lagerPlus * anzahl("lager");
+  /* Hände fürs Holz: Haben alle Leute eine feste Arbeit (z. B. 3 Leute: Brunnen, Feld, Jäger), fällt niemand mehr
+     Bäume – und ohne Holz gibt es keine Hütte und keine neuen Leute. Fehlt Holz für die nächste Aufgabe und sind
+     Bäume markiert, bleibt darum eine Person frei; das Gebäude zuhinterst in der Reihenfolge wartet so lange. */
+  let holzHaende = false;
   function personal(){
-    const stellen = Object.entries(Z().geb).filter(([, g]) => arbeitsplatz(g))
+    const z = Z(), stellen = Object.entries(z.geb).filter(([, g]) => arbeitsplatz(g))
       .sort((a, b) => MIT_PERSON.indexOf(a[1]) - MIT_PERSON.indexOf(b[1]) || a[0] - b[0]);
-    const besetzt = new Set(stellen.slice(0, Z().leute).map(([i]) => +i));
-    return {besetzt, frei:Math.max(0, Z().leute - stellen.length), stellen:stellen.length};
+    const haende = holzHaende && z.liste.length > 0 && z.leute <= stellen.length && z.leute > 1 ? 1 : 0;
+    const arbeiten = Math.min(stellen.length, z.leute - haende);
+    const besetzt = new Set(stellen.slice(0, arbeiten).map(([i]) => +i));
+    return {besetzt, frei:Math.max(0, z.leute - arbeiten), stellen:stellen.length, fuersHolz:haende};
   }
   const axtFaktor = () => WERTE.axt[Z().axt] || 1;
   const waldUm = i => { let n = 0; for (let j = 0; j < N; j++) if ("wd".includes(typ(j)) && abstand(i, j) <= 2) n++; return n; };
@@ -1191,7 +1197,7 @@
     // Nummer unten rechts; ein unsichtbarer Platzhalter am Ende der letzten Zeile hält ihr den Platz frei
     // (in der Zeile mit «Fehlt / Neu / Tipp» steht sie als letztes Element ganz rechts)
     const platzhalter = `<span class="sd-nr-platz" aria-hidden="true"></span>`, nrB = `<b class="sd-auf-nr" title="${nrTitel}">${nrText}</b>`;
-    const html = knopf ? `<p>${text}</p>${extra}${knopf}${platzhalter}${nrB}`
+    const html = knopf ? `<p>${text}</p>${extra}<div class="sd-knopf-zeile">${knopf}${nrB.replace('class="sd-auf-nr"', 'class="sd-auf-nr sd-nr-zeile"')}</div>`
       : extra ? `<p>${text}</p>${extra.replace(/<\/div>/, nrB.replace('class="sd-auf-nr"', 'class="sd-auf-nr sd-nr-zeile"') + "</div>")}` : `<p>${text}${platzhalter}</p>${nrB}`;
     ebene.querySelector(".sd-aufgabe").innerHTML = `<div class="sd-auf">${html}</div>`;
     const ort = ebene.querySelector(".sd-ort");   // kurz in der Leiste («Haselberg · Jungsteinzeit»), ganz als Hinweis
@@ -1608,7 +1614,7 @@
   }
   function holzBedarf(){
     const id = String(schritte()[aktuellerSchritt()]?.[0] || "");
-    return (WERTE.kosten[id] || (id === "uebersetzen" ? stufe().bruecke : 0)) + 30;   // + Reserve für Feuer und Winter
+    return (WERTE.kosten[id] || (id === "uebersetzen" ? stufe().bruecke : id === "axt" ? WERTE.axtKosten[1] : 0)) + 30;   // + Reserve für Feuer und Winter
   }
   let nachbarUhr2 = 0;
   function nachbarPruefen(dt){
@@ -1618,7 +1624,19 @@
     const i = nachbarOrt();
     if (i >= 0 && sichtbar(erreicht()).has(i)){ z.nachbarGefunden = true; melden(t("nachbar.gefunden"), "gut"); ton("fruehling"); gezeichnet = ""; speichern(); }
   }
+  let haendeUhr = 0, haendeVorher = 0;
   function holzPruefen(dt){
+    haendeUhr += dt;
+    if (haendeUhr >= 1){   // «Hände fürs Holz» (personal) einmal pro Sekunde neu bestimmen
+      haendeUhr = 0;
+      holzHaende = Z().holz < Math.max(20, holzBedarf() - 30);
+      const p = personal();
+      if (p.fuersHolz && !haendeVorher){
+        const wartet = Object.entries(Z().geb).filter(([, g]) => arbeitsplatz(g)).find(([i]) => !p.besetzt.has(+i));
+        if (wartet) melden(t("haende-holz", {geb:t("geb." + bild(+wartet[0]))}));
+      }
+      haendeVorher = p.fuersHolz;
+    }
     holzPruefUhr += dt;
     if (holzPruefUhr < 60) return;
     holzPruefUhr = 0;
@@ -1846,7 +1864,7 @@
     for (const [k, an] of Object.entries(jetzt)){
       if (an && !warnung[k] && besetztMeldung && (k === "verderb" || k === "voll")) continue;
       // «Hütten voll» steht bei «Dorf wachsen» schon in der Aufgabe (rot) – nicht doppelt als Meldung
-      if (k === "voll" && an && !warnung[k] && String(schritte()[aktuellerSchritt()]?.[0]).startsWith("wachsen")){ warnung[k] = an; continue; }
+      if (k === "voll" && an && !warnung[k] && /^(wachsen|huette$)/.test(String(schritte()[aktuellerSchritt()]?.[0]))){ warnung[k] = an; continue; }
       if (an && !warnung[k]) melden(t({durst:"durst", hunger:"hunger", feuer:"feuer-aus", voll:"platz-voll", verderb:"verderb"}[k], {schutz:vorratSchutz()}), k === "voll" ? "" : "warn");
       warnung[k] = an;
     }
@@ -2629,7 +2647,9 @@
     /* Aufgabe: höchstens 5 Zeilen, sonst scrollen; Nummer klein unten rechts; Nebensachen als zugeklappte Knöpfe */
     .sd-aufgabe{max-height:calc(5 * 1.3 * 13.5px * var(--fs,1) * var(--sk,1) + 12px);overflow-y:auto}
     #siedlung .sd-aufgabe .sd-auf-nr{position:absolute;right:7px;bottom:5px;min-width:0;height:18px;padding:0 6px;border-radius:9px;font-size:calc(10.5px*var(--fs,1)*var(--sk,1));line-height:18px;opacity:.9}
-    #siedlung .sd-aufgabe .sd-auf-nr.sd-nr-zeile{position:static;margin-left:auto}
+    #siedlung .sd-aufgabe .sd-auf-nr.sd-nr-zeile{position:static;margin-left:auto;flex:0 0 auto}
+    .sd-knopf-zeile{display:flex;align-items:center;gap:8px;margin-top:6px}
+    .sd-knopf-zeile .sd-knopf{margin:0;min-width:0;flex:0 1 auto}
     .sd-nr-platz{display:inline-block;width:44px;height:1px;vertical-align:baseline}
     .sd-extra{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:4px}
     .sd-klapp{display:inline-flex;align-items:center;gap:4px;min-height:24px;padding:1px 9px 1px 6px;border-radius:999px;border:1px solid #e4d6bb;background:#f6eedc;color:#5f5547;
