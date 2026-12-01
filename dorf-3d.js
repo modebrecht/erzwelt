@@ -606,6 +606,14 @@
     for (const [x, y, z] of [[-.44, .03, .2], [-.44, .03, .27], [-.44, .085, .235]]){ const l = zyl(.032, .032, .24, 6, y > .05 ? mat.holz : mat.stamm); l.rotation.x = Math.PI / 2; l.position.set(x, y, z); g.add(l);
       for (const e of [-1, 1]){ const c = zyl(.028, .028, .006, 6, mat.schnitt); c.rotation.x = Math.PI / 2; c.position.set(x, y, z + e * .121); g.add(c); } }
     g.userData.rauch = .78;
+
+    // Korb mit frischen Fischen vor der Tür, Hackklotz mit Beil beim Holz
+    const korb = zyl(.06, .045, .07, 8, mat.holzHell); korb.position.set(.02, .035, .3); g.add(korb);
+    for (let k = 0; k < 3; k++){ const f = new THREE.Mesh(new THREE.SphereGeometry(.02, 6, 4), mat.fisch); f.scale.set(2.2, .5, .6); f.position.set(.0 + k * .02, .075, .29 + (k % 2) * .025); f.rotation.y = k; g.add(f); }
+    const klotz = zyl(.05, .055, .08, 8, mat.stamm); klotz.position.set(-.3, .04, .36); g.add(klotz);
+    const schnitt = zyl(.048, .048, .005, 8, mat.schnitt); schnitt.position.set(-.3, .082, .36); g.add(schnitt);
+    const beilS = zyl(.006, .006, .1, 4, mat.holz); beilS.position.set(-.28, .12, .36); beilS.rotation.z = -.5; g.add(beilS);
+    const beilK = box(.035, .025, .008, mat.steinDunkel); beilK.position.set(-.3, .09, .36); g.add(beilK);
     return g;
   }
   function jaeger(art = ""){
@@ -663,6 +671,12 @@
     const glut = new THREE.Mesh(new THREE.CircleGeometry(.05, 7), mat.glut); glut.rotation.x = -Math.PI / 2; glut.position.set(-.12, .03, .26); glut.userData.einzeln = true; g.add(glut);
     // Verbesserung Jagdhund: liegt vor dem Schirm
     if (art.includes("+hund")){ const hund = tier("hund", 0); hund.position.set(-.4, 0, .34); hund.rotation.y = -.6; g.add(hund); }
+
+    // Fellstapel (Vorrat zum Tauschen) und Köcher mit Pfeilen
+    for (const [y, m, w] of [[.012, mat.fellDunkel, .2], [.03, mat.fell, .18], [.046, mat.fellMittel, .16]]){ const f = box(w, .016, w * .7, m); f.position.set(-.42, y, .12); f.rotation.y = y * 8; g.add(f); }
+    const koecher = zyl(.022, .026, .15, 6, mat.fellDunkel); koecher.position.set(.47, .075, .26); koecher.rotation.z = -.25; g.add(koecher);
+    for (const dx of [-.008, .008, 0]){ const pf = zyl(.003, .003, .1, 3, mat.stamm); pf.position.set(.49 + dx, .17, .26 + dx); pf.rotation.z = -.25; g.add(pf);
+      const fe = box(.004, .02, .014, mat.stoff); fe.position.set(.505 + dx, .21, .26 + dx); g.add(fe); }
     return g;
   }
   // Fels mit unregelmässigen Kanten (Ecken leicht verschoben), damit er nicht wie ein Würfel aussieht
@@ -786,6 +800,14 @@
     for (let k = 0; k < 4; k++){ const ko = new THREE.Mesh(new THREE.DodecahedronGeometry(.022, 0), mat.kohleKalt); ko.position.set(.09 + r() * .04, .085, .29 + r() * .03); g.add(ko); }
     for (let k = 0; k < 6; k++){ const e = new THREE.Mesh(new THREE.DodecahedronGeometry(.02, 0), mat.erzRot); e.position.set(-.33 + r() * .1, .02, .25 + r() * .1); g.add(e); }
     g.userData.rauch = .62;
+
+    const huegel = new THREE.Mesh(new THREE.SphereGeometry(.24, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), mat.lehmHell); huegel.scale.y = .42; huegel.position.set(ox, 0, oz); huegel.castShadow = true; g.add(huegel);
+    for (const [x, z, h] of [[-.15, -.17, .38], [-.15, .17, .38], [.15, -.17, .3], [.15, .17, .3]]) pfosten(g, ox - .4 + x, oz + z, h, .016);
+    const schutz = strohdach(.38, .42, .12, mat.dach); schutz.position.set(ox - .4, .36, oz); schutz.rotation.z = .12; g.add(schutz);
+    const hammer = zyl(.008, .008, .14, 4, mat.holz); hammer.rotation.z = Math.PI / 2 - .3; hammer.position.set(.36, .08, -.13); g.add(hammer);
+    const hKopf = box(.035, .025, .025, mat.stahl); hKopf.position.set(.42, .1, -.13); g.add(hKopf);
+    const haufen = new THREE.Mesh(new THREE.ConeGeometry(.1, .09, 8), mat.kohleKalt); haufen.position.set(.06, .045, -.36); haufen.castShadow = true; g.add(haufen);
+    for (let k = 0; k < 6; k++){ const l = zyl(.02, .02, .2, 6, k % 2 ? mat.holz : mat.stamm); l.rotation.z = Math.PI / 2; l.position.set(.34, .02 + Math.floor(k / 3) * .038, .02 + (k % 3) * .042); g.add(l); }
     return g;
   }
   // Schmiede: offener Unterstand mit Strohdach, Esse aus Steinen mit Glut, Blasebalg, Amboss auf Holzklotz, Wassertrog, Werkzeug
@@ -849,74 +871,182 @@
     return g;
   }
   // Spinnerei: langes, hohes Fabrikgebäude mit Fensterreihen, Satteldach aus Ziegeln, Hochkamin
+  // Spinnerei um 1870: langes Fabrikgebäude mit drei Fensterreihen und Gesimsen, Treppenturm mit Uhr und
+  // Kupferhaube, Firmenschild, Hochkamin mit Eisenbändern und Kranz, Baumwollballen und Handkarren vor dem Tor
   function spinnerei(){
     const g = new THREE.Group();
-    const bau = box(.86, .42, .46, mat.putz); bau.position.y = .21; bau.castShadow = true; g.add(bau);
     const sockel = box(.88, .05, .48, mat.stein); sockel.position.y = .025; g.add(sockel);
-    const d = dach(.54, .2, .96, mat.ziegel); d.position.y = .42; d.rotation.y = Math.PI / 2; g.add(d);
-    for (const z of [.232, -.232]) for (const y of [.13, .3]) for (let k = 0; k < 6; k++){ const f = box(.07, .08, .01, mat.fenster); f.position.set(-.33 + k * .13, y, z); g.add(f); }
-    const tor = box(.12, .16, .012, mat.tuer); tor.position.set(.33, .08, .236); g.add(tor);
-    const kamin = zyl(.045, .06, .85, 8, mat.ziegelDunkel); kamin.position.set(.36, .43, -.32); kamin.castShadow = true; g.add(kamin);
-    // Baumwollballen vor dem Tor
-    for (const [x, z] of [[.2, .34], [.07, .36], [.14, .44]]){ const b = box(.1, .08, .08, mat.stoff); b.position.set(x, .04, z); g.add(b);
-      const band = box(.102, .012, .082, mat.stamm); band.position.set(x, .05, z); g.add(band); }
-    g.userData.rauch = .9;
-    return g;
-  }
-  // Kontor: kleines Handelshaus aus Stein, Ziegeldach, Kisten und Ballen, Waage
-  // Kontor um 1870: zweistöckiges Handelshaus mit Walmdach, Ladetor oben mit Aufzugsbalken, Rampe mit Ballen,
-  // Kisten und Fass, Waage und Handkarren – hier wird Garn verkauft und Baumwolle eingekauft
-  function kontor(){
-    const g = new THREE.Group();
-    const sockel = box(.52, .05, .4, mat.steinHell); sockel.position.set(-.06, .025, -.06); g.add(sockel);
-    const bau = box(.5, .42, .38, mat.putz); bau.position.set(-.06, .26, -.06); bau.castShadow = true; g.add(bau);
-    const gesims = box(.53, .025, .41, mat.steinHell); gesims.position.set(-.06, .26, -.06); g.add(gesims);
-    // Walmdach: vier Flächen (gedrehtes, flaches Pyramidendach)
-    const walm = new THREE.Mesh(new THREE.ConeGeometry(.4, .2, 4, 1), mat.ziegelDunkel); walm.rotation.y = Math.PI / 4; walm.scale.set(1.02, 1, .8); walm.position.set(-.06, .57, -.06); walm.castShadow = true; g.add(walm);
-    for (const x of [-.24, .12]) for (const y of [.15, .36]){ const f = box(.07, .09, .01, mat.fenster); f.position.set(x, y, .132); g.add(f); const l = box(.025, .09, .012, mat.laden); l.position.set(x - .05, y, .133); g.add(l); const l2 = l.clone(); l2.position.x = x + .05; g.add(l2); }
-    const tuer = box(.1, .17, .012, mat.tuer); tuer.position.set(-.06, .11, .132); g.add(tuer);
-    const schild = box(.2, .045, .012, mat.holz); schild.position.set(-.06, .225, .134); g.add(schild);
-    const lade = box(.09, .11, .012, mat.tuer); lade.position.set(-.06, .38, .132); g.add(lade);
-    const balken = box(.025, .025, .14, mat.holz); balken.position.set(-.06, .47, .19); g.add(balken);
-    const seil = zyl(.004, .004, .22, 3, mat.stamm); seil.position.set(-.06, .35, .25); g.add(seil);
-    // Rampe mit Ballen (Baumwolle/Garn) und Kisten
-    const rampe = box(.2, .06, .44, mat.holz); rampe.position.set(.32, .03, -.02); g.add(rampe);
-    for (const [x, z, y] of [[.28, .12, .1], [.36, .12, .1], [.32, -.06, .1], [.32, .03, .19]]){ const b = box(.08, .08, .1, mat.stoff); b.position.set(x, y, z); g.add(b);
-      const schnur = box(.082, .01, .102, mat.holz); schnur.position.set(x, y, z); g.add(schnur); }
-    const kiste = box(.09, .08, .09, mat.holz); kiste.position.set(.32, .1, -.18); g.add(kiste);
-    const fass = zyl(.045, .045, .1, 10, mat.holz); fass.position.set(-.36, .05, .2); g.add(fass);
-    for (const y of [.02, .08]){ const reif = zyl(.047, .047, .01, 10, mat.stahl); reif.position.set(-.36, y, .2); g.add(reif); }
-    // Dezimalwaage vor dem Haus
-    const waage = box(.08, .015, .08, mat.stahl); waage.position.set(.12, .03, .24); g.add(waage);
-    const staender = box(.015, .12, .015, mat.stahl); staender.position.set(.15, .08, .2); g.add(staender);
-    // Handkarren mit zwei Rädern
-    for (const z of [.26, .38]){ const r = new THREE.Mesh(new THREE.TorusGeometry(.04, .008, 4, 10), mat.holz); r.position.set(-.2, .04, z); g.add(r); }
-    const karre = box(.12, .03, .14, mat.holz); karre.position.set(-.2, .06, .32); karre.rotation.z = -.15; g.add(karre);
+    const bau = box(.86, .42, .46, mat.putz); bau.position.y = .23; bau.castShadow = true; g.add(bau);
+    for (const y of [.17, .3]){ const ges = box(.88, .012, .48, mat.steinHell); ges.position.y = y; g.add(ges); }
+    const d = dach(.54, .2, .96, mat.ziegel); d.position.y = .44; d.rotation.y = Math.PI / 2; g.add(d);
+    for (const x of [-.25, .25]){ const gaube = box(.07, .06, .06, mat.putz); gaube.position.set(x, .5, .17); g.add(gaube);
+      const gf = box(.04, .035, .01, mat.fenster); gf.position.set(x, .5, .202); g.add(gf);
+      const gd = dach(.09, .04, .08, mat.ziegelDunkel); gd.position.set(x, .53, .17); g.add(gd); }
+    for (const z of [.232, -.232]) for (const y of [.11, .235, .365]) for (let k = 0; k < 6; k++){
+      const x = -.33 + k * .13; if (z > 0 && (k === 2 || k === 3)) continue;
+      const f = box(.07, .08, .01, mat.fenster); f.position.set(x, y, z); g.add(f);
+      const sturz = box(.08, .012, .014, mat.steinHell); sturz.position.set(x, y + .046, z); g.add(sturz); }
+    // Treppenturm mit Uhr
+    const turm = box(.15, .62, .1, mat.putz); turm.position.set(-.005, .31, .28); turm.castShadow = true; g.add(turm);
+    for (const y of [.14, .29, .44]){ const f = box(.04, .06, .01, mat.fenster); f.position.set(-.005, y, .331); g.add(f); }
+    const turmTuer = box(.07, .11, .012, mat.tuer); turmTuer.position.set(-.005, .055, .331); g.add(turmTuer);
+    const uhr = new THREE.Mesh(new THREE.CircleGeometry(.035, 12), mat.stoff); uhr.position.set(-.005, .55, .332); g.add(uhr);
+    const zeiger = box(.004, .026, .003, mat.kopf); zeiger.position.set(-.005, .558, .335); g.add(zeiger);
+    const haube = new THREE.Mesh(new THREE.ConeGeometry(.12, .18, 4), mat.kupferdach); haube.rotation.y = Math.PI / 4; haube.scale.z = .72; haube.position.set(-.005, .71, .28); haube.castShadow = true; g.add(haube);
+    // Firmenschild unter der Traufe
+    const schild = box(.5, .035, .008, mat.tuer); schild.position.set(-.005, .415, .236); g.add(schild);
+    for (let k = 0; k < 9; k++){ if (k === 4) continue; const bu = box(.03, .016, .004, mat.ernte); bu.position.set(-.2 + k * .05, .415, .241); g.add(bu); }
+    const tor = box(.12, .16, .012, mat.tuer); tor.position.set(.33, .1, .236); g.add(tor);
+    // Hochkamin
+    const kSockel = box(.13, .12, .13, mat.ziegelDunkel); kSockel.position.set(.36, .06, -.33); g.add(kSockel);
+    const kamin = zyl(.045, .065, .85, 8, mat.ziegelDunkel); kamin.position.set(.36, .5, -.33); kamin.castShadow = true; g.add(kamin);
+    for (const y of [.35, .6]){ const band = zyl(.062, .062, .015, 8, mat.stahl); band.position.set(.36, y, -.33); g.add(band); }
+    const kranz = zyl(.06, .052, .05, 8, mat.steinDunkel); kranz.position.set(.36, .93, -.33); g.add(kranz);
+    // Baumwollballen vor dem Tor, Handkarren
+    for (const [x, z, y] of [[.2, .34, .04], [.07, .37, .04], [.14, .45, .04], [.14, .36, .12]]){ const b = box(.1, .08, .08, mat.stoff); b.position.set(x, y, z); g.add(b);
+      const band = box(.102, .012, .082, mat.stamm); band.position.set(x, y + .01, z); g.add(band); }
+    for (const z of [.32, .44]){ const r2 = new THREE.Mesh(new THREE.TorusGeometry(.04, .008, 4, 10), mat.holz); r2.position.set(-.3, .04, z); g.add(r2); }
+    const karre = box(.12, .03, .14, mat.holz); karre.position.set(-.3, .06, .38); karre.rotation.z = -.15; g.add(karre);
+    const ballK = box(.08, .06, .08, mat.stoff); ballK.position.set(-.3, .11, .38); g.add(ballK);
+    g.userData.rauch = .98;
     return g;
   }
 
-  // Bahnhof: Stationsgebäude, Bahnsteig, Gleis mit Schwellen, kleine Dampflok mit Wagen
-  function bahnhof(){
+  // Kontor: kleines Handelshaus aus Stein, Ziegeldach, Kisten und Ballen, Waage
+  // Kontor um 1870: zweistöckiges Handelshaus mit Walmdach, Ladetor oben mit Aufzugsbalken, Rampe mit Ballen,
+  // Kontor um 1870 = Handelshaus: Erdgeschoss aus Stein (Lager, Tor), oben das Büro (Putz, Fensterläden),
+  // Walmdach mit Lukarne und Aufzugsbalken, seitlich Laderampe mit Vordach, davor Leiterwagen mit Ballen,
+  // Fässer, Waage und Laterne – hier verkauft das Dorf Garn und kauft Holz und Baumwolle ein
+  function kontor(){
     const g = new THREE.Group();
-    const bau = box(.4, .26, .26, mat.putz); bau.position.set(-.2, .13, -.18); bau.castShadow = true; g.add(bau);
-    const d = dach(.5, .14, .36, mat.ziegel); d.position.set(-.2, .26, -.18); g.add(d);
-    const uhr = new THREE.Mesh(new THREE.CircleGeometry(.03, 10), mat.putz); uhr.position.set(-.2, .2, -.048); g.add(uhr);
-    const steig = box(.9, .03, .14, mat.stein); steig.position.set(0, .015, 0); g.add(steig);
-    for (let k = 0; k < 9; k++){ const sw = box(.04, .015, .2, mat.holz); sw.position.set(-.42 + k * .105, .008, .2); g.add(sw); }
-    for (const z of [.14, .26]){ const sch = box(.94, .012, .015, mat.stahl); sch.position.set(0, .022, z); g.add(sch); }
-    // Lok: Kessel, Führerhaus, Kamin, rote Räder; ein Güterwagen mit Baumwolle
-    const lok = new THREE.Group(); lok.position.set(.12, .03, .2);
-    const kessel = zyl(.05, .05, .2, 10, mat.stahl); kessel.rotation.z = Math.PI / 2; kessel.position.set(.05, .08, 0); lok.add(kessel);
-    const haus = box(.08, .12, .1, mat.ziegelDunkel); haus.position.set(-.08, .09, 0); lok.add(haus);
-    const kamin = zyl(.02, .015, .08, 6, mat.stahl); kamin.position.set(.12, .15, 0); lok.add(kamin);
-    for (const x of [-.06, .04, .12]) for (const z of [-.05, .05]){ const r2 = zyl(.03, .03, .012, 10, mat.rot); r2.rotation.x = Math.PI / 2; r2.position.set(x, .03, z); lok.add(r2); }
-    g.add(lok);
-    const wagen = box(.18, .07, .1, mat.holz); wagen.position.set(-.18, .08, .2); g.add(wagen);
-    for (const x of [-.24, -.12]) for (const z of [.15, .25]){ const r2 = zyl(.025, .025, .01, 8, mat.stahl); r2.rotation.x = Math.PI / 2; r2.position.set(x, .045, z); g.add(r2); }
-    for (const x of [-.22, -.14]){ const b = box(.06, .05, .07, mat.stoff); b.position.set(x, .14, .2); g.add(b); }
-    g.userData.rauch = .25;
+    mat.putzGelb ||= M("#e6cc92");
+    const X = -.04, Z = -.1, B = .6, T = .4, vorne = Z + T / 2;
+    const sockel = box(B + .04, .04, T + .04, mat.steinDunkel); sockel.position.set(X, .02, Z); g.add(sockel);
+    const eg = box(B, .2, T, mat.steinHell); eg.position.set(X, .14, Z); eg.castShadow = true; g.add(eg);
+    for (const y of [.09, .15, .21]){ const fuge = box(B + .004, .006, T + .004, mat.stein); fuge.position.set(X, y, Z); g.add(fuge); }   // Rustika-Fugen
+    const gesims = box(B + .04, .025, T + .04, mat.steinHell); gesims.position.set(X, .25, Z); g.add(gesims);
+    const og = box(B, .2, T, mat.putzGelb); og.position.set(X, .36, Z); og.castShadow = true; g.add(og);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (let k = 0; k < 3; k++){   // Eckquader
+      const q = box(.045, .05, .045, mat.steinHell); q.position.set(X + sx * (B / 2 - .018), .29 + k * .065, Z + sz * (T / 2 - .018)); g.add(q); }
+    const traufe = box(B + .05, .02, T + .05, mat.steinHell); traufe.position.set(X, .465, Z); g.add(traufe);
+    const walm = new THREE.Mesh(new THREE.ConeGeometry(.47, .22, 4, 1), mat.ziegelDunkel); walm.rotation.y = Math.PI / 4; walm.scale.set(1, 1, .72); walm.position.set(X, .585, Z); walm.castShadow = true; g.add(walm);
+    for (const x of [X - .17, X + .17]){ const k = box(.05, .14, .05, mat.ziegel); k.position.set(x, .6, Z - .05); g.add(k); const h = box(.065, .02, .065, mat.steinDunkel); h.position.set(x, .675, Z - .05); g.add(h); }
+    // Lukarne mit Ladetor, Aufzugsbalken, Seil und hängendem Ballen
+    const luk = box(.13, .13, .14, mat.putzGelb); luk.position.set(X, .53, vorne - .06); g.add(luk);
+    const lukDach = dach(.17, .07, .17, mat.ziegelDunkel); lukDach.position.set(X, .595, vorne - .06); lukDach.rotation.y = Math.PI / 2; g.add(lukDach);
+    const ladetor = box(.07, .09, .01, mat.tuer); ladetor.position.set(X, .52, vorne + .012); g.add(ladetor);
+    const balken = box(.025, .025, .16, mat.holz); balken.position.set(X, .6, vorne + .06); g.add(balken);
+    const seil = zyl(.004, .004, .3, 3, mat.stamm); seil.position.set(X, .45, vorne + .13); g.add(seil);
+    const haken = box(.07, .06, .07, mat.stoff); haken.position.set(X, .29, vorne + .13); g.add(haken);
+    // Erdgeschoss: grosses Tor mit Steinrahmen, vergitterte Fenster; Obergeschoss: Fenster mit Läden
+    const rahmen = box(.15, .18, .012, mat.stein); rahmen.position.set(X - .14, .13, vorne + .004); g.add(rahmen);
+    for (const s2 of [-1, 1]){ const fl = box(.055, .15, .012, mat.tuer); fl.position.set(X - .14 + s2 * .03, .115, vorne + .01); g.add(fl); }
+    for (const x of [X + .06, X + .2]){ const f = box(.07, .08, .01, mat.fenster); f.position.set(x, .14, vorne + .005); g.add(f);
+      for (const dx of [-.02, 0, .02]){ const st = box(.006, .08, .012, mat.stahl); st.position.set(x + dx, .14, vorne + .01); g.add(st); } }
+    for (const x of [X - .21, X - .07, X + .07, X + .21]){ const f = box(.06, .1, .01, mat.fenster); f.position.set(x, .36, vorne + .005); g.add(f);
+      const sims = box(.08, .012, .025, mat.steinHell); sims.position.set(x, .305, vorne + .01); g.add(sims);
+      for (const s2 of [-1, 1]){ const l = box(.022, .1, .012, mat.laden); l.position.set(x + s2 * .043, .36, vorne + .01); g.add(l); } }
+    for (const z of [Z - .08, Z + .08]){ const f = box(.01, .1, .06, mat.fenster); f.position.set(X + B / 2 + .005, .36, z); g.add(f); }
+    // Firmenschild mit goldener Schrift zwischen den Geschossen
+    const schild = box(.3, .045, .012, mat.tuer); schild.position.set(X + .1, .225, vorne + .016); g.add(schild);
+    for (let k = 0; k < 6; k++){ const bu = box(.028, .018, .004, mat.ernte); bu.position.set(X + .1 - .1 + k * .04, .225, vorne + .024); g.add(bu); }
+    // Laderampe seitlich mit Vordach und Ballen
+    const RX = X + B / 2 + .08;
+    const rampe = box(.16, .08, .36, mat.holz); rampe.position.set(RX, .04, Z); g.add(rampe);
+    const vordach = box(.2, .015, .4, mat.ziegelDunkel); vordach.position.set(RX + .01, .3, Z); vordach.rotation.z = -.25; g.add(vordach);
+    for (const z of [Z - .17, Z + .17]){ const p2 = zyl(.012, .012, .26, 5, mat.holz); p2.position.set(RX + .08, .15, z); g.add(p2); }
+    for (const [dz, y] of [[-.1, .12], [.02, .12], [-.04, .2]]){ const b2 = box(.09, .08, .1, mat.stoff); b2.position.set(RX - .01, y, Z + dz); g.add(b2);
+      const sch = box(.092, .08, .012, mat.holz); sch.position.set(RX - .01, y, Z + dz); g.add(sch); }
+    const kiste = box(.08, .07, .08, mat.holz); kiste.position.set(RX, .115, Z + .13); g.add(kiste);
+    // Leiterwagen mit Ballen und Deichsel
+    const W = new THREE.Group(); W.position.set(X - .18, 0, .3); W.rotation.y = .25;
+    for (const dx of [-.09, .09]) for (const dz of [-.07, .07]){ const r = new THREE.Mesh(new THREE.TorusGeometry(.045, .009, 4, 12), mat.holz); r.position.set(dx, .045, dz); W.add(r);
+      const nabe = zyl(.012, .012, .02, 6, mat.stahl); nabe.rotation.x = Math.PI / 2; nabe.position.set(dx, .045, dz); W.add(nabe); }
+    const bett = box(.26, .025, .12, mat.holzHell); bett.position.set(0, .085, 0); W.add(bett);
+    for (const dz of [-.06, .06]){ const leiter = box(.26, .04, .01, mat.holz); leiter.position.set(0, .12, dz); W.add(leiter); }
+    for (const dx of [-.06, .06]){ const b2 = box(.1, .07, .1, mat.stoff); b2.position.set(dx, .135, 0); W.add(b2); }
+    const deichsel = box(.18, .015, .015, mat.holz); deichsel.position.set(.2, .06, 0); deichsel.rotation.z = .2; W.add(deichsel);
+    g.add(W);
+    // Fässer, Waage, Laterne
+    for (const [x, z, y] of [[.17, .2, .05], [.25, .23, .05], [.21, .215, .14]]){ const f = zyl(.04, .04, .09, 10, mat.holz); f.position.set(x, y, z); g.add(f);
+      for (const dy of [-.03, .03]){ const reif = zyl(.042, .042, .008, 10, mat.stahl); reif.position.set(x, y + dy, z); g.add(reif); } }
+    const waage = box(.08, .015, .08, mat.stahl); waage.position.set(X + .08, .03, .2); g.add(waage);
+    const staender = box(.015, .12, .015, mat.stahl); staender.position.set(X + .11, .08, .17); g.add(staender);
+    const lat = zyl(.008, .01, .3, 5, mat.stahl); lat.position.set(X - .3, .15, .16); g.add(lat);
+    const kopf = box(.04, .05, .04, mat.blume); kopf.position.set(X - .3, .32, .16); g.add(kopf);
     return g;
   }
+
+
+  // Bahnhof: Stationsgebäude, Bahnsteig, Gleis mit Schwellen, kleine Dampflok mit Wagen
+  // Bahnhof um 1870: Stationsgebäude (unten Putz, oben Holz) mit weitem Vordach über dem Perron, Schild und Uhr,
+  // Gleis mit Schwellen, grüne Dampflok mit Führerhaus und roten Rädern, Güterwagen mit Ballen, Wasserkran, Signal
+  function bahnhof(){
+    const g = new THREE.Group();
+    mat.putzGelb ||= M("#e6cc92");
+    const BX = -.1, BZ = -.26, vorn = BZ + .12;
+    const sockel = box(.52, .04, .26, mat.steinDunkel); sockel.position.set(BX, .02, BZ); g.add(sockel);
+    const eg = box(.5, .2, .24, mat.putzGelb); eg.position.set(BX, .14, BZ); eg.castShadow = true; g.add(eg);
+    const gurt = box(.52, .02, .26, mat.holz); gurt.position.set(BX, .245, BZ); g.add(gurt);
+    const og = box(.5, .14, .24, mat.holzHell); og.position.set(BX, .325, BZ); og.castShadow = true; g.add(og);
+    for (let k = 0; k < 12; k++){ const l = box(.006, .14, .004, mat.holz); l.position.set(BX - .23 + k * .042, .325, vorn + .002); g.add(l); }
+    const d = dach(.38, .13, .62, mat.ziegel); d.rotation.y = Math.PI / 2; d.position.set(BX, .395, BZ); g.add(d);
+    const kamin = box(.04, .1, .04, mat.ziegelDunkel); kamin.position.set(BX + .15, .47, BZ - .04); g.add(kamin);
+    fensterReihe(g, [BX - .17, BX + .17], .15, vorn + .004, .06, .09);
+    fensterReihe(g, [BX - .1, BX + .1], .33, vorn + .004, .05, .07);
+    const tuer = box(.08, .15, .012, mat.tuer); tuer.position.set(BX, .115, vorn + .004); g.add(tuer);
+    // Vordach über dem Perron mit Streben
+    const vd = box(.62, .015, .17, mat.ziegelDunkel); vd.position.set(BX, .255, vorn + .08); vd.rotation.x = .16; vd.castShadow = true; g.add(vd);
+    for (const x of [-.24, 0, .24]){ const st = box(.012, .12, .012, mat.holz); st.position.set(BX + x, .2, vorn + .04); st.rotation.x = -.75; g.add(st); }
+    // Stationsschild und Uhr
+    const rahmen = box(.22, .05, .008, mat.tuer); rahmen.position.set(BX, .29, vorn + .006); g.add(rahmen);
+    const tafel = box(.2, .035, .006, mat.stoff); tafel.position.set(BX, .29, vorn + .01); g.add(tafel);
+    for (let k = 0; k < 5; k++){ const bu = box(.022, .016, .004, mat.kopf); bu.position.set(BX - .08 + k * .04, .29, vorn + .014); g.add(bu); }
+    const uhr = new THREE.Mesh(new THREE.CircleGeometry(.032, 12), mat.stoff); uhr.position.set(BX + .24, .19, vorn + .17); g.add(uhr);
+    const uhrRand = new THREE.Mesh(new THREE.TorusGeometry(.033, .006, 4, 12), mat.kopf); uhrRand.position.copy(uhr.position); g.add(uhrRand);
+    const zeiger = box(.004, .024, .003, mat.kopf); zeiger.position.set(BX + .24, .2, vorn + .173); g.add(zeiger);
+    // Perron mit Kante, Bank, Gepäckkarre
+    const perron = box(.98, .045, .17, mat.stein); perron.position.set(0, .0225, .0); g.add(perron);
+    const kante = box(.98, .006, .02, mat.steinHell); kante.position.set(0, .047, .075); g.add(kante);
+    const bank = box(.13, .015, .04, mat.holz); bank.position.set(BX - .27, .07, -.04); g.add(bank);
+    for (const x of [-.05, .05]){ const b = box(.012, .05, .035, mat.stahl); b.position.set(BX - .27 + x, .05, -.04); g.add(b); }
+    const karre = box(.09, .02, .06, mat.holz); karre.position.set(.28, .07, -.02); g.add(karre);
+    for (const z of [-.05, .01]){ const r2 = new THREE.Mesh(new THREE.TorusGeometry(.022, .006, 4, 8), mat.stahl); r2.position.set(.32, .065, z); g.add(r2); }
+    const koffer = box(.05, .035, .04, mat.ziegelDunkel); koffer.position.set(.27, .097, -.02); g.add(koffer);
+    // Gleis
+    const TZ = .22;
+    for (let k = 0; k < 10; k++){ const sw = box(.04, .015, .2, mat.holz); sw.position.set(-.45 + k * .1, .008, TZ); g.add(sw); }
+    for (const z of [TZ - .05, TZ + .05]){ const sch = box(.98, .014, .014, mat.stahl); sch.position.set(0, .022, z); g.add(sch); }
+    // Dampflok
+    const lok = new THREE.Group(); lok.position.set(.17, .03, TZ);
+    const rahmenL = box(.3, .03, .1, mat.kohleKalt); rahmenL.position.y = .05; lok.add(rahmenL);
+    const kessel = zyl(.055, .055, .2, 12, mat.laden); kessel.rotation.z = Math.PI / 2; kessel.position.set(.03, .12, 0); lok.add(kessel);
+    for (const x of [-.04, .08]){ const band = zyl(.058, .058, .012, 12, mat.ernte); band.rotation.z = Math.PI / 2; band.position.set(x, .12, 0); lok.add(band); }
+    const front = zyl(.058, .058, .03, 12, mat.kohleKalt); front.rotation.z = Math.PI / 2; front.position.set(.145, .12, 0); lok.add(front);
+    const kaminL = zyl(.026, .018, .08, 8, mat.kohleKalt); kaminL.position.set(.12, .21, 0); lok.add(kaminL);
+    const krone = zyl(.032, .028, .015, 8, mat.kohleKalt); krone.position.set(.12, .255, 0); lok.add(krone);
+    const dom = zyl(.02, .026, .035, 8, mat.ernte); dom.position.set(.03, .19, 0); lok.add(dom);
+    const haus = box(.09, .12, .11, mat.laden); haus.position.set(-.11, .14, 0); lok.add(haus);
+    const hausDach = box(.11, .012, .13, mat.kohleKalt); hausDach.position.set(-.11, .205, 0); lok.add(hausDach);
+    for (const z of [-.056, .056]){ const f = box(.04, .035, .004, mat.fenster); f.position.set(-.11, .16, z); lok.add(f); }
+    for (const x of [-.08, 0, .08]) for (const z of [-.056, .056]){ const r2 = zyl(.034, .034, .012, 10, mat.rot); r2.rotation.x = Math.PI / 2; r2.position.set(x, .035, z); lok.add(r2); }
+    const puffer = box(.012, .025, .1, mat.rot); puffer.position.set(.16, .06, 0); lok.add(puffer);
+    g.add(lok);
+    // Güterwagen mit Baumwolle
+    const wg = new THREE.Group(); wg.position.set(-.2, .03, TZ);
+    const kasten = box(.22, .07, .1, mat.holz); kasten.position.y = .085; wg.add(kasten);
+    for (const x of [-.07, .07]) for (const z of [-.055, .055]){ const r2 = zyl(.026, .026, .01, 8, mat.kohleKalt); r2.rotation.x = Math.PI / 2; r2.position.set(x, .035, z); wg.add(r2); }
+    for (const x of [-.05, .05]){ const b = box(.08, .06, .08, mat.stoff); b.position.set(x, .15, 0); wg.add(b); const sch = box(.082, .06, .01, mat.holz); sch.position.set(x, .15, 0); wg.add(sch); }
+    g.add(wg);
+    // Wasserkran und Signal
+    const kran = zyl(.018, .022, .28, 6, mat.stahl); kran.position.set(.42, .14, .06); g.add(kran);
+    const arm = zyl(.012, .012, .14, 5, mat.stahl); arm.rotation.x = Math.PI / 2 - .2; arm.position.set(.42, .27, .12); g.add(arm);
+    const signal = zyl(.008, .008, .42, 4, mat.stahl); signal.position.set(-.45, .21, .06); g.add(signal);
+    const fluegel = box(.1, .022, .01, mat.rot); fluegel.position.set(-.41, .38, .066); fluegel.rotation.z = .5; g.add(fluegel);
+    g.userData.rauch = .29;
+    return g;
+  }
+
   // Dampfmaschine: Maschinenhaus mit Kamin, Kessel, Kohlenhaufen
   // Dampfmaschine um 1870: Maschinenhaus aus Backstein mit hohem Kamin, aussen ein grosses Schwungrad (dreht sich),
   // liegender Kessel mit Feuerloch und Nieten, Kolbenstange, Kohlehaufen mit Schaufel
@@ -955,33 +1085,87 @@
   }
 
   // Schule: Schulhaus mit Dachreiter und Glocke, Fensterreihe, Turnplatz mit Reck
+  // Schulhaus um 1870: zweistöckig mit Eckquadern, Dachreiter mit Glocke und Uhr, Eingang mit Vordach und Treppe,
+  // Schild, Pausenplatz mit Linde und Rundbank, Reck, Fahnenstange mit Schweizer Fahne, Holz für den Schulofen
   function schule(){
     const g = new THREE.Group();
-    const bau = box(.62, .34, .38, mat.putz); bau.position.set(0, .17, -.06); bau.castShadow = true; g.add(bau);
-    const d = dach(.46, .18, .7, mat.ziegel); d.position.set(0, .34, -.06); d.rotation.y = Math.PI / 2; g.add(d);
-    const reiter = box(.08, .1, .08, mat.putz); reiter.position.set(0, .5, -.06); g.add(reiter);
-    const spitze = new THREE.Mesh(new THREE.ConeGeometry(.07, .12, 4), mat.ziegelDunkel); spitze.position.set(0, .61, -.06); spitze.rotation.y = Math.PI / 4; g.add(spitze);
-    const glocke = new THREE.Mesh(new THREE.ConeGeometry(.025, .04, 8), mat.kupfer); glocke.position.set(0, .5, -.015); g.add(glocke);
-    for (let k = 0; k < 4; k++){ const f = box(.08, .1, .01, mat.fenster); f.position.set(-.24 + k * .16, .2, .132); g.add(f); }
-    const tuer = box(.1, .16, .012, mat.tuer); tuer.position.set(.08, .08, .132); g.add(tuer);
-    for (const x of [-.3, -.12]) pfosten(g, x, .32, .2, .01);
-    const reck = zyl(.006, .006, .18, 4, mat.stahl); reck.rotation.z = Math.PI / 2; reck.position.set(-.21, .19, .32); g.add(reck);
+    const X = -.06, Z = -.14, B = .6, T = .34, vorn = Z + T / 2 + .002;
+    const platz = box(.86, .008, .3, mat.platz); platz.position.set(0, .004, .19); platz.receiveShadow = true; g.add(platz);
+    const sockel = box(B + .03, .05, T + .03, mat.steinHell); sockel.position.set(X, .025, Z); g.add(sockel);
+    const bau = box(B, .4, T, mat.putz); bau.position.set(X, .25, Z); bau.castShadow = true; g.add(bau);
+    const gurt = box(B + .02, .02, T + .02, mat.steinHell); gurt.position.set(X, .25, Z); g.add(gurt);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (let k = 0; k < 6; k++){
+      const q = box(.04, .045, .04, mat.steinHell); q.position.set(X + sx * (B / 2 - .016), .08 + k * .065, Z + sz * (T / 2 - .016)); g.add(q); }
+    const d = dach(T + .1, .2, B + .1, mat.ziegel); d.rotation.y = Math.PI / 2; d.position.set(X, .45, Z); g.add(d);
+    // Dachreiter mit Uhr vorne, Glocke in der Öffnung, spitzes Kupferdach
+    const reiter = box(.09, .12, .09, mat.holzHell); reiter.position.set(X, .64, Z); g.add(reiter);
+    for (const s2 of [-1, 1]){ const off = box(.004, .05, .05, mat.kopf); off.position.set(X + s2 * .046, .66, Z); g.add(off); }
+    const glocke = new THREE.Mesh(new THREE.ConeGeometry(.022, .035, 8), mat.kupfer); glocke.position.set(X, .655, Z); g.add(glocke);
+    const uhr = new THREE.Mesh(new THREE.CircleGeometry(.03, 12), mat.stoff); uhr.position.set(X, .64, Z + .047); g.add(uhr);
+    const zeiger = box(.004, .022, .003, mat.kopf); zeiger.position.set(X, .648, Z + .05); g.add(zeiger);
+    const spitze = new THREE.Mesh(new THREE.ConeGeometry(.075, .16, 4), mat.kupferdach); spitze.rotation.y = Math.PI / 4; spitze.position.set(X, .78, Z); spitze.castShadow = true; g.add(spitze);
+    const fahneD = box(.004, .06, .004, mat.kopf); fahneD.position.set(X, .89, Z); g.add(fahneD);
+    // Fenster in zwei Reihen, Tür mit Vordach und Treppe, Schild
+    const xs = [-.24, -.12, 0, .12, .24].map(x => X + x);
+    fensterReihe(g, xs.filter((_, k) => k !== 2), .15, vorn, .055, .09);
+    fensterReihe(g, xs, .35, vorn, .055, .09);
+    const tuer = box(.09, .15, .012, mat.tuer); tuer.position.set(X, .125, vorn + .004); g.add(tuer);
+    const vd = box(.16, .012, .08, mat.ziegelDunkel); vd.position.set(X, .215, vorn + .04); vd.rotation.x = .25; g.add(vd);
+    for (const [w, y, z] of [[.16, .0125, .05], [.13, .0375, .03]]){ const st = box(w, .025, .04, mat.steinHell); st.position.set(X, y, vorn + z); g.add(st); }
+    const schild = box(.2, .03, .008, mat.stoff); schild.position.set(X, .25, vorn + .012); g.add(schild);
+    for (let k = 0; k < 6; k++){ const bu = box(.02, .014, .004, mat.kopf); bu.position.set(X - .075 + k * .03, .25, vorn + .017); g.add(bu); }
+    // Linde mit Rundbank
+    const LX = .33, LZ = .2;
+    const stamm = zyl(.025, .035, .24, 6, mat.stamm); stamm.position.set(LX, .12, LZ); stamm.castShadow = true; g.add(stamm);
+    for (const [dx, dy, dz, rr] of [[0, .34, 0, .13], [.07, .28, .05, .09], [-.06, .29, -.04, .1], [.02, .43, -.02, .08]]){
+      const k = new THREE.Mesh(new THREE.IcosahedronGeometry(rr, 0), laubMat); k.position.set(LX + dx, dy, LZ + dz); k.castShadow = true; g.add(k); }
+    const rund = new THREE.Mesh(new THREE.TorusGeometry(.07, .014, 4, 10), mat.holz); rund.rotation.x = Math.PI / 2; rund.position.set(LX, .06, LZ); g.add(rund);
+    // Reck und Fahnenstange
+    for (const x of [-.42, -.26]) pfosten(g, x, .3, .2, .01);
+    const reck = zyl(.006, .006, .18, 4, mat.stahl); reck.rotation.z = Math.PI / 2; reck.position.set(-.34, .19, .3); g.add(reck);
+    const mast = zyl(.008, .01, .52, 5, mat.stahl); mast.position.set(-.2, .26, .34); g.add(mast);
+    const fahne = box(.11, .11, .006, mat.rot); fahne.position.set(-.14, .46, .34); g.add(fahne);
+    for (const [w, h] of [[.065, .02], [.02, .065]]){ const kr = box(w, h, .009, mat.schnee); kr.position.set(-.14, .46, .34); g.add(kr); }
+    // Holzbeige an der Seitenwand für den Schulofen
+    for (let k = 0; k < 6; k++){ const l = zyl(.022, .022, .2, 6, k % 2 ? mat.holz : mat.stamm); l.rotation.x = Math.PI / 2; l.position.set(X + B / 2 + .03 + (k % 2) * .0, .03 + Math.floor(k / 2) * .042, Z - .05 + (k % 2) * .045 - .02); g.add(l); }
+    g.userData.rauch = .62;
     return g;
   }
+
   // Arbeiterhaus: zweistöckig, verputzt, Ziegeldach, Fenster in zwei Reihen, Kamin; davor ein kleiner Garten
+  // Arbeiterhaus (Kosthaus) um 1870: Doppelhaus für zwei Familien, zwei Türen, Fensterläden, zwei Kamine,
+  // Holzschopf mit Holzbeige, Gemüsegarten mit Zaun, Wäscheleine
   function arbeiterhaus(){
     const g = new THREE.Group();
-    const bau = box(.6, .44, .42, mat.putz); bau.position.set(0, .22, -.04); bau.castShadow = true; g.add(bau);
-    const sockel = box(.62, .05, .44, mat.stein); sockel.position.set(0, .025, -.04); g.add(sockel);
-    const d = dach(.5, .2, .68, mat.ziegel); d.position.set(0, .44, -.04); d.rotation.y = Math.PI / 2; g.add(d);
-    for (const y of [.14, .32]) for (let k = 0; k < 3; k++){ const f = box(.07, .08, .01, mat.fenster); f.position.set(-.2 + k * .17, y, .172); g.add(f); }
-    const tuer = box(.09, .15, .012, mat.tuer); tuer.position.set(.24, .075, .172); g.add(tuer);
-    const kamin = box(.06, .14, .06, mat.ziegelDunkel); kamin.position.set(-.18, .58, -.1); g.add(kamin);
-    const beet = box(.36, .02, .1, mat.erde); beet.position.set(-.1, .01, .26); g.add(beet);
-    for (let k = 0; k < 5; k++){ const kohl = new THREE.Mesh(new THREE.SphereGeometry(.022, 6, 4), mat.busch); kohl.position.set(-.24 + k * .07, .035, .26); g.add(kohl); }
+    const X = -.08, Z = -.1, B = .56, T = .36, vorn = Z + T / 2 + .002;
+    const sockel = box(B + .02, .05, T + .02, mat.steinDunkel); sockel.position.set(X, .025, Z); g.add(sockel);
+    const bau = box(B, .42, T, mat.putz); bau.position.set(X, .26, Z); bau.castShadow = true; g.add(bau);
+    const d = dach(T + .1, .2, B + .08, mat.ziegel); d.rotation.y = Math.PI / 2; d.position.set(X, .47, Z); g.add(d);
+    for (const x of [-.14, .14]){ const k = box(.05, .13, .05, mat.ziegelDunkel); k.position.set(X + x, .6, Z - .05); g.add(k); }
+    const trenn = box(.012, .42, .01, mat.steinHell); trenn.position.set(X, .26, vorn); g.add(trenn);
+    fensterReihe(g, [X - .2, X - .07, X + .07, X + .2], .37, vorn, .05, .08);
+    fensterReihe(g, [X - .2, X + .2], .17, vorn, .05, .08);
+    for (const x of [-.08, .08]){ const t = box(.07, .14, .012, mat.tuer); t.position.set(X + x, .12, vorn + .004); g.add(t);
+      const st = box(.09, .02, .04, mat.steinHell); st.position.set(X + x, .01, vorn + .02); g.add(st); }
+    // Holzschopf rechts mit Pultdach und Holzbeige
+    const SX = X + B / 2 + .1;
+    for (const [x, z, h] of [[-.08, -.14, .28], [-.08, .14, .28], [.08, -.14, .22], [.08, .14, .22]]) pfosten(g, SX + x, Z + z, h, .012);
+    const pult = box(.22, .015, .34, mat.holz); pult.position.set(SX, .26, Z); pult.rotation.z = -.3; pult.castShadow = true; g.add(pult);
+    for (let k = 0; k < 9; k++){ const l = zyl(.022, .022, .26, 6, k % 3 ? mat.holz : mat.stamm); l.rotation.x = Math.PI / 2; l.position.set(SX - .05 + (k % 3) * .045, .025 + Math.floor(k / 3) * .042, Z); g.add(l);
+      if (k < 3) for (const e of [-1, 1]){ const c = zyl(.02, .02, .004, 6, mat.schnitt); c.rotation.x = Math.PI / 2; c.position.set(SX - .05 + k * .045, .025 + 2 * .042, Z + e * .131); g.add(c); } }
+    // Garten mit Zaun
+    const beet = box(.3, .02, .12, mat.erde); beet.position.set(X - .1, .01, .25); g.add(beet);
+    for (let k = 0; k < 6; k++){ const kohl = new THREE.Mesh(new THREE.SphereGeometry(.022, 6, 4), k % 3 ? mat.busch : mat.grasHell); kohl.position.set(X - .22 + k * .048, .035, .25 + (k % 2) * .03 - .015); g.add(kohl); }
+    for (let k = 0; k < 6; k++){ const p2 = box(.012, .07, .012, mat.holzHell); p2.position.set(X - .27 + k * .07, .035, .34); g.add(p2); }
+    const latte = box(.38, .012, .008, mat.holzHell); latte.position.set(X - .1, .05, .34); g.add(latte);
+    // Wäscheleine mit Wäsche
+    for (const x of [.12, .4]) pfosten(g, x, .3, .24, .008);
+    const leine = zyl(.002, .002, .28, 3, mat.stoff); leine.rotation.z = Math.PI / 2; leine.position.set(.26, .235, .3); g.add(leine);
+    for (const [x, m] of [[.17, mat.stoff], [.23, mat.rot], [.29, mat.laden], [.35, mat.stoff]]){ const w = box(.055, .08, .004, m); w.position.set(x, .19, .3); g.add(w); }
     g.userData.rauch = .68;
     return g;
   }
+
   function ofen(art = ""){
     const g = new THREE.Group(), r = zufall(31), ox = -.12, oz = -.12;
     for (let k = 0; k < 10; k++){ const a = k / 10 * 6.28, st = new THREE.Mesh(new THREE.DodecahedronGeometry(.07, 0), k % 3 ? mat.steinDunkel : mat.stein);
@@ -1006,8 +1190,8 @@
     const bett = box(.3, .02, .18, mat.kohle); bett.position.set(bx, .015, bz); g.add(bett);
     for (let k = 0; k < 6; k++){ const e = new THREE.Mesh(new THREE.OctahedronGeometry(.028, 0), mat.erz); e.position.set(bx - .1 + (k % 3) * .1, .04, bz - .04 + Math.floor(k / 3) * .08); g.add(e); }
     // Kohlenmeiler (Erdkuppel, raucht) und Haufen Holzkohle
-    const meiler = new THREE.Mesh(new THREE.SphereGeometry(.15, 9, 5, 0, Math.PI * 2, 0, Math.PI / 2), mat.erde); meiler.position.set(.38, 0, .18); meiler.scale.y = .8; meiler.castShadow = true; g.add(meiler);
-    for (let k = 0; k < 6; k++){ const ko = new THREE.Mesh(new THREE.DodecahedronGeometry(.032, 0), mat.kopf); ko.position.set(.12 + (k % 3) * .05, .025 + Math.floor(k / 3) * .03, .3 + (k % 2) * .04); g.add(ko); }
+    const meiler = new THREE.Mesh(new THREE.SphereGeometry(.15, 9, 5, 0, Math.PI * 2, 0, Math.PI / 2), mat.erde); meiler.position.set(.38, 0, .0); meiler.scale.y = .8; meiler.castShadow = true; g.add(meiler);
+    for (let k = 0; k < 6; k++){ const ko = new THREE.Mesh(new THREE.DodecahedronGeometry(.032, 0), mat.kopf); ko.position.set(.2 + (k % 3) * .05, .025 + Math.floor(k / 3) * .03, .1 + (k % 2) * .04); g.add(ko); }
     // Schlacke: dunkle, glänzende Brocken
     for (let k = 0; k < 7; k++){ const sl = new THREE.Mesh(new THREE.DodecahedronGeometry(.025 + r() * .02, 0), mat.schlacke); sl.position.set(-.42 + r() * .16, .02 + r() * .02, .25 + r() * .14); sl.castShadow = true; g.add(sl); }
     // Gussstein mit Barren, Tiegel
@@ -1015,6 +1199,15 @@
     for (const x of [-.1, 0]){ const barren = box(.07, .025, .045, mat.kupfer); barren.position.set(x, .06, .36); g.add(barren); }
     const tiegel = zyl(.03, .022, .04, 7, mat.lehm); tiegel.position.set(.07, .07, .36); g.add(tiegel);
     g.userData.rauch = .5;
+
+    // Schutzdach über dem Gussplatz, Werkbank mit Gussformen (Stein mit Beil-Form) und fertigen Bronzebeilen
+    for (const [x, z] of [[-.25, .2], [.25, .2], [-.25, .46], [.25, .46]]) pfosten(g, .05 + x, z, .32, .016);
+    const schutz = strohdach(.32, .58, .12, mat.dach); schutz.rotation.y = Math.PI / 2; schutz.position.set(.05, .34, .33); g.add(schutz);
+    const bank = box(.18, .015, .08, mat.holz); bank.position.set(.22, .12, .33); g.add(bank);
+    for (const x of [-.07, .07]){ const b = box(.015, .12, .06, mat.stamm); b.position.set(.22 + x, .06, .33); g.add(b); }
+    for (const x of [-.04, .04]){ const form = box(.06, .02, .05, mat.steinHell); form.position.set(.22 + x, .138, .32); g.add(form);
+      const mulde = box(.035, .004, .02, mat.kohleKalt); mulde.position.set(.22 + x, .149, .32); g.add(mulde); }
+    for (const z of [.36, .38]){ const beil = box(.04, .008, .018, mat.kupfer); beil.position.set(.27, .133, z); beil.rotation.y = .3; g.add(beil); }
     return g;
   }
   // Handelsplatz: Stand mit Felldach, Waren auf dem Tisch: Ringbarren aus Kupfer, Zinnbarren, Bernstein, Salz in Säcken,
@@ -1228,6 +1421,14 @@
     const netz = box(.3, .2, .01, mat.stoff); netz.position.set(-.26, .22, -.25); g.add(netz);
     const korb = zyl(.07, .055, .09, 8, mat.holzHell); korb.position.set(.28, .045, .05); g.add(korb);
     for (let k = 0; k < 3; k++){ const f = new THREE.Mesh(new THREE.IcosahedronGeometry(.03, 0), mat.zinn); f.scale.set(.6, .6, 2); f.position.set(.26 + k * .03, .1, .04 + (k % 2) * .03); g.add(f); }
+
+    // Reuse aus Weiden auf den Brettern, Schwimmer am Netz, Seilrolle, Bank am Ufer
+    const reuse = new THREE.Mesh(new THREE.ConeGeometry(.06, .2, 8, 1, true), mat.holzHell); reuse.rotation.z = Math.PI / 2; reuse.position.set(-.06, .12, .55); g.add(reuse);
+    for (const x of [-.12, -.04]){ const ring = new THREE.Mesh(new THREE.TorusGeometry(.045 - (x + .12) * .2, .005, 3, 10), mat.holz); ring.rotation.y = Math.PI / 2; ring.position.set(x, .12, .55); g.add(ring); }
+    for (let k = 0; k < 4; k++){ const sw = new THREE.Mesh(new THREE.SphereGeometry(.016, 6, 4), mat.rot); sw.position.set(-.38 + k * .08, .315, -.245); g.add(sw); }
+    const rolle = new THREE.Mesh(new THREE.TorusGeometry(.035, .012, 4, 10), mat.stoff); rolle.rotation.x = Math.PI / 2; rolle.position.set(.1, .08, .4); g.add(rolle);
+    const bank = box(.2, .02, .05, mat.holz); bank.position.set(.1, .09, -.25); g.add(bank);
+    for (const x of [-.08, .08]){ const b = box(.02, .08, .04, mat.stamm); b.position.set(.1 + x, .04, -.25); g.add(b); }
     return g;
   }
   /* ---------- Dorf heute (Besuch «heute»): gleiche Orte, heutige Gebäude ---------- */
@@ -1299,21 +1500,52 @@
     for (const [x, z] of [[.48, .24], [.48, .02]]){ const ballen = zyl(.09, .09, .12, 10, mat.ernte); ballen.rotation.x = Math.PI / 2; ballen.position.set(x, .09, z); g.add(ballen); }
     return g;
   }
+  // Bergbau-Museum: Fels mit Stolleneingang (Holzverbau), Schienen mit Lore voller Erz, Fördergerüst mit Seilrad
+  // als Wahrzeichen (dreht sich langsam), Museumsbau mit Satteldach, Glasfront und Schild, Infotafel, Fahne
   function museum(){
     const g = new THREE.Group();
-    // Bergbau-Museum: Fels mit verschlossenem Stollen, davor ein Ausstellungsbau und ein alter Erzwagen auf Schienen
-    const wand = fels(.24, .4, .44, 7, 5, mat.fels); wand.position.set(-.2, .2, -.36); g.add(wand);
-    const stollen = box(.16, .2, .06, mat.tuer); stollen.position.set(-.18, .1, -.12); g.add(stollen);
-    const gitter = box(.17, .2, .01, mat.stahl); gitter.position.set(-.18, .1, -.085); g.add(gitter);
-    const bau = box(.4, .24, .3, mat.putz); bau.position.set(.18, .12, .05); g.add(bau);
-    const dachP = box(.46, .03, .36, mat.stahl); dachP.position.set(.18, .255, .05); g.add(dachP);
-    const glas = box(.3, .12, .01, mat.fenster); glas.position.set(.18, .13, .202); g.add(glas);
-    const schild = box(.2, .06, .01, mat.kupfer); schild.position.set(.18, .29, .21); g.add(schild);
-    for (const z of [.3, .38]){ const sch = box(.6, .01, .015, mat.stahl); sch.position.set(-.1, .005, z); g.add(sch); }
-    const wagen = box(.14, .07, .09, mat.stahl); wagen.position.set(-.18, .06, .34); g.add(wagen);
-    for (let k = 0; k < 3; k++){ const e = new THREE.Mesh(new THREE.OctahedronGeometry(.025, 0), mat.erz); e.position.set(-.22 + k * .04, .11, .34); g.add(e); }
+    const wand = fels(.26, .42, .5, 7, 5, mat.fels); wand.position.set(-.26, .22, -.34); g.add(wand);
+    const loch = box(.13, .17, .04, mat.tuer); loch.position.set(-.24, .085, -.13); g.add(loch);
+    for (const x of [-.315, -.165]){ const p2 = box(.03, .2, .03, mat.holz); p2.position.set(x, .1, -.11); g.add(p2); }
+    const kappe = box(.21, .035, .045, mat.holz); kappe.position.set(-.24, .205, -.11); g.add(kappe);
+    const tafelS = box(.1, .03, .006, mat.ernte); tafelS.position.set(-.24, .205, -.085); g.add(tafelS);
+    // Schienen mit Schwellen und Lore
+    for (let k = 0; k < 6; k++){ const sw = box(.11, .01, .03, mat.holz); sw.position.set(-.24, .005, -.08 + k * .09); g.add(sw); }
+    for (const x of [-.27, -.21]){ const sch = box(.012, .012, .56, mat.stahl); sch.position.set(x, .014, .15); g.add(sch); }
+    const lore = new THREE.Group(); lore.position.set(-.24, 0, .27);
+    const kasten = box(.1, .07, .13, mat.stahl); kasten.position.y = .075; lore.add(kasten);
+    const kranz = box(.112, .012, .142, mat.kohleKalt); kranz.position.y = .112; lore.add(kranz);
+    for (const x of [-.055, .055]) for (const z of [-.04, .04]){ const r2 = zyl(.022, .022, .012, 8, mat.kohleKalt); r2.rotation.z = Math.PI / 2; r2.position.set(x, .025, z); lore.add(r2); }
+    for (let k = 0; k < 5; k++){ const e = new THREE.Mesh(new THREE.OctahedronGeometry(.026, 0), mat.erz); e.position.set(-.03 + (k % 3) * .03, .125, -.03 + Math.floor(k / 3) * .05); lore.add(e); }
+    g.add(lore);
+    // Fördergerüst mit Seilrad
+    const FX = .36, FZ = -.3;
+    for (const z of [FZ - .06, FZ + .06]) for (const s2 of [-1, 1]){ const bein = box(.022, .58, .022, mat.holz); bein.position.set(FX + s2 * .06, .28, z); bein.rotation.z = -s2 * .14; g.add(bein); }
+    for (const y of [.18, .36]) for (const z of [FZ - .06, FZ + .06]){ const q = box(.16 - y * .2, .015, .015, mat.holz); q.position.set(FX, y, z); g.add(q); }
+    const rad = new THREE.Group(); rad.position.set(FX, .6, FZ);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(.075, .011, 4, 16), mat.kohleKalt); ring.userData.einzeln = true; rad.add(ring);
+    for (let k = 0; k < 3; k++){ const sp = box(.01, .15, .01, mat.kohleKalt); sp.rotation.z = k / 3 * Math.PI; sp.userData.einzeln = true; rad.add(sp); }
+    g.add(rad); g.userData.rad = rad; g.userData.dampf = true;
+    const seil = zyl(.003, .003, .62, 3, mat.kopf); seil.position.set(FX + .07, .3, FZ); g.add(seil);
+    // Museumsbau
+    const MX = .14, MZ = .06;
+    const sockel = box(.42, .03, .3, mat.steinHell); sockel.position.set(MX, .015, MZ); g.add(sockel);
+    const bau = box(.4, .24, .28, mat.putz); bau.position.set(MX, .15, MZ); bau.castShadow = true; g.add(bau);
+    const d = dach(.36, .12, .48, mat.ziegelDunkel); d.rotation.y = Math.PI / 2; d.position.set(MX, .27, MZ); g.add(d);
+    const glas = box(.28, .14, .01, mat.fenster); glas.position.set(MX, .12, MZ + .141); g.add(glas);
+    for (const x of [-.07, 0, .07]){ const sp = box(.008, .14, .012, mat.steinHell); sp.position.set(MX + x, .12, MZ + .143); g.add(sp); }
+    const schild = box(.26, .045, .01, mat.kupfer); schild.position.set(MX, .23, MZ + .143); g.add(schild);
+    for (let k = 0; k < 6; k++){ const bu = box(.025, .018, .004, mat.stoff); bu.position.set(MX - .1 + k * .04, .23, MZ + .149); g.add(bu); }
+    // Infotafel, Bank, Fahne
+    const pf = zyl(.008, .008, .14, 4, mat.stahl); pf.position.set(.0, .07, .36); g.add(pf);
+    const tafel = box(.12, .08, .01, mat.laden); tafel.position.set(.0, .16, .36); tafel.rotation.x = -.35; g.add(tafel);
+    const bank = box(.14, .015, .04, mat.holz); bank.position.set(.3, .06, .3); g.add(bank);
+    for (const x of [-.05, .05]){ const b = box(.012, .05, .035, mat.stahl); b.position.set(.3 + x, .03, .3); g.add(b); }
+    const mast = zyl(.007, .009, .48, 5, mat.stahl); mast.position.set(.44, .24, .14); g.add(mast);
+    const fahne = box(.12, .08, .006, mat.fahne ||= M("#d2483f")); fahne.position.set(.38, .43, .14); g.add(fahne);
     return g;
   }
+
   function unesco(){
     const g = new THREE.Group();
     // Pfahlbau-Fundstelle: nachgebaute Pfahlhütte, Pfähle im Boden, Infotafel des UNESCO-Welterbes
