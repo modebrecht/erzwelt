@@ -3,9 +3,15 @@
    AUDIO: Hintergrundmusik und Soundeffekte (SFX)
 
    Bereich «Audio» in den Einstellungen (im Spiel) und im Hauptmenü:
-   - Hintergrundmusik: an/aus, Lautstärke, Auswahl Musik 1–3, Wiedergabe:
-     «Alle nacheinander» (Standard, 1 → 2 → 3 → 1 …) oder «Ein Lied wiederholen».
+   - Hintergrundmusik: an/aus, Lautstärke, Lied, Wiedergabe:
+     «Alle nacheinander» (Standard) oder «Ein Lied wiederholen».
      Gemerkt werden das Lied und die Stelle darin (auch nach dem Neuladen).
+   - Soundtrack passend zur Epoche (Matty, 1.12.2026): Jede Zeit hat ihre
+     Liste – zuerst drei eigene Lieder, danach Musik 1–3, dann von vorne.
+     Steinzeit: Dorf, Ötzi, Feuer · Bronze-, Eisenzeit, Industrialisierung:
+     Bronze, Eisen, Goldhandel (jede Epoche beginnt bei ihrem Lied) ·
+     Firma (Gegenwart): Kobalt, Seltene Erden, Lithium. Beim Zeitsprung
+     wechselt die Musik mit. Im Hauptmenü läuft die Liste der letzten Zeit.
    - Soundeffekte (SFX): an/aus (OPT.ton, Töne aus erfolg-feier.js),
      Lautstärke, dazu Vibration, wo das Gerät es kann.
    Alles steht in OPT und wird lokal gespeichert.
@@ -27,27 +33,58 @@
   const VERSION = 1;
   if (typeof OPT === "undefined") return;
 
-  const MUSIK = [
-    {ogg:"audio/musik-1-aad43401.ogg", mp3:"audio/musik-1-45062946.mp3"},
-    {ogg:"audio/musik-2-02f4f4e1.ogg", mp3:"audio/musik-2-5133313c.mp3"},
-    {ogg:"audio/musik-3-35041a2c.ogg", mp3:"audio/musik-3-71ba292e.mp3"}
-  ];
+  const LIED = {
+    "stein-dorf":{ogg:"audio/stein-dorf-01c099a7.ogg", mp3:"audio/stein-dorf-d7274cbd.mp3"},
+    "stein-oetzi":{ogg:"audio/stein-oetzi-45b0f431.ogg", mp3:"audio/stein-oetzi-89434902.mp3"},
+    "stein-feuer":{ogg:"audio/stein-feuer-9b4ca781.ogg", mp3:"audio/stein-feuer-d4284532.mp3"},
+    "metall-bronze":{ogg:"audio/metall-bronze-343be266.ogg", mp3:"audio/metall-bronze-d0d91530.mp3"},
+    "metall-eisen":{ogg:"audio/metall-eisen-b6875446.ogg", mp3:"audio/metall-eisen-43e47cbd.mp3"},
+    "metall-gold":{ogg:"audio/metall-gold-2a006b40.ogg", mp3:"audio/metall-gold-fc729621.mp3"},
+    "hightech-kobalt":{ogg:"audio/hightech-kobalt-a95a9a76.ogg", mp3:"audio/hightech-kobalt-0e0fda49.mp3"},
+    "hightech-erden":{ogg:"audio/hightech-erden-c64a82ad.ogg", mp3:"audio/hightech-erden-0cabb8c4.mp3"},
+    "hightech-lithium":{ogg:"audio/hightech-lithium-8195637e.ogg", mp3:"audio/hightech-lithium-6235c67b.mp3"},
+    "musik-1":{ogg:"audio/musik-1-aad43401.ogg", mp3:"audio/musik-1-45062946.mp3"},
+    "musik-2":{ogg:"audio/musik-2-02f4f4e1.ogg", mp3:"audio/musik-2-5133313c.mp3"},
+    "musik-3":{ogg:"audio/musik-3-35041a2c.ogg", mp3:"audio/musik-3-71ba292e.mp3"}
+  };
+  const KLASSIK = ["musik-1", "musik-2", "musik-3"];
+  const LISTEN = {
+    stein:["stein-dorf", "stein-oetzi", "stein-feuer", ...KLASSIK],
+    metall:["metall-bronze", "metall-eisen", "metall-gold", ...KLASSIK],
+    hightech:["hightech-kobalt", "hightech-erden", "hightech-lithium", ...KLASSIK]
+  };
+  // Welche Zeit läuft? Im Hauptmenü die zuletzt gespielte (gemerkt), sonst aus dem Spielstand.
+  function imMenue(){ const m = document.getElementById("spielmenue"); return !!m && !m.hidden; }
+  function zeitBereich(){
+    if (imMenue()) return LISTEN[OPT.musikBereich] ? OPT.musikBereich : "stein";
+    const z = typeof S !== "undefined" && S && S.siedlung;
+    return z && z.aktiv && !z.fertig ? (z.epoche >= 2 ? "metall" : "stein") : "hightech";
+  }
+  function liste(){ return LISTEN[zeitBereich()]; }
+  // Erstes Lied einer Zeit: Bronze-, Eisenzeit und Industrialisierung beginnen je bei ihrem Lied
+  function startLied(){
+    const b = zeitBereich(), z = typeof S !== "undefined" && S && S.siedlung;
+    if (b === "metall" && z && !imMenue()) return LISTEN.metall[Math.max(0, Math.min(2, z.epoche - 2))];
+    return LISTEN[b][0];
+  }
+  const naechstes = id => { const l = liste(), i = l.indexOf(id); return l[(i + 1) % l.length]; };
+  const liedName = id => textVon("audio.lied." + id);
 
   /* ---------- Einstellungen mit Standardwerten ---------- */
   const ganz = (v, min, max, std) => Number.isInteger(v) && v >= min && v <= max ? v : std;
   OPT.musik = ganz(OPT.musik, 0, 1, 0);           // aus, bis jemand sie einschaltet
-  OPT.musikWahl = ganz(OPT.musikWahl, 1, 3, 1);   // Musik 1 vorausgewählt
+  if (typeof OPT.musikLied !== "string" || !LIED[OPT.musikLied]) OPT.musikLied = "";   // leer: erstes Lied der Zeit
+  if (!["stein", "metall", "hightech"].includes(OPT.musikBereich)) OPT.musikBereich = "stein";
   OPT.musikLaut = ganz(OPT.musikLaut, 0, 100, 40);
   OPT.musikFolge = ganz(OPT.musikFolge, 0, 1, 0);   // 0 = alle nacheinander (Standard), 1 = ein Lied wiederholen
   OPT.musikZeit = ganz(OPT.musikZeit, 0, 3600, 0);  // Stelle im Lied (Sekunden) – weiter, wo man aufgehört hat
-  const naechstes = nr => nr % MUSIK.length + 1;
   OPT.sfxLaut = ganz(OPT.sfxLaut, 0, 100, 100);
   // Lautstärke nach Gehör: halber Regler klingt etwa halb so laut
   const kurve = prozent => Math.pow(prozent / 100, 2);
   const speichern = () => { if (typeof optSpeichern === "function") optSpeichern(); };
 
   /* ---------- Player ---------- */
-  let player = null, ac = null, regelung = null, geladen = 0, status = "aus", wartet = false, imHintergrund = false;
+  let player = null, ac = null, regelung = null, geladen = "", status = "aus", wartet = false, imHintergrund = false;
   let format = null;
   function dateiformat(){
     if (format) return format;
@@ -69,7 +106,7 @@
     // Lied zu Ende (nur bei «alle nacheinander»): das nächste laden und spielen
     player.addEventListener("ended", () => {
       if (OPT.musikFolge === 1 || !OPT.musik) return;
-      wahlSetzen(naechstes(OPT.musikWahl));
+      wahlSetzen(naechstes(OPT.musikLied));
       starten();
     });
     // Stelle merken (höchstens alle 5 s speichern)
@@ -104,14 +141,17 @@
     if (!OPT.musik || imHintergrund) return;
     const p = playerHolen();
     if (ac && ac.state === "suspended") ac.resume().catch(() => {});
-    if (geladen !== OPT.musikWahl){
+    // Gehört das gemerkte Lied nicht zu dieser Zeit, beginnt ihre Liste vorne
+    if (!liste().includes(OPT.musikLied)) wahlSetzen(startLied());
+    OPT.musikBereich = zeitBereich();
+    if (geladen !== OPT.musikLied){
       p.pause();
       p.loop = OPT.musikFolge === 1;
-      p.src = MUSIK[OPT.musikWahl - 1][dateiformat()];
-      geladen = OPT.musikWahl;
+      p.src = LIED[OPT.musikLied][dateiformat()];
+      geladen = OPT.musikLied;
       // an der gemerkten Stelle weiter (z. B. nach dem Neuladen)
-      const ab = OPT.musikZeit;
-      if (ab > 0) p.addEventListener("loadedmetadata", () => { if (geladen === OPT.musikWahl && Number.isFinite(p.duration) && ab < p.duration - 2) p.currentTime = ab; }, {once:true});
+      const ab = OPT.musikZeit, lied = OPT.musikLied;
+      if (ab > 0) p.addEventListener("loadedmetadata", () => { if (geladen === lied && Number.isFinite(p.duration) && ab < p.duration - 2) p.currentTime = ab; }, {once:true});
       statusSetzen("laedt");
     }
     lautSetzen();
@@ -122,11 +162,11 @@
       else if (e && e.name !== "AbortError") statusSetzen("fehler");
     });
   }
-  function wahlSetzen(nr){
-    if (nr !== OPT.musikWahl) OPT.musikZeit = 0;   // neues Lied beginnt vorne
-    OPT.musikWahl = nr;
+  function wahlSetzen(id){
+    if (id !== OPT.musikLied) OPT.musikZeit = 0;   // neues Lied beginnt vorne
+    OPT.musikLied = id;
     for (const b of document.querySelectorAll("[data-musik-wahl]")){
-      const gewaehlt = +b.dataset.musikWahl === nr;
+      const gewaehlt = b.dataset.musikWahl === id;
       b.classList.toggle("still", !gewaehlt);
       b.setAttribute("aria-checked", String(gewaehlt));
     }
@@ -155,18 +195,39 @@
     else if (geladen) { const v = player.play(); if (v && v.catch) v.catch(() => { wartet = true; }); }
   });
 
+  // Zeitsprung oder Spielstart: andere Zeit → deren erstes Lied (nur wenn Musik läuft)
+  let letzteZeit = "", ausMenue = true;
+  setInterval(() => {
+    const z = typeof S !== "undefined" && S && S.siedlung;
+    if (imMenue()){ ausMenue = true; return; }
+    const jetzt = zeitBereich() + (zeitBereich() === "metall" && z ? z.epoche : "");
+    if (jetzt === letzteZeit) return;
+    const vorher = letzteZeit, vomMenue = ausMenue; letzteZeit = jetzt; ausMenue = false;
+    OPT.musikBereich = zeitBereich();
+    // aus dem Menü ins Spiel: das gemerkte Lied läuft weiter, wenn es zu dieser Zeit gehört; Zeitsprung: Lied der neuen Zeit
+    const neu = vomMenue && liste().includes(OPT.musikLied) ? OPT.musikLied : startLied();
+    if (vorher || vomMenue){
+      if (OPT.musik && player && !player.paused){ if (neu !== OPT.musikLied){ wahlSetzen(neu); starten(); } }
+      else wahlSetzen(neu);
+    }
+    const w = document.querySelector(".musik-wahl"); if (w){ w.innerHTML = wahlKnoepfe(); bereitMachen(); }
+  }, 1500);
+
   /* ---------- Anzeige ---------- */
   function statusSetzen(neu){
     status = neu;
     const art = OPT.musik ? (neu === "spielt" ? (OPT.musikFolge === 1 ? "spielt-eins" : "spielt") : neu) : "aus";
     for (const el of document.querySelectorAll(".musik-status")){
-      el.textContent = textVon("audio.status." + art, {nr:OPT.musikWahl, danach:naechstes(OPT.musikWahl)});
+      const id = liste().includes(OPT.musikLied) ? OPT.musikLied : startLied();
+      el.textContent = textVon("audio.status." + art, {name:liedName(id), danach:liedName(naechstes(id))});
     }
   }
   const anAus = wert => textVon(wert ? "audio.an" : "audio.aus");
+  // Knöpfe: die Liste der aktuellen Zeit in ihrer Reihenfolge
   function wahlKnoepfe(){
-    return [1, 2, 3].map(nr => `<button type="button" role="radio" class="cta${nr === OPT.musikWahl ? "" : " still"}"
-      data-musik-wahl="${nr}" aria-checked="${nr === OPT.musikWahl}">${textVon("audio.musikName", {nr})}</button>`).join("");
+    const aktiv = liste().includes(OPT.musikLied) ? OPT.musikLied : startLied();
+    return liste().map((id, k) => `<button type="button" role="radio" class="cta${id === aktiv ? "" : " still"}"
+      data-musik-wahl="${id}" aria-checked="${id === aktiv}"><small>${k + 1}</small> ${liedName(id)}</button>`).join("");
   }
   // Der Bereich steht nur an einer Stelle zugleich (Einstellungen oder Hauptmenü).
   function bereich(){
@@ -239,9 +300,9 @@
   document.addEventListener("click", e => {
     const knopf = e.target.closest?.("[data-musik-wahl]");
     if (!knopf) return;
-    const nr = +knopf.dataset.musikWahl;
-    if (nr === OPT.musikWahl && OPT.musik && player && !player.paused) return;
-    wahlSetzen(nr);
+    const id = knopf.dataset.musikWahl;
+    if (!LIED[id] || (id === OPT.musikLied && OPT.musik && player && !player.paused)) return;
+    wahlSetzen(id);
     // Wer eine Musik antippt, will sie hören: Musik einschalten (Schalter mitziehen).
     if (!OPT.musik){
       const r = document.getElementById("r-musik");
@@ -259,7 +320,8 @@
     .audio-bereich h4{margin:14px 0 2px;font:800 var(--f2)/1.2 "Baloo 2",sans-serif;color:#a56d0c;letter-spacing:.01em}
     .audio-bereich h3 + h4{margin-top:6px}
     .musik-wahl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 4px}
-    .musik-wahl .cta{margin:0;min-height:44px;padding:8px 6px}
+    .musik-wahl .cta{margin:0;min-height:44px;padding:6px 6px;font-size:var(--f1);line-height:1.15}
+    .musik-wahl .cta small{display:block;font-size:.75em;opacity:.7}
     .spielmenue-audio{text-align:left}
     .spielmenue-audio .audio-bereich{margin:0;background:#faf3e4;color:#192f36;border-radius:16px;padding:14px 16px}
     .spielmenue-audio .audio-bereich h3{display:none}
@@ -270,7 +332,7 @@
   document.head.append(stil);
 
   window.__erzweltAudio = {version:VERSION, bereich, bereitMachen, starten, anhalten, sfxFaktor:() => kurve(OPT.sfxLaut),
-    element:() => player,
+    element:() => player, liste:() => liste(), zeitBereich,
     zustand:() => ({status, wartet, format:dateiformat(), geladen, laeuft:!!player && !player.paused,
       quelle:player?.getAttribute("src") || null, webAudio:!!regelung})};
 })();

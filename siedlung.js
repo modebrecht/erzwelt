@@ -298,7 +298,8 @@
   function nachbarOrt(){
     const z = Z();
     if (Number.isInteger(z.nachbar)) return z.nachbar;
-    const kand = [...Array(N).keys()].filter(i => cr(i)[0] < TAL.c && cr(i)[1] >= TAL.r + 2 && "wdgl".includes(typ(i)) && !geb(i) && !nachbarn(i).some(j => typ(j) === "b"))
+    const erz = new Set(z.bohnerz || []);   // nicht auf ein Bohnerz-Feld (Eisenzeit)
+    const kand = [...Array(N).keys()].filter(i => cr(i)[0] < TAL.c && cr(i)[1] >= TAL.r + 2 && "wdgl".includes(typ(i)) && !geb(i) && !erz.has(i) && !nachbarn(i).some(j => typ(j) === "b"))
       .sort((a, b) => abstand(a, START) - abstand(b, START) || a - b);
     if (!kand.length) return -1;
     z.nachbar = kand[0];
@@ -467,7 +468,7 @@
   const istBohnerz = i => bohnerz().includes(i);
   function bohnerzFelder(){
     const z = Z(), r = zufall((z.seed ^ 0x51ed27) >>> 0);
-    const kand = [...Array(N).keys()].filter(i => cr(i)[0] <= 3 && cr(i)[1] >= 5 && cr(i)[1] <= 14 && "wdgl".includes(typ(i)) && !geb(i)).sort(() => r() - .5);
+    const kand = [...Array(N).keys()].filter(i => cr(i)[0] <= 3 && cr(i)[1] >= 5 && cr(i)[1] <= 14 && "wdgl".includes(typ(i)) && !geb(i) && i !== z.nachbar).sort(() => r() - .5);   // nicht aufs Nachbardorf
     const wahl = [];
     for (const abst of [2, 1]) for (const i of kand) if (wahl.length < 3 && !wahl.includes(i) && wahl.every(j => abstand(i, j) >= abst)) wahl.push(i);
     return wahl;
