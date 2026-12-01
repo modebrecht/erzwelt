@@ -368,6 +368,31 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
   await nd.close();
 }
 
+// Hände fürs Holz: 3 Leute, 3 Arbeitsstellen (Brunnen, Feld, Jäger), kaum Holz, Baum markiert → eine Person fällt,
+// der Jäger (zuhinterst) wartet; Meldung; danach kommt Holz herein
+{
+  const hh = await (await browser.newContext({viewport:{width:360, height:780}, reducedMotion:'reduce'})).newPage();
+  hh.on('pageerror', e => errors.push(String(e)));
+  await hh.goto(process.env.ERZWELT_URL || 'http://127.0.0.1:4173/index.html');
+  await hh.locator('#spielmenue-neu').click();
+  if (await hh.locator('#bilder-intro').isVisible()) await hh.keyboard.press('Escape');
+  await hh.getByRole('button', {name:/Einfach/}).filter({visible:true}).first().click();
+  await hh.waitForFunction(() => !document.getElementById('siedlung')?.hidden);
+  await hh.locator('[data-sd-tun="name-los"]').click();
+  const r = await hh.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung;
+    for (const g of ['brunnen', 'feld', 'jaeger']){ const i = [...A.erreicht()].find(i => 'lg'.includes(z.typ[i]) && !z.geb[i]); z.geb[i] = g; }
+    z.gefaellt = 1; z.leute = 3; z.holz = 5; z.nahrung = 60; z.wasser = 60;
+    const ohneListe = (A.holzPruefen(1.1), A.personal().frei);
+    const baum = [...Array(A.N).keys()].find(i => 'wd'.includes(z.typ[i]) && A.nachbarn(i).some(j => A.erreicht().has(j)));
+    A.tun('faellen', baum); A.holzPruefen(1.1);
+    const p = A.personal(), jaeger = +Object.keys(z.geb).find(k => z.geb[k] === 'jaeger');
+    const h0 = z.holz; for (let k = 0; k < 40; k++){ z.nahrung = 60; z.wasser = 60; A.schritt(1); }
+    return {ohneListe, frei:p.frei, fuersHolz:p.fuersHolz, jaegerWartet:!p.besetzt.has(jaeger), mehrHolz:z.holz > h0 || z.gefaellt > 1, log:A.meldeLog()}; });
+  assert.deepEqual([r.ohneListe, r.frei, r.fuersHolz, r.jaegerWartet, r.mehrHolz], [0, 1, 1, true, true], JSON.stringify(r).slice(0, 300));
+  assert.match(r.log, /Eine Person fällt jetzt Bäume/);
+  await hh.close();
+}
+
 // Neu laden: Dorf ist gespeichert, «Weiter» erscheint (die Prüfung des Dorfs lädt nach spielstaende.js) und führt zurück ins Dorf
 {
   const nl = await (await browser.newContext({viewport:{width:360, height:780}, reducedMotion:'reduce'})).newPage();

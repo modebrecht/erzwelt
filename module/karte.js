@@ -28,6 +28,7 @@
      pinsMitRohstoff, lieferfluss, lieferwegKnopf   premium-spielgefuehl.js
      einfuehrungMigrieren, zielPin   einfuehrung.js
      dock, arbeiter         karte-mitte.js
+     gebaeude               karten-gebaeude.js
    ============================================================ */
 (function(){
   const T = (window.__erzweltKarteTeile ||= {});
@@ -64,6 +65,7 @@
     if (stand === undefined || stand !== pinsStand){ pinsStand = stand; out = kern.pins(); }
     T.filterPunkt?.();
     T.pinsMitRohstoff?.();
+    T.gebaeude?.();
     T.zielPin?.();
     T.arbeiter?.();
     return out;

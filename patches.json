@@ -73,11 +73,11 @@
     },
     {
       "name": "intro-discoveries",
-      "files": ["geschichte-bilder.js", "firma-intro-bilder.js", "bilder-intro.js", "kabel-querschnitt.js", "produktentdeckungen.js"]
+      "files": ["geschichte-bilder.js", "karten-gebaeude-bilder.js", "firma-intro-bilder.js", "bilder-intro.js", "kabel-querschnitt.js", "produktentdeckungen.js"]
     },
     {
       "name": "save-slots",
-      "files": ["spielstaende-daten.js", "spielstaende.js", "karte-mitte.js", "blatt-ordnung.js", "module/blatt.js", "module/einfuehrung.js", "module/wissen.js", "module/meldungen.js", "monatsuebersicht.js", "wissen-quiz.js", "geschichte.js", "siedlung.js", "vendor/three.min.js", "dorf-3d.js", "nebel.js", "geld-sichtbar.js"]
+      "files": ["spielstaende-daten.js", "spielstaende.js", "karte-mitte.js", "karten-gebaeude.js", "blatt-ordnung.js", "module/blatt.js", "module/einfuehrung.js", "module/wissen.js", "module/meldungen.js", "monatsuebersicht.js", "wissen-quiz.js", "geschichte.js", "siedlung.js", "vendor/three.min.js", "dorf-3d.js", "nebel.js", "geld-sichtbar.js"]
     }
   ]
 }
