@@ -1,4 +1,4 @@
-// Audio: Musik wird erst beim Abspielen geladen, nur die gewählte Fassung,
+// Audio: Musik wird erst beim Abspielen geladen, nur das laufende Lied; Liste passend zur Epoche,
 // Musik und Soundeffekte sind unabhängig, Einstellungen überleben ein Neuladen.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
@@ -20,32 +20,34 @@ const anfragen = async n => { for (let i = 0; i < 50 && dateien().length < n; i+
 const zustand = () => page.evaluate(() => window.__erzweltAudio.zustand());
 const opt = () => page.evaluate(() => JSON.parse(localStorage.getItem('erzwelt_opt')));
 
-// 1. Frisches Profil: Hauptmenü und Audio-Bereich laden keine Musik
+// 1. Frisches Profil: Hauptmenü und Audio-Bereich laden keine Musik; Liste der Steinzeit (3 eigene + Musik 1–3)
 await page.goto(url);
 await page.locator('#spielmenue-audio').click();
 await page.locator('.audio-bereich').waitFor();
-assert.equal(await page.locator('[data-musik-wahl="1"]').getAttribute('aria-checked'), 'true', 'Musik 1 vorausgewählt');
+assert.deepEqual(await page.locator('[data-musik-wahl]').evaluateAll(b => b.map(x => x.dataset.musikWahl)),
+  ['stein-dorf', 'stein-oetzi', 'stein-feuer', 'musik-1', 'musik-2', 'musik-3']);
+assert.equal(await page.locator('[data-musik-wahl="stein-dorf"]').getAttribute('aria-checked'), 'true', 'erstes Lied der Zeit vorausgewählt');
 assert.equal(await page.locator('#r-musik').inputValue(), '0', 'Musik ist zu Beginn aus');
 await page.waitForTimeout(300);
 assert.deepEqual(requests, [], 'ohne Musik wird keine Audiodatei geladen');
 
-// Antippen einer Musik schaltet die Musik ein und lädt Musik 1
-await page.locator('[data-musik-wahl="1"]').click();
+// Antippen eines Lieds schaltet die Musik ein und lädt nur dieses
+await page.locator('[data-musik-wahl="stein-dorf"]').click();
 await page.waitForFunction(() => window.__erzweltAudio.zustand().laeuft);
 assert.equal(await page.locator('#r-musik').inputValue(), '1', 'Schalter steht nach Musikwahl auf an');
 assert.equal((await opt()).musik, 1, 'Musik an wird gespeichert');
 await anfragen(1);
 assert.equal(dateien().length, 1);
-assert.match(dateien()[0], /^musik-1-[0-9a-f]{8}\.ogg$/);
+assert.match(dateien()[0], /^stein-dorf-[0-9a-f]{8}\.ogg$/);
 
 // 2. Wechsel auf Musik 3: nur diese Datei wird neu angefordert, die alte verstummt
-await page.locator('[data-musik-wahl="3"]').click();
+await page.locator('[data-musik-wahl="musik-3"]').click();
 await page.waitForFunction(() => /musik-3/.test(window.__erzweltAudio.zustand().quelle || '') && window.__erzweltAudio.zustand().laeuft);
 await anfragen(2);
 await page.waitForTimeout(300);
-assert.equal(dateien().length, 2, 'nur die gewählte Fassung wird neu angefordert');
+assert.equal(dateien().length, 2, 'nur das gewählte Lied wird neu angefordert');
 assert.match(dateien()[1], /^musik-3-/);
-assert.ok(await page.evaluate(() => window.__erzweltAudio.element().currentTime < 5), 'neue Fassung beginnt von vorne');
+assert.ok(await page.evaluate(() => window.__erzweltAudio.element().currentTime < 5), 'neues Lied beginnt von vorne');
 
 // 3. Lautstärke wirkt sofort ohne Neustart; Musik und SFX unabhängig
 const vorher = await page.evaluate(() => window.__erzweltAudio.element().currentTime);
@@ -62,19 +64,19 @@ await page.locator('#r-musik').fill('0');
 assert.ok(!(await zustand()).laeuft, 'Musik aus hält an');
 assert.equal((await opt()).ton, 1, 'Musik aus lässt SFX an');
 await page.locator('#r-musik').fill('1');
-await page.locator('[data-musik-wahl="3"]').click();
+await page.locator('[data-musik-wahl="musik-3"]').click();
 await page.waitForFunction(() => window.__erzweltAudio.zustand().laeuft);
 
-// Wiedergabe «alle nacheinander» (Standard): nach Musik 3 kommt Musik 1 – erst dann wird sie geladen.
+// «Alle nacheinander» (Standard): nach Musik 3 (Ende der Liste) wieder das erste Lied der Zeit.
 // (Der Test-Server kann nicht spulen, darum wird das Ende des Lieds gemeldet statt angefahren.)
 assert.equal(await page.locator('#r-musikFolge').inputValue(), '0', 'Standard: alle nacheinander');
 assert.equal(await page.evaluate(() => window.__erzweltAudio.element().loop), false);
 await page.evaluate(() => window.__erzweltAudio.element().dispatchEvent(new Event('ended')));
-await page.waitForFunction(() => /musik-1-/.test(window.__erzweltAudio.zustand().quelle || '') && window.__erzweltAudio.zustand().laeuft, null, {timeout:8000});
-assert.equal(await page.locator('[data-musik-wahl="1"]').getAttribute('aria-checked'), 'true', 'Auswahl zieht mit');
-assert.equal((await opt()).musikWahl, 1, 'aktuelles Lied wird gespeichert');
-await page.waitForFunction(() => /Musik 1 läuft – danach kommt Musik 2/.test(document.querySelector('.musik-status').textContent), null, {timeout:8000});   // erst «wird geladen …», dann «läuft»
-// «Ein Lied wiederholen»: das Element wiederholt das Lied selbst
+await page.waitForFunction(() => /stein-dorf-/.test(window.__erzweltAudio.zustand().quelle || '') && window.__erzweltAudio.zustand().laeuft, null, {timeout:8000});
+assert.equal(await page.locator('[data-musik-wahl="stein-dorf"]').getAttribute('aria-checked'), 'true', 'Auswahl zieht mit');
+assert.equal((await opt()).musikLied, 'stein-dorf', 'aktuelles Lied wird gespeichert');
+await page.waitForFunction(() => /Dorf läuft – danach kommt Ötzi/.test(document.querySelector('.musik-status').textContent), null, {timeout:8000});   // erst «wird geladen …», dann «läuft»
+// «Ein Lied wiederholen»
 await page.locator('#r-musikFolge').fill('1');
 assert.equal(await page.evaluate(() => window.__erzweltAudio.element().loop), true, 'Lied wiederholt sich');
 assert.match(await page.locator('.musik-status').textContent(), /beginnt am Ende von vorne/);
@@ -85,8 +87,8 @@ const stelle = (await opt()).musikZeit;
 
 // 4. Neuladen: Einstellungen bleiben, Musik setzt beim nächsten Knopf wieder ein (gleiches Lied, gleiche Stelle)
 assert.deepEqual(
-  (({musik, musikWahl, musikLaut, ton, sfxLaut, musikFolge}) => ({musik, musikWahl, musikLaut, ton, sfxLaut, musikFolge}))(await opt()),
-  {musik:1, musikWahl:1, musikLaut:80, ton:1, sfxLaut:50, musikFolge:0});
+  (({musik, musikLied, musikLaut, ton, sfxLaut, musikFolge}) => ({musik, musikLied, musikLaut, ton, sfxLaut, musikFolge}))(await opt()),
+  {musik:1, musikLied:'stein-dorf', musikLaut:80, ton:1, sfxLaut:50, musikFolge:0});
 requests.length = 0;
 await page.reload();
 await page.locator('#spielmenue-audio').waitFor();
@@ -94,30 +96,33 @@ await page.waitForTimeout(300);
 assert.deepEqual(requests, [], 'nach dem Neuladen nichts geladen, bevor jemand tippt');
 await page.locator('#spielmenue-slots').click();
 await page.waitForFunction(() => window.__erzweltAudio.zustand().laeuft);
-assert.match((await zustand()).quelle, /musik-1-/);
+assert.match((await zustand()).quelle, /stein-dorf-/);
 // beim Start springt der Player an die gemerkte Stelle (aufgezeichnet über den currentTime-Setter)
 await page.waitForFunction(s => (window.__sprung || []).some(t => t >= s - 1), stelle, {timeout:8000});
 await page.getByRole('button', { name: 'Zum Hauptmenü' }).click();
 await page.locator('#spielmenue-audio').click();
 assert.equal(await page.locator('#r-musikLaut').inputValue(), '80');
 assert.equal(await page.locator('#r-sfxLaut').inputValue(), '50');
-assert.equal(await page.locator('[data-musik-wahl="1"]').getAttribute('aria-checked'), 'true');
+assert.equal(await page.locator('[data-musik-wahl="stein-dorf"]').getAttribute('aria-checked'), 'true');
 
-// Im Spiel: derselbe Bereich in den Einstellungen, nur einmal vorhanden
+// 5. Musik passend zur Epoche: Steinzeit-Dorf → Liste Steinzeit; Zeitsprung in die Bronzezeit → «Bronze»,
+//    Eisenzeit → «Eisen»; Gegenwart (Firma) → Hightech-Liste
 await page.getByRole('button', { name: 'Zum Hauptmenü' }).click();
 await page.locator('#spielmenue-neu').click();
 await page.locator('#bilder-intro .intro-sprung').evaluate(b => b.click());
-await page.locator('.sd-startwahl').evaluate(d => { d.open = true; });
-await page.locator('.sd-code input').fill('GW4XR');   // Code statt direkter Wahl
-await page.locator('.sd-code-einloesen').click();
 await page.getByRole('button', { name: /Einfach/ }).filter({ visible: true }).first().click();
-if (await page.locator('#bilder-intro').isVisible()) await page.locator('#bilder-intro .intro-sprung').evaluate(b => b.click());   // Rohstoff-Intro beim Start in der Gegenwart
-await page.locator('#einstauf').click();
-await page.locator('#einstinhalt .audio-bereich').waitFor();
-assert.equal(await page.locator('.audio-bereich').count(), 1);
-await page.locator('[data-musik-wahl="2"]').click();
-await page.waitForFunction(() => /musik-2-/.test(window.__erzweltAudio.zustand().quelle || '') && window.__erzweltAudio.zustand().laeuft);
+await page.waitForFunction(() => !document.getElementById('siedlung')?.hidden);
+await page.locator('[data-sd-tun="name-los"]').click();
+await page.waitForFunction(() => window.__erzweltAudio.zustand().laeuft && /stein-/.test(window.__erzweltAudio.zustand().quelle || ''));
+await page.evaluate(() => { S.siedlung.epoche = 2; });
+await page.waitForFunction(() => /metall-bronze-/.test(window.__erzweltAudio.zustand().quelle || '') && window.__erzweltAudio.zustand().laeuft, null, {timeout:8000});
+await page.evaluate(() => { S.siedlung.epoche = 3; });
+await page.waitForFunction(() => /metall-eisen-/.test(window.__erzweltAudio.zustand().quelle || ''), null, {timeout:8000});
+await page.evaluate(() => { S.siedlung.aktiv = false; S.siedlung.fertig = true; });
+await page.waitForFunction(() => /hightech-kobalt-/.test(window.__erzweltAudio.zustand().quelle || ''), null, {timeout:8000});
+assert.deepEqual(await page.evaluate(() => window.__erzweltAudio.liste()), ['hightech-kobalt', 'hightech-erden', 'hightech-lithium', 'musik-1', 'musik-2', 'musik-3']);
+assert.equal((await opt()).musikBereich, 'hightech');
 
 assert.deepEqual(errors, []);
 await browser.close();
-console.log('PASS audio: lazy loading, switching, independent volumes, playlist 1→2→3→1 (default), repeat one, song + position remembered');
+console.log('PASS audio: lazy loading (nur das laufende Lied), Lautstärken, Liste je Epoche (3 eigene + Musik 1–3), Zeitsprung wechselt die Musik, Wiederholen, Lied und Stelle gemerkt');
