@@ -12,16 +12,18 @@
   if (!B || typeof MINEN === "undefined") return;
   const MINENART = {lithium:"salzsee", silizium:"steinbruch", gold:"untertage", silber:"untertage", zinn:"untertage", indium:"untertage"};
   const stufeVon = (n, a, b) => n >= b ? 2 : n >= a ? 1 : 0;
-  function stufe(pin){
-    const id = pin.dataset.id;
-    if (pin.dataset.pin === "mine") return stufeVon(S.minen[id]?.ausbau || 0, 10, 30);
-    if (pin.dataset.pin === "raff") return stufeVon(S.raff[id]?.ausbau || 0, 10, 30);
-    if (pin.dataset.pin === "fab") return stufeVon(S.fabriken.filter(f => f.land === id).reduce((n, f) => n + 1 + (f.ausbau || 0), 0), 4, 10);
+  function stufeVon2(typ, id){
+    if (typ === "mine") return stufeVon(S.minen[id]?.ausbau || 0, 10, 30);
+    if (typ === "raff") return stufeVon(S.raff[id]?.ausbau || 0, 10, 30);
+    if (typ === "fab") return stufeVon(S.fabriken.filter(f => f.land === id).reduce((n, f) => n + 1 + (f.ausbau || 0), 0), 4, 10);
     return 0;
   }
+  const stufe = pin => stufeVon2(pin.dataset.pin, pin.dataset.id);
   const GROESSE = [46, 51, 55];
-  const art = pin => pin.dataset.pin === "mine" ? (MINENART[MINEN.find(d => d.id === pin.dataset.id)?.mat] || "tagebau")
-    : pin.dataset.pin === "raff" ? "raffinerie" : pin.dataset.pin === "fab" ? "fabrik" : null;
+  const artVon = (typ, id) => typ === "mine" ? (MINENART[MINEN.find(d => d.id === id)?.mat] || "tagebau")
+    : typ === "raff" ? "raffinerie" : typ === "fab" ? "fabrik" : null;
+  const art = pin => artVon(pin.dataset.pin, pin.dataset.id);
+  const besitz = (typ, id) => typ === "mine" ? !!S.minen[id] : typ === "raff" ? !!S.raff[id] : S.fabriken.some(f => f.land === id);
 
   const style = document.createElement("style");
   style.id = "erzwelt-karten-gebaeude-style";
@@ -53,6 +55,13 @@
     #welt .pin.geb.pop .knopf > img.geb3d{animation:gebAuf .8s cubic-bezier(.2,1.5,.4,1)}
     @keyframes gebAuf{0%{transform:scale(.55,.05);opacity:0}55%{transform:scale(1,1.12);opacity:1}100%{transform:none}}
     body[data-anim="0"] #welt .pin.geb .knopf > img.geb3d{animation:none}
+    /* Im Fenster des Orts: dasselbe Gebäude rechts neben dem Titel (vor dem Schliessen-Knopf) */
+    #blatt .titelzeile.mit-geb{padding-right:50px}
+    #blatt .titelzeile .blatt-geb{order:3;margin-left:auto;flex:none;display:flex;flex-direction:column;align-items:center;gap:1px}
+    #blatt .titelzeile .blatt-geb img{display:block;max-width:78px;max-height:70px;width:auto;height:auto;filter:drop-shadow(0 3px 3px #0003)}
+    #blatt .titelzeile .blatt-geb small{font-size:10px;font-weight:800;color:var(--grau);white-space:nowrap;line-height:1}
+    #blatt .titelzeile .blatt-geb.vorschau img{filter:grayscale(.75) opacity(.5)}
+    #blatt .titelzeile h2{overflow-wrap:anywhere}
   `;
   document.head.appendChild(style);
 
@@ -73,6 +82,16 @@
       }
     }
   }
+  /* Fenster des Orts (module/blatt.js): Bild neben dem Titel; vor dem Kauf blass als Vorschau */
+  function gebaeudeBild(html, typ, id){
+    const a = artVon(typ, id); if (!a || !B[a]) return html;
+    const hat = besitz(typ, id), st = hat ? stufeVon2(typ, id) : 0, bild = B[st ? a + "-" + st : a] || B[a];
+    const text = hat ? (st ? textVon("karte.geb-stufe-" + st) : "") : textVon("karte.geb-vorschau");
+    const teil = `<span class="blatt-geb${hat ? "" : " vorschau"}" data-art="${a}" data-stufe="${st}"><img src="${bild}" alt="">${text ? `<small>${text}</small>` : ""}</span>`;
+    return html.replace('<div class="titelzeile">', '<div class="titelzeile mit-geb">' + teil);
+  }
+  (window.__erzweltBlattTeile ||= {}).gebaeudeBild = gebaeudeBild;
+
   /* Nach jedem pinsZeichnen (module/karte.js) */
   (window.__erzweltKarteTeile ||= {}).gebaeude = gebaeude;
   try { if (document.querySelector("#welt .pin")) gebaeude(); } catch {}

@@ -19,6 +19,7 @@
      kuerzen           kurztexte.js
      ordnen            blatt-ordnung.js      Reihenfolge der Karten, Änderungs-Chips
      szeneRaff         transformation-animations.js   Raffinerie als Prozess-Szene
+     gebaeudeBild      karten-gebaeude.js    3D-Bild des Orts neben dem Titel
    ============================================================ */
 (function(){
   const T = window.__erzweltBlattTeile;
@@ -31,6 +32,7 @@
     html = T.mineTexte(html, id);
     html = T.regler(html);
     if (!S.minen[id]) html = T.kaufSperren(html, "mine", id);
+    html = T.gebaeudeBild?.(html, "mine", id) ?? html;
     return T.knopfText(html);
   };
   blattRaff = function(id){
@@ -38,6 +40,7 @@
     html = T.raffTexte(html, id);
     html = T.regler(html);
     if (!S.raff[id]) html = T.kaufSperren(html, "raff", id);
+    html = T.gebaeudeBild?.(html, "raff", id) ?? html;
     return T.knopfText(html);
   };
   blattFab = function(land){
@@ -45,7 +48,7 @@
     html = T.fabTexte(html, land);
     html = T.regler(html);
     if (!S.fabriken.some(f => f.land === land)) html = T.kaufSperren(html, "fab", land);
-    return html;
+    return T.gebaeudeBild?.(html, "fab", land) ?? html;
   };
 
   /* Raffinerie-Szene: in der Einführung mit dem Start-Rohstoff (früher sek-b-klarheit.js) */

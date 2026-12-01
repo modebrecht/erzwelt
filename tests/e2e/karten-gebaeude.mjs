@@ -56,9 +56,18 @@ try {
   assert.equal(nachher.st, '1'); assert.ok(nachher.max > vorher.max && nachher.max <= 51.5, 'Stufe 1 ' + nachher.max);
   assert.notEqual(nachher.src, vorher.src);
   assert.equal(fab.st, '2'); assert.ok(fab.max > 51 && fab.max <= 55.5, 'Stufe 2 ' + fab.max);
+  // Fenster des Orts: dasselbe Bild neben dem Titel; vor dem Kauf blass als Vorschau
+  await page.evaluate(id => blattFuellen('mine', id), ids.au);
+  await page.waitForTimeout(400);
+  assert.deepEqual(await page.locator('#blatt .titelzeile .blatt-geb').evaluate(e => [e.dataset.art, e.dataset.stufe, e.classList.contains('vorschau'), e.textContent.trim()]), ['untertage', '1', false, 'ausgebaut']);
+  const offen = await page.evaluate(() => MINEN.find(m => !S.minen[m.id]).id);
+  await page.evaluate(id => blattFuellen('mine', id), offen);
+  await page.waitForTimeout(400);
+  assert.ok(await page.locator('#blatt .titelzeile .blatt-geb.vorschau img').count());
+  await page.evaluate(() => blattZu());
   // Verkauf/Verlust: Gebäude verschwindet wieder
   await page.evaluate(id => { delete S.minen[id]; zeichnen(); }, ids.li);
   assert.equal(await page.locator(`#welt .pin[data-id="${ids.li}"] img.geb3d`).count(), 0);
   assert.deepEqual(fehler, []);
-  console.log('PASS Kartengebäude: Abbauart je Rohstoff, Raffinerie, Fabrik, Streik, Ausbau in 3 Stufen (46/51/55 px), offene Orte ohne Gebäude');
+  console.log('PASS Kartengebäude: Abbauart je Rohstoff, Raffinerie, Fabrik, Streik, Ausbau in 3 Stufen (46/51/55 px), Bild im Fenster (Vorschau vor dem Kauf), offene Orte ohne Gebäude');
 } finally { await browser.close(); }
