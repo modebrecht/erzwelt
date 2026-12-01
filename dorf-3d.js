@@ -2301,11 +2301,21 @@
     // Kopf (Hals, Gesicht, Augen, Nase) und Frisur
     const kopf = () => [[Zy(.014, .016, .028, 6), haut, [0, .14, 0]], [Ku(.04, 9, 7), haut, [0, .176, 0], [0, 0, 0], [1, 1.06, .98]],
       [Ku(.0065, 5, 3), "#1e150e", [-.014, .181, .036]], [Ku(.0065, 5, 3), "#1e150e", [.014, .181, .036]], [Ku(.009, 5, 3), haut, [0, .17, .04]]];
+    // Frisuren aus gerundeten Schalen, die dem Kopf folgen (Kopfmitte 0/.176/0, Radius .04)
+    const Schale = (r, phi0, phiL, th0, thL) => new THREE.SphereGeometry(r, 10, 6, phi0, phiL, th0, thL);
+    const VORNE = Math.PI / 2, HINTEN = -Math.PI / 2;
     const frisurTeile = [
-      [[Bx(.074, .075, .028), haar, [0, .152, -.03], [.12, 0, 0]]],                                   // lange Haare
-      [[Ku(.021, 6, 5), haar, [0, .214, -.03]]],                                                         // Knoten
-      [[Ke(.03, .05, 6), haar, [0, .146, .03], [Math.PI + .25, 0, 0]], [Bx(.05, .012, .012), haar, [0, .163, .039]]],   // Bart
-      [[Zy(.013, .008, .08, 5), haar, [0, .15, -.047], [.35, 0, 0]]]][frisur];                         // Zopf
+      // lange Haare: Schale hinten, fällt bis auf die Schultern
+      [[Schale(.0445, HINTEN - 1.4, 2.8, .2 * Math.PI, .5 * Math.PI), haar, [0, .176, -.002]],
+       [new THREE.CylinderGeometry(.034, .046, .085, 9, 1, true, Math.PI / 2 + .3, Math.PI - .6), haar, [0, .128, -.006]]],
+      // Knoten oben hinten mit Band
+      [[Ku(.02, 7, 5), haar, [0, .212, -.03]], [new THREE.TorusGeometry(.012, .004, 4, 8), "#8a5f37", [0, .203, -.024], [1.1, 0, 0]]],
+      // Vollbart: Schale um Kinn und Wangen, Schnurrbart, kleine Spitze am Kinn
+      [[Schale(.0435, VORNE - 1.25, 2.5, .56 * Math.PI, .32 * Math.PI), haar, [0, .176, .002]],
+       [Bx(.032, .008, .01), haar, [0, .164, .039], [.15, 0, 0]], [Ke(.014, .022, 5), haar, [0, .132, .03], [Math.PI - .35, 0, 0]]],
+      // Zopf: geflochten aus vier Gliedern, mit Band
+      [[Ku(.0125, 6, 4), haar, [0, .163, -.046]], [Ku(.0115, 6, 4), haar, [0, .143, -.05]], [Ku(.0105, 6, 4), haar, [0, .124, -.053]],
+       [Ku(.0095, 6, 4), haar, [0, .106, -.055]], [Zy(.007, .007, .008, 6), "#a8573f", [0, .095, -.056]], [Ke(.008, .016, 5), haar, [0, .082, -.056], [Math.PI, 0, 0]]]][frisur];
     const haare = [[Kappe(.043), haar, [0, .179, -.004], [-.28, 0, 0]], ...frisurTeile];
     const bart = frisur === 2 ? frisurTeile : [];
     const umhangHinten = (r1, r2, h, y, farbe) => [new THREE.CylinderGeometry(r1, r2, h, 8, 1, true, Math.PI / 2, Math.PI), farbe, [0, y, 0]];
@@ -2708,7 +2718,7 @@
     galerie:(art, groesse = 480, winkel = 0) => {
       if (art.startsWith("karte:")) return karteBild(art.slice(6), groesse);
       const basis = art.split("+")[0], fn = art.startsWith("leute:") ? () => { const gr = new THREE.Group(), ep = parseInt(art.slice(6)), wi = art.endsWith("w");
-          for (let k = 0; k < 8; k++){ const f = figur(k, ep); f.position.set((k % 4 - 1.5) * .17, 0, (k >> 2) * .2 - .1); f.rotation.y = .3;
+          for (let k = 0; k < 8; k++){ const f = figur(k, ep); f.position.set((k % 4 - 1.5) * .17, 0, (k >> 2) * .2 - .1); f.rotation.y = art.includes("h") ? Math.PI + .5 : .3;
             if (wi){ f.userData.kleid.sommer.visible = false; f.userData.kleid.winter.visible = true; for (const a of f.userData.arme){ a.userData.so.visible = false; a.userData.wi.visible = true; } }
             gr.add(f); } return gr; } : art.startsWith("tier:") ? () => tier(art.slice(5)) : BAU[basis] ? () => BAU[basis](art) : (art === "huette" ? () => huette(false, false) : art === "hasel" ? hasel : null);
       if (!fn || !renderer) return null;
