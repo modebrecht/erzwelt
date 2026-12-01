@@ -141,6 +141,7 @@ const bootstrap = `<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b3648">
 <title>Erzwelt — Rohstoffe &amp; Lieferketten</title>
+<style>html,body{margin:0;min-height:100%;background:radial-gradient(130% 120% at 50% 0%,#165676,#0b3648 44%,#082a39 100%)}</style>
 </head>
 <body>
 <script id="erzwelt-standalone-gzip" type="application/octet-stream">${payload}<\/script>

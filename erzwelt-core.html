@@ -570,6 +570,13 @@ body[data-anim="0"] *{animation:none!important}
   #quest.breit{left:calc(50% - 286px);right:auto;width:472px;top:78px}
 }
 </style>
+<style id="lade-schutz">
+/* Beim Laden blitzte kurz die Firma (Kasse, Tag, Karte) auf, bevor das Startmenü stand.
+   Darum: alles ausser dem Startmenü unsichtbar, bis spielstaende.js das Menü zeigt (Klasse erzwelt-bereit). */
+html:not(.erzwelt-bereit) body > *:not(#spielmenue){visibility:hidden}
+html:not(.erzwelt-bereit) body{background:radial-gradient(130% 120% at 50% 0%,#165676,#0b3648 44%,#082a39 100%)}
+</style>
+<script>setTimeout(function(){ document.documentElement.classList.add("erzwelt-bereit"); }, 6000);   /* Sicherheit, falls das Menü nie kommt */</script>
 </head>
 <body data-anim="1">
 <div id="spiel">
