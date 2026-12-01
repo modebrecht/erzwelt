@@ -1,0 +1,54 @@
+// Gekaufte Orte der Firma stehen als 3D-Gebäude auf der Karte (höchstens 55 px), offene bleiben runde Pins
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+const browser = await chromium.launch();
+const page = await (await browser.newContext({viewport:{width:1280, height:720}})).newPage();
+const fehler = []; page.on('pageerror', e => fehler.push(String(e)));
+try {
+  await page.goto(process.env.ERZWELT_URL || 'http://127.0.0.1:4173/index.html');
+  await page.locator('#spielmenue-neu').click();
+  if (await page.locator('#bilder-intro').isVisible()) await page.locator('#bilder-intro .intro-sprung').evaluate(b => b.click());
+  await page.locator('.sd-startwahl').evaluate(d => { d.open = true; });
+  await page.locator('.sd-code input').fill('GW4XR');
+  await page.locator('.sd-code-einloesen').click();
+  await page.locator('#d-wahlen').getByRole('button', {name:/^Mittel/}).click();
+  if (await page.locator('#bilder-intro').isVisible()) await page.locator('#bilder-intro .intro-sprung').evaluate(b => b.click());
+  await page.evaluate(() => tempoSetzen(0));
+  // vorher: keine Gebäude
+  assert.equal(await page.locator('#welt .pin.geb').count(), 0);
+  const ids = await page.evaluate(() => {
+    const nach = mat => MINEN.find(m => m.mat === mat).id;
+    const ids = {li:nach('lithium'), si:nach('silizium'), au:nach('gold'), cu:nach('kupfer')};
+    for (const id of Object.values(ids)) S.minen[id] = {arbeiter:8,stufe:1,zufriedenheit:60,stillBis:0,malus:1,malusBis:0,ausbau:0,sicherheit:true,nachweis:true};
+    S.minen[ids.cu].stillBis = S.tag + 20;
+    S.raff[RAFF_ORTE[0].id] = {arbeiter:3,ausbau:0};
+    S.fabriken = [{produkt:'kabel',land:'deutschland',arbeiter:4,restbau:0}];
+    zeichnen(); return ids;
+  });
+  const art = id => page.locator(`#welt .pin[data-id="${id}"] img.geb3d`).getAttribute('data-art');
+  assert.equal(await art(ids.li), 'salzsee');
+  assert.equal(await art(ids.si), 'steinbruch');
+  assert.equal(await art(ids.au), 'untertage');
+  assert.equal(await art(ids.cu), 'tagebau');
+  assert.equal(await page.locator('#welt .pin[data-pin="raff"].geb img.geb3d').getAttribute('data-art'), 'raffinerie');
+  assert.equal(await page.locator('#welt .pin[data-pin="fab"][data-id="deutschland"] img.geb3d').getAttribute('data-art'), 'fabrik');
+  // Streik bleibt sichtbar, Rohstoff-Kürzel bleibt am Gebäude
+  assert.ok(await page.locator(`#welt .pin.geb.alarm[data-id="${ids.cu}"]`).count());
+  assert.equal((await page.locator(`#welt .pin[data-id="${ids.cu}"] .sym`).textContent()).trim(), 'Cu');
+  // nah herangezoomt: höchstens 55 px; offene Orte ohne Gebäude
+  await page.evaluate(id => { zeigeAuf(id, 3); ansichtAnwenden(); }, ids.au);
+  await page.waitForTimeout(700);
+  const groesse = await page.evaluate(() => Math.max(...[...document.querySelectorAll('#welt .pin.geb img.geb3d')].flatMap(i => { const r = i.getBoundingClientRect(); return [r.width, r.height]; })));
+  assert.ok(groesse > 40 && groesse <= 55.5, 'Gebäude ' + groesse + ' px');
+  assert.ok(await page.locator('#welt .pin.zu').count() > 0);
+  // Ziel-Wink am Gebäude: Schein statt Vergrössern
+  await page.evaluate(() => document.querySelector('#welt .pin.geb[data-pin="fab"]').classList.add('wink'));
+  assert.equal(await page.locator('#welt .pin.geb[data-pin="fab"] .knopf').evaluate(k => getComputedStyle(k).transform), 'none');
+  assert.equal(await page.locator('#welt .pin.geb[data-pin="fab"] img.geb3d').evaluate(i => getComputedStyle(i).animationName), 'gebWink');
+  assert.equal(await page.locator('#welt .pin.zu img.geb3d').count(), 0);
+  // Verkauf/Verlust: Gebäude verschwindet wieder
+  await page.evaluate(id => { delete S.minen[id]; zeichnen(); }, ids.li);
+  assert.equal(await page.locator(`#welt .pin[data-id="${ids.li}"] img.geb3d`).count(), 0);
+  assert.deepEqual(fehler, []);
+  console.log('PASS Kartengebäude: Abbauart je Rohstoff, Raffinerie, Fabrik, Streik, max. 55 px, offene Orte ohne Gebäude');
+} finally { await browser.close(); }

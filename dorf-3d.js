@@ -1631,6 +1631,164 @@
     const fahne = box(.16, .1, .01, mat.fahne ||= M("#d2483f")); fahne.position.set(.46, .44, -.3); g.add(fahne);
     return g;
   }
+
+  /* ---------- Kartenbilder für die Firma (Gegenwart): gekaufte Orte als kleine 3D-Gebäude ----------
+     Nur zum Aufnehmen mit scripts/karten-gebaeude.mjs (galerie("karte:…")); im Spiel stehen fertige Bilder. */
+  const km = {};
+  function kartenMat(){
+    if (km.ok) return km;
+    Object.assign(km, {ok:true, erde:M("#b57d4c"), erdeDunkel:M("#8c5a35"), erdeHell:M("#cf9a63"), gelb:M("#f2b632"), gelbDunkel:M("#c98d16"),
+      salz:M("#f3f0e8"), salzRand:M("#d9d3c4"), b1:M("#3fc1c9"), b2:M("#8bdccf"), b3:M("#2b97b0"), b4:M("#c6ecd9"),
+      quarz:M("#eef1f3"), quarzDunkel:M("#c4cbd1"), asphalt:M("#7f8589"), beton:M("#d5d6d2"), weiss:M("#f6f7f5"),
+      teal:M("#5b8f7a"), tealDunkel:M("#3f6d5b"), orange:M("#d9772f"), glas:M("#5fa8d3", {roughness:.25}), gruen:M("#79a44a"), rauch:M("#f4f4f2")});
+    km.innen = km.erde.clone(); km.innen.side = THREE.DoubleSide;
+    return km;
+  }
+  // Runder Sockel, damit jedes Bild auf der Karte wie ein kleines Stück Land aussieht
+  function kSockel(g, oben, rand = mat.erde){
+    const s1 = zyl(.92, .96, .1, 24, rand); s1.position.y = -.05; g.add(s1);
+    const s2 = new THREE.Mesh(new THREE.CircleGeometry(.92, 24), oben); s2.rotation.x = -Math.PI / 2; s2.position.y = .001; s2.receiveShadow = true; g.add(s2);
+  }
+  function bagger(){
+    const k = kartenMat(), g = new THREE.Group();
+    for (const z of [-.09, .09]){ const kette = box(.32, .07, .07, mat.kohleKalt); kette.position.set(0, .035, z); g.add(kette); }
+    const dreh = box(.26, .1, .22, k.gelb); dreh.position.set(-.02, .12, 0); dreh.castShadow = true; g.add(dreh);
+    const kabine = box(.1, .1, .1, k.gelb); kabine.position.set(.06, .22, -.05); g.add(kabine);
+    const fenster = box(.102, .05, .08, mat.fenster); fenster.position.set(.07, .24, -.05); g.add(fenster);
+    const arm = box(.3, .05, .05, k.gelbDunkel); arm.position.set(.22, .25, .05); arm.rotation.z = .55; g.add(arm);
+    const stiel = box(.04, .2, .04, k.gelbDunkel); stiel.position.set(.38, .24, .05); stiel.rotation.z = -.3; g.add(stiel);
+    const schaufel = box(.1, .07, .1, mat.stahl); schaufel.position.set(.42, .12, .05); g.add(schaufel);
+    return g;
+  }
+  function laster(farbe){
+    const k = kartenMat(), g = new THREE.Group();
+    const mulde = box(.26, .1, .16, farbe || k.gelb); mulde.position.set(-.05, .14, 0); mulde.castShadow = true; g.add(mulde);
+    const kab = box(.1, .12, .15, farbe || k.gelb); kab.position.set(.14, .13, 0); g.add(kab);
+    const fe = box(.02, .05, .12, mat.fenster); fe.position.set(.195, .16, 0); g.add(fe);
+    for (const x of [-.12, .02, .14]) for (const z of [-.085, .085]){ const r = zyl(.045, .045, .03, 10, mat.kohleKalt); r.rotation.x = Math.PI / 2; r.position.set(x, .045, z); g.add(r); }
+    return g;
+  }
+  const KARTE = {
+    // Tagebau: Grube mit Stufen, Bagger unten, Laster am Rand (Kupfer, Kobalt, Nickel, Bauxit, Seltene Erden, Coltan)
+    tagebau(){
+      const k = kartenMat(), g = new THREE.Group();
+      const s1 = new THREE.Mesh(new THREE.CylinderGeometry(.92, .96, .4, 24, 1, true), k.erdeDunkel); s1.position.y = -.2; g.add(s1);
+      const rand = new THREE.Mesh(new THREE.RingGeometry(.86, .92, 24), k.erdeHell); rand.rotation.x = -Math.PI / 2; rand.position.y = .001; g.add(rand);
+      const radien = [.86, .66, .48, .3], h = [0, -.1, -.2, -.3];
+      for (let i = 0; i < 3; i++){
+        const ring = new THREE.Mesh(new THREE.RingGeometry(radien[i + 1], radien[i], 24), i % 2 ? k.erdeHell : k.erde); ring.rotation.x = -Math.PI / 2; ring.position.y = h[i] + .001; ring.receiveShadow = true; g.add(ring);
+        const wand = new THREE.Mesh(new THREE.CylinderGeometry(radien[i + 1], radien[i + 1], .1, 24, 1, true), k.innen); wand.position.y = h[i] - .05; g.add(wand); }
+      const boden = new THREE.Mesh(new THREE.CircleGeometry(.3, 20), k.erdeDunkel); boden.rotation.x = -Math.PI / 2; boden.position.y = -.299; g.add(boden);
+      const pfuetze = new THREE.Mesh(new THREE.CircleGeometry(.1, 12), mat.wasser); pfuetze.rotation.x = -Math.PI / 2; pfuetze.position.set(-.12, -.297, .1); g.add(pfuetze);
+      const unten = new THREE.Mesh(new THREE.CircleGeometry(.96, 24), k.erdeDunkel); unten.rotation.x = Math.PI / 2; unten.position.y = -.4; g.add(unten);
+      const b = bagger(); b.scale.setScalar(1.1); b.position.set(.0, -.3, -.06); b.rotation.y = .6; g.add(b);
+      const l = laster(); l.scale.setScalar(1.1); l.position.set(-.3, -.1, .52); l.rotation.y = .5; g.add(l);
+      const l2 = laster(); l2.scale.setScalar(1.1); l2.position.set(.6, 0, -.45); l2.rotation.y = 2.2; g.add(l2);
+      g.userData.hoch = 1;
+      return g;
+    },
+    // Salzsee mit Verdunstungsbecken in Türkis (Lithium)
+    salzsee(){
+      const k = kartenMat(), g = new THREE.Group(); kSockel(g, k.salz, k.salzRand);
+      const farben = [k.b1, k.b2, k.b3, k.b4, k.b2, k.b1];
+      for (let i = 0; i < 6; i++){ const x = -.42 + (i % 3) * .42, z = -.24 + Math.floor(i / 3) * .44;
+        const damm = box(.4, .05, .4, k.salzRand); damm.position.set(x, .025, z); g.add(damm);
+        const becken = box(.34, .012, .34, farben[i]); becken.position.set(x, .052, z); becken.userData.einzeln = true; g.add(becken); }
+      const halle = box(.26, .14, .18, k.weiss); halle.position.set(.5, .07, .6); halle.castShadow = true; g.add(halle);
+      const d = dach(.2, .06, .28, k.quarzDunkel); d.rotation.y = Math.PI / 2; d.position.set(.5, .14, .6); g.add(d);
+      const rohr = zyl(.018, .018, .7, 6, mat.stahl); rohr.rotation.z = Math.PI / 2; rohr.position.set(.05, .08, .6); g.add(rohr);
+      for (let i = 0; i < 3; i++){ const hs = new THREE.Mesh(new THREE.ConeGeometry(.1, .14, 7), k.weiss); hs.position.set(-.5 + i * .15, .07, .62); g.add(hs); }
+      const l = laster(); l.scale.setScalar(.9); l.position.set(.02, 0, .02); l.rotation.y = 1.2; g.add(l);
+      g.userData.hoch = 1;
+      return g;
+    },
+    // Steinbruch: helle Quarz-Stufen, Blöcke, Radlader (Silizium aus Quarz)
+    steinbruch(){
+      const k = kartenMat(), g = new THREE.Group(); kSockel(g, k.quarzDunkel, mat.steinDunkel);
+      for (let i = 0; i < 4; i++){ const st = box(1.4 - i * .22, .18, .55 - i * .1, i % 2 ? k.quarz : k.weiss); st.position.set(-.05, .09 + i * .18, -.36 + i * .05); st.castShadow = true; g.add(st); }
+      for (const [x, z, sc] of [[.3, .2, 1], [.45, .32, .8], [.36, .38, .7], [-.4, .3, .9]]){ const bl = box(.14 * sc, .1 * sc, .12 * sc, k.weiss); bl.position.set(x, .05 * sc, z); bl.rotation.y = x * 3; bl.castShadow = true; g.add(bl); }
+      const b = bagger(); b.scale.setScalar(1.15); b.position.set(-.15, 0, .32); b.rotation.y = -.4; g.add(b);
+      const l = laster(); l.scale.setScalar(1.05); l.position.set(.42, 0, .5); l.rotation.y = .2; g.add(l);
+      return g;
+    },
+    // Bergwerk unter Tag: Förderturm mit Seilrädern, Maschinenhaus, Halde (Gold, Silber, Zinn, Indium)
+    untertage(){
+      const k = kartenMat(), g = new THREE.Group(); kSockel(g, k.erde, k.erdeDunkel);
+      const FX = -.1, FZ = -.1;
+      for (const z of [-.14, .14]) for (const s2 of [-1, 1]){ const bein = box(.05, 1.0, .05, mat.rot); bein.position.set(FX + s2 * .14, .49, FZ + z); bein.rotation.z = -s2 * .12; bein.castShadow = true; g.add(bein); }
+      for (const y of [.3, .6]) for (const z of [-.14, .14]){ const q = box(.34 - y * .2, .035, .035, mat.rot); q.position.set(FX, y, FZ + z); g.add(q); }
+      const strebe = box(.05, .9, .05, mat.rot); strebe.position.set(FX + .3, .45, FZ); strebe.rotation.z = .45; g.add(strebe);
+      const kopf = box(.16, .06, .34, mat.rot); kopf.position.set(FX, .98, FZ); g.add(kopf);
+      for (const z of [-.08, .08]){ const rad = new THREE.Mesh(new THREE.TorusGeometry(.13, .018, 6, 18), mat.kohleKalt); rad.position.set(FX, 1.06, FZ + z); g.add(rad);
+        for (let i = 0; i < 3; i++){ const sp = box(.015, .25, .015, mat.kohleKalt); sp.rotation.z = i / 3 * Math.PI; sp.position.set(FX, 1.06, FZ + z); g.add(sp); } }
+      const haus = box(.36, .26, .3, mat.ziegel); haus.position.set(.45, .13, .2); haus.castShadow = true; g.add(haus);
+      const hd = dach(.4, .1, .34, mat.steinDunkel); hd.rotation.y = Math.PI / 2; hd.position.set(.45, .26, .2); g.add(hd);
+      for (const x of [.36, .54]){ const f = box(.07, .08, .01, mat.fenster); f.position.set(x, .14, .353); g.add(f); }
+      const halde = new THREE.Mesh(new THREE.ConeGeometry(.3, .3, 9), mat.steinDunkel); halde.position.set(-.45, .15, .4); halde.castShadow = true; g.add(halde);
+      const l = laster(); l.scale.setScalar(.7); l.position.set(.1, 0, .55); l.rotation.y = .4; g.add(l);
+      return g;
+    },
+    // Raffinerie / Hütte: Halle, Tanks, Kolonne, Kamin mit Rauch
+    raffinerie(){
+      const k = kartenMat(), g = new THREE.Group(); kSockel(g, k.beton, k.asphalt);
+      const halle = box(.62, .3, .36, k.teal); halle.position.set(-.18, .15, -.28); halle.castShadow = true; g.add(halle);
+      const hd = box(.66, .04, .4, k.tealDunkel); hd.position.set(-.18, .32, -.28); g.add(hd);
+      for (let i = 0; i < 5; i++){ const f = box(.07, .07, .01, mat.fenster); f.position.set(-.42 + i * .12, .2, -.095); g.add(f); }
+      for (const [x, z] of [[.36, .3], [.08, .42], [.5, -.02]]){ const t = zyl(.15, .15, .24, 16, k.weiss); t.position.set(x, .12, z); t.castShadow = true; g.add(t);
+        const td = new THREE.Mesh(new THREE.SphereGeometry(.15, 16, 6, 0, Math.PI * 2, 0, Math.PI / 2), k.quarz); td.scale.y = .35; td.position.set(x, .24, z); g.add(td);
+        const band = zyl(.152, .152, .03, 16, k.orange); band.position.set(x, .17, z); g.add(band); }
+      const kol = zyl(.08, .08, .8, 12, k.quarzDunkel); kol.position.set(-.38, .4, .22); kol.castShadow = true; g.add(kol);
+      for (const y of [.25, .5, .72]){ const ring = zyl(.1, .1, .025, 12, mat.stahl); ring.position.set(-.38, y, .22); g.add(ring); }
+      const kamin = zyl(.06, .08, 1.05, 10, k.weiss); kamin.position.set(.12, .52, -.4); kamin.castShadow = true; g.add(kamin);
+      for (const y of [.8, .95]){ const st = zyl(.065, .065, .06, 10, mat.rot); st.position.set(.12, y, -.4); g.add(st); }
+      for (const [dx, dy, r] of [[0, 1.12, .09], [.08, 1.22, .11], [.18, 1.3, .12]]){ const w = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), k.rauch); w.position.set(.12 + dx, dy, -.4 - dx * .3); g.add(w); }
+      const rohr = zyl(.025, .025, .6, 6, mat.stahl); rohr.rotation.z = Math.PI / 2; rohr.position.set(.0, .28, .2); g.add(rohr);
+      return g;
+    },
+    // Fabrik: Halle mit Sheddach (Glas nach Norden), Bürotrakt, Laster an der Rampe
+    fabrik(){
+      const k = kartenMat(), g = new THREE.Group(); kSockel(g, k.beton, k.asphalt);
+      const halle = box(1.0, .34, .6, k.weiss); halle.position.set(-.06, .17, -.12); halle.castShadow = true; g.add(halle);
+      for (let i = 0; i < 5; i++){ const x = -.5 + i * .2 + .1;
+        const shed = new THREE.Shape(); shed.moveTo(-.1, 0); shed.lineTo(.08, .14); shed.lineTo(.1, 0); shed.lineTo(-.1, 0);
+        const geo = new THREE.ExtrudeGeometry(shed, {depth:.6, bevelEnabled:false}); geo.translate(0, 0, -.3);
+        const sm = new THREE.Mesh(geo, k.quarzDunkel); sm.position.set(x - .06, .34, -.12); sm.castShadow = true; g.add(sm);
+        const gl = box(.02, .13, .58, k.glas); gl.position.set(x - .06 + .09, .405, -.12); gl.rotation.z = -.12; g.add(gl); }
+      const streifen = box(1.002, .06, .602, k.orange); streifen.position.set(-.06, .27, -.12); g.add(streifen);
+      const buero = box(.34, .44, .3, k.weiss); buero.position.set(.46, .22, .36); buero.castShadow = true; g.add(buero);
+      for (const y of [.12, .26, .38]){ const band = box(.342, .07, .302, k.glas); band.position.set(.46, y, .36); g.add(band); }
+      for (let i = 0; i < 3; i++){ const tor = box(.12, .16, .01, mat.stahl); tor.position.set(-.4 + i * .2, .08, .183); g.add(tor); }
+      const l = laster(k.orange); l.scale.setScalar(1); l.position.set(-.22, 0, .45); l.rotation.y = Math.PI / 2; g.add(l);
+      for (const [x, z] of [[-.66, .5], [.15, .7]]){ const st = zyl(.02, .025, .12, 5, mat.stamm); st.position.set(x, .06, z); g.add(st);
+        const kr = new THREE.Mesh(new THREE.IcosahedronGeometry(.1, 0), k.gruen); kr.position.set(x, .18, z); g.add(kr); }
+      return g;
+    }
+  };
+
+  // Kartenbild: Modell allein, durchsichtiger Hintergrund, von schräg vorne (orthografisch, damit es klein scharf bleibt)
+  let kartenRenderer = null;
+  function karteBild(art, groesse){
+    const fn = KARTE[art]; if (!fn) return null;
+    kartenRenderer ||= new THREE.WebGLRenderer({alpha:true, antialias:true, preserveDrawingBuffer:true});
+    const rr = kartenRenderer; rr.setPixelRatio(1); rr.setSize(groesse, groesse, false); rr.setClearColor(0x000000, 0);
+    rr.outputEncoding = renderer ? renderer.outputEncoding : THREE.sRGBEncoding; rr.shadowMap.enabled = true; rr.shadowMap.type = THREE.PCFSoftShadowMap;
+    if (renderer){ rr.toneMapping = renderer.toneMapping; rr.toneMappingExposure = renderer.toneMappingExposure; rr.physicallyCorrectLights = renderer.physicallyCorrectLights; }
+    const sz = new THREE.Scene();
+    const amb = new THREE.HemisphereLight(0xffffff, 0x8a7a60, .75); sz.add(amb);
+    const sonne = new THREE.DirectionalLight(0xfff1dc, 1.05); sonne.position.set(2.5, 4, 3); sonne.castShadow = true;
+    sonne.shadow.mapSize.set(1024, 1024); Object.assign(sonne.shadow.camera, {left:-2, right:2, top:2, bottom:-2, near:.1, far:12}); sz.add(sonne);
+    const m = fn(); sz.add(m);
+    m.traverse(o => { if (o.isMesh){ o.castShadow = o.castShadow || o.geometry.type !== "CircleGeometry"; o.receiveShadow = true; } });
+    const kam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 20); kam.position.set(2.6, m.userData.hoch ? 3.9 : 2.5, 3.4); kam.lookAt(0, .15, 0); kam.updateMatrixWorld();
+    // Rahmen: alle Ecken der Hülle in Kamerasicht, quadratisch und mittig
+    const b = new THREE.Box3().setFromObject(m), ecken = [];
+    for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) ecken.push(new THREE.Vector3(x, y, z).applyMatrix4(kam.matrixWorldInverse));
+    const xs = ecken.map(e => e.x), ys = ecken.map(e => e.y), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+    const h = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) / 2 * 1.04;
+    Object.assign(kam, {left:cx - h, right:cx + h, top:cy + h, bottom:cy - h}); kam.updateProjectionMatrix();
+    rr.render(sz, kam);
+    return rr.domElement.toDataURL("image/png");
+  }
   const BAU = {nachbar, haus, kirche, dorfbrunnen, scheune, museum, unesco, feuer, steg, brunnen, feld, lager, stall, holzfaeller, speicher, raeucher, jaeger, mine, ofen, handel, bruecke, grube, koehler, rennofen, schmiede, keltenhaus, wasserrad, spinnerei, kontor, bahnhof, dampf, schule, arbeiterhaus};
 
   /* ---------- Bäume, Deko, Berge, Wolken (bei jeder Änderung neu) ---------- */
@@ -2436,6 +2594,7 @@
   window.__erzweltDorf3d = {neu:() => { schmutzig = true; },
     // Entwicklung: ein Gebäude allein auf einem Feld rendern (Bild-URL) – für die Modell-Galerie
     galerie:(art, groesse = 480, winkel = 0) => {
+      if (art.startsWith("karte:")) return karteBild(art.slice(6), groesse);
       const basis = art.split("+")[0], fn = art.startsWith("tier:") ? () => tier(art.slice(5)) : BAU[basis] ? () => BAU[basis](art) : (art === "huette" ? () => huette(false, false) : art === "hasel" ? hasel : null);
       if (!fn || !renderer) return null;
       const sz = new THREE.Scene(); sz.background = new THREE.Color("#d7e6ea");
@@ -2450,7 +2609,7 @@
       renderer.setPixelRatio(pr); renderer.setSize(alt.x, alt.y, false); schmutzig = true;
       return url;
     },
-    arten:() => [...Object.keys(BAU), "huette", "hasel"],
+    arten:() => [...Object.keys(BAU), "huette", "hasel"], kartenArten:() => Object.keys(KARTE),
     // Test: Wegpunkte von Feld zu Feld (null = gerade Linie geht)
     feldAn:(x, z) => feldBeiPunkt(x, z),
     weg:(von, nach) => { const p = pos(von), q = pos(nach), w = feldWeg(p.x, p.z, q.x, q.z); return w && w.map(([x, z]) => feldBeiPunkt(x, z)); },

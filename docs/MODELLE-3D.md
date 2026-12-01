@@ -48,3 +48,10 @@ Bewertung 1 (schwach) bis 5 (stark): Wie gut erkennt ein Kind auf dem Handy, was
 
 Alle Gebäude, Verbesserungen und Tiere haben jetzt mindestens Note 4 (Jagdhund grösser).
 Offen: die Figuren der Dorfleute (laufen nur im Spiel, nicht in der Galerie).
+
+## Kartenbilder der Firma (Gegenwart)
+
+Gekaufte Orte auf der Weltkarte stehen als kleine Gebäude da (`karten-gebaeude.js`). Die Modelle stehen in `dorf-3d.js` unter `KARTE`
+(tagebau, salzsee, steinbruch, untertage, raffinerie, fabrik); nach einer Änderung neu aufnehmen:
+`python3 -m http.server 4173` im Repo, dann `node scripts/karten-gebaeude.mjs` (schreibt assets/karte/*.webp und karten-gebaeude-bilder.js),
+danach `node scripts/build-standalone.mjs`.

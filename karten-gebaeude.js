@@ -1,0 +1,60 @@
+"use strict";
+/* Gekaufte Orte der Firma als kleine 3D-Gebäude auf der Weltkarte.
+   Offene Orte bleiben runde Pins; sobald eine Quelle, Raffinerie oder Fabrik gekauft ist, steht dort ein Gebäude
+   (höchstens 55 px; die Karte rechnet den Zoom heraus, beim Wegzoomen wird es kleiner).
+   Minen nach Abbauart: Lithium aus dem Salzsee, Silizium aus dem Quarz-Steinbruch, Gold/Silber/Zinn/Indium
+   unter Tag (Förderturm), alles andere im Tagebau. Der Rohstoff bleibt als farbiges Kürzel unten links.
+   Bilder: karten-gebaeude-bilder.js (aus dorf-3d.js aufgenommen mit scripts/karten-gebaeude.mjs). */
+(function(){
+  const B = window.KARTEN_GEBAEUDE;
+  if (!B || typeof MINEN === "undefined") return;
+  const MINENART = {lithium:"salzsee", silizium:"steinbruch", gold:"untertage", silber:"untertage", zinn:"untertage", indium:"untertage"};
+  const art = pin => pin.dataset.pin === "mine" ? (MINENART[MINEN.find(d => d.id === pin.dataset.id)?.mat] || "tagebau")
+    : pin.dataset.pin === "raff" ? "raffinerie" : pin.dataset.pin === "fab" ? "fabrik" : null;
+
+  const style = document.createElement("style");
+  style.id = "erzwelt-karten-gebaeude-style";
+  style.textContent = `
+    #welt .pin.geb .knopf{width:auto;height:auto;background:none!important;border:0!important;box-shadow:none!important;
+      border-radius:0;display:block;padding:0}
+    #welt .pin.geb .knopf::after{display:none}
+    #welt .pin.geb .knopf > img.geb3d{display:block;max-width:55px;max-height:55px;width:auto;height:auto;
+      transform-origin:50% 100%;-webkit-user-drag:none}
+    #welt .pin.geb .knopf > svg{display:none}
+    #welt .pin.geb .knopf > .sym{position:absolute;left:-7px;bottom:-3px;min-width:23px;height:23px;padding:0 3px;
+      border-radius:99px;background:var(--mat,#b5703c);color:#fff;border:2px solid #fff;display:grid;place-items:center;
+      font-size:11px!important;line-height:1;box-shadow:0 1px 3px #0006}
+    #welt .pin.geb .bez{margin-top:2px}
+    #welt .pin.geb .staub{top:-2px}
+    /* Pin-Animationen vergrössern den Knopf (Wink bis 122 %); beim Gebäude bleibt die Grösse, der Zustand wird zum Schein */
+    #welt .pin.geb .knopf{animation:none!important;transform:none!important}
+    #welt .pin.geb.wink .knopf > img.geb3d{animation:gebWink 1.15s ease-in-out infinite}
+    @keyframes gebWink{0%,100%{filter:drop-shadow(0 0 2px #f5b73d) drop-shadow(0 0 1px #f5b73d)}
+      50%{filter:drop-shadow(0 0 7px #f5b73d) drop-shadow(0 0 3px #f5b73d)}}
+    #welt .pin.geb.world-warn-status:not(.alarm) .knopf > img.geb3d{animation:gebAlarm 2.35s ease-in-out infinite}
+    #welt .pin.geb.alarm .knopf > img.geb3d{animation:gebAlarm 1s infinite}
+    @keyframes gebAlarm{0%,100%{filter:drop-shadow(0 0 1px var(--alarm,#e0483c)) drop-shadow(0 0 1px var(--alarm,#e0483c))}
+      50%{filter:drop-shadow(0 0 4px var(--alarm,#e0483c)) drop-shadow(0 0 3px var(--alarm,#e0483c))}}
+    #welt .pin.geb.pop .knopf > img.geb3d{animation:gebAuf .8s cubic-bezier(.2,1.5,.4,1)}
+    @keyframes gebAuf{0%{transform:scale(.55,.05);opacity:0}55%{transform:scale(1,1.12);opacity:1}100%{transform:none}}
+    body[data-anim="0"] #welt .pin.geb .knopf > img.geb3d{animation:none}
+  `;
+  document.head.appendChild(style);
+
+  function gebaeude(){
+    for (const pin of document.querySelectorAll("#welt .pin[data-pin][data-id]")){
+      const a = art(pin), knopf = pin.querySelector(".knopf");
+      if (!a || !knopf || !B[a]) continue;
+      const hat = !pin.classList.contains("zu");
+      let img = knopf.querySelector(":scope > img.geb3d");
+      pin.classList.toggle("geb", hat);
+      if (!hat){ img?.remove(); continue; }
+      if (!img){ img = document.createElement("img"); img.className = "geb3d"; img.alt = ""; img.draggable = false; img.decoding = "async"; knopf.prepend(img); }
+      if (img.dataset.art !== a){ img.src = B[a]; img.dataset.art = a; }
+    }
+  }
+  /* Nach jedem pinsZeichnen (module/karte.js) */
+  (window.__erzweltKarteTeile ||= {}).gebaeude = gebaeude;
+  try { if (document.querySelector("#welt .pin")) gebaeude(); } catch {}
+  window.__erzweltKartenGebaeude = {version:1, art};
+})();
