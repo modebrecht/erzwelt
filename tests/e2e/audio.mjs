@@ -7,6 +7,10 @@ const browser = await chromium.launch({ headless: true });
 const url = 'http://127.0.0.1:4173/index.html';
 const errors = [];
 const context = await browser.newContext({ viewport:{width:1180, height:820} });
+await context.addInitScript(() => {
+  const d = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'currentTime');
+  Object.defineProperty(HTMLMediaElement.prototype, 'currentTime', {get(){ return d.get.call(this); }, set(v){ (window.__sprung ||= []).push(v); d.set.call(this, v); }, configurable:true});
+});
 const page = await context.newPage();
 page.on('pageerror', error => errors.push(error.message));
 const requests = [];
@@ -61,17 +65,28 @@ await page.locator('#r-musik').fill('1');
 await page.locator('[data-musik-wahl="3"]').click();
 await page.waitForFunction(() => window.__erzweltAudio.zustand().laeuft);
 
-// Schleife: am Ende beginnt die Fassung von vorne
-await page.waitForFunction(() => Number.isFinite(window.__erzweltAudio.element().duration));
-await page.evaluate(() => { const a = window.__erzweltAudio.element(); a.currentTime = a.duration - 0.5; });
-await page.waitForTimeout(2000);
-const schleife = await page.evaluate(() => ({t:window.__erzweltAudio.element().currentTime, paused:window.__erzweltAudio.element().paused}));
-assert.ok(!schleife.paused && schleife.t < 10, 'Fassung wiederholt sich');
+// Wiedergabe «alle nacheinander» (Standard): nach Musik 3 kommt Musik 1 – erst dann wird sie geladen.
+// (Der Test-Server kann nicht spulen, darum wird das Ende des Lieds gemeldet statt angefahren.)
+assert.equal(await page.locator('#r-musikFolge').inputValue(), '0', 'Standard: alle nacheinander');
+assert.equal(await page.evaluate(() => window.__erzweltAudio.element().loop), false);
+await page.evaluate(() => window.__erzweltAudio.element().dispatchEvent(new Event('ended')));
+await page.waitForFunction(() => /musik-1-/.test(window.__erzweltAudio.zustand().quelle || '') && window.__erzweltAudio.zustand().laeuft, null, {timeout:8000});
+assert.equal(await page.locator('[data-musik-wahl="1"]').getAttribute('aria-checked'), 'true', 'Auswahl zieht mit');
+assert.equal((await opt()).musikWahl, 1, 'aktuelles Lied wird gespeichert');
+assert.match(await page.locator('.musik-status').textContent(), /Musik 1 läuft – danach kommt Musik 2/);
+// «Ein Lied wiederholen»: das Element wiederholt das Lied selbst
+await page.locator('#r-musikFolge').fill('1');
+assert.equal(await page.evaluate(() => window.__erzweltAudio.element().loop), true, 'Lied wiederholt sich');
+assert.match(await page.locator('.musik-status').textContent(), /beginnt am Ende von vorne/);
+await page.locator('#r-musikFolge').fill('0');
+// Stelle merken: nach gut 5 s Spielzeit steht sie in den Einstellungen
+await page.waitForFunction(() => JSON.parse(localStorage.getItem('erzwelt_opt')).musikZeit >= 5, null, {timeout:12000});
+const stelle = (await opt()).musikZeit;
 
-// 4. Neuladen: Einstellungen bleiben, Musik setzt beim nächsten Knopf wieder ein
+// 4. Neuladen: Einstellungen bleiben, Musik setzt beim nächsten Knopf wieder ein (gleiches Lied, gleiche Stelle)
 assert.deepEqual(
-  (({musik, musikWahl, musikLaut, ton, sfxLaut}) => ({musik, musikWahl, musikLaut, ton, sfxLaut}))(await opt()),
-  {musik:1, musikWahl:3, musikLaut:80, ton:1, sfxLaut:50});
+  (({musik, musikWahl, musikLaut, ton, sfxLaut, musikFolge}) => ({musik, musikWahl, musikLaut, ton, sfxLaut, musikFolge}))(await opt()),
+  {musik:1, musikWahl:1, musikLaut:80, ton:1, sfxLaut:50, musikFolge:0});
 requests.length = 0;
 await page.reload();
 await page.locator('#spielmenue-audio').waitFor();
@@ -79,12 +94,14 @@ await page.waitForTimeout(300);
 assert.deepEqual(requests, [], 'nach dem Neuladen nichts geladen, bevor jemand tippt');
 await page.locator('#spielmenue-slots').click();
 await page.waitForFunction(() => window.__erzweltAudio.zustand().laeuft);
-assert.match((await zustand()).quelle, /musik-3-/);
+assert.match((await zustand()).quelle, /musik-1-/);
+// beim Start springt der Player an die gemerkte Stelle (aufgezeichnet über den currentTime-Setter)
+await page.waitForFunction(s => (window.__sprung || []).some(t => t >= s - 1), stelle, {timeout:8000});
 await page.getByRole('button', { name: 'Zum Hauptmenü' }).click();
 await page.locator('#spielmenue-audio').click();
 assert.equal(await page.locator('#r-musikLaut').inputValue(), '80');
 assert.equal(await page.locator('#r-sfxLaut').inputValue(), '50');
-assert.equal(await page.locator('[data-musik-wahl="3"]').getAttribute('aria-checked'), 'true');
+assert.equal(await page.locator('[data-musik-wahl="1"]').getAttribute('aria-checked'), 'true');
 
 // Im Spiel: derselbe Bereich in den Einstellungen, nur einmal vorhanden
 await page.getByRole('button', { name: 'Zum Hauptmenü' }).click();
@@ -103,4 +120,4 @@ await page.waitForFunction(() => /musik-2-/.test(window.__erzweltAudio.zustand()
 
 assert.deepEqual(errors, []);
 await browser.close();
-console.log('PASS audio: lazy loading, switching, independent volumes, loop, persistence');
+console.log('PASS audio: lazy loading, switching, independent volumes, playlist 1→2→3→1 (default), repeat one, song + position remembered');
