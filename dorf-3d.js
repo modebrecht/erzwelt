@@ -444,12 +444,24 @@
     stock(g, .66, -.2, .36, .5, .4);
     const korb = zyl(.07, .05, .07, 8, mat.holzHell); korb.position.set(.66, .035, .02); g.add(korb);
     // Verbesserung Hakenpflug: Grindel (Zugbalken), Sohle mit Spitze, Sterz (Griff) – liegt vor dem Zaun
-    if (art.includes("+pflug")){ const pf = new THREE.Group(); pf.position.set(-.1, 0, .64); pf.rotation.y = .1; g.add(pf);
+    const schar = art.includes("+schar");
+    if (art.includes("+pflug") || schar){ const pf = new THREE.Group(); pf.position.set(-.1, 0, .64); pf.rotation.y = .1; g.add(pf);
       const grindel = zyl(.016, .02, .62, 5, mat.holz); grindel.rotation.z = Math.PI / 2 - .2; grindel.position.set(-.06, .1, 0); pf.add(grindel);
       const sohle = box(.2, .035, .045, mat.holz); sohle.position.set(.25, .025, 0); sohle.rotation.z = -.15; pf.add(sohle);
-      const spitze = new THREE.Mesh(new THREE.ConeGeometry(.025, .09, 4), mat.holzHell); spitze.rotation.z = -Math.PI / 2 - .15; spitze.position.set(.38, .012, 0); spitze.castShadow = true; pf.add(spitze);
+      const spitze = new THREE.Mesh(new THREE.ConeGeometry(schar ? .03 : .025, schar ? .11 : .09, 4), schar ? mat.stahl : mat.holzHell); spitze.rotation.z = -Math.PI / 2 - .15; spitze.position.set(.38, .012, 0); spitze.castShadow = true; pf.add(spitze);
+      if (schar){ const blatt = box(.13, .008, .1, mat.stahl); blatt.position.set(.33, .035, 0); blatt.rotation.z = -.4; blatt.castShadow = true; pf.add(blatt);   // Eisenschar: Blatt wendet die Erde
+        const sech = box(.012, .12, .03, mat.stahl); sech.position.set(.24, .1, 0); sech.rotation.z = -.5; pf.add(sech); }   // Sech: Eisenmesser schneidet vor
       const sterz = zyl(.013, .015, .3, 5, mat.stamm); sterz.rotation.z = .55; sterz.position.set(.12, .14, 0); pf.add(sterz);
       const joch = zyl(.014, .014, .3, 5, mat.stamm); joch.rotation.x = Math.PI / 2; joch.position.set(-.36, .04, 0); pf.add(joch); }
+    // Verbesserung Drehmühle (vom Nachbardorf): zwei runde Mahlsteine mit Kurbel auf einem Brett, Mehlsack
+    if (art.includes("+muehle")){ const m = new THREE.Group(); m.position.set(.5, 0, .64); g.add(m);
+      const brett = box(.22, .02, .2, mat.holz); brett.position.y = .01; m.add(brett);
+      const unten = zyl(.075, .08, .04, 12, mat.stein); unten.position.y = .04; unten.castShadow = true; m.add(unten);
+      const oben = zyl(.072, .075, .035, 12, mat.steinHell); oben.position.y = .078; oben.castShadow = true; m.add(oben);
+      const loch = zyl(.015, .015, .004, 8, mat.kohleKalt); loch.position.y = .097; m.add(loch);
+      const kurbel = zyl(.008, .008, .08, 4, mat.stamm); kurbel.position.set(.05, .13, .0); m.add(kurbel);
+      const mehl = new THREE.Mesh(new THREE.ConeGeometry(.04, .03, 8), mat.schnee); mehl.position.set(-.04, .035, .085); m.add(mehl);
+      const sack = new THREE.Mesh(new THREE.IcosahedronGeometry(.05, 0), mat.stoff); sack.scale.set(1, 1.25, 1); sack.position.set(.15, .065, .06); sack.castShadow = true; m.add(sack); }
     g.rotation.y = Math.PI / 6;
     return g;
   }
@@ -576,7 +588,7 @@
     for (let j = 0; j < 4; j++){ const sp = box(.012, .012, .13, mat.holzHell); sp.position.set(.4 - j * .04, .06 + j * .1, .14); g.add(sp); }
     return g;
   }
-  function raeucher(){
+  function raeucher(art = ""){
     const g = new THREE.Group(), x0 = -.12, z0 = -.1;
     // Steinsockel
     for (let k = 0; k < 12; k++){ const a = k / 12 * 6.28, st = new THREE.Mesh(new THREE.DodecahedronGeometry(.05, 0), k % 3 ? mat.steinDunkel : mat.stein);
@@ -614,6 +626,14 @@
     const schnitt = zyl(.048, .048, .005, 8, mat.schnitt); schnitt.position.set(-.3, .082, .36); g.add(schnitt);
     const beilS = zyl(.006, .006, .1, 4, mat.holz); beilS.position.set(-.28, .12, .36); beilS.rotation.z = -.5; g.add(beilS);
     const beilK = box(.035, .025, .008, mat.steinDunkel); beilK.position.set(-.3, .09, .36); g.add(beilK);
+    // Verbesserung Salz: Salzsack, Fass mit Pökelfleisch, kleiner Haufen Salz – Salz macht Fleisch und Fisch lange haltbar
+    if (art.includes("+salz")){
+      const sack = new THREE.Mesh(new THREE.IcosahedronGeometry(.06, 0), mat.stoff); sack.scale.set(1, 1.2, 1); sack.position.set(.14, .07, .42); sack.castShadow = true; g.add(sack);
+      const knoten = zyl(.014, .022, .03, 5, mat.stamm); knoten.position.set(.14, .145, .42); g.add(knoten);
+      const fass = zyl(.05, .05, .11, 10, mat.holz); fass.position.set(.27, .055, .42); fass.castShadow = true; g.add(fass);
+      for (const y of [.02, .09]){ const reif = zyl(.052, .052, .01, 10, mat.stamm); reif.position.set(.27, y, .42); g.add(reif); }
+      const deckel = zyl(.048, .048, .008, 10, mat.holzHell); deckel.position.set(.27, .114, .42); g.add(deckel);
+      const haufen = new THREE.Mesh(new THREE.ConeGeometry(.045, .04, 7), mat.schnee); haufen.position.set(.2, .02, .5); g.add(haufen); }
     return g;
   }
   function jaeger(art = ""){
@@ -657,10 +677,13 @@
     for (const [x, y] of [[-.1, .33], [.1, .33], [-.1, .11], [.1, .11]]){ const schnur = zyl(.003, .003, .04, 3, mat.stoff); schnur.position.set(x * 1.15, y, 0); schnur.rotation.z = x > 0 ? -.8 : .8; rahmen.add(schnur); }
     rahmen.position.set(rx, 0, rz); rahmen.rotation.set(-.12, -.5, 0); g.add(rahmen);
     // Bogen mit Sehne und Speer an den Rahmen gelehnt
+    const mitBogen = art.includes("+bogen") || art.includes("+hund");
+    if (mitBogen){
     const bg = new THREE.Group();
     const bogen = new THREE.Mesh(new THREE.TorusGeometry(.16, .009, 4, 12, Math.PI), mat.stamm); bogen.rotation.z = -Math.PI / 2; bogen.scale.x = .45; bg.add(bogen);
     const sehne = zyl(.003, .003, .32, 3, mat.stoff); bg.add(sehne);
-    bg.position.set(.54, .17, .04); bg.rotation.set(0, -1.1, .18); g.add(bg);
+    bg.position.set(.54, .17, .04); bg.rotation.set(0, -1.1, .18); g.add(bg); }
+
     const sp = new THREE.Group();
     const schaft = zyl(.011, .013, .6, 5, mat.stamm); schaft.position.y = .3; sp.add(schaft);
     const spitze = new THREE.Mesh(new THREE.ConeGeometry(.02, .07, 4), mat.steinDunkel); spitze.position.y = .63; sp.add(spitze);
@@ -674,8 +697,8 @@
 
     // Fellstapel (Vorrat zum Tauschen) und Köcher mit Pfeilen
     for (const [y, m, w] of [[.012, mat.fellDunkel, .2], [.03, mat.fell, .18], [.046, mat.fellMittel, .16]]){ const f = box(w, .016, w * .7, m); f.position.set(-.42, y, .12); f.rotation.y = y * 8; g.add(f); }
-    const koecher = zyl(.022, .026, .15, 6, mat.fellDunkel); koecher.position.set(.47, .075, .26); koecher.rotation.z = -.25; g.add(koecher);
-    for (const dx of [-.008, .008, 0]){ const pf = zyl(.003, .003, .1, 3, mat.stamm); pf.position.set(.49 + dx, .17, .26 + dx); pf.rotation.z = -.25; g.add(pf);
+    const koecher = zyl(.022, .026, .15, 6, mat.fellDunkel); koecher.position.set(.47, .075, .26); koecher.rotation.z = -.25; if (mitBogen) g.add(koecher);
+    if (mitBogen) for (const dx of [-.008, .008, 0]){ const pf = zyl(.003, .003, .1, 3, mat.stamm); pf.position.set(.49 + dx, .17, .26 + dx); pf.rotation.z = -.25; g.add(pf);
       const fe = box(.004, .02, .014, mat.stoff); fe.position.set(.505 + dx, .21, .26 + dx); g.add(fe); }
     return g;
   }
@@ -783,7 +806,7 @@
   }
 
   // Köhlerei: Meiler (Holz unter Erde und Grasplaggen, raucht), Holzstapel, Leiter, Holzkohle im Korb
-  function koehler(){
+  function koehler(art = ""){
     const g = new THREE.Group(), r = zufall(53);
     const meiler = new THREE.Mesh(new THREE.SphereGeometry(.32, 12, 7, 0, Math.PI * 2, 0, Math.PI / 2), mat.erde); meiler.scale.y = .78; meiler.position.set(-.05, 0, -.05); meiler.castShadow = true; g.add(meiler);
     for (let k = 0; k < 9; k++){ const a = k / 9 * 6.28, pl = box(.12, .02, .09, k % 2 ? mat.moos : mat.gras); pl.position.set(-.05 + Math.cos(a) * .22, .16, -.05 + Math.sin(a) * .22); pl.rotation.set(Math.sin(a) * .7, -a, Math.cos(a) * .7); g.add(pl); }
@@ -795,6 +818,15 @@
     const korb = zyl(.07, .055, .08, 9, mat.rinde); korb.position.set(.3, .04, -.05); g.add(korb);
     for (let k = 0; k < 5; k++){ const ko = new THREE.Mesh(new THREE.DodecahedronGeometry(.024, 0), mat.kohleKalt); ko.position.set(.28 + r() * .05, .09, -.07 + r() * .05); g.add(ko); }
     g.userData.rauch = .3;
+    // Verbesserung Niederwald: Stöcke schlagen wieder aus (junge Stangen), gebündelte Stangen fürs nächste Holz
+    if (art.includes("+niederwald")){
+      for (const [x, z] of [[-.38, .3], [-.22, .4], [-.42, .12]]){
+        const stock = zyl(.045, .055, .05, 7, mat.stamm); stock.position.set(x, .025, z); g.add(stock);
+        for (let k = 0; k < 5; k++){ const a = k / 5 * 6.28 + x * 9, h = .18 + r() * .1;
+          const st = zyl(.006, .009, h, 4, mat.rinde); st.position.set(x + Math.cos(a) * .025, .05 + h / 2, z + Math.sin(a) * .025); st.rotation.set(Math.sin(a) * .2, 0, -Math.cos(a) * .2); g.add(st);
+          const blatt = new THREE.Mesh(new THREE.IcosahedronGeometry(.025, 0), laubMat); blatt.position.set(x + Math.cos(a) * .05, .05 + h, z + Math.sin(a) * .05); g.add(blatt); } }
+      for (let k = 0; k < 6; k++){ const st = zyl(.012, .012, .34, 5, k % 2 ? mat.rinde : mat.stamm); st.rotation.z = Math.PI / 2; st.position.set(-.02 + (k % 3) * .0, .015 + Math.floor(k / 3) * .024, .42 + (k % 3) * .026); g.add(st); }
+      for (const x of [-.12, .08]){ const band = zyl(.032, .032, .012, 6, mat.halm); band.rotation.z = Math.PI / 2; band.position.set(x, .03, .45); g.add(band); } }
     return g;
   }
   // Rennofen: schlanker Schacht aus Lehm, unten die Abstichöffnung mit Glut, Blasebalg aus Leder, Schlacke, eine Luppe
@@ -1901,6 +1933,10 @@
     rr.render(sz, kam);
     return rr.domElement.toDataURL("image/png");
   }
+  // Verbesserungen, die man am Gebäude sieht: Verbesserung → Zusatz im Bildnamen (siedlung.js UPG)
+  const UPG3D = {handel:[["wagen", "+wagen"], ["boot", "+boot"]], stall:[["rind", "+rind"]], jaeger:[["bogen", "+bogen"], ["hund", "+hund"]],
+    feld:[["pflug", "+pflug"], ["schar", "+schar"], ["muehle", "+muehle"]], brunnen:[["eimer", "+eimer"]], mine:[["feuersetzen", "+feuer"]],
+    ofen:[["blasebalg", "+balg"]], raeucher:[["salz", "+salz"]], koehler:[["niederwald", "+niederwald"]]};
   const BAU = {nachbar, haus, kirche, dorfbrunnen, scheune, museum, unesco, feuer, steg, brunnen, feld, lager, stall, holzfaeller, speicher, raeucher, jaeger, mine, ofen, handel, bruecke, grube, koehler, rennofen, schmiede, keltenhaus, wasserrad, spinnerei, kontor, bahnhof, dampf, schule, arbeiterhaus};
 
   /* ---------- Bäume, Deko, Berge, Wolken (bei jeder Änderung neu) ---------- */
@@ -1967,7 +2003,7 @@
   function aufbauenAusZustand(){
     const s = A().zustand3d(), N = SP() * A().ZE;
     // nur neu aufbauen, wenn sich die Welt geändert hat (Auswahl und Fortschritt laufen pro Bild)
-    const schluessel = s.typ + JSON.stringify(s.geb) + s.sicht.size + "|" + s.epoche + "|" + (s.wild ? s.wild.i + s.wild.art : "") + "|" + (s.kunde ? s.kunde.ziel : "") + "|" + s.leute + "|" + (s.heute ? "|heute" : "") + (s.upg?.boot ? 1 : 0) + (s.upg?.rind ? 1 : 0) + (s.upg?.hund ? 1 : 0) + (s.upg?.pflug ? 1 : 0) + (s.upg?.eimer ? 1 : 0) + (s.upg?.feuersetzen ? 1 : 0) + (s.upg?.blasebalg ? 1 : 0) + (s.upg?.wagen ? 1 : 0);
+    const schluessel = s.typ + JSON.stringify(s.geb) + s.sicht.size + "|" + s.epoche + "|" + (s.wild ? s.wild.i + s.wild.art : "") + "|" + (s.kunde ? s.kunde.ziel : "") + "|" + s.leute + "|" + (s.heute ? "|heute" : "") + JSON.stringify(s.upg || {}) + "|" + (s.axt || 0);
     if (schluessel === stand3d) return;
     stand3d = schluessel;
     // Abstand jedes Nebelfelds zum Sichtbaren: weit weg (> 4) wird gar nicht gezeichnet, 3–4 nur mit einer Wolke
@@ -2122,7 +2158,7 @@
     }
     // Gebäude (nur geänderte neu)
     const soll = new Map();
-    for (const [k, g] of Object.entries(s.geb)){ const i = +k; if (!s.sicht.has(i)) continue; soll.set(i, A().bild(i) + (g === "handel" && s.upg?.boot ? "+boot" : "") + (g === "stall" && s.upg?.rind ? "+rind" : "") + (g === "jaeger" && s.upg?.hund ? "+hund" : "") + (g === "feld" && s.upg?.pflug ? "+pflug" : "") + (g === "brunnen" && s.upg?.eimer ? "+eimer" : "") + (g === "mine" && s.upg?.feuersetzen ? "+feuer" : "") + (g === "ofen" && s.upg?.blasebalg ? "+balg" : "") + (g === "handel" && s.upg?.wagen ? "+wagen" : "")); }
+    for (const [k, g] of Object.entries(s.geb)){ const i = +k; if (!s.sicht.has(i)) continue; soll.set(i, A().bild(i) + (UPG3D[g] || []).filter(([u]) => s.upg?.[u]).map(([, t]) => t).join("")); }
     for (let i = 0; i < N; i++){ if (s.typ[i] === "h" && s.sicht.has(i) && !s.geb[i]) soll.set(i, "hasel"); }
     if (s.nachbar >= 0 && s.sicht.has(s.nachbar) && !s.geb[s.nachbar]) soll.set(s.nachbar, "nachbar");   // Nachbardorf im Westtal
     if (s.wild && s.sicht.has(s.wild.i)) soll.set(s.wild.i, "wild:" + s.wild.art + "|" + (soll.get(s.wild.i) || ""));
@@ -2186,15 +2222,15 @@
         sp.userData = {x:p.x, y:hoehe[i] + teil.userData.rauch * (teil.scale.y || 1), z:p.z, t:k / 3}; welt.add(sp); rauch.push(sp); } }
     // Leute (bis 16): Rollen verteilt die Schleife jedes Bild (Feuer, Gebäude, Fällen)
     const soviel = Math.min(s.leute, 16);
-    const ep = s.heute ? 5 : s.epoche || 1;
-    if (leute.length && leute[0].userData.ep !== ep) while (leute.length) welt.remove(leute.pop());   // neue Epoche: neu einkleiden
+    const ep = s.heute ? 5 : s.epoche || 1, axt = s.axt || 0;
+    if (leute.length && (leute[0].userData.ep !== ep || leute[0].userData.axt !== axt)) while (leute.length) welt.remove(leute.pop());   // neue Epoche oder neues Beil: neu ausstatten
     while (leute.length > soviel) welt.remove(leute.pop());
     while (leute.length < soviel){
-      const k = leute.length, g = figur(k, ep);
+      const k = leute.length, g = figur(k, ep, axt);
       const boot = einbaum(); boot.position.y = -.02; boot.visible = false; g.add(boot);
       const m0 = pos(START()), w = k / 12 * Math.PI * 2 + k, rad = .78 + (k % 3) * .1;
       g.position.set(m0.x + Math.cos(w) * rad, .36, m0.z + Math.sin(w) * rad);
-      Object.assign(g.userData, {winkel:w, radius:rad, tempo:(k % 2 ? 1 : -1) * (.1 + (k % 4) * .025), boot, rolle:"", phase:"", uhr:0, k, bootW:k, ep});
+      Object.assign(g.userData, {winkel:w, radius:rad, tempo:(k % 2 ? 1 : -1) * (.1 + (k % 4) * .025), boot, rolle:"", phase:"", uhr:0, k, bootW:k, ep, axt});
       welt.add(g); leute.push(g);
     }
     winterSetzen(s.winter, true);
@@ -2343,7 +2379,9 @@
   const HOSE = ["#3d3a3a", "#4a4036", "#3b4250", "#5a4a3a"], HEMD = ["#f1ede2", "#dfe6ea", "#e9dcc4"], WESTE = ["#2f2c2c", "#4b3a2c", "#2e3a4a", "#5a2f2a"];
   const ROCK = ["#3b4250", "#5a2f2a", "#4a4036", "#2f4a3a"], TUCH = ["#a8573f", "#5f7a9a", "#c6a24e", "#7d5532"], MANTEL = ["#2b2a2e", "#4a3a2c", "#3a3f4a"];
   const SHIRT = ["#e05a47", "#3a8fd1", "#f2b632", "#59b36b", "#7b5ea7", "#f08bb0", "#ececec"], JEANS = ["#3d5a80", "#2f4466", "#55708f"], JACKE = ["#d9483b", "#2f6fb0", "#f2b632", "#3d8f5a", "#2b2a2e"];
-  function figur(k, ep = 1){
+  // Klinge je Werkzeugstufe (siedlung.axt): Steinbeil, geschliffenes Steinbeil, Kupferbeil, Bronzeaxt, Eisenaxt
+  const KLINGE = ["#5f6e66", "#93a19a", "#c87533", "#c9a04a", "#7d868b"];
+  function figur(k, ep = 1, beil = 0){
     const haut = HAUT[k % 4], haar = HAAR[(k * 3 + 1) % 5], kleid = KLEID[k % 7], leder = LEDER[k % 3], frisur = k % 4;
     const frau = frisur === 0 || frisur === 3, metall = ep === 2 || ep === 3;
     const g = new THREE.Group(), huefte = new THREE.Group(), koerper = new THREE.Group();
@@ -2436,7 +2474,7 @@
       a.add(so, wi); a.userData = {so, wi}; koerper.add(a); return a; });
     // Werkzeug in der rechten Hand: Steinbeil, Grabstock/Hirtenstab, Tonkrug; Bogen und Köcher auf dem Rücken
     const hand = arme[1];
-    const axt = farbMesh([[Zy(.007, .008, .19, 4), "#8a5f37", [0, -.1, .075], [Math.PI / 2, 0, 0]], [Bx(.014, .05, .03), ep === 1 ? "#5f6e66" : ep === 2 ? "#c58a4a" : "#7d868b", [0, -.096, .155]], [Bx(.018, .02, .03), "#6b4a2b", [0, -.1, .15]]]);
+    const axt = farbMesh([[Zy(.007, .008, .19, 4), "#8a5f37", [0, -.1, .075], [Math.PI / 2, 0, 0]], [Bx(.014, beil >= 2 ? .056 : .05, beil >= 2 ? .036 : .03), KLINGE[Math.min(4, beil)], [0, -.096, beil >= 2 ? .158 : .155]], [Bx(.018, .02, .03), "#6b4a2b", [0, -.1, .15]]]);
     const stock = farbMesh([[Zy(.007, .008, .34, 4), "#7a5634", [0, -.07, .02], [.12, 0, 0]]]);
     const krug = farbMesh([[Ku(.03, 7, 5), "#a8613a", [0, -.135, .01], [0, 0, 0], [1, 1.15, 1]], [Zy(.015, .02, .025, 6), "#a8613a", [0, -.1, .01]]]);
     for (const w of [axt, stock, krug]){ w.visible = false; hand.add(w); }
@@ -2775,8 +2813,8 @@
     // Entwicklung: ein Gebäude allein auf einem Feld rendern (Bild-URL) – für die Modell-Galerie
     galerie:(art, groesse = 480, winkel = 0) => {
       if (art.startsWith("karte:")) return karteBild(art.slice(6), groesse);
-      const basis = art.split("+")[0], fn = art.startsWith("leute:") ? () => { const gr = new THREE.Group(), ep = parseInt(art.slice(6)), wi = art.endsWith("w");
-          for (let k = 0; k < 8; k++){ const f = figur(k, ep); f.position.set((k % 4 - 1.5) * .17, 0, (k >> 2) * .2 - .1); f.rotation.y = art.includes("h") ? Math.PI + .5 : .3;
+      const basis = art.split("+")[0], fn = art.startsWith("leute:") ? () => { const gr = new THREE.Group(), ep = parseInt(art.slice(6)), wi = art.endsWith("w"), axtM = art.match(/a(\d)/), axt = axtM ? +axtM[1] : 0;
+          for (let k = 0; k < 8; k++){ const f = figur(k, ep, axt); if (axtM) f.userData.werkzeug.axt.visible = true; f.position.set((k % 4 - 1.5) * .17, 0, (k >> 2) * .2 - .1); f.rotation.y = art.includes("h") ? Math.PI + .5 : .3;
             if (wi){ f.userData.kleid.sommer.visible = false; f.userData.kleid.winter.visible = true; for (const a of f.userData.arme){ a.userData.so.visible = false; a.userData.wi.visible = true; } }
             gr.add(f); } return gr; } : art.startsWith("tier:") ? () => tier(art.slice(5)) : BAU[basis] ? () => BAU[basis](art) : (art === "huette" ? () => huette(false, false) : art === "hasel" ? hasel : null);
       if (!fn || !renderer) return null;
@@ -2797,7 +2835,7 @@
     feldAn:(x, z) => feldBeiPunkt(x, z),
     weg:(von, nach) => { const p = pos(von), q = pos(nach), w = feldWeg(p.x, p.z, q.x, q.z); return w && w.map(([x, z]) => feldBeiPunkt(x, z)); },
     // Steht schon jemand am Baum? null = keine Figuren (2D, ruhig, Tab weg) → die Spiellogik nimmt die Wegzeit
-    amBaum:i => !aktiv || ruhig() || document.hidden || !leute.length ? null : leute.some(m => m.userData.rolle === "fall:" + i && m.userData.warDa), zoom:z => { zoom = Math.min(1.8, Math.max(.45, z)); }, schwenk:(x, z) => { versatz.x = x; versatz.z = z; }, info:() => ({aktiv, stufe, webgl, leuteEp:leute[0]?.userData.ep, herbst:Math.round(herbstAnteil * 100) / 100, laub:"#" + (laubMat?.color.clone().convertLinearToSRGB().getHexString() || ""), calls:renderer?.info.render.calls || 0, dreiecke:renderer?.info.render.triangles || 0, effekte:effekte.length, wolken:wolken.size, rollen:leute.map(m => m.userData.rolle.split(":")[0] + (m.userData.phase ? "/" + m.userData.phase : "")), figuren:leute.map(m => [m.userData.rolle, m.userData.gehend ? "geht" : m.userData.phase, +m.position.x.toFixed(3), +m.position.z.toFixed(3)]), zeiger:zeigerObj.filter(g => g.visible).length, gelaende:gelaende.length, gebaeude:gebaut.size, scheite:(() => { const n = {feuer:0, lager:0}; gebGruppe?.traverse(o => { const b = o.userData.beige; if (b) n[b.art] += Math.max(0, b.n); }); return n; })(), winter:!!istWinter, schnee:!!schneeKappen?.visible, aehren:(() => { let n = 0; gebGruppe?.traverse(o => { if (o.userData.sommer && o.visible) n++; }); return n; })()}),
+    amBaum:i => !aktiv || ruhig() || document.hidden || !leute.length ? null : leute.some(m => m.userData.rolle === "fall:" + i && m.userData.warDa), zoom:z => { zoom = Math.min(1.8, Math.max(.45, z)); }, schwenk:(x, z) => { versatz.x = x; versatz.z = z; }, info:() => ({aktiv, stufe, webgl, leuteEp:leute[0]?.userData.ep, leuteAxt:leute[0]?.userData.axt, herbst:Math.round(herbstAnteil * 100) / 100, laub:"#" + (laubMat?.color.clone().convertLinearToSRGB().getHexString() || ""), calls:renderer?.info.render.calls || 0, dreiecke:renderer?.info.render.triangles || 0, effekte:effekte.length, wolken:wolken.size, rollen:leute.map(m => m.userData.rolle.split(":")[0] + (m.userData.phase ? "/" + m.userData.phase : "")), figuren:leute.map(m => [m.userData.rolle, m.userData.gehend ? "geht" : m.userData.phase, +m.position.x.toFixed(3), +m.position.z.toFixed(3)]), zeiger:zeigerObj.filter(g => g.visible).length, gelaende:gelaende.length, gebaeude:gebaut.size, scheite:(() => { const n = {feuer:0, lager:0}; gebGruppe?.traverse(o => { const b = o.userData.beige; if (b) n[b.art] += Math.max(0, b.n); }); return n; })(), winter:!!istWinter, schnee:!!schneeKappen?.visible, aehren:(() => { let n = 0; gebGruppe?.traverse(o => { if (o.userData.sommer && o.visible) n++; }); return n; })()}),
     feldBei, bildschirmVon:i => { if (!renderer) return null; const p = pos(i); p.y = hoehe[i] || .34; p.project(kamera); const r = leinwand.getBoundingClientRect();
       return [r.left + (p.x + 1) / 2 * r.width, r.top + (1 - p.y) / 2 * r.height]; }};
 })();

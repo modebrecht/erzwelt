@@ -106,6 +106,9 @@ await bronze.evaluate(() => { S.siedlung.epoche = 4; });
 await bronze.waitForFunction(() => __erzweltDorf3d.info().leuteEp === 4, null, {timeout:8000});
 await bronze.evaluate(() => { S.siedlung.epoche = 2; });
 await bronze.waitForFunction(() => __erzweltDorf3d.info().leuteEp === 2, null, {timeout:8000});
+// Gekauftes Werkzeug: die Leute tragen das neue Beil (siedlung.axt)
+await bronze.evaluate(() => { S.siedlung.axt = 3; });
+await bronze.waitForFunction(() => __erzweltDorf3d.info().leuteAxt === 3, null, {timeout:8000});
 // Dorfbesuch «heute» läuft jetzt auch in 3D (Häuser, Kirche, Scheune …), Leute ausgeblendet; zurück zu «damals»
 await bronze.evaluate(() => { const z = S.siedlung; z.fertig = true; z.aktiv = false; const b = document.createElement('button'); b.dataset.sdBesuch = '1'; document.body.append(b); b.click(); b.remove(); });
 await bronze.waitForFunction(() => document.querySelector('[data-sd-tun="heute"]'), null, {timeout:5000});
@@ -116,4 +119,4 @@ await bronze.waitForFunction(() => __erzweltDorf3d.info().aktiv && !__erzweltSie
 
 assert.deepEqual(errors, []);
 await browser.close();
-console.log('PASS Dorf 3D: Kleidung je Epoche, 2D im Test ohne Parameter, 3D mit ?dorf3d=1, Antippen per Raycast, Wischen wählt nichts, Winter-Schnee, Holzbeigen füllen sich, Schalter 2D/3D, Bronzezeit-Dorf, Besuch «heute» in 3D, Wege ohne Hänger');
+console.log('PASS Dorf 3D: Kleidung je Epoche, Beil nach Werkzeug, 2D im Test ohne Parameter, 3D mit ?dorf3d=1, Antippen per Raycast, Wischen wählt nichts, Winter-Schnee, Holzbeigen füllen sich, Schalter 2D/3D, Bronzezeit-Dorf, Besuch «heute» in 3D, Wege ohne Hänger');

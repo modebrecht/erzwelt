@@ -2782,7 +2782,7 @@
   // Für das 3D-Brett (dorf-3d.js): alles, was es zum Zeichnen braucht – nur lesen, die Logik bleibt hier
   function zustand3d(){
     const z = Z(), err = erreicht();
-    return {err, typ:z.typ, geb:z.geb, sicht:heute ? new Set(Array.from({length:N}, (_, k) => k)) : sichtbar(err), epoche:z.epoche, heute, besuch,
+    return {err, typ:z.typ, geb:z.geb, sicht:heute ? new Set(Array.from({length:N}, (_, k) => k)) : sichtbar(err), epoche:z.epoche, axt:z.axt || 0, heute, besuch,
       wild, kunde:z.kunde, auswahl, liste:z.liste, arbeit:z.arbeit, winter:istWinter(), leute:z.leute, seed:z.seed, holz:z.holz, holzPlatz:holzPlatz(),
       sammelbar:i => sammelbar(i, err) && nussBereit(i), kann:i => faellbar(i, err) || baubar(i, err) || minebar(i, err), zeiger:zeiger().felder, nachbar:z.nachbarGefunden && z.epoche < 4 ? z.nachbar : -1, bohnerz:z.bohnerz || [], upg:z.upg || {}, jahr:jahrLaeuft() ? imJahr() / WERTE.sommerS : -1,
       ...(() => { const p = personal(); return {besetzt:[...p.besetzt], frei:p.frei}; })()};

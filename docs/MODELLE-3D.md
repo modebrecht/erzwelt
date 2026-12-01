@@ -55,3 +55,10 @@ Gekaufte Orte auf der Weltkarte stehen als kleine Gebäude da (`karten-gebaeude.
 (tagebau, salzsee, steinbruch, untertage, raffinerie, fabrik), je in drei Ausbaustufen (`galerie("karte:fabrik:2")`); nach einer Änderung neu aufnehmen:
 `python3 -m http.server 4173` im Repo, dann `node scripts/karten-gebaeude.mjs` (schreibt assets/karte/*.webp und karten-gebaeude-bilder.js),
 danach `node scripts/build-standalone.mjs`.
+
+## Verbesserungen im Dorf (sichtbar am Gebäude)
+
+Alle Verbesserungen aus siedlung.js (UPG) sind im 3D sichtbar (`UPG3D` in dorf-3d.js): Eimer (Brunnen), Pflug, Eisenschar mit Sech,
+Drehmühle (Feld), Rind (Stall), Bogen mit Köcher und Jagdhund (Jäger; ohne Bogen kein Bogen), Feuersetzen (Mine), Blasebalg (Ofen),
+Wagen und Boot (Handel), Salz mit Sack und Fass (Räucherhütte), Niederwald mit ausschlagenden Stöcken (Köhlerei).
+Werkzeug der Leute folgt dem gekauften Beil: Steinbeil, geschliffenes Steinbeil, Kupferbeil, Bronzeaxt, Eisenaxt.
