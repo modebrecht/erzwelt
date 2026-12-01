@@ -1311,13 +1311,30 @@
     }
     return g;
   }
-  function bruecke(){
-    const g = new THREE.Group();
-    for (let k = 0; k < 7; k++){ const b = box(.16, .05, .62, mat.holz); b.position.set(-.5 + k * .166, .3, 0); g.add(b); }
-    for (const z of [-.3, .3]){ const g2 = box(1.1, .04, .04, mat.stamm); g2.position.set(0, .42, z); g.add(g2);
-      for (const x of [-.5, 0, .5]){ const p = zyl(.025, .025, .3, 5, mat.stamm); p.position.set(x, .3, z); g.add(p); } }
+  // Brücke über ein Wasserfeld: zwei Hälften von der Mitte zu den beiden Ufern (liegen dort auf), in der Mitte eine kleine
+  // Plattform auf Pfählen – so geht sie gerade (Ufer gegenüber) oder mit Knick (Ufer schräg). Winkel aus brueckeAchse().
+  function bruecke(w1 = 0, w2 = Math.PI){
+    if (typeof w1 !== "number"){ w1 = 0; w2 = Math.PI; }   // BAU.bruecke(art) aus der Galerie: gerade
+    const g = new THREE.Group(), y = .25, Lh = W3 / 2 + .13;
+    for (const w of [w1, w2]){
+      const h = new THREE.Group(); h.rotation.y = w; g.add(h);
+      for (const z of [-.2, .2]){ const tr = box(Lh, .05, .05, mat.stamm); tr.position.set(Lh / 2, y - .045, z); tr.castShadow = true; h.add(tr); }
+      const n = 8;
+      for (let k = 0; k < n; k++){ const b = box(Lh / n * .94, .035, .52, k % 3 ? mat.holz : mat.holzHell); b.position.set((k + .5) * Lh / n, y, 0); b.rotation.y = ((k * 7) % 5 - 2) * .012; b.castShadow = b.receiveShadow = true; h.add(b); }
+      for (const z of [-.2, .2]){ const pf = zyl(.03, .035, .34, 6, mat.stamm); pf.position.set(.5, y - .2, z); h.add(pf); }
+      for (const z of [-.27, .27]){
+        for (let k = 0; k <= 2; k++){ const ps = zyl(.018, .02, .17, 5, mat.stamm); ps.position.set(.36 + k * (Lh - .48) / 2, y + .1, z); h.add(ps); }
+        const hand = box(Lh - .44, .03, .03, mat.holz); hand.position.set(.36 + (Lh - .48) / 2, y + .18, z); h.add(hand); }
+    }
+    // Knick: kleine Plattform in Holzfarbe mit dunklem Rand; gerade Brücken stossen ohne Plattform aneinander
+    if (Math.abs(Math.abs(w1 - w2) - Math.PI) > .1){
+      const platz = new THREE.Mesh(new THREE.CylinderGeometry(.27, .27, .035, 8), mat.holz); platz.position.y = y + .001; platz.castShadow = platz.receiveShadow = true; g.add(platz);
+      const rand = new THREE.Mesh(new THREE.TorusGeometry(.27, .014, 4, 8), mat.stamm); rand.rotation.x = Math.PI / 2; rand.position.y = y + .018; g.add(rand);
+      for (let k = 0; k < 4; k++){ const a = k / 4 * Math.PI * 2 + .4, pf = zyl(.035, .04, .34, 6, mat.stamm); pf.position.set(Math.cos(a) * .2, y - .19, Math.sin(a) * .2); g.add(pf); } }
     return g;
   }
+
+
   // Haselstrauch: viele dünne Ruten aus einem Stock, Blattbüschel oben, Nüsse in grünen Hüllen
   function hasel(){
     const g = new THREE.Group(), r = zufall(77);
@@ -2000,6 +2017,25 @@
   const hoehe = [];
 
   let stand3d = "";
+  // Brücke: das beste Paar Nachbarfelder als Ufer – Land an beiden Enden (Land vor Fels, Wasser zählt nicht), am liebsten
+  // vom eigenen Gebiet zu neuem Land, bei Gleichstand gerade. Liefert die zwei Winkel (Modell) und die Endfelder (Wege).
+  // gemerkt pro Feld, solange sich das Gelände nicht ändert – Modell und Wege bleiben gleich, auch wenn das Gebiet wächst
+  const brueckeMerk = new Map();
+  function brueckeAchse(i, s){
+    const alt = brueckeMerk.get(i); if (alt && alt.typ === s.typ) return alt.a;
+    const p = pos(i), nb = A().nachbarn(i).map(j => { const q = pos(j); return {j, w:Math.atan2(-(q.z - p.z), q.x - p.x)}; });
+    const wert = j => "lgwdh".includes(s.typ[j]) ? 2 : "fe".includes(s.typ[j]) ? 1 : 0, eigen = j => !!s.err?.has(j);
+    // neues Land, das man nur über diese Brücke erreicht – dafür baut man sie
+    const nurHier = j => !eigen(j) && wert(j) > 0 && !A().nachbarn(j).some(k => k !== i && eigen(k));
+    let best = null;
+    for (let x = 0; x < nb.length; x++) for (let y = x + 1; y < nb.length; y++){
+      const a = nb[x], b = nb[y], gerade = Math.abs(Math.abs(a.w - b.w) - Math.PI) < .1;
+      const w = (wert(a.j) + wert(b.j)) * 4 + (eigen(a.j) !== eigen(b.j) ? 3 : eigen(a.j) ? 1 : 0) + (nurHier(a.j) || nurHier(b.j) ? 2 : 0) + (gerade ? 1 : 0);
+      if (!best || w > best.w) best = {w, w1:a.w, w2:b.w, enden:[a.j, b.j]};
+    }
+    const erg = best || {w1:0, w2:Math.PI, enden:[]}; brueckeMerk.set(i, {typ:s.typ, a:erg});
+    return erg;
+  }
   function aufbauenAusZustand(){
     const s = A().zustand3d(), N = SP() * A().ZE;
     // nur neu aufbauen, wenn sich die Welt geändert hat (Auswahl und Fortschritt laufen pro Bild)
@@ -2169,7 +2205,7 @@
       const p = pos(i), b = hoehe[i], basis = art.replace(/^wild:\w*\|/, "").replace(/\+.*$/, "");
       const obj = new THREE.Group();
       const teil = basis === "huette" ? huette(false, false) : basis === "blockhaus" ? huette(false, true) : basis === "pfahlbau" ? huette(true, false)
-        : basis === "hasel" ? hasel() : BAU[basis] ? BAU[basis](art) : basis ? huette(false, false) : null;
+        : basis === "hasel" ? hasel() : basis === "bruecke" ? (a => bruecke(a.w1, a.w2))(brueckeAchse(i, s)) : BAU[basis] ? BAU[basis](art) : basis ? huette(false, false) : null;
       // Händler mit Boot: Handelsboot auf Rollen neben dem Stand, mit Zinnbarren beladen
       if (teil && art.includes("+boot")){
         const boot = einbaum(); boot.scale.set(1.4, 1.2, 1.15); boot.position.set(-.5, .08, .3); boot.rotation.y = .5; teil.add(boot);
@@ -2180,6 +2216,7 @@
         // Steg zeigt zum Wasser; sonst etwas zufällig gedreht
         const wj = basis === "steg" || basis === "wasserrad" ? A().nachbarn(i).find(j => s.typ[j] === "b") : undefined;
         if (wj !== undefined){ const q = pos(wj); teil.rotation.y = Math.atan2(q.x - p.x, q.z - p.z); }
+        else if (basis === "bruecke"){}
         else teil.rotation.y += ((i * 37) % 10 - 5) * .05;
         obj.add(teil); }
       if (art.startsWith("wild:")){ const w = wildtier(s.wild.art); w.position.set(.1, 0, .55); w.rotation.y = .35; obj.add(w); obj.userData.wild = w; }
@@ -2544,16 +2581,20 @@
     if (a < 0 || b < 0 || a === b) return null;
     const nahe = new Set(s.err); for (const i of s.err) for (const j of A().nachbarn(i)) nahe.add(j);
     const geht = i => i === a || i === b || (i >= 0 && nahe.has(i) && s.typ[i] !== "f" && (s.typ[i] !== "b" || s.geb[i] === "bruecke"));
+    // Brücke nur längs: betreten und verlassen über ihre beiden Endfelder; gerade Linien quer übers Brückenfeld gelten nicht
+    const enden = new Map(), endeVon = i => { if (!enden.has(i)) enden.set(i, brueckeAchse(i, s).enden); return enden.get(i); };
+    const kante = (i, j) => (s.geb[i] !== "bruecke" || endeVon(i).includes(j)) && (s.geb[j] !== "bruecke" || endeVon(j).includes(i));
     const n = Math.ceil(Math.hypot(x - px, z - pz) / .12);
     let frei = true;
-    for (let k = 1; k < n && frei; k++) frei = geht(feldBeiPunkt(px + (x - px) * k / n, pz + (z - pz) * k / n));
+    for (let k = 1; k < n && frei; k++){ const f = feldBeiPunkt(px + (x - px) * k / n, pz + (z - pz) * k / n); frei = geht(f) && s.geb[f] !== "bruecke"; }
     if (frei) return null;
     const von = new Map([[a, -1]]), weg = [a];
-    while (weg.length && !von.has(b)){ const i = weg.shift(); for (const j of A().nachbarn(i)) if (!von.has(j) && geht(j)){ von.set(j, i); weg.push(j); } }
+    while (weg.length && !von.has(b)){ const i = weg.shift(); for (const j of A().nachbarn(i)) if (!von.has(j) && geht(j) && kante(i, j)){ von.set(j, i); weg.push(j); } }
     if (!von.has(b)) return null;
     const felder = []; for (let i = b; i !== -1; i = von.get(i)) felder.unshift(i);
     const punkte = [];
-    for (let k = 1; k < felder.length; k++){ const p = pos(felder[k - 1]), q = pos(felder[k]); punkte.push([(p.x + q.x) / 2, (p.z + q.z) / 2]); }
+    for (let k = 1; k < felder.length; k++){ const p = pos(felder[k - 1]), q = pos(felder[k]); punkte.push([(p.x + q.x) / 2, (p.z + q.z) / 2]);
+      if (s.geb[felder[k]] === "bruecke" && k < felder.length - 1) punkte.push([q.x, q.z]); }   // über die Plattform in der Mitte (Knick)
     punkte.push([x, z]);
     return punkte;
   }
@@ -2689,7 +2730,10 @@
       else haltung(u, false, 0, 0, art === "feuer" && !ruhe ? -.15 : 0, art === "feuer" && !ruhe ? -.15 : 0, 0);
       u.gehend = gehend && !still;
       const imBoot = u.phase === "boot" && art === "geb";
-      m.position.y = imBoot ? .25 + Math.sin(t * 1.7 + u.k) * .008 : y0 + (gehend && !ruhe ? Math.abs(Math.sin(tk * 11)) * .018 : 0) + (pose === "sitzen" ? .022 : 0);
+      // Boden unter den Füssen: Höhe des Felds, auf einer Brücke die Bretter (weich nachgeführt, kein Springen an Feldgrenzen)
+      const unter = feldBeiPunkt(m.position.x, m.position.z), bodenY = unter < 0 ? y0 : s.geb[unter] === "bruecke" ? (hoehe[unter] || .16) + .27 : s.typ[unter] === "b" ? y0 : (hoehe[unter] || y0) + .01;
+      u.bodenY = u.bodenY === undefined ? bodenY : u.bodenY + (bodenY - u.bodenY) * Math.min(1, dt * 10);
+      m.position.y = imBoot ? .25 + Math.sin(t * 1.7 + u.k) * .008 : u.bodenY + (gehend && !ruhe ? Math.abs(Math.sin(tk * 11)) * .018 : 0) + (pose === "sitzen" ? .022 : 0);
     });
   }
 
@@ -2833,6 +2877,10 @@
     arten:() => [...Object.keys(BAU), "huette", "hasel"], kartenArten:() => Object.keys(KARTE),
     // Test: Wegpunkte von Feld zu Feld (null = gerade Linie geht)
     feldAn:(x, z) => feldBeiPunkt(x, z),
+    // Test: Brücke (Drehung, Endfelder) und wo die Leute gerade stehen (x, y, z, Feld)
+    messenAus:() => { mess.fertig = true; },   // Test: Grafikstufe nicht mehr messen (lange Messreihen im Software-Renderer)
+    bruecke:i => brueckeAchse(i, A().zustand3d()), leutePos:() => leute.map(m => [m.position.x, m.position.y, m.position.z, feldBeiPunkt(m.position.x, m.position.z)]),
+    feldPos:i => { const p = pos(i); return [p.x, p.z, hoehe[i]]; },
     weg:(von, nach) => { const p = pos(von), q = pos(nach), w = feldWeg(p.x, p.z, q.x, q.z); return w && w.map(([x, z]) => feldBeiPunkt(x, z)); },
     // Steht schon jemand am Baum? null = keine Figuren (2D, ruhig, Tab weg) → die Spiellogik nimmt die Wegzeit
     amBaum:i => !aktiv || ruhig() || document.hidden || !leute.length ? null : leute.some(m => m.userData.rolle === "fall:" + i && m.userData.warDa), zoom:z => { zoom = Math.min(1.8, Math.max(.45, z)); }, schwenk:(x, z) => { versatz.x = x; versatz.z = z; }, info:() => ({aktiv, stufe, webgl, leuteEp:leute[0]?.userData.ep, leuteAxt:leute[0]?.userData.axt, herbst:Math.round(herbstAnteil * 100) / 100, laub:"#" + (laubMat?.color.clone().convertLinearToSRGB().getHexString() || ""), calls:renderer?.info.render.calls || 0, dreiecke:renderer?.info.render.triangles || 0, effekte:effekte.length, wolken:wolken.size, rollen:leute.map(m => m.userData.rolle.split(":")[0] + (m.userData.phase ? "/" + m.userData.phase : "")), figuren:leute.map(m => [m.userData.rolle, m.userData.gehend ? "geht" : m.userData.phase, +m.position.x.toFixed(3), +m.position.z.toFixed(3)]), zeiger:zeigerObj.filter(g => g.visible).length, gelaende:gelaende.length, gebaeude:gebaut.size, scheite:(() => { const n = {feuer:0, lager:0}; gebGruppe?.traverse(o => { const b = o.userData.beige; if (b) n[b.art] += Math.max(0, b.n); }); return n; })(), winter:!!istWinter, schnee:!!schneeKappen?.visible, aehren:(() => { let n = 0; gebGruppe?.traverse(o => { if (o.userData.sommer && o.visible) n++; }); return n; })()}),

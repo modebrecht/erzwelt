@@ -106,7 +106,7 @@ assert.equal(await page.locator('#r-sfxLaut').inputValue(), '50');
 assert.equal(await page.locator('[data-musik-wahl="stein-dorf"]').getAttribute('aria-checked'), 'true');
 
 // 5. Musik passend zur Epoche: Steinzeit-Dorf → Liste Steinzeit; Zeitsprung in die Bronzezeit → «Bronze»,
-//    Eisenzeit → «Eisen»; Gegenwart (Firma) → Hightech-Liste
+//    Eisenzeit → «Eisen»; Industrialisierung → «Industrie» (Neuzeit-Liste); Gegenwart (Firma) → 7 eigene Lieder
 await page.getByRole('button', { name: 'Zum Hauptmenü' }).click();
 await page.locator('#spielmenue-neu').click();
 await page.locator('#bilder-intro .intro-sprung').evaluate(b => b.click());
@@ -118,11 +118,14 @@ await page.evaluate(() => { S.siedlung.epoche = 2; });
 await page.waitForFunction(() => /metall-bronze-/.test(window.__erzweltAudio.zustand().quelle || '') && window.__erzweltAudio.zustand().laeuft, null, {timeout:8000});
 await page.evaluate(() => { S.siedlung.epoche = 3; });
 await page.waitForFunction(() => /metall-eisen-/.test(window.__erzweltAudio.zustand().quelle || ''), null, {timeout:8000});
+await page.evaluate(() => { S.siedlung.epoche = 4; });
+await page.waitForFunction(() => /neuzeit-industrie-/.test(window.__erzweltAudio.zustand().quelle || ''), null, {timeout:8000});
+assert.deepEqual(await page.evaluate(() => window.__erzweltAudio.liste()), ['neuzeit-industrie', 'neuzeit-potosi', 'neuzeit-gold', 'musik-1', 'musik-2', 'musik-3']);
 await page.evaluate(() => { S.siedlung.aktiv = false; S.siedlung.fertig = true; });
 await page.waitForFunction(() => /hightech-kobalt-/.test(window.__erzweltAudio.zustand().quelle || ''), null, {timeout:8000});
-assert.deepEqual(await page.evaluate(() => window.__erzweltAudio.liste()), ['hightech-kobalt', 'hightech-erden', 'hightech-lithium', 'musik-1', 'musik-2', 'musik-3']);
+assert.deepEqual(await page.evaluate(() => window.__erzweltAudio.liste()), ['hightech-kobalt', 'hightech-erden', 'hightech-lithium', 'gegenwart-konzern', 'gegenwart-konflikt', 'gegenwart-lithium', 'roemer-strassen', 'musik-1', 'musik-2', 'musik-3']);
 assert.equal((await opt()).musikBereich, 'hightech');
 
 assert.deepEqual(errors, []);
 await browser.close();
-console.log('PASS audio: lazy loading (nur das laufende Lied), Lautstärken, Liste je Epoche (3 eigene + Musik 1–3), Zeitsprung wechselt die Musik, Wiederholen, Lied und Stelle gemerkt');
+console.log('PASS audio: lazy loading (nur das laufende Lied), Lautstärken, Liste je Epoche (eigene + Musik 1–3, Industrialisierung Neuzeit, Firma 7), Zeitsprung wechselt die Musik, Wiederholen, Lied und Stelle gemerkt');

@@ -99,7 +99,27 @@ await bronze.waitForFunction(() => __erzweltDorf3d.info().aktiv && __erzweltDorf
       return {weg, wasser:(weg || []).filter(i => z.typ[i] === 'b' && z.geb[i] !== 'bruecke').length, ueberBruecke:(weg || []).some(i => z.geb[i] === 'bruecke') || weg === null}; }
     return null; });
   assert.ok(r, 'Bach mit Land dahinter gefunden');
-  assert.deepEqual([r.wasser, r.ueberBruecke], [0, true], 'Weg über die Brücke: ' + JSON.stringify(r)); }
+  assert.equal(r.wasser, 0, 'Weg über die Brücke oder ganz über Land, nie durchs Wasser: ' + JSON.stringify(r)); }
+// Leute gehen wirklich über die Brücke: Holz jenseits des Bachs fällen → auf den Brettern (Höhe, Mitte), nie durchs Wasser
+await bronze.evaluate(() => __erzweltDorf3d.messenAus());
+{ const f = await bronze.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung, err = A.erreicht();
+    for (const w of [...Array(A.N).keys()].filter(i => z.typ[i] === 'b' && !z.geb[i])){
+      const da = A.nachbarn(w).find(j => err.has(j)); if (da === undefined) continue;
+      const dort = A.nachbarn(w).find(j => !err.has(j) && z.typ[j] !== 'b' && !z.geb[j] && !A.nachbarn(j).some(k => err.has(k) && k !== w));
+      if (dort === undefined) continue;
+      const t = [...z.typ]; t[dort] = 'w'; z.typ = t.join('');   // Wald hinter dem Bach (Karte ist zufällig)
+      z.geb[w] = 'bruecke'; z.liste = [dort]; z.arbeit = {}; return {w}; }
+    return null; });
+  assert.ok(f, 'Bach mit Wald dahinter gefunden');
+  const [bx, bz, bh] = await bronze.evaluate(w => __erzweltDorf3d.feldPos(w), f.w);
+  let auf = 0, nass = 0, tief = 0;
+  for (let k = 0; k < 120; k++){
+    await bronze.waitForTimeout(100);
+    for (const [x, y, z, typ, geb] of await bronze.evaluate(() => __erzweltDorf3d.leutePos().map(p => [...p.slice(0, 3), S.siedlung.typ[p[3]], S.siedlung.geb[p[3]] || '']))){
+      if (geb === 'bruecke'){ auf++; if (Math.hypot(x - bx, z - bz) < .6 && y - bh < .25) tief++; }   // am Ufer weicher Übergang
+      else if (typ === 'b' && y > .3) nass++; } }
+  assert.ok(auf > 0, 'jemand geht über die Brücke');
+  assert.deepEqual([nass, tief], [0, 0], 'nie übers Wasser, auf der Brücke auf den Brettern'); }
 // Kleidung je Epoche: Bronzezeit-Leute tragen Wolle; Wechsel der Epoche kleidet alle neu ein
 await bronze.waitForFunction(() => __erzweltDorf3d.info().leuteEp === 2, null, {timeout:8000});
 await bronze.evaluate(() => { S.siedlung.epoche = 4; });
@@ -119,4 +139,4 @@ await bronze.waitForFunction(() => __erzweltDorf3d.info().aktiv && !__erzweltSie
 
 assert.deepEqual(errors, []);
 await browser.close();
-console.log('PASS Dorf 3D: Kleidung je Epoche, Beil nach Werkzeug, 2D im Test ohne Parameter, 3D mit ?dorf3d=1, Antippen per Raycast, Wischen wählt nichts, Winter-Schnee, Holzbeigen füllen sich, Schalter 2D/3D, Bronzezeit-Dorf, Besuch «heute» in 3D, Wege ohne Hänger');
+console.log('PASS Dorf 3D: Kleidung je Epoche, Beil nach Werkzeug, Leute über die Brücke (auch mit Knick), 2D im Test ohne Parameter, 3D mit ?dorf3d=1, Antippen per Raycast, Wischen wählt nichts, Winter-Schnee, Holzbeigen füllen sich, Schalter 2D/3D, Bronzezeit-Dorf, Besuch «heute» in 3D, Wege ohne Hänger');

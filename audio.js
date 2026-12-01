@@ -8,9 +8,10 @@
      Gemerkt werden das Lied und die Stelle darin (auch nach dem Neuladen).
    - Soundtrack passend zur Epoche (Matty, 1.12.2026): Jede Zeit hat ihre
      Liste – zuerst drei eigene Lieder, danach Musik 1–3, dann von vorne.
-     Steinzeit: Dorf, Ötzi, Feuer · Bronze-, Eisenzeit, Industrialisierung:
-     Bronze, Eisen, Goldhandel (jede Epoche beginnt bei ihrem Lied) ·
-     Firma (Gegenwart): Kobalt, Seltene Erden, Lithium. Beim Zeitsprung
+     Steinzeit: Dorf, Ötzi, Feuer · Bronze-, Eisenzeit: Bronze, Eisen,
+     Goldhandel (jede Epoche beginnt bei ihrem Lied) · Industrialisierung
+     (Neuzeit): Industrie, Potosí, Goldküste · Firma (Gegenwart): Kobalt,
+     Seltene Erden, Lithium, Konzern, Konflikt, Lithium heute, Römerstrassen. Beim Zeitsprung
      wechselt die Musik mit. Im Hauptmenü läuft die Liste der letzten Zeit.
    - Soundeffekte (SFX): an/aus (OPT.ton, Töne aus erfolg-feier.js),
      Lautstärke, dazu Vibration, wo das Gerät es kann.
@@ -43,6 +44,13 @@
     "hightech-kobalt":{ogg:"audio/hightech-kobalt-a95a9a76.ogg", mp3:"audio/hightech-kobalt-0e0fda49.mp3"},
     "hightech-erden":{ogg:"audio/hightech-erden-c64a82ad.ogg", mp3:"audio/hightech-erden-0cabb8c4.mp3"},
     "hightech-lithium":{ogg:"audio/hightech-lithium-8195637e.ogg", mp3:"audio/hightech-lithium-6235c67b.mp3"},
+    "neuzeit-industrie":{ogg:"audio/neuzeit-industrie-94441a80.ogg", mp3:"audio/neuzeit-industrie-22731f46.mp3"},
+    "neuzeit-potosi":{ogg:"audio/neuzeit-potosi-de8a1834.ogg", mp3:"audio/neuzeit-potosi-8b1fb6cf.mp3"},
+    "neuzeit-gold":{ogg:"audio/neuzeit-gold-a272191c.ogg", mp3:"audio/neuzeit-gold-fb099569.mp3"},
+    "gegenwart-konzern":{ogg:"audio/gegenwart-konzern-8c437634.ogg", mp3:"audio/gegenwart-konzern-5ac5a7f0.mp3"},
+    "gegenwart-konflikt":{ogg:"audio/gegenwart-konflikt-9c0b493d.ogg", mp3:"audio/gegenwart-konflikt-7d3ac6a1.mp3"},
+    "gegenwart-lithium":{ogg:"audio/gegenwart-lithium-5ece93f2.ogg", mp3:"audio/gegenwart-lithium-6ab76717.mp3"},
+    "roemer-strassen":{ogg:"audio/roemer-strassen-56fcaa2f.ogg", mp3:"audio/roemer-strassen-4c8b1acf.mp3"},
     "musik-1":{ogg:"audio/musik-1-aad43401.ogg", mp3:"audio/musik-1-45062946.mp3"},
     "musik-2":{ogg:"audio/musik-2-02f4f4e1.ogg", mp3:"audio/musik-2-5133313c.mp3"},
     "musik-3":{ogg:"audio/musik-3-35041a2c.ogg", mp3:"audio/musik-3-71ba292e.mp3"}
@@ -51,20 +59,21 @@
   const LISTEN = {
     stein:["stein-dorf", "stein-oetzi", "stein-feuer", ...KLASSIK],
     metall:["metall-bronze", "metall-eisen", "metall-gold", ...KLASSIK],
-    hightech:["hightech-kobalt", "hightech-erden", "hightech-lithium", ...KLASSIK]
+    neuzeit:["neuzeit-industrie", "neuzeit-potosi", "neuzeit-gold", ...KLASSIK],
+    hightech:["hightech-kobalt", "hightech-erden", "hightech-lithium", "gegenwart-konzern", "gegenwart-konflikt", "gegenwart-lithium", "roemer-strassen", ...KLASSIK]
   };
   // Welche Zeit läuft? Im Hauptmenü die zuletzt gespielte (gemerkt), sonst aus dem Spielstand.
   function imMenue(){ const m = document.getElementById("spielmenue"); return !!m && !m.hidden; }
   function zeitBereich(){
     if (imMenue()) return LISTEN[OPT.musikBereich] ? OPT.musikBereich : "stein";
     const z = typeof S !== "undefined" && S && S.siedlung;
-    return z && z.aktiv && !z.fertig ? (z.epoche >= 2 ? "metall" : "stein") : "hightech";
+    return z && z.aktiv && !z.fertig ? (z.epoche >= 4 ? "neuzeit" : z.epoche >= 2 ? "metall" : "stein") : "hightech";
   }
   function liste(){ return LISTEN[zeitBereich()]; }
-  // Erstes Lied einer Zeit: Bronze-, Eisenzeit und Industrialisierung beginnen je bei ihrem Lied
+  // Erstes Lied einer Zeit: Bronze- und Eisenzeit beginnen je bei ihrem Lied
   function startLied(){
     const b = zeitBereich(), z = typeof S !== "undefined" && S && S.siedlung;
-    if (b === "metall" && z && !imMenue()) return LISTEN.metall[Math.max(0, Math.min(2, z.epoche - 2))];
+    if (b === "metall" && z && !imMenue()) return LISTEN.metall[Math.max(0, Math.min(1, z.epoche - 2))];
     return LISTEN[b][0];
   }
   const naechstes = id => { const l = liste(), i = l.indexOf(id); return l[(i + 1) % l.length]; };
@@ -74,7 +83,7 @@
   const ganz = (v, min, max, std) => Number.isInteger(v) && v >= min && v <= max ? v : std;
   OPT.musik = ganz(OPT.musik, 0, 1, 0);           // aus, bis jemand sie einschaltet
   if (typeof OPT.musikLied !== "string" || !LIED[OPT.musikLied]) OPT.musikLied = "";   // leer: erstes Lied der Zeit
-  if (!["stein", "metall", "hightech"].includes(OPT.musikBereich)) OPT.musikBereich = "stein";
+  if (!LISTEN[OPT.musikBereich]) OPT.musikBereich = "stein";
   OPT.musikLaut = ganz(OPT.musikLaut, 0, 100, 40);
   OPT.musikFolge = ganz(OPT.musikFolge, 0, 1, 0);   // 0 = alle nacheinander (Standard), 1 = ein Lied wiederholen
   OPT.musikZeit = ganz(OPT.musikZeit, 0, 3600, 0);  // Stelle im Lied (Sekunden) – weiter, wo man aufgehört hat
