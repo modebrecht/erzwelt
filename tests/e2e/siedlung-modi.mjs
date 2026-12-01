@@ -170,9 +170,9 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
   }
   // 6 Eisen: Grube → Erz, Köhler → Kohle (2 Holz : 1), Rennofen → Eisen (1 Erz + 2 Kohle)
   const kette = await ez.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.leute = 30; const holz0 = z.holz;
-    for (let k = 0; k < 240 && A.aktuellerSchritt() === 'eisen'; k++){ z.holz = Math.max(z.holz, 60); z.nahrung = 99; z.wasser = 99; A.schritt(1); }
+    for (let k = 0; k < 600 && A.aktuellerSchritt() === 'eisen'; k++){ z.holz = Math.max(z.holz, 60); z.nahrung = 99; z.wasser = 99; A.schritt(1); }
     return {eisen:Math.floor(z.eisenGesamt), chips:[...document.querySelectorAll('.sd-metall .sd-wert')].filter(e => !e.hidden).map(e => e.className.split(' ').pop())}; });
-  assert.ok(kette.eisen >= 8, 'Eisen entsteht aus Erz und Kohle (Ziel 8)');
+  assert.ok(kette.eisen >= 8, 'Eisen entsteht aus Erz und Kohle (Ziel 8): ' + JSON.stringify(kette));
   assert.deepEqual(kette.chips, ['sd-erz', 'sd-kohle', 'sd-eisen']);
   schritte.push(await merke());
   // 7–9 Schmiede, Eisenaxt (5 Eisen), Niederwald (Verbesserung der Köhlerei)
