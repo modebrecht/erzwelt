@@ -274,6 +274,12 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
   assert.ok(r.mehr >= 10, 'Wald wächst nach: ' + r.mehr);
   assert.equal(r.huette, true, 'Weg zur Hütte bleibt frei');
   assert.match(r.log, /wieder Wald gewachsen/);
+  // Feld-Info: Geschichte hinter «Mehr» (Blockhaus → Savognin)
+  await wz.evaluate(() => { const z = S.siedlung; __erzweltSiedlung.feldTippen(+Object.keys(z.geb).find(k => z.geb[k] === 'huette')); });
+  assert.equal(await wz.locator('.sd-panel .sd-mehr-text').count(), 0);
+  await wz.locator('.sd-panel [data-sd-klapp="mehr"]').click();
+  assert.match(await wz.locator('.sd-panel .sd-mehr-text').textContent(), /Savognin/);
+  await wz.evaluate(() => __erzweltSiedlung.tun('abwaehlen'));
   await wz.waitForFunction(() => document.querySelector('.sd-aufgabe .sd-fehlt') || __erzweltSiedlung.aktuellerSchritt() !== 'mine', null, {timeout:5000});
   const auf = await wz.locator('.sd-aufgabe').textContent();
   if (await wz.evaluate(() => __erzweltSiedlung.aktuellerSchritt()) === 'mine') assert.match(await wz.locator('.sd-aufgabe .sd-fehlt').textContent(), /Fehlt:\s*\d+/);

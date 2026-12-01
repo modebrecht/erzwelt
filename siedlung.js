@@ -915,7 +915,8 @@
       const b = e.target.closest("[data-sd-tun]");
       if (b && !b.disabled) tun(b.dataset.sdTun, b.dataset.wert);
       const kl = e.target.closest("[data-sd-klapp]");
-      if (kl){ const k = kl.dataset.sdKlapp, wert = k === "neu" ? neuAktuell() : nebenTipp(); klappOffen[k] = klappOffen[k] === wert ? null : wert; aufgabeStand = ""; aufgabeZeichnen(); return; }
+      if (kl){ const k = kl.dataset.sdKlapp, wert = k === "mehr" ? kl.dataset.wert : k === "neu" ? neuAktuell() : nebenTipp(); klappOffen[k] = klappOffen[k] === wert ? null : wert;
+        if (k === "mehr"){ panelStand = ""; panelZeichnen(); } else { aufgabeStand = ""; aufgabeZeichnen(); } return; }
       // Kompakt: Feld-Info antippen klappt die Zusatztexte auf und wieder zu
       const klapp = !b && document.body.dataset.fenster === "kompakt" && !e.target.closest("button, a, input, [data-geschichte]") && e.target.closest(".sd-panel");
       if (klapp) klapp.classList.toggle("sd-offen");
@@ -1144,14 +1145,16 @@
     const neuG = neuAktuell();
     const tippZeile = () => "";   // Tipps stehen zugeklappt unter der Aufgabe (siehe extra)
     const zielL = id === "wachsen4" ? WERTE.ziel4 : id === "wachsen3" ? WERTE.ziel3 : id === "wachsen2" ? WERTE.ziel2 : WERTE.ziel;
-    const text = id.startsWith("wachsen") ? t("schritt." + id, {ziel:zielL, platz:hausPlatz()}) + ` <b>${z.leute}/${zielL}</b>` + (wachsGrund() ? `<small class="sd-grund">${t(wachsGrund())}</small>` : tippZeile())
+    const text = id.startsWith("wachsen") ? t("schritt." + id, {ziel:zielL, platz:hausPlatz()}) + ` <b>${z.leute}/${zielL}</b>`
       : id === "bronze" ? t("schritt.bronze") + ` <b>${Math.min(WERTE.bronzeZiel, Math.floor(z.bronzeGesamt))}/${WERTE.bronzeZiel}</b>` + (bronzeGrund() ? `<small class="sd-grund">${bronzeGrund()}</small>` : tippZeile())
       : id === "eisen" ? t("schritt.eisen") + ` <b>${Math.min(WERTE.eisenZiel, Math.floor(z.eisenGesamt || 0))}/${WERTE.eisenZiel}</b>` + (eisenGrund() ? `<small class="sd-grund">${eisenGrund()}</small>` : tippZeile())
       : id === "verkaufen" ? t("schritt.verkaufen", {n:WERTE.garnVerkauf}) + ` <b>${Math.min(WERTE.verkaufZiel, Math.floor(z.frankenGesamt || 0))}/${WERTE.verkaufZiel} Fr.</b>` + ((z.baumwolle || 0) < 1 && (z.garn || 0) < WERTE.garnVerkauf ? `<small class="sd-grund">${t("baumwolle-leer")}</small>` : "")
       : t("schritt." + id, {bronze:WERTE.barrenBronze, eisen:WERTE.eisenAxt, holz:WERTE.kosten.grube})
         // Bauaufgabe und zu wenig Holz: sagen, wie viel fehlt (und wer helfen kann)
         ;
-    const fehlt = WERTE.kosten[id] && z.holz < WERTE.kosten[id] && !id.startsWith("wachsen") ? `<span class="sd-fehlt">${t("fehlt")} ${kostenText({holz:Math.ceil(WERTE.kosten[id] - z.holz)})}</span>` : "";
+    const wg = id.startsWith("wachsen") && wachsGrund(), was = wg && wg.replace("grund-", "");   // platz, wasser, nahrung, holz
+    const fehlt = wg ? `<span class="sd-fehlt">${t("fehlt")} <span class="sd-preise"><span class="sd-preis">${IKON[was === "platz" ? "leute" : was] || ""}<span>${t("fehlt-" + was)}</span></span></span> <span class="sd-fehlt-tun">${t("fehlt-" + was + "-tun")}</span></span>`
+      : WERTE.kosten[id] && z.holz < WERTE.kosten[id] ? `<span class="sd-fehlt">${t("fehlt")} ${kostenText({holz:Math.ceil(WERTE.kosten[id] - z.holz)})}</span>` : "";
     const nrText = Math.min(nr + 1, liste.length) + "/" + liste.length;
     // Nebensachen («Neu», Tipp) immer zugeklappt: eine kleine Zeile, antippen klappt auf (Platz für die Karte)
     const tipp = nebenTipp(), auf = k => klappOffen[k] === (k === "neu" ? neuG : tipp);
@@ -1159,10 +1162,11 @@
       + (auf("neu") ? `<small class="sd-neu-info">${t("neu-info." + neuG)}</small>` : "") + (auf("tipp") ? `<small class="sd-tipp">${tipp}</small>` : "") : "";
     const nrTitel = t("aufgabe", {nr:Math.min(nr + 1, liste.length), gesamt:liste.length});
     // Nummer unten rechts; ein unsichtbarer Platzhalter am Ende der letzten Zeile hält ihr den Platz frei
-    const platzhalter = `<span class="sd-nr-platz" aria-hidden="true"></span>`;
-    const html = knopf ? `<p>${text}</p>${extra}${knopf}${platzhalter}`
-      : extra ? `<p>${text}</p>${extra.replace(/<\/div>/, platzhalter + "</div>")}` : `<p>${text}${platzhalter}</p>`;
-    ebene.querySelector(".sd-aufgabe").innerHTML = `<div class="sd-auf">${html}</div><b class="sd-auf-nr" title="${nrTitel}">${nrText}</b>`;
+    // (in der Zeile mit «Fehlt / Neu / Tipp» steht sie als letztes Element ganz rechts)
+    const platzhalter = `<span class="sd-nr-platz" aria-hidden="true"></span>`, nrB = `<b class="sd-auf-nr" title="${nrTitel}">${nrText}</b>`;
+    const html = knopf ? `<p>${text}</p>${extra}${knopf}${platzhalter}${nrB}`
+      : extra ? `<p>${text}</p>${extra.replace(/<\/div>/, nrB.replace('class="sd-auf-nr"', 'class="sd-auf-nr sd-nr-zeile"') + "</div>")}` : `<p>${text}${platzhalter}</p>${nrB}`;
+    ebene.querySelector(".sd-aufgabe").innerHTML = `<div class="sd-auf">${html}</div>`;
     const ort = ebene.querySelector(".sd-ort");   // kurz in der Leiste («Haselberg · Jungsteinzeit»), ganz als Hinweis
     ort.innerHTML = `<b class="sd-dorfname">${dorf()}</b><span class="sd-ort-zeit"> · ${epocheText().split(" · ")[0]}</span>`; ort.title = dorf() + " · " + epocheText();
   }
@@ -1187,6 +1191,13 @@
      nur in den langen Aufgaben (Dorf wachsen, Bronze, Eisen sammeln), wo man wartet und Zeit hat. In den
      Bauaufgaben lenkt ein Tipp nur ab. Wildtiere: kein Tipp – der Pfeil auf der Karte zeigt sie sofort,
      und bis ein Tipp aufgeklappt ist, sind sie weg. Verbesserungen zeigt die Marke am Gebäude. */
+  // Feld-Info: was das Gebäude tut steht sofort da; Geschichte und Einzelheiten (im Text nach «|») hinter «Mehr ▸»
+  function mehrText(name, text){
+    const [kurz, mehr] = String(text).split("|"), offen = klappOffen.mehr === name;
+    if (!mehr) return `<p>${kurz}</p>`;
+    return `<p>${kurz} <button type="button" class="sd-klapp sd-mehr${offen ? " offen" : ""}" data-sd-klapp="mehr" data-wert="${name}" aria-expanded="${offen}">${t("mehr")}</button></p>`
+      + (offen ? `<p class="sd-mehr-text">${mehr}</p>` : "");
+  }
   function nebenTipp(){
     const z = Z(), err = erreicht(), alle = [...Array(N).keys()];
     const id = String(schritte()[aktuellerSchritt()]?.[0] || "");
@@ -1266,7 +1277,7 @@
       if (g !== "feuer") status += `<button type="button" class="sd-abbau${abbauFrage === i ? " frage" : ""}" data-sd-tun="abbauen">${t(abbauFrage === i ? "abbauen-frage" : "abbauen", {holz:abbauHolz(g)})}${arbeitsplatz(g) && p.besetzt.has(i) ? t("abbauen-person") : ""}</button>`;
       const gName = g === "huette" ? hausBild(g, istPfahlbau(i)) : g;
       html = g === "feuer" ? `<h3>${t(z.epoche >= 4 ? "geb.dorfplatz" : "geb.feuer")} · ${dorf()}</h3>${status}<p class="sd-klein sd-feuer-info">${t("geb.feuer-kurz", {holz:proMin(1), winter:proMin(stufe().winter)})}</p>`
-        : `<h3>${t("geb." + gName)}</h3><p>${t("geb." + gName + "-info", {nahrung:WERTE.handelNahrung, fisch:Math.round(WERTE.pfahlFisch * 60), fischSteg:Math.round(WERTE.stegFisch * 60), schutz:WERTE.speicherPlus, holzMin:Math.round(WERTE.raeucherHolz * 60 * 10) / 10, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus, holz:proMin(1), winter:proMin(stufe().winter), heizen:proMin(stufe().winter * WERTE.huetteHeizen), platz:hausPlatz()})}</p>${status}`;
+        : `<h3>${t("geb." + gName)}</h3>${mehrText(gName, t("geb." + gName + "-info", {nahrung:WERTE.handelNahrung, fisch:Math.round(WERTE.pfahlFisch * 60), fischSteg:Math.round(WERTE.stegFisch * 60), schutz:WERTE.speicherPlus, holzMin:Math.round(WERTE.raeucherHolz * 60 * 10) / 10, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus, holz:proMin(1), winter:proMin(stufe().winter), heizen:proMin(stufe().winter * WERTE.huetteHeizen), platz:hausPlatz()}))}${status}`;
     } else if (i >= 0 && "wd".includes(typ(i))){
       const imAuftrag = z.liste.includes(i), dicht = typ(i) === "d";
       html = `<h3>${t(dicht ? "dichter-wald" : "wald", {holz:WERTE.ertrag[typ(i)]})}</h3>` + (istBohnerz(i) && z.epoche >= 3 ? `<p class="sd-klein sd-erz-info">${t("bohnerz-wald")}</p>` : "") + (!faellbar(i, err) ? `<p>${t(zuWeit(i, err))}</p>`
@@ -2529,6 +2540,7 @@
     /* Aufgabe: höchstens 5 Zeilen, sonst scrollen; Nummer klein unten rechts; Nebensachen als zugeklappte Knöpfe */
     .sd-aufgabe{max-height:calc(5 * 1.3 * 13.5px * var(--fs,1) * var(--sk,1) + 12px);overflow-y:auto}
     #siedlung .sd-aufgabe .sd-auf-nr{position:absolute;right:7px;bottom:5px;min-width:0;height:18px;padding:0 6px;border-radius:9px;font-size:calc(10.5px*var(--fs,1)*var(--sk,1));line-height:18px;opacity:.9}
+    #siedlung .sd-aufgabe .sd-auf-nr.sd-nr-zeile{position:static;margin-left:auto}
     .sd-nr-platz{display:inline-block;width:44px;height:1px;vertical-align:baseline}
     .sd-extra{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:4px}
     .sd-klapp{display:inline-flex;align-items:center;gap:4px;min-height:24px;padding:1px 9px 1px 6px;border-radius:999px;border:1px solid #e4d6bb;background:#f6eedc;color:#5f5547;
@@ -2537,6 +2549,9 @@
     .sd-klapp.offen::after{transform:rotate(90deg)}
     .sd-aufgabe .sd-fehlt{display:inline-flex;align-items:center;gap:4px;margin-right:3px;color:#a4471f;font-weight:800;font-size:calc(12px*var(--fs,1)*var(--sk,1))}
     .sd-fehlt .sd-preise{display:inline-flex;gap:4px}
+    .sd-fehlt-tun{color:#7a6a55;font-weight:800}
+    .sd-panel .sd-mehr{vertical-align:1px;min-height:20px;padding:0 8px 0 7px;margin-left:2px}
+    .sd-panel .sd-mehr-text{color:#5f5547;font-size:calc(12.5px*var(--fs,1)*var(--sk,1));margin-top:-2px}
     .sd-klapp-tipp{color:#1f6b46;border-color:#bfe0c8;background:#e8f5ec}
     .sd-klapp .sd-neu{position:static;font-style:normal;font-weight:900;font-size:.9em;background:#e2553f;color:#fff;border-radius:8px;padding:0 5px}
     .sd-aufgabe .sd-grund{display:block;margin-top:3px;color:#a4471f;font-weight:800;font-size:calc(12.5px*var(--fs,1)*var(--sk,1))}
