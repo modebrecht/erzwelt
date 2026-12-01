@@ -41,7 +41,7 @@
     axt:[1, 1.5, 2, 2.5, 3], axtKosten:[0, 30],
     // Epoche 2: Mine → Erz, Ofen: Erz + ½ Holz → Kupfer, 9 Kupfer + 1 Zinn → 10 Bronze, Händler: 2 Nahrung → 1 Zinn alle 6 s
     // Jäger: bis .55 Nahrung/s bei 6+ Waldfeldern im Umkreis 2; Wild alle ~35 s, 12 s sichtbar, +8 Nahrung
-    jaeger:.55, jaegerWald:6, wildS:35, wildDa:12, wildNahrung:8,
+    jaeger:.55, jaegerWald:6, wildS:35, wildDa:25, wildNahrung:8,
     mine:.2, ofen:.5, ofenHolz:.5, handelS:6, handelNahrung:2, bronzeAxt:30, bronzeZiel:30,
     // Jahreszeiten (ab der ersten Hütte): 90 s Sommer, 30 s Winter; im Winter braucht das Feuer mehr Holz, das Feld gibt nichts
     sommerS:90, winterS:30, winterWarnS:10,
@@ -972,7 +972,7 @@
       html += `<polygon class="sd-rand" points="${HEX_OBEN}"/></g>`;
     }
     // Zeiger der Anleitung: blinkender Rand und hüpfender Pfeil über den passenden Feldern
-    for (const i of wild ? [...zeiger().felder, wild.i] : zeiger().felder){
+    for (const i of zeiger().felder){   // Wildtiere ohne Pfeil: sie bleiben dafür länger (wildDa)
       const [x, y] = mitte(i);
       oben += `<g class="sd-zeiger" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" pointer-events="none"><polygon class="sd-zeiger-rand" points="${HEX}" fill="none" stroke="#ffd23f" stroke-width="4"/>
         <g class="sd-zeiger-pfeil"><path d="M-5 -36 h10 v9 h6 l-11 12 l-11 -12 h6z" fill="#ffd23f" stroke="#3a2a00" stroke-width="1.6" stroke-linejoin="round"/></g></g>`;
@@ -1541,6 +1541,26 @@
   }
   const erzErreicht = err => [...Array(N).keys()].some(i => typ(i) === "e" && nachbarn(i).some(j => err.has(j)));
   // Frühling: junge Bäume auf leeren Lichtungen am Rand (mind. 3 Felder vom Feuer, neben Wald)
+  /* Holz-Notbremse: Einmal pro Minute prüfen, ob Holz im Lager plus Holz im erreichbaren Wald (auch Wald hinter
+     Wald, aber nicht über Wasser oder Berge) für die nächste Aufgabe reicht. Wenn nicht, wächst im nächsten
+     Frühling doppelt so viel Wald nach – nur für dieses eine Jahr. Niemand soll ohne Holz feststecken. */
+  let holzPruefUhr = 0, waldDoppelt = false, waldDoppeltGewesen = false;
+  function holzImWald(){
+    const z = Z(), ok = new Set(erreicht()), weg = [...ok];
+    let holz = 0;
+    while (weg.length){ const k = weg.pop(); for (const j of nachbarn(k)) if (!ok.has(j) && "wd".includes(typ(j)) && imTal(j)){ ok.add(j); weg.push(j); holz += WERTE.ertrag[typ(j)] || 0; } }
+    return holz;
+  }
+  function holzBedarf(){
+    const id = String(schritte()[aktuellerSchritt()]?.[0] || "");
+    return (WERTE.kosten[id] || (id === "uebersetzen" ? stufe().bruecke : 0)) + 30;   // + Reserve für Feuer und Winter
+  }
+  function holzPruefen(dt){
+    holzPruefUhr += dt;
+    if (holzPruefUhr < 60) return;
+    holzPruefUhr = 0;
+    if (Z().holz + holzImWald() < holzBedarf()) waldDoppelt = true;
+  }
   function nachwachsen(){
     const z = Z();
     // zuerst Lichtungen neben Wald; ist kaum Wald mehr da, bringen Wind und Vögel Samen auch auf freie Lichtungen
@@ -1548,7 +1568,9 @@
     const leer = i => typ(i) === "l" && !geb(i) && !z.liste.includes(i) && abstand(i, START) >= 3;
     const weit = (a, b) => abstand(b, START) - abstand(a, START);
     const mitWald = [...Array(N).keys()].filter(i => leer(i) && nachbarn(i).some(j => "wd".includes(typ(j)))).sort(weit);
-    const soviel = stufe().wald + (hat("niederwald") ? WERTE.niederwaldPlus : 0);
+    const doppelt = waldDoppelt; waldDoppelt = false;
+    const soviel = (stufe().wald + (hat("niederwald") ? WERTE.niederwaldPlus : 0)) * (doppelt ? 2 : 1);
+    if (doppelt) waldDoppeltGewesen = true;
     const samen = mitWald.length >= soviel ? [] : [...Array(N).keys()].filter(i => leer(i) && !mitWald.includes(i) && !nachbarn(i).some(j => geb(j))).sort(weit);
     const orte = [...mitWald, ...samen].slice(0, soviel + 4);
     let n = 0;
@@ -1743,7 +1765,8 @@
       const erstesJahr = z.jahr < WERTE.sommerS + WERTE.winterS;
       if (vorher < grenze && jetzt >= grenze && jetzt < WERTE.sommerS) melden(t(erstesJahr ? "winter-kommt" : "winter-kommt-kurz"), "warn");
       else if (vorher < WERTE.sommerS && jetzt >= WERTE.sommerS){ melden(t("winter-da", {n:Math.max(1, Math.round(feuerProS() * 60))}), "warn"); ton("wind"); }
-      else if (jetzt < vorher) ton("fruehling"), melden(t(nachwachsen() ? (z.jahr < 2 * (WERTE.sommerS + WERTE.winterS) ? "fruehling-wald" : "fruehling-wald-kurz") : "fruehling"), "gut");
+      else if (jetzt < vorher){ ton("fruehling"); waldDoppeltGewesen = false; const n = nachwachsen();
+        melden(t(n ? (waldDoppeltGewesen ? "fruehling-wald-doppelt" : z.jahr < 2 * (WERTE.sommerS + WERTE.winterS) ? "fruehling-wald" : "fruehling-wald-kurz") : "fruehling"), "gut"); }
     }
     // Wachsen
     const gut = z.wasser > 0 && z.nahrung > 0 && z.holz > 0;
@@ -1802,7 +1825,7 @@
     if (ebene.hidden === aktiv){ ebene.hidden = !aktiv; document.body.classList.toggle("siedlung-auf", aktiv); gezeichnet = ""; panelStand = ""; aufgabeStand = ""; lebenStand = ""; }
     if (!aktiv) return;
     if (typeof tempo !== "undefined" && tempo > 0) tempoSetzen(0);
-    if (!besuch && !pausiert()){ schritt(dt); wildZeit(dt); umgebungTon(dt); neuFreischalten(); }
+    if (!besuch && !pausiert()){ schritt(dt); wildZeit(dt); holzPruefen(dt); umgebungTon(dt); neuFreischalten(); }
     if (!pausiert()) voegel(dt);
     alles(); ringeAktualisieren();
     sicherung += dt;
@@ -2675,10 +2698,10 @@
     const z = Z(), err = erreicht();
     return {err, typ:z.typ, geb:z.geb, sicht:heute ? new Set(Array.from({length:N}, (_, k) => k)) : sichtbar(err), epoche:z.epoche, heute, besuch,
       wild, kunde:z.kunde, auswahl, liste:z.liste, arbeit:z.arbeit, winter:istWinter(), leute:z.leute, seed:z.seed, holz:z.holz, holzPlatz:holzPlatz(),
-      sammelbar:i => sammelbar(i, err) && nussBereit(i), kann:i => faellbar(i, err) || baubar(i, err) || minebar(i, err), zeiger:wild ? [...zeiger().felder, wild.i] : zeiger().felder, bohnerz:z.bohnerz || [], upg:z.upg || {}, jahr:jahrLaeuft() ? imJahr() / WERTE.sommerS : -1,
+      sammelbar:i => sammelbar(i, err) && nussBereit(i), kann:i => faellbar(i, err) || baubar(i, err) || minebar(i, err), zeiger:zeiger().felder, bohnerz:z.bohnerz || [], upg:z.upg || {}, jahr:jahrLaeuft() ? imJahr() / WERTE.sommerS : -1,
       ...(() => { const p = personal(); return {besetzt:[...p.besetzt], frei:p.frei}; })()};
   }
-  window.__erzweltSiedlung = {version:VERSION, werte:WERTE, tonErlaubt:() => !!ebene && !ebene.hidden && !besuch && !pausiert(), meldeLog:() => meldeLog.join(" | "), zustand3d, zeiger:() => zeiger(), bauListe:() => bauListe(), bild:i => bild(i), pfahlbau:i => istPfahlbau(i), START, SP, ZE, pruefen, starten, neu, neueKarte, erreicht:() => erreicht(), personal:() => personal(),
+  window.__erzweltSiedlung = {version:VERSION, werte:WERTE, holzNot:() => ({imWald:holzImWald(), bedarf:holzBedarf(), doppelt:waldDoppelt}), holzPruefen, tonErlaubt:() => !!ebene && !ebene.hidden && !besuch && !pausiert(), meldeLog:() => meldeLog.join(" | "), zustand3d, zeiger:() => zeiger(), bauListe:() => bauListe(), bild:i => bild(i), pfahlbau:i => istPfahlbau(i), START, SP, ZE, pruefen, starten, neu, neueKarte, erreicht:() => erreicht(), personal:() => personal(),
     name:() => (S && S.siedlung && S.siedlung.name) || "", vorratSchutz:() => vorratSchutz(), sicht:() => [...sichtbar(erreicht())], nachbarn, abstand, laeuft:() => !!(S && S.siedlung && S.siedlung.aktiv && !S.siedlung.fertig), barren:() => (S.siedlung && S.siedlung.barren) || 0,
     barrenZahlen:n => { const z = S.siedlung; if (!z || (z.barren || 0) < n) return false; z.barren -= n; aufgabeStand = ""; return true; }, upg:UPG,
     schritt:dt => schritt(dt), istWinter:() => istWinter(), stufe:() => stufe(), feuerProS:() => feuerProS(), wildZeigen:(i, art) => { wild = {i, art, rest:WERTE.wildDa}; gezeichnet = ""; }, wild:() => wild, tun, feldTippen, aktuellerSchritt:() => schritte()[aktuellerSchritt()][0], fragen:FRAGEN, START, N};

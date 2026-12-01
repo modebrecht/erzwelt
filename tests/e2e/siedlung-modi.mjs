@@ -312,6 +312,30 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
   await bp.close();
 }
 
+// Holz-Notbremse: Tal kahl, kein Holz → nach der Prüfung (1× pro Minute) wächst im Frühling doppelt so viel Wald
+{
+  const hn = await (await browser.newContext({viewport:{width:360, height:780}, reducedMotion:'reduce'})).newPage();
+  hn.on('pageerror', e => errors.push(String(e)));
+  await hn.goto(process.env.ERZWELT_URL || 'http://127.0.0.1:4173/index.html');
+  await hn.locator('#spielmenue-neu').click();
+  if (await hn.locator('#bilder-intro').isVisible()) await hn.keyboard.press('Escape');
+  await hn.locator('.sd-startwahl').evaluate(d => { d.open = true; }); await hn.locator('.sd-code input').fill('BZ7KQ'); await hn.locator('.sd-code-einloesen').click();
+  await hn.getByRole('button', {name:/Einfach/}).filter({visible:true}).first().click();
+  await hn.waitForFunction(() => !document.getElementById('siedlung')?.hidden);
+  await hn.locator('[data-sd-tun="name-los"]').click();
+  const r = await hn.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung;
+    const genug = A.holzNot(); A.holzPruefen(61); const vorher = A.holzNot().doppelt;
+    for (let k = 0; k < 8; k++){ const e = A.erreicht(); z.typ = [...z.typ].map((c, i) => 'wd'.includes(c) && A.nachbarn(i).some(j => e.has(j)) ? 'l' : c).join(''); }
+    z.holz = 0; A.holzPruefen(61); const not = A.holzNot();
+    const wald = () => [...z.typ].filter(c => 'wd'.includes(c)).length, w0 = wald(), jahr = A.werte.sommerS + A.werte.winterS;
+    z.jahr = Math.ceil((z.jahr || 0) / jahr) * jahr + jahr - .5; z.nahrung = 99; z.wasser = 99; A.schritt(1);
+    return {genug:genug.imWald > 100, vorher, doppelt:not.doppelt, mehr:wald() - w0, danach:A.holzNot().doppelt, log:A.meldeLog()}; });
+  assert.deepEqual([r.genug, r.vorher, r.doppelt, r.danach], [true, false, true, false], JSON.stringify(r).slice(0, 300));
+  assert.ok(r.mehr >= 6, 'doppelt so viel Wald (Einfach: 2 × 3): ' + r.mehr);
+  assert.match(r.log, /doppelt so viele junge Bäume/);
+  await hn.close();
+}
+
 // Neu laden: Dorf ist gespeichert, «Weiter» erscheint (die Prüfung des Dorfs lädt nach spielstaende.js) und führt zurück ins Dorf
 {
   const nl = await (await browser.newContext({viewport:{width:360, height:780}, reducedMotion:'reduce'})).newPage();
