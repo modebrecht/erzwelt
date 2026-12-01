@@ -18,6 +18,7 @@
      tempoVor              sek-b-klarheit.js        Kaufpause endet
      audio                 audio.js                 Bereich «Audio»: Musik, Soundeffekte, Vibration
      landschaft            karten-landschaft.js     Regler «Landschaft», «Meereswellen»
+     fenster               siedlung.js              Regler «Fensteranordnung (Dorf)»: Normal / Kompakt
    Dazu das Ort-Ziel der Aufgabenkarte (__erzweltQuestTeile.ortZiel) und der
    Lieferfluss der Karte (__erzweltKarteTeile.lieferfluss).
    ============================================================ */
@@ -64,6 +65,7 @@
     kern.einst.apply(this, arguments);
     T.audio();
     T.landschaft?.();
+    T.fenster?.();
     T.einstSpielstand();
   };
 

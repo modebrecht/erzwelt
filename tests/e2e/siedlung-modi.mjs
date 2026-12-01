@@ -280,6 +280,32 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
   await wz.close();
 }
 
+// Schul-PC mit 1280×720 (im Browser ~600 px hoch): Spalte links, Karte rechts über die ganze Höhe
+{
+  const bp = await (await browser.newContext({viewport:{width:1280, height:600}, reducedMotion:'reduce'})).newPage();
+  bp.on('pageerror', e => errors.push(String(e)));
+  await bp.goto(process.env.ERZWELT_URL || 'http://127.0.0.1:4173/index.html');
+  await bp.locator('#spielmenue-neu').click();
+  if (await bp.locator('#bilder-intro').isVisible()) await bp.keyboard.press('Escape');
+  await bp.getByRole('button', {name:/Einfach/}).filter({visible:true}).first().click();
+  await bp.waitForFunction(() => !document.getElementById('siedlung')?.hidden);
+  await bp.locator('[data-sd-tun="name-los"]').click();
+  const lage = await bp.evaluate(() => { const r = q => document.querySelector('#siedlung ' + q).getBoundingClientRect(); const a = r('.sd-aufgabe'), b = r('.sd-brett');
+    return {nebeneinander:b.left >= a.right, kartenHoehe:Math.round(b.height), breit:Math.round(b.width)}; });
+  assert.equal(lage.nebeneinander, true, JSON.stringify(lage));
+  assert.ok(lage.kartenHoehe >= 540 && lage.breit >= 800, JSON.stringify(lage));
+  // Einstellung «Fensteranordnung»: Kompakt → kleiner, Tipp zugeklappt; bleibt nach dem Neuladen
+  await bp.locator('#siedlung .sd-einst').click();
+  await bp.locator('#r-fenster').fill('1');
+  await bp.keyboard.press('Escape');
+  const hoch = () => bp.evaluate(() => Math.round(document.querySelector('#siedlung .sd-wert').getBoundingClientRect().height));
+  assert.deepEqual([await bp.evaluate(() => document.body.dataset.fenster), await hoch()], ['kompakt', 32]);
+  await bp.reload();
+  await bp.waitForFunction(() => window.__erzweltSiedlung);
+  assert.equal(await bp.evaluate(() => [document.body.dataset.fenster, JSON.parse(localStorage.getItem('erzwelt_opt')).fenster].join()), 'kompakt,1');
+  await bp.close();
+}
+
 // Neu laden: Dorf ist gespeichert, «Weiter» erscheint (die Prüfung des Dorfs lädt nach spielstaende.js) und führt zurück ins Dorf
 {
   const nl = await (await browser.newContext({viewport:{width:360, height:780}, reducedMotion:'reduce'})).newPage();

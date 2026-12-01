@@ -104,6 +104,26 @@
   };
   const stufe = () => STUFEN[typeof S !== "undefined" && S && S.schwierigkeit] || STUFEN.mittel;
   const t = (k, w) => textVon("siedlung." + k, w);
+  // Einstellung «Fensteranordnung» (gilt in allen Epochen): 0 = Normal, 1 = Kompakt – alles etwas kleiner,
+  // Zusatztexte (Tipp, «Neu», Beschreibung im Feld) zugeklappt; antippen klappt sie auf
+  const fensterStufe = () => (typeof OPT !== "undefined" && OPT.fenster === 1) ? 1 : 0;
+  function fensterAnwenden(){ document.body.dataset.fenster = fensterStufe() ? "kompakt" : "normal"; }
+  fensterAnwenden();
+  (window.__erzweltMeldungenTeile ||= {}).fenster = function(){
+    if (document.getElementById("r-fenster") || typeof regler !== "function") return;
+    const vor = document.getElementById("r-meldungstakt")?.closest(".reglerzeile") || document.getElementById("lieferanzeige")?.closest(".reglerzeile");
+    if (!vor) return;
+    const f = fensterStufe();
+    vor.insertAdjacentHTML("afterend", regler("fenster", t("fenster.titel"), t("fenster.hilfe"), 0, 1, 1, f, t("fenster." + f)));
+  };
+  document.addEventListener("input", e => {
+    const r = e.target.closest?.('[data-regler="fenster"]');
+    if (!r) return;
+    OPT.fenster = +r.value;
+    const w = document.getElementById("w-fenster"); if (w) w.textContent = t("fenster." + OPT.fenster);
+    fensterAnwenden();
+    if (typeof optSpeichern === "function") optSpeichern();
+  });
   const zahl = n => Math.floor(n).toLocaleString("de-CH");
 
   /* ---------- Karte ----------
@@ -869,6 +889,10 @@
       <section class="sd-panel"></section>
       <div class="sd-zeitsprung" hidden></div>`;
     document.getElementById("spiel").append(ebene);
+    // Quer: Meldung in die Spalte links (unter die Aufgabe), hochkant: oben über der Karte
+    const quer = matchMedia("(min-width:640px) and (min-aspect-ratio:5/4)");
+    const meldungPlatz = () => { const m = ebene.querySelector(".sd-meldung"); if (quer.matches) ebene.querySelector(".sd-aufgabe").after(m); else ebene.querySelector(".sd-brett").prepend(m); };
+    meldungPlatz(); quer.addEventListener?.("change", meldungPlatz);
     const einst = ebene.querySelector(".sd-einst");
     einst.innerHTML = typeof IK !== "undefined" ? IK.zahnrad : "⚙";
     einst.addEventListener("click", () => document.getElementById("einstauf")?.click());
@@ -889,6 +913,9 @@
     ebene.addEventListener("click", e => {
       const b = e.target.closest("[data-sd-tun]");
       if (b && !b.disabled) tun(b.dataset.sdTun, b.dataset.wert);
+      // Kompakt: Aufgabe und Feld-Info antippen klappt die Zusatztexte auf und wieder zu
+      const klapp = !b && document.body.dataset.fenster === "kompakt" && !e.target.closest("button, a, input, [data-geschichte]") && e.target.closest(".sd-aufgabe, .sd-panel");
+      if (klapp) klapp.classList.toggle("sd-offen");
     });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && !ebene.querySelector(".sd-verlauf").hidden) verlaufZeigen(false); });
     return ebene;
@@ -1164,7 +1191,8 @@
     const grund = wachsGrund();
     const wachs = `<p class="sd-klein sd-wachs-info${grund ? " stopp" : ""}">${grund ? t(grund) : t("naechste-person", {s:Math.max(1, Math.ceil(stufe().wachsenS - z.wachsen))})}</p>`;
     const ueber = z.nahrung > vorratSchutz() + 1;
-    return `<p class="sd-check-titel">${t("check-titel")}</p><div class="sd-checks">${kachel("wasser", z.wasser > 0, t("check.wasser"))}${kachel("nahrung", z.nahrung > 0, t("check.nahrung"))}${kachel("holz", z.holz > 0, t("check.holz"))}${kachel("leute", !voll, voll ? t("check.voll") : t("check.platz", {n:platz() - z.leute}))}</div>
+    const alleOk = z.wasser > 0 && z.nahrung > 0 && z.holz > 0 && !voll;   // alles da: kleine Zeile statt Kacheln (mehr Platz für die Karte)
+    return `<p class="sd-check-titel">${t("check-titel")}</p><div class="sd-checks${alleOk ? " alle-ok" : ""}">${kachel("wasser", z.wasser > 0, t("check.wasser"))}${kachel("nahrung", z.nahrung > 0, t("check.nahrung"))}${kachel("holz", z.holz > 0, t("check.holz"))}${kachel("leute", !voll, voll ? t("check.voll") : t("check.platz", {n:platz() - z.leute}))}</div>
       ${zeigen ? wachs : ""}${ueber ? `<p class="sd-klein sd-vorrat stopp">${t("vorrat-verdirbt", {schutz:vorratSchutz()})}</p>` : ""}
       <p class="sd-klein">${p.frei > 0 || !p.stellen ? t("arbeiter", {besetzt:Math.min(z.leute, p.stellen), frei:p.frei}) : t("ohne-arbeiter")} · ${t("werkzeug", {axt:t("axt." + z.axt), faktor:String(axtFaktor()).replace(".", ",")})}</p>`;
   }
@@ -2265,15 +2293,15 @@
     .sd-kopf{display:flex;align-items:center;gap:6px}
     .sd-werte{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
     .sd-wert{display:flex;align-items:center;justify-content:center;gap:4px;min-height:40px;border-radius:12px;background:#0b3648cc;border:1px solid #ffffff26;
-      font-family:"Baloo 2",sans-serif;font-weight:800;font-size:calc(15px*var(--fs,1));font-variant-numeric:tabular-nums}
+      font-family:"Baloo 2",sans-serif;font-weight:800;font-size:calc(15px*var(--fs,1)*var(--sk,1));font-variant-numeric:tabular-nums}
     .sd-wert svg{width:22px;height:22px;flex:none}
     .sd-wert.leer{background:#8f2c26e6;border-color:#ffb4ad;animation:sdPuls 1.2s ease-in-out infinite}
     @keyframes sdPuls{50%{transform:scale(1.04)}}
     .sd-einst{width:44px;height:44px;flex:none;border-radius:12px;border:1px solid #ffffff26;background:#0b3648cc;color:#fff;display:grid;place-items:center}
     .sd-einst svg{width:22px;height:22px}
     .sd-aufgabe{background:var(--papier,#fffaf0);color:#192f36;border-radius:16px;padding:9px 12px;box-shadow:0 4px 12px #0004}
-    .sd-aufgabe small{display:block;font-weight:800;color:#7a6a55;font-size:calc(12px*var(--fs,1))}
-    .sd-aufgabe p{margin:2px 0 0;font-weight:700;line-height:1.35;font-size:calc(14.5px*var(--fs,1))}
+    .sd-aufgabe small{display:block;font-weight:800;color:#7a6a55;font-size:calc(12px*var(--fs,1)*var(--sk,1))}
+    .sd-aufgabe p{margin:2px 0 0;font-weight:700;line-height:1.35;font-size:calc(14.5px*var(--fs,1)*var(--sk,1))}
     .sd-aufgabe .sd-knopf{margin-top:8px}
     .sd-brett{position:relative;flex:1;min-height:0;display:grid;place-items:center;overflow:hidden}
     .sd-brett > svg{width:100%;height:100%;max-height:100%;overflow:hidden;touch-action:manipulation}
@@ -2298,19 +2326,19 @@
     body[data-anim="0"] .sd-flamme,body[data-anim="0"] .sd-wild{animation:none}
     @media(prefers-reduced-motion:reduce){.sd-flamme,.sd-wert.leer{animation:none}}
     .sd-panel{position:relative;background:var(--papier,#fffaf0);color:#192f36;border-radius:16px;padding:10px 12px;min-height:92px;box-shadow:0 4px 12px #0004}
-    .sd-panel h3{margin:0 34px 6px 0;font-family:"Baloo 2",sans-serif;font-size:calc(16px*var(--fs,1));line-height:1.2}
-    .sd-panel p{margin:0 0 6px;font-weight:700;font-size:calc(14px*var(--fs,1));line-height:1.35}
-    .sd-panel .sd-klein{font-size:calc(12.5px*var(--fs,1));color:#5f5547}
+    .sd-panel h3{margin:0 34px 6px 0;font-family:"Baloo 2",sans-serif;font-size:calc(16px*var(--fs,1)*var(--sk,1));line-height:1.2}
+    .sd-panel p{margin:0 0 6px;font-weight:700;font-size:calc(14px*var(--fs,1)*var(--sk,1));line-height:1.35}
+    .sd-panel .sd-klein{font-size:calc(12.5px*var(--fs,1)*var(--sk,1));color:#5f5547}
     .sd-panel .sd-warn{color:#a3322a}
     .sd-zu{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:10px;border:0;background:#00000010;font-size:22px;line-height:1;color:#192f36}
     .sd-knopf{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:12px;border:0;background:#f5b73d;color:#3d2a00;
-      font:800 calc(14.5px*var(--fs,1))/1.2 "Baloo 2",sans-serif;box-shadow:0 3px 0 #b8841f}
+      font:800 calc(14.5px*var(--fs,1)*var(--sk,1))/1.2 "Baloo 2",sans-serif;box-shadow:0 3px 0 #b8841f}
     .sd-knopf.zweit{background:#ece5d6;color:#4f4437;box-shadow:0 3px 0 #cbbfa6}
     .sd-knopf:disabled{opacity:.5}
     .sd-bauen{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
     .sd-bauen.viele .sd-bau{min-height:70px;padding:4px 1px}
     .sd-bauen.viele .sd-bau svg{width:30px;height:30px}
-    .sd-bauen.viele .sd-bau b{font-size:calc(11.5px*var(--fs,1))}
+    .sd-bauen.viele .sd-bau b{font-size:calc(11.5px*var(--fs,1)*var(--sk,1))}
     .sd-metall{flex:none;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
     .sd-panel .sd-ertrag{color:#1d5a30}
     .sd-leute{position:relative;overflow:hidden}
@@ -2333,26 +2361,26 @@
     .sd-namen button[aria-checked="true"]{border-color:#f5b73d;background:#fff6dc;box-shadow:0 0 0 2px #f5b73d55}
     .sd-namen .sd-eigen{grid-column:1/-1;border-style:dashed}
     .sd-name input[hidden]{display:none}
-    .sd-name input{width:100%;box-sizing:border-box;margin:4px 0 12px;padding:12px;border-radius:12px;border:2px solid #e3d7bf;font:inherit;font-size:calc(18px*var(--fs,1));font-weight:800;text-align:center;color:#192f36;background:#fff}
+    .sd-name input{width:100%;box-sizing:border-box;margin:4px 0 12px;padding:12px;border-radius:12px;border:2px solid #e3d7bf;font:inherit;font-size:calc(18px*var(--fs,1)*var(--sk,1));font-weight:800;text-align:center;color:#192f36;background:#fff}
     .sd-name input:focus{outline:none;border-color:#f5b73d;box-shadow:0 0 0 3px #f5b73d55}
-    .sd-abbau{display:block;margin:8px 0 0 auto;min-height:36px;padding:6px 12px;border-radius:10px;border:1.5px solid #d8cbb2;background:#fff;color:#6b5a44;font:inherit;font-size:calc(12.5px*var(--fs,1));font-weight:800}
+    .sd-abbau{display:block;margin:8px 0 0 auto;min-height:36px;padding:6px 12px;border-radius:10px;border:1.5px solid #d8cbb2;background:#fff;color:#6b5a44;font:inherit;font-size:calc(12.5px*var(--fs,1)*var(--sk,1));font-weight:800}
     .sd-abbau.frage{border-color:#c0473d;background:#fdece7;color:#8a3b28}
     .sd-panel .sd-hat{color:#8a5a0c;font-weight:800}
     .sd-upg{display:flex;align-items:center;gap:8px;margin-top:6px;padding:8px;border-radius:12px;background:#fff3d6;border:1px solid #f0d79a}
     .sd-upg > div{flex:1;min-width:0;display:grid;gap:1px}
-    .sd-upg b{font-size:calc(13.5px*var(--fs,1));line-height:1.25}
-    .sd-upg small{font-size:calc(12px*var(--fs,1));line-height:1.3;color:#5f5547;font-weight:600}
+    .sd-upg b{font-size:calc(13.5px*var(--fs,1)*var(--sk,1));line-height:1.25}
+    .sd-upg small{font-size:calc(12px*var(--fs,1)*var(--sk,1));line-height:1.3;color:#5f5547;font-weight:600}
     .sd-upg small.sd-upg-wirkung{color:#1d5a30;font-weight:800}
-    .sd-upg .sd-knopf{flex:none;width:auto;margin:0;padding:8px 10px;font-size:calc(13px*var(--fs,1));white-space:nowrap}
-    .sd-metall .sd-wert{min-height:32px;font-size:calc(13.5px*var(--fs,1))}
+    .sd-upg .sd-knopf{flex:none;width:auto;margin:0;padding:8px 10px;font-size:calc(13px*var(--fs,1)*var(--sk,1));white-space:nowrap}
+    .sd-metall .sd-wert{min-height:32px;font-size:calc(13.5px*var(--fs,1)*var(--sk,1))}
     .sd-metall .sd-wert svg{width:20px;height:20px}
     .sd-glut{animation:sdGlut 1.4s ease-in-out infinite}
     @keyframes sdGlut{50%{opacity:.55}}
     .sd-panel:empty{display:none}
     .sd-wert[role=button]{cursor:pointer}
     .sd-bau{position:relative}
-    .sd-bau .sd-wozu{font-size:calc(11px*var(--fs,1));font-weight:700;color:#5f5547;line-height:1.15}
-    .sd-bau .sd-neu{position:absolute;top:-7px;right:-4px;font-style:normal;font-weight:900;font-size:calc(10.5px*var(--fs,1));background:#e2553f;color:#fff;border-radius:8px;padding:1px 6px;box-shadow:0 2px 4px #0004}
+    .sd-bau .sd-wozu{font-size:calc(11px*var(--fs,1)*var(--sk,1));font-weight:700;color:#5f5547;line-height:1.15}
+    .sd-bau .sd-neu{position:absolute;top:-7px;right:-4px;font-style:normal;font-weight:900;font-size:calc(10.5px*var(--fs,1)*var(--sk,1));background:#e2553f;color:#fff;border-radius:8px;padding:1px 6px;box-shadow:0 2px 4px #0004}
     .sd-bau.sd-zeig:not(:disabled),.sd-aufgabe .sd-knopf:not(:disabled):not([data-sd-tun="besuch-ende"]){animation:sd-knopf-puls 1.2s ease-in-out infinite;animation-play-state:var(--bewegung,running)}
     .sd-bau.sd-zeig:not(:disabled){border-color:#f5b73d;background:#fff6dc}
     @keyframes sd-knopf-puls{0%,100%{box-shadow:0 0 0 0 #ffd23fcc}50%{box-shadow:0 0 0 7px #ffd23f00}}
@@ -2362,66 +2390,71 @@
     @keyframes sd-zeig-hops{from{transform:translateY(-5px)}to{transform:translateY(0)}}
     .sd-bau{display:grid;justify-items:center;gap:1px;padding:6px 2px;border-radius:12px;border:2px solid #e3d7bf;background:#fff;color:#192f36;font:inherit;min-height:84px}
     .sd-bau svg{width:36px;height:36px}
-    .sd-bau b{font-size:calc(12.5px*var(--fs,1));line-height:1.1}
-    .sd-bau small{font-size:calc(11px*var(--fs,1));font-weight:700;color:#7a6a55;line-height:1.1;text-align:center}
+    .sd-bau b{font-size:calc(12.5px*var(--fs,1)*var(--sk,1));line-height:1.1}
+    .sd-bau small{font-size:calc(11px*var(--fs,1)*var(--sk,1));font-weight:700;color:#7a6a55;line-height:1.1;text-align:center}
     .sd-neu-info{display:block;margin-top:3px;font-weight:700;color:#5f5547}
-    .sd-neu-info .sd-neu{position:static;display:inline-block;font-style:normal;font-weight:900;font-size:calc(10.5px*var(--fs,1));background:#e2553f;color:#fff;border-radius:8px;padding:0 6px;vertical-align:1px}
+    .sd-neu-info .sd-neu{position:static;display:inline-block;font-style:normal;font-weight:900;font-size:calc(10.5px*var(--fs,1)*var(--sk,1));background:#e2553f;color:#fff;border-radius:8px;padding:0 6px;vertical-align:1px}
     .sd-preise{display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:center;vertical-align:middle}
     .sd-preis{display:inline-flex;align-items:center;gap:2px;margin-top:2px;padding:1px 7px 1px 2px;border-radius:999px;background:#d9472f;color:#fff;
-      font-weight:900;font-size:calc(12px*var(--fs,1));line-height:1.25;white-space:nowrap;box-shadow:0 1px 0 #9c2a17;vertical-align:middle}
+      font-weight:900;font-size:calc(12px*var(--fs,1)*var(--sk,1));line-height:1.25;white-space:nowrap;box-shadow:0 1px 0 #9c2a17;vertical-align:middle}
     .sd-preis svg,.sd-bau .sd-preis svg,.sd-bauen.viele .sd-bau .sd-preis svg{width:17px;height:17px;padding:1px;border-radius:50%;background:#fff4e2;flex:none}
     .sd-preis.sd-plus-preis{background:#2f9e5e;box-shadow:0 1px 0 #1d6b3d}
-    .sd-knopf .sd-preis{font-size:calc(13px*var(--fs,1));margin:0 0 0 4px}
+    .sd-knopf .sd-preis{font-size:calc(13px*var(--fs,1)*var(--sk,1));margin:0 0 0 4px}
     .sd-knopf:disabled .sd-preis,.sd-bau:disabled .sd-preis{background:#b0786c;box-shadow:none}
     .sd-bau:disabled{opacity:.55}
     .sd-meldung{position:absolute;left:4px;right:4px;top:4px;z-index:3;padding:9px 12px;border-radius:12px;
-      background:#0b3648f2;color:#fff;font-weight:700;border-left:5px solid #f5b73d;box-shadow:0 4px 12px #0005;font-size:calc(14px*var(--fs,1))}
+      background:#0b3648f2;color:#fff;font-weight:700;border-left:5px solid #f5b73d;box-shadow:0 4px 12px #0005;font-size:calc(14px*var(--fs,1)*var(--sk,1))}
     .sd-meldung.gut{border-left-color:#2fbe7e}
     .sd-meldung{cursor:pointer;pointer-events:auto}
     .sd-verlauf-knopf{margin-left:auto;pointer-events:auto;display:flex;align-items:center;gap:4px;min-height:30px;padding:0 10px 0 8px;border:0;border-radius:999px;
-      background:#0b231bcc;color:#fff;font:inherit;font-weight:800;font-size:calc(12px*var(--fs,1))}
+      background:#0b231bcc;color:#fff;font:inherit;font-weight:800;font-size:calc(12px*var(--fs,1)*var(--sk,1))}
     .sd-verlauf-knopf svg{width:15px;height:15px}
     .sd-verlauf-knopf ~ .sd-grafik{margin-left:0!important}
     .sd-verlauf{position:absolute;left:6px;right:6px;top:6px;bottom:50px;z-index:6;display:flex;flex-direction:column;border-radius:14px;background:#fffaf0;color:#192f36;box-shadow:0 6px 24px #0007;overflow:hidden}
     .sd-verlauf[hidden]{display:none}
     .sd-verlauf-kopf{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 6px 12px;border-bottom:1px solid #eadfca}
-    .sd-verlauf-kopf h3{margin:0;font-size:calc(16px*var(--fs,1))}
+    .sd-verlauf-kopf h3{margin:0;font-size:calc(16px*var(--fs,1)*var(--sk,1))}
     .sd-verlauf-kopf .sd-zu{position:static}
     .sd-verlauf ol{list-style:none;margin:0;padding:6px 10px 10px;overflow-y:auto;display:grid;gap:6px}
-    .sd-verlauf li{padding:6px 9px;border-radius:9px;background:#fff;border-left:4px solid #f5b73d;font-weight:700;font-size:calc(13.5px*var(--fs,1));line-height:1.3}
+    .sd-verlauf li{padding:6px 9px;border-radius:9px;background:#fff;border-left:4px solid #f5b73d;font-weight:700;font-size:calc(13.5px*var(--fs,1)*var(--sk,1));line-height:1.3}
     .sd-verlauf li.gut{border-left-color:#2fbe7e}
     .sd-verlauf li.warn{border-left-color:#e2553f}
-    .sd-verlauf li small{display:block;font-weight:700;color:#7a6a55;font-size:calc(11px*var(--fs,1))}
+    .sd-verlauf li small{display:block;font-weight:700;color:#7a6a55;font-size:calc(11px*var(--fs,1)*var(--sk,1))}
     .sd-verlauf > p{padding:12px}
     .sd-meldung.gut{top:auto;bottom:46px;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);border-left:0;border-radius:999px;
       padding:7px 14px 7px 10px;background:#fffaf0f2;color:#1d5a30;box-shadow:0 4px 14px #0004;display:flex;align-items:center;gap:6px;animation:sd-toast .35s ease-out}
     .sd-meldung.warn{background:#7d2620f2;border-left-color:#ffb4ad}
     @keyframes sd-toast{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
-    .sd-check-titel{margin:2px 0 4px!important;font-size:calc(12px*var(--fs,1))!important;color:#5f5547}
+    .sd-check-titel{margin:2px 0 4px!important;font-size:calc(12px*var(--fs,1)*var(--sk,1))!important;color:#5f5547}
     .sd-checks{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:6px}
     .sd-check{display:grid;justify-items:center;gap:0;padding:5px 2px 4px;border-radius:10px;background:#e3f2e6;border:1.5px solid #9fd3ab;position:relative}
     .sd-check svg{width:20px;height:20px}
     .sd-check b{position:absolute;top:-6px;right:-4px;width:17px;height:17px;border-radius:50%;background:#2fbe7e;color:#fff;font-size:11px;line-height:17px;text-align:center}
-    .sd-check small{font-size:calc(10.5px*var(--fs,1));font-weight:800;color:#1d5a30;text-align:center;line-height:1.15}
+    .sd-check small{font-size:calc(10.5px*var(--fs,1)*var(--sk,1));font-weight:800;color:#1d5a30;text-align:center;line-height:1.15}
     .sd-check.nein{background:#fbe6e3;border-color:#eaa69e}
+    .sd-checks.alle-ok{display:flex;flex-wrap:wrap;gap:4px}
+    .sd-checks.alle-ok .sd-check{display:inline-flex;align-items:center;gap:3px;padding:2px 8px 2px 3px;border-radius:999px}
+    .sd-checks.alle-ok .sd-check svg{width:14px;height:14px}
+    .sd-checks.alle-ok .sd-check b{position:static;width:14px;height:14px;line-height:14px;font-size:9px}
+    .sd-checks.alle-ok .sd-check small br{display:none}
     .sd-check.nein b{background:#d2483f}
     .sd-check.nein small{color:#a3322a}
     .sd-feuer-info{margin-top:4px!important}.sd-meldung.warn{border-left-color:#e0504a}
     .sd-zeitsprung{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:#06202ef2}
     .sd-zr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;overflow:hidden;
       background:linear-gradient(160deg,color-mix(in srgb,var(--zr-a) calc((1 - var(--zr-t,0)) * 100%),var(--zr-b)),#06202e);animation:sdZeit .5s ease-out both}
-    .sd-zr-titel{font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#f5b73d;font-size:calc(13px*var(--fs,1))}
+    .sd-zr-titel{font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#f5b73d;font-size:calc(13px*var(--fs,1)*var(--sk,1))}
     .sd-zr-jahr{font:800 clamp(38px,12vw,64px)/1 "Baloo 2",sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 4px 22px #0008;min-height:1.1em}
     .sd-zr-strahl{position:relative;width:min(94%,620px);height:190px;margin-top:8px}
     .sd-zr-linie,.sd-zr-fuell{position:absolute;left:13%;top:50%;height:4px;border-radius:2px;transform:translateY(-50%)}
     .sd-zr-linie{right:13%;background:#ffffff33}
-    .sd-zr-alter{font-weight:800;font-size:calc(15px*var(--fs,1));color:#e8eef0;opacity:.85;min-height:1.2em}
+    .sd-zr-alter{font-weight:800;font-size:calc(15px*var(--fs,1)*var(--sk,1));color:#e8eef0;opacity:.85;min-height:1.2em}
     .sd-zr-fuell{width:0;background:linear-gradient(90deg,#cc7a45,#f5b73d);box-shadow:0 0 12px #f5b73d99}
     .sd-zr-station{position:absolute;top:50%;width:0;display:flex;flex-direction:column;align-items:center;opacity:.35;transition:opacity .3s}
     .sd-zr-station svg{width:30px;height:30px;padding:5px;border-radius:50%;background:#0b3648;border:2px solid #ffffff55;transform:translate(0,-50%);flex:none;transition:transform .35s cubic-bezier(.3,1.6,.5,1),border-color .3s,background .3s}
     .sd-zr-station em,.sd-zr-station small{position:absolute;white-space:nowrap;font-style:normal;text-align:center;transform:translateX(0)}
-    .sd-zr-station em{bottom:calc(50% + 26px);font-weight:800;font-size:calc(11.5px*var(--fs,1));color:#f5b73d}
-    .sd-zr-station small{bottom:calc(50% + 42px);font-weight:700;font-size:calc(11px*var(--fs,1));color:#e8eef0;max-width:110px;white-space:normal;line-height:1.15}
+    .sd-zr-station em{bottom:calc(50% + 26px);font-weight:800;font-size:calc(11.5px*var(--fs,1)*var(--sk,1));color:#f5b73d}
+    .sd-zr-station small{bottom:calc(50% + 42px);font-weight:700;font-size:calc(11px*var(--fs,1)*var(--sk,1));color:#e8eef0;max-width:110px;white-space:normal;line-height:1.15}
     .sd-zr-station.unten em{bottom:auto;top:calc(50% + 24px)}
     .sd-zr-station.unten small{bottom:auto;top:calc(50% + 40px)}
     .sd-zr-station > *:not(svg){left:50%;transform:translateX(-50%)}
@@ -2430,7 +2463,7 @@
     .sd-zr-station.da svg{transform:translate(-50%,-50%) scale(1.25);background:#fffaf0;border-color:#f5b73d}
     .sd-zr-du{position:absolute;top:50%;width:0}
     .sd-zr-du i{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;background:#fff6dc;box-shadow:0 0 0 5px #f5b73d88,0 0 24px 8px #f5b73daa;animation:sdZrPuls 1s ease-in-out infinite}
-    .sd-zr-du small{position:absolute;top:66px;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:800;font-size:calc(11px*var(--fs,1));background:#f5b73d;color:#3d2a00;border-radius:999px;padding:1px 8px}
+    .sd-zr-du small{position:absolute;top:66px;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:800;font-size:calc(11px*var(--fs,1)*var(--sk,1));background:#f5b73d;color:#3d2a00;border-radius:999px;padding:1px 8px}
     @keyframes sdZrPuls{50%{box-shadow:0 0 0 9px #f5b73d44,0 0 30px 12px #f5b73dcc}}
     .sd-zr.angekommen .sd-zr-jahr{animation:sdZrAnkunft .6s ease-out}
     @keyframes sdZrAnkunft{40%{transform:scale(1.15);color:#f5b73d}}
@@ -2452,7 +2485,7 @@
     .sd-zs-karte p.sd-vergleich{text-align:left}
     .sd-zs-karte p.sd-hort{display:flex;gap:8px;align-items:center;text-align:left;background:#fff3d6;border-radius:12px;padding:8px 10px}
     .sd-zs-karte p.sd-hort svg{width:30px;height:30px;flex:none}
-    .sd-frage h2{font-size:calc(19px*var(--fs,1));line-height:1.25}
+    .sd-frage h2{font-size:calc(19px*var(--fs,1)*var(--sk,1));line-height:1.25}
     .sd-wahl{display:grid;gap:8px;margin:12px 0 10px}
     .sd-wahl button{min-height:48px;padding:10px 12px;border-radius:14px;border:2px solid #e3d7bf;background:#fff;color:#192f36;font:inherit;font-weight:700;text-align:left;line-height:1.3}
     .sd-wahl button.falsch{border-color:#e07a5f;background:#fdece7;color:#8a3b28;text-decoration:line-through}
@@ -2463,7 +2496,7 @@
     /* Untere Leiste auf dem Brett: Jahreszeit · Dorfname/Zeit · Schalter 2D/3D (rechts, aus dorf-3d.js) */
     .sd-leiste{position:absolute;left:8px;right:8px;bottom:8px;z-index:4;display:flex;align-items:center;gap:6px;pointer-events:none}
     .sd-leiste > *{flex:none}
-    .sd-jahreszeit{display:flex;align-items:center;gap:4px;padding:3px 9px 3px 5px;border-radius:999px;background:#0b231bcc;color:#fff;font-size:calc(12px*var(--fs,1));font-weight:700;pointer-events:none}
+    .sd-jahreszeit{display:flex;align-items:center;gap:4px;padding:3px 9px 3px 5px;border-radius:999px;background:#0b231bcc;color:#fff;font-size:calc(12px*var(--fs,1)*var(--sk,1));font-weight:700;pointer-events:none}
     .sd-jahreszeit[hidden]{display:none}
     .sd-meldung[hidden]{display:none!important}
     .sd-jahreszeit svg{width:18px;height:18px}
@@ -2471,44 +2504,97 @@
     /* Kompaktes HUD: oben eine schlanke Leiste, unten eine Bauleiste – möglichst viel Karte */
     #siedlung{gap:6px}
     .sd-werte{gap:4px}
-    .sd-wert{min-height:34px;border-radius:10px;gap:3px;background:#0b3648b8;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-size:calc(14px*var(--fs,1));box-shadow:0 2px 6px #0003}
+    .sd-wert{min-height:34px;border-radius:10px;gap:3px;background:#0b3648b8;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-size:calc(14px*var(--fs,1)*var(--sk,1));box-shadow:0 2px 6px #0003}
     .sd-wert svg{width:18px;height:18px}
     .sd-einst{width:36px;height:36px;border-radius:10px;background:#0b3648b8}
     .sd-einst svg{width:19px;height:19px}
     .sd-aufgabe{padding:6px 10px 6px 6px;border-radius:14px;box-shadow:0 3px 10px #0003}
     .sd-auf{display:flex;align-items:center;gap:8px}
-    .sd-auf-nr{flex:none;min-width:36px;height:26px;padding:0 6px;border-radius:13px;background:#f5b73d;color:#3d2a00;display:grid;place-items:center;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:calc(12.5px*var(--fs,1));font-variant-numeric:tabular-nums}
-    .sd-aufgabe .sd-auf p{margin:0;font-weight:700;line-height:1.3;font-size:calc(13.5px*var(--fs,1))}
-    .sd-aufgabe .sd-tipp{display:block;margin-top:3px;color:#1f6b46;font-weight:800;font-size:calc(12.5px*var(--fs,1))}
-    .sd-aufgabe .sd-grund{display:block;margin-top:3px;color:#a4471f;font-weight:800;font-size:calc(12.5px*var(--fs,1))}
-    .sd-aufgabe .sd-knopf{margin:6px 0 0 44px;min-height:36px;padding:6px 14px;font-size:calc(13.5px*var(--fs,1))}
-    .sd-ort{flex:0 1 auto!important;min-width:0;display:block;line-height:22px;padding:2px 10px;border-radius:999px;background:#0b231bcc;color:#fff;font-size:calc(11.5px*var(--fs,1));font-weight:700;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .sd-auf-nr{flex:none;min-width:36px;height:26px;padding:0 6px;border-radius:13px;background:#f5b73d;color:#3d2a00;display:grid;place-items:center;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:calc(12.5px*var(--fs,1)*var(--sk,1));font-variant-numeric:tabular-nums}
+    .sd-aufgabe .sd-auf p{margin:0;font-weight:700;line-height:1.3;font-size:calc(13.5px*var(--fs,1)*var(--sk,1))}
+    .sd-aufgabe .sd-tipp{display:block;margin-top:3px;color:#1f6b46;font-weight:800;font-size:calc(12.5px*var(--fs,1)*var(--sk,1))}
+    .sd-aufgabe .sd-grund{display:block;margin-top:3px;color:#a4471f;font-weight:800;font-size:calc(12.5px*var(--fs,1)*var(--sk,1))}
+    .sd-aufgabe .sd-knopf{margin:6px 0 0 44px;min-height:36px;padding:6px 14px;font-size:calc(13.5px*var(--fs,1)*var(--sk,1))}
+    .sd-ort{flex:0 1 auto!important;min-width:0;display:block;line-height:22px;padding:2px 10px;border-radius:999px;background:#0b231bcc;color:#fff;font-size:calc(11.5px*var(--fs,1)*var(--sk,1));font-weight:700;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .sd-ort:empty{display:none!important}
     @media (max-width:380px){ .sd-ort-zeit{display:none} }
     .sd-plus{position:fixed;z-index:9000;display:flex;align-items:center;gap:3px;padding:3px 9px 3px 5px;border-radius:999px;background:#fffaf0;color:#1d5a30;
-      font-family:"Baloo 2",sans-serif;font-weight:800;font-size:calc(15px*var(--fs,1));box-shadow:0 3px 10px #0005;pointer-events:none;white-space:nowrap}
+      font-family:"Baloo 2",sans-serif;font-weight:800;font-size:calc(15px*var(--fs,1)*var(--sk,1));box-shadow:0 3px 10px #0005;pointer-events:none;white-space:nowrap}
     .sd-plus svg{width:20px;height:20px}
     .sd-ort .sd-dorfname{color:#ffd98a}
     .sd-panel{padding:8px 10px;min-height:0;border-radius:14px;max-height:44vh;overflow-y:auto;box-shadow:0 -2px 12px #0003}
-    .sd-panel h3{margin:0 34px 4px 0;font-size:calc(14.5px*var(--fs,1))}
-    .sd-panel p{font-size:calc(13.5px*var(--fs,1));margin-bottom:5px}
+    .sd-panel h3{margin:0 34px 4px 0;font-size:calc(14.5px*var(--fs,1)*var(--sk,1))}
+    .sd-panel p{font-size:calc(13.5px*var(--fs,1)*var(--sk,1));margin-bottom:5px}
     .sd-zu{top:4px;right:4px;width:30px;height:30px;font-size:19px}
     .sd-bauen,.sd-bauen.viele{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 2px 2px;margin:0 -2px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
     .sd-bauen::-webkit-scrollbar{display:none}
     .sd-bau,.sd-bauen.viele .sd-bau{flex:0 0 74px;min-height:0;padding:5px 3px 4px;gap:0;border-radius:11px;scroll-snap-align:start}
     .sd-bau svg,.sd-bauen.viele .sd-bau svg{width:30px;height:30px}
-    .sd-bau b,.sd-bauen.viele .sd-bau b{font-size:calc(11.5px*var(--fs,1));line-height:1.15;text-align:center}
-    .sd-bau .sd-wozu{font-size:calc(10px*var(--fs,1));text-align:center}
-    .sd-bau small{font-size:calc(10.5px*var(--fs,1))}
+    .sd-bau b,.sd-bauen.viele .sd-bau b{font-size:calc(11.5px*var(--fs,1)*var(--sk,1));line-height:1.15;text-align:center}
+    .sd-bau .sd-wozu{font-size:calc(10px*var(--fs,1)*var(--sk,1));text-align:center}
+    .sd-bau small{font-size:calc(10.5px*var(--fs,1)*var(--sk,1))}
     .sd-bau:disabled small{color:#a3322a}
-    .sd-bau .sd-neu{top:-5px;right:-2px;font-size:calc(9.5px*var(--fs,1));padding:0 5px}
-    .sd-meldung{padding:7px 10px;border-radius:11px;font-size:calc(13.5px*var(--fs,1))}
+    .sd-bau .sd-neu{top:-5px;right:-2px;font-size:calc(9.5px*var(--fs,1)*var(--sk,1));padding:0 5px}
+    .sd-meldung{padding:7px 10px;border-radius:11px;font-size:calc(13.5px*var(--fs,1)*var(--sk,1))}
     /* Nie zu viel Text über der Karte: Aufgabe, Meldung und Panel haben eine Höchsthöhe und scrollen sonst */
     .sd-aufgabe{max-height:min(30vh,230px);overflow-y:auto;padding-bottom:0;border-bottom:6px solid transparent;overscroll-behavior:contain;scrollbar-width:thin}
     #siedlung.sd-gewaehlt .sd-aufgabe{max-height:min(19vh,150px)}
     #siedlung.sd-gewaehlt .sd-aufgabe .sd-neu-info{display:none}
     .sd-meldung{line-height:1.35;box-sizing:content-box;max-height:calc(3 * 1.35em);padding-bottom:0;border-bottom:7px solid transparent;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
     .sd-panel{max-height:34vh}
+    /* Quer (Schul-PC mit 1280×720 → im Browser ~600 px hoch, Handy quer, Breitbild): Spalte links mit Zählern,
+       Aufgabe, Meldung und Feld-Info, rechts die Karte über die ganze Höhe – sonst bleibt für die Karte kaum Platz */
+    @media (min-width:640px) and (min-aspect-ratio:5/4){
+      #siedlung{display:grid;grid-template-columns:minmax(250px,min(32vw,380px)) minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr);column-gap:12px;row-gap:8px}
+      #siedlung > *:not(.sd-zeitsprung){max-width:none;margin:0}
+      #siedlung > .sd-kopf{grid-column:1;grid-row:1}
+      #siedlung > .sd-metall{grid-column:1;grid-row:2}
+      #siedlung > .sd-aufgabe{grid-column:1;grid-row:3;max-height:38vh}
+      #siedlung.sd-gewaehlt > .sd-aufgabe{max-height:30vh}
+      /* Meldung steht in der Spalte (nicht über der Karte); siehe meldungPlatz() */
+      #siedlung > .sd-meldung{grid-column:1;grid-row:4;position:relative;left:auto;right:auto;top:auto;width:auto}
+      #siedlung > .sd-panel{grid-column:1;grid-row:5;align-self:start;max-height:100%;overflow-y:auto}
+      #siedlung > .sd-brett{grid-column:2;grid-row:1 / 6;min-height:0}
+    }
+    /* Handy quer (wenig Höhe): alles etwas kleiner */
+    @media (min-width:640px) and (min-aspect-ratio:5/4) and (max-height:500px){
+      #siedlung{--sk:.9;row-gap:5px;padding-top:calc(env(safe-area-inset-top) + 5px);padding-bottom:calc(env(safe-area-inset-bottom) + 5px)}
+      .sd-kopf .sd-werte{grid-template-columns:repeat(2,1fr);gap:4px}   /* schmale Spalte: Zähler 2 × 2 */
+      .sd-wert{min-height:28px}
+      .sd-wert svg{width:16px;height:16px}
+      .sd-einst{width:34px;height:34px;align-self:start}
+    }
+    /* Breitbild (Full HD und mehr): Spalte breiter, Schrift grösser – die Karte ist ohnehin gross */
+    @media (min-width:1600px) and (min-height:850px) and (min-aspect-ratio:5/4){
+      #siedlung{--sk:1.14;grid-template-columns:minmax(380px,460px) minmax(0,1fr);column-gap:20px;padding:14px 16px}
+      .sd-wert{min-height:46px}
+      .sd-wert svg{width:24px;height:24px}
+      .sd-einst{width:46px;height:46px}
+    }
+    /* Kleine Handys hochkant: etwas kleinere Schrift, damit die Aufgabe nicht 4 Zeilen braucht */
+    @media (max-width:380px) and (max-aspect-ratio:5/4), (max-height:680px) and (max-aspect-ratio:5/4){
+      #siedlung{--sk:.93}
+    }
+    /* Fensteranordnung «Kompakt» */
+    body[data-fenster="kompakt"] #siedlung{--sk:.88;gap:5px;row-gap:5px;padding-top:calc(env(safe-area-inset-top) + 5px);padding-bottom:calc(env(safe-area-inset-bottom) + 5px)}
+    body[data-fenster="kompakt"] .sd-wert{min-height:32px;border-radius:10px;gap:3px}
+    body[data-fenster="kompakt"] .sd-wert svg{width:18px;height:18px}
+    body[data-fenster="kompakt"] .sd-einst{width:34px;height:34px;border-radius:10px}
+    body[data-fenster="kompakt"] .sd-einst svg{width:18px;height:18px}
+    body[data-fenster="kompakt"] .sd-aufgabe{position:relative;padding-top:5px;padding-right:9px;border-radius:12px;cursor:pointer}
+    body[data-fenster="kompakt"] .sd-aufgabe:not(.sd-offen) :is(.sd-tipp,.sd-neu-info){display:none}
+    body[data-fenster="kompakt"] .sd-aufgabe:not(.sd-offen):has(.sd-tipp,.sd-neu-info)::after{content:"▾";position:absolute;right:8px;bottom:2px;color:#b07a1a;font-weight:900}
+    body[data-fenster="kompakt"] .sd-panel{padding:6px 10px;min-height:0;max-height:26vh;border-radius:12px;cursor:pointer}
+    body[data-fenster="kompakt"] .sd-panel:not(.sd-offen) p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    body[data-fenster="kompakt"] .sd-meldung{max-height:calc(2 * 1.35em)}
+    body[data-fenster="kompakt"] .sd-leiste{bottom:5px}
+    @media (min-width:640px) and (min-aspect-ratio:5/4){
+      body[data-fenster="kompakt"] #siedlung{grid-template-columns:minmax(230px,min(26vw,310px)) minmax(0,1fr)}
+      body[data-fenster="kompakt"] #siedlung > .sd-panel{max-height:100%}
+    }
+    @media (min-width:1600px) and (min-height:850px) and (min-aspect-ratio:5/4){
+      body[data-fenster="kompakt"] #siedlung{--sk:1;grid-template-columns:minmax(320px,380px) minmax(0,1fr)}
+    }
     /* Schnee auf Bäumen und Dächern im Winter (Variable wird in die <use>-Kopien vererbt) */
     .sd-schnee{fill:#f4f8fb;opacity:var(--schnee,0);transition:opacity 1.2s}
     .sd-brett.winter{--schnee:.95}
@@ -2526,22 +2612,22 @@
     @media (prefers-reduced-motion:reduce){.sd-brett.winter::after,.sd-leute.freude{animation:none}}
     @keyframes sdZeit{from{opacity:0;transform:scale(.92);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
     .sd-startwahl{grid-column:1/-1;margin-top:4px}
-    .sd-startwahl summary{cursor:pointer;font-weight:800;color:var(--grau,#6b6255);font-size:calc(13px*var(--fs,1));padding:6px 2px;list-style-position:inside}
+    .sd-startwahl summary{cursor:pointer;font-weight:800;color:var(--grau,#6b6255);font-size:calc(13px*var(--fs,1)*var(--sk,1));padding:6px 2px;list-style-position:inside}
     .sd-code-zeile{display:flex;gap:6px;margin-top:4px}
-    .sd-code-zeile input{flex:1;min-width:0;min-height:44px;border-radius:12px;border:2px solid #e3d7bf;padding:0 12px;font:800 calc(20px*var(--fs,1))/1 "Baloo 2",monospace;letter-spacing:.3em;text-transform:uppercase;color:#192f36;background:#fff}
+    .sd-code-zeile input{flex:1;min-width:0;min-height:44px;border-radius:12px;border:2px solid #e3d7bf;padding:0 12px;font:800 calc(20px*var(--fs,1)*var(--sk,1))/1 "Baloo 2",monospace;letter-spacing:.3em;text-transform:uppercase;color:#192f36;background:#fff}
     .sd-code-zeile input:focus{outline:none;border-color:#f5b73d;box-shadow:0 0 0 3px #f5b73d55}
     .sd-code-zeile .sd-knopf{margin:0}
-    .sd-code-info{margin:6px 2px 0;font-size:calc(12.5px*var(--fs,1));font-weight:700;color:#5f5547}
+    .sd-code-info{margin:6px 2px 0;font-size:calc(12.5px*var(--fs,1)*var(--sk,1));font-weight:700;color:#5f5547}
     .sd-code-falsch{color:#a3322a}
     #d-wahlen .sd-code-einloesen{background:#f5b73d;color:#3d2a00;border:0;box-shadow:0 3px 0 #c98f2a;width:auto;flex:none}
     #d-wahlen .sd-code-zurueck{display:inline;background:none;border:0;box-shadow:none;min-height:0;width:auto;padding:4px 0;color:#7a6a55;text-decoration:underline;font-weight:700}
     .sd-code-ok{color:#1d5a30}
     .sd-code-zurueck{border:0;background:none;color:#7a6a55;text-decoration:underline;font:inherit;font-weight:700;padding:4px 0}
     .sd-code-karte{display:grid;justify-items:center;gap:2px;margin:10px 0;padding:10px;border-radius:12px;background:#fff6dc;border:2px dashed #f5b73d;color:#3d2a00}
-    .sd-code-karte b{font:800 calc(28px*var(--fs,1))/1.1 "Baloo 2",monospace;letter-spacing:.25em}
-    .sd-code-karte small{font-size:calc(12px*var(--fs,1));color:#6b5a3a;text-align:center}
+    .sd-code-karte b{font:800 calc(28px*var(--fs,1)*var(--sk,1))/1.1 "Baloo 2",monospace;letter-spacing:.25em}
+    .sd-code-karte small{font-size:calc(12px*var(--fs,1)*var(--sk,1));color:#6b5a3a;text-align:center}
     .sd-startwahl button{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:8px;text-align:left;padding:8px 10px;min-width:0;border-radius:12px;border:2px solid #e3d7bf;background:#fff;color:#192f36;font:inherit}
-    .sd-startwahl button span{font-size:calc(12px*var(--fs,1));color:#7a6a55;font-weight:700}
+    .sd-startwahl button span{font-size:calc(12px*var(--fs,1)*var(--sk,1));color:#7a6a55;font-weight:700}
     .sd-startwahl button[aria-checked="true"]{border-color:#f5b73d;background:#fff6dc;box-shadow:0 0 0 2px #f5b73d55}
   `;
   document.head.append(stil);
