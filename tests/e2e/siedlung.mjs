@@ -264,8 +264,14 @@ await page.evaluate(() => { const z = S.siedlung; z.holz = 200; z.nahrung = 100;
   __erzweltSiedlung.feldTippen(+Object.keys(z.geb).find(i => z.geb[i] === 'feld')); });
 assert.equal(await page.locator('.sd-panel [data-wert="pflug"]').isDisabled(), true);
 assert.match(await page.locator('.sd-panel .sd-upg').textContent(), /Rind/);
+// Das Rind gibt es nicht im Stall zu kaufen, sondern beim Nachbardorf im Westtal (erst entdecken)
 await page.evaluate(() => { const z = S.siedlung; __erzweltSiedlung.feldTippen(+Object.keys(z.geb).find(i => z.geb[i] === 'stall')); });
-await page.locator('.sd-panel [data-sd-tun="upg"][data-wert="rind"]').click();
+assert.equal(await page.locator('.sd-panel [data-sd-tun="upg"][data-wert="rind"]').count(), 0);
+assert.match(await page.locator('.sd-panel').textContent(), /Nachbardorf/);
+await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung, n = A.nachbarOrt(); z.erkundet = [...new Set([...(z.erkundet || []), n, ...A.nachbarn(n)])]; });
+await page.waitForFunction(() => S.siedlung.nachbarGefunden, null, {timeout:5000});
+await page.evaluate(() => __erzweltSiedlung.feldTippen(S.siedlung.nachbar));
+await page.locator('.sd-panel [data-sd-tun="tauschen"][data-wert="rind"]').click();
 await page.evaluate(() => { const z = S.siedlung; __erzweltSiedlung.feldTippen(+Object.keys(z.geb).find(i => z.geb[i] === 'feld')); });
 await page.locator('.sd-panel [data-sd-tun="upg"][data-wert="pflug"]').click();
 assert.deepEqual(await page.evaluate(() => [S.siedlung.upg.rind, S.siedlung.upg.pflug]), [true, true]);

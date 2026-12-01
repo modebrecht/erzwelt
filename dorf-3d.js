@@ -1231,7 +1231,17 @@
     const rand2 = box(.25, .02, .02, mat.stoff); rand2.position.set(.35, .3, .37); g.add(rand2);
     return g;
   }
-  const BAU = {haus, kirche, dorfbrunnen, scheune, museum, unesco, feuer, steg, brunnen, feld, lager, stall, holzfaeller, speicher, raeucher, jaeger, mine, ofen, handel, bruecke, grube, koehler, rennofen, schmiede, keltenhaus, wasserrad, spinnerei, kontor, bahnhof, dampf, schule, arbeiterhaus};
+  // Nachbardorf: zwei kleine Hütten, ein Zaun, eine rote Fahne
+  function nachbar(){
+    const g = new THREE.Group();
+    for (const [x, z, r] of [[-.2, -.12, .3], [.2, .14, -.4]]){ const h = huette(false, false); h.scale.setScalar(.62); h.position.set(x, 0, z); h.rotation.y = r; g.add(h); }
+    for (let k = 0; k < 5; k++) pfosten(g, -.34 + k * .17, .4, .12, .012);
+    const latte = box(.7, .02, .02, mat.holz); latte.position.set(0, .09, .4); g.add(latte);
+    pfosten(g, .38, -.3, .5, .012);
+    const fahne = box(.16, .1, .01, mat.fahne ||= M("#d2483f")); fahne.position.set(.46, .44, -.3); g.add(fahne);
+    return g;
+  }
+  const BAU = {nachbar, haus, kirche, dorfbrunnen, scheune, museum, unesco, feuer, steg, brunnen, feld, lager, stall, holzfaeller, speicher, raeucher, jaeger, mine, ofen, handel, bruecke, grube, koehler, rennofen, schmiede, keltenhaus, wasserrad, spinnerei, kontor, bahnhof, dampf, schule, arbeiterhaus};
 
   /* ---------- Bäume, Deko, Berge, Wolken (bei jeder Änderung neu) ---------- */
   // hell: optional Helligkeit je Exemplar (Faktor um 1), z. B. damit nicht alle Bäume gleich grün sind
@@ -1454,6 +1464,7 @@
     const soll = new Map();
     for (const [k, g] of Object.entries(s.geb)){ const i = +k; if (!s.sicht.has(i)) continue; soll.set(i, A().bild(i) + (g === "handel" && s.upg?.boot ? "+boot" : "") + (g === "stall" && s.upg?.rind ? "+rind" : "") + (g === "jaeger" && s.upg?.hund ? "+hund" : "") + (g === "feld" && s.upg?.pflug ? "+pflug" : "") + (g === "brunnen" && s.upg?.eimer ? "+eimer" : "") + (g === "mine" && s.upg?.feuersetzen ? "+feuer" : "") + (g === "ofen" && s.upg?.blasebalg ? "+balg" : "") + (g === "handel" && s.upg?.wagen ? "+wagen" : "")); }
     for (let i = 0; i < N; i++){ if (s.typ[i] === "h" && s.sicht.has(i) && !s.geb[i]) soll.set(i, "hasel"); }
+    if (s.nachbar >= 0 && s.sicht.has(s.nachbar) && !s.geb[s.nachbar]) soll.set(s.nachbar, "nachbar");   // Nachbardorf im Westtal
     if (s.wild && s.sicht.has(s.wild.i)) soll.set(s.wild.i, "wild:" + s.wild.art + "|" + (soll.get(s.wild.i) || ""));
     for (const [i, e] of gebaut){ if (soll.get(i) !== e.art){ gebGruppe.remove(e.obj); gebaut.delete(i); } }
     const neuGebaut = [...soll].filter(([i, art]) => !gebaut.has(i) && !art.startsWith("wild:") && art !== "hasel").length;
