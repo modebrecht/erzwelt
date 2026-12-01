@@ -46,9 +46,19 @@ try {
   assert.equal(await page.locator('#welt .pin.geb[data-pin="fab"] .knopf').evaluate(k => getComputedStyle(k).transform), 'none');
   assert.equal(await page.locator('#welt .pin.geb[data-pin="fab"] img.geb3d').evaluate(i => getComputedStyle(i).animationName), 'gebWink');
   assert.equal(await page.locator('#welt .pin.zu img.geb3d').count(), 0);
+  // Ausbau sichtbar: Stufe 0 klein (46 px), ab Ausbau 10 Stufe 1, Fabrik mit 10 Grundplätzen Stufe 2 (55 px)
+  const masse = sel => page.locator(sel).evaluate(i => ({st:i.dataset.stufe, max:Math.max(i.getBoundingClientRect().width, i.getBoundingClientRect().height), src:i.src.length}));
+  const vorher = await masse(`#welt .pin[data-id="${ids.au}"] img.geb3d`);
+  assert.equal(vorher.st, '0'); assert.ok(vorher.max <= 46.5, 'Stufe 0 ' + vorher.max);
+  await page.evaluate(([au]) => { S.minen[au].ausbau = 12; S.fabriken[0].ausbau = 9; zeichnen(); }, [ids.au]);
+  await page.waitForTimeout(1100);
+  const nachher = await masse(`#welt .pin[data-id="${ids.au}"] img.geb3d`), fab = await masse('#welt .pin[data-pin="fab"][data-id="deutschland"] img.geb3d');
+  assert.equal(nachher.st, '1'); assert.ok(nachher.max > vorher.max && nachher.max <= 51.5, 'Stufe 1 ' + nachher.max);
+  assert.notEqual(nachher.src, vorher.src);
+  assert.equal(fab.st, '2'); assert.ok(fab.max > 51 && fab.max <= 55.5, 'Stufe 2 ' + fab.max);
   // Verkauf/Verlust: Gebäude verschwindet wieder
   await page.evaluate(id => { delete S.minen[id]; zeichnen(); }, ids.li);
   assert.equal(await page.locator(`#welt .pin[data-id="${ids.li}"] img.geb3d`).count(), 0);
   assert.deepEqual(fehler, []);
-  console.log('PASS Kartengebäude: Abbauart je Rohstoff, Raffinerie, Fabrik, Streik, max. 55 px, offene Orte ohne Gebäude');
+  console.log('PASS Kartengebäude: Abbauart je Rohstoff, Raffinerie, Fabrik, Streik, Ausbau in 3 Stufen (46/51/55 px), offene Orte ohne Gebäude');
 } finally { await browser.close(); }

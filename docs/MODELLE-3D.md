@@ -52,6 +52,6 @@ Leute: Kleidung je Epoche (Steinzeit, Bronze/Eisen, um 1870, heute); Galerie `ga
 ## Kartenbilder der Firma (Gegenwart)
 
 Gekaufte Orte auf der Weltkarte stehen als kleine Gebäude da (`karten-gebaeude.js`). Die Modelle stehen in `dorf-3d.js` unter `KARTE`
-(tagebau, salzsee, steinbruch, untertage, raffinerie, fabrik); nach einer Änderung neu aufnehmen:
+(tagebau, salzsee, steinbruch, untertage, raffinerie, fabrik), je in drei Ausbaustufen (`galerie("karte:fabrik:2")`); nach einer Änderung neu aufnehmen:
 `python3 -m http.server 4173` im Repo, dann `node scripts/karten-gebaeude.mjs` (schreibt assets/karte/*.webp und karten-gebaeude-bilder.js),
 danach `node scripts/build-standalone.mjs`.

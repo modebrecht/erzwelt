@@ -1,14 +1,25 @@
 "use strict";
 /* Gekaufte Orte der Firma als kleine 3D-Gebäude auf der Weltkarte.
    Offene Orte bleiben runde Pins; sobald eine Quelle, Raffinerie oder Fabrik gekauft ist, steht dort ein Gebäude
-   (höchstens 55 px; die Karte rechnet den Zoom heraus, beim Wegzoomen wird es kleiner).
+   (46–55 px je Ausbau; die Karte rechnet den Zoom heraus, beim Wegzoomen wird es kleiner).
    Minen nach Abbauart: Lithium aus dem Salzsee, Silizium aus dem Quarz-Steinbruch, Gold/Silber/Zinn/Indium
    unter Tag (Förderturm), alles andere im Tagebau. Der Rohstoff bleibt als farbiges Kürzel unten links.
+   Ausbau ist sichtbar: drei Bildstufen (Quelle/Raffinerie ab Ausbau 10 und 30 = erste Verdopplungen; Fabrik nach
+   Grundplätzen aller Linien am Standort ab 4 und 10), dazu wächst das Gebäude von 46 über 51 auf 55 px.
    Bilder: karten-gebaeude-bilder.js (aus dorf-3d.js aufgenommen mit scripts/karten-gebaeude.mjs). */
 (function(){
   const B = window.KARTEN_GEBAEUDE;
   if (!B || typeof MINEN === "undefined") return;
   const MINENART = {lithium:"salzsee", silizium:"steinbruch", gold:"untertage", silber:"untertage", zinn:"untertage", indium:"untertage"};
+  const stufeVon = (n, a, b) => n >= b ? 2 : n >= a ? 1 : 0;
+  function stufe(pin){
+    const id = pin.dataset.id;
+    if (pin.dataset.pin === "mine") return stufeVon(S.minen[id]?.ausbau || 0, 10, 30);
+    if (pin.dataset.pin === "raff") return stufeVon(S.raff[id]?.ausbau || 0, 10, 30);
+    if (pin.dataset.pin === "fab") return stufeVon(S.fabriken.filter(f => f.land === id).reduce((n, f) => n + 1 + (f.ausbau || 0), 0), 4, 10);
+    return 0;
+  }
+  const GROESSE = [46, 51, 55];
   const art = pin => pin.dataset.pin === "mine" ? (MINENART[MINEN.find(d => d.id === pin.dataset.id)?.mat] || "tagebau")
     : pin.dataset.pin === "raff" ? "raffinerie" : pin.dataset.pin === "fab" ? "fabrik" : null;
 
@@ -18,8 +29,12 @@
     #welt .pin.geb .knopf{width:auto;height:auto;background:none!important;border:0!important;box-shadow:none!important;
       border-radius:0;display:block;padding:0}
     #welt .pin.geb .knopf::after{display:none}
-    #welt .pin.geb .knopf > img.geb3d{display:block;max-width:55px;max-height:55px;width:auto;height:auto;
+    #welt .pin.geb .knopf > img.geb3d{display:block;max-width:46px;max-height:46px;width:auto;height:auto;
       transform-origin:50% 100%;-webkit-user-drag:none}
+    #welt .pin.geb .knopf > img.geb3d[data-stufe="1"]{max-width:51px;max-height:51px}
+    #welt .pin.geb .knopf > img.geb3d[data-stufe="2"]{max-width:55px;max-height:55px}
+    #welt .pin.geb .knopf > img.geb3d.waechst{animation:gebWachs .9s cubic-bezier(.2,.9,.3,1)}
+    @keyframes gebWachs{0%{transform:scale(.78);filter:drop-shadow(0 0 6px #f5b73d)}100%{transform:none;filter:none}}
     #welt .pin.geb .knopf > svg{display:none}
     #welt .pin.geb .knopf > .sym{position:absolute;left:-7px;bottom:-3px;min-width:23px;height:23px;padding:0 3px;
       border-radius:99px;background:var(--mat,#b5703c);color:#fff;border:2px solid #fff;display:grid;place-items:center;
@@ -50,11 +65,16 @@
       pin.classList.toggle("geb", hat);
       if (!hat){ img?.remove(); continue; }
       if (!img){ img = document.createElement("img"); img.className = "geb3d"; img.alt = ""; img.draggable = false; img.decoding = "async"; knopf.prepend(img); }
-      if (img.dataset.art !== a){ img.src = B[a]; img.dataset.art = a; }
+      const st = stufe(pin), bild = B[st ? a + "-" + st : a] || B[a], vorher = img.dataset.stufe;
+      if (img.dataset.art !== a || vorher !== String(st)){
+        img.src = bild; img.dataset.art = a; img.dataset.stufe = String(st);
+        // Aufstieg: Gebäude wächst kurz (nicht beim ersten Zeichnen)
+        if (vorher !== undefined && Number(vorher) < st){ img.classList.remove("waechst"); void img.offsetWidth; img.classList.add("waechst"); setTimeout(() => img.classList.remove("waechst"), 950); }
+      }
     }
   }
   /* Nach jedem pinsZeichnen (module/karte.js) */
   (window.__erzweltKarteTeile ||= {}).gebaeude = gebaeude;
   try { if (document.querySelector("#welt .pin")) gebaeude(); } catch {}
-  window.__erzweltKartenGebaeude = {version:1, art};
+  window.__erzweltKartenGebaeude = {version:2, art, stufe, GROESSE};
 })();

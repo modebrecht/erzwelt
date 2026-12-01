@@ -1,6 +1,6 @@
 // Nimmt die Kartenbilder der Firma (gekaufte Minen, Raffinerien, Fabriken) aus den eigenen 3D-Modellen in dorf-3d.js auf
-// (KARTE: tagebau, salzsee, steinbruch, untertage, raffinerie, fabrik), schneidet sie auf den Inhalt zu und schreibt
-// assets/karte/<art>.webp sowie karten-gebaeude-bilder.js (Daten-URLs fürs Spiel).
+// (KARTE: tagebau, salzsee, steinbruch, untertage, raffinerie, fabrik; je Ausbaustufe 0, 1, 2), schneidet sie auf den Inhalt
+// zu und schreibt assets/karte/<art>[-<stufe>].webp sowie karten-gebaeude-bilder.js (Daten-URLs fürs Spiel).
 // Aufruf: python3 -m http.server 4173 im Repo, dann node scripts/karten-gebaeude.mjs
 import { chromium } from 'playwright';
 import { execFileSync } from 'node:child_process';
@@ -17,8 +17,8 @@ await page.locator('[data-sd-tun="name-los"]').click();
 await page.waitForFunction(() => window.__erzweltDorf3d?.info().aktiv, null, {timeout:30000});
 const arten = await page.evaluate(() => __erzweltDorf3d.kartenArten());
 const daten = {};
-for (const a of arten){
-  const url = await page.evaluate(a => __erzweltDorf3d.galerie('karte:' + a, 400), a);
+for (const a of arten.flatMap(x => [x, x + '-1', x + '-2'])){
+  const url = await page.evaluate(a => __erzweltDorf3d.galerie('karte:' + a.replace('-', ':'), 400), a);
   const png = `/tmp/karte-${a}.png`;
   await writeFile(png, Buffer.from(url.split(',')[1], 'base64'));
   // auf den Inhalt zuschneiden; längste Seite 112 px (55 px Anzeige bei doppelter Pixeldichte)
