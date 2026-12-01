@@ -1188,6 +1188,7 @@ const TEXTE_DE = Object.freeze({
   "audio.lied.gegenwart-konzern": "Konzern",
   "audio.lied.gegenwart-konflikt": "Konflikt",
   "audio.lied.gegenwart-lithium": "Lithium heute",
+  "audio.lied.roemer-strassen": "Römerstrassen",
   "audio.lied.musik-1": "Musik 1",
   "audio.lied.musik-2": "Musik 2",
   "audio.lied.musik-3": "Musik 3",

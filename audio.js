@@ -11,7 +11,7 @@
      Steinzeit: Dorf, Ötzi, Feuer · Bronze-, Eisenzeit: Bronze, Eisen,
      Goldhandel (jede Epoche beginnt bei ihrem Lied) · Industrialisierung
      (Neuzeit): Industrie, Potosí, Goldküste · Firma (Gegenwart): Kobalt,
-     Seltene Erden, Lithium, Konzern, Konflikt, Lithium heute. Beim Zeitsprung
+     Seltene Erden, Lithium, Konzern, Konflikt, Lithium heute, Römerstrassen. Beim Zeitsprung
      wechselt die Musik mit. Im Hauptmenü läuft die Liste der letzten Zeit.
    - Soundeffekte (SFX): an/aus (OPT.ton, Töne aus erfolg-feier.js),
      Lautstärke, dazu Vibration, wo das Gerät es kann.
@@ -50,6 +50,7 @@
     "gegenwart-konzern":{ogg:"audio/gegenwart-konzern-8c437634.ogg", mp3:"audio/gegenwart-konzern-5ac5a7f0.mp3"},
     "gegenwart-konflikt":{ogg:"audio/gegenwart-konflikt-9c0b493d.ogg", mp3:"audio/gegenwart-konflikt-7d3ac6a1.mp3"},
     "gegenwart-lithium":{ogg:"audio/gegenwart-lithium-5ece93f2.ogg", mp3:"audio/gegenwart-lithium-6ab76717.mp3"},
+    "roemer-strassen":{ogg:"audio/roemer-strassen-56fcaa2f.ogg", mp3:"audio/roemer-strassen-4c8b1acf.mp3"},
     "musik-1":{ogg:"audio/musik-1-aad43401.ogg", mp3:"audio/musik-1-45062946.mp3"},
     "musik-2":{ogg:"audio/musik-2-02f4f4e1.ogg", mp3:"audio/musik-2-5133313c.mp3"},
     "musik-3":{ogg:"audio/musik-3-35041a2c.ogg", mp3:"audio/musik-3-71ba292e.mp3"}
@@ -59,7 +60,7 @@
     stein:["stein-dorf", "stein-oetzi", "stein-feuer", ...KLASSIK],
     metall:["metall-bronze", "metall-eisen", "metall-gold", ...KLASSIK],
     neuzeit:["neuzeit-industrie", "neuzeit-potosi", "neuzeit-gold", ...KLASSIK],
-    hightech:["hightech-kobalt", "hightech-erden", "hightech-lithium", "gegenwart-konzern", "gegenwart-konflikt", "gegenwart-lithium", ...KLASSIK]
+    hightech:["hightech-kobalt", "hightech-erden", "hightech-lithium", "gegenwart-konzern", "gegenwart-konflikt", "gegenwart-lithium", "roemer-strassen", ...KLASSIK]
   };
   // Welche Zeit läuft? Im Hauptmenü die zuletzt gespielte (gemerkt), sonst aus dem Spielstand.
   function imMenue(){ const m = document.getElementById("spielmenue"); return !!m && !m.hidden; }
