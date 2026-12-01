@@ -889,6 +889,10 @@
       <section class="sd-panel"></section>
       <div class="sd-zeitsprung" hidden></div>`;
     document.getElementById("spiel").append(ebene);
+    // Quer: Meldung in die Spalte links (unter die Aufgabe), hochkant: oben über der Karte
+    const quer = matchMedia("(min-width:640px) and (min-aspect-ratio:5/4)");
+    const meldungPlatz = () => { const m = ebene.querySelector(".sd-meldung"); if (quer.matches) ebene.querySelector(".sd-aufgabe").after(m); else ebene.querySelector(".sd-brett").prepend(m); };
+    meldungPlatz(); quer.addEventListener?.("change", meldungPlatz);
     const einst = ebene.querySelector(".sd-einst");
     einst.innerHTML = typeof IK !== "undefined" ? IK.zahnrad : "⚙";
     einst.addEventListener("click", () => document.getElementById("einstauf")?.click());
@@ -1187,7 +1191,8 @@
     const grund = wachsGrund();
     const wachs = `<p class="sd-klein sd-wachs-info${grund ? " stopp" : ""}">${grund ? t(grund) : t("naechste-person", {s:Math.max(1, Math.ceil(stufe().wachsenS - z.wachsen))})}</p>`;
     const ueber = z.nahrung > vorratSchutz() + 1;
-    return `<p class="sd-check-titel">${t("check-titel")}</p><div class="sd-checks">${kachel("wasser", z.wasser > 0, t("check.wasser"))}${kachel("nahrung", z.nahrung > 0, t("check.nahrung"))}${kachel("holz", z.holz > 0, t("check.holz"))}${kachel("leute", !voll, voll ? t("check.voll") : t("check.platz", {n:platz() - z.leute}))}</div>
+    const alleOk = z.wasser > 0 && z.nahrung > 0 && z.holz > 0 && !voll;   // alles da: kleine Zeile statt Kacheln (mehr Platz für die Karte)
+    return `<p class="sd-check-titel">${t("check-titel")}</p><div class="sd-checks${alleOk ? " alle-ok" : ""}">${kachel("wasser", z.wasser > 0, t("check.wasser"))}${kachel("nahrung", z.nahrung > 0, t("check.nahrung"))}${kachel("holz", z.holz > 0, t("check.holz"))}${kachel("leute", !voll, voll ? t("check.voll") : t("check.platz", {n:platz() - z.leute}))}</div>
       ${zeigen ? wachs : ""}${ueber ? `<p class="sd-klein sd-vorrat stopp">${t("vorrat-verdirbt", {schutz:vorratSchutz()})}</p>` : ""}
       <p class="sd-klein">${p.frei > 0 || !p.stellen ? t("arbeiter", {besetzt:Math.min(z.leute, p.stellen), frei:p.frei}) : t("ohne-arbeiter")} · ${t("werkzeug", {axt:t("axt." + z.axt), faktor:String(axtFaktor()).replace(".", ",")})}</p>`;
   }
@@ -2427,6 +2432,11 @@
     .sd-check b{position:absolute;top:-6px;right:-4px;width:17px;height:17px;border-radius:50%;background:#2fbe7e;color:#fff;font-size:11px;line-height:17px;text-align:center}
     .sd-check small{font-size:calc(10.5px*var(--fs,1)*var(--sk,1));font-weight:800;color:#1d5a30;text-align:center;line-height:1.15}
     .sd-check.nein{background:#fbe6e3;border-color:#eaa69e}
+    .sd-checks.alle-ok{display:flex;flex-wrap:wrap;gap:4px}
+    .sd-checks.alle-ok .sd-check{display:inline-flex;align-items:center;gap:3px;padding:2px 8px 2px 3px;border-radius:999px}
+    .sd-checks.alle-ok .sd-check svg{width:14px;height:14px}
+    .sd-checks.alle-ok .sd-check b{position:static;width:14px;height:14px;line-height:14px;font-size:9px}
+    .sd-checks.alle-ok .sd-check small br{display:none}
     .sd-check.nein b{background:#d2483f}
     .sd-check.nein small{color:#a3322a}
     .sd-feuer-info{margin-top:4px!important}.sd-meldung.warn{border-left-color:#e0504a}
@@ -2532,18 +2542,38 @@
     #siedlung.sd-gewaehlt .sd-aufgabe .sd-neu-info{display:none}
     .sd-meldung{line-height:1.35;box-sizing:content-box;max-height:calc(3 * 1.35em);padding-bottom:0;border-bottom:7px solid transparent;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
     .sd-panel{max-height:34vh}
-    /* Breite, niedrige Bildschirme (Schul-PC mit 1280×720, im Browser ~600 px hoch): Spalte links mit Zählern,
-       Aufgabe und Feld-Info, rechts die Karte über die ganze Höhe – sonst bleibt für die Karte kaum Platz */
-    @media (min-width:900px) and (min-aspect-ratio:5/4){
-      #siedlung{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);column-gap:12px;row-gap:8px}
+    /* Quer (Schul-PC mit 1280×720 → im Browser ~600 px hoch, Handy quer, Breitbild): Spalte links mit Zählern,
+       Aufgabe, Meldung und Feld-Info, rechts die Karte über die ganze Höhe – sonst bleibt für die Karte kaum Platz */
+    @media (min-width:640px) and (min-aspect-ratio:5/4){
+      #siedlung{display:grid;grid-template-columns:minmax(250px,min(32vw,380px)) minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr);column-gap:12px;row-gap:8px}
       #siedlung > *:not(.sd-zeitsprung){max-width:none;margin:0}
       #siedlung > .sd-kopf{grid-column:1;grid-row:1}
       #siedlung > .sd-metall{grid-column:1;grid-row:2}
       #siedlung > .sd-aufgabe{grid-column:1;grid-row:3;max-height:38vh}
       #siedlung.sd-gewaehlt > .sd-aufgabe{max-height:30vh}
-      #siedlung > .sd-panel{grid-column:1;grid-row:4;align-self:start;max-height:100%;overflow-y:auto}
-      #siedlung > .sd-brett{grid-column:2;grid-row:1 / 5;min-height:0}
-      .sd-meldung{right:auto;max-width:560px}
+      /* Meldung steht in der Spalte (nicht über der Karte); siehe meldungPlatz() */
+      #siedlung > .sd-meldung{grid-column:1;grid-row:4;position:relative;left:auto;right:auto;top:auto;width:auto}
+      #siedlung > .sd-panel{grid-column:1;grid-row:5;align-self:start;max-height:100%;overflow-y:auto}
+      #siedlung > .sd-brett{grid-column:2;grid-row:1 / 6;min-height:0}
+    }
+    /* Handy quer (wenig Höhe): alles etwas kleiner */
+    @media (min-width:640px) and (min-aspect-ratio:5/4) and (max-height:500px){
+      #siedlung{--sk:.9;row-gap:5px;padding-top:calc(env(safe-area-inset-top) + 5px);padding-bottom:calc(env(safe-area-inset-bottom) + 5px)}
+      .sd-kopf .sd-werte{grid-template-columns:repeat(2,1fr);gap:4px}   /* schmale Spalte: Zähler 2 × 2 */
+      .sd-wert{min-height:28px}
+      .sd-wert svg{width:16px;height:16px}
+      .sd-einst{width:34px;height:34px;align-self:start}
+    }
+    /* Breitbild (Full HD und mehr): Spalte breiter, Schrift grösser – die Karte ist ohnehin gross */
+    @media (min-width:1600px) and (min-height:850px) and (min-aspect-ratio:5/4){
+      #siedlung{--sk:1.14;grid-template-columns:minmax(380px,460px) minmax(0,1fr);column-gap:20px;padding:14px 16px}
+      .sd-wert{min-height:46px}
+      .sd-wert svg{width:24px;height:24px}
+      .sd-einst{width:46px;height:46px}
+    }
+    /* Kleine Handys hochkant: etwas kleinere Schrift, damit die Aufgabe nicht 4 Zeilen braucht */
+    @media (max-width:380px) and (max-aspect-ratio:5/4), (max-height:680px) and (max-aspect-ratio:5/4){
+      #siedlung{--sk:.93}
     }
     /* Fensteranordnung «Kompakt» */
     body[data-fenster="kompakt"] #siedlung{--sk:.88;gap:5px;row-gap:5px;padding-top:calc(env(safe-area-inset-top) + 5px);padding-bottom:calc(env(safe-area-inset-bottom) + 5px)}
@@ -2558,9 +2588,12 @@
     body[data-fenster="kompakt"] .sd-panel:not(.sd-offen) p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
     body[data-fenster="kompakt"] .sd-meldung{max-height:calc(2 * 1.35em)}
     body[data-fenster="kompakt"] .sd-leiste{bottom:5px}
-    @media (min-width:900px) and (min-aspect-ratio:5/4){
-      body[data-fenster="kompakt"] #siedlung{grid-template-columns:minmax(260px,310px) minmax(0,1fr)}
+    @media (min-width:640px) and (min-aspect-ratio:5/4){
+      body[data-fenster="kompakt"] #siedlung{grid-template-columns:minmax(230px,min(26vw,310px)) minmax(0,1fr)}
       body[data-fenster="kompakt"] #siedlung > .sd-panel{max-height:100%}
+    }
+    @media (min-width:1600px) and (min-height:850px) and (min-aspect-ratio:5/4){
+      body[data-fenster="kompakt"] #siedlung{--sk:1;grid-template-columns:minmax(320px,380px) minmax(0,1fr)}
     }
     /* Schnee auf Bäumen und Dächern im Winter (Variable wird in die <use>-Kopien vererbt) */
     .sd-schnee{fill:#f4f8fb;opacity:var(--schnee,0);transition:opacity 1.2s}
