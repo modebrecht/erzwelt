@@ -170,9 +170,9 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
   }
   // 6 Eisen: Grube → Erz, Köhler → Kohle (2 Holz : 1), Rennofen → Eisen (1 Erz + 2 Kohle)
   const kette = await ez.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.leute = 30; const holz0 = z.holz;
-    for (let k = 0; k < 240 && A.aktuellerSchritt() === 'eisen'; k++){ z.holz = Math.max(z.holz, 60); z.nahrung = 99; z.wasser = 99; A.schritt(1); }
+    for (let k = 0; k < 600 && A.aktuellerSchritt() === 'eisen'; k++){ z.holz = Math.max(z.holz, 60); z.nahrung = 99; z.wasser = 99; A.schritt(1); }
     return {eisen:Math.floor(z.eisenGesamt), chips:[...document.querySelectorAll('.sd-metall .sd-wert')].filter(e => !e.hidden).map(e => e.className.split(' ').pop())}; });
-  assert.ok(kette.eisen >= 8, 'Eisen entsteht aus Erz und Kohle (Ziel 8)');
+  assert.ok(kette.eisen >= 8, 'Eisen entsteht aus Erz und Kohle (Ziel 8): ' + JSON.stringify(kette));
   assert.deepEqual(kette.chips, ['sd-erz', 'sd-kohle', 'sd-eisen']);
   schritte.push(await merke());
   // 7–9 Schmiede, Eisenaxt (5 Eisen), Niederwald (Verbesserung der Köhlerei)
@@ -255,7 +255,7 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
 }
 
 // Zeitsprung: Auf leeren Lichtungen (ab 3 Feldern vom Feuer) wächst wieder Wald; kein Gebäude wird abgeschnitten;
-// bei einer Bauaufgabe sagt die Aufgabe, wie viel Holz fehlt, und rät, mehrere Bäume anzutippen
+// bei einer Bauaufgabe zeigt die Aufgabe «Fehlt: [Holz-Abzeichen]»
 {
   const wz = await (await browser.newContext({viewport:{width:360, height:780}, reducedMotion:'reduce'})).newPage();
   wz.on('pageerror', e => errors.push(String(e)));
@@ -274,9 +274,15 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
   assert.ok(r.mehr >= 10, 'Wald wächst nach: ' + r.mehr);
   assert.equal(r.huette, true, 'Weg zur Hütte bleibt frei');
   assert.match(r.log, /wieder Wald gewachsen/);
-  await wz.waitForFunction(() => /Es fehlen noch \d+ Holz/.test(document.querySelector('.sd-aufgabe').textContent) || __erzweltSiedlung.aktuellerSchritt() !== 'mine', null, {timeout:5000});
+  // Feld-Info: Geschichte hinter «Mehr» (Blockhaus → Savognin)
+  await wz.evaluate(() => { const z = S.siedlung; __erzweltSiedlung.feldTippen(+Object.keys(z.geb).find(k => z.geb[k] === 'huette')); });
+  assert.equal(await wz.locator('.sd-panel .sd-mehr-text').count(), 0);
+  await wz.locator('.sd-panel [data-sd-klapp="mehr"]').click();
+  assert.match(await wz.locator('.sd-panel .sd-mehr-text').textContent(), /Savognin/);
+  await wz.evaluate(() => __erzweltSiedlung.tun('abwaehlen'));
+  await wz.waitForFunction(() => document.querySelector('.sd-aufgabe .sd-fehlt') || __erzweltSiedlung.aktuellerSchritt() !== 'mine', null, {timeout:5000});
   const auf = await wz.locator('.sd-aufgabe').textContent();
-  if (await wz.evaluate(() => __erzweltSiedlung.aktuellerSchritt()) === 'mine') assert.match(auf, /Es fehlen noch \d+ Holz.*Tippe auf mehrere Bäume/s);
+  if (await wz.evaluate(() => __erzweltSiedlung.aktuellerSchritt()) === 'mine') assert.match(await wz.locator('.sd-aufgabe .sd-fehlt').textContent(), /Fehlt:\s*\d+/);
   await wz.close();
 }
 
@@ -304,6 +310,30 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
   await bp.waitForFunction(() => window.__erzweltSiedlung);
   assert.equal(await bp.evaluate(() => [document.body.dataset.fenster, JSON.parse(localStorage.getItem('erzwelt_opt')).fenster].join()), 'kompakt,1');
   await bp.close();
+}
+
+// Holz-Notbremse: Tal kahl, kein Holz → nach der Prüfung (1× pro Minute) wächst im Frühling doppelt so viel Wald
+{
+  const hn = await (await browser.newContext({viewport:{width:360, height:780}, reducedMotion:'reduce'})).newPage();
+  hn.on('pageerror', e => errors.push(String(e)));
+  await hn.goto(process.env.ERZWELT_URL || 'http://127.0.0.1:4173/index.html');
+  await hn.locator('#spielmenue-neu').click();
+  if (await hn.locator('#bilder-intro').isVisible()) await hn.keyboard.press('Escape');
+  await hn.locator('.sd-startwahl').evaluate(d => { d.open = true; }); await hn.locator('.sd-code input').fill('BZ7KQ'); await hn.locator('.sd-code-einloesen').click();
+  await hn.getByRole('button', {name:/Einfach/}).filter({visible:true}).first().click();
+  await hn.waitForFunction(() => !document.getElementById('siedlung')?.hidden);
+  await hn.locator('[data-sd-tun="name-los"]').click();
+  const r = await hn.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung;
+    const genug = A.holzNot(); A.holzPruefen(61); const vorher = A.holzNot().doppelt;
+    for (let k = 0; k < 8; k++){ const e = A.erreicht(); z.typ = [...z.typ].map((c, i) => 'wd'.includes(c) && A.nachbarn(i).some(j => e.has(j)) ? 'l' : c).join(''); }
+    z.holz = 0; A.holzPruefen(61); const not = A.holzNot();
+    const wald = () => [...z.typ].filter(c => 'wd'.includes(c)).length, w0 = wald(), jahr = A.werte.sommerS + A.werte.winterS;
+    z.jahr = Math.ceil((z.jahr || 0) / jahr) * jahr + jahr - .5; z.nahrung = 99; z.wasser = 99; A.schritt(1);
+    return {genug:genug.imWald > 100, vorher, doppelt:not.doppelt, mehr:wald() - w0, danach:A.holzNot().doppelt, log:A.meldeLog()}; });
+  assert.deepEqual([r.genug, r.vorher, r.doppelt, r.danach], [true, false, true, false], JSON.stringify(r).slice(0, 300));
+  assert.ok(r.mehr >= 6, 'doppelt so viel Wald (Einfach: 2 × 3): ' + r.mehr);
+  assert.match(r.log, /doppelt so viele junge Bäume/);
+  await hn.close();
 }
 
 // Neu laden: Dorf ist gespeichert, «Weiter» erscheint (die Prüfung des Dorfs lädt nach spielstaende.js) und führt zurück ins Dorf

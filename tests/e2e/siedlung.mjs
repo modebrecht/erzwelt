@@ -163,7 +163,11 @@ await page.waitForFunction(() => __erzweltSiedlung.aktuellerSchritt() === 'oetzi
 // Bauten ohne eigene Aufgabe kommen einzeln: zuerst der Stall (Meldung + NEU in der Aufgabe), das Räucherhaus noch nicht
 await page.waitForFunction(() => /Neu: Stall/.test(__erzweltSiedlung.meldeLog()), null, {timeout:5000});
 assert.deepEqual(await page.evaluate(() => ['stall', 'raeucher', 'steg'].map(g => __erzweltSiedlung.bauListe().includes(g))), [true, false, false]);
-assert.match(await page.locator('.sd-aufgabe .sd-neu-info').textContent(), /Stall/);
+// «Neu» ist zugeklappt (kleiner Knopf), antippen zeigt die Beschreibung
+assert.match(await page.locator('.sd-aufgabe [data-sd-klapp="neu"]').textContent(), /Stall/);
+assert.equal(await page.locator('.sd-aufgabe .sd-neu-info').count(), 0);
+await page.locator('.sd-aufgabe [data-sd-klapp="neu"]').click();
+assert.ok((await page.locator('.sd-aufgabe .sd-neu-info').textContent()).length > 10);
 await page.locator('.sd-aufgabe [data-geschichte="oetzi"]').click();
 await page.locator('[data-gs-antwort="oetzi"][data-nr="2"]').click();
 await page.locator('#lupe .xzu').click();
