@@ -2509,6 +2509,19 @@
     #siedlung.sd-gewaehlt .sd-aufgabe .sd-neu-info{display:none}
     .sd-meldung{line-height:1.35;box-sizing:content-box;max-height:calc(3 * 1.35em);padding-bottom:0;border-bottom:7px solid transparent;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
     .sd-panel{max-height:34vh}
+    /* Breite, niedrige Bildschirme (Schul-PC mit 1280×720, im Browser ~600 px hoch): Spalte links mit Zählern,
+       Aufgabe und Feld-Info, rechts die Karte über die ganze Höhe – sonst bleibt für die Karte kaum Platz */
+    @media (min-width:900px) and (min-aspect-ratio:5/4){
+      #siedlung{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);column-gap:12px;row-gap:8px}
+      #siedlung > *:not(.sd-zeitsprung){max-width:none;margin:0}
+      #siedlung > .sd-kopf{grid-column:1;grid-row:1}
+      #siedlung > .sd-metall{grid-column:1;grid-row:2}
+      #siedlung > .sd-aufgabe{grid-column:1;grid-row:3;max-height:38vh}
+      #siedlung.sd-gewaehlt > .sd-aufgabe{max-height:30vh}
+      #siedlung > .sd-panel{grid-column:1;grid-row:4;align-self:start;max-height:100%;overflow-y:auto}
+      #siedlung > .sd-brett{grid-column:2;grid-row:1 / 5;min-height:0}
+      .sd-meldung{right:auto;max-width:560px}
+    }
     /* Schnee auf Bäumen und Dächern im Winter (Variable wird in die <use>-Kopien vererbt) */
     .sd-schnee{fill:#f4f8fb;opacity:var(--schnee,0);transition:opacity 1.2s}
     .sd-brett.winter{--schnee:.95}
