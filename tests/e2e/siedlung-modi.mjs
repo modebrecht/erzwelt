@@ -255,7 +255,7 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
 }
 
 // Zeitsprung: Auf leeren Lichtungen (ab 3 Feldern vom Feuer) wächst wieder Wald; kein Gebäude wird abgeschnitten;
-// bei einer Bauaufgabe sagt die Aufgabe, wie viel Holz fehlt, und rät, mehrere Bäume anzutippen
+// bei einer Bauaufgabe zeigt die Aufgabe «Fehlt: [Holz-Abzeichen]»
 {
   const wz = await (await browser.newContext({viewport:{width:360, height:780}, reducedMotion:'reduce'})).newPage();
   wz.on('pageerror', e => errors.push(String(e)));
@@ -274,9 +274,9 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
   assert.ok(r.mehr >= 10, 'Wald wächst nach: ' + r.mehr);
   assert.equal(r.huette, true, 'Weg zur Hütte bleibt frei');
   assert.match(r.log, /wieder Wald gewachsen/);
-  await wz.waitForFunction(() => /Es fehlen noch \d+ Holz/.test(document.querySelector('.sd-aufgabe').textContent) || __erzweltSiedlung.aktuellerSchritt() !== 'mine', null, {timeout:5000});
+  await wz.waitForFunction(() => document.querySelector('.sd-aufgabe .sd-fehlt') || __erzweltSiedlung.aktuellerSchritt() !== 'mine', null, {timeout:5000});
   const auf = await wz.locator('.sd-aufgabe').textContent();
-  if (await wz.evaluate(() => __erzweltSiedlung.aktuellerSchritt()) === 'mine') assert.match(auf, /Es fehlen noch \d+ Holz.*Tippe auf mehrere Bäume/s);
+  if (await wz.evaluate(() => __erzweltSiedlung.aktuellerSchritt()) === 'mine') assert.match(await wz.locator('.sd-aufgabe .sd-fehlt').textContent(), /Fehlt:\s*\d+/);
   await wz.close();
 }
 

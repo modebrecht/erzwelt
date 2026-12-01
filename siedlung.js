@@ -104,6 +104,7 @@
   };
   const stufe = () => STUFEN[typeof S !== "undefined" && S && S.schwierigkeit] || STUFEN.mittel;
   const t = (k, w) => textVon("siedlung." + k, w);
+  const klappOffen = {};   // aufgeklappte Nebensachen der Aufgabe: {neu: Gebäude, tipp: Text}
   // Einstellung «Fensteranordnung» (gilt in allen Epochen): 0 = Normal, 1 = Kompakt – alles etwas kleiner,
   // Zusatztexte (Tipp, «Neu», Beschreibung im Feld) zugeklappt; antippen klappt sie auf
   const fensterStufe = () => (typeof OPT !== "undefined" && OPT.fenster === 1) ? 1 : 0;
@@ -913,8 +914,10 @@
     ebene.addEventListener("click", e => {
       const b = e.target.closest("[data-sd-tun]");
       if (b && !b.disabled) tun(b.dataset.sdTun, b.dataset.wert);
-      // Kompakt: Aufgabe und Feld-Info antippen klappt die Zusatztexte auf und wieder zu
-      const klapp = !b && document.body.dataset.fenster === "kompakt" && !e.target.closest("button, a, input, [data-geschichte]") && e.target.closest(".sd-aufgabe, .sd-panel");
+      const kl = e.target.closest("[data-sd-klapp]");
+      if (kl){ const k = kl.dataset.sdKlapp, wert = k === "neu" ? neuAktuell() : nebenTipp(); klappOffen[k] = klappOffen[k] === wert ? null : wert; aufgabeStand = ""; aufgabeZeichnen(); return; }
+      // Kompakt: Feld-Info antippen klappt die Zusatztexte auf und wieder zu
+      const klapp = !b && document.body.dataset.fenster === "kompakt" && !e.target.closest("button, a, input, [data-geschichte]") && e.target.closest(".sd-panel");
       if (klapp) klapp.classList.toggle("sd-offen");
     });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && !ebene.querySelector(".sd-verlauf").hidden) verlaufZeigen(false); });
@@ -1117,7 +1120,7 @@
     const stand = neuAktuell() + "|" + z.epoche + "|" + nr + "|" + z.maxLeute + "|" + (id === "axt" && z.holz >= WERTE.axtKosten[1]) + "|" + (id === "bronzeaxt" && z.bronze >= WERTE.bronzeAxt) + "|" + (id === "bronze" ? Math.floor(z.bronzeGesamt) : "") + "|" + (z.barren || 0) + "|" + (id === "barren" && z.bronze >= WERTE.barrenBronze) + "|" + z.name + "|" + (id === "bronze" ? bronzeGrund() : "") + "|" + (id.startsWith("wachsen") ? wachsGrund() + z.leute : "") + "|" + (id.startsWith("wachsen") || id === "bronze" || id === "eisen" ? nebenTipp() : "")
       + "|" + (id === "eisen" ? Math.floor(z.eisenGesamt || 0) + eisenGrund() : "") + "|" + (id === "eisenaxt" && (z.eisen || 0) >= WERTE.eisenAxt)
       + "|" + (id === "verkaufen" ? Math.floor(z.garn || 0) + "/" + Math.floor(z.frankenGesamt || 0) + "/" + Math.floor(z.baumwolle || 0) : "") + "|" + (id === "spinnerei" || id === "dampf" ? istWinter() : "")
-      + "|" + (WERTE.kosten[id] && z.holz < WERTE.kosten[id] ? Math.ceil(WERTE.kosten[id] - z.holz) + nebenTipp() : "");
+      + "|" + (WERTE.kosten[id] && z.holz < WERTE.kosten[id] ? Math.ceil(WERTE.kosten[id] - z.holz) : "") + "|" + nebenTipp() + "|" + JSON.stringify(klappOffen);
     if (stand === aufgabeStand) return;
     aufgabeStand = stand;
     if (letzteAufgabe && letzteAufgabe[0] === z.epoche && nr > letzteAufgabe[1]) ton("aufgabe", 1);
@@ -1139,18 +1142,27 @@
     if (id === "fertig4") knopf = `<button type="button" class="sd-knopf" data-sd-tun="zeitsprung">${t("weiter-zeitsprung")}</button>`;
     if (id === "verkaufen") knopf = `<button type="button" class="sd-knopf" data-sd-tun="garn-verkaufen" ${(z.garn || 0) >= WERTE.garnVerkauf ? "" : "disabled"}>${t("garn-verkaufen", {n:WERTE.garnVerkauf})} <span class="sd-preis sd-plus-preis">${IKON.franken}<span>+${WERTE.garnVerkauf * WERTE.garnPreis}</span></span></button>`;
     const neuG = neuAktuell();
-    const tippZeile = () => { const n = nebenTipp(); return n ? `<br><small class="sd-tipp"><b>${t("tipp")}</b> ${n}</small>` : ""; };
+    const tippZeile = () => "";   // Tipps stehen zugeklappt unter der Aufgabe (siehe extra)
     const zielL = id === "wachsen4" ? WERTE.ziel4 : id === "wachsen3" ? WERTE.ziel3 : id === "wachsen2" ? WERTE.ziel2 : WERTE.ziel;
-    const text = id.startsWith("wachsen") ? t("schritt." + id, {ziel:zielL, platz:hausPlatz()}) + ` <b>${z.leute}/${zielL}</b>` + (wachsGrund() ? `<br><small class="sd-grund">${t(wachsGrund())}</small>` : tippZeile())
-      : id === "bronze" ? t("schritt.bronze") + ` <b>${Math.min(WERTE.bronzeZiel, Math.floor(z.bronzeGesamt))}/${WERTE.bronzeZiel}</b>` + (bronzeGrund() ? `<br><small class="sd-grund">${bronzeGrund()}</small>` : tippZeile())
-      : id === "eisen" ? t("schritt.eisen") + ` <b>${Math.min(WERTE.eisenZiel, Math.floor(z.eisenGesamt || 0))}/${WERTE.eisenZiel}</b>` + (eisenGrund() ? `<br><small class="sd-grund">${eisenGrund()}</small>` : tippZeile())
-      : id === "verkaufen" ? t("schritt.verkaufen", {n:WERTE.garnVerkauf}) + ` <b>${Math.min(WERTE.verkaufZiel, Math.floor(z.frankenGesamt || 0))}/${WERTE.verkaufZiel} Fr.</b>` + ((z.baumwolle || 0) < 1 && (z.garn || 0) < WERTE.garnVerkauf ? `<br><small class="sd-grund">${t("baumwolle-leer")}</small>` : "")
+    const text = id.startsWith("wachsen") ? t("schritt." + id, {ziel:zielL, platz:hausPlatz()}) + ` <b>${z.leute}/${zielL}</b>` + (wachsGrund() ? `<small class="sd-grund">${t(wachsGrund())}</small>` : tippZeile())
+      : id === "bronze" ? t("schritt.bronze") + ` <b>${Math.min(WERTE.bronzeZiel, Math.floor(z.bronzeGesamt))}/${WERTE.bronzeZiel}</b>` + (bronzeGrund() ? `<small class="sd-grund">${bronzeGrund()}</small>` : tippZeile())
+      : id === "eisen" ? t("schritt.eisen") + ` <b>${Math.min(WERTE.eisenZiel, Math.floor(z.eisenGesamt || 0))}/${WERTE.eisenZiel}</b>` + (eisenGrund() ? `<small class="sd-grund">${eisenGrund()}</small>` : tippZeile())
+      : id === "verkaufen" ? t("schritt.verkaufen", {n:WERTE.garnVerkauf}) + ` <b>${Math.min(WERTE.verkaufZiel, Math.floor(z.frankenGesamt || 0))}/${WERTE.verkaufZiel} Fr.</b>` + ((z.baumwolle || 0) < 1 && (z.garn || 0) < WERTE.garnVerkauf ? `<small class="sd-grund">${t("baumwolle-leer")}</small>` : "")
       : t("schritt." + id, {bronze:WERTE.barrenBronze, eisen:WERTE.eisenAxt, holz:WERTE.kosten.grube})
         // Bauaufgabe und zu wenig Holz: sagen, wie viel fehlt (und wer helfen kann)
-        + (WERTE.kosten[id] && z.holz < WERTE.kosten[id] ? `<br><small class="sd-grund">${t("grund-holz-bau", {n:Math.ceil(WERTE.kosten[id] - z.holz)})}</small>` + tippZeile() : "");
+        ;
+    const fehlt = WERTE.kosten[id] && z.holz < WERTE.kosten[id] && !id.startsWith("wachsen") ? `<span class="sd-fehlt">${t("fehlt")} ${kostenText({holz:Math.ceil(WERTE.kosten[id] - z.holz)})}</span>` : "";
     const nrText = Math.min(nr + 1, liste.length) + "/" + liste.length;
-    const neuZeile = neuG ? `<small class="sd-neu-info"><em class="sd-neu">${t("neu")}</em> <b>${t("geb." + neuG)}</b> – ${t("neu-info." + neuG)}</small>` : "";
-    ebene.querySelector(".sd-aufgabe").innerHTML = `<div class="sd-auf"><b class="sd-auf-nr" title="${t("aufgabe", {nr:Math.min(nr + 1, liste.length), gesamt:liste.length})}">${nrText}</b><p>${text}${neuZeile}</p></div>${knopf}`;
+    // Nebensachen («Neu», Tipp) immer zugeklappt: eine kleine Zeile, antippen klappt auf (Platz für die Karte)
+    const tipp = nebenTipp(), auf = k => klappOffen[k] === (k === "neu" ? neuG : tipp);
+    const extra = (fehlt || neuG || tipp) ? `<div class="sd-extra">${fehlt}${neuG ? `<button type="button" class="sd-klapp${auf("neu") ? " offen" : ""}" data-sd-klapp="neu" aria-expanded="${auf("neu")}"><em class="sd-neu">${t("neu")}</em> ${t("geb." + neuG)}</button>` : ""}${tipp ? `<button type="button" class="sd-klapp sd-klapp-tipp${auf("tipp") ? " offen" : ""}" data-sd-klapp="tipp" aria-expanded="${auf("tipp")}">${t("tipp").replace(":", "")}</button>` : ""}</div>`
+      + (auf("neu") ? `<small class="sd-neu-info">${t("neu-info." + neuG)}</small>` : "") + (auf("tipp") ? `<small class="sd-tipp">${tipp}</small>` : "") : "";
+    const nrTitel = t("aufgabe", {nr:Math.min(nr + 1, liste.length), gesamt:liste.length});
+    // Nummer unten rechts; ein unsichtbarer Platzhalter am Ende der letzten Zeile hält ihr den Platz frei
+    const platzhalter = `<span class="sd-nr-platz" aria-hidden="true"></span>`;
+    const html = knopf ? `<p>${text}</p>${extra}${knopf}${platzhalter}`
+      : extra ? `<p>${text}</p>${extra.replace(/<\/div>/, platzhalter + "</div>")}` : `<p>${text}${platzhalter}</p>`;
+    ebene.querySelector(".sd-aufgabe").innerHTML = `<div class="sd-auf">${html}</div><b class="sd-auf-nr" title="${nrTitel}">${nrText}</b>`;
     const ort = ebene.querySelector(".sd-ort");   // kurz in der Leiste («Haselberg · Jungsteinzeit»), ganz als Hinweis
     ort.innerHTML = `<b class="sd-dorfname">${dorf()}</b><span class="sd-ort-zeit"> · ${epocheText().split(" · ")[0]}</span>`; ort.title = dorf() + " · " + epocheText();
   }
@@ -1175,11 +1187,7 @@
     const z = Z(), err = erreicht(), alle = [...Array(N).keys()];
     if (wild && sichtbar(err).has(wild.i)) return t("tipp-wild", {tier:t("wild." + wild.art)});
     if (alle.some(i => sammelbar(i, err) && nussBereit(i))) return t("tipp-nuesse");
-    // Holz knapp und Leute ohne Arbeit: mehrere Bäume antippen (freie Leute fällen sie der Reihe nach)
-    const ohneArbeit = personal().frei - z.liste.length * WERTE.proBaum;   // je Baum arbeiten 2 Leute
-    if (ohneArbeit >= 3 && z.holz < 40 && alle.some(i => faellbar(i, err) && !z.liste.includes(i))) return t("tipp-faellen", {n:ohneArbeit});
-    const u = Object.values(z.geb).map(g => naechstesUpg(g)).find(u => u && leisten(u.kosten) && (!u.braucht || hat(u.braucht)));
-    if (u) return t("tipp-verbessern", {upg:t("upg." + u.id), geb:t("geb." + u.geb)});
+    // (Verbesserungen zeigt die Marke am Gebäude; «zu wenig Holz» sagt die rote Zeile – kein Tipp mehr dafür)
     const sicht = sichtbar(err);
     if (!z.kunde && z.nahrung >= stufe().kunde.n + 10 && alle.some(i => amNebelrand(i, sicht))) return t("tipp-kundschafter");
     return "";
@@ -2508,13 +2516,26 @@
     .sd-wert svg{width:18px;height:18px}
     .sd-einst{width:36px;height:36px;border-radius:10px;background:#0b3648b8}
     .sd-einst svg{width:19px;height:19px}
-    .sd-aufgabe{padding:6px 10px 6px 6px;border-radius:14px;box-shadow:0 3px 10px #0003}
-    .sd-auf{display:flex;align-items:center;gap:8px}
+    .sd-aufgabe{position:relative;padding:6px 10px;border-radius:14px;box-shadow:0 3px 10px #0003}
+    .sd-auf{display:block}
     .sd-auf-nr{flex:none;min-width:36px;height:26px;padding:0 6px;border-radius:13px;background:#f5b73d;color:#3d2a00;display:grid;place-items:center;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:calc(12.5px*var(--fs,1)*var(--sk,1));font-variant-numeric:tabular-nums}
     .sd-aufgabe .sd-auf p{margin:0;font-weight:700;line-height:1.3;font-size:calc(13.5px*var(--fs,1)*var(--sk,1))}
     .sd-aufgabe .sd-tipp{display:block;margin-top:3px;color:#1f6b46;font-weight:800;font-size:calc(12.5px*var(--fs,1)*var(--sk,1))}
+    /* Aufgabe: höchstens 5 Zeilen, sonst scrollen; Nummer klein unten rechts; Nebensachen als zugeklappte Knöpfe */
+    .sd-aufgabe{max-height:calc(5 * 1.3 * 13.5px * var(--fs,1) * var(--sk,1) + 12px);overflow-y:auto}
+    #siedlung .sd-aufgabe .sd-auf-nr{position:absolute;right:7px;bottom:5px;min-width:0;height:18px;padding:0 6px;border-radius:9px;font-size:calc(10.5px*var(--fs,1)*var(--sk,1));line-height:18px;opacity:.9}
+    .sd-nr-platz{display:inline-block;width:44px;height:1px;vertical-align:baseline}
+    .sd-extra{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:4px}
+    .sd-klapp{display:inline-flex;align-items:center;gap:4px;min-height:24px;padding:1px 9px 1px 6px;border-radius:999px;border:1px solid #e4d6bb;background:#f6eedc;color:#5f5547;
+      font:inherit;font-weight:800;font-size:calc(11.5px*var(--fs,1)*var(--sk,1));cursor:pointer}
+    .sd-klapp::after{content:"▸";font-size:.9em;transition:transform .15s}
+    .sd-klapp.offen::after{transform:rotate(90deg)}
+    .sd-aufgabe .sd-fehlt{display:inline-flex;align-items:center;gap:4px;margin-right:3px;color:#a4471f;font-weight:800;font-size:calc(12px*var(--fs,1)*var(--sk,1))}
+    .sd-fehlt .sd-preise{display:inline-flex;gap:4px}
+    .sd-klapp-tipp{color:#1f6b46;border-color:#bfe0c8;background:#e8f5ec}
+    .sd-klapp .sd-neu{position:static;font-style:normal;font-weight:900;font-size:.9em;background:#e2553f;color:#fff;border-radius:8px;padding:0 5px}
     .sd-aufgabe .sd-grund{display:block;margin-top:3px;color:#a4471f;font-weight:800;font-size:calc(12.5px*var(--fs,1)*var(--sk,1))}
-    .sd-aufgabe .sd-knopf{margin:6px 0 0 44px;min-height:36px;padding:6px 14px;font-size:calc(13.5px*var(--fs,1)*var(--sk,1))}
+    .sd-aufgabe .sd-knopf{margin:6px 0 0 0;min-height:36px;padding:6px 14px;font-size:calc(13.5px*var(--fs,1)*var(--sk,1))}
     .sd-ort{flex:0 1 auto!important;min-width:0;display:block;line-height:22px;padding:2px 10px;border-radius:999px;background:#0b231bcc;color:#fff;font-size:calc(11.5px*var(--fs,1)*var(--sk,1));font-weight:700;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .sd-ort:empty{display:none!important}
     @media (max-width:380px){ .sd-ort-zeit{display:none} }
@@ -2539,7 +2560,6 @@
     /* Nie zu viel Text über der Karte: Aufgabe, Meldung und Panel haben eine Höchsthöhe und scrollen sonst */
     .sd-aufgabe{max-height:min(30vh,230px);overflow-y:auto;padding-bottom:0;border-bottom:6px solid transparent;overscroll-behavior:contain;scrollbar-width:thin}
     #siedlung.sd-gewaehlt .sd-aufgabe{max-height:min(19vh,150px)}
-    #siedlung.sd-gewaehlt .sd-aufgabe .sd-neu-info{display:none}
     .sd-meldung{line-height:1.35;box-sizing:content-box;max-height:calc(3 * 1.35em);padding-bottom:0;border-bottom:7px solid transparent;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
     .sd-panel{max-height:34vh}
     /* Quer (Schul-PC mit 1280×720 → im Browser ~600 px hoch, Handy quer, Breitbild): Spalte links mit Zählern,
@@ -2581,9 +2601,7 @@
     body[data-fenster="kompakt"] .sd-wert svg{width:18px;height:18px}
     body[data-fenster="kompakt"] .sd-einst{width:34px;height:34px;border-radius:10px}
     body[data-fenster="kompakt"] .sd-einst svg{width:18px;height:18px}
-    body[data-fenster="kompakt"] .sd-aufgabe{position:relative;padding-top:5px;padding-right:9px;border-radius:12px;cursor:pointer}
-    body[data-fenster="kompakt"] .sd-aufgabe:not(.sd-offen) :is(.sd-tipp,.sd-neu-info){display:none}
-    body[data-fenster="kompakt"] .sd-aufgabe:not(.sd-offen):has(.sd-tipp,.sd-neu-info)::after{content:"▾";position:absolute;right:8px;bottom:2px;color:#b07a1a;font-weight:900}
+    body[data-fenster="kompakt"] .sd-aufgabe{padding-top:5px;padding-right:9px;border-radius:12px}
     body[data-fenster="kompakt"] .sd-panel{padding:6px 10px;min-height:0;max-height:26vh;border-radius:12px;cursor:pointer}
     body[data-fenster="kompakt"] .sd-panel:not(.sd-offen) p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
     body[data-fenster="kompakt"] .sd-meldung{max-height:calc(2 * 1.35em)}
