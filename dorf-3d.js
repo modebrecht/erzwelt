@@ -2128,13 +2128,15 @@
         sp.userData = {x:p.x, y:hoehe[i] + teil.userData.rauch * (teil.scale.y || 1), z:p.z, t:k / 3}; welt.add(sp); rauch.push(sp); } }
     // Leute (bis 16): Rollen verteilt die Schleife jedes Bild (Feuer, Gebäude, Fällen)
     const soviel = Math.min(s.leute, 16);
+    const ep = s.heute ? 5 : s.epoche || 1;
+    if (leute.length && leute[0].userData.ep !== ep) while (leute.length) welt.remove(leute.pop());   // neue Epoche: neu einkleiden
     while (leute.length > soviel) welt.remove(leute.pop());
     while (leute.length < soviel){
-      const k = leute.length, g = figur(k);
+      const k = leute.length, g = figur(k, ep);
       const boot = einbaum(); boot.position.y = -.02; boot.visible = false; g.add(boot);
       const m0 = pos(START()), w = k / 12 * Math.PI * 2 + k, rad = .78 + (k % 3) * .1;
       g.position.set(m0.x + Math.cos(w) * rad, .36, m0.z + Math.sin(w) * rad);
-      Object.assign(g.userData, {winkel:w, radius:rad, tempo:(k % 2 ? 1 : -1) * (.1 + (k % 4) * .025), boot, rolle:"", phase:"", uhr:0, k, bootW:k});
+      Object.assign(g.userData, {winkel:w, radius:rad, tempo:(k % 2 ? 1 : -1) * (.1 + (k % 4) * .025), boot, rolle:"", phase:"", uhr:0, k, bootW:k, ep});
       welt.add(g); leute.push(g);
     }
     winterSetzen(s.winter, true);
@@ -2270,22 +2272,33 @@
   const Ke = (r, h, n = 5) => new THREE.ConeGeometry(r, h, n), Ik = r => new THREE.IcosahedronGeometry(r, 0);
   const Kappe = (r, teil = .5) => new THREE.SphereGeometry(r, 9, 4, 0, Math.PI * 2, 0, Math.PI * teil);
 
-  // Jungsteinzeit-Kleidung: Leinen (hell), Leder (braun), mit Krapp oder Wau gefärbt (rot, gelb); im Winter
-  // Fellmantel aus hellen und dunklen Ziegenfell-Streifen und Bärenfellmütze wie bei Ötzi
+  // Kleidung je Epoche (ep 1 Steinzeit … 4 Industrialisierung, 5 heute):
+  // 1 Jungsteinzeit: Leinen (hell), Leder (braun), mit Krapp oder Wau gefärbt; im Winter Fellmantel und Bärenfellmütze wie Ötzi
+  // 2/3 Bronze-/Eisenzeit: Wolltunika (Waid-Blau, Krapp-Rot, Grün), Gürtel mit Bronzeschnalle, Fibel, Wollhose; Eisenzeit
+  //     mit gewebten Borten (Kelten); manche mit Umhang; im Winter Wollmantel mit Kapuze
+  // 4 um 1870: Männer Hemd, Weste, dunkle Hose, Schirmmütze; Frauen Bluse, langer Rock, Schürze, oft Kopftuch;
+  //     im Winter Mantel und Schal bzw. Wolltuch
+  // 5 heute: T-Shirt oder Kapuzenpulli, Jeans, Turnschuhe; im Winter Steppjacke und Mütze
   const HAUT = ["#e7b68a", "#d6a072", "#c08a5c", "#efc49a"], HAAR = ["#3b2716", "#5a3a1c", "#241a12", "#7a4e26", "#2e2219"];
   const KLEID = ["#d8c6a0", "#9c6b3e", "#a8573f", "#7d5532", "#c6a24e", "#b58a5a", "#8d8457"], LEDER = ["#6b4a2b", "#5a3c22", "#7a5634"];
-  function figur(k){
+  const WOLLE = ["#4f6f95", "#8f3d2c", "#5f7a3d", "#b8913f", "#6d5a48", "#7a4a6a", "#9a7b4f"], WOLLHOSE = ["#6b5a45", "#5a4a3a", "#7a6a52"], BORTE = ["#d8b45a", "#e9e2cf", "#2f4a6b"];
+  const HOSE = ["#3d3a3a", "#4a4036", "#3b4250", "#5a4a3a"], HEMD = ["#f1ede2", "#dfe6ea", "#e9dcc4"], WESTE = ["#2f2c2c", "#4b3a2c", "#2e3a4a", "#5a2f2a"];
+  const ROCK = ["#3b4250", "#5a2f2a", "#4a4036", "#2f4a3a"], TUCH = ["#a8573f", "#5f7a9a", "#c6a24e", "#7d5532"], MANTEL = ["#2b2a2e", "#4a3a2c", "#3a3f4a"];
+  const SHIRT = ["#e05a47", "#3a8fd1", "#f2b632", "#59b36b", "#7b5ea7", "#f08bb0", "#ececec"], JEANS = ["#3d5a80", "#2f4466", "#55708f"], JACKE = ["#d9483b", "#2f6fb0", "#f2b632", "#3d8f5a", "#2b2a2e"];
+  function figur(k, ep = 1){
     const haut = HAUT[k % 4], haar = HAAR[(k * 3 + 1) % 5], kleid = KLEID[k % 7], leder = LEDER[k % 3], frisur = k % 4;
+    const frau = frisur === 0 || frisur === 3, metall = ep === 2 || ep === 3;
     const g = new THREE.Group(), huefte = new THREE.Group(), koerper = new THREE.Group();
     koerper.position.y = .1; huefte.add(koerper); g.add(huefte);
-    // Beine: Leggings aus Leder, Schuhe
     // Beine mit Knie: Oberschenkel an der Hüfte, Unterschenkel mit Schuh am Knie (zum Sitzen und Gehen)
+    const bein = ep >= 5 ? JEANS[k % 3] : ep === 4 ? HOSE[k % 4] : metall ? WOLLHOSE[k % 3] : leder;
+    const schuh = ep >= 5 ? (k % 2 ? "#f4f4f2" : "#2a2a2a") : ep === 4 ? "#1e1a18" : "#3a2818";
     const knie = [];
     const beine = [-1, 1].map(s => { const b = new THREE.Group(); b.position.set(s * .021, .1, 0);
-      b.add(farbMesh([[Zy(.016, .015, .048, 5), leder, [0, -.024, 0]]]));
+      b.add(farbMesh([[Zy(.016, .015, .048, 5), bein, [0, -.024, 0]]]));
       const k = new THREE.Group(); k.position.y = -.047; b.add(k); knie.push(k);
-      k.add(farbMesh([[Zy(.015, .013, .044, 5), leder, [0, -.022, 0]], [Bx(.03, .018, .048), "#3a2818", [0, -.043, .008]]])); huefte.add(b); return b; });
-    // Kopf (Hals, Gesicht, Augen, Nase) und Frisur; im Winter Fellmütze statt Haarkappe
+      k.add(farbMesh([[Zy(.015, .013, .044, 5), bein, [0, -.022, 0]], [Bx(.03, .018, .048), schuh, [0, -.043, .008]]])); huefte.add(b); return b; });
+    // Kopf (Hals, Gesicht, Augen, Nase) und Frisur
     const kopf = () => [[Zy(.014, .016, .028, 6), haut, [0, .14, 0]], [Ku(.04, 9, 7), haut, [0, .176, 0], [0, 0, 0], [1, 1.06, .98]],
       [Ku(.0065, 5, 3), "#1e150e", [-.014, .181, .036]], [Ku(.0065, 5, 3), "#1e150e", [.014, .181, .036]], [Ku(.009, 5, 3), haut, [0, .17, .04]]];
     const frisurTeile = [
@@ -2293,24 +2306,69 @@
       [[Ku(.021, 6, 5), haar, [0, .214, -.03]]],                                                         // Knoten
       [[Ke(.03, .05, 6), haar, [0, .146, .03], [Math.PI + .25, 0, 0]], [Bx(.05, .012, .012), haar, [0, .163, .039]]],   // Bart
       [[Zy(.013, .008, .08, 5), haar, [0, .15, -.047], [.35, 0, 0]]]][frisur];                         // Zopf
-    const sommer = farbMesh([
-      [Zy(.034, .057, .16, 8), kleid, [0, .05, 0]],
-      [Zy(.051, .051, .014, 8), leder, [0, .015, 0]], [Bx(.024, .028, .014), leder, [.032, -.002, .043]],
-      ...(k % 3 === 0 ? [[Zy(.03, .058, .052, 8), "#b48a5c", [0, .108, 0]]] : []),                     // Fellkragen
-      ...kopf(), [Kappe(.043), haar, [0, .179, -.004], [-.28, 0, 0]], ...frisurTeile]);
-    const streifen = []; for (let j = 0; j < 10; j++) streifen.push([new THREE.CylinderGeometry(.042, .064, .175, 2, 1, false, j / 10 * Math.PI * 2, Math.PI / 5), j % 2 ? "#6e4a2c" : "#c79a64", [0, .04, 0]]);
-    const winter = farbMesh([...streifen, [Zy(.04, .04, .03, 8), "#7a5634", [0, .128, 0]], [Zy(.053, .053, .014, 8), "#3a2818", [0, .015, 0]],
-      ...kopf(), [Kappe(.047, .55), "#4a3020", [0, .177, -.003], [-.2, 0, 0]], [new THREE.TorusGeometry(.044, .009, 4, 10), "#5c3d26", [0, .186, -.004], [Math.PI / 2 - .2, 0, 0]],
-      ...(frisur === 1 ? [] : frisurTeile)]);
+    const haare = [[Kappe(.043), haar, [0, .179, -.004], [-.28, 0, 0]], ...frisurTeile];
+    const bart = frisur === 2 ? frisurTeile : [];
+    const umhangHinten = (r1, r2, h, y, farbe) => [new THREE.CylinderGeometry(r1, r2, h, 8, 1, true, Math.PI / 2, Math.PI), farbe, [0, y, 0]];
+    let rumpf, rumpfWinter, aermel, aermelWinter, aermelLang = false;
+    if (ep === 1){
+      rumpf = [[Zy(.034, .057, .16, 8), kleid, [0, .05, 0]],
+        [Zy(.051, .051, .014, 8), leder, [0, .015, 0]], [Bx(.024, .028, .014), leder, [.032, -.002, .043]],
+        ...(k % 3 === 0 ? [[Zy(.03, .058, .052, 8), "#b48a5c", [0, .108, 0]]] : []),                     // Fellkragen
+        ...kopf(), ...haare];
+      const streifen = []; for (let j = 0; j < 10; j++) streifen.push([new THREE.CylinderGeometry(.042, .064, .175, 2, 1, false, j / 10 * Math.PI * 2, Math.PI / 5), j % 2 ? "#6e4a2c" : "#c79a64", [0, .04, 0]]);
+      rumpfWinter = [...streifen, [Zy(.04, .04, .03, 8), "#7a5634", [0, .128, 0]], [Zy(.053, .053, .014, 8), "#3a2818", [0, .015, 0]],
+        ...kopf(), [Kappe(.047, .55), "#4a3020", [0, .177, -.003], [-.2, 0, 0]], [new THREE.TorusGeometry(.044, .009, 4, 10), "#5c3d26", [0, .186, -.004], [Math.PI / 2 - .2, 0, 0]],
+        ...(frisur === 1 ? [] : frisurTeile)];
+      aermel = kleid; aermelWinter = s => s > 0 ? "#6e4a2c" : "#c79a64";
+    } else if (metall){
+      const w = WOLLE[k % 7], borte = BORTE[k % 3], mantel = ["#4a3f35", "#5a4a3a", "#3f4a3a"][k % 3];
+      rumpf = [[Zy(.034, .059, .17, 8), w, [0, .045, 0]],
+        [Zy(.052, .052, .013, 8), leder, [0, .015, 0]], [Bx(.016, .016, .008), "#c58a4a", [0, .015, .053]],          // Gürtel mit Bronzeschnalle
+        [Ku(.009, 5, 4), "#c58a4a", [.026, .118, .03]],                                                                   // Fibel
+        ...(ep === 3 ? [[Zy(.0595, .0595, .014, 8), borte, [0, -.033, 0]], [Zy(.039, .039, .01, 8), borte, [0, .118, 0]]] : []),   // Borten
+        ...(k % 3 === 0 ? [umhangHinten(.05, .068, .15, .06, mantel)] : []),
+        ...kopf(), ...haare];
+      rumpfWinter = [[Zy(.045, .068, .18, 8), mantel, [0, .045, 0]], [Zy(.052, .052, .013, 8), leder, [0, .02, 0]],
+        ...kopf(), [Kappe(.047, .58), mantel, [0, .177, -.008], [-.32, 0, 0]], ...bart];
+      aermel = w; aermelWinter = () => mantel; aermelLang = true;
+    } else if (ep === 4){
+      const tuch = TUCH[k % 4], mantel = MANTEL[k % 3];
+      if (frau){
+        const rock = ROCK[k % 4], kopftuch = k % 4 === 0;
+        rumpf = [[Zy(.033, .045, .1, 8), HEMD[k % 3], [0, .085, 0]], [Zy(.045, .085, .18, 10), rock, [0, -.03, 0]],
+          [Bx(.06, .13, .006), "#f3efe6", [0, -.02, .066], [-.2, 0, 0]], [Zy(.046, .046, .012, 8), "#f3efe6", [0, .04, 0]],
+          ...kopf(), ...(kopftuch ? [[Kappe(.046, .56), tuch, [0, .178, -.006], [-.3, 0, 0]], [Ke(.016, .03, 4), tuch, [0, .15, -.046], [2.6, 0, 0]]] : haare)];
+        rumpfWinter = [[Zy(.04, .05, .1, 8), mantel, [0, .085, 0]], [Zy(.045, .085, .18, 10), ROCK[k % 4], [0, -.03, 0]],
+          [Zy(.052, .062, .05, 8), tuch, [0, .11, 0]],                                                                    // Wolltuch um die Schultern
+          ...kopf(), [Kappe(.047, .56), tuch, [0, .178, -.006], [-.3, 0, 0]]];
+      } else {
+        const weste = WESTE[k % 4], muetze = [[Zy(.043, .041, .022, 9), "#3b3a3f", [0, .21, -.002]], [Bx(.05, .006, .03), "#2a292d", [0, .2, .04], [.15, 0, 0]]];
+        rumpf = [[Zy(.047, .05, .06, 8), bein, [0, .0, 0]], [Zy(.034, .046, .11, 8), HEMD[k % 3], [0, .08, 0]], [Zy(.0365, .048, .085, 8), weste, [0, .085, 0]],
+          [Zy(.048, .048, .012, 8), "#2a2522", [0, .03, 0]], [Ku(.005, 4, 3), "#c9b26a", [0, .1, .046]], [Ku(.005, 4, 3), "#c9b26a", [0, .075, .05]],
+          ...kopf(), [Kappe(.043), haar, [0, .179, -.004], [-.28, 0, 0]], ...bart, ...(k % 3 !== 1 ? muetze : [])];
+        rumpfWinter = [[Zy(.047, .05, .06, 8), bein, [0, .0, 0]], [Zy(.04, .058, .16, 8), mantel, [0, .05, 0]], [new THREE.TorusGeometry(.03, .01, 4, 10), tuch, [0, .132, 0], [Math.PI / 2, 0, 0]],
+          ...kopf(), ...bart, ...muetze];
+      }
+      aermel = frau ? HEMD[k % 3] : HEMD[k % 3]; aermelWinter = () => mantel; aermelLang = true;
+    } else {
+      const shirt = SHIRT[k % 7], jacke = JACKE[k % 5], pulli = k % 3 === 0;
+      rumpf = [[Zy(.047, .05, .06, 8), bein, [0, .0, 0]], [Zy(.034, .049, .11, 8), shirt, [0, .08, 0]], ...(pulli ? [[Kappe(.03, .5), shirt, [0, .125, -.035], [-1.2, 0, 0]], [Bx(.04, .02, .006), shirt, [0, .045, .05]]] : []),
+        ...kopf(), ...haare];
+      rumpfWinter = [[Zy(.047, .05, .06, 8), bein, [0, .0, 0]], [Zy(.042, .057, .125, 8), jacke, [0, .07, 0]], ...[.03, .07, .11].map(y => [Zy(.058 - (y - .03) * .2, .058 - (y - .03) * .2, .008, 8), jacke, [0, y, 0]]),
+        ...kopf(), [Kappe(.046, .5), ["#2b2a2e", "#d9483b", "#f2b632"][k % 3], [0, .182, -.004], [-.15, 0, 0]], ...bart];
+      aermel = shirt; aermelWinter = () => jacke; aermelLang = pulli;
+    }
+    const sommer = farbMesh(rumpf), winter = farbMesh(rumpfWinter);
     winter.visible = false; koerper.add(sommer, winter);
-    // Arme: Schulter als Drehpunkt; Sommer kurzer Ärmel, Winter Fellärmel
+    // Arme: Schulter als Drehpunkt; kurzer oder langer Ärmel, im Winter Mantel- oder Fellärmel
     const arme = [-1, 1].map(s => { const a = new THREE.Group(); a.position.set(s * .047, .113, 0); a.rotation.z = s * .12;
-      const so = farbMesh([[Zy(.0145, .013, .046, 5), kleid, [0, -.022, 0]], [Zy(.012, .011, .056, 5), haut, [0, -.07, 0]], [Ku(.014, 5, 4), haut, [0, -.1, .002]]]);
-      const wi = farbMesh([[Zy(.017, .015, .09, 5), s > 0 ? "#6e4a2c" : "#c79a64", [0, -.045, 0]], [Ku(.014, 5, 4), haut, [0, -.1, .002]]]); wi.visible = false;
+      const so = farbMesh(aermelLang ? [[Zy(.0145, .012, .09, 5), aermel, [0, -.045, 0]], [Ku(.014, 5, 4), haut, [0, -.1, .002]]]
+        : [[Zy(.0145, .013, .046, 5), aermel, [0, -.022, 0]], [Zy(.012, .011, .056, 5), haut, [0, -.07, 0]], [Ku(.014, 5, 4), haut, [0, -.1, .002]]]);
+      const wi = farbMesh([[Zy(.017, .015, .09, 5), aermelWinter(s), [0, -.045, 0]], [Ku(.014, 5, 4), haut, [0, -.1, .002]]]); wi.visible = false;
       a.add(so, wi); a.userData = {so, wi}; koerper.add(a); return a; });
     // Werkzeug in der rechten Hand: Steinbeil, Grabstock/Hirtenstab, Tonkrug; Bogen und Köcher auf dem Rücken
     const hand = arme[1];
-    const axt = farbMesh([[Zy(.007, .008, .19, 4), "#8a5f37", [0, -.1, .075], [Math.PI / 2, 0, 0]], [Bx(.014, .05, .03), "#5f6e66", [0, -.096, .155]], [Bx(.018, .02, .03), "#6b4a2b", [0, -.1, .15]]]);
+    const axt = farbMesh([[Zy(.007, .008, .19, 4), "#8a5f37", [0, -.1, .075], [Math.PI / 2, 0, 0]], [Bx(.014, .05, .03), ep === 1 ? "#5f6e66" : ep === 2 ? "#c58a4a" : "#7d868b", [0, -.096, .155]], [Bx(.018, .02, .03), "#6b4a2b", [0, -.1, .15]]]);
     const stock = farbMesh([[Zy(.007, .008, .34, 4), "#7a5634", [0, -.07, .02], [.12, 0, 0]]]);
     const krug = farbMesh([[Ku(.03, 7, 5), "#a8613a", [0, -.135, .01], [0, 0, 0], [1, 1.15, 1]], [Zy(.015, .02, .025, 6), "#a8613a", [0, -.1, .01]]]);
     for (const w of [axt, stock, krug]){ w.visible = false; hand.add(w); }
@@ -2649,7 +2707,10 @@
     // Entwicklung: ein Gebäude allein auf einem Feld rendern (Bild-URL) – für die Modell-Galerie
     galerie:(art, groesse = 480, winkel = 0) => {
       if (art.startsWith("karte:")) return karteBild(art.slice(6), groesse);
-      const basis = art.split("+")[0], fn = art.startsWith("tier:") ? () => tier(art.slice(5)) : BAU[basis] ? () => BAU[basis](art) : (art === "huette" ? () => huette(false, false) : art === "hasel" ? hasel : null);
+      const basis = art.split("+")[0], fn = art.startsWith("leute:") ? () => { const gr = new THREE.Group(), ep = parseInt(art.slice(6)), wi = art.endsWith("w");
+          for (let k = 0; k < 8; k++){ const f = figur(k, ep); f.position.set((k % 4 - 1.5) * .17, 0, (k >> 2) * .2 - .1); f.rotation.y = .3;
+            if (wi){ f.userData.kleid.sommer.visible = false; f.userData.kleid.winter.visible = true; for (const a of f.userData.arme){ a.userData.so.visible = false; a.userData.wi.visible = true; } }
+            gr.add(f); } return gr; } : art.startsWith("tier:") ? () => tier(art.slice(5)) : BAU[basis] ? () => BAU[basis](art) : (art === "huette" ? () => huette(false, false) : art === "hasel" ? hasel : null);
       if (!fn || !renderer) return null;
       const sz = new THREE.Scene(); sz.background = new THREE.Color("#d7e6ea");
       for (const l of szene.children) if (l.isLight){ const k = l.clone(); if (l.target){ k.target = l.target.clone(); sz.add(k.target); } sz.add(k); }
@@ -2668,7 +2729,7 @@
     feldAn:(x, z) => feldBeiPunkt(x, z),
     weg:(von, nach) => { const p = pos(von), q = pos(nach), w = feldWeg(p.x, p.z, q.x, q.z); return w && w.map(([x, z]) => feldBeiPunkt(x, z)); },
     // Steht schon jemand am Baum? null = keine Figuren (2D, ruhig, Tab weg) → die Spiellogik nimmt die Wegzeit
-    amBaum:i => !aktiv || ruhig() || document.hidden || !leute.length ? null : leute.some(m => m.userData.rolle === "fall:" + i && m.userData.warDa), zoom:z => { zoom = Math.min(1.8, Math.max(.45, z)); }, schwenk:(x, z) => { versatz.x = x; versatz.z = z; }, info:() => ({aktiv, stufe, webgl, herbst:Math.round(herbstAnteil * 100) / 100, laub:"#" + (laubMat?.color.clone().convertLinearToSRGB().getHexString() || ""), calls:renderer?.info.render.calls || 0, dreiecke:renderer?.info.render.triangles || 0, effekte:effekte.length, wolken:wolken.size, rollen:leute.map(m => m.userData.rolle.split(":")[0] + (m.userData.phase ? "/" + m.userData.phase : "")), figuren:leute.map(m => [m.userData.rolle, m.userData.gehend ? "geht" : m.userData.phase, +m.position.x.toFixed(3), +m.position.z.toFixed(3)]), zeiger:zeigerObj.filter(g => g.visible).length, gelaende:gelaende.length, gebaeude:gebaut.size, scheite:(() => { const n = {feuer:0, lager:0}; gebGruppe?.traverse(o => { const b = o.userData.beige; if (b) n[b.art] += Math.max(0, b.n); }); return n; })(), winter:!!istWinter, schnee:!!schneeKappen?.visible, aehren:(() => { let n = 0; gebGruppe?.traverse(o => { if (o.userData.sommer && o.visible) n++; }); return n; })()}),
+    amBaum:i => !aktiv || ruhig() || document.hidden || !leute.length ? null : leute.some(m => m.userData.rolle === "fall:" + i && m.userData.warDa), zoom:z => { zoom = Math.min(1.8, Math.max(.45, z)); }, schwenk:(x, z) => { versatz.x = x; versatz.z = z; }, info:() => ({aktiv, stufe, webgl, leuteEp:leute[0]?.userData.ep, herbst:Math.round(herbstAnteil * 100) / 100, laub:"#" + (laubMat?.color.clone().convertLinearToSRGB().getHexString() || ""), calls:renderer?.info.render.calls || 0, dreiecke:renderer?.info.render.triangles || 0, effekte:effekte.length, wolken:wolken.size, rollen:leute.map(m => m.userData.rolle.split(":")[0] + (m.userData.phase ? "/" + m.userData.phase : "")), figuren:leute.map(m => [m.userData.rolle, m.userData.gehend ? "geht" : m.userData.phase, +m.position.x.toFixed(3), +m.position.z.toFixed(3)]), zeiger:zeigerObj.filter(g => g.visible).length, gelaende:gelaende.length, gebaeude:gebaut.size, scheite:(() => { const n = {feuer:0, lager:0}; gebGruppe?.traverse(o => { const b = o.userData.beige; if (b) n[b.art] += Math.max(0, b.n); }); return n; })(), winter:!!istWinter, schnee:!!schneeKappen?.visible, aehren:(() => { let n = 0; gebGruppe?.traverse(o => { if (o.userData.sommer && o.visible) n++; }); return n; })()}),
     feldBei, bildschirmVon:i => { if (!renderer) return null; const p = pos(i); p.y = hoehe[i] || .34; p.project(kamera); const r = leinwand.getBoundingClientRect();
       return [r.left + (p.x + 1) / 2 * r.width, r.top + (1 - p.y) / 2 * r.height]; }};
 })();

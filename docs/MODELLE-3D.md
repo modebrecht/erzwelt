@@ -47,7 +47,7 @@ Bewertung 1 (schwach) bis 5 (stark): Wie gut erkennt ein Kind auf dem Handy, was
 ## Nächste Runde
 
 Alle Gebäude, Verbesserungen und Tiere haben jetzt mindestens Note 4 (Jagdhund grösser).
-Offen: die Figuren der Dorfleute (laufen nur im Spiel, nicht in der Galerie).
+Leute: Kleidung je Epoche (Steinzeit, Bronze/Eisen, um 1870, heute); Galerie `galerie("leute:3")`, Winter `"leute:3w"`.
 
 ## Kartenbilder der Firma (Gegenwart)
 
