@@ -336,6 +336,34 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
   await hn.close();
 }
 
+// Nachbardorf (Westtal): unter dem Nebel, wird entdeckt, tauscht Rind (braucht Stall), Brennholz (mit Wartezeit),
+// in der Eisenzeit Wissen «Drehmühle» (Felder +25 %); im Stall gibt es das Rind nicht mehr zu kaufen
+{
+  const nd = await (await browser.newContext({viewport:{width:360, height:780}, reducedMotion:'reduce'})).newPage();
+  nd.on('pageerror', e => errors.push(String(e)));
+  await nd.goto(process.env.ERZWELT_URL || 'http://127.0.0.1:4173/index.html');
+  await nd.locator('#spielmenue-neu').click();
+  if (await nd.locator('#bilder-intro').isVisible()) await nd.keyboard.press('Escape');
+  await nd.locator('.sd-startwahl').evaluate(d => { d.open = true; }); await nd.locator('.sd-code input').fill('EZ5HT'); await nd.locator('.sd-code-einloesen').click();
+  await nd.getByRole('button', {name:/Einfach/}).filter({visible:true}).first().click();
+  await nd.waitForFunction(() => !document.getElementById('siedlung')?.hidden);
+  await nd.locator('[data-sd-tun="name-los"]').click();
+  const vorher = await nd.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung, n = A.nachbarOrt(); const i = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); z.geb[i] = 'stall';
+    A.feldTippen(i); const stallKnopf = !!document.querySelector('.sd-panel [data-sd-tun="upg"][data-wert="rind"]'); A.tun('abwaehlen');
+    return {n, west:n % 12 < 4, sicht:A.sicht().includes(n), baubar:A.bauListe && true, stallKnopf, gefunden:!!z.nachbarGefunden}; });
+  assert.deepEqual([vorher.west, vorher.sicht, vorher.stallKnopf, vorher.gefunden], [true, false, false, false], JSON.stringify(vorher));
+  await nd.evaluate(n => { const A = __erzweltSiedlung, z = S.siedlung; z.erkundet = [...new Set([...(z.erkundet || []), n, ...A.nachbarn(n)])]; }, vorher.n);
+  await nd.waitForFunction(() => S.siedlung.nachbarGefunden, null, {timeout:5000});
+  const r = await nd.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.nahrung = 99; z.holz = 20; z.eisen = 10;
+    A.feldTippen(z.nachbar); const titel = document.querySelector('.sd-panel h3').textContent;   // 20 Holz − 15 (Rind) + 20 (Brennholz) = 25, zweites Brennholz wartet
+    A.tun('tauschen', 'rind'); A.tun('tauschen', 'brennholz'); const holz1 = Math.round(z.holz); A.tun('tauschen', 'brennholz'); const holz2 = Math.round(z.holz);
+    A.tun('tauschen', 'muehle');
+    return {titel, rind:!!z.upg.rind, muehle:!!z.upg.muehle, holz1, holz2, wartet:/noch \d+ s/.test(document.querySelector('.sd-panel').textContent), log:A.meldeLog(), pruef:A.pruefen(JSON.parse(JSON.stringify(z)))}; });
+  assert.deepEqual([r.titel, r.rind, r.muehle, r.holz1, r.holz2, r.wartet, r.pruef], ['Nachbardorf', true, true, 25, 25, true, true], JSON.stringify(r).slice(0, 300));
+  assert.match(r.log, /Nachbardorf!/);
+  await nd.close();
+}
+
 // Neu laden: Dorf ist gespeichert, «Weiter» erscheint (die Prüfung des Dorfs lädt nach spielstaende.js) und führt zurück ins Dorf
 {
   const nl = await (await browser.newContext({viewport:{width:360, height:780}, reducedMotion:'reduce'})).newPage();
