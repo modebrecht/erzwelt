@@ -1311,13 +1311,19 @@
     }
     return g;
   }
+  // Brücke über ein Wasserfeld: liegt auf beiden Ufern auf (Länge über das ganze Feld), Bretter quer, zwei Längsträger,
+  // Pfähle im Wasser, Geländer. Richtung: aufbauen() dreht sie auf die beiden gegenüberliegenden Landfelder.
   function bruecke(){
-    const g = new THREE.Group();
-    for (let k = 0; k < 7; k++){ const b = box(.16, .05, .62, mat.holz); b.position.set(-.5 + k * .166, .3, 0); g.add(b); }
-    for (const z of [-.3, .3]){ const g2 = box(1.1, .04, .04, mat.stamm); g2.position.set(0, .42, z); g.add(g2);
-      for (const x of [-.5, 0, .5]){ const p = zyl(.025, .025, .3, 5, mat.stamm); p.position.set(x, .3, z); g.add(p); } }
+    const g = new THREE.Group(), L = W3 + .24, n = 14, y = .25;
+    for (const z of [-.2, .2]){ const tr = box(L, .05, .05, mat.stamm); tr.position.set(0, y - .045, z); tr.castShadow = true; g.add(tr); }
+    for (let k = 0; k < n; k++){ const b = box(L / n * .94, .035, .52, k % 3 ? mat.holz : mat.holzHell); b.position.set(-L / 2 + (k + .5) * L / n, y, 0); b.rotation.y = ((k * 7) % 5 - 2) * .012; b.castShadow = b.receiveShadow = true; g.add(b); }
+    for (const x of [-.42, .42]) for (const z of [-.2, .2]){ const pf = zyl(.03, .035, .34, 6, mat.stamm); pf.position.set(x, y - .2, z); g.add(pf); }
+    for (const z of [-.27, .27]){
+      for (let k = 0; k <= 4; k++){ const ps = zyl(.018, .02, .17, 5, mat.stamm); ps.position.set(-L / 2 + .12 + k * (L - .24) / 4, y + .1, z); g.add(ps); }
+      const hand = box(L - .2, .03, .03, mat.holz); hand.position.set(0, y + .18, z); g.add(hand); }
     return g;
   }
+
   // Haselstrauch: viele dünne Ruten aus einem Stock, Blattbüschel oben, Nüsse in grünen Hüllen
   function hasel(){
     const g = new THREE.Group(), r = zufall(77);
@@ -2000,6 +2006,17 @@
   const hoehe = [];
 
   let stand3d = "";
+  // Brücke: von den drei Achsen (gegenüberliegende Nachbarn) die mit Land an beiden Enden; Land vor Fels, Wasser zählt nicht
+  function brueckeRichtung(i, p, s){
+    const nb = A().nachbarn(i).map(j => ({j, q:pos(j)})), wert = j => j === undefined ? 0 : "lgwdh".includes(s.typ[j]) ? 2 : "fe".includes(s.typ[j]) ? 1 : 0;
+    let best = null;
+    for (const a of nb){
+      const dx = a.q.x - p.x, dz = a.q.z - p.z, gegen = nb.find(b => Math.abs(b.q.x - p.x + dx) < .1 && Math.abs(b.q.z - p.z + dz) < .1);
+      const w = wert(a.j) * 2 + wert(gegen?.j) * 2 + (s.err?.has(a.j) || s.err?.has(gegen?.j) ? 1 : 0);
+      if (!best || w > best.w) best = {w, r:Math.atan2(-dz, dx)};
+    }
+    return best ? best.r : 0;
+  }
   function aufbauenAusZustand(){
     const s = A().zustand3d(), N = SP() * A().ZE;
     // nur neu aufbauen, wenn sich die Welt geändert hat (Auswahl und Fortschritt laufen pro Bild)
@@ -2180,6 +2197,7 @@
         // Steg zeigt zum Wasser; sonst etwas zufällig gedreht
         const wj = basis === "steg" || basis === "wasserrad" ? A().nachbarn(i).find(j => s.typ[j] === "b") : undefined;
         if (wj !== undefined){ const q = pos(wj); teil.rotation.y = Math.atan2(q.x - p.x, q.z - p.z); }
+        else if (basis === "bruecke") teil.rotation.y = brueckeRichtung(i, p, s);
         else teil.rotation.y += ((i * 37) % 10 - 5) * .05;
         obj.add(teil); }
       if (art.startsWith("wild:")){ const w = wildtier(s.wild.art); w.position.set(.1, 0, .55); w.rotation.y = .35; obj.add(w); obj.userData.wild = w; }
