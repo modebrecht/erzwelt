@@ -73,7 +73,7 @@ await page.evaluate(() => window.__erzweltAudio.element().dispatchEvent(new Even
 await page.waitForFunction(() => /musik-1-/.test(window.__erzweltAudio.zustand().quelle || '') && window.__erzweltAudio.zustand().laeuft, null, {timeout:8000});
 assert.equal(await page.locator('[data-musik-wahl="1"]').getAttribute('aria-checked'), 'true', 'Auswahl zieht mit');
 assert.equal((await opt()).musikWahl, 1, 'aktuelles Lied wird gespeichert');
-assert.match(await page.locator('.musik-status').textContent(), /Musik 1 läuft – danach kommt Musik 2/);
+await page.waitForFunction(() => /Musik 1 läuft – danach kommt Musik 2/.test(document.querySelector('.musik-status').textContent), null, {timeout:8000});   // erst «wird geladen …», dann «läuft»
 // «Ein Lied wiederholen»: das Element wiederholt das Lied selbst
 await page.locator('#r-musikFolge').fill('1');
 assert.equal(await page.evaluate(() => window.__erzweltAudio.element().loop), true, 'Lied wiederholt sich');
