@@ -1183,9 +1183,14 @@
     return "";
   }
   // Nebenziel für Wartezeiten (Aufgaben «10 Leute», «30 Bronze»): eine Sache, die man jetzt tun kann
+  /* Tipps (zugeklappt unter der Aufgabe) – weniger ist mehr:
+     nur in den langen Aufgaben (Dorf wachsen, Bronze, Eisen sammeln), wo man wartet und Zeit hat. In den
+     Bauaufgaben lenkt ein Tipp nur ab. Wildtiere: kein Tipp – der Pfeil auf der Karte zeigt sie sofort,
+     und bis ein Tipp aufgeklappt ist, sind sie weg. Verbesserungen zeigt die Marke am Gebäude. */
   function nebenTipp(){
     const z = Z(), err = erreicht(), alle = [...Array(N).keys()];
-    if (wild && sichtbar(err).has(wild.i)) return t("tipp-wild", {tier:t("wild." + wild.art)});
+    const id = String(schritte()[aktuellerSchritt()]?.[0] || "");
+    if (!/^(wachsen|bronze$|eisen$)/.test(id)) return "";
     if (alle.some(i => sammelbar(i, err) && nussBereit(i))) return t("tipp-nuesse");
     // (Verbesserungen zeigt die Marke am Gebäude; «zu wenig Holz» sagt die rote Zeile – kein Tipp mehr dafür)
     const sicht = sichtbar(err);
