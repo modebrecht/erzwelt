@@ -359,7 +359,8 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
     A.tun('tauschen', 'rind'); A.tun('tauschen', 'brennholz'); const holz1 = Math.round(z.holz); A.tun('tauschen', 'brennholz'); const holz2 = Math.round(z.holz);
     A.tun('tauschen', 'muehle');
     return {titel, rind:!!z.upg.rind, muehle:!!z.upg.muehle, holz1, holz2, wartet:/noch \d+ s/.test(document.querySelector('.sd-panel').textContent), log:A.meldeLog(), pruef:A.pruefen(JSON.parse(JSON.stringify(z)))}; });
-  assert.deepEqual([r.titel, r.rind, r.muehle, r.holz1, r.holz2, r.wartet, r.pruef], ['Nachbardorf', true, true, 25, 25, true, true], JSON.stringify(r).slice(0, 300));
+  assert.deepEqual([r.titel, r.rind, r.muehle, r.wartet, r.pruef], ['Nachbardorf', true, true, true, true], JSON.stringify(r).slice(0, 300));
+  assert.ok(r.holz1 >= 23 && r.holz1 <= 25 && r.holz2 <= r.holz1, 'Brennholz einmal, dann Wartezeit (das Feuer brennt weiter): ' + r.holz1 + '/' + r.holz2);
   assert.match(r.log, /Nachbardorf!/);
   await nd.close();
 }
