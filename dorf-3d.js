@@ -2371,7 +2371,7 @@
   window.__erzweltDorf3d = {neu:() => { schmutzig = true; },
     // Entwicklung: ein Gebäude allein auf einem Feld rendern (Bild-URL) – für die Modell-Galerie
     galerie:(art, groesse = 480, winkel = 0) => {
-      const fn = BAU[art] || (art === "huette" ? () => huette(false, false) : art === "hasel" ? hasel : null);
+      const basis = art.split("+")[0], fn = art.startsWith("tier:") ? () => tier(art.slice(5)) : BAU[basis] ? () => BAU[basis](art) : (art === "huette" ? () => huette(false, false) : art === "hasel" ? hasel : null);
       if (!fn || !renderer) return null;
       const sz = new THREE.Scene(); sz.background = new THREE.Color("#d7e6ea");
       for (const l of szene.children) if (l.isLight){ const k = l.clone(); if (l.target){ k.target = l.target.clone(); sz.add(k.target); } sz.add(k); }

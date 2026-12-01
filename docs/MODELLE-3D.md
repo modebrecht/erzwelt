@@ -3,6 +3,7 @@
 Stand 1.12.2026. Alle Modelle sind eigene, aus einfachen Formen gebaute Three.js-Gruppen (`dorf-3d.js`, `BAU`).
 Galerie zum Vergleichen: im 3D-Dorf (`?dorf3d=1`) in der Konsole `__erzweltDorf3d.galerie("schmiede")`
 liefert ein Bild (PNG-Adresse) des Modells allein auf einem Feld; `__erzweltDorf3d.arten()` listet alle.
+Verbesserungen mit «+»: `galerie("stall+rind")`, Tiere mit «tier:»: `galerie("tier:steinbock")`.
 
 Bewertung 1 (schwach) bis 5 (stark): Wie gut erkennt ein Kind auf dem Handy, was das Gebäude ist?
 
@@ -44,5 +45,10 @@ Bewertung 1 (schwach) bis 5 (stark): Wie gut erkennt ein Kind auf dem Handy, was
 
 ## Nächste Runde (schwächste zuerst)
 
-Alle Modelle haben jetzt mindestens Note 4. Mögliche Feinschliffe: brunnen (Holzkasten), kirche (klein neben Schule/Spinnerei),
-unesco (Pfahlbau-Tafel), handel (Marktstand), haus.
+Stand nach Runde 2, auch Verbesserungs-Varianten und Tiere angeschaut:
+
+1. mine (Bronzezeit): Fels mit kleinem Eingang, Zubehör verstreut; Verbesserung «+feuer» (Feuersetzen) kaum sichtbar
+2. handel (Bronzezeit): Marktstand klein, viel leere Fläche
+3. kirche (heute): schmal, wenig Detail neben Schule/Spinnerei
+4. unesco (heute): Pfahlbau mit Tafel, schlicht
+5. jaeger+hund: Hund sehr klein
