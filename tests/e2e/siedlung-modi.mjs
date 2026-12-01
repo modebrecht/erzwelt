@@ -294,6 +294,15 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
     return {nebeneinander:b.left >= a.right, kartenHoehe:Math.round(b.height), breit:Math.round(b.width)}; });
   assert.equal(lage.nebeneinander, true, JSON.stringify(lage));
   assert.ok(lage.kartenHoehe >= 540 && lage.breit >= 800, JSON.stringify(lage));
+  // Einstellung «Fensteranordnung»: Kompakt → kleiner, Tipp zugeklappt; bleibt nach dem Neuladen
+  await bp.locator('#siedlung .sd-einst').click();
+  await bp.locator('#r-fenster').fill('1');
+  await bp.keyboard.press('Escape');
+  const hoch = () => bp.evaluate(() => Math.round(document.querySelector('#siedlung .sd-wert').getBoundingClientRect().height));
+  assert.deepEqual([await bp.evaluate(() => document.body.dataset.fenster), await hoch()], ['kompakt', 32]);
+  await bp.reload();
+  await bp.waitForFunction(() => window.__erzweltSiedlung);
+  assert.equal(await bp.evaluate(() => [document.body.dataset.fenster, JSON.parse(localStorage.getItem('erzwelt_opt')).fenster].join()), 'kompakt,1');
   await bp.close();
 }
 
