@@ -31,7 +31,8 @@ Nie: Zahl + Material als Fliesstext in Titeln oder Knöpfen («Wald · 8 Holz»,
 ## Gleiches Muster für andere Engpässe (offen)
 
 Marke am Zähler + Blase mit Knopf, der direkt hinführt – statt roter Meldung:
-- [ ] Keine Nahrung (→ Feld / Jäger), kein Wasser (→ Brunnen), kein Platz (→ Hütte), Nahrung verdirbt (→ Speicher)
+- [x] Holz leer, Lager voll, Wasser leer/knapp, Nahrung leer/knapp/verdirbt, kein Platz, Winter kommt (`engpaesse()` in siedlung.js)
+- [ ] Gleiches Muster im Hauptspiel (Geld knapp, Lager der Firma, Lieferengpass)
 
 ## Siedlung (offen)
 
