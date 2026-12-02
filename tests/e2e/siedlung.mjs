@@ -120,6 +120,13 @@ assert.equal(await page.locator('.sd-leute .sd-wachs').count(), 1);
 await page.evaluate(() => document.querySelector('[data-sd-chip="leute"]').click());   // Leute antippen → Überblick am Feuer
 await page.waitForFunction(() => /Niemand zieht zu|Nächste Person/.test(document.querySelector('.sd-panel').textContent));
 await page.evaluate(() => __erzweltSiedlung.tun('abwaehlen'));
+// Engpass: Wasser leer → rote Marke am Wasser-Zähler, Blase mit «Brunnen bauen» führt zur Bauliste (Brunnen leuchtet)
+const eng = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung, w = z.wasser; z.wasser = 0; A.schritt(.05);
+  const m = document.querySelector('.sd-werte .sd-wasser .sd-marke'); document.querySelector('[data-sd-chip="wasser"]').click();
+  const knopf = document.querySelector('.sd-blase [data-sd-tun="bau-zeigen"]'); knopf?.click();
+  const r = {rot:!m.hidden && m.classList.contains('rot'), knopf:!!knopf, zeig:!!document.querySelector('.sd-bau.sd-zeig[data-wert="brunnen"]')};
+  z.wasser = w; A.tun('abwaehlen'); A.schritt(.05); return {...r, weg:m.hidden}; });
+assert.deepEqual(eng, {rot:true, knopf:true, zeig:true, weg:true});
 
 // Winter (ab der Aufgabe «Holzlager», vorher kein Jahreslauf): Feuer braucht auf Einfach 1,5× Holz, das Feld gibt nichts, Anzeige + Schnee
 const winter = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung;
