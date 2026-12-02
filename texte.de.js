@@ -2280,7 +2280,7 @@ const TEXTE_DE = Object.freeze({
   "siedlung.abbau-bewohnt": "Hier wohnen Leute. Baue zuerst eine andere Hütte.",
   "siedlung.ertrag-min": "Bringt {n}",
   "siedlung.upg-titel": "Verbessern: {name}",
-  "siedlung.upg-wirkung": "{vorher} → {nachher}",
+  "siedlung.upg-wirkung": "+50 %: {vorher} → {nachher}",
   "siedlung.upg-fertig": "Verbessert: {name}!",
   "siedlung.upg.eimer": "Eimer und Seil",
   "siedlung.upg.eimer-info": "Mit Eimer und Seil holt man mehr Wasser aus der Tiefe. Brunnen aus Holz gab es in Europa schon vor über 7000 Jahren.",
