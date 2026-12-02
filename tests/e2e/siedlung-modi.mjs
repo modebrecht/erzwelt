@@ -3,7 +3,9 @@ import { chromium } from 'playwright';
 
 // Spielmodi: Start in der Bronzezeit (fertiges Dorf, zweite Lektion) und Kapitel mit «Im Spiel»-Bezug
 const browser = await chromium.launch();
-const page = await (await browser.newContext({viewport:{width:360, height:780}, reducedMotion:'reduce'})).newPage();
+// Winterkarte (einmalig, pausiert das Spiel) blockiert sonst Klicks, wenn die Zeit in den Tests über den Herbst läuft
+const seite = async opt => { const c = await browser.newContext(opt); await c.addInitScript(() => { window.__ohneWinterkarte = true; }); return c.newPage(); };
+const page = await seite({viewport:{width:360, height:780}, reducedMotion:'reduce'});
 const errors = [];
 page.on('pageerror', e => errors.push(String(e)));
 await page.goto(process.env.ERZWELT_URL || 'http://127.0.0.1:4173/index.html');
@@ -124,7 +126,7 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
 // Eisenzeit mit Code EZ5HT (dritte Lektion): Bohnerz finden, Weg bauen, Erzgrube, Köhlerei, Rennofen, Eisen, Schmiede,
 // Eisenaxt, Niederwald – je ein neues Element pro Aufgabe, der Pfeil zeigt immer weiter
 {
-  const ez = await (await browser.newContext({viewport:{width:360, height:780}, reducedMotion:'reduce'})).newPage();
+  const ez = await seite({viewport:{width:360, height:780}, reducedMotion:'reduce'});
   ez.on('pageerror', e => errors.push(String(e)));
   await ez.goto(process.env.ERZWELT_URL || 'http://127.0.0.1:4173/index.html');
   await ez.locator('#spielmenue-neu').click();
@@ -195,7 +197,7 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
 // Industrialisierung mit Code FB6RK (vierte Lektion): Wasserrad nur am Ufer, Spinnerei braucht Kraft (Winter: Bach gefroren),
 // Garn verkaufen → Franken, Kontor kauft Baumwolle, Bahnhof doppelt so schnell, Dampfmaschine mit Kohle, Schule, Arbeiterhäuser
 {
-  const ir = await (await browser.newContext({viewport:{width:360, height:780}, reducedMotion:'reduce'})).newPage();
+  const ir = await seite({viewport:{width:360, height:780}, reducedMotion:'reduce'});
   ir.on('pageerror', e => errors.push(String(e)));
   await ir.goto(process.env.ERZWELT_URL || 'http://127.0.0.1:4173/index.html');
   await ir.locator('#spielmenue-neu').click();
@@ -257,7 +259,7 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
 // Zeitsprung: Auf leeren Lichtungen (ab 3 Feldern vom Feuer) wächst wieder Wald; kein Gebäude wird abgeschnitten;
 // bei einer Bauaufgabe zeigt die Aufgabe «Fehlt: [Holz-Abzeichen]»
 {
-  const wz = await (await browser.newContext({viewport:{width:360, height:780}, reducedMotion:'reduce'})).newPage();
+  const wz = await seite({viewport:{width:360, height:780}, reducedMotion:'reduce'});
   wz.on('pageerror', e => errors.push(String(e)));
   await wz.goto(process.env.ERZWELT_URL || 'http://127.0.0.1:4173/index.html');
   await wz.locator('#spielmenue-neu').click();
@@ -288,7 +290,7 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
 
 // Schul-PC mit 1280×720 (im Browser ~600 px hoch): Spalte links, Karte rechts über die ganze Höhe
 {
-  const bp = await (await browser.newContext({viewport:{width:1280, height:600}, reducedMotion:'reduce'})).newPage();
+  const bp = await seite({viewport:{width:1280, height:600}, reducedMotion:'reduce'});
   bp.on('pageerror', e => errors.push(String(e)));
   await bp.goto(process.env.ERZWELT_URL || 'http://127.0.0.1:4173/index.html');
   await bp.locator('#spielmenue-neu').click();
@@ -314,7 +316,7 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
 
 // Holz-Notbremse: Tal kahl, kein Holz → nach der Prüfung (1× pro Minute) wächst im Frühling doppelt so viel Wald
 {
-  const hn = await (await browser.newContext({viewport:{width:360, height:780}, reducedMotion:'reduce'})).newPage();
+  const hn = await seite({viewport:{width:360, height:780}, reducedMotion:'reduce'});
   hn.on('pageerror', e => errors.push(String(e)));
   await hn.goto(process.env.ERZWELT_URL || 'http://127.0.0.1:4173/index.html');
   await hn.locator('#spielmenue-neu').click();
@@ -339,7 +341,7 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
 // Nachbardorf (Westtal): unter dem Nebel, wird entdeckt, tauscht Rind (braucht Stall), Brennholz (mit Wartezeit),
 // in der Eisenzeit Wissen «Drehmühle» (Felder +25 %); im Stall gibt es das Rind nicht mehr zu kaufen
 {
-  const nd = await (await browser.newContext({viewport:{width:360, height:780}, reducedMotion:'reduce'})).newPage();
+  const nd = await seite({viewport:{width:360, height:780}, reducedMotion:'reduce'});
   nd.on('pageerror', e => errors.push(String(e)));
   await nd.goto(process.env.ERZWELT_URL || 'http://127.0.0.1:4173/index.html');
   await nd.locator('#spielmenue-neu').click();
@@ -371,7 +373,7 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
 // Hände fürs Holz: 3 Leute, 3 Arbeitsstellen (Brunnen, Feld, Jäger), kaum Holz, Baum markiert → eine Person fällt,
 // der Jäger (zuhinterst) wartet; Meldung; danach kommt Holz herein
 {
-  const hh = await (await browser.newContext({viewport:{width:360, height:780}, reducedMotion:'reduce'})).newPage();
+  const hh = await seite({viewport:{width:360, height:780}, reducedMotion:'reduce'});
   hh.on('pageerror', e => errors.push(String(e)));
   await hh.goto(process.env.ERZWELT_URL || 'http://127.0.0.1:4173/index.html');
   await hh.locator('#spielmenue-neu').click();
@@ -395,7 +397,7 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
 
 // Neu laden: Dorf ist gespeichert, «Weiter» erscheint (die Prüfung des Dorfs lädt nach spielstaende.js) und führt zurück ins Dorf
 {
-  const nl = await (await browser.newContext({viewport:{width:360, height:780}, reducedMotion:'reduce'})).newPage();
+  const nl = await seite({viewport:{width:360, height:780}, reducedMotion:'reduce'});
   nl.on('pageerror', e => errors.push(String(e)));
   await nl.goto(process.env.ERZWELT_URL || 'http://127.0.0.1:4173/index.html');
   await nl.locator('#spielmenue-neu').click();

@@ -926,7 +926,8 @@
       <section class="sd-aufgabe" aria-live="polite"></section>
       <div class="sd-brett"><div class="sd-meldung" role="status" data-sd-tun="verlauf" hidden></div><div class="sd-blase" role="dialog" hidden></div><div class="sd-leiste"><div class="sd-jahreszeit" role="button" tabindex="0" data-sd-tun="chip" data-wert="jahreszeit" hidden></div><div class="sd-ort"></div><button type="button" class="sd-verlauf-knopf" data-sd-tun="verlauf" aria-label="${t("verlauf-knopf")}" title="${t("verlauf-knopf")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 1-6.4 2.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3.5 3.5v5h5M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="sd-verlauf-zahl">0</b></button></div><div class="sd-verlauf" role="dialog" aria-modal="true" hidden></div><svg class="sd-leben" aria-hidden="true"></svg><svg class="sd-feldkarte" viewBox="0 0 ${(W3 * (SP + .5)).toFixed(1)} ${(1.5 * R * (ZE - 1) + 2 * R).toFixed(1)}" role="img" aria-label="${t("titel")}"></svg></div>
       <section class="sd-panel"></section>
-      <div class="sd-zeitsprung" hidden></div>`;
+      <div class="sd-zeitsprung" hidden></div>
+      <div class="sd-winterkarte" role="dialog" aria-modal="true" hidden></div>`;
     document.getElementById("spiel").append(ebene);
     // Quer: Meldung in die Spalte links (unter die Aufgabe), hochkant: oben über der Karte
     const quer = matchMedia("(min-width:640px) and (min-aspect-ratio:5/4)");
@@ -1460,8 +1461,6 @@
     else if (g === "grund-wasser") e.leute = {...e.wasser, art:"leute-wasser"};
     else if (g === "grund-nahrung") e.leute = {...e.nahrung, art:"leute-nahrung"};
     else if (g === "grund-holz") e.leute = {...e.holz, art:"leute-holz"};
-    // Winter kommt
-    if (jahrLaeuft() && !istWinter() && imJahr() >= WERTE.sommerS - WERTE.winterWarnS) e.jahreszeit = {stufe:"gelb", art:"winter-kommt", bild:"winter"};
     return e;
   }
   const markeBild = b => b === "winter" ? IKON.winter : b === "axt" ? `<svg viewBox="-12 -12 24 24"><use href="#sd-axt" x="-12" y="-12" width="24" height="24"/></svg>`
@@ -1482,16 +1481,30 @@
     const b = ebene.querySelector(".sd-blase");
     if (!b.hidden && blaseArt && !Object.values(e).some(x => x.art === blaseArt)) b.hidden = true;
   }
+  // Einmal pro Spiel: Winter erklären, Spiel steht still bis «Verstanden» angekreuzt und «Weiter» getippt
+  function winterKarte(){
+    const k = ebene.querySelector(".sd-winterkarte");
+    k.innerHTML = `<div class="sd-wk"><div class="sd-wk-bild">${IKON.winter}</div><h3>${t("wk.titel")}</h3>
+      <ul><li>${t("wk.feld")}</li><li>${t("wk.holz")}</li><li>${t("wk.vorrat")}</li></ul>
+      <label class="sd-wk-ok"><input type="checkbox"> ${t("eng.verstanden")}</label>
+      <button type="button" class="sd-knopf" data-sd-tun="winter-ok" disabled>${t("wk.weiter")}</button><p class="sd-klein">${t("wk.spaeter")}</p></div>`;
+    k.querySelector("input").addEventListener("change", e => { k.querySelector("button").disabled = !e.target.checked; });
+    k.hidden = false;
+  }
   function blaseZeigen(k, x){
     const z = Z(), b = ebene.querySelector(".sd-blase"), werte = {n:Math.floor(z.holz), platz:holzPlatz(), schutz:vorratSchutz(),
       s:Math.ceil(istWinter() ? WERTE.sommerS + WERTE.winterS - imJahr() : WERTE.sommerS - imJahr()), holz:verbrauch({holz:Math.max(1, Math.round(feuerProS() * 60))})};
     const art = x ? x.art : k === "jahreszeit" ? (istWinter() ? "winter-info" : "sommer-info") : "info-" + k;
     const knopf = x?.knopf;
-    b.className = "sd-blase " + (x ? x.stufe : "info");
+    b.className = "sd-blase " + (x?.stufe || "info") + (k === "jahreszeit" ? " unten" : "");
     b.innerHTML = `<button type="button" class="sd-zu" data-sd-tun="blase-zu" aria-label="${t("schliessen")}">×</button>
-      <p><b>${t("eng." + art + ".titel", werte)}</b> ${t("eng." + art + ".info", werte)}</p>`
-      + (knopf ? `<button type="button" class="sd-knopf" data-sd-tun="${knopf.tun}" data-wert="${knopf.wert || ""}">${knopf.text}</button>` : x && x.stufe && art !== "winter-kommt" ? `<p class="sd-klein">${t("eng.bald")}</p>` : "");
-    b.hidden = false; blaseArt = x ? x.art : "";
+      <p><b>${t("eng." + art + ".titel", werte)}</b> ${t("eng." + art + ".info", werte)}${!knopf && x?.stufe ? " " + t("eng.bald") : ""}`
+      // Knopf schwebt rechts am Ende des Texts: passt er in die letzte Zeile, steht er dort, sonst darunter rechts
+      + (knopf ? `<button type="button" class="sd-knopf" data-sd-tun="${knopf.tun}" data-wert="${knopf.wert || ""}">${knopf.text}</button>` : "") + `</p>`;
+    // Pfeil zeigt auf den Zähler, zu dem die Blase gehört
+    const chip = ebene.querySelector(k === "jahreszeit" ? ".sd-jahreszeit" : ".sd-werte .sd-" + k), br = ebene.querySelector(".sd-brett").getBoundingClientRect();
+    if (chip){ const r = chip.getBoundingClientRect(); b.style.setProperty("--pfeil", Math.round(r.left + r.width / 2 - br.left - 8) + "px"); }
+    b.hidden = false; blaseArt = x?.stufe ? x.art : "";
     clearTimeout(blaseUhr); if (!x) blaseUhr = setTimeout(() => { b.hidden = true; }, 7000);
   }
   function feldTippen(i){
@@ -1511,6 +1524,7 @@
     if (was === "abwaehlen"){ auswahl = -1; abbauFrage = -1; wunschBau = []; alles(); return; }
     if (was === "blase-zu"){ ebene.querySelector(".sd-blase").hidden = true; return; }
     if (was === "chip"){ blaseZeigen(wert, engpaesse()[wert] || null); return; }
+    if (was === "winter-ok"){ if (!ebene.querySelector(".sd-winterkarte input").checked) return; z.winterOk = true; ebene.querySelector(".sd-winterkarte").hidden = true; speichern(); return; }
     if (was === "bau-zeigen"){
       ebene.querySelector(".sd-blase").hidden = true;
       const err = erreicht(), frei = [...err].filter(i => baubar(i, err)).sort((a, b) => abstand(a, START) - abstand(b, START));
@@ -1941,8 +1955,8 @@
       z.jahr = (z.jahr || 0) + dt;
       const jetzt = imJahr(), grenze = WERTE.sommerS - WERTE.winterWarnS;
       const erstesJahr = z.jahr < WERTE.sommerS + WERTE.winterS;
-      if (vorher < grenze && jetzt >= grenze && jetzt < WERTE.sommerS && erstesJahr) melden(t("winter-kommt"), "warn");
-      else if (vorher < WERTE.sommerS && jetzt >= WERTE.sommerS){ melden(t("winter-da", {n:Math.max(1, Math.round(feuerProS() * 60))}), "warn"); ton("wind"); }
+      if (vorher < grenze && jetzt >= grenze && jetzt < WERTE.sommerS && !z.winterOk && ebene && !window.__ohneWinterkarte) winterKarte();
+      else if (vorher < WERTE.sommerS && jetzt >= WERTE.sommerS){ if (erstesJahr) melden(t("winter-da", {n:Math.max(1, Math.round(feuerProS() * 60))}), "warn"); ton("wind"); }
       else if (jetzt < vorher){ ton("fruehling"); waldDoppeltGewesen = false; const n = nachwachsen();
         melden(t(n ? (waldDoppeltGewesen ? "fruehling-wald-doppelt" : z.jahr < 2 * (WERTE.sommerS + WERTE.winterS) ? "fruehling-wald" : "fruehling-wald-kurz") : "fruehling"), "gut"); }
     }
@@ -1973,7 +1987,7 @@
 
   function pausiert(){ return document.visibilityState !== "visible" || !document.getElementById("einst")?.hidden ||
     !document.getElementById("lupe")?.hidden || !document.getElementById("schleier")?.hidden || !ebene.querySelector(".sd-zeitsprung").hidden
-    || !ebene.querySelector(".sd-verlauf").hidden; }   // beim Lesen im Verlauf steht die Zeit still
+    || !ebene.querySelector(".sd-verlauf").hidden || !ebene.querySelector(".sd-winterkarte").hidden; }   // Winterkarte: Spiel steht, bis «Verstanden»   // beim Lesen im Verlauf steht die Zeit still
   /* Geräusche: Ereignisse (Bauen, Fällen, Jagd …) und Umgebung (Feuer, Vögel/Wind, Schafe, Mine).
      Nur wenn das Dorf sichtbar läuft; im 3D-Dorf kommt das Hacken im Takt der Figuren aus dorf-3d.js. */
   function ton(art, abstand = .25){
@@ -2653,12 +2667,28 @@
     .sd-marke.rot{animation:sdPuls 1.4s ease-in-out infinite}
     .sd-wert.eng-rot{background:#8f2c26e6;border-color:#ffb4ad}
     .sd-blase.gelb{border-left-color:#e5a01a}
+    .sd-winterkarte{position:absolute;inset:0;z-index:7;display:grid;place-items:center;padding:16px;background:#06202ecc}
+    .sd-winterkarte[hidden]{display:none}
+    .sd-wk{width:min(100%,360px);padding:16px 18px;border-radius:16px;background:#fffaf0;color:#192f36;box-shadow:0 10px 30px #0008;text-align:center}
+    .sd-wk-bild svg{display:inline-block;width:44px;height:44px;padding:6px;border-radius:50%;background:#1f4f6b}
+    .sd-wk h3{margin:6px 0 8px;font-family:"Baloo 2",sans-serif;font-size:calc(19px*var(--fs,1)*var(--sk,1))}
+    .sd-wk ul{margin:0 0 12px;padding:0 0 0 18px;text-align:left;font-weight:700;line-height:1.35;font-size:calc(14px*var(--fs,1)*var(--sk,1))}
+    .sd-wk li{margin-bottom:4px}
+    .sd-wk-ok{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px;font-weight:800;cursor:pointer}
+    .sd-wk-ok input{width:22px;height:22px;accent-color:#2f9e5e}
+    .sd-wk .sd-knopf{width:100%}
+    .sd-wk .sd-knopf:disabled{opacity:.45}
+    .sd-wk .sd-klein{margin:8px 0 0;color:#6b5a44}
     .sd-blase.info{border-left-color:#2a7fa8}
-    .sd-blase{position:absolute;left:8px;right:8px;top:4px;z-index:5;padding:10px 40px 10px 12px;border-radius:14px;background:#fffaf0;color:#192f36;box-shadow:0 6px 20px #0006;border-left:5px solid #c0352b}
+    /* Blase: kompakt, Knopf rechts unten auf der Höhe der letzten Zeile, Pfeil zum Zähler */
+    .sd-blase{position:absolute;left:8px;right:8px;top:8px;z-index:5;padding:8px 36px 8px 11px;border-radius:12px;background:#fffaf0;color:#192f36;box-shadow:0 6px 20px #0006;border-left:4px solid #c0352b}
+    .sd-blase::before{content:"";position:absolute;top:-7px;left:var(--pfeil,24px);width:14px;height:14px;background:#fffaf0;transform:rotate(45deg);border-radius:2px}
+    .sd-blase.unten{top:auto;bottom:52px}
+    .sd-blase.unten::before{top:auto;bottom:-7px}
     .sd-blase[hidden]{display:none}
-    .sd-blase p{margin:0 0 8px;font-weight:700;line-height:1.3}
-    .sd-blase .sd-zu{position:absolute;top:6px;right:6px}
-    .sd-blase .sd-knopf{min-height:40px;padding:6px 14px}
+    .sd-blase p{display:flow-root;margin:0;font-weight:700;line-height:1.3;font-size:calc(13.5px*var(--fs,1)*var(--sk,1))}
+    .sd-blase .sd-zu{position:absolute;top:4px;right:4px;width:28px;height:28px;font-size:18px}
+    .sd-blase .sd-knopf{float:right;margin:4px -26px 0 10px;min-height:34px;padding:4px 12px;font-size:calc(13.5px*var(--fs,1)*var(--sk,1))}
     .sd-faell-zeile > span{flex:1;min-width:0;line-height:1.25}
     .sd-faell-zeile .sd-knopf{flex:none;width:auto;margin:0;min-height:40px;padding:6px 14px}
     .sd-faell-axt{flex:none;width:30px;height:30px;overflow:visible}

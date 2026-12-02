@@ -143,6 +143,12 @@ assert.equal(winter.winter, true);
 assert.equal(winter.feuer, winter.erwartet, 'Einfach: Feuer 1,5× und jede Hütte heizt halb so viel mit');
 assert.ok(winter.huetten >= 1);
 assert.match(winter.anzeige, /Winter!.*Holz pro Minute/);
+// Winterkarte: einmal vor dem ersten Winter, Spiel steht, «Weiter» erst nach «Verstanden»
+const wk = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung, j = z.jahr; delete z.winterOk; z.jahr = 79.9; A.schritt(.2);
+  const k = document.querySelector('.sd-winterkarte'), r = {da:!k.hidden, aus:k.querySelector('button').disabled};
+  const cb = k.querySelector('input'); cb.checked = true; cb.dispatchEvent(new Event('change')); k.querySelector('button').click();
+  const r2 = {...r, zu:k.hidden, ok:z.winterOk}; z.jahr = 79.9; A.schritt(.2); r2.nochmal = !k.hidden; z.jahr = j; return r2; });
+assert.deepEqual(wk, {da:true, aus:true, zu:true, ok:true, nochmal:false});
 await page.waitForFunction(() => document.querySelector('.sd-brett').classList.contains('winter') && !document.querySelector('.sd-jahreszeit').hidden);
 const feldWinter = await page.evaluate(() => { const z = S.siedlung; z.leute = 30; z.nahrung = 50; const n = z.nahrung; __erzweltSiedlung.schritt(1); const winterNahrung = z.nahrung - n;
   z.jahr = 0; const m = z.nahrung; __erzweltSiedlung.schritt(1); z.leute = 3; return [winterNahrung, z.nahrung - m]; });
