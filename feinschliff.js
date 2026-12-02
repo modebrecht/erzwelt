@@ -25,7 +25,7 @@
 
     /* 3. Produktname nicht abschneiden */
     .produktkarton{width:auto!important;min-width:48px;padding:3px 7px!important;font-size:9.5px!important;white-space:nowrap}
-    .prozess-meta-seite b{white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2}
+    .prozess-meta-seite b{white-space:normal!important;overflow-wrap:break-word;line-height:1.2}
 
     /* 4. Fehlendes Material deutlich, aber lesbar */
     .stueck span.fehlt{opacity:1!important;text-decoration:none!important;background:#fae4e1!important;color:#9a342f!important;

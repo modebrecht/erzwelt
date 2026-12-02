@@ -14,7 +14,7 @@
       min-height:34px;margin:0 2px 4px;font-size:var(--f0);color:var(--grau)}
     .prozess-meta-seite{min-width:0;display:flex;flex-direction:column;gap:1px}
     .prozess-meta-seite:last-child{text-align:right;align-items:flex-end}
-    .prozess-meta-seite b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tinte);font-size:var(--f0)}
+    .prozess-meta-seite b{max-width:100%;overflow-wrap:break-word;white-space:normal;line-height:1.2;color:var(--tinte);font-size:var(--f0)}
     .prozess-meta-seite small{font-size:10px;line-height:1.15;font-weight:700;color:var(--grau)}
     .prozess-meta-pfeil{width:30px;height:20px;display:grid;place-items:center;border-radius:999px;background:#e8deca;color:#78684e;
       font-family:"Baloo 2",sans-serif;font-weight:900;transition:background .2s,color .2s,transform .2s}

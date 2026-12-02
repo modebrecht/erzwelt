@@ -57,6 +57,15 @@ if (!coreScripts.length) {
 }
 coreScripts.forEach((match, index) => assertScriptSyntax(match[1], `erzwelt-core.html#script-${index + 1}`));
 
+// Kein Text mit «…» abschneiden: Texte sollen umbrechen (oder scrollen), nie unlesbar gekürzt werden.
+// Gilt für alles ausser Fremdbibliotheken in vendor/.
+function assertKeinAbschneiden(source, filename) {
+  if (filename.startsWith("vendor/")) return;
+  const treffer = source.match(/text-overflow\s*:\s*ellipsis|line-clamp\s*:\s*[1-9]/i);
+  if (treffer) throw new Error(`${filename}: «${treffer[0]}» schneidet Text mit … ab – stattdessen umbrechen lassen (white-space:normal)`);
+}
+assertKeinAbschneiden(core, "erzwelt-core.html");
+
 const blocks = [];
 for (const { group, file } of entries) {
   const filePath = path.join(root, file);
@@ -64,6 +73,7 @@ for (const { group, file } of entries) {
   const source = await readFile(filePath, "utf8");
   if (!source.trim()) throw new Error(`${file} ist leer`);
   assertScriptSyntax(source, file);
+  assertKeinAbschneiden(source, file);
 
   // Each source remains its own classic-script execution unit. This preserves
   // the existing patch order and avoids changing global declaration semantics.

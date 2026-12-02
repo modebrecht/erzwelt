@@ -2665,7 +2665,7 @@
     .sd-klapp .sd-neu{position:static;font-style:normal;font-weight:900;font-size:.9em;background:#e2553f;color:#fff;border-radius:8px;padding:0 5px}
     .sd-aufgabe .sd-grund{display:block;margin-top:3px;color:#a4471f;font-weight:800;font-size:calc(12.5px*var(--fs,1)*var(--sk,1))}
     .sd-aufgabe .sd-knopf{margin:6px 0 0 0;min-height:36px;padding:6px 14px;font-size:calc(13.5px*var(--fs,1)*var(--sk,1))}
-    .sd-ort{flex:0 1 auto!important;min-width:0;display:block;line-height:22px;padding:2px 10px;border-radius:999px;background:#0b231bcc;color:#fff;font-size:calc(11.5px*var(--fs,1)*var(--sk,1));font-weight:700;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .sd-ort{flex:0 1 auto!important;min-width:0;display:block;line-height:22px;padding:2px 10px;border-radius:999px;background:#0b231bcc;color:#fff;font-size:calc(11.5px*var(--fs,1)*var(--sk,1));font-weight:700;pointer-events:none;white-space:nowrap}
     .sd-ort:empty{display:none!important}
     @media (max-width:380px){ .sd-ort-zeit{display:none} }
     .sd-plus{position:fixed;z-index:9000;display:flex;align-items:center;gap:3px;padding:3px 9px 3px 5px;border-radius:999px;background:#fffaf0;color:#1d5a30;
@@ -2732,12 +2732,11 @@
     body[data-fenster="kompakt"] .sd-einst svg{width:18px;height:18px}
     body[data-fenster="kompakt"] .sd-aufgabe{padding-top:5px;padding-right:9px;border-radius:12px}
     body[data-fenster="kompakt"] .sd-panel{padding:6px 10px;min-height:0;max-height:26vh;border-radius:12px;cursor:pointer}
-    body[data-fenster="kompakt"] .sd-panel:not(.sd-offen) p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
     body[data-fenster="kompakt"] .sd-meldung{max-height:calc(2 * 1.35em)}
     /* Grüne Meldung: mehrzeilig als abgerundete Karte statt Pille (Pille schnitt Ecken ab, Flex-Zentrierung schob die erste Zeile nach oben weg) */
     .sd-meldung.gut{display:block;border-radius:14px;padding:7px 14px 0;text-align:center;max-height:calc(4 * 1.35em)}
     /* Ort-Chip zweizeilig: Dorfname oben, Zeitalter darunter – nichts mehr mit «…» abgeschnitten */
-    .sd-ort{flex:0 0 auto!important;line-height:1.15;padding:3px 11px;border-radius:12px;text-overflow:clip;text-align:center}
+    .sd-ort{flex:0 0 auto!important;line-height:1.15;padding:3px 11px;border-radius:12px;text-align:center}
     .sd-ort .sd-dorfname,.sd-ort-zeit{display:block}
     .sd-ort-zeit{font-size:.86em;font-weight:600;opacity:.85}
     @media (max-width:370px){ .sd-ort-zeit{display:none} }

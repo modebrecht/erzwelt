@@ -55,6 +55,7 @@ Der Builder prüft dabei automatisch:
 - jede Patch-Datei genau einmal;
 - exakt die Reihenfolge aus `patches.json`;
 - sichere Einbettung von `</script>`;
+- kein `text-overflow:ellipsis` / `line-clamp` (Texte brechen um statt mit «…» abgeschnitten zu werden);
 - keine Abhängigkeit vom alten Runtime-Loader;
 - keine lokalen externen JavaScript-Dateien in der Standalone-Ausgabe;
 - dass die geschriebene Datei dem erzeugten Inhalt entspricht.

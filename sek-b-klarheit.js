@@ -449,7 +449,7 @@
     #quest.breit.kompakt{padding:7px 46px 8px 12px!important;cursor:pointer}
     #quest.kompakt > :not(.kopf):not(#q-titel):not(.quest-map-cue, .klapp-knopf){display:none!important}
     #quest.kompakt .kopf{font-size:11px}
-    #quest.kompakt #q-titel{font-size:var(--f1);margin:1px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #quest.kompakt #q-titel{font-size:var(--f1);margin:1px 0 0;white-space:normal;line-height:1.2}
     #quest.kompakt .quest-map-cue{top:50%;transform:translateY(-50%)}
     #quest.kompakt:not(.map-link)::after{content:"";position:absolute;right:16px;top:50%;width:9px;height:9px;
       border:solid var(--grau);border-width:0 2.5px 2.5px 0;transform:translateY(-70%) rotate(45deg)}
