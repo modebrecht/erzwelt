@@ -1459,18 +1459,22 @@
   function ringNeu(){
     if (!beilTex){
       const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d");
-      x.lineCap = "round"; x.strokeStyle = "#2a1a08"; x.lineWidth = 11; x.beginPath(); x.moveTo(20, 52); x.lineTo(42, 16); x.stroke();
-      x.strokeStyle = "#d9a96a"; x.lineWidth = 6; x.beginPath(); x.moveTo(20, 52); x.lineTo(42, 16); x.stroke();
-      x.beginPath(); x.moveTo(34, 8); x.lineTo(56, 16); x.lineTo(52, 32); x.lineTo(32, 22); x.closePath();
-      x.lineJoin = "round"; x.lineWidth = 5; x.strokeStyle = "#2a1a08"; x.stroke(); x.fillStyle = "#e5ecef"; x.fill();
+      // Beil: Stiel diagonal, Klinge als Keil mit gebogener Schneide (nicht wie ein Hammer)
+      x.lineCap = "round"; x.lineJoin = "round"; x.strokeStyle = "#2a1a08"; x.lineWidth = 10; x.beginPath(); x.moveTo(14, 56); x.lineTo(40, 12); x.stroke();
+      x.strokeStyle = "#d9a96a"; x.lineWidth = 5; x.beginPath(); x.moveTo(14, 56); x.lineTo(40, 12); x.stroke();
+      x.beginPath(); x.moveTo(33, 13); x.lineTo(44, 6); x.quadraticCurveTo(62, 14, 56, 36); x.lineTo(42, 26); x.closePath();
+      x.lineWidth = 4.5; x.strokeStyle = "#2a1a08"; x.stroke(); x.fillStyle = "#e5ecef"; x.fill();
+      x.strokeStyle = "#ffffff"; x.lineWidth = 2; x.beginPath(); x.moveTo(47, 10); x.quadraticCurveTo(59, 17, 55, 31); x.stroke();
       beilTex = new THREE.CanvasTexture(c); beilTex.encoding = THREE.sRGBEncoding;
     }
     const g = new THREE.Group();
     const hg = new THREE.Mesh(new THREE.CircleGeometry(.25, 28), mat.balkenHg); g.scale.setScalar(1.4); g.add(hg);
     const bogen = new THREE.Mesh(new THREE.RingGeometry(.19, .25, 28), mat.balken); bogen.position.z = .002; g.add(bogen);
-    const icon = new THREE.Mesh(new THREE.PlaneGeometry(.3, .3), new THREE.MeshBasicMaterial({map:beilTex, transparent:true, depthTest:false})); icon.position.z = .004; g.add(icon);
+    // Drehpunkt unten am Stiel: das Beil holt aus und schlägt zu
+    const dreh = new THREE.Group(); dreh.position.set(-.08, -.11, .004); g.add(dreh);
+    const icon = new THREE.Mesh(new THREE.PlaneGeometry(.3, .3), new THREE.MeshBasicMaterial({map:beilTex, transparent:true, depthTest:false})); icon.position.set(.08, .11, 0); dreh.add(icon);
     g.traverse(o => { o.renderOrder = 7; });
-    g.userData = {bogen, schritt:-1};
+    g.userData = {bogen, dreh, schritt:-1};
     szene.add(g);
     return g;
   }
@@ -2770,6 +2774,11 @@
     ringe.forEach((g, k) => { const i = arbeit[k]; g.visible = i !== undefined; if (!g.visible) return;
       const p = pos(i), a = s.arbeit[i] || 0, anteil = Math.min(1, a / (A().werte.arbeit[s.typ[i]] || 14));
       g.position.set(p.x, (hoehe[i] || .4) + 1.25, p.z); g.quaternion.copy(kamera.quaternion); ringSetzen(g, anteil);
+      // Hacken: langsam ausholen, schnell zuschlagen – nur solange wirklich gearbeitet wird
+      const hackt = !ruhig() && a > 0 && a !== g.userData.letztA; g.userData.letztA = a;
+      if (hackt) g.userData.hackBis = t + .6;
+      const ph = (t * 1.6) % 1;
+      g.userData.dreh.rotation.z = t < (g.userData.hackBis || 0) ? (ph < .7 ? ph / .7 * .55 : .55 * (1 - (ph - .7) / .3)) - .15 : 0;
       if (spanJetzt && !ruhig() && a > (letzteArbeit[i] || 0)) spaeneWerfen(i, 2);
       if (spanJetzt) letzteArbeit[i] = a; });
     effekteLaufen(dt); spaeneLaufen(dt);

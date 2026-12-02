@@ -399,11 +399,17 @@
   // Kosten als rotes Abzeichen mit Symbol (Holz, Nahrung, Bronze …) – man sieht sofort, womit man bezahlt
   const preis = k => Object.entries(k).map(([r, n]) => `<span class="sd-preis" aria-label="${n} ${t(r)}">${IKON[r] || ""}<span>${n}</span></span>`).join("");
   const kostenText = k => `<span class="sd-preise">${preis(k)}</span>`;
-  // «Brücke bauen · 15 Holz» → «Brücke bauen» + Abzeichen (Texte bleiben übersetzbar)
+  // Ertrag als grünes Abzeichen «+8» mit Symbol – überall gleich wie die Kosten, nur grün (zusatz z. B. "/min")
+  const gewinn = (k, zusatz = "") => Object.entries(k).map(([r, n]) => `<span class="sd-preis sd-plus-preis" aria-label="+${n} ${t(r)}${zusatz}">${IKON[r] || ""}<span>+${n}${zusatz}</span></span>`).join("");
+  // Verbrauch pro Minute: rotes Abzeichen «−3/min»
+  const verbrauch = (k, zusatz = "/min") => Object.entries(k).map(([r, n]) => `<span class="sd-preis" aria-label="${n} ${t(r)}${zusatz}">${IKON[r] || ""}<span>${n}${zusatz}</span></span>`).join("");
+  // Tausch «5 Bronze → 1 Barren» als zwei Abzeichen
+  const tausch = (gibt, kriegt) => `<span class="sd-preise sd-tausch">${preis(gibt)}<span aria-hidden="true">→</span>${gewinn(kriegt)}</span>`;
+  // «Brücke bauen · 15 Holz» → «Brücke bauen» + rotes Abzeichen, «Nüsse sammeln · +4 Nahrung» → grünes (Texte bleiben übersetzbar)
   function knopfPreis(text){
-    for (const r of ["holz", "nahrung", "bronze", "wasser"]){
-      const m = text.match(new RegExp(" · (\\d+) " + t(r) + "$"));
-      if (m) return text.slice(0, m.index) + " " + preis({[r]:+m[1]});
+    for (const r of Object.keys(IKON)){
+      const m = text.match(new RegExp(" · (\\+?)(\\d+) " + t(r) + "$"));
+      if (m) return text.slice(0, m.index) + " " + (m[1] ? gewinn({[r]:+m[2]}) : preis({[r]:+m[2]}));
     }
     return text;
   }
@@ -998,7 +1004,7 @@
         if (z.liste.includes(i) || z.arbeit[i]){
           const anteil = Math.min(1, (z.arbeit[i] || 0) / WERTE.arbeit[ty]);
           html += `<circle r="10" fill="#0b3648cc"/><circle class="sd-ring" data-ring="${i}" r="10" fill="none" stroke="#f5b73d" stroke-width="3"
-            stroke-dasharray="${(anteil * 62.8).toFixed(1)} 62.8" transform="rotate(-90)"/><use href="#sd-axt" x="-8" y="-8" width="16" height="16"/>`;
+            stroke-dasharray="${(anteil * 62.8).toFixed(1)} 62.8" transform="rotate(-90)"/><use class="${z.arbeit[i] ? "sd-hack" : ""}" href="#sd-axt" x="-8" y="-8" width="16" height="16"/>`;
         }
         if (wild && wild.i === i) html += `<g class="sd-wild"><circle r="15" fill="#fff6d6" opacity=".85"/><use href="#sd-wild-${wild.art}" x="-13" y="-13" width="26" height="26"/></g>`;
       }
@@ -1174,7 +1180,7 @@
     if (id === "eisenaxt") knopf = `<button type="button" class="sd-knopf" data-sd-tun="eisenaxt" ${(z.eisen || 0) >= WERTE.eisenAxt && anzahl("schmiede") ? "" : "disabled"}>${t("eisenaxt-titel")} ${preis({eisen:WERTE.eisenAxt})}</button>`;
     if (id === "fertig3") knopf = `<button type="button" class="sd-knopf" data-sd-tun="zeitsprung">${t("weiter-industrie")}</button>`;
     if (id === "fertig4") knopf = `<button type="button" class="sd-knopf" data-sd-tun="zeitsprung">${t("weiter-zeitsprung")}</button>`;
-    if (id === "verkaufen") knopf = `<button type="button" class="sd-knopf" data-sd-tun="garn-verkaufen" ${(z.garn || 0) >= WERTE.garnVerkauf ? "" : "disabled"}>${t("garn-verkaufen", {n:WERTE.garnVerkauf})} <span class="sd-preis sd-plus-preis">${IKON.franken}<span>+${WERTE.garnVerkauf * WERTE.garnPreis}</span></span></button>`;
+    if (id === "verkaufen") knopf = `<button type="button" class="sd-knopf" data-sd-tun="garn-verkaufen" ${(z.garn || 0) >= WERTE.garnVerkauf ? "" : "disabled"}>${t("garn-verkaufen")} ${tausch({garn:WERTE.garnVerkauf}, {franken:WERTE.garnVerkauf * WERTE.garnPreis})}</button>`;
     const neuG = neuAktuell();
     const tippZeile = () => "";   // Tipps stehen zugeklappt unter der Aufgabe (siehe extra)
     const zielL = id === "wachsen4" ? WERTE.ziel4 : id === "wachsen3" ? WERTE.ziel3 : id === "wachsen2" ? WERTE.ziel2 : WERTE.ziel;
@@ -1296,13 +1302,13 @@
       const proMin = f => Math.max(1, Math.round(WERTE.verbrauch.feuer * stufe().verbrauch * f * 60));
       // Ertrag pro Minute (nur wenn besetzt) und nächste Verbesserung mit Vorher/Nachher
       const e = ertrag(i), proMinute = (extra, sommer) => Math.round(ertrag(i, extra, sommer).n * 60);
-      if (e && p.besetzt.has(i)) status = `<p class="sd-ertrag">${t("ertrag-min", {n:proMinute(), art:t(e.art)})}</p>` + status;
+      if (e && p.besetzt.has(i)) status = `<p class="sd-ertrag">${t("ertrag-min", {n:gewinn({[e.art]:proMinute()}, "/min")})}</p>` + status;
       const fertig = UPG.filter(u => u.geb === g && hat(u.id));
       if (fertig.length) status += `<p class="sd-klein sd-hat">${fertig.map(u => "✓ " + t("upg." + u.id)).join(" · ")}</p>`;
       const u = naechstesUpg(g);
       if (u){
         const fehlt = (u.braucht && !hat(u.braucht)) || u.nachbar;
-        const wirkung = u.nachbar ? t(z.nachbarGefunden ? "upg-beim-nachbar" : "upg-beim-nachbar-suchen") : fehlt ? t("upg-braucht." + u.braucht) : ["hund", "salz", "niederwald"].includes(u.id) ? t("upg." + u.id + "-wirkung") : e ? t("upg-wirkung", {vorher:proMinute(undefined, true), nachher:proMinute(u.id, true), art:t(e.art)}) : "";
+        const wirkung = u.nachbar ? t(z.nachbarGefunden ? "upg-beim-nachbar" : "upg-beim-nachbar-suchen") : fehlt ? t("upg-braucht." + u.braucht) : ["hund", "salz", "niederwald"].includes(u.id) ? t("upg." + u.id + "-wirkung") : e ? t("upg-wirkung", {vorher:gewinn({[e.art]:proMinute(undefined, true)}, "/min"), nachher:gewinn({[e.art]:proMinute(u.id, true)}, "/min")}) : "";
         status += `<div class="sd-upg"><div><b>${t("upg-titel", {name:t("upg." + u.id)})}</b><small>${t("upg." + u.id + "-info")}</small><small class="sd-upg-wirkung">${wirkung}</small></div>
           ${u.nachbar ? "" : `<button type="button" class="sd-knopf" data-sd-tun="upg" data-wert="${u.id}" ${leisten(u.kosten) && !fehlt ? "" : "disabled"}>${kostenText(u.kosten)}</button>`}</div>`;
       }
@@ -1312,9 +1318,9 @@
       if (g === "schmiede" && z.axt < 4) status += `<div class="sd-upg"><div><b>${t("eisenaxt-titel")}</b><small>${t("eisenaxt-info")}</small></div>
           <button type="button" class="sd-knopf" data-sd-tun="eisenaxt" ${(z.eisen || 0) >= WERTE.eisenAxt ? "" : "disabled"}>${kostenText({eisen:WERTE.eisenAxt})}</button></div>`;
       if (g === "ofen") status += `<div class="sd-upg"><div><b>${t("barren-titel", {n:z.barren || 0})}</b><small>${t("barren-info", {bronze:WERTE.barrenBronze})}</small></div>
-          <button type="button" class="sd-knopf" data-sd-tun="barren" ${z.bronze >= WERTE.barrenBronze ? "" : "disabled"}>${t("barren-giessen-kurz", {bronze:WERTE.barrenBronze})}</button></div>`;
+          <button type="button" class="sd-knopf" data-sd-tun="barren" ${z.bronze >= WERTE.barrenBronze ? "" : "disabled"}>${tausch({bronze:WERTE.barrenBronze}, {barren:1})}</button></div>`;
       if (g === "handel" && (z.barrenGesamt || 0) > 0) status += `<div class="sd-upg"><div><b>${t("barren-tausch-titel", {n:z.barren || 0})}</b><small>${t("barren-tausch-info", {n:WERTE.barrenNahrung})}</small></div>
-          <button type="button" class="sd-knopf" data-sd-tun="barren-tauschen" ${(z.barren || 0) >= 1 ? "" : "disabled"}>${t("barren-tauschen", {n:WERTE.barrenNahrung})}</button></div>`;
+          <button type="button" class="sd-knopf" data-sd-tun="barren-tauschen" ${(z.barren || 0) >= 1 ? "" : "disabled"}>${tausch({barren:1}, {nahrung:WERTE.barrenNahrung})}</button></div>`;
       if (g === "feuer"){
         status += ueberblick();
         const k = einladenKosten(), voll = z.leute >= platz();
@@ -1322,16 +1328,19 @@
           <button type="button" class="sd-knopf" data-sd-tun="einladen" ${!voll && leisten(k) ? "" : "disabled"}>${kostenText(k)}</button></div>
           <button type="button" class="sd-abbau" data-sd-tun="name-aendern">${t("name-aendern", {dorf:dorf()})}</button>`;
       }
-      if (g !== "feuer") status += `<button type="button" class="sd-abbau${abbauFrage === i ? " frage" : ""}" data-sd-tun="abbauen">${t(abbauFrage === i ? "abbauen-frage" : "abbauen", {holz:abbauHolz(g)})}${arbeitsplatz(g) && p.besetzt.has(i) ? t("abbauen-person") : ""}</button>`;
+      if (g !== "feuer") status += `<button type="button" class="sd-abbau${abbauFrage === i ? " frage" : ""}" data-sd-tun="abbauen">${t(abbauFrage === i ? "abbauen-frage" : "abbauen")} ${gewinn({holz:abbauHolz(g)})}${arbeitsplatz(g) && p.besetzt.has(i) ? t("abbauen-person") : ""}</button>`;
       const gName = g === "huette" ? hausBild(g, istPfahlbau(i)) : g;
-      html = g === "feuer" ? `<h3>${t(z.epoche >= 4 ? "geb.dorfplatz" : "geb.feuer")} · ${dorf()}</h3>${status}<p class="sd-klein sd-feuer-info">${t("geb.feuer-kurz", {holz:proMin(1), winter:proMin(stufe().winter)})}</p>`
+      html = g === "feuer" ? `<h3>${t(z.epoche >= 4 ? "geb.dorfplatz" : "geb.feuer")} · ${dorf()}</h3>${status}<p class="sd-klein sd-feuer-info">${t("geb.feuer-kurz", {holz:verbrauch({holz:proMin(1)}), winter:verbrauch({holz:proMin(stufe().winter)})})}</p>`
         : `<h3>${t("geb." + gName)}</h3>${mehrText(gName, t("geb." + gName + "-info", {nahrung:WERTE.handelNahrung, fisch:Math.round(WERTE.pfahlFisch * 60), fischSteg:Math.round(WERTE.stegFisch * 60), schutz:WERTE.speicherPlus, holzMin:Math.round(WERTE.raeucherHolz * 60 * 10) / 10, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus, holz:proMin(1), winter:proMin(stufe().winter), heizen:proMin(stufe().winter * WERTE.huetteHeizen), platz:hausPlatz()}))}${status}`;
     } else if (i >= 0 && "wd".includes(typ(i))){
       const imAuftrag = z.liste.includes(i), dicht = typ(i) === "d";
-      html = `<h3>${t(dicht ? "dichter-wald" : "wald", {holz:WERTE.ertrag[typ(i)]})}</h3>` + (istBohnerz(i) && z.epoche >= 3 ? `<p class="sd-klein sd-erz-info">${t("bohnerz-wald")}</p>` : "") + (!faellbar(i, err) ? `<p>${t(zuWeit(i, err))}</p>`
-        : imAuftrag ? `<p class="sd-ertrag">${(n => t(n > 1 ? "wird-gefaellt" : n === 1 ? "wird-gefaellt-1" : "wird-gefaellt-niemand", {n}))(helferAmBaum(i, p.frei))}</p>${dicht ? `<p class="sd-klein">${t("dichter-wald-info")}</p>` : ""}
-          <button type="button" class="sd-knopf zweit" data-sd-tun="faellen" data-wert="${i}">${t("faellen-stopp")}</button>`
-        : `<p class="sd-klein">${t("faellen-info")}</p><button type="button" class="sd-knopf" data-sd-tun="faellen" data-wert="${i}">${t("faellen")}</button>`);
+      // Kompakt: Titel mit grünem Holz-Abzeichen, darunter EINE Zeile (Beil + Status + Knopf)
+      const helfer = imAuftrag ? helferAmBaum(i, p.frei) : 0;
+      html = `<h3>${t(dicht ? "dichter-wald" : "wald")} ${gewinn({holz:WERTE.ertrag[typ(i)]})}</h3>` + (istBohnerz(i) && z.epoche >= 3 ? `<p class="sd-klein sd-erz-info">${t("bohnerz-wald")}</p>` : "") + (!faellbar(i, err) ? `<p>${t(zuWeit(i, err))}</p>`
+        : imAuftrag ? `<div class="sd-faell-zeile"><svg class="sd-faell-axt${helfer ? " hackt" : ""}" viewBox="-12 -12 24 24" aria-hidden="true"><use href="#sd-axt" x="-12" y="-12" width="24" height="24"/></svg>
+            <span class="sd-ertrag">${t(helfer > 1 ? "wird-gefaellt" : helfer === 1 ? "wird-gefaellt-1" : "wird-gefaellt-niemand", {n:helfer})}</span>
+            <button type="button" class="sd-knopf zweit" data-sd-tun="faellen" data-wert="${i}">${t("faellen-stopp")}</button></div>${dicht ? `<p class="sd-klein">${t("dichter-wald-info")}</p>` : ""}`
+        : `<div class="sd-faell-zeile"><button type="button" class="sd-knopf" data-sd-tun="faellen" data-wert="${i}">${t("faellen")}</button><span class="sd-klein">${t(dicht ? "dichter-wald-info" : "faellen-info")}</span></div>`);
     } else if (i >= 0 && baubar(i, err)){
       const amUfer = nachbarn(i).some(j => typ(j) === "b");
       // Erzgrube nur auf Bohnerz; auf Bohnerz zuerst die Grube anbieten
@@ -2530,6 +2539,22 @@
       font-weight:900;font-size:calc(12px*var(--fs,1)*var(--sk,1));line-height:1.25;white-space:nowrap;box-shadow:0 1px 0 #9c2a17;vertical-align:middle}
     .sd-preis svg,.sd-bau .sd-preis svg,.sd-bauen.viele .sd-bau .sd-preis svg{width:17px;height:17px;padding:1px;border-radius:50%;background:#fff4e2;flex:none}
     .sd-preis.sd-plus-preis{background:#2f9e5e;box-shadow:0 1px 0 #1d6b3d}
+    .sd-tausch{display:inline-flex;align-items:center;gap:3px;font-weight:900}
+    .sd-tausch .sd-preis{margin:0}
+    .sd-panel h3:has(> .sd-preis){display:flex;align-items:center;gap:6px}
+    .sd-panel h3 .sd-preis{margin:0;font-size:calc(13px*var(--fs,1)*var(--sk,1))}
+    .sd-ertrag .sd-preis,.sd-upg-wirkung .sd-preis,.sd-feuer-info .sd-preis{margin:0 1px;vertical-align:1px}
+    .sd-abbau .sd-preis{margin:0 0 0 4px}
+    /* Wald: eine Zeile – Beil, Status, Knopf */
+    .sd-faell-zeile{display:flex;align-items:center;gap:8px;margin-top:4px}
+    .sd-faell-zeile > span{flex:1;min-width:0;line-height:1.25}
+    .sd-faell-zeile .sd-knopf{flex:none;width:auto;margin:0;min-height:40px;padding:6px 14px}
+    .sd-faell-axt{flex:none;width:30px;height:30px;overflow:visible}
+    .sd-faell-axt use,.sd-feldkarte use.sd-hack{transform-box:fill-box;transform-origin:8% 92%}
+    @keyframes sd-hacken{0%{transform:rotate(0)}55%{transform:rotate(-28deg)}70%{transform:rotate(14deg)}80%{transform:rotate(0)}100%{transform:rotate(0)}}
+    @media (prefers-reduced-motion:no-preference){
+      .sd-faell-axt.hackt use,.sd-feldkarte use.sd-hack{animation:sd-hacken .9s ease-in infinite}
+    }
     .sd-knopf .sd-preis{font-size:calc(13px*var(--fs,1)*var(--sk,1));margin:0 0 0 4px}
     .sd-knopf:disabled .sd-preis,.sd-bau:disabled .sd-preis{background:#b0786c;box-shadow:none}
     .sd-bau:disabled{opacity:.55}
