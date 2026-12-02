@@ -919,12 +919,12 @@
     ebene.hidden = true;
     ebene.innerHTML = `<header class="sd-kopf">
         <div class="sd-werte">${["holz", "wasser", "nahrung", "leute"].map(k =>
-          `<span class="sd-wert sd-${k}" title="${t(k)}" role="button" tabindex="0" data-sd-chip="${k}">${IKON[k]}<b data-sd="${k}">0</b></span>`).join("")}</div>
+          `<span class="sd-wert sd-${k}" title="${t(k)}" role="button" tabindex="0" data-sd-chip="${k}">${IKON[k]}<b data-sd="${k}">0</b>${k === "holz" ? `<i class="sd-voll-marke" aria-hidden="true"><svg viewBox="-24 -24 48 48"><use href="#sd-lager" x="-22" y="-24" width="44" height="44"/><path d="M-17 17 L17 -17" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M-17 17 L17 -17" stroke="#c0352b" stroke-width="4" stroke-linecap="round"/></svg></i>` : ""}</span>`).join("")}</div>
         <button type="button" class="sd-einst" aria-label="Einstellungen"></button></header>
       <div class="sd-werte sd-metall" hidden>${["erz", "kupfer", "zinn", "bronze", "baumwolle", "garn", "franken", "kohle", "eisen", "barren"].map(k =>
           `<span class="sd-wert sd-${k}" title="${t(k)}">${IKON[k]}<b data-sd="${k}">0</b></span>`).join("")}</div>
       <section class="sd-aufgabe" aria-live="polite"></section>
-      <div class="sd-brett"><div class="sd-meldung" role="status" data-sd-tun="verlauf" hidden></div><div class="sd-leiste"><div class="sd-jahreszeit" hidden></div><div class="sd-ort"></div><button type="button" class="sd-verlauf-knopf" data-sd-tun="verlauf" aria-label="${t("verlauf-knopf")}" title="${t("verlauf-knopf")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 1-6.4 2.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3.5 3.5v5h5M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="sd-verlauf-zahl">0</b></button></div><div class="sd-verlauf" role="dialog" aria-modal="true" hidden></div><svg class="sd-leben" aria-hidden="true"></svg><svg class="sd-feldkarte" viewBox="0 0 ${(W3 * (SP + .5)).toFixed(1)} ${(1.5 * R * (ZE - 1) + 2 * R).toFixed(1)}" role="img" aria-label="${t("titel")}"></svg></div>
+      <div class="sd-brett"><div class="sd-meldung" role="status" data-sd-tun="verlauf" hidden></div><div class="sd-blase" role="dialog" hidden></div><div class="sd-leiste"><div class="sd-jahreszeit" hidden></div><div class="sd-ort"></div><button type="button" class="sd-verlauf-knopf" data-sd-tun="verlauf" aria-label="${t("verlauf-knopf")}" title="${t("verlauf-knopf")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 1-6.4 2.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3.5 3.5v5h5M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="sd-verlauf-zahl">0</b></button></div><div class="sd-verlauf" role="dialog" aria-modal="true" hidden></div><svg class="sd-leben" aria-hidden="true"></svg><svg class="sd-feldkarte" viewBox="0 0 ${(W3 * (SP + .5)).toFixed(1)} ${(1.5 * R * (ZE - 1) + 2 * R).toFixed(1)}" role="img" aria-label="${t("titel")}"></svg></div>
       <section class="sd-panel"></section>
       <div class="sd-zeitsprung" hidden></div>`;
     document.getElementById("spiel").append(ebene);
@@ -939,6 +939,7 @@
     const chipTippen = k => {
       if (besuch) return;
       if (k === "leute"){ auswahl = START; abbauFrage = -1; alles(); return; }
+      if (k === "holz" && lagerVoll()){ blaseZeigen(); return; }
       melden(t("chip." + k, {n:Math.floor(Z().holz), platz:holzPlatz()}));
     };
     ebene.querySelectorAll("[data-sd-chip]").forEach(el => {
@@ -1127,6 +1128,9 @@
     ebene.querySelector(".sd-wasser").classList.toggle("leer", z.wasser <= 0);
     ebene.querySelector(".sd-nahrung").classList.toggle("leer", z.nahrung <= 0);
     ebene.querySelector(".sd-holz").classList.toggle("leer", z.holz <= 0);
+    const voll = lagerVoll() && !besuch;
+    ebene.querySelector(".sd-holz").classList.toggle("voll", voll);
+    if (!voll && !ebene.querySelector(".sd-blase").hidden) ebene.querySelector(".sd-blase").hidden = true;
     ebene.querySelector(".sd-nahrung").classList.toggle("verdirbt", z.nahrung > vorratSchutz() + 1);
     // Jahreszeit oben links auf dem Brett, Schnee im Winter
     const jz = ebene.querySelector(".sd-jahreszeit"), laeuft = jahrLaeuft() && !besuch, winter = laeuft && istWinter();
@@ -1293,7 +1297,7 @@
     }
     else if (i >= 0 && geb(i)){
       const g = geb(i);
-      let status = "";
+      let status = "", fuss = "";
       if (arbeitsplatz(g)) status = p.besetzt.has(i) ? "" : `<p class="sd-warn">${t("geb.ohne-person")}</p>`;
       if (g === "holzfaeller" && !nachbarn(i).some(j => "wd".includes(typ(j)))) status += `<p class="sd-warn">${t("geb.kein-wald")}</p>`;
       if (g === "jaeger") status += `<p class="sd-klein">${t("geb.jaeger-wald", {wald:waldUm(i), prozent:Math.round(jagdAnteil(i) * 100)})}</p>`;
@@ -1302,9 +1306,9 @@
       const proMin = f => Math.max(1, Math.round(WERTE.verbrauch.feuer * stufe().verbrauch * f * 60));
       // Ertrag pro Minute (nur wenn besetzt) und nächste Verbesserung mit Vorher/Nachher
       const e = ertrag(i), proMinute = (extra, sommer) => Math.round(ertrag(i, extra, sommer).n * 60);
-      if (e && p.besetzt.has(i)) status = `<p class="sd-ertrag">${t("ertrag-min", {n:gewinn({[e.art]:proMinute()}, "/min")})}</p>` + status;
+      const ertragMarke = e && p.besetzt.has(i) ? gewinn({[e.art]:proMinute()}, "/min") : "";
       const fertig = UPG.filter(u => u.geb === g && hat(u.id));
-      if (fertig.length) status += `<p class="sd-klein sd-hat">${fertig.map(u => "✓ " + t("upg." + u.id)).join(" · ")}</p>`;
+      const hatText = fertig.length ? `<span class="sd-hat">${fertig.map(u => "✓ " + t("upg." + u.id)).join(" · ")}</span>` : "";
       const u = naechstesUpg(g);
       if (u){
         const fehlt = (u.braucht && !hat(u.braucht)) || u.nachbar;
@@ -1328,10 +1332,10 @@
           <button type="button" class="sd-knopf" data-sd-tun="einladen" ${!voll && leisten(k) ? "" : "disabled"}>${kostenText(k)}</button></div>
           <button type="button" class="sd-abbau" data-sd-tun="name-aendern">${t("name-aendern", {dorf:dorf()})}</button>`;
       }
-      if (g !== "feuer") status += `<button type="button" class="sd-abbau${abbauFrage === i ? " frage" : ""}" data-sd-tun="abbauen">${t(abbauFrage === i ? "abbauen-frage" : "abbauen")} ${gewinn({holz:abbauHolz(g)})}${arbeitsplatz(g) && p.besetzt.has(i) ? t("abbauen-person") : ""}</button>`;
+      if (g !== "feuer") fuss = `<button type="button" class="sd-abbau${abbauFrage === i ? " frage" : ""}" data-sd-tun="abbauen">${t(abbauFrage === i ? "abbauen-frage" : "abbauen")} ${gewinn({holz:abbauHolz(g)})}</button>`;
       const gName = g === "huette" ? hausBild(g, istPfahlbau(i)) : g;
       html = g === "feuer" ? `<h3>${t(z.epoche >= 4 ? "geb.dorfplatz" : "geb.feuer")} · ${dorf()}</h3>${status}<p class="sd-klein sd-feuer-info">${t("geb.feuer-kurz", {holz:verbrauch({holz:proMin(1)}), winter:verbrauch({holz:proMin(stufe().winter)})})}</p>`
-        : `<h3>${t("geb." + gName)}</h3>${mehrText(gName, t("geb." + gName + "-info", {nahrung:WERTE.handelNahrung, fisch:Math.round(WERTE.pfahlFisch * 60), fischSteg:Math.round(WERTE.stegFisch * 60), schutz:WERTE.speicherPlus, holzMin:Math.round(WERTE.raeucherHolz * 60 * 10) / 10, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus, holz:proMin(1), winter:proMin(stufe().winter), heizen:proMin(stufe().winter * WERTE.huetteHeizen), platz:hausPlatz()}))}${status}`;
+        : `<h3>${t("geb." + gName)}${ertragMarke ? " " + ertragMarke : ""}</h3><div class="sd-info">${mehrText(gName, t("geb." + gName + "-info", {nahrung:WERTE.handelNahrung, fisch:Math.round(WERTE.pfahlFisch * 60), fischSteg:Math.round(WERTE.stegFisch * 60), schutz:WERTE.speicherPlus, holzMin:Math.round(WERTE.raeucherHolz * 60 * 10) / 10, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus, holz:proMin(1), winter:proMin(stufe().winter), heizen:proMin(stufe().winter * WERTE.huetteHeizen), platz:hausPlatz()}))}</div>${status}${hatText || fuss ? `<div class="sd-fuss">${hatText}${fuss}</div>` : ""}`;
     } else if (i >= 0 && "wd".includes(typ(i))){
       const imAuftrag = z.liste.includes(i), dicht = typ(i) === "d";
       // Kompakt: Titel mit grünem Holz-Abzeichen, darunter EINE Zeile (Beil + Status + Knopf)
@@ -1344,7 +1348,7 @@
     } else if (i >= 0 && baubar(i, err)){
       const amUfer = nachbarn(i).some(j => typ(j) === "b");
       // Erzgrube nur auf Bohnerz; auf Bohnerz zuerst die Grube anbieten
-      const liste = bauListe().filter(g => (g !== "steg" || amUfer) && (g !== "wasserrad" || amUfer) && (g !== "grube" || istBohnerz(i))).sort((a, b) => istBohnerz(i) ? (b === "grube") - (a === "grube") : 0), ziel = zeiger().bau;
+      const liste = bauListe().filter(g => (g !== "steg" || amUfer) && (g !== "wasserrad" || amUfer) && (g !== "grube" || istBohnerz(i))).sort((a, b) => istBohnerz(i) ? (b === "grube") - (a === "grube") : (b === wunschBau) - (a === wunschBau)), ziel = wunschBau ? [...zeiger().bau, wunschBau] : zeiger().bau;
       html = `<h3>${t(istBohnerz(i) && z.epoche >= 3 ? "bohnerz-titel" : typ(i) === "g" ? "wiese" : "lichtung")}</h3><div class="sd-bauen${liste.length > 4 ? " viele" : ""}">` + liste.map(g => {
         const k = WERTE.kosten[g], fehlt = Math.ceil(k - z.holz);
         const amWasser = nachbarn(i).some(j => typ(j) === "b"), bach = g === "brunnen" && amWasser;
@@ -1425,8 +1429,18 @@
   }
 
   /* ---------- Handeln ---------- */
+  // «Lager voll»: Marke am Holz-Zähler, antippen → Blase mit Knopf, der direkt zum Bauen führt
+  let wunschBau = "";
+  const lagerVoll = () => Z().holz >= holzPlatz() - .5;
+  function blaseZeigen(){
+    const b = ebene.querySelector(".sd-blase"), kann = bauListe().includes("lager");
+    b.innerHTML = `<button type="button" class="sd-zu" data-sd-tun="blase-zu" aria-label="${t("schliessen")}">×</button>
+      <p><b>${t("lager-voll-titel")}</b> ${t("lager-voll-info")}</p>${kann ? `<button type="button" class="sd-knopf" data-sd-tun="lager-zeigen">${t("lager-voll-knopf")} ${preis({holz:WERTE.kosten.lager})}</button>` : `<p class="sd-klein">${t("lager-bald")}</p>`}`;
+    b.hidden = false;
+  }
   function feldTippen(i){
     if (besuch) return;
+    wunschBau = "";
     if (wild && wild.i === i){ wildFangen(); return; }
     ton("tippen", .08);
     const err = erreicht();
@@ -1438,7 +1452,16 @@
   function tun(was, wert){
     if (was === "verlauf" || was === "verlauf-zu"){ verlaufZeigen(was === "verlauf"); return; }
     const z = Z();
-    if (was === "abwaehlen"){ auswahl = -1; abbauFrage = -1; alles(); return; }
+    if (was === "abwaehlen"){ auswahl = -1; abbauFrage = -1; wunschBau = ""; alles(); return; }
+    if (was === "blase-zu"){ ebene.querySelector(".sd-blase").hidden = true; return; }
+    if (was === "lager-zeigen"){
+      ebene.querySelector(".sd-blase").hidden = true;
+      const err = erreicht(), frei = [...err].filter(i => baubar(i, err)).sort((a, b) => abstand(a, START) - abstand(b, START));
+      if (!frei.length){ melden(t("lager-kein-platz"), "warn"); return; }
+      auswahl = frei[0]; abbauFrage = -1; wunschBau = "lager"; gezeichnet = ""; panelStand = ""; alles();
+      requestAnimationFrame(() => ebene.querySelector(".sd-bau.sd-zeig[data-wert=\"lager\"]")?.scrollIntoView({inline:"center", block:"nearest", behavior:"smooth"}));
+      return;
+    }
     if (was === "bruecke"){
       const k = stufe().bruecke;
       if (auswahl < 0 || z.holz < k || !brueckebar(auswahl, erreicht())) return;
@@ -1712,7 +1735,6 @@
     const z = Z(), ty = typ(i);
     const voll = z.holz + WERTE.ertrag[ty] > holzPlatz();
     z.holz = Math.min(holzPlatz(), z.holz + WERTE.ertrag[ty]);
-    if (voll && !warnung.lager) melden(t(anzahl("lager") ? "lager-voll-mehr" : "lager-voll"), "warn");
     warnung.lager = voll;
     ertragZeigen(i, WERTE.ertrag[ty], "holz");
     setzeTyp(i, "l"); delete z.arbeit[i]; z.gefaellt++;
@@ -2547,6 +2569,22 @@
     .sd-abbau .sd-preis{margin:0 0 0 4px}
     /* Wald: eine Zeile – Beil, Status, Knopf */
     .sd-faell-zeile{display:flex;align-items:center;gap:8px;margin-top:4px}
+    /* Gebäude: Info klein, Fusszeile ✓ Verbesserungen links, Abbauen rechts */
+    .sd-panel .sd-info p{font-size:calc(12.5px*var(--fs,1)*var(--sk,1));color:#5f5547;margin-bottom:4px}
+    .sd-fuss{display:flex;align-items:center;gap:8px;margin-top:4px}
+    .sd-fuss .sd-hat{flex:1;min-width:0;font-size:calc(12.5px*var(--fs,1)*var(--sk,1));line-height:1.25}
+    .sd-fuss .sd-abbau{margin:0 0 0 auto;flex:none;min-height:34px;padding:4px 10px}
+    /* Lager voll: rote Marke am Holz-Zähler */
+    .sd-wert.sd-holz{position:relative}
+    .sd-voll-marke{display:none;position:absolute;top:-9px;right:-9px;width:22px;height:22px;border-radius:50%;background:#fff6e8;border:2px solid #c0352b;box-shadow:0 2px 6px #0006}
+    .sd-voll-marke svg{width:100%;height:100%}
+    .sd-wert.sd-holz.voll{background:#8f2c26e6;border-color:#ffb4ad}
+    .sd-wert.sd-holz.voll .sd-voll-marke{display:block;animation:sdPuls 1.4s ease-in-out infinite}
+    .sd-blase{position:absolute;left:8px;right:8px;top:4px;z-index:5;padding:10px 40px 10px 12px;border-radius:14px;background:#fffaf0;color:#192f36;box-shadow:0 6px 20px #0006;border-left:5px solid #c0352b}
+    .sd-blase[hidden]{display:none}
+    .sd-blase p{margin:0 0 8px;font-weight:700;line-height:1.3}
+    .sd-blase .sd-zu{position:absolute;top:6px;right:6px}
+    .sd-blase .sd-knopf{min-height:40px;padding:6px 14px}
     .sd-faell-zeile > span{flex:1;min-width:0;line-height:1.25}
     .sd-faell-zeile .sd-knopf{flex:none;width:auto;margin:0;min-height:40px;padding:6px 14px}
     .sd-faell-axt{flex:none;width:30px;height:30px;overflow:visible}

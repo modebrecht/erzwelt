@@ -25,6 +25,13 @@ Nie: Zahl + Material als Fliesstext in Titeln oder Knöpfen («Wald · 8 Holz»,
 - [x] Barren giessen, Barren tauschen, Garn verkaufen: Tausch-Abzeichen
 - [x] Nüsse sammeln: grünes Abzeichen (über `knopfPreis`)
 - [x] Bau-Karten, Verbessern, Familie einladen, Kundschafter, Brücke, Mine, Axt: waren schon Abzeichen
+- [x] Gebäude-Karte kompakt: Ertrag als Abzeichen im Titel, Info klein, Fusszeile «✓ Verbesserungen» + «Abbauen 🪵 +12»
+- [x] Lager voll: kein roter Kasten mehr, sondern Marke am Holz-Zähler → antippen → «Holzlager bauen» springt zur freien Lichtung, Holzlager leuchtet
+
+## Gleiches Muster für andere Engpässe (offen)
+
+Marke am Zähler + Blase mit Knopf, der direkt hinführt – statt roter Meldung:
+- [ ] Keine Nahrung (→ Feld / Jäger), kein Wasser (→ Brunnen), kein Platz (→ Hütte), Nahrung verdirbt (→ Speicher)
 
 ## Siedlung (offen)
 

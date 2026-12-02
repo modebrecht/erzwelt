@@ -258,7 +258,7 @@ await page.waitForFunction(() => !__erzweltSiedlung.wild(), null, {timeout:8000}
 assert.ok(await page.evaluate(n => S.siedlung.nahrung > n + 5, vorHund), 'Jagdhund bringt das Wild');
 // Stall: Ziegen und Schafe, Ertrag pro Minute im Panel
 await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; const i = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); A.feldTippen(i); A.tun('bauen', 'stall'); A.feldTippen(i); });
-assert.match(await page.locator('.sd-panel').textContent(), /Stall.*Bringt \+21\/min/s);
+assert.match(await page.locator('.sd-panel').textContent(), /Stall.*\+21\/min/s);
 // Rind im Stall, erst dann der Hakenpflug fürs Feld
 await page.evaluate(() => { const z = S.siedlung; z.holz = 200; z.nahrung = 100; __erzweltSiedlung.tun('abwaehlen');
   __erzweltSiedlung.feldTippen(+Object.keys(z.geb).find(i => z.geb[i] === 'feld')); });
