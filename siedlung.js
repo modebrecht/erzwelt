@@ -1201,7 +1201,7 @@
       : extra ? `<p>${text}</p>${extra.replace(/<\/div>/, nrB.replace('class="sd-auf-nr"', 'class="sd-auf-nr sd-nr-zeile"') + "</div>")}` : `<p>${text}${platzhalter}</p>${nrB}`;
     ebene.querySelector(".sd-aufgabe").innerHTML = `<div class="sd-auf">${html}</div>`;
     const ort = ebene.querySelector(".sd-ort");   // kurz in der Leiste («Haselberg · Jungsteinzeit»), ganz als Hinweis
-    ort.innerHTML = `<b class="sd-dorfname">${dorf()}</b><span class="sd-ort-zeit"> · ${epocheText().split(" · ")[0]}</span>`; ort.title = dorf() + " · " + epocheText();
+    ort.innerHTML = `<b class="sd-dorfname">${dorf()}</b><span class="sd-ort-zeit">${epocheText().split(" · ")[0]}</span>`; ort.title = dorf() + " · " + epocheText();
   }
 
   // Warum gerade kein Eisen entsteht: Personen, dann Holz für den Köhler, dann Erz
@@ -2734,6 +2734,13 @@
     body[data-fenster="kompakt"] .sd-panel{padding:6px 10px;min-height:0;max-height:26vh;border-radius:12px;cursor:pointer}
     body[data-fenster="kompakt"] .sd-panel:not(.sd-offen) p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
     body[data-fenster="kompakt"] .sd-meldung{max-height:calc(2 * 1.35em)}
+    /* Grüne Meldung: mehrzeilig als abgerundete Karte statt Pille (Pille schnitt Ecken ab, Flex-Zentrierung schob die erste Zeile nach oben weg) */
+    .sd-meldung.gut{display:block;border-radius:14px;padding:7px 14px 0;text-align:center;max-height:calc(4 * 1.35em)}
+    /* Ort-Chip zweizeilig: Dorfname oben, Zeitalter darunter – nichts mehr mit «…» abgeschnitten */
+    .sd-ort{flex:0 0 auto!important;line-height:1.15;padding:3px 11px;border-radius:12px;text-overflow:clip;text-align:center}
+    .sd-ort .sd-dorfname,.sd-ort-zeit{display:block}
+    .sd-ort-zeit{font-size:.86em;font-weight:600;opacity:.85}
+    @media (max-width:370px){ .sd-ort-zeit{display:none} }
     body[data-fenster="kompakt"] .sd-leiste{bottom:5px}
     @media (min-width:640px) and (min-aspect-ratio:5/4){
       body[data-fenster="kompakt"] #siedlung{grid-template-columns:minmax(230px,min(26vw,310px)) minmax(0,1fr)}
