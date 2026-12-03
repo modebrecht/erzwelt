@@ -1391,6 +1391,13 @@
   }
   /* ---------- Teile eines Gebäudes zu wenigen Meshes zusammenfassen (je Material eines) ---------- */
   const _inv = new THREE.Matrix4(), _rel = new THREE.Matrix4();
+  // Stillgelegt (ab 1850): alle Farben grau und etwas dunkler, je Material einmal
+  const grauMat = new Map();
+  function grauMachen(g){
+    g.traverse(o => { if (!o.isMesh) return;
+      const grau = m => { if (!grauMat.has(m)){ const k = m.clone(); if (k.color){ const h = {}; k.color.getHSL(h); k.color.setHSL(h.h, 0, h.l * .8); } grauMat.set(m, k); } return grauMat.get(m); };
+      o.material = Array.isArray(o.material) ? o.material.map(grau) : grau(o.material); });
+  }
   function verschmelzen(g){
     g.updateMatrixWorld(true); _inv.copy(g.matrixWorld).invert();
     const proMat = new Map(), weg = [];
@@ -2215,7 +2222,8 @@
     const soll = new Map();
     for (const [k, g] of Object.entries(s.geb)){ const i = +k; if (!s.sicht.has(i)) continue; soll.set(i, A().bild(i) + (UPG3D[g] || []).filter(([u]) => s.upg?.[u]).map(([, t]) => t).join("")
       // Haus am Wasser: jemand fischt im Einbaum davor (das Haus bringt nebenbei Fisch)
-      + (g === "huette" && !s.heute && s.reuse?.(i) >= 0 ? "+reuse" + (s.reuse(i) >= 1 ? 2 : s.reuse(i) >= .4 ? 1 : 0) : "")); }
+      + (g === "huette" && !s.heute && s.reuse?.(i) >= 0 ? "+reuse" + (s.reuse(i) >= 1 ? 2 : s.reuse(i) >= .4 ? 1 : 0) : "")
+      + (!s.heute && A().still?.(i) ? "+still" : "")); }
     for (let i = 0; i < N; i++){ if (s.typ[i] === "h" && s.sicht.has(i) && !s.geb[i]) soll.set(i, "hasel"); }
     if (s.nachbar >= 0 && s.sicht.has(s.nachbar) && !s.geb[s.nachbar]) soll.set(s.nachbar, "nachbar");   // Nachbardorf im Westtal
     if (s.wild && s.sicht.has(s.wild.i)) soll.set(s.wild.i, "wild:" + s.wild.art + "|" + (soll.get(s.wild.i) || ""));
@@ -2234,6 +2242,7 @@
         for (let k = 0; k < 3; k++){ const b = box(.08, .03, .05, mat.zinn); b.position.set(-.5 + Math.sin(.5) * (k * .12 - .12), .15, .3 + Math.cos(.5) * (k * .12 - .12)); b.rotation.y = .5; teil.add(b); }
       }
       if (teil){ verschmelzen(teil);
+        if (art.includes("+still")){ grauMachen(teil); teil.userData.rauch = 0; }   // stillgelegtes Werk: grau, ohne Rauch
         // Steg zeigt zum Wasser; sonst etwas zufällig gedreht
         const wj = basis === "steg" || basis === "wasserrad" ? A().nachbarn(i).find(j => s.typ[j] === "b") : undefined;
         if (wj !== undefined){ const q = pos(wj); teil.rotation.y = Math.atan2(q.x - p.x, q.z - p.z); }

@@ -27,7 +27,11 @@
   const GEBAEUDE = ["feuer", "huette", "brunnen", "feld", "jaeger", "holzfaeller", "lager", "mine", "ofen", "handel", "stall", "speicher", "raeucher", "bruecke", "steg", "grube", "koehler", "rennofen", "schmiede", "wasserrad", "spinnerei", "kontor", "bahnhof", "dampf", "schule"];
   const MIT_PERSON = ["brunnen", "feld", "jaeger", "stall", "holzfaeller", "grube", "koehler", "rennofen", "schmiede", "spinnerei", "kontor", "dampf", "schule", "mine", "ofen", "handel", "steg"];
   // Eisenzeit: der Händler wartet nur noch auf Barren (kein Zinn mehr nötig) – braucht keine Person
-  const arbeitsplatz = g => MIT_PERSON.includes(g) && !(Z().epoche >= 3 && g === "handel");
+  // Ab der Industrialisierung (um 1850) kommen Erz, Kohle, Eisen und Metalle mit der Bahn: die alten Werke
+  // bleiben stehen, aber stillgelegt (keine Arbeit, kein Ertrag, grau)
+  const ALTE_WERKE = ["grube", "koehler", "rennofen", "handel", "mine", "ofen"];
+  const stillgelegt = i => Z().epoche >= 4 && ALTE_WERKE.includes(Z().geb[i]);
+  const arbeitsplatz = g => MIT_PERSON.includes(g) && !(Z().epoche >= 4 && ALTE_WERKE.includes(g));
   const WERTE = {
     start:{holz:15, wasser:15, nahrung:15, leute:3},
     // Baukosten in Holz (30.11.: verdoppelt – eine Epoche darf 20–30 Minuten dauern, Holz soll knapp sein)
@@ -242,7 +246,7 @@
     const seed = Math.floor(Math.random() * 1e9);
     return {v:VERSION, aktiv:true, fertig:false, epoche:1, seed, typ:neueKarte(seed), geb:{[START]:"feuer"},
       arbeit:{}, liste:[], ...WERTE.start, holz:stufe().start, wasser:stufe().start, nahrung:stufe().start, jahr:0, wachsen:0, axt:0, zeit:0, gefaellt:0, maxLeute:WERTE.start.leute,
-      erz:0, kupfer:0, zinn:0, bronze:0, bronzeGesamt:0, handel:0, upg:{}, barren:0, barrenGesamt:0, eingeladen:0,
+      erz:0, eisenerz:0, kupfer:0, zinn:0, bronze:0, bronzeGesamt:0, handel:0, upg:{}, barren:0, barrenGesamt:0, eingeladen:0,
       name:DORFNAMEN[seed % DORFNAMEN.length], erkundet:[], kunde:null, nuss:{}};
   }
 
@@ -315,8 +319,9 @@
   // Kundschafter: nur zu Nebelfeldern direkt am Rand des Sichtbaren
   const amNebelrand = (i, sicht) => !sicht.has(i) && nachbarn(i).some(j => sicht.has(j));
   const sammelbar = (i, err) => typ(i) === "h" && nachbarn(i).some(j => err.has(j));
-  // Kupfermine nur in der Bronzezeit: ab der Eisenzeit kommt das Erz aus dem Bohnerz (Grube), Kupfer braucht niemand mehr
-  const minebar = (i, err) => Z().epoche === 2 && typ(i) === "e" && !geb(i) && nachbarn(i).some(j => err.has(j));
+  // Kupfermine in der Bronze- und Eisenzeit (Bronze braucht man weiter für Schmuck, Gefässe und Barren);
+  // ab der Industrialisierung kommen die Metalle mit der Bahn
+  const minebar = (i, err) => Z().epoche >= 2 && Z().epoche <= 3 && typ(i) === "e" && !geb(i) && nachbarn(i).some(j => err.has(j));
   // Bronzezeit: Hütten werden zu Blockhäusern aus Rundholz (Vorbild Savognin-Padnal) mit Platz für 4
   const hausPlatz = () => Z().epoche >= 4 ? WERTE.platzArbeiter : Z().epoche >= 3 ? WERTE.platzKelten : Z().epoche >= 2 ? WERTE.platzBlockhaus : WERTE.platzHuette;
   const hausArt = () => Z().epoche >= 4 ? "arbeiterhaus" : Z().epoche >= 3 ? "keltenhaus" : Z().epoche >= 2 ? "blockhaus" : "huette";
@@ -931,6 +936,8 @@
     sommer:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#ffd34d"/><g stroke="#ffd34d" stroke-width="2" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></g></svg>',
     leute:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="#f5c27a"/><path d="M3.5 20 a5.5 5.5 0 0 1 11 0Z" fill="#b8762f"/><circle cx="16.5" cy="9.5" r="2.6" fill="#f5c27a"/><path d="M12.5 20 a4.5 4.5 0 0 1 8.5 -2 V20Z" fill="#8a6038"/></svg>'
   };
+  IKON.eisenerz = IKON.bohnerz;   // Eisenzeit: Eisenerz aus der Grube (rote Bohnerz-Körner)
+
 
   /* ---------- Darstellung ---------- */
   let ebene = null, auswahl = -1, gezeichnet = "", meldungUhr = 0, abbauFrage = -1;
@@ -945,7 +952,7 @@
         <div class="sd-werte">${["holz", "wasser", "nahrung", "leute"].map(k =>
           `<span class="sd-wert sd-${k}" title="${t(k)}" role="button" tabindex="0" data-sd-chip="${k}">${IKON[k]}<b data-sd="${k}">0</b><i class="sd-marke" aria-hidden="true" hidden></i></span>`).join("")}</div>
         <button type="button" class="sd-einst" aria-label="${textVon("html.aria.einstellungen")}"></button></header>
-      <div class="sd-werte sd-metall" hidden>${["erz", "kupfer", "zinn", "bronze", "baumwolle", "garn", "franken", "kohle", "eisen", "barren"].map(k =>
+      <div class="sd-werte sd-metall" hidden>${["erz", "eisenerz", "kupfer", "zinn", "bronze", "baumwolle", "garn", "franken", "kohle", "eisen", "barren"].map(k =>
           `<span class="sd-wert sd-${k}" title="${t(k)}">${IKON[k]}<b data-sd="${k}">0</b></span>`).join("")}</div>
       <section class="sd-aufgabe" aria-live="polite"></section>
       <div class="sd-brett"><div class="sd-meldung" role="status" hidden></div><div class="sd-blase" role="dialog" hidden></div><div class="sd-leiste"><div class="sd-jahreszeit" role="button" tabindex="0" data-sd-tun="chip" data-wert="jahreszeit" hidden></div><div class="sd-ort"></div><button type="button" class="sd-verlauf-knopf" data-sd-tun="verlauf" aria-label="${t("verlauf-knopf")}" title="${t("verlauf-knopf")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 1-6.4 2.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3.5 3.5v5h5M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="sd-verlauf-zahl">0</b></button></div><div class="sd-verlauf" role="dialog" aria-modal="true" hidden></div><svg class="sd-leben" aria-hidden="true"></svg><svg class="sd-feldkarte" viewBox="0 0 ${(W3 * (SP + .5)).toFixed(1)} ${(1.5 * R * (ZE - 1) + 2 * R).toFixed(1)}" role="img" aria-label="${t("titel")}"></svg></div>
@@ -1052,7 +1059,7 @@
         html += `<use href="#sd-${variante(grund, i)}" x="-24" y="-24" width="48" height="48"/>`;
         if (!g && z.epoche === 3 && istBohnerz(i) && !heute) html += `<use class="sd-erzboden" href="#sd-bohnerz" x="-24" y="-24" width="48" height="48"/>`;
         if (i === z.nachbar && !g) html += `<use class="sd-geb-bild" data-bild="nachbar" href="#sd-nachbar" x="-28" y="-29" width="56" height="56"/>`;
-        if (g) html += `<use class="sd-geb-bild" data-bild="${bild(i)}" href="#sd-${bild(i)}" x="-28" y="-29" width="56" height="56"/>`;
+        if (g) html += `<use class="sd-geb-bild${stillgelegt(i) ? " sd-still" : ""}" data-bild="${bild(i)}" href="#sd-${bild(i)}" x="-28" y="-29" width="56" height="56"/>`;
         if (g && !heute && UPG.some(u => u.geb === g && hat(u.id))) html += `<use href="#sd-upg-marke" x="8" y="-20" width="12" height="12"/>`;
         if (g && !heute && fischtAmWasser(i) && reuseStand(i)) html += `<g class="sd-reuse-marke${reuseStand(i) >= WERTE.reuseMax ? " voll" : ""}" transform="translate(-19 1)"><circle r="8"/><text y="3.5">${reuseStand(i)}</text></g>`;
         if (z.liste.includes(i) || z.arbeit[i]){
@@ -1170,17 +1177,16 @@
     chip.classList.toggle("stopp", !besuch && !!wachsGrund());
     const metall = ebene.querySelector(".sd-metall");
     metall.hidden = z.epoche < 2;
-    if (z.epoche >= 2){ for (const k of ["erz", "kupfer", "zinn", "bronze", "baumwolle", "garn", "franken", "kohle", "eisen", "barren"]) setze(k, zahl(z[k] || 0));
-      // Eisenzeit: der Erz-Zähler zeigt Bohnerz (rote Körner) statt Kupfererz
-      const erzChip = ebene.querySelector(".sd-metall .sd-erz"), art = z.epoche >= 3 ? "bohnerz" : "erz";
+    if (z.epoche >= 2){ for (const k of ["erz", "eisenerz", "kupfer", "zinn", "bronze", "baumwolle", "garn", "franken", "kohle", "eisen", "barren"]) setze(k, zahl(z[k] || 0));
       const kohleChip = ebene.querySelector(".sd-metall .sd-kohle"); if (kohleChip) kohleChip.title = t(z.epoche >= 4 ? "steinkohle" : "kohle");
-      if (erzChip.dataset.art !== art){ erzChip.dataset.art = art; erzChip.querySelector("svg").outerHTML = IKON[art]; erzChip.title = t(art); }
       // Zähler erscheinen nacheinander, wenn die Aufgabe sie einführt (Erz mit der Mine, Kupfer mit dem Ofen, Zinn mit dem Handel …;
-      // Eisenzeit: Erz mit der Grube, Kohle mit dem Köhler, Eisen mit dem Rennofen; Bronze-Zähler gibt es dann nicht mehr)
-      const nie = 1e9, nr = aktuellerSchritt(), ab = z.epoche >= 4 ? {baumwolle:1, garn:1, franken:2, kohle:5, barren:99, erz:nie, kupfer:nie, zinn:nie, bronze:nie, eisen:nie}
-        : z.epoche >= 3 ? {erz:2, kohle:3, eisen:4, barren:99, kupfer:nie, zinn:nie, bronze:nie, baumwolle:nie, garn:nie, franken:nie}
-        : {erz:0, kupfer:2, zinn:3, bronze:4, barren:6, kohle:nie, eisen:nie, baumwolle:nie, garn:nie, franken:nie};
-      for (const [k, s2] of Object.entries(ab)){ const el = ebene.querySelector(".sd-metall .sd-" + k), da = nr < 0 || nr >= s2 || (z[k] || 0) > 0; if (el.hidden === da) el.hidden = !da; } }
+      // Eisenzeit: Eisenerz mit der Grube, Kohle mit dem Köhler, Eisen mit dem Rennofen; von der Bronze nur Bronze und
+      // Barren, solange Mine, Ofen oder Handel stehen (sonst wird die Leiste zu lang); Kupfererz, Kupfer, Zinn im Gebäude)
+      const nie = 1e9, nr = aktuellerSchritt(), bronzeKette = anzahl("mine") + anzahl("ofen") + anzahl("handel") > 0 ? 0 : nie;
+      const ab = z.epoche >= 4 ? {baumwolle:1, garn:1, franken:2, kohle:5, barren:99, erz:nie, eisenerz:nie, kupfer:nie, zinn:nie, bronze:nie, eisen:nie}
+        : z.epoche >= 3 ? {eisenerz:2, kohle:3, eisen:4, bronze:bronzeKette, barren:bronzeKette, erz:nie, kupfer:nie, zinn:nie, baumwolle:nie, garn:nie, franken:nie}
+        : {erz:0, kupfer:2, zinn:3, bronze:4, barren:6, eisenerz:nie, kohle:nie, eisen:nie, baumwolle:nie, garn:nie, franken:nie};
+      for (const [k, s2] of Object.entries(ab)){ const el = ebene.querySelector(".sd-metall .sd-" + k), da = s2 < nie && (nr < 0 || nr >= s2 || (z[k] || 0) > 0); if (el.hidden === da) el.hidden = !da; } }
     ebene.querySelector(".sd-wasser").classList.toggle("leer", z.wasser <= 0);
     ebene.querySelector(".sd-nahrung").classList.toggle("leer", z.nahrung <= 0);
     ebene.querySelector(".sd-holz").classList.toggle("leer", z.holz <= 0);
@@ -1407,6 +1413,8 @@
       if (g === "wasserrad") status += `<p class="sd-klein">${t(istWinter() ? "wasserrad-winter" : "wasserrad-stand", {n:WERTE.kraftJe})}</p>`;
       if (g === "schmiede" && z.axt < 4) status += `<div class="sd-upg"><div><b>${t("eisenaxt-titel")}</b><small>${t("eisenaxt-info")}</small></div>
           <button type="button" class="sd-knopf" data-sd-tun="eisenaxt" ${(z.eisen || 0) >= WERTE.eisenAxt ? "" : "disabled"}>${kostenText({eisen:WERTE.eisenAxt})}</button></div>`;
+      // Eisenzeit: Kupfererz, Kupfer und Zinn haben oben keinen eigenen Zähler mehr, darum hier im Gebäude
+      if (z.epoche === 3 && ["mine", "ofen", "handel"].includes(g)) status += `<p class="sd-klein">${t("bronze-vorrat", {erz:Math.floor(z.erz || 0), kupfer:Math.floor(z.kupfer || 0), zinn:Math.floor(z.zinn || 0)})}</p>`;
       if (g === "ofen") status += `<div class="sd-upg"><div><b>${t("barren-titel", {n:z.barren || 0})}</b><small>${t("barren-info", {bronze:WERTE.barrenBronze})}</small></div>
           <button type="button" class="sd-knopf" data-sd-tun="barren" ${z.bronze >= WERTE.barrenBronze ? "" : "disabled"}>${tausch({bronze:WERTE.barrenBronze}, {barren:1})}</button></div>`;
       if (g === "handel" && (z.barrenGesamt || 0) > 0) status += `<div class="sd-upg"><div><b>${t("barren-tausch-titel", {n:z.barren || 0})}</b><small>${t("barren-tausch-info", {n:WERTE.barrenNahrung})}</small></div>
@@ -1422,6 +1430,7 @@
       html = g === "feuer" ? `<h3>${t(z.epoche >= 4 ? "geb.dorfplatz" : "geb.feuer")} · <button type="button" class="sd-name-knopf" data-sd-tun="name-aendern" aria-label="${t("name-aendern", {dorf:dorf()})}">${dorf()} <span aria-hidden="true">✎</span></button>${z.epoche < 4 ? " " + verbrauch({holz:proMin(istWinter() ? stufe().winter : 1)}) : ""}</h3>${status}`
         : `<h3>${t("geb." + gName)}${ertragMarke ? " " + ertragMarke : ""}%INFO%</h3><div class="sd-info">${gebInfo(gName, t("geb." + gName + "-info", {nahrung:WERTE.handelNahrung, fisch:Math.round(WERTE.pfahlFisch * 60), fischSteg:Math.round(WERTE.stegFisch * 60), schutz:WERTE.speicherPlus, holzMin:Math.round(WERTE.raeucherHolz * 60 * 10) / 10, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus, holz:proMin(1), winter:proMin(stufe().winter), heizen:proMin(stufe().winter * WERTE.huetteHeizen), platz:hausPlatz()}))}</div>${status}${hatText || fuss ? `<div class="sd-fuss">${hatText}${fuss}</div>` : ""}`;
       html = html.replace("%INFO%", infoKnopf ? " " + infoKnopf : "");
+      if (stillgelegt(i)) html = `<h3>${t("geb." + g)} · ${t("still-titel")}</h3><p>${t("still-info")}</p><div class="sd-fuss">${fuss}</div>`;
     } else if (i >= 0 && "wd".includes(typ(i))){
       const imAuftrag = z.liste.includes(i), dicht = typ(i) === "d";
       // Kompakt: Titel mit grünem Holz-Abzeichen, darunter EINE Zeile (Beil + Status + Knopf)
@@ -1442,7 +1451,7 @@
           ${bauNeu(g) ? `<em class="sd-neu">${t("neu")}</em>` : ""}<svg viewBox="-24 -24 48 48" aria-hidden="true"><use href="#sd-${hausBild(g, amWasser)}" x="-24" y="-24" width="48" height="48"/></svg>
           <b>${t("geb." + hausBild(g, amWasser))}</b><span class="sd-wozu">${t(bach ? "wozu.brunnen-bach" : "wozu." + g)}</span>${preis({holz:k})}</button>`;
       }).join("") + `</div>`;
-    } else if (i >= 0 && typ(i) === "e" && z.epoche >= 3) html = `<h3>${t("erzfels-alt-titel")}</h3><p>${t("erzfels-alt")}</p>`;
+    } else if (i >= 0 && typ(i) === "e" && z.epoche >= 4) html = `<h3>${t("erzfels-alt-titel")}</h3><p>${t("erzfels-alt")}</p>`;
     else if (i >= 0 && typ(i) === "e" && z.epoche >= 2){
       html = minebar(i, err) ? `<h3>${t("geb.mine")}</h3><p>${t("erzfels")}</p><button type="button" class="sd-knopf" data-sd-tun="mine" ${z.holz < WERTE.kosten.mine ? "disabled" : ""}>${knopfPreis(t("mine-bauen", {holz:WERTE.kosten.mine}))}</button>`
         : `<p>${t("erzfels-weit")}</p>`;
@@ -2036,15 +2045,15 @@
           melden(t("bronze-gegossen"), "gut"); ton("giessen");
         }
       }
-      if (g === "grube") z.erz = Math.min(WERTE.max, z.erz + ertrag(i).n * dt);
+      if (g === "grube") z.eisenerz = Math.min(WERTE.max, (z.eisenerz || 0) + ertrag(i).n * dt);
       if (g === "koehler" && (z.kohle || 0) < WERTE.kohleMax){
         // der Meiler nimmt nur Holz über einer Reserve (Feuer, Bauen) und hört auf, wenn genug Kohle da ist
         const m = Math.min(ertrag(i).n * dt, Math.max(0, z.holz - WERTE.koehlerReserve) / WERTE.koehlerHolz, WERTE.kohleMax - (z.kohle || 0));
         if (m > 0){ z.holz -= m * WERTE.koehlerHolz; z.kohle = Math.min(WERTE.max, (z.kohle || 0) + m); }
       }
       if (g === "rennofen" && (z.eisen || 0) < WERTE.eisenMax){   // genug Luppen auf Vorrat → Ofen ruht (spart Kohle und Holz)
-        const m = Math.min(ertrag(i).n * dt, z.erz / WERTE.rennErz, (z.kohle || 0) / WERTE.rennKohle);
-        if (m > 0){ z.erz -= m * WERTE.rennErz; z.kohle -= m * WERTE.rennKohle; z.eisen = Math.min(WERTE.max, (z.eisen || 0) + m); z.eisenGesamt = (z.eisenGesamt || 0) + m; }
+        const m = Math.min(ertrag(i).n * dt, (z.eisenerz || 0) / WERTE.rennErz, (z.kohle || 0) / WERTE.rennKohle);
+        if (m > 0){ z.eisenerz -= m * WERTE.rennErz; z.kohle -= m * WERTE.rennKohle; z.eisen = Math.min(WERTE.max, (z.eisen || 0) + m); z.eisenGesamt = (z.eisenGesamt || 0) + m; }
       }
       if (g === "spinnerei" && laufen.includes(i)){
         const m = Math.min(WERTE.spinnerei * dt, z.baumwolle || 0);
@@ -2052,7 +2061,7 @@
       }
       if (g === "dampf" && kraftNoetig) z.kohle = Math.max(0, (z.kohle || 0) - WERTE.dampfKohle * dt);
       if (g === "kontor") kontorZeit(dt);
-      if (g === "handel" && z.epoche < 3 && z.nahrung >= WERTE.handelNahrung){
+      if (g === "handel" && z.nahrung >= WERTE.handelNahrung){
         z.handel += dt;
         if (z.handel >= handelS()){ z.handel = 0; z.nahrung -= WERTE.handelNahrung; z.zinn = Math.min(WERTE.max, z.zinn + 1); melden(t("zinn-da"), ""); window.__erzweltErfolgFeier?.verkaufTon?.(); }
       }
@@ -2149,6 +2158,7 @@
     if (!ebene) ebeneBauen();
     if (ebene.hidden === aktiv){ ebene.hidden = !aktiv; document.body.classList.toggle("siedlung-auf", aktiv); gezeichnet = ""; panelStand = ""; aufgabeStand = ""; lebenStand = ""; }
     if (!aktiv) return;
+    angleichen(S.siedlung);
     if (typeof tempo !== "undefined" && tempo > 0) tempoSetzen(0);
     if (!besuch && !pausiert()){ schritt(dt); wildZeit(dt); holzPruefen(dt); nachbarPruefen(dt); umgebungTon(dt); neuFreischalten(); }
     if (!pausiert()) voegel(dt);
@@ -2157,6 +2167,10 @@
     if (!besuch && sicherung > 5){ sicherung = 0; speichern(); }
   }, 250);
 
+  // Ältere Spielstände: In der Eisenzeit lag das Eisenerz früher im Erz-Vorrat (Kupfermine gab es da nicht)
+  function angleichen(z){
+    if (z.epoche >= 3 && z.eisenerz === undefined){ z.eisenerz = z.erz || 0; z.erz = 0; }
+  }
   /* ---------- Start und Zeitsprung ---------- */
   function starten(ab){
     S.siedlung = neu();
@@ -2208,8 +2222,7 @@
     if (wald) melden(t("wald-zurueck", {n:wald}), "gut");
   }
   function industrieUmbau(z){
-    for (const [k, g] of Object.entries(z.geb)) if (["grube", "koehler", "rennofen", "handel", "mine", "ofen"].includes(g)) delete z.geb[k];
-    Object.assign(z, {erz:0, kohle:0, eisen:0, baumwolle:WERTE.startBaumwolle, garn:0, franken:WERTE.startFranken, frankenGesamt:0});
+    Object.assign(z, {erz:0, eisenerz:0, kohle:0, eisen:0, baumwolle:WERTE.startBaumwolle, garn:0, franken:WERTE.startFranken, frankenGesamt:0});
   }
   // Modus «Industrialisierung» (vierte Lektion): Dorf der Eisenzeit mit Arbeiterhäusern
   function industrieDorf(){
@@ -2505,13 +2518,12 @@
     el.hidden = false;
   }
   const hortBarren = () => Math.min(WERTE.hortMax, Z().barren || 0);
-  // Zeitsprung in die Eisenzeit: Blockhäuser werden keltische Pfostenhäuser; Kupfer-Mine und Bronze-Ofen werden
-  // aufgegeben (Eisenerz gibt es näher, Zinn braucht man nicht mehr); Bohnerz liegt im Westtal
+  // Zeitsprung in die Eisenzeit: Blockhäuser werden keltische Pfostenhäuser. Kupfermine, Bronze-Ofen und Handel
+  // bleiben und arbeiten weiter (Bronze für Schmuck, Gefässe, Barren); neu kommt Eisen aus dem Bohnerz im Westtal
   function eisenzeitBeginnen(){
     const z = Z();
     z.epoche = 3; ebene.querySelector(".sd-zeitsprung").hidden = true;
-    for (const [k, g] of Object.entries(z.geb)) if (g === "mine" || g === "ofen") delete z.geb[k];
-    z.kupfer = 0; z.zinn = 0; z.bronze = 0; z.kohle = 0; z.eisen = 0; z.eisenGesamt = 0;
+    z.eisenerz = 0; z.kohle = 0; z.eisen = 0; z.eisenGesamt = 0;   // Mine, Ofen und Handel bleiben: Bronze braucht man weiter
     z.bohnerz = bohnerzFelder();
     delete z.neuLetzt;   // ein «Neu»-Hinweis aus der Bronzezeit gilt nicht mehr
     const wald = waldZurueck();
@@ -2936,6 +2948,7 @@
     @keyframes sdZrAnkunft{40%{transform:scale(1.15);color:#f5b73d}}
     .sd-zr-weiter{position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));border:0;border-radius:999px;background:#ffffff22;color:#fff;font:inherit;font-weight:800;padding:8px 14px}
     .sd-zeitsprung[hidden]{display:none}
+    .sd-geb-bild.sd-still{filter:grayscale(1) brightness(.85);opacity:.75}
     .sd-zs-karte{max-width:420px;background:var(--papier,#fffaf0);color:#192f36;border-radius:20px;padding:20px;text-align:center;animation:sdZeit .8s ease-out both}
     .sd-zs-karte h2{font-family:"Baloo 2",sans-serif;margin:4px 0 8px}
     .sd-zs-bild{display:block;width:calc(100% + 40px);height:auto;max-height:140px;margin:-20px -20px 12px;border-radius:20px 20px 0 0}
@@ -3143,5 +3156,5 @@
   window.__erzweltSiedlung = {version:VERSION, pflanzUhr:() => ({...pflanzUhr}), holzfaellerZiel:i => holzfaellerZiel(i), pflanzOrt:i => pflanzOrt(i), werte:WERTE, nachbarOrt, holzNot:() => ({imWald:holzImWald(), bedarf:holzBedarf(), doppelt:waldDoppelt}), holzPruefen, tonErlaubt:() => !!ebene && !ebene.hidden && !besuch && !pausiert(), meldeLog:() => meldeLog.join(" | "), zustand3d, zeiger:() => zeiger(), bauListe:() => bauListe(), bild:i => bild(i), pfahlbau:i => istPfahlbau(i), START, SP, ZE, pruefen, starten, neu, neueKarte, erreicht:() => erreicht(), personal:() => personal(),
     name:() => (S && S.siedlung && S.siedlung.name) || "", vorratSchutz:() => vorratSchutz(), sicht:() => [...sichtbar(erreicht())], nachbarn, abstand, laeuft:() => !!(S && S.siedlung && S.siedlung.aktiv && !S.siedlung.fertig), barren:() => (S.siedlung && S.siedlung.barren) || 0,
     barrenZahlen:n => { const z = S.siedlung; if (!z || (z.barren || 0) < n) return false; z.barren -= n; aufgabeStand = ""; return true; }, upg:UPG,
-    schritt:dt => schritt(dt), istWinter:() => istWinter(), stufe:() => stufe(), feuerProS:() => feuerProS(), zeitsprungKarte:art => zeitsprungKarte(art), nameZeigen:() => nameZeigen(), fragenZeigen:(ep, nr) => fragenZeigen(ep, nr), wildZeigen:(i, art) => { wild = {i, art, rest:WERTE.wildDa}; gezeichnet = ""; }, wild:() => wild, tun, feldTippen, aktuellerSchritt:() => schritte()[aktuellerSchritt()][0], fragen:FRAGEN, START, N};
+    schritt:dt => schritt(dt), istWinter:() => istWinter(), stufe:() => stufe(), feuerProS:() => feuerProS(), zeitsprungKarte:art => zeitsprungKarte(art), nameZeigen:() => nameZeigen(), fragenZeigen:(ep, nr) => fragenZeigen(ep, nr), still:i => stillgelegt(i), wildZeigen:(i, art) => { wild = {i, art, rest:WERTE.wildDa}; gezeichnet = ""; }, wild:() => wild, tun, feldTippen, aktuellerSchritt:() => schritte()[aktuellerSchritt()][0], fragen:FRAGEN, START, N};
 })();

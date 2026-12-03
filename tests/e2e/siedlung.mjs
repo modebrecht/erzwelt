@@ -338,7 +338,7 @@ const tausch = await page.evaluate(() => { const z = S.siedlung, n = z.nahrung; 
 assert.deepEqual(tausch, [4, 15]);
 assert.equal(await page.evaluate(() => __erzweltSiedlung.pruefen(JSON.parse(JSON.stringify(S.siedlung)))), true);
 
-// Zeitsprung → Eisenzeit: Fragen, Code EZ5HT, Blockhäuser werden Pfostenhäuser (10), Mine und Ofen verlassen, Bohnerz im Westtal
+// Zeitsprung → Eisenzeit: Fragen, Code EZ5HT, Blockhäuser werden Pfostenhäuser (10), Mine und Ofen bleiben, Bohnerz im Westtal
 await page.waitForFunction(() => __erzweltSiedlung.aktuellerSchritt() === 'fertig2');
 await page.locator('.sd-aufgabe [data-sd-tun="zeitsprung"]').click();
 assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.sd-frage')).display !== 'none'), true, 'Lernkontrolle vor dem Zeitsprung');
@@ -346,10 +346,10 @@ await fragen(3);
 assert.match(await page.locator('.sd-zeitsprung .sd-code-karte').textContent(), /EZ5HT/);
 await page.locator('[data-sd-tun="eisenzeit-los"]').click();
 const eisen = await page.evaluate(() => { const z = S.siedlung, A = __erzweltSiedlung, h = Object.values(z.geb).filter(g => g === 'huette').length;
-  return {epoche:z.epoche, schritt:A.aktuellerSchritt(), bohnerz:z.bohnerz.length, minen:Object.values(z.geb).filter(g => g === 'mine' || g === 'ofen').length,
+  return {epoche:z.epoche, schritt:A.aktuellerSchritt(), bohnerz:z.bohnerz.length, minen:Object.values(z.geb).filter(g => g === 'mine' || g === 'ofen').length > 0,
     platz:+document.querySelector('[data-sd="leute"]').textContent.split('/')[1] === 3 + 10 * h, bilder:document.querySelectorAll('.sd-geb-bild[data-bild="keltenhaus"], .sd-geb-bild[data-bild="pfahlbau"]').length === h,
     pruef:A.pruefen(JSON.parse(JSON.stringify(z))), meldung:/Pfostenhäuser/.test(A.meldeLog())}; });
-assert.deepEqual(eisen, {epoche:3, schritt:eisen.schritt, bohnerz:3, minen:0, platz:true, bilder:true, pruef:true, meldung:true});
+assert.deepEqual(eisen, {epoche:3, schritt:eisen.schritt, bohnerz:3, minen:true, platz:true, bilder:true, pruef:true, meldung:true});
 assert.ok(['erkunden', 'uebersetzen', 'grube'].includes(eisen.schritt));   // (hier ist der Wald schon gerodet)
 // Eisenzeit im Schnelldurchlauf (Einzelheiten: siedlung-modi.mjs): Bohnerz erkundet, Bauten stehen, Eisenaxt, Niederwald, 40 Leute
 await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung;
@@ -371,9 +371,9 @@ await fragen(3);
 assert.match(await page.locator('.sd-zeitsprung .sd-code-karte').textContent(), /FB6RK/);
 await page.locator('[data-sd-tun="industrie-los"]').click();
 const indus = await page.evaluate(() => { const z = S.siedlung, A = __erzweltSiedlung, h = Object.values(z.geb).filter(g => g === 'huette').length;
-  return {epoche:z.epoche, schritt:A.aktuellerSchritt(), alt:Object.values(z.geb).filter(g => ['grube', 'koehler', 'rennofen', 'handel'].includes(g)).length, bw:z.baumwolle, fr:z.franken,
+  return {epoche:z.epoche, schritt:A.aktuellerSchritt(), alt:(w => w.length > 0 && w.every(([k]) => A.still(+k) && !A.personal().besetzt.has(+k)))(Object.entries(z.geb).filter(([, g]) => ['grube', 'koehler', 'rennofen', 'handel'].includes(g))), bw:z.baumwolle, fr:z.franken,
     platz:+document.querySelector('[data-sd="leute"]').textContent.split('/')[1] === 3 + 15 * h, kirche:!!document.querySelector('.sd-geb-bild[data-bild="kirche"]'), pruef:A.pruefen(JSON.parse(JSON.stringify(z)))}; });
-assert.deepEqual(indus, {epoche:4, schritt:'wasserrad', alt:0, bw:25, fr:20, platz:true, kirche:true, pruef:true});
+assert.deepEqual(indus, {epoche:4, schritt:'wasserrad', alt:true, bw:25, fr:20, platz:true, kirche:true, pruef:true});
 // Industrialisierung im Schnelldurchlauf (Einzelheiten: siedlung-modi.mjs)
 await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung;
   for (const g of ['wasserrad', 'spinnerei', 'kontor', 'bahnhof', 'dampf', 'schule']){ let i = [...A.erreicht()].find(i => 'lg'.includes(z.typ[i]) && !z.geb[i]);

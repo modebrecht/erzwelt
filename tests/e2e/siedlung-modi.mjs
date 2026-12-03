@@ -151,14 +151,23 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
     return {epoche:z.epoche, start:z.start, axt:z.axt, bohnerz:z.bohnerz.length >= 2, schritt:A.aktuellerSchritt(), minen:Object.values(z.geb).some(g => ['mine', 'ofen'].includes(g)),
       pruef:A.pruefen(JSON.parse(JSON.stringify(z))), chips:[...document.querySelectorAll('.sd-metall .sd-wert')].filter(e => !e.hidden).map(e => e.className.split(' ').pop()), eisenFrei:__erzweltGeschichte.erreichbar('eisen')}; });
   assert.deepEqual(start, {epoche:3, start:3, axt:3, bohnerz:true, schritt:'erkunden', minen:false, pruef:true, chips:[], eisenFrei:true});
-  // Eisenzeit: auf dem Erzfels keine neue Kupfermine (sonst würde Kupfererz im Rennofen zu Eisen), nur eine Erklärung
-  const alteMine = await ez.evaluate(() => { const z = S.siedlung, A = __erzweltSiedlung, snap = JSON.stringify(z), err = A.erreicht();
+  // Eisenzeit: Kupfermine geht weiter (Bronze für Schmuck, Barren). Kupfererz und Eisenerz sind getrennte Vorräte:
+  // der Rennofen nimmt nur Eisenerz aus der Grube, der Bronze-Ofen nur Kupfererz aus der Mine
+  const erze = await ez.evaluate(() => { const z = S.siedlung, A = __erzweltSiedlung, snap = JSON.stringify(z), err = A.erreicht();
     const i = [...Array(A.N).keys()].find(i => z.typ[i] !== 'b' && !z.geb[i] && A.nachbarn(i).some(j => err.has(j)) && !err.has(i));
     const t = z.typ.split(''); t[i] = 'e'; z.typ = t.join(''); z.holz = 200; A.feldTippen(i);
-    const p = document.querySelector('.sd-panel');
-    const r = {knopf:!!p.querySelector('[data-sd-tun="mine"]'), titel:p.querySelector('h3')?.textContent};
-    A.tun('abwaehlen'); Object.assign(z, JSON.parse(snap)); return r; });
-  assert.deepEqual(alteMine, {knopf:false, titel:await ez.evaluate(() => textVon('siedlung.erzfels-alt-titel'))});
+    const knopf = !!document.querySelector('.sd-panel [data-sd-tun="mine"]'); A.tun('abwaehlen');
+    const frei = () => [...A.erreicht()].find(k => z.typ[k] === 'l' && !z.geb[k] && k !== A.START);
+    z.geb[frei()] = 'rennofen'; z.erz = 10; z.eisenerz = 0; z.kohle = 20; z.eisen = 0;
+    const p = A.personal(); A.schritt(4);
+    const ohneEisenerz = {erz:Math.round(z.erz), eisen:Math.round(z.eisen * 10)};
+    // alter Spielstand der Eisenzeit: Eisenerz lag im Erz-Vorrat
+    delete z.eisenerz; z.erz = 7; A.schritt(.3);
+    Object.assign(z, JSON.parse(snap)); return {knopf, ohneEisenerz}; });
+  assert.deepEqual(erze, {knopf:true, ohneEisenerz:{erz:10, eisen:0}}, 'Kupfererz wird nicht zu Eisen');
+  const alt = await ez.evaluate(async () => { const z = S.siedlung, snap = JSON.stringify(z); delete z.eisenerz; z.erz = 7;
+    await new Promise(r => setTimeout(r, 600)); const r = {erz:z.erz, eisenerz:z.eisenerz}; Object.assign(z, JSON.parse(snap)); return r; });
+  assert.deepEqual(alt, {erz:0, eisenerz:7}, 'Alter Spielstand: Eisenerz umgestellt');
   // Brücke nur, wenn sie neues Land erschliesst: Bachfeld zwischen lauter erreichtem Land bietet keine an
   const bruecke = await ez.evaluate(() => { const z = S.siedlung, A = __erzweltSiedlung, snap = JSON.stringify(z);
     const t = z.typ.split(''), i = A.nachbarn(A.START).find(j => !z.geb[j]);
@@ -214,7 +223,7 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
     for (let k = 0; k < 600 && A.aktuellerSchritt() === 'eisen'; k++){ z.holz = Math.max(z.holz, 60); z.nahrung = 99; z.wasser = 99; A.schritt(1); }
     return {eisen:Math.floor(z.eisenGesamt), chips:[...document.querySelectorAll('.sd-metall .sd-wert')].filter(e => !e.hidden).map(e => e.className.split(' ').pop())}; });
   assert.ok(kette.eisen >= 8, 'Eisen entsteht aus Erz und Kohle (Ziel 8): ' + JSON.stringify(kette));
-  assert.deepEqual(kette.chips, ['sd-erz', 'sd-kohle', 'sd-eisen']);
+  assert.deepEqual(kette.chips, ['sd-eisenerz', 'sd-kohle', 'sd-eisen']);
   schritte.push(await merke());
   // 7–9 Schmiede, Eisenaxt (5 Eisen), Niederwald (Verbesserung der Köhlerei)
   await ez.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.holz = 150; let f = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); if (f === undefined){ f = [...Array(A.N).keys()].find(i => 'wdg'.includes(z.typ[i]) && !z.bohnerz.includes(i) && A.nachbarn(i).some(j => A.erreicht().has(j))); const t = [...z.typ]; t[f] = 'l'; z.typ = t.join(''); } A.feldTippen(f); A.tun('bauen', 'schmiede'); A.tun('abwaehlen'); });
@@ -251,6 +260,14 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
     return {epoche:z.epoche, start:z.start, schritt:A.aktuellerSchritt(), bw:z.baumwolle, fr:z.franken, alt:Object.values(z.geb).some(g => ['mine', 'ofen', 'grube', 'koehler', 'rennofen'].includes(g)),
       pruef:A.pruefen(JSON.parse(JSON.stringify(z))), chips:[...document.querySelectorAll('.sd-metall .sd-wert')].filter(e => !e.hidden).map(e => e.className.split(' ').pop()), eisenFrei:__erzweltGeschichte.erreichbar('eisen')}; });
   assert.deepEqual(start, {epoche:4, start:4, schritt:'wasserrad', bw:25, fr:20, alt:false, pruef:true, chips:['sd-baumwolle', 'sd-franken'], eisenFrei:true});
+  // Alte Werke aus der Eisenzeit bleiben stehen, aber stillgelegt: keine Arbeit, grau, Erklärung im Feld
+  const still = await ir.evaluate(() => { const z = S.siedlung, A = __erzweltSiedlung, snap = JSON.stringify(z);
+    const i = +Object.keys(z.geb).find(k => z.geb[k] === 'feld'); z.geb[i] = 'mine'; z.leute = 99;   // ein Feld wird kurz zur alten Mine
+    A.feldTippen(i); const p = document.querySelector('.sd-panel');
+    const r = {arbeit:A.personal().besetzt.has(i), still:A.still(i), titel:p.querySelector('h3').textContent.includes(textVon('siedlung.still-titel')),
+      abbauen:!!p.querySelector('[data-sd-halten="abbauen"]'), grau:!!document.querySelector('.sd-geb-bild.sd-still')};
+    A.tun('abwaehlen'); Object.assign(z, JSON.parse(snap)); return r; });
+  assert.deepEqual(still, {arbeit:false, still:true, titel:true, abbauen:true, grau:true});
   // Platz schaffen und bauen (Hilfsfunktion im Seitenkontext)
   await ir.evaluate(() => { window.__bauTest = (g, bedingung = () => true) => { const A = __erzweltSiedlung, z = S.siedlung; z.holz = 150;
     let f = [...A.erreicht()].find(i => 'lg'.includes(z.typ[i]) && !z.geb[i] && bedingung(i));
