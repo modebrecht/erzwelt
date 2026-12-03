@@ -1382,6 +1382,12 @@
     return g;
   }
   // Kundschafter: Figur mit Fellumhang, Wanderstab und Bündel auf dem Rücken
+  // Kundschafter läuft vom Feuer zum Ziel im Nebel (Anteil aus siedlung.js), nicht hinspringen
+  const _kv = new THREE.Vector3();
+  function kundeZiel(s){
+    const a = A().kundeAnteil?.() ?? 1, p0 = pos(START()), p1 = pos(s.kunde.ziel);
+    return _kv.set(p0.x + (p1.x - p0.x) * a, (hoehe[START()] || 0) + ((hoehe[s.kunde.ziel] || 0) - (hoehe[START()] || 0)) * a, p0.z + (p1.z - p0.z) * a);
+  }
   function kundschafterMarke(){
     const g = new THREE.Group();
     g.add(farbMesh([[Zy(.016, .013, .1, 5), "#5a3c22", [-.024, .05, 0]], [Zy(.016, .013, .1, 5), "#5a3c22", [.024, .05, 0]], [Zy(.04, .064, .18, 8), "#9c6b3e", [0, .17, 0]],
@@ -2313,7 +2319,7 @@
       }
     }
     if (kundeMarke){ welt.remove(kundeMarke); kundeMarke = null; }
-    if (s.kunde && !s.sicht.has(s.kunde.ziel)){ const p = pos(s.kunde.ziel); kundeMarke = kundschafterMarke(); kundeMarke.position.set(p.x, hoehe[s.kunde.ziel], p.z); welt.add(kundeMarke); }
+    if (s.kunde && !s.sicht.has(s.kunde.ziel)){ kundeMarke = kundschafterMarke(); kundeMarke.position.copy(kundeZiel(s)); welt.add(kundeMarke); }
     // Rauch über Hütten, Räucherhaus, Ofen
     for (const sp of rauch) welt.remove(sp);
     rauch = [];
@@ -2812,6 +2818,9 @@
     const t = uhr.elapsedTime, s = A().zustand3d();
     if (schmutzig){ schmutzig = false; aufbauenAusZustand(); kameraFuehren(0, erstesBild); erstesBild = false; }
     winterSetzen(s.winter);
+    if (kundeMarke && s.kunde){ const ziel = kundeZiel(s), alt = kundeMarke.position.clone();   // weich hinterher (Zustand ändert 4× pro Sekunde)
+      kundeMarke.position.lerp(ziel, 1 - Math.exp(-dt * 6));
+      const dx = kundeMarke.position.x - alt.x, dz = kundeMarke.position.z - alt.z; if (Math.hypot(dx, dz) > 1e-4) kundeMarke.rotation.y = Math.atan2(dx, dz); }
     stimmung(s, dt);
     bildGleiten(dt);
     kameraFuehren(dt);

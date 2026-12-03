@@ -1050,7 +1050,7 @@
         nebel += `<g class="sd-feld nebel" data-i="${i}" ${pos}><polygon points="${HEX_GROSS}" fill="#24363b"/></g>`;
         if ((i * 7 + 3) % 4 === 0) wolken += `<use href="#sd-nebel" ${pos} x="-34" y="-34" width="68" height="68"/>`;
         if (i === auswahl) oben += `<polygon ${pos} points="${HEX}" fill="none" stroke="#f5b73d" stroke-width="3"/>`;
-        if (z.kunde && z.kunde.ziel === i) oben += `<g class="sd-kunde-marke" ${pos}><use href="#sd-kundschafter" x="-11" y="-11" width="22" height="22"/></g>`;
+        if (z.kunde && z.kunde.ziel === i) oben += `<g class="sd-kunde-marke" style="${kundeOrt()}"><use href="#sd-kundschafter" x="-11" y="-11" width="22" height="22"/></g>`;
         continue;
       }
       const kann = faellbar(i, err) || baubar(i, err) || minebar(i, err) || (sammelbar(i, err) && nussBereit(i));
@@ -1495,7 +1495,17 @@
     }
     liste.addEventListener("scroll", () => { bauRolle = {i, x:liste.scrollLeft}; }, {passive:true});
   }
-  function alles(){ brettZeichnen(); lebenZeichnen(); kopfZeichnen(); aufgabeZeichnen(); panelZeichnen(); }
+  function alles(){ brettZeichnen(); lebenZeichnen(); kopfZeichnen(); aufgabeZeichnen(); panelZeichnen(); kundeBewegen(); }
+  // Kundschafter unterwegs: Anteil des Wegs vom Feuer zum Ziel (0 … 1); ältere Spielstände ohne Dauer stehen schon am Ziel
+  const kundeAnteil = () => { const k = Z().kunde; return !k ? 0 : k.dauer ? Math.min(1, Math.max(0, 1 - k.rest / k.dauer)) : 1; };
+  function kundeOrt(){
+    const k = Z().kunde, [x0, y0] = mitte(START), [x1, y1] = mitte(k.ziel), a = kundeAnteil();
+    return `transform:translate(${(x0 + (x1 - x0) * a).toFixed(1)}px,${(y0 + (y1 - y0) * a).toFixed(1)}px)`;
+  }
+  function kundeBewegen(){
+    const m = Z().kunde && ebene.querySelector(".sd-kunde-marke");
+    if (m) m.setAttribute("style", kundeOrt());
+  }
 
   // Meldungen in einer kleinen Warteschlange: eine neue Meldung überschreibt die laufende erst, wenn diese
   // mindestens kurz zu lesen war (sonst gingen «gebaut», «Zuzug» und «Winter» kurz nacheinander verloren).
@@ -1696,7 +1706,9 @@
     if (was === "kundschafter"){
       const k = stufe().kunde, sicht = sichtbar(erreicht());
       if (auswahl < 0 || z.kunde || z.nahrung < k.n || !amNebelrand(auswahl, sicht)) return;
-      z.nahrung -= k.n; z.kunde = {ziel:auswahl, rest:k.s};
+      // Der Kundschafter läuft vom Feuer bis zum Ziel: Grundzeit plus 1,2 s pro Feld Weg
+      const dauer = k.s + 1.2 * abstand(START, auswahl);
+      z.nahrung -= k.n; z.kunde = {ziel:auswahl, rest:dauer, dauer};
       melden(t("kundschafter-los", {s:k.s}), ""); ton("schritte");
       gezeichnet = ""; panelStand = ""; speichern(); alles(); return;
     }
@@ -2957,6 +2969,7 @@
     @keyframes sdZrAnkunft{40%{transform:scale(1.15);color:#f5b73d}}
     .sd-zr-weiter{position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));border:0;border-radius:999px;background:#ffffff22;color:#fff;font:inherit;font-weight:800;padding:8px 14px}
     .sd-zeitsprung[hidden]{display:none}
+    .sd-kunde-marke{transition:transform .3s linear}
     .sd-geb-bild.sd-still{filter:grayscale(1) brightness(.85);opacity:.75}
     .sd-zs-karte{max-width:420px;background:var(--papier,#fffaf0);color:#192f36;border-radius:20px;padding:20px;text-align:center;animation:sdZeit .8s ease-out both}
     .sd-zs-karte h2{font-family:"Baloo 2",sans-serif;margin:4px 0 8px}
@@ -3165,5 +3178,5 @@
   window.__erzweltSiedlung = {version:VERSION, pflanzUhr:() => ({...pflanzUhr}), holzfaellerZiel:i => holzfaellerZiel(i), pflanzOrt:i => pflanzOrt(i), werte:WERTE, nachbarOrt, holzNot:() => ({imWald:holzImWald(), bedarf:holzBedarf(), doppelt:waldDoppelt}), holzPruefen, tonErlaubt:() => !!ebene && !ebene.hidden && !besuch && !pausiert(), meldeLog:() => meldeLog.join(" | "), zustand3d, zeiger:() => zeiger(), bauListe:() => bauListe(), bild:i => bild(i), pfahlbau:i => istPfahlbau(i), START, SP, ZE, pruefen, starten, neu, neueKarte, erreicht:() => erreicht(), personal:() => personal(),
     name:() => (S && S.siedlung && S.siedlung.name) || "", vorratSchutz:() => vorratSchutz(), sicht:() => [...sichtbar(erreicht())], nachbarn, abstand, laeuft:() => !!(S && S.siedlung && S.siedlung.aktiv && !S.siedlung.fertig), barren:() => (S.siedlung && S.siedlung.barren) || 0,
     barrenZahlen:n => { const z = S.siedlung; if (!z || (z.barren || 0) < n) return false; z.barren -= n; aufgabeStand = ""; return true; }, upg:UPG,
-    schritt:dt => schritt(dt), istWinter:() => istWinter(), stufe:() => stufe(), feuerProS:() => feuerProS(), zeitsprungKarte:art => zeitsprungKarte(art), nameZeigen:() => nameZeigen(), fragenZeigen:(ep, nr) => fragenZeigen(ep, nr), still:i => stillgelegt(i), wildZeigen:(i, art) => { wild = {i, art, rest:WERTE.wildDa}; gezeichnet = ""; }, wild:() => wild, tun, feldTippen, aktuellerSchritt:() => schritte()[aktuellerSchritt()][0], fragen:FRAGEN, START, N};
+    schritt:dt => schritt(dt), istWinter:() => istWinter(), stufe:() => stufe(), feuerProS:() => feuerProS(), zeitsprungKarte:art => zeitsprungKarte(art), nameZeigen:() => nameZeigen(), fragenZeigen:(ep, nr) => fragenZeigen(ep, nr), still:i => stillgelegt(i), kundeAnteil:() => kundeAnteil(), wildZeigen:(i, art) => { wild = {i, art, rest:WERTE.wildDa}; gezeichnet = ""; }, wild:() => wild, tun, feldTippen, aktuellerSchritt:() => schritte()[aktuellerSchritt()][0], fragen:FRAGEN, START, N};
 })();

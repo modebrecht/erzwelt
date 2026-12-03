@@ -54,6 +54,8 @@
   /* ---------- Sechseck-Nebel (eigene SVG-Ebene über der Karte) ---------- */
   const HR = 22, HW = Math.sqrt(3) * HR, SPALTEN = Math.ceil(KARTE_B / HW) + 1, ZEILEN = Math.ceil(KARTE_H / (1.5 * HR)) + 1;
   const HEX = [0,1,2,3,4,5].map(k => { const a = Math.PI / 180 * (60 * k - 90); return (HR * Math.cos(a)).toFixed(1) + "," + (HR * Math.sin(a)).toFixed(1); }).join(" ");
+  // etwas grösser, damit die weichgezeichneten Felder ohne Fugen ineinanderfliessen (wie der Nebel im Dorf)
+  const HEX_GROSS = [0,1,2,3,4,5].map(k => { const a = Math.PI / 180 * (60 * k - 90); return (HR * 1.12 * Math.cos(a)).toFixed(1) + "," + (HR * 1.12 * Math.sin(a)).toFixed(1); }).join(" ");
   const ZELLEN = [];
   for (let r = 0; r < ZEILEN; r++) for (let c = 0; c < SPALTEN; c++){
     const x = HW * (c + .5 * (r & 1)), y = 1.5 * HR * r;
@@ -82,7 +84,10 @@
     const vorher = gezeichnet ? new Set(gezeichnet.split("|")[0].split(",")) : null;
     const vorherGesehen = nebelGesehen; nebelGesehen = gesehen;
     gezeichnet = stand;
-    let html = `<defs><symbol id="nb-wolke" viewBox="-22 -22 44 44"><g fill="#cfe3ea" opacity=".13"><circle cx="-6" cy="2" r="7"/><circle cx="3" cy="-2" r="8"/><circle cx="9" cy="5" r="5.5"/></g></symbol></defs>`;
+    // Eine zusammenhängende, weiche Nebelwand (wie im Dorf): Felder ohne Rand, weichgezeichnet; Wolken nur vereinzelt
+    let html = `<defs><symbol id="nb-wolke" viewBox="-22 -22 44 44"><g fill="#d8e2e5" opacity=".14"><circle cx="-7" cy="2" r="7"/><circle cx="3" cy="-2" r="8"/><circle cx="9" cy="5" r="6"/></g></symbol>
+      <filter id="nb-weich" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="5"/></filter></defs>`;
+    let wand = "", wolken = "";
     ZELLEN.forEach((z, i) => {
       const kueste = gesehen.has(i) && !offenRegion(z.region), kuesteNeu = kueste && vorherGesehen && !vorherGesehen.has(i);
       if (kueste && !kuesteNeu) return;
@@ -90,10 +95,11 @@
       const neu = (vorher && !vorher.has(z.region) && offenRegion(z.region)) || kuesteNeu;
       const m = REGIONEN[z.region].mitte, [mx, my] = punkt(...m);
       const verz = neu ? Math.min(1.6, Math.hypot(z.x - mx, z.y - my) / 260).toFixed(2) : 0;
-      html += `<g class="nb-zelle${neu ? " lichtet" : ""}" style="${neu ? `animation-delay:${verz}s` : ""}" transform="translate(${z.x.toFixed(1)} ${z.y.toFixed(1)})">
-        <polygon points="${HEX}"/><use href="#nb-wolke" x="-22" y="-22" width="44" height="44"/></g>`;
+      const art = `class="nb-zelle${neu ? " lichtet" : ""}" style="${neu ? `animation-delay:${verz}s` : ""}" transform="translate(${z.x.toFixed(1)} ${z.y.toFixed(1)})"`;
+      wand += `<g ${art}><polygon points="${HEX_GROSS}"/></g>`;
+      if ((i * 7 + 3) % 5 === 0) wolken += `<g ${art}><use href="#nb-wolke" x="-36" y="-36" width="72" height="72"/></g>`;
     });
-    el.innerHTML = html;
+    el.innerHTML = html + `<g filter="url(#nb-weich)">${wand}</g><g>${wolken}</g>`;
     if (vorher) setTimeout(() => { el.querySelectorAll(".lichtet").forEach(g => g.remove()); }, 2800);
     chipsZeichnen(); schiffZeichnen();
   }
@@ -226,8 +232,9 @@
     const u = S.nebel.unterwegs;
     S.nebel.unterwegs = null;
     if (!S.nebel.offen.includes(u.region)) S.nebel.offen.push(u.region);
-    const funde = MINEN.filter(m => regionVonOrt(m.id) === u.region).map(m => `${m.ort} (${MATERIAL[m.mat]?.name || m.mat})`);
-    notiz(t("erkundet", {region:t("region." + u.region), funde:funde.slice(0, 6).join(", ")}), "gut");
+    // kurz: die Orte stehen ohnehin als Pins auf der Karte, die Bewilligung erklärt schon das Expeditionsfenster
+    const n = MINEN.filter(m => regionVonOrt(m.id) === u.region).length;
+    notiz(t(n === 1 ? "erkundet-1" : "erkundet", {region:t("region." + u.region), n}), "gut");
     window.__erzweltErfolgFeier?.kaufTon?.();
     nebelZeichnen(); pinsPruefen(); speichern();
     // Kamera zur günstigsten Mine dort, die fürs Ladekabel noch fehlt (Afrika: Katanga, Südamerika: San Rafael …)
@@ -386,7 +393,7 @@
   stil.id = "erzwelt-nebel-style";
   stil.textContent = `
     #welt > svg.nebelebene{position:absolute;left:0;top:0;width:1000px;height:560px;pointer-events:none;overflow:visible}
-    .nb-zelle polygon{fill:#0c2932;fill-opacity:.93;stroke:#1c4552;stroke-width:1}
+    .nb-zelle polygon{fill:#132f38;fill-opacity:.96}
     .nb-zelle.lichtet{animation:nbLichten 1.1s ease-in forwards}
     @keyframes nbLichten{to{opacity:0}}
     @media(prefers-reduced-motion:reduce){.nb-zelle.lichtet{animation-duration:.01s}}

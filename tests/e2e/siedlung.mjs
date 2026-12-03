@@ -30,15 +30,16 @@ await page.locator('[data-sd-tun="name-los"]').click();
 assert.equal(await page.evaluate(() => S.siedlung.name), 'bÖtziwilb');
 await page.evaluate(() => { S.siedlung.name = 'Ötziwil'; });
 await page.waitForFunction(() => document.querySelector('.sd-ort .sd-dorfname')?.textContent === 'Ötziwil');
-// Nebel ist eine weiche Wand; Kundschafter (Einfach: 5 Nahrung, 3 s) deckt ein Randfeld und Nachbarn auf
+// Nebel ist eine weiche Wand; Kundschafter (Einfach: 5 Nahrung, 3 s + 1,2 s pro Feld Weg) läuft vom Feuer hin und deckt ein Randfeld und Nachbarn auf
 assert.equal(await page.locator('.sd-nebelwand').count(), 1);
 const kunde = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung, sicht = new Set(A.sicht());
   const ziel = [...Array(A.N).keys()].find(i => !sicht.has(i) && A.nachbarn(i).some(j => sicht.has(j)));
   A.feldTippen(ziel); const knopf = !!document.querySelector('.sd-panel [data-sd-tun="kundschafter"]');
-  const n = z.nahrung; A.tun('kundschafter'); const kosten = Math.round(n - z.nahrung), unterwegs = !!z.kunde;
-  A.schritt(3.1); A.tun('abwaehlen');
-  return {knopf, kosten, unterwegs, zurueck:!z.kunde, sieht:A.sicht().includes(ziel), felder:z.erkundet.length}; });
-assert.deepEqual([kunde.knopf, kunde.kosten, kunde.unterwegs, kunde.zurueck, kunde.sieht], [true, 5, true, true, true]);
+  const vor = {holz:z.holz, wasser:z.wasser}, n = z.nahrung; A.tun('kundschafter'); const kosten = Math.round(n - z.nahrung), unterwegs = !!z.kunde, dauer = z.kunde.dauer;
+  A.schritt(dauer / 2); const halb = Math.round(A.kundeAnteil() * 10) / 10, nochDa = !!z.kunde;
+  A.schritt(dauer / 2 + .1); A.tun('abwaehlen'); Object.assign(z, vor);   // der Weg kostet im Test sonst Startvorrat
+  return {knopf, kosten, unterwegs, halb, nochDa, dauer:dauer === 3 + 1.2 * A.abstand(A.START, ziel), zurueck:!z.kunde, sieht:A.sicht().includes(ziel), felder:z.erkundet.length}; });
+assert.deepEqual([kunde.knopf, kunde.kosten, kunde.unterwegs, kunde.halb, kunde.nochDa, kunde.dauer, kunde.zurueck, kunde.sieht], [true, 5, true, .5, true, true, true, true]);
 assert.ok(kunde.felder >= 1 && kunde.felder <= 4);
 // Einfach: Startvorrat 25, Verbrauch −30 %; vor der ersten Hütte noch kein Winter
 assert.deepEqual(await page.evaluate(() => [S.siedlung.holz >= 24, S.siedlung.wasser >= 24, __erzweltSiedlung.stufe().verbrauch, S.siedlung.jahr]), [true, true, .7, 0]);
