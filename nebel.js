@@ -54,8 +54,30 @@
   /* ---------- Sechseck-Nebel (eigene SVG-Ebene über der Karte) ---------- */
   const HR = 22, HW = Math.sqrt(3) * HR, SPALTEN = Math.ceil(KARTE_B / HW) + 1, ZEILEN = Math.ceil(KARTE_H / (1.5 * HR)) + 1;
   const HEX = [0,1,2,3,4,5].map(k => { const a = Math.PI / 180 * (60 * k - 90); return (HR * Math.cos(a)).toFixed(1) + "," + (HR * Math.sin(a)).toFixed(1); }).join(" ");
-  // etwas grösser, damit die weichgezeichneten Felder ohne Fugen ineinanderfliessen (wie der Nebel im Dorf)
-  const HEX_GROSS = [0,1,2,3,4,5].map(k => { const a = Math.PI / 180 * (60 * k - 90); return (HR * 1.12 * Math.cos(a)).toFixed(1) + "," + (HR * 1.12 * Math.sin(a)).toFixed(1); }).join(" ");
+  const ruhig = () => (typeof OPT !== "undefined" && OPT.anim === 0) || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Fester Zufall pro Feld: die Wolken sehen bei jedem Neuzeichnen gleich aus
+  const zufallVon = n => { let a = (n * 2654435761) >>> 0 || 1; return () => (a = (Math.imul(a, 1664525) + 1013904223) >>> 0) / 4294967296; };
+  function ball(x, cx, cy, rad, innen, mitte, aussen){
+    const g = x.createRadialGradient(cx - rad * .25, cy - rad * .35, rad * .1, cx, cy, rad);
+    g.addColorStop(0, innen); g.addColorStop(.65, mitte); g.addColorStop(1, aussen);
+    x.fillStyle = g; x.beginPath(); x.arc(cx, cy, rad, 0, Math.PI * 2); x.fill();
+  }
+  function wolkenMalen(zellen){
+    const F = 2, c = document.createElement("canvas");
+    c.width = KARTE_B * F; c.height = KARTE_H * F; c.className = "nebelwolken"; c.setAttribute("aria-hidden", "true");
+    const x = c.getContext("2d"); x.scale(F, F);
+    // 1. dichte Decke darunter, damit zwischen den Ballen nichts von der Karte durchscheint; Rand läuft weich aus
+    for (const z of zellen){ const g = x.createRadialGradient(z.x, z.y, 0, z.x, z.y, HR * 1.55);
+      g.addColorStop(0, "rgba(205,219,227,1)"); g.addColorStop(.6, "rgba(205,219,227,.96)"); g.addColorStop(1, "rgba(205,219,227,0)");
+      x.fillStyle = g; x.fillRect(z.x - HR * 1.6, z.y - HR * 1.6, HR * 3.2, HR * 3.2); }
+    const ballen = [];
+    for (const z of zellen){ const r = zufallVon(z.i + 7);
+      for (let k = 0; k < 3; k++) ballen.push({x:z.x + (r() - .5) * HW, y:z.y + (r() - .5) * HR * 1.2, r:HR * (.62 + r() * .5)}); }
+    // 2. Schatten unter den Ballen (nach unten rechts), 3. die Ballen: oben weiss, zum Rand bläulich
+    for (const b of ballen) ball(x, b.x + 3, b.y + 5, b.r, "rgba(96,124,140,.32)", "rgba(96,124,140,.18)", "rgba(96,124,140,0)");
+    for (const b of ballen) ball(x, b.x, b.y, b.r, "rgba(255,255,255,1)", "rgba(240,245,248,.96)", "rgba(222,232,238,0)");
+    return c;
+  }
   const ZELLEN = [];
   for (let r = 0; r < ZEILEN; r++) for (let c = 0; c < SPALTEN; c++){
     const x = HW * (c + .5 * (r & 1)), y = 1.5 * HR * r;
@@ -76,7 +98,7 @@
   }
   function nebelZeichnen(){
     const el = aktiv() ? ebeneHolen() : null;
-    if (!aktiv()){ document.querySelectorAll("#welt > svg.nebelebene, #welt > .expedition-chip").forEach(e => e.remove()); ebene = null; return; }
+    if (!aktiv()){ document.querySelectorAll("#welt > svg.nebelebene, #welt > canvas.nebelwolken, #welt > .expedition-chip").forEach(e => e.remove()); ebene = null; return; }
     if (!el) return;
     const gesehen = new Set(S.nebel.gesehen || []);
     const stand = S.nebel.offen.join(",") + "|" + gesehen.size;
@@ -84,23 +106,14 @@
     const vorher = gezeichnet ? new Set(gezeichnet.split("|")[0].split(",")) : null;
     const vorherGesehen = nebelGesehen; nebelGesehen = gesehen;
     gezeichnet = stand;
-    // Eine zusammenhängende, weiche Nebelwand (wie im Dorf): Felder ohne Rand, weichgezeichnet; Wolken nur vereinzelt
-    let html = `<defs><symbol id="nb-wolke" viewBox="-22 -22 44 44"><g fill="#d8e2e5" opacity=".14"><circle cx="-7" cy="2" r="7"/><circle cx="3" cy="-2" r="8"/><circle cx="9" cy="5" r="6"/></g></symbol>
-      <filter id="nb-weich" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="5"/></filter></defs>`;
-    let wand = "", wolken = "";
-    ZELLEN.forEach((z, i) => {
-      const kueste = gesehen.has(i) && !offenRegion(z.region), kuesteNeu = kueste && vorherGesehen && !vorherGesehen.has(i);
-      if (kueste && !kuesteNeu) return;
-      if (offenRegion(z.region) && !(vorher && !vorher.has(z.region)) && !kueste) return;
-      const neu = (vorher && !vorher.has(z.region) && offenRegion(z.region)) || kuesteNeu;
-      const m = REGIONEN[z.region].mitte, [mx, my] = punkt(...m);
-      const verz = neu ? Math.min(1.6, Math.hypot(z.x - mx, z.y - my) / 260).toFixed(2) : 0;
-      const art = `class="nb-zelle${neu ? " lichtet" : ""}" style="${neu ? `animation-delay:${verz}s` : ""}" transform="translate(${z.x.toFixed(1)} ${z.y.toFixed(1)})"`;
-      wand += `<g ${art}><polygon points="${HEX_GROSS}"/></g>`;
-      if ((i * 7 + 3) % 5 === 0) wolken += `<g ${art}><use href="#nb-wolke" x="-36" y="-36" width="72" height="72"/></g>`;
-    });
-    el.innerHTML = html + `<g filter="url(#nb-weich)">${wand}</g><g>${wolken}</g>`;
-    if (vorher) setTimeout(() => { el.querySelectorAll(".lichtet").forEach(g => g.remove()); }, 2800);
+    // Wolkendecke wie über dem 3D-Dorf: weisse, weiche Wolkenballen mit leichtem Schatten, als ein Bild gemalt.
+    // Gesehene Küstenfelder (Schiffsroute) bleiben frei.
+    const zellen = ZELLEN.map((z, i) => ({...z, i})).filter(z => !offenRegion(z.region) && !gesehen.has(z.i));
+    el.innerHTML = "";
+    const neu = wolkenMalen(zellen), alt = el.parentNode.querySelector(":scope > canvas.nebelwolken");
+    el.before(neu);
+    // Neues Gebiet: die alte Wolkendecke liegt noch darüber und löst sich langsam auf
+    if (alt){ if (vorher && !ruhig()){ alt.parentNode.insertBefore(alt, el); alt.classList.add("weg"); setTimeout(() => alt.remove(), 1800); } else alt.remove(); }
     chipsZeichnen(); schiffZeichnen();
   }
 
@@ -393,10 +406,8 @@
   stil.id = "erzwelt-nebel-style";
   stil.textContent = `
     #welt > svg.nebelebene{position:absolute;left:0;top:0;width:1000px;height:560px;pointer-events:none;overflow:visible}
-    .nb-zelle polygon{fill:#132f38;fill-opacity:.96}
-    .nb-zelle.lichtet{animation:nbLichten 1.1s ease-in forwards}
-    @keyframes nbLichten{to{opacity:0}}
-    @media(prefers-reduced-motion:reduce){.nb-zelle.lichtet{animation-duration:.01s}}
+    #welt > canvas.nebelwolken{position:absolute;left:0;top:0;width:1000px;height:560px;pointer-events:none;transition:opacity 1.6s ease-in}
+    #welt > canvas.nebelwolken.weg{opacity:0}
     #welt .pin.im-nebel{display:none!important}
     .expedition-chip{position:absolute;z-index:6;transform:translate(-50%,-50%) scale(var(--nb-s,1));transform-origin:50% 50%;
       display:grid;justify-items:center;gap:0;padding:7px 14px;border-radius:14px;border:2px solid #f5b73d;background:#0b3648ee;color:#fff;
