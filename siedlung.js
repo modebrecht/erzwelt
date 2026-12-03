@@ -2905,7 +2905,9 @@
     .sd-check.nein b{background:#d2483f}
     .sd-check.nein small{color:#a3322a}
     .sd-feuer-info{margin-top:4px!important}.sd-meldung.warn{border-left-color:#e0504a}
-    .sd-zeitsprung{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:#06202ef2}
+    /* Passt eine Karte nicht (grosse Schrift, kleiner Bildschirm), lässt sie sich scrollen statt abzuschneiden */
+    .sd-zeitsprung{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;padding:20px;background:#06202ef2}
+    .sd-zeitsprung > .sd-zs-karte{margin:auto;flex:none}
     .sd-zr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;overflow:hidden;
       background:linear-gradient(160deg,color-mix(in srgb,var(--zr-a) calc((1 - var(--zr-t,0)) * 100%),var(--zr-b)),#06202e);animation:sdZeit .5s ease-out both}
     .sd-zr-titel{font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#f5b73d;font-size:calc(13px*var(--fs,1)*var(--sk,1))}
@@ -2936,7 +2938,7 @@
     .sd-zeitsprung[hidden]{display:none}
     .sd-zs-karte{max-width:420px;background:var(--papier,#fffaf0);color:#192f36;border-radius:20px;padding:20px;text-align:center;animation:sdZeit .8s ease-out both}
     .sd-zs-karte h2{font-family:"Baloo 2",sans-serif;margin:4px 0 8px}
-    .sd-zs-bild{display:block;width:calc(100% + 40px);height:auto;margin:-20px -20px 12px;border-radius:20px 20px 0 0}
+    .sd-zs-bild{display:block;width:calc(100% + 40px);height:auto;max-height:140px;margin:-20px -20px 12px;border-radius:20px 20px 0 0}
     .sd-zs-rauch circle{animation:sdZsRauch 3.2s ease-out infinite;animation-play-state:var(--bewegung,running);transform-box:fill-box;transform-origin:center}
     .sd-zs-rauch circle:nth-child(2){animation-delay:1s}.sd-zs-rauch circle:nth-child(3){animation-delay:2s}
     @keyframes sdZsRauch{0%{transform:translateY(6px) scale(.6);opacity:0}30%{opacity:.85}100%{transform:translateY(-12px) scale(1.3);opacity:0}}
@@ -2946,6 +2948,7 @@
     @keyframes sdZsGlanz{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
     .sd-zs-karte p{line-height:1.5;font-weight:600;margin:0 0 14px}
     @media (max-height:780px){.sd-zs-bild{height:120px}.sd-zs-karte h2{font-size:1.3em}}
+    @media (max-height:650px){.sd-zs-bild{display:none}}
     @media (max-height:900px){.sd-zs-karte{padding:16px 18px}.sd-zs-bild{width:calc(100% + 36px);margin:-16px -18px 10px}.sd-zs-karte h2{margin:2px 0 6px}.sd-zs-karte p{line-height:1.4;margin-bottom:10px}}
     .sd-zs-karte p.sd-vergleich{text-align:left}
     .sd-zs-karte p.sd-hort{display:flex;gap:8px;align-items:center;text-align:left;background:#fff3d6;border-radius:12px;padding:8px 10px}
@@ -3140,5 +3143,5 @@
   window.__erzweltSiedlung = {version:VERSION, pflanzUhr:() => ({...pflanzUhr}), holzfaellerZiel:i => holzfaellerZiel(i), pflanzOrt:i => pflanzOrt(i), werte:WERTE, nachbarOrt, holzNot:() => ({imWald:holzImWald(), bedarf:holzBedarf(), doppelt:waldDoppelt}), holzPruefen, tonErlaubt:() => !!ebene && !ebene.hidden && !besuch && !pausiert(), meldeLog:() => meldeLog.join(" | "), zustand3d, zeiger:() => zeiger(), bauListe:() => bauListe(), bild:i => bild(i), pfahlbau:i => istPfahlbau(i), START, SP, ZE, pruefen, starten, neu, neueKarte, erreicht:() => erreicht(), personal:() => personal(),
     name:() => (S && S.siedlung && S.siedlung.name) || "", vorratSchutz:() => vorratSchutz(), sicht:() => [...sichtbar(erreicht())], nachbarn, abstand, laeuft:() => !!(S && S.siedlung && S.siedlung.aktiv && !S.siedlung.fertig), barren:() => (S.siedlung && S.siedlung.barren) || 0,
     barrenZahlen:n => { const z = S.siedlung; if (!z || (z.barren || 0) < n) return false; z.barren -= n; aufgabeStand = ""; return true; }, upg:UPG,
-    schritt:dt => schritt(dt), istWinter:() => istWinter(), stufe:() => stufe(), feuerProS:() => feuerProS(), wildZeigen:(i, art) => { wild = {i, art, rest:WERTE.wildDa}; gezeichnet = ""; }, wild:() => wild, tun, feldTippen, aktuellerSchritt:() => schritte()[aktuellerSchritt()][0], fragen:FRAGEN, START, N};
+    schritt:dt => schritt(dt), istWinter:() => istWinter(), stufe:() => stufe(), feuerProS:() => feuerProS(), zeitsprungKarte:art => zeitsprungKarte(art), nameZeigen:() => nameZeigen(), fragenZeigen:(ep, nr) => fragenZeigen(ep, nr), wildZeigen:(i, art) => { wild = {i, art, rest:WERTE.wildDa}; gezeichnet = ""; }, wild:() => wild, tun, feldTippen, aktuellerSchritt:() => schritte()[aktuellerSchritt()][0], fragen:FRAGEN, START, N};
 })();

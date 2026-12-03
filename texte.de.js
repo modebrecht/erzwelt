@@ -2014,7 +2014,7 @@ const TEXTE_DE = Object.freeze({
   "siedlung.kapitel-lesen": "Kapitel «Ötzi» lesen",
   "siedlung.weiter-zeitsprung": "Zur Gegenwart →",
   "siedlung.zeitsprung-titel": "Rund 170 Jahre später …",
-  "siedlung.zeitsprung-text": "Aus Dörfern wurden Städte, aus Beilen Smartphones.<br>· <b>Dein Dorf</b>: Holz, Wasser und Nahrung aus der Nähe.<br>· <b>Bronze</b>: Zinn von weit her.<br>· <b>Fabrik</b>: Baumwolle aus Amerika, Kohle mit der Bahn.<br>· <b>Smartphone</b>: 10 Materialien aus vielen Ländern.<br>Jetzt leitest du eine Firma, die Rohstoffe beschafft.",
+  "siedlung.zeitsprung-text": "Aus Dörfern wurden Städte, aus Beilen Smartphones. Die Rohstoffe kommen von immer weiter her:<br>· <b>Dorf</b>: aus der Nähe<br>· <b>Bronze</b>: Zinn von weit her<br>· <b>Fabrik</b>: Baumwolle aus Amerika<br>· <b>Smartphone</b>: aus der ganzen Welt<br>Jetzt leitest du eine Firma, die Rohstoffe beschafft.",
   "siedlung.zeitsprung-los": "Starten",
   "siedlung.frage-kopf": "Kurz nachgedacht · Frage {nr} von {n}",
   "siedlung.frage-falsch": "Nicht ganz.",
