@@ -2635,9 +2635,9 @@
     .sd-wachs > i{display:block;height:100%;width:0;border-radius:3px;background:#82e2b4;transition:width .25s linear}
     .sd-leute.stopp .sd-wachs > i{background:#9aa4ab}
     .sd-leute.freude{animation:sdFreude .9s ease-out}
-    .sd-einzug{position:fixed;width:max-content;z-index:9001;padding:1px 7px;border-radius:8px;background:#e8f7ee;border:2px solid #2f9e5e;color:#1d5a30;font-weight:800;text-align:center;font-size:calc(11px*var(--fs,1)*var(--sk,1));line-height:1.35;box-shadow:0 3px 10px #0004;pointer-events:none;white-space:nowrap;opacity:0;transform:translateY(-4px);transition:opacity .25s,transform .25s}
+    .sd-einzug{position:fixed;width:max-content;z-index:9001;display:flex;align-items:center;height:18px;padding:0 7px 1px;border-radius:7px;background:#e8f7ee;border:2px solid #2f9e5e;color:#1d5a30;font-weight:800;font-size:calc(11px*var(--fs,1)*var(--sk,1));line-height:1;box-shadow:0 3px 10px #0004;pointer-events:none;white-space:nowrap;opacity:0;transform:translateY(-4px);transition:opacity .25s,transform .25s}
     .sd-einzug.an{opacity:1;transform:none}
-    .sd-einzug::before{content:"";position:absolute;top:-6px;left:var(--pfeil,50%);width:8px;height:8px;background:#e8f7ee;border:2px solid #2f9e5e;border-right:0;border-bottom:0;transform:rotate(45deg)}
+    .sd-einzug::before{content:"";z-index:-1;position:absolute;top:-6px;left:var(--pfeil,50%);width:8px;height:8px;background:#e8f7ee;border:2px solid #2f9e5e;border-right:0;border-bottom:0;transform:rotate(45deg)}
     @keyframes sdFreude{0%{transform:scale(1)}30%{transform:scale(1.18);background:#2f9e5fcc}100%{transform:scale(1)}}
     .sd-panel .sd-wachs-info{color:#1d5a30;font-weight:800}
     .sd-panel .sd-vorrat{color:#1d5a30;font-weight:800}
