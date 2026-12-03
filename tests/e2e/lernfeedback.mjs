@@ -48,11 +48,11 @@ try {
   // Nächstes Feedback innerhalb der eingestellten Dauer (max. 21.4 s) – in kleinen
   // Schritten vorspulen, damit echte Laufzeit auf dem Runner das Timing nicht kippt.
   let naechstes = '';
-  for (let i = 0; i < 60 && !/Personal kostet zweimal/.test(naechstes); i++){
+  for (let i = 0; i < 60 && !/Anstellen kostet nichts extra/.test(naechstes); i++){
     await page.clock.runFor(250);
     naechstes = await feedback.count() ? await feedback.innerText() : '';
   }
-  assert.match(naechstes, /Personal kostet zweimal/);
+  assert.match(naechstes, /Anstellen kostet nichts extra/);
 
   // Complete the last tutorial task and check the longer timing without animations.
   await page.evaluate(() => { OPT.anim = 0; optAnwenden(); });

@@ -131,7 +131,7 @@
           return besetzen("mine", quelle(k), n, erst).text;
         },
         zusammenhang: k === START_MATERIALIEN[0]
-          ? textVon("einfuehrung.personal-kostet-zweimal-einmal")
+          ? textVon("einfuehrung.anstellen-nur-lohn")
           : textVon("einfuehrung.ohne-personal-wird-kein", {p1:(rohstoffName(k))}),
         ziel: () => besetzen("mine", quelle(k), n, "").ziel,
         crew: () => ({tun:"crew", ref: quelle(k), n}),

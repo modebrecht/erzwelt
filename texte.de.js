@@ -248,7 +248,7 @@ const TEXTE_DE = Object.freeze({
   "monatsuebersicht.bisher": "bisher",
   "monatsuebersicht.monat": "{monat}",
   "monatsuebersicht.hinweisAb": "Die Tabelle wird seit Monat {monat} geführt. Frühere Monate sind nicht aufgezeichnet.",
-  "monatsuebersicht.erklaerung": "Ergebnis = Einnahmen − Löhne und Betrieb − Investiert. Löhne und Betrieb bezahlst du am Monatsende. Investiert: Bauen, Ausbauen, Anstellen, Wissen, Forschung und Entscheide.",
+  "monatsuebersicht.erklaerung": "Ergebnis = Einnahmen − Löhne und Betrieb − Investiert. Löhne und Betrieb bezahlst du am Monatsende. Investiert: Bauen, Ausbauen, Wissen, Forschung und Entscheide.",
   "monatsuebersicht.gesamtTitel": "Seit Spielstart",
   "monatsuebersicht.gesamt": "Einnahmen {ein} · Ausgaben {aus} · Gewinn {gewinn}",
   /* ---------- Ortsinfos (Stand USGS MCS 2026, Jahr 2025) ---------- */
@@ -2801,7 +2801,7 @@ const TEXTE_DE = Object.freeze({
   "kurztexte.die-zeit-steht-solange": "Die Zeit steht, solange du hier liest.",
 
   /* ---------- einfuehrung.js ---------- */
-  "einfuehrung.personal-kostet-zweimal-einmal": "Personal kostet zweimal: einmal beim Einstellen, danach jeden Monat Lohn.",
+  "einfuehrung.anstellen-nur-lohn": "Anstellen kostet nichts extra. Jede Person kostet jeden Monat Lohn.",
   "einfuehrung.kabel-brauchen-doppelt-so": "Kabel brauchen doppelt so viel Kupfer wie Aluminium.",
   "abschlusszerti.fruehere-fehlen": ". Frühere Produktzahlen fehlen.",
 
