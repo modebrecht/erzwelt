@@ -9,6 +9,7 @@
      Titel, kurze Erklärung, ein Knopf, der hinführt.
    - Ein neuer Engpass öffnet seine Blase einmal von selbst, wenn die
      Aufgabenkarte ihn nicht schon nennt. Geld nur bei «im Minus».
+   Erkennung des Engpasses: engpass.js.
    Ersetzt die Kästen in der Aufgabenkarte, die auf dem Handy zugeklappt
    und damit unsichtbar waren. Nur Anzeige: ändert nichts am Spiel.
    ============================================================ */
@@ -87,14 +88,8 @@
     if (z.eng && questAktiv && !gesehen.has("eng:" + z.eng.titel)){ gesehen.add("eng:" + z.eng.titel); zeigen("eng", true); }
   }
 
-  if (typeof zeichnen === "function"){
-    const alt = zeichnen;
-    zeichnen = function(){ const out = alt.apply(this, arguments); aktualisieren(); return out; };
-  }
-  if (typeof pinsZeichnen === "function"){
-    const alt = pinsZeichnen;
-    pinsZeichnen = function(){ const out = alt.apply(this, arguments); aktualisieren(); return out; };
-  }
+  /* Nach jedem Zeichnen und nach den Pins (module/karte.js) */
+  (window.__erzweltKarteTeile ||= {}).engpassMarken = aktualisieren;
 
   document.addEventListener("click", e => {
     const ziel = e.target;

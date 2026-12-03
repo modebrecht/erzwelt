@@ -2,6 +2,7 @@
 // oder umhüllt wird – in der Ladereihenfolge von patches.json.
 //
 //   node scripts/neuzuweisungen.mjs > docs/neuzuweisungen.md
+//   node scripts/neuzuweisungen.mjs --pruefen   (läuft im Build: keine Hülle um Modul-Funktionen)
 //
 // Erkannt werden (textbasiert, ohne Parser):
 //   Definition    `function name(` am Zeilenanfang im Kern oder in einem Patch
@@ -108,4 +109,14 @@ for (const [d] of quellen.slice(1)) {
   const namen = liste.filter(([, e]) => e.some(x => x.datei === d && x.art !== "Definition")).map(([n]) => "`" + n + "`");
   if (namen.length) aus.push(`| ${d} | ${namen.join(", ")} |`);
 }
-console.log(aus.join("\n"));
+// --pruefen: Funktionen, die ein Modul festlegt, darf keine andere Datei mehr
+// umhüllen oder ersetzen. Neue Schritte melden sich als Teil im Modul an.
+if (process.argv.includes("--pruefen")) {
+  const fehler = liste.filter(([, e]) => e.some(x => x.art === "Modul"))
+    .flatMap(([name, e]) => e.filter(x => x.art === "Hülle" || x.art.startsWith("Ersetzung")).map(x => `${name}: ${x.datei}:${x.zeile} (${x.art})`));
+  if (fehler.length) {
+    console.error("Diese Funktionen legt ein Modul in module/ fest. Bitte als Teil im Modul anmelden statt umhüllen:\n  " + fehler.join("\n  "));
+    process.exit(1);
+  }
+  console.log("Module: keine fremden Hüllen.");
+} else console.log(aus.join("\n"));

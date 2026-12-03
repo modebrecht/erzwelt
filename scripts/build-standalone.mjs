@@ -3,11 +3,18 @@ import { access } from "node:fs/promises";
 import path from "node:path";
 import vm from "node:vm";
 import { gzipSync, gunzipSync } from "node:zlib";
+import { spawnSync } from "node:child_process";
 
 const root = process.cwd();
 const corePath = path.join(root, "erzwelt-core.html");
 const manifestPath = path.join(root, "patches.json");
 const offline = process.argv[2] === "--offline";
+
+// Funktionen aus module/ nicht umhüllen: neue Schritte melden sich als Teil im Modul an
+{
+  const r = spawnSync(process.execPath, [path.join(root, "scripts/neuzuweisungen.mjs"), "--pruefen"], { cwd: root, encoding: "utf8" });
+  if (r.status !== 0) throw new Error(r.stderr || r.stdout || "neuzuweisungen --pruefen fehlgeschlagen");
+}
 const outputPath = path.join(root, offline ? "artifacts/erzwelt-offline.html" : "index.html");
 
 const source = await readFile(corePath, "utf8");

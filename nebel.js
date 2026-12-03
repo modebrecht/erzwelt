@@ -251,15 +251,11 @@
       if (pin.classList.contains("im-nebel") !== zu) pin.classList.toggle("im-nebel", zu);
     }
   }
-  if (typeof pinsZeichnen === "function"){
-    const alt = pinsZeichnen;
-    pinsZeichnen = function(){ const out = alt.apply(this, arguments); pinsPruefen(); return out; };
-  }
-  // Nach jedem Zeichnen (module/karte.js ruft nur benannte Teile auf, darum hier umhüllen)
-  if (typeof zeichnen === "function"){
-    const alt = zeichnen;
-    zeichnen = function(){ const out = alt.apply(this, arguments); nebelZeichnen(); pinsPruefen(); missionZeichnen(); return out; };
-  }
+  /* Nach jedem Zeichnen und nach den Pins (module/karte.js) */
+  Object.assign((window.__erzweltKarteTeile ||= {}), {
+    nebel(){ nebelZeichnen(); pinsPruefen(); missionZeichnen(); },
+    nebelPins:pinsPruefen
+  });
   // Ziel unter Nebel (z. B. Tutorial-Ziel Katanga vor der Expedition): Kamera zeigt Europa und Afrika
   function europaZeigen(){
     if (typeof ansicht === "undefined" || typeof sicht === "undefined") return;
@@ -279,16 +275,12 @@
       return alt.apply(this, arguments);
     };
   }
-  // Knöpfe behalten ihre Bildschirmgrösse wie die Pins
-  if (typeof pinGroesse === "function"){
-    const alt = pinGroesse;
-    pinGroesse = function(){
-      const out = alt.apply(this, arguments);
-      const k = Math.max(0.62, Math.min(1, 0.45 + ansicht.z * 0.55));
-      document.getElementById("welt")?.style.setProperty("--nb-s", (k / ansicht.z).toFixed(3));
-      return out;
-    };
-  }
+  // Knöpfe behalten ihre Bildschirmgrösse wie die Pins (module/karte.js)
+  window.__erzweltKarteTeile.nebelGroesse = function(){
+    const k = Math.max(0.62, Math.min(1, 0.45 + ansicht.z * 0.55));
+    document.getElementById("welt")?.style.setProperty("--nb-s", (k / ansicht.z).toFixed(3));
+  };
+
   const karteAuf = () => { if (typeof aktiveSeite !== "undefined" && aktiveSeite !== "karte" && typeof seiteWechseln === "function") seiteWechseln("karte"); };
 
   /* ---------- Expeditions-Aufgabe vor dem Tutorial ---------- */
@@ -334,24 +326,22 @@
   }
   const regionenText = l => l.map(n => t("region." + n)).join(t("oder"));
   let hinweisRegion = null;   // Region, auf die der aktuelle Expeditions-Hinweis zeigt («Ziel zeigen»)
-  if (typeof naechsterSchritt === "function"){
-    const alt = naechsterSchritt;
-    naechsterSchritt = function(){
-      hinweisRegion = null;
-      if (aktiv() && !(typeof tutorialLaeuft === "function" && tutorialLaeuft())){
-        for (const f of S.fabriken || []){
-          const fe = fehlend(f.produkt)[0];
-          if (!fe) continue;
-          const u = S.nebel.unterwegs;
-          if (u){ hinweisRegion = u.region; return [t("hint-unterwegs-titel"), t("hint-unterwegs", {region:t("region." + u.region), tage:u.rest})]; }
-          const mat = MATERIAL[fe.k]?.name || fe.k;
-          hinweisRegion = fe.regionen[0];
-          return [t("hint-titel", {mat}), t("hint-text", {mat, regionen:regionenText(fe.regionen), region:t("region." + fe.regionen[0])})];
-        }
+  /* Fehlt einer Fabrik ein Rohstoff aus einer unerkundeten Region: Expedition als nächster Schritt (module/wissen.js) */
+  (window.__erzweltWissenTeile ||= {}).expeditionSchritt = function(){
+    hinweisRegion = null;
+    if (aktiv() && !(typeof tutorialLaeuft === "function" && tutorialLaeuft())){
+      for (const f of S.fabriken || []){
+        const fe = fehlend(f.produkt)[0];
+        if (!fe) continue;
+        const u = S.nebel.unterwegs;
+        if (u){ hinweisRegion = u.region; return [t("hint-unterwegs-titel"), t("hint-unterwegs", {region:t("region." + u.region), tage:u.rest})]; }
+        const mat = MATERIAL[fe.k]?.name || fe.k;
+        hinweisRegion = fe.regionen[0];
+        return [t("hint-titel", {mat}), t("hint-text", {mat, regionen:regionenText(fe.regionen), region:t("region." + fe.regionen[0])})];
       }
-      return alt.apply(this, arguments);
-    };
-  }
+    }
+    return null;
+  };
   // «Ziel zeigen» (objective-guide.js klickt die Aufgabenkarte): zum Expeditions-Knopf fahren
   function regionZeigen(n){
     if (typeof ansicht === "undefined" || typeof sicht === "undefined") return;
@@ -380,10 +370,8 @@
       b.insertAdjacentHTML("beforebegin", `<p class="nb-braucht">${t("katalog", {liste})}</p>`);
     }
   }
-  if (typeof blattFuellen === "function"){
-    const alt = blattFuellen;
-    blattFuellen = function(){ const out = alt.apply(this, arguments); katalogMarkieren(); return out; };
-  }
+  /* Nach jedem Füllen eines Blatts (module/blatt.js) */
+  (window.__erzweltBlattTeile ||= {}).katalog = katalogMarkieren;
 
   /* ---------- Spielstand prüfen ---------- */
   function pruefen(x){

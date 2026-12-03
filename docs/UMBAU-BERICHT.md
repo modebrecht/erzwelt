@@ -62,3 +62,20 @@ Mit dem Modul am Ende fehlten vor dem Spielstart Rohstoff-Marken an den Pins.
 - Draft-PR und Merge auf main: nicht gemacht (kein GitHub-Login in der
   Arbeitsumgebung; Merge auf Wunsch des Auftraggebers nicht automatisch, weil main
   direkt auf Vercel geht).
+
+## Nachtrag 3.12.2026: Aufräumen nach den neuen Funktionen
+
+- Seit dem Umbau waren wieder 11 Hüllen um Modul-Funktionen dazugekommen (nebel.js,
+  engpass-marken.js, pins-im-land.js, geschichte.js, monatsuebersicht.js,
+  wissen-quiz.js, siedlung.js). Sie melden sich jetzt als Teile an. `pinGroesse`
+  gehört neu zu `module/karte.js`.
+- Der Build bricht ab, wenn eine Datei eine Modul-Funktion umhüllt oder ersetzt
+  (`node scripts/neuzuweisungen.mjs --pruefen`).
+- `sek-b-klarheit.js` ist aufgeteilt: `schwierigkeit.js`, `karte-hilfen.js`,
+  `engpass.js`, `aufgabe-klappen.js`, `modell-regeln.js`, `blatt-kauf.js` (gleiche
+  Stelle in `patches.json`, Stile in derselben Reihenfolge).
+- Prüfung: Text der Aufgabe, nächster Schritt, Pins, Kasse, Blätter, alle
+  Wissensfelder vorher/nachher gleich; Startbildschirm, Kaufblatt und Lupe
+  pixelgleich; alle E2E-Tests grün.
+- Weiter offen: 15 Hüllen um Kern-Funktionen ohne Modul (siehe
+  `docs/neuzuweisungen.md`, z. B. `produktBuchen`, `zeigeAuf`, Spielstand).

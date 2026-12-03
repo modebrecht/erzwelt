@@ -2,7 +2,7 @@
 /* ============================================================
    KARTE UND PINS
 
-   Einziger Ort, an dem zeichnen, pinsZeichnen, dockZeichnen,
+   Einziger Ort, an dem zeichnen, pinsZeichnen, pinGroesse, dockZeichnen,
    ansichtAnwenden, hinweiseSetzen und pinFeiern festgelegt werden. Früher
    lagen bis zu fünfzehn Hüllen übereinander; hier stehen ihre Schritte in
    derselben Reihenfolge hintereinander.
@@ -23,17 +23,23 @@
      animationen2           premium-animation-treatment-v2.js
      stillstandWelt, stillstandBlatt   stop-safety-visual.js
      hinweiseOrtZiel        map-focus-navigation.js
-     materialliste, dockHinweis, ansichtFokus   sek-b-klarheit.js
+     materialliste, dockHinweis, ansichtFokus   karte-hilfen.js
      filterPunkt            handy-layout.js
      pinsMitRohstoff, lieferfluss, lieferwegKnopf   premium-spielgefuehl.js
      einfuehrungMigrieren, zielPin   einfuehrung.js
      dock, arbeiter         karte-mitte.js
      gebaeude               karten-gebaeude.js
+     namenEntwirren         pins-im-land.js      Pin-Namen nicht übereinander
+     nebel, nebelPins, nebelGroesse   nebel.js   Nebel, Expedition
+     engpassMarken          engpass-marken.js    rote Marken an Kasse und Ort
+
+   Neue Schritte melden sich hier an. Eine eigene Hülle um zeichnen,
+   pinsZeichnen oder pinGroesse bricht den Build ab (scripts/neuzuweisungen.mjs).
    ============================================================ */
 (function(){
   const T = (window.__erzweltKarteTeile ||= {});
   const kern = {zeichnen, pins:pinsZeichnen, dock:dockZeichnen, ansicht:ansichtAnwenden,
-    hinweise:hinweiseSetzen, pinFeiern};
+    hinweise:hinweiseSetzen, pinFeiern, pinGroesse};
 
   /* ---------- Alles zeichnen ---------- */
   zeichnen = function(){
@@ -55,6 +61,8 @@
     T.lieferfluss?.();
     T.lieferwegKnopf?.();
     T.arbeiter?.();
+    T.nebel?.();
+    T.engpassMarken?.();
   };
 
   /* ---------- Pins: Kern nur, wenn sich Sichtbares geändert hat ---------- */
@@ -68,6 +76,17 @@
     T.gebaeude?.();
     T.zielPin?.();
     T.arbeiter?.();
+    T.namenEntwirren?.();
+    T.nebelPins?.();
+    T.engpassMarken?.();
+    return out;
+  };
+
+  /* ---------- Pin-Grösse beim Zoomen ---------- */
+  pinGroesse = function(){
+    const out = kern.pinGroesse.apply(this, arguments);
+    T.namenEntwirren?.();
+    T.nebelGroesse?.();
     return out;
   };
   pinFeiern = function(id){

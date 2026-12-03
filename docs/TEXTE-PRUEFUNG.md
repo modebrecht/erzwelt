@@ -23,7 +23,7 @@ Ziel: alle Anzeigetexte nach `texte.de.js`, Fallbacks entfernen, und `build-stan
 - [ ] Dein Fortschritt wird automatisch in diesem Speicherplatz gesichert.
 - [ ] Der Browserspeicher ist nicht verfügbar. Sichere deinen Spielstand als Datei.
 
-### `sek-b-klarheit.js` (9)
+### `sek-b-klarheit.js` (9) – heute aufgeteilt (schwierigkeit.js, engpass.js usw.)
 - [ ] Der Rest ist Abraum: Gestein und Abfall.
 - [ ] Spielmodell:  Die Lohnwerte sind vereinfacht und keine aktuelle Lohnstatistik.
 - [ ] Rohstoffpreise am Weltmarkt werden nicht berechnet. Die Rohstoffe stammen im Spiel aus eigenen Quellen und werden anschliessend raffiniert.

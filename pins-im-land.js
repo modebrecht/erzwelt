@@ -168,14 +168,8 @@
   }
   let geplant = 0;
   const spaeter = () => { if (!geplant) geplant = requestAnimationFrame(() => { geplant = 0; namenEntwirren(); }); };
-  if (typeof pinGroesse === "function"){
-    const groesse = pinGroesse;
-    pinGroesse = function(){ const out = groesse.apply(this, arguments); spaeter(); return out; };
-  }
-  if (typeof pinsZeichnen === "function"){
-    const pinsAlt = pinsZeichnen;
-    pinsZeichnen = function(){ const out = pinsAlt.apply(this, arguments); spaeter(); return out; };
-  }
+  /* Nach den Pins und nach jeder Grössenänderung (module/karte.js) */
+  (window.__erzweltKarteTeile ||= {}).namenEntwirren = spaeter;
   spaeter();
 
   // Für Tests und Kontrolle

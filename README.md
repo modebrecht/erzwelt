@@ -82,7 +82,11 @@ Der Builder prüft dabei automatisch:
   werden nicht simuliert). Die Recherche wirkt über den Ruf statt über die
   Smartphone-Nachfrage.
 
-## Verständlichkeit für Sek B (`sek-b-klarheit.js`)
+## Verständlichkeit für Sek B
+
+Dateien: `schwierigkeit.js`, `aufgabe-klappen.js`, `karte-hilfen.js`, `engpass.js` +
+`engpass-marken.js`, `blatt-kauf.js`, `modell-regeln.js` (bis 3.12.2026 zusammen in
+`sek-b-klarheit.js`). Einheiten stehen direkt in den Texten (`texte.de.js`).
 
 - Schwierigkeitsdialog ohne Fachjargon; **Einfach** ist vorausgewählt und als
   «Empfohlen» markiert, jede Stufe nennt ihr Ziel.
@@ -94,8 +98,8 @@ Der Builder prüft dabei automatisch:
 - Tutorial-Raffinerie zeigt Kupfer statt Seltener Erden, ohne Spezialisierungskarte.
 - Konkrete Engpass-Hinweise nach dem Tutorial (nur wenn ein Material die Produktion
   wirklich gebremst hat, nicht schon bei knappem Lager), z. B. «Zinn fehlt für Ladekabel –
-  setze in San Rafael mehr Personal ein (jetzt 5 von 45)». Während einer
-  Wissens-Quest erscheint der Engpass als Kasten in der Aufgabenkarte.
+  setze in San Rafael mehr Personal ein (jetzt 5 von 45)». Der Engpass zeigt sich als
+  rote Marke am Ort; Antippen öffnet die Erklärung.
 - «Spielmodell»-Vorbehalte nur noch im Reiter Wissen, nicht mehr in jedem Blatt.
 - Kauf-Entscheide in Ruhe: Solange das Blatt eines noch nicht gekauften
   Standorts offen ist, steht die Zeit; nach Kauf oder Schliessen läuft sie weiter.

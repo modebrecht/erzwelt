@@ -55,8 +55,6 @@
     </section>`;
   }
 
-  /* Nach dem Füllen des Wissensfelds (Theorie oben, Frage vor den Verbesserungen) */
-  const vorher = lupeFuellen;
   /* Lange Tabellen (Rohstoffe, Löhne, Rezepte) zuklappen, damit Frage und Verbesserung
      nicht erst nach drei Bildschirmen kommen. Die Fragen lassen sich aus dem Text beantworten. */
   const offenGeklappt = new Set();
@@ -81,8 +79,8 @@
     }
   }
 
-  lupeFuellen = function(segId){
-    vorher(segId);
+  /* Nach dem Füllen des Wissensfelds: Theorie oben, Frage vor den Verbesserungen (module/wissen.js) */
+  (window.__erzweltWissenTeile ||= {}).quiz = function(segId){
     const inhalt = document.getElementById("lupeinhalt");
     if (inhalt) langeKartenKlappen(segId, inhalt);
     if (!RICHTIG[segId] || tutorialLaeuft()) return;

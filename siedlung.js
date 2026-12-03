@@ -2553,40 +2553,36 @@
   }
   const codeKarte = art => `<p class="sd-code-karte"><span>${t("code-bekommen", {zeit:t("start-" + art)})}</span><b>${CODES[art]}</b><small>${t("code-erklaerung", {zeit:t("start-" + art)})}</small></p>`;
   let startWahl = "steinzeit";
-  if (typeof schwierigkeitZeigen === "function"){
-    const alt = schwierigkeitZeigen;
-    schwierigkeitZeigen = function(){
-      const out = alt.apply(this, arguments);
-      const wahlen = document.getElementById("d-wahlen");
-      if (!wahlen) return out;
-      startWahl = "steinzeit";
-      // Code eingeben (zugeklappt): ohne Code beginnt jede Geschichte in der Steinzeit
-      const box = document.createElement("details");
-      box.className = "sd-startwahl sd-code";
-      const bekannt = Object.keys(CODES).filter(k => (typeof META !== "undefined" && META.codes || {})[k]);
-      box.innerHTML = `<summary>${t("code-titel")}</summary>
-        <div class="sd-code-zeile"><input type="text" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${t("code-feld")}" placeholder="·····">
-          <button type="button" class="sd-knopf sd-code-einloesen">${t("code-einloesen")}</button></div>
-        <p class="sd-code-info" aria-live="polite">${bekannt.length ? t("code-deine", {liste:bekannt.map(k => t("start-" + k) + " " + CODES[k]).join(" · ")}) : t("code-hinweis")}</p>`;
-      const feld = box.querySelector("input"), info = box.querySelector(".sd-code-info");
-      const einloesen = () => {
-        const art = codeVon(feld.value);
-        if (!art){ info.innerHTML = `<span class="sd-code-falsch">${t("code-falsch")}</span>`; feld.animate?.([{transform:"translateX(0)"}, {transform:"translateX(-6px)"}, {transform:"translateX(6px)"}, {transform:"translateX(0)"}], 260); return; }
-        startWahl = art; codeMerken(art);
-        info.innerHTML = `<span class="sd-code-ok">${t("code-ok", {zeit:t("start-" + art)})}</span> <button type="button" class="sd-code-zurueck" data-sd-start="steinzeit">${t("code-doch-steinzeit")}</button>`;
-      };
-      box.querySelector(".sd-code-einloesen").addEventListener("click", einloesen);
-      feld.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); einloesen(); } });
-      box.addEventListener("click", e => { if (e.target.closest("[data-sd-start='steinzeit']")){ startWahl = "steinzeit"; feld.value = ""; info.textContent = t("code-hinweis"); } });
-      wahlen.append(box);
-      for (const b of wahlen.querySelectorAll(".wahl.schwierigkeit")){
-        const klick = b.onclick;
-        if (klick) b.onclick = function(){ const r = klick.apply(this, arguments); document.body.classList.remove("vor-start");
-          if (startWahl !== "gegenwart") starten(startWahl); else if (typeof firmaIntroZeigen === "function") firmaIntroZeigen(); return r; };
-      }
-      return out;
+  /* Nach dem Schwierigkeitsdialog: Code für Bronze- und Eisenzeit (module/einfuehrung.js) */
+  (window.__erzweltEinfuehrungTeile ||= {}).startWahl = function(){
+    const wahlen = document.getElementById("d-wahlen");
+    if (!wahlen) return;
+    startWahl = "steinzeit";
+    // Code eingeben (zugeklappt): ohne Code beginnt jede Geschichte in der Steinzeit
+    const box = document.createElement("details");
+    box.className = "sd-startwahl sd-code";
+    const bekannt = Object.keys(CODES).filter(k => (typeof META !== "undefined" && META.codes || {})[k]);
+    box.innerHTML = `<summary>${t("code-titel")}</summary>
+      <div class="sd-code-zeile"><input type="text" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${t("code-feld")}" placeholder="·····">
+        <button type="button" class="sd-knopf sd-code-einloesen">${t("code-einloesen")}</button></div>
+      <p class="sd-code-info" aria-live="polite">${bekannt.length ? t("code-deine", {liste:bekannt.map(k => t("start-" + k) + " " + CODES[k]).join(" · ")}) : t("code-hinweis")}</p>`;
+    const feld = box.querySelector("input"), info = box.querySelector(".sd-code-info");
+    const einloesen = () => {
+      const art = codeVon(feld.value);
+      if (!art){ info.innerHTML = `<span class="sd-code-falsch">${t("code-falsch")}</span>`; feld.animate?.([{transform:"translateX(0)"}, {transform:"translateX(-6px)"}, {transform:"translateX(6px)"}, {transform:"translateX(0)"}], 260); return; }
+      startWahl = art; codeMerken(art);
+      info.innerHTML = `<span class="sd-code-ok">${t("code-ok", {zeit:t("start-" + art)})}</span> <button type="button" class="sd-code-zurueck" data-sd-start="steinzeit">${t("code-doch-steinzeit")}</button>`;
     };
-  }
+    box.querySelector(".sd-code-einloesen").addEventListener("click", einloesen);
+    feld.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); einloesen(); } });
+    box.addEventListener("click", e => { if (e.target.closest("[data-sd-start='steinzeit']")){ startWahl = "steinzeit"; feld.value = ""; info.textContent = t("code-hinweis"); } });
+    wahlen.append(box);
+    for (const b of wahlen.querySelectorAll(".wahl.schwierigkeit")){
+      const klick = b.onclick;
+      if (klick) b.onclick = function(){ const r = klick.apply(this, arguments); document.body.classList.remove("vor-start");
+        if (startWahl !== "gegenwart") starten(startWahl); else if (typeof firmaIntroZeigen === "function") firmaIntroZeigen(); return r; };
+    }
+  };
 
   /* ---------- Spielstand prüfen (Import) ---------- */
   const zahlOk = (n, a, b) => typeof n === "number" && Number.isFinite(n) && n >= a && n <= b;

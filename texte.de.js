@@ -1176,7 +1176,7 @@ const TEXTE_DE = Object.freeze({
   "logikfixes.kostet-nichts-ruf-sinkt": "Kostet nichts · Ruf sinkt deutlich · ein tiefer Ruf senkt die Nachfrage nach allen Produkten",
   "logikfixes.keine-unabhaengigen-nachweise-vorgelegt": "Keine unabhängigen Nachweise vorgelegt. Dein Ruf sinkt.",
 
-  /* ---------- sek-b-klarheit.js ---------- */
+  /* ---------- schwierigkeit.js, engpass.js, karte-hilfen.js, blatt-kauf.js, modell-regeln.js (früher sek-b-klarheit.js) ---------- */
   "sekbklarheit.chf-mio": `CHF {p1} Mio`,
   "sekbklarheit.verkauf-bringt-mehr": "Verkauf bringt 20 % mehr, Betriebskosten halb so hoch",
   "sekbklarheit.normale-verkaufspreise": "normale Verkaufspreise",
@@ -2779,7 +2779,7 @@ const TEXTE_DE = Object.freeze({
   "didacticmodel.rohstoffpreise-am-weltmarkt-werden": "Rohstoffpreise am Weltmarkt werden im Spiel nicht berechnet.",
   "didacticmodel.nicht-nur-der-abbau": "Nicht nur der Abbau, auch die Raffination kann zum Engpass einer Lieferkette werden.",
 
-  /* ---------- sek-b-klarheit.js ---------- */
+  /* ---------- schwierigkeit.js, engpass.js, karte-hilfen.js, blatt-kauf.js, modell-regeln.js (früher sek-b-klarheit.js) ---------- */
   "sekbklarheit.es-liegt-viel-rohstoff": `Es liegt viel Rohstoff bereit, aber die Raffinerie {p1} schafft zu wenig. Setze dort mehr Personal ein (jetzt {p2} von {p3}).`,
   "sekbklarheit.setze-in-mehr-personal": `Setze in {p1} mehr Personal ein (jetzt {p2} von {p3}).`,
   "sekbklarheit.mehr-personal-und-zufriedenere": "Mehr Personal und zufriedenere Leute holen mehr Rohstoff aus der Quelle.",
@@ -2844,7 +2844,7 @@ const TEXTE_DE = Object.freeze({
   "didacticmodel.ruf-beeinflusst-nachfrage-nachweise": "Ruf beeinflusst Nachfrage. Nachweise belegen deine Lieferkette.",
   "didacticmodel.aus-rohstoffen-werden-nutzbare": "Aus Rohstoffen werden nutzbare Materialien.",
 
-  /* ---------- sek-b-klarheit.js ---------- */
+  /* ---------- schwierigkeit.js, engpass.js, karte-hilfen.js, blatt-kauf.js, modell-regeln.js (früher sek-b-klarheit.js) ---------- */
   "sekbklarheit.das-knappste-material-bestimmt": "Das knappste Material bestimmt, wie viele Produkte entstehen.",
 
   /* ---------- kurztexte.js ---------- */

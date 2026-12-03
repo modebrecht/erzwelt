@@ -8,7 +8,7 @@
    - «Wissen freigeschaltet» heisst im Kopf «Neues Wissen»; Text ganz (die Karte
      ist minimiert und geht nur auf Wunsch auf), Engpass als einzeiliger Hinweis (Antippen führt hin).
    - Auf Markt, Team und Ziel ist «Wissen freigeschaltet» eine schmale
-     Zeile mit «Ansehen» (sek-b-klarheit.js: questGehoertZuSeite).
+     Zeile mit «Ansehen» (aufgabe-klappen.js: questGehoertZuSeite).
    - Meldungen werden einzeln am Kartenrand gezeigt.
    ============================================================ */
 (function(){

@@ -93,11 +93,9 @@
   }
 
   // Wissensfelder nutzen dasselbe Fenster: Beschriftung zurücksetzen
-  const kernLupe = lupeFuellen;
-  lupeFuellen = function(...a){
+  (window.__erzweltWissenTeile ||= {}).lupeUebersichtZu = function(){
     offen = false;
     tafel.setAttribute("aria-label", wissenLabel);
-    return kernLupe.apply(this, a);
   };
   // Läuft das Spiel bei offener Übersicht weiter, zählen die Zahlen mit
   (window.__erzweltTagTeile ||= {}).monatsuebersicht = () => {

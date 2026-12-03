@@ -15,7 +15,7 @@
      meldungOrte           map-focus-navigation.js  Meldungen mit Ort antippbar
      dialogZertifikat      abschluss-zertifikat.js
      dialogSpielstand, einstSpielstand   spielstaende.js
-     tempoVor              sek-b-klarheit.js        Kaufpause endet
+     tempoVor              blatt-kauf.js            Kaufpause endet
      audio                 audio.js                 Bereich «Audio»: Musik, Soundeffekte, Vibration
      landschaft            karten-landschaft.js     Regler «Landschaft», «Meereswellen»
      fenster               siedlung.js              Regler «Fensteranordnung (Dorf)»: Normal / Kompakt

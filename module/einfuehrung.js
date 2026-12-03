@@ -7,12 +7,13 @@
    ihre Schritte in derselben Reihenfolge hintereinander. Die Teile bleiben in
    ihrer Datei und melden sich in window.__erzweltEinfuehrungTeile an:
 
-     schwierigkeitWahl     sek-b-klarheit.js   Dialog (ersetzt den Kern)
+     schwierigkeitWahl     schwierigkeit.js    Dialog (ersetzt den Kern)
      stufenIkonen          stil.js             Stufen-Symbole statt Emojis
      spielstandAktionen    spielstaende.js     «Speichern & zum Hauptmenü», Export
      migrieren             einfuehrung.js      ältere Spielstände übernehmen
      lernRueckmeldung      tutorial-enhance.js «Schritt abgeschlossen»
      feiern                erfolg-feier.js     Ton, Vibration, Funken
+     startWahl             siedlung.js         Code für Bronze- und Eisenzeit
 
    Die Einführung selbst (Schritte, Sperren, Zielort) bleibt in einfuehrung.js.
    ============================================================ */
@@ -23,6 +24,7 @@
   schwierigkeitZeigen = function(){
     T.schwierigkeitWahl();
     T.stufenIkonen();
+    T.startWahl?.();
     // Keine «Speichern & zum Hauptmenü»/Export-Knöpfe mehr unter der Schwierigkeit (das Spiel speichert selbst)
   };
 

@@ -396,8 +396,7 @@
   });
 
   // Wissensfelder und Monatsübersicht nutzen dasselbe Fenster
-  const vorher = lupeFuellen;
-  lupeFuellen = function(...a){ offen = null; return vorher.apply(this, a); };
+  (window.__erzweltWissenTeile ||= {}).lupeGeschichteZu = () => { offen = null; };
 
   const stil = document.createElement("style");
   stil.id = "erzwelt-geschichte-style";

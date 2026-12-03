@@ -9,24 +9,32 @@
 
      lupeVor, lupeVoraussetzung, hinweis   didactic-should.js
      questSchritt          knowledge-quest-flow.js  Aufgabe der Wissens-Quest
-     engpassSchritt, modellRegeln   sek-b-klarheit.js
+     engpassSchritt        engpass.js       Engpass als nächster Schritt
+     modellRegeln          modell-regeln.js «Das Spielmodell» als Tabelle
      lupeEinfuehrung       einfuehrung.js   Verbesserungen erst nach der Einführung
+     lupeUebersichtZu      monatsuebersicht.js  Fenster wieder als Wissensfeld
+     lupeGeschichteZu      geschichte.js    Fenster wieder als Wissensfeld
+     quiz                  wissen-quiz.js   lange Tabellen zuklappen, Frage einfügen
+     expeditionSchritt     nebel.js         fehlender Rohstoff: Expedition
    ============================================================ */
 (function(){
   const T = window.__erzweltWissenTeile;
   const kernLupe = lupeFuellen;
 
   lupeFuellen = function(segId){
+    T.lupeGeschichteZu?.();
+    T.lupeUebersichtZu?.();
     T.lupeVor(segId);
     kernLupe(segId);
     T.lupeVoraussetzung(segId);
     T.modellRegeln?.(segId);
     T.lupeEinfuehrung();
+    T.quiz?.(segId);
   };
 
-  /* Reihenfolge: Engpass (ohne Wissens-Quest) → Wissens-Quest → allgemeiner Hinweis */
+  /* Reihenfolge: Expedition → Engpass (ohne Wissens-Quest) → Wissens-Quest → allgemeiner Hinweis */
   naechsterSchritt = function(){
-    return T.engpassSchritt() || T.questSchritt() || T.hinweis();
+    return T.expeditionSchritt?.() || T.engpassSchritt() || T.questSchritt() || T.hinweis();
   };
 
   window.__erzweltWissen = {version:1};

@@ -9,7 +9,7 @@
    in window.__erzweltBlattTeile an:
 
      nachweis          logik-fixes.js        Herkunftsnachweis-Karte
-     kaufPause, kaufPauseEnde   sek-b-klarheit.js   Kauf hält die Zeit an
+     kaufPause, kaufPauseEnde   blatt-kauf.js       Kauf hält die Zeit an
      regler, reglerGezogen      belegschaft-regler.js
      kaufSperren       einfuehrung.js        Kauf in der Einführung gesperrt
      knopfText         stil.js
@@ -18,6 +18,7 @@
      ordnen            blatt-ordnung.js      Reihenfolge der Karten, Änderungs-Chips
      szeneRaff         transformation-animations.js   Raffinerie als Prozess-Szene
      gebaeudeBild      karten-gebaeude.js    3D-Bild des Orts neben dem Titel
+     katalog           nebel.js              Produkte mit fehlendem Rohstoff markieren
    ============================================================ */
 (function(){
   const T = window.__erzweltBlattTeile;
@@ -46,7 +47,7 @@
     return T.gebaeudeBild?.(html, "fab", land) ?? html;
   };
 
-  /* Raffinerie-Szene: in der Einführung mit dem Start-Rohstoff (früher sek-b-klarheit.js) */
+  /* Raffinerie-Szene: in der Einführung mit dem Start-Rohstoff (früher sek-b-klarheit.js, heute fest im Modul) */
   szeneRaff = function(def, r){
     if (tutorialLaeuft() && def) return T.szeneRaff({...def, spezial:[START_MATERIALIEN[0]]}, r);
     return T.szeneRaff(def, r);
@@ -64,6 +65,7 @@
       T.kaufPause(art, id);
     }
     T.ordnen(art, id);
+    T.katalog?.();
     return out;
   };
   blattZu = function(){
