@@ -50,3 +50,4 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - Offen: B Siedlung: Sinn und Fakten.
 
 - 2026-12-03 · C/E: Meldungen reagieren nicht mehr auf Tippen (Firma: kein Sprung zur Karte, Siedlung: öffnet nicht den Verlauf). Dafür gibt es den Verlauf-Knopf.
+- 2026-12-03 · C/D: Wildtier ohne Meldung, dafür Symbol über dem Tier (3D), Text nur im Verlauf. Eisenzeit/Industrie: keine neue Kupfermine mehr (Kupfererz wurde sonst im Rennofen zu Eisen), Erzfels erklärt «Alte Kupfermine». Brücke nur, wenn sie neues Land erschliesst. Bauliste rollt zum Gebäude der Aufgabe, Goldrahmen auch ohne genug Holz, Ring pocht wenn baubar. Test siedlung-modi: Frühlingswald machte den Steg-Test zufällig rot.

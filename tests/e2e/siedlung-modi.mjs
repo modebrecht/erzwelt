@@ -76,7 +76,8 @@ const ufer = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.sied
 await page.evaluate(i => { S.siedlung.holz = 100; __erzweltSiedlung.feldTippen(i); }, ufer.binnen);
 assert.equal(await page.locator('.sd-bau[data-wert="steg"]').count(), 0, 'Kein Steg ohne Wasser daneben');
 await page.evaluate(() => __erzweltSiedlung.tun('abwaehlen'));
-await page.evaluate(i => __erzweltSiedlung.feldTippen(i), ufer.i);
+// Im Frühling kann auf freiem Land am Waldrand wieder Wald wachsen: Feld vor dem Antippen frei machen
+await page.evaluate(i => { const z = S.siedlung, a = [...z.typ]; a[i] = 'l'; z.typ = a.join(''); z.liste = z.liste.filter(k => k !== i); __erzweltSiedlung.feldTippen(i); }, ufer.i);
 await page.locator('.sd-bau[data-wert="steg"]').click();
 const steg = await page.evaluate(i => { const A = __erzweltSiedlung, z = S.siedlung, err = A.erreicht();
   return {geb:z.geb[i], wasser:[...err].some(k => z.typ[k] === 'b' && !z.geb[k]), mehr:err.size, pruef:A.pruefen(JSON.parse(JSON.stringify(z))), bild:!!document.querySelector('.sd-feldkarte use[href="#sd-steg"]')}; }, ufer.i);
@@ -150,6 +151,22 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
     return {epoche:z.epoche, start:z.start, axt:z.axt, bohnerz:z.bohnerz.length >= 2, schritt:A.aktuellerSchritt(), minen:Object.values(z.geb).some(g => ['mine', 'ofen'].includes(g)),
       pruef:A.pruefen(JSON.parse(JSON.stringify(z))), chips:[...document.querySelectorAll('.sd-metall .sd-wert')].filter(e => !e.hidden).map(e => e.className.split(' ').pop()), eisenFrei:__erzweltGeschichte.erreichbar('eisen')}; });
   assert.deepEqual(start, {epoche:3, start:3, axt:3, bohnerz:true, schritt:'erkunden', minen:false, pruef:true, chips:[], eisenFrei:true});
+  // Eisenzeit: auf dem Erzfels keine neue Kupfermine (sonst würde Kupfererz im Rennofen zu Eisen), nur eine Erklärung
+  const alteMine = await ez.evaluate(() => { const z = S.siedlung, A = __erzweltSiedlung, snap = JSON.stringify(z), err = A.erreicht();
+    const i = [...Array(A.N).keys()].find(i => z.typ[i] !== 'b' && !z.geb[i] && A.nachbarn(i).some(j => err.has(j)) && !err.has(i));
+    const t = z.typ.split(''); t[i] = 'e'; z.typ = t.join(''); z.holz = 200; A.feldTippen(i);
+    const p = document.querySelector('.sd-panel');
+    const r = {knopf:!!p.querySelector('[data-sd-tun="mine"]'), titel:p.querySelector('h3')?.textContent};
+    A.tun('abwaehlen'); Object.assign(z, JSON.parse(snap)); return r; });
+  assert.deepEqual(alteMine, {knopf:false, titel:await ez.evaluate(() => textVon('siedlung.erzfels-alt-titel'))});
+  // Brücke nur, wenn sie neues Land erschliesst: Bachfeld zwischen lauter erreichtem Land bietet keine an
+  const bruecke = await ez.evaluate(() => { const z = S.siedlung, A = __erzweltSiedlung, snap = JSON.stringify(z);
+    const t = z.typ.split(''), i = A.nachbarn(A.START).find(j => !z.geb[j]);
+    t[i] = 'b'; for (const j of A.nachbarn(i)) if (!z.geb[j] && j !== A.START) t[j] = 'l'; z.typ = t.join(''); z.holz = 200;
+    const umzingelt = A.nachbarn(i).every(j => A.erreicht().has(j)); A.feldTippen(i);
+    const r = {umzingelt, knopf:!!document.querySelector('.sd-panel [data-sd-tun="bruecke"]')};
+    A.tun('abwaehlen'); Object.assign(z, JSON.parse(snap)); return r; });
+  assert.deepEqual(bruecke, {umzingelt:true, knopf:false}, 'Keine Brücke, die nichts Neues erschliesst');
   // Eisenzeit: kein Pfahlbau mehr (Aussehen), aber die Reuse am Haus füllt sich (2 Min.) und bringt erst beim Leeren Nahrung
   const fisch = await ez.evaluate(() => { const z = S.siedlung, A = __erzweltSiedlung, snap = JSON.stringify(z);
     // Ufer sicherstellen: freie Lichtung, ein freies Nachbarfeld wird zum Bach

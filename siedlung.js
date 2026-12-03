@@ -306,12 +306,17 @@
     z.typ = z.typ.slice(0, z.nachbar) + "g" + z.typ.slice(z.nachbar + 1);   // das Dorf steht auf einer Wiese
     return z.nachbar;
   }
-  const brueckebar = (i, err) => typ(i) === "b" && !geb(i) && nachbarn(i).some(j => err.has(j));
+  // Brücke nur, wenn sie etwas Neues erschliesst: auf der anderen Seite liegt Land, das man noch nicht erreicht
+  // (direkt oder über ein weiteres Bachfeld). Schon erreichbares Wasser (Einbaum) braucht keine Brücke.
+  const neuesLand = (j, err) => !err.has(j) && typ(j) !== "b";
+  const brueckebar = (i, err) => typ(i) === "b" && !geb(i) && !err.has(i) && nachbarn(i).some(j => err.has(j))
+    && nachbarn(i).some(j => neuesLand(j, err) || (!err.has(j) && typ(j) === "b" && nachbarn(j).some(k => k !== i && neuesLand(k, err))));
   const nussBereit = i => ((Z().nuss || {})[i] || 0) <= Z().zeit;
   // Kundschafter: nur zu Nebelfeldern direkt am Rand des Sichtbaren
   const amNebelrand = (i, sicht) => !sicht.has(i) && nachbarn(i).some(j => sicht.has(j));
   const sammelbar = (i, err) => typ(i) === "h" && nachbarn(i).some(j => err.has(j));
-  const minebar = (i, err) => Z().epoche >= 2 && typ(i) === "e" && !geb(i) && nachbarn(i).some(j => err.has(j));
+  // Kupfermine nur in der Bronzezeit: ab der Eisenzeit kommt das Erz aus dem Bohnerz (Grube), Kupfer braucht niemand mehr
+  const minebar = (i, err) => Z().epoche === 2 && typ(i) === "e" && !geb(i) && nachbarn(i).some(j => err.has(j));
   // Bronzezeit: Hütten werden zu Blockhäusern aus Rundholz (Vorbild Savognin-Padnal) mit Platz für 4
   const hausPlatz = () => Z().epoche >= 4 ? WERTE.platzArbeiter : Z().epoche >= 3 ? WERTE.platzKelten : Z().epoche >= 2 ? WERTE.platzBlockhaus : WERTE.platzHuette;
   const hausArt = () => Z().epoche >= 4 ? "arbeiterhaus" : Z().epoche >= 3 ? "keltenhaus" : Z().epoche >= 2 ? "blockhaus" : "huette";
@@ -1437,7 +1442,8 @@
           ${bauNeu(g) ? `<em class="sd-neu">${t("neu")}</em>` : ""}<svg viewBox="-24 -24 48 48" aria-hidden="true"><use href="#sd-${hausBild(g, amWasser)}" x="-24" y="-24" width="48" height="48"/></svg>
           <b>${t("geb." + hausBild(g, amWasser))}</b><span class="sd-wozu">${t(bach ? "wozu.brunnen-bach" : "wozu." + g)}</span>${preis({holz:k})}</button>`;
       }).join("") + `</div>`;
-    } else if (i >= 0 && typ(i) === "e" && z.epoche >= 2){
+    } else if (i >= 0 && typ(i) === "e" && z.epoche >= 3) html = `<h3>${t("erzfels-alt-titel")}</h3><p>${t("erzfels-alt")}</p>`;
+    else if (i >= 0 && typ(i) === "e" && z.epoche >= 2){
       html = minebar(i, err) ? `<h3>${t("geb.mine")}</h3><p>${t("erzfels")}</p><button type="button" class="sd-knopf" data-sd-tun="mine" ${z.holz < WERTE.kosten.mine ? "disabled" : ""}>${knopfPreis(t("mine-bauen", {holz:WERTE.kosten.mine}))}</button>`
         : `<p>${t("erzfels-weit")}</p>`;
     } else if (i >= 0 && "fe".includes(typ(i))) html = `<p>${t("fels")}</p>`;
@@ -1455,6 +1461,26 @@
     panelStand = stand;
     ebene.classList.toggle("sd-gewaehlt", i >= 0);   // Feld gewählt: Aufgabe oben kürzer, damit die Karte sichtbar bleibt
     ebene.querySelector(".sd-panel").innerHTML = html + (i >= 0 ? `<button type="button" class="sd-zu" data-sd-tun="abwaehlen" aria-label="${t("schliessen")}">×</button>` : "");
+    bauListeRollen(i);
+  }
+  // Bauliste: Neu gewähltes Feld rollt zum Gebäude, das die Aufgabe verlangt. Zeichnet die Liste nur neu
+  // (z. B. weil Holz dazukommt), bleibt sie dort, wo man sie hingerollt hat.
+  let bauRolle = {i:-1, x:0};
+  function bauListeRollen(i){
+    const liste = ebene.querySelector(".sd-bauen");
+    if (!liste) return;
+    if (bauRolle.i === i) liste.scrollLeft = bauRolle.x;
+    else {
+      const ziel = liste.querySelector(".sd-zeig");
+      if (ziel){
+        const a = liste.getBoundingClientRect(), b = ziel.getBoundingClientRect();
+        const links = liste.scrollLeft + b.left - a.left - (a.width - b.width) / 2;
+        const ruhig = typeof OPT !== "undefined" && OPT.anim === 0 || matchMedia("(prefers-reduced-motion: reduce)").matches;
+        liste.scrollTo({left:Math.max(0, links), behavior:ruhig ? "auto" : "smooth"});
+      }
+      bauRolle = {i, x:Math.max(0, liste.scrollLeft)};
+    }
+    liste.addEventListener("scroll", () => { bauRolle = {i, x:liste.scrollLeft}; }, {passive:true});
   }
   function alles(){ brettZeichnen(); lebenZeichnen(); kopfZeichnen(); aufgabeZeichnen(); panelZeichnen(); }
 
@@ -1624,7 +1650,6 @@
       const liste = String(wert).split(","), amBach = i => nachbarn(i).some(j => typ(j) === "b");
       const ort = frei.find(i => liste.some(g => g !== "steg" || amBach(i))) ?? frei[0];
       auswahl = ort; abbauFrage = -1; wunschBau = liste; gezeichnet = ""; panelStand = ""; alles();
-      requestAnimationFrame(() => ebene.querySelector(".sd-bau.sd-zeig")?.scrollIntoView({inline:"center", block:"nearest", behavior:"smooth"}));
       return;
     }
     if (was === "wald-zeigen"){
@@ -1946,7 +1971,7 @@
     const i = orte[Math.floor(Math.random() * orte.length)];
     const art = "fe".includes(typ(i)) ? "steinbock" : Math.random() < .5 ? "reh" : "wildschwein";
     wild = {i, art, rest:WERTE.wildDa};
-    melden(t("wild-da", {tier:t("wild." + art)}), ""); ton("wild");
+    stillMelden(t("wild-da", {tier:t("wild." + art)})); ton("wild");   // keine Meldung: das Symbol auf der Karte reicht
   }
   function wildFangen(hund){
     const z = Z(), art = wild.art, n = Math.round(WERTE.wildNahrung * mal("bogen"));
@@ -2739,8 +2764,15 @@
     .sd-bau{position:relative}
     .sd-bau .sd-wozu{font-size:calc(11px*var(--fs,1)*var(--sk,1));font-weight:700;color:#5f5547;line-height:1.15}
     .sd-bau .sd-neu{position:absolute;top:-7px;right:-4px;font-style:normal;font-weight:900;font-size:calc(10.5px*var(--fs,1)*var(--sk,1));background:#e2553f;color:#fff;border-radius:8px;padding:1px 6px;box-shadow:0 2px 4px #0004}
-    .sd-bau.sd-zeig:not(:disabled),.sd-aufgabe .sd-knopf:not(:disabled):not([data-sd-tun="besuch-ende"]){animation:sd-knopf-puls 1.2s ease-in-out infinite;animation-play-state:var(--bewegung,running)}
-    .sd-bau.sd-zeig:not(:disabled){border-color:#f5b73d;background:#fff6dc}
+    .sd-aufgabe .sd-knopf:not(:disabled):not([data-sd-tun="besuch-ende"]){animation:sd-knopf-puls 1.2s ease-in-out infinite;animation-play-state:var(--bewegung,running)}
+    /* Gebäude aus der Aufgabe: goldener Rahmen, auch wenn noch Holz fehlt; baubar: pocht (grösser/kleiner) */
+    .sd-bau.sd-zeig{border-color:#f5b73d!important;border-width:3px!important;background:#fff6dc}
+    .sd-bau.sd-zeig{position:relative}
+    .sd-bau.sd-zeig:not(:disabled)::after{content:"";position:absolute;inset:-3px;border:3px solid #ffd23f;border-radius:inherit;pointer-events:none;
+      animation:sd-bau-puls 1.1s ease-in-out infinite;animation-play-state:var(--bewegung,running)}
+    @keyframes sd-bau-puls{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.07);opacity:.25}}
+    @media (prefers-reduced-motion:reduce){.sd-bau.sd-zeig::after{animation:none}}
+    body[data-anim="0"] .sd-bau.sd-zeig::after{animation:none}
     @keyframes sd-knopf-puls{0%,100%{box-shadow:0 0 0 0 #ffd23fcc}50%{box-shadow:0 0 0 7px #ffd23f00}}
     .sd-zeiger-rand{animation:sd-zeig-rand 1.1s ease-in-out infinite;animation-play-state:var(--bewegung,running)}
     @keyframes sd-zeig-rand{0%,100%{opacity:.35}50%{opacity:1}}
@@ -2834,6 +2866,7 @@
     .sd-knopf .abzeichen{font-size:calc(13px*var(--fs,1)*var(--sk,1));margin:0 0 0 4px}
     .sd-knopf:disabled .abzeichen,.sd-bau:disabled .abzeichen{background:#b0786c;box-shadow:none}
     .sd-bau:disabled{opacity:.55}
+    .sd-bau.sd-zeig:disabled{opacity:1}.sd-bau.sd-zeig:disabled > *{opacity:.55}   /* Rahmen der Aufgabe bleibt kräftig, auch wenn Holz fehlt */
     .sd-meldung{position:absolute;left:4px;right:4px;top:4px;z-index:3;padding:9px 12px;border-radius:12px;
       background:#0b3648f2;color:#fff;font-weight:700;border-left:5px solid #f5b73d;box-shadow:0 4px 12px #0005;font-size:calc(14px*var(--fs,1)*var(--sk,1))}
     .sd-meldung.gut{border-left-color:#2fbe7e}

@@ -1360,10 +1360,25 @@
     return g;
   }
 
+  // Wildtier mit Symbol darüber: statt einer Meldung zeigt das Symbol, dass man hier antippen kann
+  const wildSymbolTex = {};
+  function wildSymbol(art){
+    if (!wildSymbolTex[art]){
+      const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d");
+      x.beginPath(); x.arc(64, 64, 56, 0, Math.PI * 2); x.fillStyle = "#fff6d6"; x.fill(); x.lineWidth = 10; x.strokeStyle = "#f5b73d"; x.stroke();
+      x.font = "76px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
+      x.fillText({reh:"\u{1F98C}", wildschwein:"\u{1F417}", steinbock:"\u{1F410}"}[art] || "\u{1F98C}", 64, 70);
+      wildSymbolTex[art] = new THREE.CanvasTexture(c); wildSymbolTex[art].encoding = THREE.sRGBEncoding;
+    }
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:wildSymbolTex[art], depthTest:false, transparent:true}));
+    sp.scale.set(.8, .8, 1); sp.center.set(.5, 0); sp.position.y = .8; sp.renderOrder = 9;
+    return sp;
+  }
   function wildtier(art){
     const g = new THREE.Group();
     const t = tier(art === "steinbock" || art === "wildschwein" ? art : "reh", 0); t.scale.setScalar(1.25); g.add(t);
     const m = new THREE.Mesh(new THREE.RingGeometry(.32, .4, 24), mat.ring); m.rotation.x = -Math.PI / 2; m.position.y = .02; g.add(m);
+    g.add(wildSymbol(art));
     return g;
   }
   // Kundschafter: Figur mit Fellumhang, Wanderstab und Bündel auf dem Rücken

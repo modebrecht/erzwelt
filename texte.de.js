@@ -2556,6 +2556,8 @@ const TEXTE_DE = Object.freeze({
   "siedlung.kapitel-bronze": "Kapitel «Bronze» lesen",
   "siedlung.kapitel-eisen": "Kapitel «Eisen» lesen",
   "siedlung.bronzeaxt-giessen": "Bronzeaxt giessen · {bronze} Bronze",
+  "siedlung.erzfels-alt-titel": "Alte Kupfermine",
+  "siedlung.erzfels-alt": "Hier holte man in der Bronzezeit Kupfererz. Jetzt macht man Werkzeug aus Eisen, darum ist die Mine verlassen.",
   "siedlung.erzfels": "Fels mit grünem Kupfererz (Malachit). Hier kann eine Mine stehen.",
   "siedlung.erzfels-weit": "Grünes Kupfererz im Fels. Fälle zuerst einen Weg bis hierher.",
   "siedlung.mine-bauen": "Mine bauen · {holz} Holz",
