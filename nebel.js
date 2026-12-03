@@ -190,6 +190,25 @@
     S.nebel.gesehen = [...g].sort((a, b) => a - b);
   }
   const tagMs = () => typeof SPIELTAG_MS !== "undefined" && typeof tempo !== "undefined" && tempo > 0 ? Math.max(120, SPIELTAG_MS / tempo * (100 / ((typeof OPT !== "undefined" && OPT.tempo) || 100))) : 600;
+  /* Containerschiff schräg von oben (zeigt nach rechts, wird in Fahrtrichtung gedreht): Schatten, Kielwasser,
+     Bugwelle, Rumpf mit roter Wasserlinie, Container mit dunkler Seitenfläche, Brücke mit Kamin */
+  const SCHIFF_BILD = (() => {
+    const farben = ["#cc7a45", "#2fae74", "#f5b73d", "#1a8dc9", "#c9473f", "#8e6bbf", "#2fae74", "#f5b73d"];
+    let kisten = "";
+    [-11, -4.5, 2, 8.5].forEach((x, k) => [-5.4, .2].forEach((y, r) => { const f = farben[(k * 2 + r) % farben.length];
+      kisten += `<rect x="${x}" y="${y + 1.3}" width="6" height="4.6" rx=".6" fill="#000" opacity=".28"/><rect x="${x}" y="${y}" width="6" height="4.6" rx=".6" fill="${f}"/><path d="M${x + .8} ${y + 1.2} h4.4 M${x + .8} ${y + 2.4} h4.4 M${x + .8} ${y + 3.6} h4.4" stroke="#fff" stroke-opacity=".28" stroke-width=".5"/>`; }));
+    return `<div class="nb-rumpf"><svg viewBox="-44 -22 84 44"><g transform="scale(1 1.35)">
+      <g class="nb-kielwasser" fill="none" stroke-linecap="round"><path d="M-27 0 H-43" stroke="#fff" stroke-opacity=".35" stroke-width="7"/><path d="M-25 -5 L-42 -15 M-25 5 L-42 15" stroke="#fff" stroke-opacity=".7" stroke-width="1.8"/></g>
+      <path d="M-26 -6 H16 Q27 -5 30 1 Q27 8 16 9 H-26 Q-29 2 -26 -6Z" fill="#06202e" opacity=".35" transform="translate(2 3)"/>
+      <path class="nb-bug" d="M23 -9 Q33 0 23 9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>
+      <path d="M-27 -8 H16 Q28 -6 31 0 Q28 6 16 8 H-27 Q-30 0 -27 -8Z" fill="#173743"/>
+      <path d="M-27 7 H16 Q27 6 30.5 2" fill="none" stroke="#c9473f" stroke-width="1.8"/>
+      <path d="M-25 -6.2 H15 Q24 -4.5 27 0 Q24 4.5 15 6.2 H-25Z" fill="#2c6474"/>
+      ${kisten}
+      <rect x="-24" y="-5.2" width="9" height="11.4" rx="1" fill="#000" opacity=".28" transform="translate(1.2 1.4)"/><rect x="-24" y="-5.2" width="9" height="11.4" rx="1" fill="#fffaf0"/>
+      <rect x="-17.6" y="-4" width="1.6" height="9" fill="#173743"/><circle cx="-21.5" cy="0.4" r="2.1" fill="#c9473f"/><circle cx="-21.5" cy="0.4" r="1" fill="#3a1410"/>
+    </g></svg></div>`;
+  })();
   function schiffZeichnen(){
     const welt = document.getElementById("welt"), u = aktiv() && S.nebel.unterwegs;
     let schiff = welt?.querySelector(":scope > .nb-schiff");
@@ -198,15 +217,17 @@
     const f = 1 - u.rest / (u.dauer || 1), q = aufRoute(u.region, f);
     if (!schiff){
       schiff = document.createElement("div"); schiff.className = "nb-schiff"; schiff.setAttribute("aria-hidden", "true");
-      schiff.innerHTML = `<svg viewBox="0 0 48 28"><path d="M3 18 H45 L40 26 H8Z" fill="#173743"/><path d="M3 18 H45" stroke="#c9473f" stroke-width="2"/>
-        <rect x="8" y="11" width="7" height="7" fill="#cc7a45"/><rect x="15" y="11" width="7" height="7" fill="#2fae74"/><rect x="22" y="11" width="7" height="7" fill="#f5b73d"/><rect x="11" y="5" width="7" height="6" fill="#1a8dc3"/><rect x="18" y="5" width="7" height="6" fill="#aeb6bb"/>
-        <rect x="33" y="5" width="9" height="13" rx="1" fill="#fffaf0"/><rect x="35" y="8" width="5" height="2" fill="#173743"/><rect x="37" y="1" width="3" height="5" fill="#c9473f"/></svg><i class="nb-welle"></i>`;
+      schiff.innerHTML = SCHIFF_BILD;
       schiff.style.left = q.x.toFixed(1) + "px"; schiff.style.top = q.y.toFixed(1) + "px";
       welt.append(schiff);
     }
     schiff.style.transitionDuration = Math.round(tagMs() * .95) + "ms";
     schiff.style.left = q.x.toFixed(1) + "px"; schiff.style.top = q.y.toFixed(1) + "px";
-    schiff.classList.toggle("links", q.links);
+    // Bug zeigt in Fahrtrichtung (ein Stück weiter auf der Route nachsehen)
+    const vor = aufRoute(u.region, Math.min(1, f + .02)), w = Math.atan2(vor.y - q.y, vor.x - q.x) * 180 / Math.PI;
+    if (Math.hypot(vor.x - q.x, vor.y - q.y) > .5){
+      const alt = +(schiff.dataset.w || w); let neu = w; while (neu - alt > 180) neu -= 360; while (neu - alt < -180) neu += 360;   // kürzester Weg
+      schiff.dataset.w = neu.toFixed(1); schiff.style.setProperty("--w", neu.toFixed(1) + "deg"); }
     if (ebene){
       let g = route;
       if (!g){ g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.setAttribute("class", "nb-route"); ebene.append(g); }
@@ -459,12 +480,15 @@
     .nb-braucht{margin:8px 0;padding:8px 10px;border-radius:12px;background:#fff2c9;color:#6b4a0a;font-weight:800;font-size:var(--f0,12.5px);display:grid;gap:6px}
     .nb-braucht p{margin:0}
     .nb-katalog-knopf{justify-self:start;min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid #f5b73d;background:#0b3648;color:#fff;font:inherit;font-weight:800;cursor:pointer}
-    .nb-schiff{position:absolute;z-index:7;width:44px;height:26px;margin:-13px 0 0 -22px;transform:scale(var(--nb-s,1));transition-property:left,top;transition-timing-function:linear;pointer-events:none;filter:drop-shadow(0 2px 3px #0007)}
-    .nb-schiff svg{display:block;width:100%;height:100%;animation:nbSchaukeln 1.6s ease-in-out infinite}
-    .nb-schiff.links svg{scale:-1 1}
-    .nb-schiff .nb-welle{position:absolute;left:-6px;right:-6px;bottom:-3px;height:5px;border-radius:50%;background:#ffffffaa;filter:blur(1.5px)}
-    @keyframes nbSchaukeln{50%{transform:translateY(-1.5px) rotate(-2deg)}}
-    @media(prefers-reduced-motion:reduce){.nb-schiff svg{animation:none}.nb-schiff{transition:none}}
+    .nb-schiff{position:absolute;z-index:7;width:80px;height:42px;margin:-21px 0 0 -40px;transform:scale(var(--nb-s,1));transition-property:left,top;transition-timing-function:linear;pointer-events:none}
+    .nb-schiff .nb-rumpf{width:100%;height:100%;transform:rotate(var(--w,0deg));transition:transform .8s ease-in-out}
+    .nb-schiff svg{display:block;width:100%;height:100%;overflow:visible;animation:nbSchaukeln 2.2s ease-in-out infinite;transform-origin:50% 50%}
+    .nb-kielwasser{animation:nbKielwasser 1.4s ease-in-out infinite}
+    .nb-bug{animation:nbBug 1.1s ease-in-out infinite}
+    @keyframes nbSchaukeln{50%{transform:rotate(1.6deg) translateY(-.6px)}}
+    @keyframes nbKielwasser{50%{opacity:.55}}
+    @keyframes nbBug{50%{opacity:.45}}
+    @media(prefers-reduced-motion:reduce){.nb-schiff svg,.nb-kielwasser,.nb-bug{animation:none}.nb-schiff,.nb-schiff .nb-rumpf{transition:none}}
     .nb-route-plan{fill:none;stroke:#fffaf0;stroke-opacity:.55;stroke-width:2;stroke-dasharray:3 6;stroke-linecap:round}
     .nb-route-weg{fill:none;stroke:#f5b73d;stroke-width:3;stroke-linecap:round}
     .nb-ziele{display:grid;gap:6px;margin-top:8px}
