@@ -114,7 +114,7 @@ const zuzug = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.sie
   A.feldTippen(A.START); A.tun('einladen'); const r = {plus:z.leute - vorher, name:z.namen[0], meldung:__erzweltSiedlung.meldeLog(), nahrung:z.nahrung, eingeladen:z.eingeladen};
   delete z.geb[i]; A.tun('abwaehlen'); return r; });
 assert.equal(zuzug.plus, 1);
-assert.match(zuzug.meldung, new RegExp(zuzug.name + '.*Ötziwil'));   // Meldungen stehen in einer Warteschlange → Log
+assert.match(zuzug.meldung, new RegExp(zuzug.name + ' ist eingezogen'));   // Meldungen stehen in einer Warteschlange → Log
 assert.deepEqual([zuzug.nahrung, zuzug.eingeladen], [65, 1]);
 assert.equal(await page.locator('.sd-leute .sd-wachs').count(), 1);
 await page.evaluate(() => document.querySelector('[data-sd-chip="leute"]').click());   // Leute antippen → Überblick am Feuer

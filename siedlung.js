@@ -388,8 +388,17 @@
     const vergeben = new Set(z.namen || []), frei = LEUTE_NAMEN.filter(n => !vergeben.has(n));
     const name = (frei.length ? frei : LEUTE_NAMEN)[Math.floor(Math.random() * (frei.length || LEUTE_NAMEN.length))];
     (z.namen ||= []).push(name); if (z.namen.length > 200) z.namen.shift();
-    melden(t(eingeladen ? "eingeladen" : "zugezogen", {name, dorf:Z().name || DORFNAMEN[0], leute:z.leute}), "gut");
-    const chip = ebene?.querySelector(".sd-leute");
+    // Keine grosse Meldung mehr: kleines Schild unter dem Leute-Zähler («Ortwin ist eingezogen»), im Verlauf bleibt es
+    const text = t("eingezogen", {name});
+    stillMelden(text, "gut");
+    const chip = ebene?.querySelector(".sd-werte .sd-leute");
+    if (chip){
+      let s = document.querySelector("body > .sd-einzug"); if (!s){ s = document.createElement("div"); s.className = "sd-einzug"; s.setAttribute("role", "status"); document.body.append(s); }
+      const r = chip.getBoundingClientRect();
+      s.textContent = text; s.style.top = Math.round(r.bottom + 6) + "px"; s.style.right = Math.max(6, Math.round(innerWidth - r.right)) + "px";
+      s.classList.remove("an"); void s.offsetWidth; s.classList.add("an");
+      clearTimeout(s._uhr); s._uhr = setTimeout(() => s.classList.remove("an"), 2600);
+    }
     if (chip && (typeof OPT === "undefined" || OPT.anim !== 0)){
       chip.classList.remove("freude"); void chip.offsetWidth; chip.classList.add("freude");
       if (typeof funkenAn === "function") funkenAn(chip, ["#f5b73d", "#ffe08a", "#82e2b4", "#fff"], 18);
@@ -1421,6 +1430,11 @@
   const meldeLog = [];   // die letzten Meldungen (auch wartende) – für Tests
   // Verlauf: alle Meldungen dieser Sitzung (neueste zuerst, max. 40) – auch die, die in der Warteschlange weggefallen sind
   const verlauf = [];
+  // Nur in den Verlauf (und das Test-Log), ohne Meldung auf dem Bildschirm
+  function stillMelden(text, art = ""){
+    meldeLog.push(text); if (meldeLog.length > 8) meldeLog.shift();
+    if (verlauf[0]?.text !== text){ verlauf.unshift({text, art, wann:performance.now()}); if (verlauf.length > 40) verlauf.pop(); verlaufZahl(); }
+  }
   function melden(text, art = ""){
     meldeLog.push(text); if (meldeLog.length > 8) meldeLog.shift();
     if (verlauf[0]?.text !== text){ verlauf.unshift({text, art, wann:performance.now()}); if (verlauf.length > 40) verlauf.pop(); verlaufZahl(); }
@@ -2618,6 +2632,8 @@
     .sd-wachs > i{display:block;height:100%;width:0;border-radius:3px;background:#82e2b4;transition:width .25s linear}
     .sd-leute.stopp .sd-wachs > i{background:#9aa4ab}
     .sd-leute.freude{animation:sdFreude .9s ease-out}
+    .sd-einzug{position:fixed;left:auto;width:max-content;z-index:9001;padding:3px 9px;border-radius:9px;background:#fffaf0;color:#1d5a30;font-weight:800;font-size:calc(12.5px*var(--fs,1)*var(--sk,1));box-shadow:0 3px 10px #0004;pointer-events:none;white-space:nowrap;opacity:0;transform:translateY(-4px);transition:opacity .25s,transform .25s}
+    .sd-einzug.an{opacity:1;transform:none}
     @keyframes sdFreude{0%{transform:scale(1)}30%{transform:scale(1.18);background:#2f9e5fcc}100%{transform:scale(1)}}
     .sd-panel .sd-wachs-info{color:#1d5a30;font-weight:800}
     .sd-panel .sd-vorrat{color:#1d5a30;font-weight:800}
@@ -2893,6 +2909,15 @@
     .sd-bau small{font-size:calc(10.5px*var(--fs,1)*var(--sk,1))}
     .sd-bau:disabled small{color:#a3322a}
     .sd-bau .sd-neu{top:-5px;right:-2px;font-size:calc(9.5px*var(--fs,1)*var(--sk,1));padding:0 5px}
+    /* Bauliste kompakt: Bild und Preis in einer Zeile, darunter Name und eine Zeile «wozu»; «Neu» als roter Punkt */
+    .sd-bau,.sd-bauen.viele .sd-bau{flex:0 0 72px;width:72px;min-width:0;display:grid;grid-template-columns:24px auto;grid-template-areas:"bild preis" "name name" "wozu wozu";
+      justify-content:center;align-items:center;column-gap:2px;padding:4px 2px 3px}
+    .sd-bau > svg{grid-area:bild;width:24px;height:24px}
+    .sd-bau > .sd-preis{grid-area:preis;margin:0;gap:1px;font-size:calc(11px*var(--fs,1)*var(--sk,1));padding:0 4px 0 1px}
+    .sd-bau > .sd-preis svg{width:13px;height:13px}
+    .sd-bau > b{grid-area:name;margin-top:1px}
+    .sd-bau > .sd-wozu{grid-area:wozu;white-space:nowrap;font-size:calc(10px*var(--fs,1)*var(--sk,1))}
+    .sd-bau > .sd-neu{top:3px;right:3px;width:9px;height:9px;padding:0;border-radius:50%;font-size:0;box-shadow:0 0 0 2px #fff}
     .sd-meldung{padding:7px 10px;border-radius:11px;font-size:calc(13.5px*var(--fs,1)*var(--sk,1))}
     /* Nie zu viel Text über der Karte: Aufgabe, Meldung und Panel haben eine Höchsthöhe und scrollen sonst */
     .sd-aufgabe{max-height:min(30vh,230px);overflow-y:auto;padding-bottom:0;border-bottom:6px solid transparent;overscroll-behavior:contain;scrollbar-width:thin}

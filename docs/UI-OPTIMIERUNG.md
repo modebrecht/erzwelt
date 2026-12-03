@@ -5,8 +5,9 @@ Grundsatz: Karte zuerst. Infos auf Antippen statt Meldung. Kein «…». Kosten/
 
 ## A. Grösster Gewinn (zuerst)
 
+- [x] **1a. Zuzug:** kleines Schild «Name ist eingezogen» unter dem Leute-Zähler statt Meldung (Rest von Punkt 1 offen)
 - [ ] **1. Meldungen ausdünnen.** «Ortwin ist nach Eibenau gezogen! 🎉» kommt bei jeder Person. Ersetzen durch kurzes Aufleuchten am Leute-Zähler (+1) – Namen nur im Verlauf. Gleiches für «Brunnen gebaut.», «Verbessert: …!»: Bau-Animation reicht. Meldungen nur noch für echte Ereignisse (neue Epoche, neues Gebäude frei, Kapitel).
-- [ ] **2. Bauliste kompakter.** Karten zeigen Bild, Name, 2–3 Zeilen «wozu», Preis. Hochkant passen nur 3½ Karten. Ziel: «wozu» höchstens eine Zeile (kurze Texte), Karten schmaler, mindestens 4 sichtbar. «Neu» als Punkt statt Schild.
+- [x] **2. Bauliste kompakter.** Karten zeigen Bild, Name, 2–3 Zeilen «wozu», Preis. Hochkant passen nur 3½ Karten. Ziel: «wozu» höchstens eine Zeile (kurze Texte), Karten schmaler, mindestens 4 sichtbar. «Neu» als Punkt statt Schild.
 - [ ] **3. Gebäude-Karte noch kürzer.** Info-Satz («Gibt Wasser. Braucht 1 Person. …») ist für Wiederkehrer Ballast. Nach dem ersten Öffnen eines Gebäudetyps nur noch Titel + Ertrag + Verbesserung, Info hinter «Mehr».
 - [ ] **4. Feuer-/Dorf-Karte.** Überblick, Familie einladen, Dorfname ändern, Verbrauchszeile – zu lang. «Dorfname ändern» in die Einstellungen, Verbrauch als ein Abzeichen im Titel.
 - [ ] **5. Querformat (Schul-PC).** Linke Spalte hat unter der Aufgabe viel leeren Platz, die Karte ist rechts eingeklemmt. Panel und Blase in die linke Spalte, Karte breiter.
