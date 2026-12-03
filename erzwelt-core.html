@@ -4200,7 +4200,7 @@ function blattMine(id){
       + (zu ? `<div class="notiz">${START_MATERIALIEN.includes(def.mat)
             ? textVon("kern.tutorial-mine-schon-da", {p1:(mat.name)})
             : textVon("kern.tutorial-minen-zuerst")}</div>` : "")
-      + textVon("kern.ergiebigkeit-rohstoff-plaetze-ueblicher", {p1:(IK.berg), p2:(def.ergiebigkeit), p3:(IK.person), p4:(def.plaetze), p5:(IK.muenze), p6:(chf(land.lohn)), p7:(IK.gluehbirne), p8:(mat.wofuer), p9:(def.info), p10:(geht?"puls":""), p11:(id), p12:(geht?"":"disabled"), p13:(geht?IK.hacke:""), p14:(zu ? SPERRTEXT : geht ? textVon("kern.rohstoffquelle-eroeffnen") + chf(def.erschliessung) : textVon("didacticshould.zu-wenig-geld") + chf(def.erschliessung))});
+      + textVon("kern.ergiebigkeit-rohstoff-plaetze-ueblicher", {p1:(IK.berg), p2:(def.ergiebigkeit >= 10 ? String(Math.round(def.ergiebigkeit)) : (Math.round(def.ergiebigkeit * 10) / 10).toLocaleString("de-CH")), p3:(IK.person), p4:(def.plaetze), p5:(IK.muenze), p6:(chf(land.lohn)), p7:(IK.gluehbirne), p8:(mat.wofuer), p9:(def.info), p10:(geht?"puls":""), p11:(id), p12:(geht?"":"disabled"), p13:(geht?IK.hacke:""), p14:(zu ? SPERRTEXT : geht ? textVon("kern.rohstoffquelle-eroeffnen") + chf(def.erschliessung) : textVon("didacticshould.zu-wenig-geld") + chf(def.erschliessung))});
   }
 
   const st = LOHNSTUFE[m.stufe], zuf = Math.round(m.zufriedenheit);
@@ -4213,7 +4213,7 @@ function blattMine(id){
   const sicher = !!m.sicherheit;
   const sicherKosten = Math.max(20000, Math.round(SICHERHEIT_BASIS_KOSTEN * perkMult("sicherheit") / 1000) * 1000);
   const sicherheitsKarte = tutorialLaeuft() ? "" : textVon("kern.sicherheit-sicherheitsmassnahmen-senken-das", {p1:(sicher?"sicher":"offen"), p2:(sicher?"var(--gruen)":"var(--warn)"), p3:(sicher?"verbessert":textVon("kern.nicht-verbessert")), p4:(sicher?"":`<button class="cta gruen" data-didaktik="sicherheit" data-id="${id}" ${S.kasse>=sicherKosten?"":"disabled"}>${IK.schild}${S.kasse>=sicherKosten?"Sicherheit verbessern · "+chf(sicherKosten):"Zu wenig Geld · "+chf(sicherKosten)}</button>`)});
-  const modellHinweis = tutorialLaeuft() ? "" : textVon("sekbklarheit.spielmodell-mengen-und-loehne");
+  const modellHinweis = "";
 
   return kopf + band + szeneMine(def, m)
     + (still ? textVon("kern.die-rohstoffquelle-steht-still", {p1:(m.stillBis-S.tag<900?textVon("kern.noch")+(m.stillBis-S.tag)+" Tage.":"")}) : "")
@@ -4227,7 +4227,7 @@ function blattRaff(id){
   const def = RAFF_ORTE.find(x=>x.id===id), r = S.raff[id], land = LAND[def.land];
   const kopf = textVon("kern.raffinerie", {p1:(flagge(def.land,"gross")), p2:(def.ort), p3:(land.name)});
   const spezial = (def.spezial||[]).map(k=>MATERIAL[k]?.name).filter(Boolean);
-  const spezialKarte = textVon("sekbklarheit.spezialisierung-im-spiel-durchsatz", {p1:(spezial.join(" · ")||textVon("kern.keine-spezialisierung"))});
+  const spezialKarte = tutorialLaeuft() ? "" : textVon("sekbklarheit.spezialisierung-diese-rohstoffe-verarbeitet", {p1:(spezial.join(" · ")||textVon("kern.keine-spezialisierung"))});
   if (!r){
     const zu = gesperrt("raff");
     const geht = S.kasse >= def.bau && !zu;
@@ -4357,7 +4357,7 @@ function seiteTeam(){
                5, 50, 5, anstellMenge, anstellMenge + textVon("kern.personen"))), p3:(geht?"puls":""), p4:(geht?"":"disabled"), p5:(IK.person), p6:(menge <= 0 ? textVon("kern.im-tutorial-genuegen") + TUTORIAL_MAX_LEUTE + textVon("kern.leute")
           : geht ? textVon("kern.stelle") + menge + textVon("kern.personen-ein") : textVon("kern.zu-wenig-geld-anstellen")), p7:(frei<5?"disabled":""), p8:(IK.person), p9:(S.arbeiterGesamt), p10:(IK.hacke), p11:(frei>10?"var(--warn)":"inherit"), p12:(frei), p13:(IK.muenze), p14:(chf(lohn)), p15:(IK.kalender), p16:(chf(lohn/30)), p17:(chf(LOHN_OHNE_EINSATZ * lohnFaktor)), p18:(rows.length ? textVon("kern.ort-leute-lohn-pro", {p1:(rows.map(r=>`<tr><td><span class="flz">${r[0]?flagge(r[0]):`<span style="width:1.7em;display:inline-block">${IK.muenze}</span>`}<span>${r[1]}</span></span></td>
           <td class="n">${r[2]}</td><td class="n">${chf(r[2] * r[3] * lohnFaktor)}</td></tr>`).join(""))})
-      : textVon("kern.noch-niemand-angestellt")), p19:(chf(lohn)), p20:(chf(betrieb)), p21:(chf(lohn + betrieb)), p22:(tutorialLaeuft()?"":textVon("kern.spielmodell-die-lohnwerte-sind"))});
+      : textVon("kern.noch-niemand-angestellt")), p19:(chf(lohn)), p20:(chf(betrieb)), p21:(chf(lohn + betrieb)), p22:("")});
 }
 
 function seiteZiel(){

@@ -59,48 +59,15 @@
   /* ---------- 5. Einheiten und 8. weniger Vorbehalte ---------- */
   const proTag = v => v >= 10 ? String(Math.round(v)) : (Math.round(v * 10) / 10).toLocaleString("de-CH");
 
-  /* Texte der Blätter: Einheiten statt Fachwörter (Reihenfolge: module/blatt.js) */
+  /* Einheiten und kurze Bezeichnungen stehen seit 3.12.2026 direkt in den
+     Vorlagen (texte.de.js). Hier bleibt nur, was vom Spielstand abhängt. */
   const blattTeile = (window.__erzweltBlattTeile ||= {});
-  blattTeile.mineTexte = function(html, id){
-    const def = MINEN.find(x => x.id === id);
-    if (!def) return html;
-    const land = LAND[def.land];
-    html = ersetze(html, textVon("sekbklarheit.ergiebigkeit-rohstoff", {p1:(def.ergiebigkeit)}),
-      textVon("sekbklarheit.foerderung-pro-person-pro", {p1:(proTag(def.ergiebigkeit))}));
-    html = ersetze(html, textVon("sekbklarheit.plaetze", {p1:(def.plaetze)}), textVon("sekbklarheit.arbeitsplaetze", {p1:(def.plaetze)}));
-    html = ersetze(html, textVon("sekbklarheit.ueblicher-lohn", {p1:(chf(land.lohn))}),
-      textVon("sekbklarheit.ueblicher-lohn-pro-person", {p1:(chf(land.lohn))}));
-    html = html.replace(/(<small>Förderung<\/small><b>[^<]*)\/Tag<\/b>/, textVon("sekbklarheit.pro-tag"));
-    html = html.replace(/(<small>Lohnkosten<\/small><b>[^<]*)<\/b>/, textVon("sekbklarheit.pro-monat"));
-    html = ersetze(html, textVon("sekbklarheit.spielmodell-mengen-und-loehne"), "");
-    return html;
-  };
-
-  blattTeile.raffTexte = function(html, id){
-    const def = RAFF_ORTE.find(x => x.id === id);
-    if (!def) return html;
-    const land = LAND[def.land];
-    const spezial = (def.spezial||[]).map(k => MATERIAL[k] && MATERIAL[k].name).filter(Boolean);
-    const alteKarte = textVon("sekbklarheit.spezialisierung-im-spiel-durchsatz", {p1:(spezial.join(" · ")||textVon("kern.keine-spezialisierung"))});
-    const neueKarte = tutorialLaeuft() ? "" : textVon("sekbklarheit.spezialisierung-diese-rohstoffe-verarbeitet", {p1:(spezial.join(" · ")||textVon("kern.keine-spezialisierung"))});
-    html = ersetze(html, alteKarte, neueKarte);
-    html = ersetze(html, textVon("sekbklarheit.kapazitaet-tag", {p1:(def.kapazitaet)}),
-      textVon("sekbklarheit.verarbeitet-bis-zu-rohstoff", {p1:(def.kapazitaet)}));
-    html = ersetze(html, textVon("sekbklarheit.plaetze", {p1:(def.plaetze)}), textVon("sekbklarheit.arbeitsplaetze", {p1:(def.plaetze)}));
-    html = ersetze(html, textVon("sekbklarheit.lohn", {p1:(chf(land.lohn))}),
-      textVon("sekbklarheit.lohn-pro-person-und", {p1:(chf(land.lohn))}));
-    html = ersetze(html, textVon("sekbklarheit.betrieb-mt", {p1:(chf(9000))}),
-      textVon("sekbklarheit.betriebskosten-pro-monat", {p1:(chf(9000))}));
-    html = html.replace(/<small>Durchsatz<\/small><b>(\d+)\/Tag<\/b>/, textVon("sekbklarheit.verarbeitet-rohstoff-pro-tag"));
-    html = ersetze(html, textVon("sekbklarheit.der-rest-steht-im"), textVon("sekbklarheit.der-rest-ist-abraum"));
-    return html;
-  };
+  blattTeile.mineTexte = html => html;
+  blattTeile.raffTexte = html => html;
 
   /* Raffinerie-Szene in der Einführung mit dem Start-Rohstoff: module/blatt.js */
 
   blattTeile.fabTexte = function(html, land){
-    html = ersetze(html, textVon("sekbklarheit.fabrikstandort-lohn-monat", {p1:(chf(LAND[land].lohn))}), textVon("sekbklarheit.fabrikstandort-lohn-pro-person", {p1:(chf(LAND[land].lohn))}));
-    html = ersetze(html, textVon("sekbklarheit.vereinfachtes-rezept-spielmodell"), textVon("sekbklarheit.rezept-material-pro-stueck"));
     const e = engpass();
     const tipp = e && e.fab === land ? e.text : textVon("sekbklarheit.sichere-dafuer-eine-eigene");
     html = ersetze(html, textVon("sekbklarheit.zukaufen-geht-nicht-sichere"), tipp);
@@ -109,17 +76,8 @@
 
   /* Texte im Team- und Markt-Reiter (Reihenfolge: module/seiten.js) */
   const seitenTeile = (window.__erzweltSeitenTeile ||= {});
-  seitenTeile.teamTexte = function(html){
-    html = ersetze(html, textVon("sekbklarheit.lohnkosten-im-spielmodell"), textVon("sekbklarheit.personal-einstellen-und-auf"));
-    html = ersetze(html, textVon("kern.spielmodell-die-lohnwerte-sind"), "");
-    return html;
-  };
-
-  seitenTeile.marktTexte = function(html){
-    html = ersetze(html, textVon("sekbklarheit.rohstoffpreise-am-weltmarkt-werden"),
-      textVon("sekbklarheit.die-quelle-liefert-rohstoff"));
-    return html;
-  };
+  seitenTeile.teamTexte = html => html;
+  seitenTeile.marktTexte = html => html;
 
   /* Fabrik-Materialliste: «Kupfer 303/2» → «Kupfer: 303 da · 2 pro Stück». */
   function materiallisteKlaeren(){

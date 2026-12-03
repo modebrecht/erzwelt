@@ -1,48 +1,9 @@
 "use strict";
-/* Kurztexte für Sek B: lange Erklärsätze auf den Seiten und in den
-   Blättern kürzer machen, Doppeltes weglassen. Lerninhalte im Wissen
-   (Lupe) bleiben unverändert. Nur Text, keine Spiellogik. */
+/* Kurze Seiten für Sek B: Markt-Tabelle ohne leere Rohstoffzeilen, Ziel ohne
+   doppelte Meldungsliste. Die kürzeren Sätze stehen seit 3.12.2026 direkt in
+   texte.de.js (früher hier zur Laufzeit ersetzt). Keine Spiellogik. */
 (function(){
   const VERSION = 1;
-  /* Teiltext → kürzere Fassung. Leere Fassung = Element weglassen. */
-  const KUERZER = [
-    // Wissen
-    [textVon("kurztexte.das-spiel-pausiert-hier"), textVon("kurztexte.die-zeit-steht-solange")],
-    [textVon("kurztexte.wissen-ist-frei-zugaenglich"), textVon("kurztexte.wissen-kurz")],
-    // Markt
-    [textVon("kurztexte.einmal-pro-tag-kannst"), textVon("kurztexte.selbst-verkaufen-einmal-pro")],
-    [textVon("kurztexte.einmal-pro-tag-kannst-2"), textVon("kurztexte.selbst-verkaufen-einmal-pro")],
-    [textVon("kurztexte.produzierst-du-deutlich-mehr"), textVon("kurztexte.mehr-produziert-als-gekauft")],
-    // Team
-    [textVon("kurztexte.nicht-eingeteilte-leute-kosten"), textVon("kurztexte.leute-ohne-aufgabe-kosten")],
-    // Ziel
-    [textVon("kurztexte.tage-kommt-eine-abrechnung"), textVon("kurztexte.tage-abrechnung-danach-geht")],
-    [textVon("kurztexte.ein-niedriger-ruf-senkt"), textVon("kurztexte.tiefer-ruf-weniger-nachfrage")],
-    [textVon("kurztexte.noch-keine-verbesserung-finanziert"), textVon("kurztexte.noch-keine-im-reiter")],
-    // Blatt Rohstoffquelle
-    [textVon("kurztexte.jede-stufe-bringt-und"), textVon("kurztexte.jede-stufe-jede-stufe")],
-    [textVon("kurztexte.sicherheitsmassnahmen-senken-das-unfallrisiko"), textVon("kurztexte.senkt-das-unfallrisiko-der")],
-    [textVon("kurztexte.lohn-beeinflusst-die-zufriedenheit"), ""],
-    [textVon("kurztexte.sicherheitsmassnahmen-beeinflussen-das-unfallrisiko"), ""]
-  ];
-
-  function kuerzen(root){
-    if (!root) return;
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    const weg = [];
-    for (let n = walker.nextNode(); n; n = walker.nextNode()){
-      const v = n.nodeValue;
-      if (!v || v.length < 20) continue;
-      for (const [alt, neu] of KUERZER){
-        if (!v.includes(alt)) continue;
-        if (neu === "" && v.trim() === alt){ weg.push(n.parentElement); break; }
-        n.nodeValue = v.replace(alt, neu);
-        break;
-      }
-    }
-    for (const el of weg) if (el && el !== root) el.remove();
-  }
-
   /* Markt: Rohstoffe ohne eigene Quelle in einer Zeile zusammenfassen */
   function rohstoffTabelle(root){
     const karte = [...(root?.querySelectorAll(".karte") || [])].find(k => [textVon("kurztexte.deine-rohstoffquellen"), textVon("kurztexte.lager-und-rohstoffquellen")].includes(k.querySelector("h3")?.textContent.trim()));
@@ -72,9 +33,7 @@
   /* Reiter nach jedem Füllen kürzen (module/seiten.js) */
   (window.__erzweltSeitenTeile ||= {}).kuerzen = function(){
     const seite = document.getElementById("seite");
-    kuerzen(seite); rohstoffTabelle(seite); meldungenWeg(seite);
+    rohstoffTabelle(seite); meldungenWeg(seite);
   };
-  /* Blätter nach jedem Füllen kürzen (module/blatt.js) */
-  (window.__erzweltBlattTeile ||= {}).kuerzen = kuerzen;
-  window.__erzweltKurztexte = {version:VERSION, anzahl:KUERZER.length};
+  window.__erzweltKurztexte = {version:VERSION + 1};
 })();

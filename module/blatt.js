@@ -16,7 +16,6 @@
      knopfText         stil.js
      drossel           performance-pass.js   schnelle Spieltage zeichnen seltener
      stillstand        stop-safety-visual.js
-     kuerzen           kurztexte.js
      ordnen            blatt-ordnung.js      Reihenfolge der Karten, Änderungs-Chips
      szeneRaff         transformation-animations.js   Raffinerie als Prozess-Szene
      gebaeudeBild      karten-gebaeude.js    3D-Bild des Orts neben dem Titel
@@ -67,7 +66,6 @@
       out = gedrosselt(art, id);
       T.stillstand();
       T.kaufPause(art, id);
-      T.kuerzen(document.getElementById("blattinhalt"));
     }
     T.ordnen(art, id);
     return out;

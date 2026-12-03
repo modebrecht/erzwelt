@@ -97,7 +97,7 @@ const TEXTE_DE = Object.freeze({
 
   /* ---------- Hilfe nach verfehltem Ziel auf Einfach ---------- */
   "bonus.frage": "Möchtest du neu starten? Du kannst mehr Verkaufserlös wählen.",
-  "bonus.frageEtappe": "Oder starte neu – auf Wunsch mit mehr Verkaufserlös.",
+  "bonus.frageEtappe": "Oder starte neu, auf Wunsch mit mehr Verkaufserlös.",
   "bonus.rundeOhne": "Neue Runde · Verkauf +20 %",
   "bonus.rundeOhneKlein": "Von vorn auf Einfach, wie bisher",
   "bonus.rundeMit": "Neue Runde · Verkauf +{prozent} %",
@@ -149,7 +149,7 @@ const TEXTE_DE = Object.freeze({
   "tiere.gefunden": "{zeichen} <b>{tier}</b> entdeckt ({ort}) · Bonus +{betrag}.",
   "tiere.neuImAlbum": "Neu im Tieralbum ({anzahl}/{gesamt}).",
   "tiere.albumTitel": "Tieralbum",
-  "tiere.albumStand": "{anzahl} von {gesamt} Tieren entdeckt. Tiere tauchen etwa alle zwei Minuten auf der Karte auf – meist eines, das dir noch fehlt. Das Album gilt für alle Spielstände auf diesem Gerät.",
+  "tiere.albumStand": "{anzahl} von {gesamt} Tieren entdeckt. Tiere tauchen etwa alle zwei Minuten auf der Karte auf, meist eines, das dir noch fehlt. Das Album gilt für alle Spielstände auf diesem Gerät.",
   "tiere.albumOffen": "noch nicht entdeckt",
   "monatsuebersicht.titel": "Monatsübersicht",
   "monatsuebersicht.oeffnen": "Monatsübersicht: Einnahmen und Ausgaben pro Monat",
@@ -212,7 +212,7 @@ const TEXTE_DE = Object.freeze({
   "ort.corpuschristi": "Corpus Christi",
   "ort.guangzhou": "Guangzhou",
   "ort.r_de": "In Hamburg steht Europas grösste Kupferhütte. Sie verarbeitet Erz aus aller Welt und Kupfer aus altem Elektroschrott.",
-  "ort.r_usa": "Bei Corpus Christi in Texas läuft seit 2026 die grösste Lithium-Raffinerie der USA. Sie macht aus Gestein aus Kanada und Australien Lithium für Akkus – mit hohen Löhnen.",
+  "ort.r_usa": "Bei Corpus Christi in Texas läuft seit 2026 die grösste Lithium-Raffinerie der USA. Sie macht aus Gestein aus Kanada und Australien Lithium für Akkus. Die Löhne dort sind hoch.",
   /* ---------- Wissensfelder (didactic-complexity.js) ---------- */
   "wissenfeld.kette.t1": "Eine Lieferkette verbindet mehrere Orte.",
   "wissenfeld.kette.t2": "Im Spiel siehst du einen Beispielweg. Transportkosten und Lieferzeiten werden nicht berechnet.",
@@ -633,7 +633,7 @@ const TEXTE_DE = Object.freeze({
   "forschung.meldungWechsel": "Forschung: <b>{name}</b> übernimmt die Stelle ({lohn} pro Monat).",
   "forschung.meldungGekuendigt": "Forschung: {name} gekündigt. Die Stelle ist offen.",
   "forschung.meldungFertigWeiter": "Forschung abgeschlossen! <b>{produkt}</b> ist jetzt auf Stufe {tier}: +{prozent} % Verkaufspreis. Es geht weiter mit Stufe {naechstes}.",
-  "forschung.meldungFertigMax": "Forschung abgeschlossen! <b>{produkt}</b> ist jetzt auf Stufe {tier}: +{prozent} % Verkaufspreis. Das ist die höchste Stufe – wähle ein neues Forschungsziel.",
+  "forschung.meldungFertigMax": "Forschung abgeschlossen! <b>{produkt}</b> ist jetzt auf Stufe {tier}: +{prozent} % Verkaufspreis. Das ist die höchste Stufe. Wähle ein neues Forschungsziel.",
 
   /* ---------- didactic-model.js ---------- */
   "didacticmodel.kupfererz": "Kupfererz",
@@ -722,14 +722,14 @@ const TEXTE_DE = Object.freeze({
     <div class="karte" style="background:linear-gradient(#fffdf6,#fdf3dd)">
       <h3>Verkauf</h3><div class="ort">Im Lager liegen <b>{p1}</b> Stück</div>
       <button class="cta riesig {p2}" data-tun="handverkauf" {p3}>{p4}{p5}</button>
-      <div class="notiz">Einmal pro Tag kannst du selbst verkaufen. Für den täglichen Verkauf setzt du Leute im Verkaufsteam ein.</div>
+      <div class="notiz">Selbst verkaufen: einmal pro Tag. Das Verkaufsteam verkauft jeden Tag.</div>
       <h3 style="margin-top:14px">Dein Verkaufsteam</h3><div class="ort">{p6} Personen frei · Lohn {p7} pro Person und Monat</div>
       <div class="crewzeile"><button data-tun="vcrew" data-n="-5" {p8}>−5</button><button data-tun="vcrew" data-n="-1" {p9}>−</button><div class="zahl"><b>{p10}</b><small>Verkauf</small></div><button data-tun="vcrew" data-n="1" {p11}>+</button><button data-tun="vcrew" data-n="5" {p12}>+5</button></div>
       <div class="zeile"><span>Verkaufskapazität</span><b>{p13} Stück/Tag</b></div><div class="zeile"><span>Lohnkosten</span><b>{p14}/Mt.</b></div>
       {p15}
     </div>
-    <div class="karte"><h3>Deine Produkte</h3><table><tr><th>Produkt</th><th class="n">Lager</th><th class="n">Nachfr.</th><th class="n">CHF</th></tr>{p16}</table>{weitere}<div class="notiz">Produzierst du deutlich mehr als nachgefragt wird, füllt sich das Lager und der Verkaufspreis sinkt.</div></div>
-    <div class="karte"><h3>Lager und Rohstoffquellen</h3><table><tr><th>Material</th><th>Quelle</th><th class="n">Bereit</th><th class="n">Rohstoff</th></tr>{p17}</table><div class="notiz">Rohstoffpreise am Weltmarkt werden nicht berechnet. Die Rohstoffe stammen im Spiel aus eigenen Quellen und werden anschliessend raffiniert.</div></div>
+    <div class="karte"><h3>Deine Produkte</h3><table><tr><th>Produkt</th><th class="n">Lager</th><th class="n">Nachfr.</th><th class="n">CHF</th></tr>{p16}</table>{weitere}<div class="notiz">Mehr produziert als gekauft wird? Dann füllt sich das Lager und der Preis sinkt.</div></div>
+    <div class="karte"><h3>Lager und Rohstoffquellen</h3><table><tr><th>Material</th><th>Quelle</th><th class="n">Bereit</th><th class="n">Rohstoff</th></tr>{p17}</table><div class="notiz">Die Quelle liefert Rohstoff, die Raffinerie macht Material daraus.</div></div>
     {p18}`,
 
   /* ---------- didactic-should.js ---------- */
@@ -870,7 +870,7 @@ const TEXTE_DE = Object.freeze({
   "stopsafetyvisu.foerderung-gestoppt": `<div class="karte mine-stillstand-card {p1}"><div class="mine-stillstand-head"><span class="mine-stillstand-icon">{p2}</span><div><h3>{p3}</h3><small>Förderung gestoppt{p4}</small></div></div><div class="ort">{p5}</div></div>`,
   "stopsafetyvisu.sicherheit": `<span class="sicherheits-symbol">{p1}</span><div><h3>Sicherheit</h3><small>{p2}</small></div>`,
   "stopsafetyvisu.getrennte-zusammenhaenge": "Was hängt womit zusammen?",
-  "stopsafetyvisu.lohn-zufriedenheit-streik-lohn": "<div class=\"mine-ursache lohn\"><b>Lohn → Zufriedenheit → Streik</b><span>Lohn beeinflusst die Zufriedenheit.</span></div><div class=\"mine-ursache sicherheit\"><b>Sicherheit → Unfallrisiko</b><span>Sicherheitsmassnahmen beeinflussen das Unfallrisiko.</span></div>",
+  "stopsafetyvisu.lohn-zufriedenheit-streik-lohn": "<div class=\"mine-ursache lohn\"><b>Lohn → Zufriedenheit → Streik</b></div><div class=\"mine-ursache sicherheit\"><b>Sicherheit → Unfallrisiko</b></div>",
 
   /* ---------- map-focus-navigation.js ---------- */
   "mapfocusnaviga.vorschlag": "Vorschlag",
@@ -1111,33 +1111,9 @@ const TEXTE_DE = Object.freeze({
   "sekbklarheit.verkauf-bringt-weniger-ziel": `Verkauf bringt 30&nbsp;% weniger<br>Ziel: {p1}`,
   "sekbklarheit.erst-mittel-schaffen": "🔒 Erst Mittel schaffen",
   "sekbklarheit.schwierigkeit-gewaehlt": `{p1} Schwierigkeit <b>{p2}</b> gewählt · {p3}.`,
-  "sekbklarheit.ergiebigkeit-rohstoff": `<small>Ergiebigkeit</small><b>{p1} Rohstoff</b>`,
-  "sekbklarheit.foerderung-pro-person-pro": `<small>Förderung pro Person</small><b>≈ {p1} pro Tag</b>`,
-  "sekbklarheit.plaetze": `<small>Plätze</small><b>{p1}</b>`,
-  "sekbklarheit.arbeitsplaetze": `<small>Arbeitsplätze</small><b>{p1}</b>`,
-  "sekbklarheit.ueblicher-lohn": `<small>Üblicher Lohn</small><b>{p1}</b>`,
-  "sekbklarheit.ueblicher-lohn-pro-person": `<small>Üblicher Lohn</small><b>{p1}</b><small class="einheit">pro Person und Monat</small>`,
-  "sekbklarheit.pro-tag": "$1 pro Tag</b>",
-  "sekbklarheit.pro-monat": `$1</b><small class="einheit">pro Monat</small>`,
-  "sekbklarheit.spielmodell-mengen-und-loehne": `<div class="notiz blau"><b>Spielmodell:</b> Mengen und Löhne sind vereinfachte Spielwerte.</div>`,
-  "sekbklarheit.spezialisierung-im-spiel-durchsatz": `<div class="karte"><h3>Spezialisierung im Spiel</h3><div class="ort">{p1}</div><div class="notiz"><b>+25 % Durchsatz</b> für diese Rohstoffe. Alle anderen Rohstoffe können hier weiterhin normal verarbeitet werden. Die Spezialisierung ist eine Spielregel.</div></div>`,
   "sekbklarheit.spezialisierung-diese-rohstoffe-verarbeitet": `<div class="karte"><h3>Spezialisierung</h3><div class="ort">{p1}</div><div class="notiz">Diese Rohstoffe verarbeitet die Raffinerie <b>25 % schneller</b>. Alle anderen Rohstoffe verarbeitet sie normal.</div></div>`,
-  "sekbklarheit.kapazitaet-tag": `<small>Kapazität</small><b>{p1}/Tag</b>`,
-  "sekbklarheit.verarbeitet-bis-zu-rohstoff": `<small>Verarbeitet bis zu</small><b>{p1}</b><small class="einheit">Rohstoff pro Tag, voll besetzt</small>`,
-  "sekbklarheit.lohn": `<small>Lohn</small><b>{p1}</b>`,
-  "sekbklarheit.lohn-pro-person-und": `<small>Lohn</small><b>{p1}</b><small class="einheit">pro Person und Monat</small>`,
-  "sekbklarheit.betrieb-mt": `<small>Betrieb</small><b>{p1}/Mt.</b>`,
-  "sekbklarheit.betriebskosten-pro-monat": `<small>Betriebskosten</small><b>{p1}</b><small class="einheit">pro Monat</small>`,
-  "sekbklarheit.verarbeitet-rohstoff-pro-tag": `<small>Verarbeitet</small><b>$1</b><small class="einheit">Rohstoff pro Tag</small>`,
-  "sekbklarheit.der-rest-steht-im": "Der Rest steht im Spielmodell für Abraum und Verluste.",
-  "sekbklarheit.fabrikstandort-lohn-monat": `Fabrikstandort · Lohn {p1}/Monat`,
-  "sekbklarheit.fabrikstandort-lohn-pro-person": `Fabrikstandort · Lohn {p1} pro Person und Monat`,
-  "sekbklarheit.vereinfachtes-rezept-spielmodell": "Vereinfachtes Rezept · Spielmodell",
-  "sekbklarheit.rezept-material-pro-stueck": "Rezept: Material pro Stück",
   "sekbklarheit.sichere-dafuer-eine-eigene": "Sichere dafür eine eigene Rohstoffquelle oder setze dort mehr Personal ein.",
   "sekbklarheit.zukaufen-geht-nicht-sichere": "Zukaufen geht nicht. Sichere dir dafür eine eigene Rohstoffquelle.",
-  "sekbklarheit.lohnkosten-im-spielmodell": `<div class="unter">Lohnkosten im Spielmodell</div>`,
-  "sekbklarheit.personal-einstellen-und-auf": `<div class="unter">Personal einstellen und auf die Stationen verteilen</div>`,
   "sekbklarheit.da-pro-stueck": `{p1}: <b>{p2}</b> da · {p3} pro Stück`,
   "sekbklarheit.fehlt-fuer": `{p1} fehlt für {p2}`,
   "sekbklarheit.du-hast-noch-keine": `Du hast noch keine Quelle für {p1}. Eröffne zum Beispiel {p2}.`,
@@ -1221,23 +1197,7 @@ const TEXTE_DE = Object.freeze({
   "premiumspielge.lieferweg-km": `<span class="lw-ikon" aria-hidden="true">{p1}</span><span>Lieferweg`,
 
   /* ---------- kurztexte.js ---------- */
-  "kurztexte.das-spiel-pausiert-hier": "Das Spiel pausiert hier automatisch. Beim Verlassen läuft es im vorherigen Tempo weiter.",
-  "kurztexte.wissen-kurz": "Lesen ist gratis. In jedem Feld gibt es eine Frage. Wer sie richtig beantwortet, kann die Verbesserungen finanzieren. Beim ersten Versuch sind sie 20 % billiger.",
-  "kurztexte.wissen-ist-frei-zugaenglich": "Lesen ist gratis. Geld kosten nur Verbesserungen, und zwar erst, wenn du die Voraussetzung im Spiel erfüllt hast.",
-  "kurztexte.einmal-pro-tag-kannst": "Einmal pro Tag kannst du selbst verkaufen. Für den täglichen Verkauf setzt du Leute im Verkaufsteam ein.",
-  "kurztexte.einmal-pro-tag-kannst-2": "Einmal pro Tag kannst du selbst verkaufen. Wer das nicht jeden Tag machen will, stellt Verkäuferinnen an.",
-  "kurztexte.produzierst-du-deutlich-mehr": "Produzierst du deutlich mehr als nachgefragt wird, füllt sich das Lager und der Verkaufspreis sinkt.",
-  "kurztexte.mehr-produziert-als-gekauft": "Mehr produziert als gekauft wird? Dann füllt sich das Lager und der Preis sinkt.",
-  "kurztexte.nicht-eingeteilte-leute-kosten": "Nicht eingeteilte Leute kosten CHF 200 pro Monat. Stell nur so viele an, wie du beschäftigen kannst.",
-  "kurztexte.tage-kommt-eine-abrechnung": "Tage kommt eine Abrechnung. Danach kannst du weiterspielen",
-  "kurztexte.tage-abrechnung-danach-geht": "Tage Abrechnung, danach geht es weiter",
   "kurztexte.ein-niedriger-ruf-senkt": "Ein niedriger Ruf senkt die Nachfrage nach allen deinen Produkten",
-  "kurztexte.tiefer-ruf-weniger-nachfrage": "Tiefer Ruf = weniger Nachfrage",
-  "kurztexte.noch-keine-im-reiter": "Noch keine. Im Reiter Wissen siehst du, was dafür fehlt.",
-  "kurztexte.jede-stufe-bringt-und": "Jede Stufe bringt +5 % und kostet mehr als die vorherige. Jede zehnte Stufe verdoppelt die Leistung.",
-  "kurztexte.jede-stufe-jede-stufe": "Jede Stufe +5 %, jede 10. Stufe verdoppelt.",
-  "kurztexte.sicherheitsmassnahmen-senken-das-unfallrisiko": "Sicherheitsmassnahmen senken das Unfallrisiko, unabhängig vom Lohn.",
-  "kurztexte.senkt-das-unfallrisiko-der": "Senkt das Unfallrisiko. Der Lohn ändert daran nichts.",
   "kurztexte.weitere-rohstoffe-noch-keine": `<td colspan="4" style="color:var(--grau);font-weight:700">+ {p1} weitere Rohstoffe: noch keine Quelle</td>`,
 
   /* ---------- belegschaft-regler.js ---------- */
@@ -1291,7 +1251,7 @@ const TEXTE_DE = Object.freeze({
   "einfuehrung.dein-personal-in-der": ">Dein Personal in der Einführung</h3>",
   "einfuehrung.eingestellt-wird-an-der": `<div class="einfuehrung-bedarf">
         <b>Eingestellt wird an der Station</b>
-        <small>Öffne eine Rohstoffquelle, Raffinerie oder Fabrik und schieb dort den Regler. Fehlende Leute werden dabei eingestellt – du siehst, was das jeden Monat an Lohn kostet.</small>
+        <small>Öffne eine Rohstoffquelle, Raffinerie oder Fabrik und schieb dort den Regler. Fehlende Leute werden dabei eingestellt. Du siehst, was das jeden Monat an Lohn kostet.</small>
         <div class="bedarf-liste">{p1}</div>
       </div>`,
   "einfuehrung.erst-nach-der-einfuehrung": "Erst nach der Einführung",
@@ -1640,7 +1600,7 @@ const TEXTE_DE = Object.freeze({
   "kern.im-tutorial-gesperrt": "Im Tutorial gesperrt",
   "kern.erledigt": "Erledigt: ",
   "kern.tutorial-geschafft-alle-standorte": "Tutorial geschafft. Alle Standorte, alle Produkte und der Ausbau von Minen und Raffinerien sind jetzt offen.",
-  "kern.team": `<button class="orb" role="tab" data-seite="team" aria-selected="{p1}" aria-label="Team – Personal einstellen">
+  "kern.team": `<button class="orb" role="tab" data-seite="team" aria-selected="{p1}" aria-label="Team: Personal einstellen">
          <span class="orbring">{p2}
            <span class="orbzahl {p3}">{p4}</span></span>Team</button>`,
   "kern.tippe-auf-einen-hellen": "Tippe auf einen hellen Pin. Günstig sind Boké, Katanga und Kolwezi.",
@@ -1680,14 +1640,14 @@ const TEXTE_DE = Object.freeze({
     <div class="zeile"><span>{p7}</span>
       <b>{p8}</b></div>
     {p9}
-    <div class="notiz">Jede Stufe bringt +5 % und kostet mehr als die vorherige. Jede zehnte Stufe verdoppelt die Leistung.</div>
+    <div class="notiz">Jede Stufe +5 %, jede 10. Stufe verdoppelt.</div>
   </div>`,
   "kern.rohstoffquelle": `<div class="titelzeile">{p1}
     <div><h2>{p2}</h2><div class="ort">{p3} · Rohstoffquelle</div></div></div>`,
   "kern.ergiebigkeit-rohstoff-plaetze-ueblicher": `<div class="werte">
-        <div class="wert"><span class="wi">{p1}</span><span class="wt"><small>Ergiebigkeit</small><b>{p2} Rohstoff</b></span></div>
-        <div class="wert"><span class="wi">{p3}</span><span class="wt"><small>Plätze</small><b>{p4}</b></span></div>
-        <div class="wert"><span class="wi">{p5}</span><span class="wt"><small>Üblicher Lohn</small><b>{p6}</b></span></div>
+        <div class="wert"><span class="wi">{p1}</span><span class="wt"><small>Förderung pro Person</small><b>≈ {p2} pro Tag</b></span></div>
+        <div class="wert"><span class="wi">{p3}</span><span class="wt"><small>Arbeitsplätze</small><b>{p4}</b></span></div>
+        <div class="wert"><span class="wi">{p5}</span><span class="wt"><small>Üblicher Lohn</small><b>{p6}</b><small class="einheit">pro Person und Monat</small></span></div>
         <div class="wert"><span class="wi">{p7}</span><span class="wt"><small>Wofür</small><b style="font-size:var(--f0)">{p8}</b></span></div>
       </div>
       <div class="notiz">{p9}</div>
@@ -1695,13 +1655,13 @@ const TEXTE_DE = Object.freeze({
         {p13}{p14}</button>`,
   "kern.sicherheit-sicherheitsmassnahmen-senken-das": `<div class="karte sicherheitskarte {p1}">
       <h3>Sicherheit</h3>
-      <div class="ort">Sicherheitsmassnahmen senken das Unfallrisiko – unabhängig vom Lohn.</div>
+      <div class="ort">Senkt das Unfallrisiko. Der Lohn ändert daran nichts.</div>
       <div class="zeile"><span>Status</span><b style="color:{p2}">{p3}</b></div>
       {p4}
     </div>`,
   "kern.foerderung-tag-lohnkosten-belegschaft": `<div class="werte">
-      <div class="wert"><span class="wi">{p1}</span><span class="wt"><small>Förderung</small><b>{p2}/Tag</b></span></div>
-      <div class="wert"><span class="wi">{p3}</span><span class="wt"><small>Lohnkosten</small><b>{p4}</b></span></div>
+      <div class="wert"><span class="wi">{p1}</span><span class="wt"><small>Förderung</small><b>{p2} pro Tag</b></span></div>
+      <div class="wert"><span class="wi">{p3}</span><span class="wt"><small>Lohnkosten</small><b>{p4}</b><small class="einheit">pro Monat</small></span></div>
     </div>
 
     <div class="karte">
@@ -1746,10 +1706,10 @@ const TEXTE_DE = Object.freeze({
   "kern.raffinerie": `<div class="titelzeile">{p1}
     <div><h2>{p2}</h2><div class="ort">{p3} · Raffinerie</div></div></div>`,
   "kern.kapazitaet-tag-plaetze-lohn": `<div class="werte">
-        <div class="wert"><span class="wi">{p1}</span><span class="wt"><small>Kapazität</small><b>{p2}/Tag</b></span></div>
-        <div class="wert"><span class="wi">{p3}</span><span class="wt"><small>Plätze</small><b>{p4}</b></span></div>
-        <div class="wert"><span class="wi">{p5}</span><span class="wt"><small>Lohn</small><b>{p6}</b></span></div>
-        <div class="wert"><span class="wi">{p7}</span><span class="wt"><small>Betrieb</small><b>{p8}/Mt.</b></span></div>
+        <div class="wert"><span class="wi">{p1}</span><span class="wt"><small>Verarbeitet bis zu</small><b>{p2}</b><small class="einheit">Rohstoff pro Tag, voll besetzt</small></span></div>
+        <div class="wert"><span class="wi">{p3}</span><span class="wt"><small>Arbeitsplätze</small><b>{p4}</b></span></div>
+        <div class="wert"><span class="wi">{p5}</span><span class="wt"><small>Lohn</small><b>{p6}</b><small class="einheit">pro Person und Monat</small></span></div>
+        <div class="wert"><span class="wi">{p7}</span><span class="wt"><small>Betriebskosten</small><b>{p8}</b><small class="einheit">pro Monat</small></span></div>
       </div>
       {p9}
       <div class="notiz">{p10}</div>
@@ -1757,7 +1717,7 @@ const TEXTE_DE = Object.freeze({
         {p14}{p15}</button>`,
   "kern.durchsatz-tag-rohstoff-im": `
     <div class="werte">
-      <div class="wert"><span class="wi">{p1}</span><span class="wt"><small>Durchsatz</small><b>{p2}/Tag</b></span></div>
+      <div class="wert"><span class="wi">{p1}</span><span class="wt"><small>Verarbeitet</small><b>{p2}</b><small class="einheit">Rohstoff pro Tag</small></span></div>
       <div class="wert"><span class="wi">{p3}</span><span class="wt"><small>Rohstoff im Lager</small><b>{p4}</b></span></div>
     </div>
     {p5}
@@ -1774,19 +1734,19 @@ const TEXTE_DE = Object.freeze({
       <div class="leiste"><i style="width:{p17}%;background:#5b8f7a"></i></div>
     </div>
     {p18}
-    <div class="notiz">Aus 1 Einheit Rohstoff wird je nach Material unterschiedlich viel nutzbares Material. Der Rest steht im Spielmodell für Abraum und Verluste.</div>
+    <div class="notiz">Aus 1 Einheit Rohstoff wird je nach Material unterschiedlich viel nutzbares Material. Der Rest ist Abraum: Gestein und Abfall.</div>
     <div class="notiz blau">{p19}</div>`,
   "kern.fabrikstandort-lohn-monat": `<div class="titelzeile">{p1}
-    <div><h2>{p2}</h2><div class="ort">{p3}Fabrikstandort · Lohn {p4}/Monat</div></div></div>
+    <div><h2>{p2}</h2><div class="ort">{p3}Fabrikstandort · Lohn {p4} pro Person und Monat</div></div></div>
     {p5}`,
   "kern.im-bau-noch-tage": `<div class="karte"><h3>{p1}</h3>
-      <div class="ort">Im Bau – noch {p2} Tage</div>
+      <div class="ort">Im Bau, noch {p2} Tage</div>
       {p3}
       <div class="leiste"><i style="width:{p4}%;background:var(--gold)"></i></div></div>`,
   "kern.verkauf-nachfrage-tag-vereinfachtes": `<div class="karte"><h3>{p1}</h3>
       <div class="ort">Verkauf {p2} · Nachfrage {p3}/Tag</div>
       {p4}
-      <div class="ort" style="margin-top:7px">Vereinfachtes Rezept · Spielmodell</div>
+      <div class="ort" style="margin-top:7px">Rezept: Material pro Stück</div>
       <div class="stueck">{p5}</div>
       <div class="crewzeile">
         <button data-tun="fcrew" data-i="{p6}" data-n="-5" {p7}>−5</button>
@@ -1800,7 +1760,7 @@ const TEXTE_DE = Object.freeze({
       {p18}</div>`,
   "kern.verkaufspreis-bauzeit-tage-plaetze": `<div class="karte"><div class="pw-kopf">{bild}<div><h3>{p1}</h3>
       <div class="ort">Verkaufspreis {p2} · Bauzeit {p3} Tage · {p4} Plätze</div></div></div>
-      <div class="ort" style="margin-top:7px">Vereinfachtes Rezept · Spielmodell</div>
+      <div class="ort" style="margin-top:7px">Rezept: Material pro Stück</div>
       <div class="stueck">{p5}</div>
       <div class="notiz">{p6}</div>
       <button class="cta gruen" data-tun="fab-bau" data-p="{p7}" data-l="{p8}" {p9}>
@@ -1809,7 +1769,7 @@ const TEXTE_DE = Object.freeze({
   "kern.raffinerie-2": "Raffinerie ",
   "kern.fabrik": "Fabrik ",
   "kern.ohne-einsatz": "Ohne Einsatz",
-  "kern.dein-team-lohnkosten-im": `<h1>Dein Team</h1><div class="unter">Lohnkosten im Spielmodell</div>
+  "kern.dein-team-lohnkosten-im": `<h1>Dein Team</h1><div class="unter">Personal einstellen und auf die Stationen verteilen</div>
 
     <div class="karte" style="text-align:center;background:linear-gradient(#fffdf6,#fdf3dd)">
       <div style="display:flex;justify-content:center"><div style="width:min(300px,80%)">{p1}</div></div>
@@ -1828,7 +1788,7 @@ const TEXTE_DE = Object.freeze({
         <div class="wert"><span class="wi">{p13}</span><span class="wt"><small>Löhne pro Monat</small><b>{p14}</b></span></div>
         <div class="wert"><span class="wi">{p15}</span><span class="wt"><small>Ø je Spieltag</small><b>{p16}</b></span></div>
       </div>
-      <div class="notiz">Nicht eingeteilte Leute kosten {p17} pro Person und Monat. Stell nur so viele an, wie du beschäftigen kannst.</div>
+      <div class="notiz">Leute ohne Aufgabe kosten trotzdem {p17} pro Person und Monat.</div>
     </div>
 
     <div class="karte" id="team-einsaetze"><h3>Wer arbeitet wo?</h3>
@@ -1839,7 +1799,7 @@ const TEXTE_DE = Object.freeze({
       <div class="zeile team-ausgaben-summe"><strong>Gesamtausgaben pro Monat</strong><b id="team-gesamtausgaben">{p21}</b></div>
     </div>
     {p22}`,
-  "kern.ziel-etappe-alle-tage": `<h1>Ziel · Etappe {p1}</h1><div class="unter">Alle {p2} Tage kommt eine Abrechnung – danach kannst du weiterspielen</div>
+  "kern.ziel-etappe-alle-tage": `<h1>Ziel · Etappe {p1}</h1><div class="unter">Alle {p2} Tage Abrechnung, danach geht es weiter</div>
     <div class="karte" style="background:linear-gradient(#fffdf6,#fdf3dd)">
       <div class="zeile"><span>Schwierigkeit</span><b>{p3} {p4}</b></div>
       <div class="ort">{p5}{p6}</div>
@@ -1851,7 +1811,7 @@ const TEXTE_DE = Object.freeze({
       <div class="ort">Ziel {p11} · Gesamtgewinn seit Start {p12}</div>
       <div class="zeile" style="margin-top:12px"><span>Ruf</span><b style="color:{p13}">{p14}</b></div>
       <div class="leiste"><i style="width:{p15}%;background:var(--gruen)"></i></div>
-      <div class="ort">Ziel {p16} · Ein niedriger Ruf senkt die Nachfrage nach allen deinen Produkten</div>
+      <div class="ort">Ziel {p16} · Tiefer Ruf = weniger Nachfrage</div>
     </div>
     <div class="karte"><h3>Finanzierte Verbesserungen</h3>
       {p18}</div>
@@ -1861,13 +1821,13 @@ const TEXTE_DE = Object.freeze({
     <div class="karte"><h3>Meldungen</h3>
       {p21}</div>
     <button class="cta still" data-tun="reset">Neue Runde starten</button>`,
-  "kern.wissen-das-spiel-pausiert": `<h1>Wissen</h1><div class="unter">⏸ Das Spiel pausiert hier automatisch. Beim Verlassen läuft es im vorherigen Tempo weiter.</div>
+  "kern.wissen-das-spiel-pausiert": `<h1>Wissen</h1><div class="unter">⏸ Die Zeit steht, solange du hier liest.</div>
     <div class="karte" style="display:flex;align-items:center;gap:14px">
       <div style="width:52px;flex:none;color:var(--gold)">{p1}</div>
       <div style="flex:1;min-width:0">
         <b style="font-family:'Baloo 2',sans-serif;font-size:var(--f3)">{p2} von {p3} Verbesserungen finanziert</b>
         <div class="leiste"><i style="width:{p4}%;background:var(--gold)"></i></div>
-        <small style="color:var(--grau);font-size:var(--f0)">Lesen ist gratis. Geld kosten nur Verbesserungen – und die erst, wenn du die Voraussetzung im Spiel erfüllt hast.</small>
+        <small style="color:var(--grau);font-size:var(--f0)">Lesen ist gratis. In jedem Feld gibt es eine Frage. Wer sie richtig beantwortet, kann die Verbesserungen finanzieren. Beim ersten Versuch sind sie 20 % billiger.</small>
       </div>
     </div>
     {p5}`,
@@ -1891,7 +1851,7 @@ const TEXTE_DE = Object.freeze({
     {p1}</table>
     <div class="notiz blau"><b>Ausbeute</b> = wie viel Prozent des Rohstoffs nach der Raffinerie als Material übrig bleiben. Alle Werte sind vereinfachte Spielwerte.</div></div>`,
   "kern.was-in-einem-geraet-2": `<div class="karte"><h3>Was in einem Gerät steckt</h3>
-    <div class="notiz blau"><b>Vereinfachte Rezepte:</b> Materialeinheiten pro verkaufter Einheit – bei Packs für den ganzen Pack. Keine Stücklisten echter Geräte.</div>{p1}<div class="notiz">{p2}</div></div>`,
+    <div class="notiz blau"><b>Vereinfachte Rezepte:</b> Materialeinheiten pro verkaufter Einheit, bei Packs für den ganzen Pack. Keine Stücklisten echter Geräte.</div>{p1}<div class="notiz">{p2}</div></div>`,
   "kern.rezept-legende": "<b>Abkürzungen:</b> {p1}",
   "kern.neue-produktlinie": "Neue Produktlinie",
   "kern.fab-ausbau-stufe": "Ausbau der Linie",
@@ -2637,7 +2597,7 @@ const TEXTE_DE = Object.freeze({
   "kern.raffinerie-bauen": "Raffinerie bauen · ",
   "kern.durchsatz": "Durchsatz",
   "kern.es-fehlt-zukaufen-geht": `<div class="notiz rot">Es fehlt: {p1}.
-        Zukaufen geht nicht – sichere dafür eine eigene Rohstoffquelle.</div>`,
+        Zukaufen geht nicht. Sichere dir dafür eine eigene Rohstoffquelle.</div>`,
   "kern.hier-bauen": "Hier bauen · ",
   "kern.wie-viele": "Wie viele?",
   "kern.personen": " Personen",
@@ -2720,8 +2680,7 @@ const TEXTE_DE = Object.freeze({
   "kern.sie-kosten-trotzdem-lohn": "Sie kosten trotzdem Lohn. Einteilen oder entlassen.",
   "kern.im-tutorial-baust-du": `<div class="notiz">Im Tutorial baust du zuerst nur <b>eine</b> Raffinerie.</div>`,
   "kern.im-tutorial-baust-du-2": `<div class="notiz">Im Tutorial baust du zuerst nur <b>eine</b> Fabrik. Danach stehen alle Produkte offen.</div>`,
-  "kern.spielmodell-die-lohnwerte-sind": `<div class="notiz blau"><b>Spielmodell:</b> Die Lohnwerte sind vereinfacht und keine aktuelle Lohnstatistik.</div>`,
-  "kern.noch-keine-verbesserung-finanziert": `<p style="color:var(--grau)">Noch keine Verbesserung finanziert. Im Reiter Wissen siehst du, welche Voraussetzungen noch fehlen.</p>`,
+  "kern.noch-keine-verbesserung-finanziert": `<p style="color:var(--grau)">Noch keine. Im Reiter Wissen siehst du, was dafür fehlt.</p>`,
   "kern.aus-alles-steht-still": "Aus = alles steht still. Verspielt = mehr Funken und Bewegung.",
   "kern.dein-fortschritt-wird-automatisch": "Dein Fortschritt wird automatisch in diesem Speicherplatz gesichert.",
   "kern.auf-stufe-ausgebaut": `<b>{p1}</b> auf Stufe {p2} ausgebaut.`,
@@ -2737,9 +2696,6 @@ const TEXTE_DE = Object.freeze({
   "didacticmodel.nicht-nur-der-abbau": "Nicht nur der Abbau, auch die Raffination kann zum Engpass einer Lieferkette werden.",
 
   /* ---------- sek-b-klarheit.js ---------- */
-  "sekbklarheit.der-rest-ist-abraum": "Der Rest ist Abraum: Gestein und Abfall.",
-  "sekbklarheit.rohstoffpreise-am-weltmarkt-werden": "Rohstoffpreise am Weltmarkt werden nicht berechnet. Die Rohstoffe stammen im Spiel aus eigenen Quellen und werden anschliessend raffiniert.",
-  "sekbklarheit.die-quelle-liefert-rohstoff": "Die Quelle liefert Rohstoff, die Raffinerie macht Material daraus.",
   "sekbklarheit.es-liegt-viel-rohstoff": `Es liegt viel Rohstoff bereit, aber die Raffinerie {p1} schafft zu wenig. Setze dort mehr Personal ein (jetzt {p2} von {p3}).`,
   "sekbklarheit.setze-in-mehr-personal": `Setze in {p1} mehr Personal ein (jetzt {p2} von {p3}).`,
   "sekbklarheit.mehr-personal-und-zufriedenere": "Mehr Personal und zufriedenere Leute holen mehr Rohstoff aus der Quelle.",
@@ -2747,8 +2703,6 @@ const TEXTE_DE = Object.freeze({
 
   /* ---------- kurztexte.js ---------- */
   "kurztexte.noch-keine-verbesserung-finanziert": "Noch keine Verbesserung finanziert. Im Reiter Wissen siehst du, welche Voraussetzungen noch fehlen.",
-  "kurztexte.lohn-beeinflusst-die-zufriedenheit": "Lohn beeinflusst die Zufriedenheit.",
-  "kurztexte.sicherheitsmassnahmen-beeinflussen-das-unfallrisiko": "Sicherheitsmassnahmen beeinflussen das Unfallrisiko.",
 
   /* ---------- tutorial-enhance.js ---------- */
   "tutorialenhanc.noch-ist-keine-fertige": "Noch ist keine fertige Kabelfabrik vorhanden. Lass den Bau zuerst abschliessen.",
@@ -2811,8 +2765,6 @@ const TEXTE_DE = Object.freeze({
 
   /* ---------- kurztexte.js ---------- */
   "kurztexte.die-zeit-steht-solange": "Die Zeit steht, solange du hier liest.",
-  "kurztexte.selbst-verkaufen-einmal-pro": "Selbst verkaufen: einmal pro Tag. Das Verkaufsteam verkauft jeden Tag.",
-  "kurztexte.leute-ohne-aufgabe-kosten": "Leute ohne Aufgabe kosten trotzdem CHF 200 pro Monat.",
 
   /* ---------- einfuehrung.js ---------- */
   "einfuehrung.personal-kostet-zweimal-einmal": "Personal kostet zweimal: einmal beim Einstellen, danach jeden Monat Lohn.",

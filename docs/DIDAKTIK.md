@@ -13,7 +13,7 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - [ ] Hauptspiel: Sinn und Fakten
 - [ ] Hauptspiel: KI-Sprache, Sek-B-Niveau
 - [x] Texte aus dem Code in die Textdatei (Build-Sperre in scripts/build-standalone.mjs)
-- [ ] Laufzeit-Ersetzungen auflösen: kurztexte.js und sek-b-klarheit.js tauschen Texte erst im Browser aus. Besser die Originaltexte in texte.de.js direkt kürzen und die Ersetzungen löschen, dann steht in der Textdatei, was man wirklich sieht.
+- [x] Laufzeit-Ersetzungen aufgelöst (3.12.2026): Die kurzen Fassungen stehen direkt in den Vorlagen in texte.de.js. kurztexte.js fasst nur noch die Markt-Tabelle zusammen, sek-b-klarheit.js setzt nur noch den Engpass-Tipp im Fabrik-Blatt ein. 47 tote Schlüssel gelöscht. Dabei gefunden: 5 Ersetzungen griffen nicht mehr, weil der Ausgangstext schon geändert war.
 
 ## C. UI
 - [ ] Siedlung hochkant/quer (Stand: UI-OPTIMIERUNG.md, Punkte 5–13 offen)
@@ -40,4 +40,11 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - Build bricht ab, wenn ein deutscher Satz direkt im Code steht. Ausnahmen: karteninfo-daten.js, karten-tiere.js (Daten) und Vergleiche (===, startsWith, includes).
 - Vergleiche auf Anzeigetexte holen den Text jetzt über textVon («Wähle die Schwierigkeit», «Wissen freigeschaltet», «Tutorial geschafft –»).
 - Alle 13 E2E-Tests grün (gameplay: nur externe Schrift nicht ladbar, Umgebung).
-- Offen: Laufzeit-Ersetzungen (kurztexte.js, sek-b-klarheit.js), danach B Siedlung: Sinn und Fakten.
+- Offen: B Siedlung: Sinn und Fakten.
+
+### 3.12.2026 · Abzeichen, Engpass-Marken, Sprache, Laufzeit-Ersetzungen
+- Geld als Abzeichen im Hauptspiel; ein gemeinsamer Helfer `abzeichen()` für Siedlung und Firma.
+- Engpass-Marken im Hauptspiel (Kasse, Ort, Reiter Markt) statt Kästen in der Aufgabenkarte.
+- 225 Texte ohne « – » (auch mehrzeilige Vorlagen), «!» nur bei echten Erfolgen.
+- Laufzeit-Ersetzungen aufgelöst (siehe oben).
+- Offen: B Siedlung: Sinn und Fakten.
