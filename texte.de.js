@@ -1703,6 +1703,7 @@ const TEXTE_DE = Object.freeze({
         <div class="wert"><span class="wi">{p7}</span><span class="wt"><small>Wofür</small><b style="font-size:var(--f0)">{p8}</b></span></div>
       </div>
       <div class="notiz">{p9}</div>
+      <p class="bewilligung">{p15}</p>
       <button class="cta {p10}" data-tun="mine-auf" data-id="{p11}" {p12}>
         {p13}{p14}</button>`,
   "kern.sicherheit-sicherheitsmassnahmen-senken-das": `<div class="karte sicherheitskarte {p1}">
@@ -2587,7 +2588,6 @@ const TEXTE_DE = Object.freeze({
   "nebel.text.asien": "China verarbeitet bei vielen Elektronik-Rohstoffen den grössten Teil, etwa bei den Seltenen Erden. Dazu Zinn und Nickel in Indonesien, Kupfer und Gold in Zentralasien.",
   "nebel.titel": "Reise nach {region}",
   "nebel.starten": "Schiff losschicken {kosten} · {tage} Tage",
-  "nebel.bewilligung": "Die Rohstoffe gehören den Ländern dort. Für eine Mine braucht deine Firma eine Bewilligung des Staates. Sie ist in den Kosten fürs Eröffnen enthalten.",
   "nebel.zu-wenig-geld": "Dafür reicht das Geld noch nicht.",
   "nebel.schon-unterwegs": "Dein Schiff ist schon unterwegs nach {region} (noch {tage} Tage). Warte, bis es angekommen ist.",
   "nebel.gestartet": "Dein Schiff fährt nach {region}. Ankunft in {tage} Tagen. Unterwegs siehst du schon Küsten.",
@@ -2625,6 +2625,7 @@ const TEXTE_DE = Object.freeze({
   "kern.leute-entlassen": "{n} Leute entlassen.",
   "kern.naechste-stufe-verdoppelt": "Nächste Stufe verdoppelt",
   "kern.naechste-stufe": "Nächste Stufe",
+  "kern.bewilligung": "Die Rohstoffe gehören dem Staat, in dem sie liegen. Im Preis ist seine Bewilligung für die Mine enthalten.",
   "kern.rohstoffquelle-eroeffnen": "Rohstoffquelle eröffnen · ",
   "kern.nicht-verbessert": "nicht verbessert",
   "kern.streik-ist-wahrscheinlich": "Streik ist wahrscheinlich",

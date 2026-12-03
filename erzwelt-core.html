@@ -291,6 +291,7 @@ svg{display:block}
 .wert small{display:block;color:var(--grau);font-size:var(--f0);font-weight:700;letter-spacing:.02em;text-transform:uppercase}
 .wert b{font-family:"Baloo 2",sans-serif;font-size:var(--f3);font-variant-numeric:tabular-nums;display:block;line-height:1.15;overflow-wrap:anywhere}
 .notiz{background:#fff3d6;border-radius:14px;padding:11px 13px;font-size:var(--f1);font-weight:600;line-height:1.45;margin:11px 0}
+.blatt p.bewilligung,p.bewilligung{font-size:var(--f0);color:#5b6b70;line-height:1.4;margin:6px 2px 10px}
 .notiz.rot{background:#ffe2e0}
 .notiz.gruen{background:#dcf5e8}
 .notiz.blau{background:#dceaf7}
@@ -4084,7 +4085,7 @@ function blattMine(id, teile = {}){
       + (zu ? teile.sperre || `<div class="notiz">${START_MATERIALIEN.includes(def.mat)
             ? textVon("kern.tutorial-mine-schon-da", {p1:(mat.name)})
             : textVon("kern.tutorial-minen-zuerst")}</div>` : "")
-      + textVon("kern.ergiebigkeit-rohstoff-plaetze-ueblicher", {p1:(IK.berg), p2:(def.ergiebigkeit >= 10 ? String(Math.round(def.ergiebigkeit)) : (Math.round(def.ergiebigkeit * 10) / 10).toLocaleString("de-CH")), p3:(IK.person), p4:(def.plaetze), p5:(IK.muenze), p6:(chf(land.lohn)), p7:(IK.gluehbirne), p8:(mat.wofuer), p9:(def.info), p10:(geht?"puls":""), p11:(id), p12:(geht?"":"disabled"), p13:(geht?IK.hacke:""), p14:(zu ? SPERRTEXT : geht ? textVon("kern.rohstoffquelle-eroeffnen") + chf(def.erschliessung) : textVon("didacticshould.zu-wenig-geld") + chf(def.erschliessung))});
+      + textVon("kern.ergiebigkeit-rohstoff-plaetze-ueblicher", {p1:(IK.berg), p2:(def.ergiebigkeit >= 10 ? String(Math.round(def.ergiebigkeit)) : (Math.round(def.ergiebigkeit * 10) / 10).toLocaleString("de-CH")), p3:(IK.person), p4:(def.plaetze), p5:(IK.muenze), p6:(chf(land.lohn)), p7:(IK.gluehbirne), p8:(mat.wofuer), p9:(def.info), p10:(geht?"puls":""), p11:(id), p12:(geht?"":"disabled"), p13:(geht?IK.hacke:""), p14:(zu ? SPERRTEXT : geht ? textVon("kern.rohstoffquelle-eroeffnen") + chf(def.erschliessung) : textVon("didacticshould.zu-wenig-geld") + chf(def.erschliessung)), p15:textVon("kern.bewilligung")});
   }
 
   const st = LOHNSTUFE[m.stufe], zuf = Math.round(m.zufriedenheit);
