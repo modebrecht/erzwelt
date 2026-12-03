@@ -47,7 +47,7 @@
     sommerS:90, winterS:30, winterWarnS:10,
     // Im Winter heizt jede Hütte halb so viel wie das Feuer (Matty: Einfach nicht überfordern);
     // im Frühling wachsen bis 2 leere Lichtungen am Rand wieder zu Wald (der Wald ist sonst endlich: 550–670 Holz)
-    huetteHeizen:.5, jaegerSicht:2, nussNahrung:15, nussS:60,
+    huetteHeizen:.5, jaegerSicht:2, nussNahrung:15, nussS:120,   // Haselnüsse wachsen in 2 Minuten nach
     // Stall: Ziegen und Schafe, .35 Nahrung/s auch im Winter. Verbesserungen: je +50 %.
     // Barren: 5 Bronze → 1 Barren; Händler: 1 Barren → 15 Nahrung; übrige Barren werden beim Zeitsprung
     // zum Hortfund (je CHF 5000, höchstens 20 Barren)
@@ -57,7 +57,7 @@
     // Vorräte: bis stufe().vorrat (+ Speicher, Räucherhaus) ist Nahrung sicher gelagert, der Rest verdirbt –
     // im Sommer schneller als im Winter. Räucherhaus braucht etwas Holz; Salz (Bronzezeit) verdoppelt es.
     // Pfahlbau: Hütte am Wasser, fischt ein wenig ohne Person.
-    speicherPlus:50, raeucherPlus:50, raeucherHolz:.02, verderbSommer:.008, verderbWinter:.002, pfahlFisch:.08,
+    speicherPlus:50, raeucherPlus:50, raeucherHolz:.02, verderbSommer:.008, verderbWinter:.002, pfahlFisch:8 / 120, reuseMax:8,   // Reuse: in 2 Minuten voll
     // Bootssteg mit Einbaum (Vorbild: über 4000 Jahre alter Einbaum aus dem Bodensee): eine Person fischt
     // (.3 Nahrung/s, im Winter die Hälfte); mit dem Einbaum ist Wasser bis 3 Felder vom Steg befahrbar
     stegFisch:.3, stegReichweite:3,
@@ -366,8 +366,9 @@
   }
   const hausBild = (g, amWasser) => g !== "huette" ? g : amWasser && Z().epoche <= 2 ? "pfahlbau" : hausArt();
   const istPfahlbau = i => Z().epoche <= 2 && geb(i) === "huette" && nachbarn(i).some(j => typ(j) === "b");   // Pfahlbauten (Aussehen) bis Ende Bronzezeit
-  // Fischen hört mit den Pfahlbauten nicht auf: jedes Haus am Wasser fischt nebenbei weiter (auch Pfostenhaus, Arbeiterhaus)
+  // Jedes Haus am Wasser hat eine Reuse (alle Zeitalter). Sie füllt sich bis reuseMax, Nahrung gibt es erst beim Leeren.
   const fischtAmWasser = i => geb(i) === "huette" && nachbarn(i).some(j => typ(j) === "b");
+  const reuseStand = i => Math.floor((Z().reuse || {})[i] || 0);
   const vorratSchutz = () => stufe().vorrat + WERTE.speicherPlus * anzahl("speicher") + WERTE.raeucherPlus * anzahl("raeucher") * (hat("salz") ? 2 : 1);
   const naechstesUpg = g => UPG.find(u => u.geb === g && u.ep <= Z().epoche && !hat(u.id) && (!u.nach || hat(u.nach)));
   const leisten = k => Object.entries(k).every(([r, n]) => (Z()[r] || 0) >= n);
@@ -989,7 +990,7 @@
   function brettZeichnen(){
     const z = Z(), err = erreicht(), sicht = heute ? new Set(Array.from({length:N}, (_, k) => k)) : sichtbar(err);
     const schluessel = (heute ? "heute|" : "") + z.typ + JSON.stringify(z.geb) + z.liste.join(",") + "|" + auswahl + "|" + z.epoche + "|" + (wild ? wild.i + wild.art : "")
-      + "|" + [...sicht].length + "|" + (z.kunde ? z.kunde.ziel : "") + "|" + JSON.stringify(z.nuss || {}) + "|" + zeiger().felder.join(",");
+      + "|" + [...sicht].length + "|" + (z.kunde ? z.kunde.ziel : "") + "|" + JSON.stringify(z.nuss || {}) + "|" + zeiger().felder.join(",") + "|" + Object.keys(z.geb).map(k => fischtAmWasser(+k) ? reuseStand(+k) : "").join("");
     if (schluessel === gezeichnet) return;
     gezeichnet = schluessel;
     // Kamera folgt dem Erkundeten: sichtbare Felder plus ein Nebelring, mindestens 5 Felder breit
@@ -1024,6 +1025,7 @@
         if (i === z.nachbar && !g) html += `<use class="sd-geb-bild" data-bild="nachbar" href="#sd-nachbar" x="-28" y="-29" width="56" height="56"/>`;
         if (g) html += `<use class="sd-geb-bild" data-bild="${bild(i)}" href="#sd-${bild(i)}" x="-28" y="-29" width="56" height="56"/>`;
         if (g && !heute && UPG.some(u => u.geb === g && hat(u.id))) html += `<use href="#sd-upg-marke" x="8" y="-20" width="12" height="12"/>`;
+        if (g && !heute && fischtAmWasser(i) && reuseStand(i)) html += `<g class="sd-reuse-marke${reuseStand(i) >= WERTE.reuseMax ? " voll" : ""}" transform="translate(-19 1)"><circle r="8"/><text y="3.5">${reuseStand(i)}</text></g>`;
         if (z.liste.includes(i) || z.arbeit[i]){
           const anteil = Math.min(1, (z.arbeit[i] || 0) / WERTE.arbeit[ty]);
           html += `<circle r="10" fill="#0b3648cc"/><circle class="sd-ring" data-ring="${i}" r="10" fill="none" stroke="#f5b73d" stroke-width="3"
@@ -1280,6 +1282,7 @@
     const id = String(schritte()[aktuellerSchritt()]?.[0] || "");
     if (!/^(wachsen|bronze$|eisen$)/.test(id)) return "";
     if (alle.some(i => sammelbar(i, err) && nussBereit(i))) return t("tipp-nuesse");
+    if (alle.some(i => fischtAmWasser(i) && reuseStand(i) >= WERTE.reuseMax)) return t("tipp-reuse");
     // (Verbesserungen zeigt die Marke am Gebäude; «zu wenig Holz» sagt die rote Zeile – kein Tipp mehr dafür)
     const sicht = sichtbar(err);
     if (!z.kunde && z.nahrung >= stufe().kunde.n + 10 && alle.some(i => amNebelrand(i, sicht))) return t("tipp-kundschafter");
@@ -1340,8 +1343,11 @@
       const proMin = f => Math.max(1, Math.round(WERTE.verbrauch.feuer * stufe().verbrauch * f * 60));
       // Ertrag pro Minute (nur wenn besetzt) und nächste Verbesserung mit Vorher/Nachher
       const e = ertrag(i), proMinute = (extra, sommer) => Math.round(ertrag(i, extra, sommer).n * 60);
-      const ertragMarke = e && p.besetzt.has(i) ? gewinn({[e.art]:proMinute()}, "/min") : fischtAmWasser(i) ? gewinn({nahrung:Math.round(WERTE.pfahlFisch * 60)}, "/min") : "";
-      if (fischtAmWasser(i) && !istPfahlbau(i)) status += `<p class="sd-klein">${t("haus-fischt")}</p>`;
+      const ertragMarke = e && p.besetzt.has(i) ? gewinn({[e.art]:proMinute()}, "/min") : "";
+      if (fischtAmWasser(i)){ const n = reuseStand(i);
+        const rest = Math.ceil((WERTE.reuseMax - ((z.reuse || {})[i] || 0)) / WERTE.pfahlFisch);
+        status += `<div class="sd-faell-zeile"><span class="sd-klein">${t(n >= WERTE.reuseMax ? "reuse-voll" : "reuse-info", {n, max:WERTE.reuseMax, s:rest})}</span>
+          <button type="button" class="sd-knopf" data-sd-tun="reuse-leeren" ${n ? "" : "disabled"}>${t("reuse-leeren")}${n ? " " + gewinn({nahrung:n}) : ""}</button></div>`; }
       const fertig = UPG.filter(u => u.geb === g && hat(u.id));
       const hatText = fertig.length ? `<span class="sd-hat">${fertig.map(u => "✓ " + t("upg." + u.id)).join(" · ")}</span>` : "";
       const u = naechstesUpg(g);
@@ -1588,6 +1594,13 @@
       z.holz -= k; z.geb[auswahl] = "bruecke";
       melden(t("bruecke-gebaut"), "gut"); ton("bauen");
       auswahl = -1; gezeichnet = ""; speichern(); alles(); return;
+    }
+    if (was === "reuse-leeren"){
+      const n = auswahl >= 0 && fischtAmWasser(auswahl) ? reuseStand(auswahl) : 0;
+      if (!n) return;
+      z.nahrung = Math.min(WERTE.max, z.nahrung + n); z.reuse[auswahl] -= n;
+      ertragZeigen(auswahl, n, "nahrung"); stillMelden(t("reuse-geleert", {n}), "gut"); ton("nuesse");
+      gezeichnet = ""; panelStand = ""; speichern(); alles(); return;
     }
     if (was === "nuesse"){
       if (auswahl < 0 || !sammelbar(auswahl, erreicht()) || !nussBereit(auswahl)) return;
@@ -1988,7 +2001,7 @@
     }
     // Häuser am Wasser fischen, Räucherhäuser brauchen Holz
     for (const [k, g] of Object.entries(z.geb)){
-      if (fischtAmWasser(+k)) z.nahrung += WERTE.pfahlFisch * dt;
+      if (fischtAmWasser(+k)){ const r = (z.reuse ||= {}); r[k] = Math.min(WERTE.reuseMax, (r[k] || 0) + WERTE.pfahlFisch * dt); }
       if (g === "raeucher") z.holz = Math.max(0, z.holz - WERTE.raeucherHolz * dt);
     }
     // Verbrauch
@@ -2640,6 +2653,11 @@
     .sd-leute.freude{animation:sdFreude .9s ease-out}
     .sd-einzug{position:fixed;width:max-content;z-index:9001;display:flex;align-items:center;height:16px;padding:0 6px 1px;border-radius:7px;background:#e8f7ee;border:2px solid #2f9e5e;color:#1d5a30;font-weight:800;font-size:calc(11px*var(--fs,1)*var(--sk,1));line-height:1;box-shadow:0 3px 10px #0004;pointer-events:none;white-space:nowrap;opacity:0;transform:translateY(-4px);transition:opacity .25s,transform .25s}
     .sd-einzug.an{opacity:1;transform:none}
+    .sd-reuse-marke circle{fill:#e8f7ee;stroke:#2f9e5e;stroke-width:2}
+    .sd-reuse-marke text{font:900 9px system-ui,sans-serif;text-anchor:middle;fill:#1d5a30}
+    .sd-reuse-marke.voll circle{fill:#2f9e5e;stroke:#fff}
+    .sd-reuse-marke.voll text{fill:#fff}
+    @media (prefers-reduced-motion:no-preference){ .sd-reuse-marke.voll{animation:sdPuls 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center} }
     .sd-einzug::before{content:"";z-index:-1;position:absolute;top:-6px;left:var(--pfeil,50%);width:8px;height:8px;background:#e8f7ee;border:2px solid #2f9e5e;border-right:0;border-bottom:0;transform:rotate(45deg)}
     @keyframes sdFreude{0%{transform:scale(1)}30%{transform:scale(1.18);background:#2f9e5fcc}100%{transform:scale(1)}}
     .sd-panel .sd-wachs-info{color:#1d5a30;font-weight:800}
@@ -3030,7 +3048,7 @@
     const z = Z(), err = erreicht();
     return {err, typ:z.typ, geb:z.geb, sicht:heute ? new Set(Array.from({length:N}, (_, k) => k)) : sichtbar(err), epoche:z.epoche, axt:z.axt || 0, heute, besuch,
       wild, kunde:z.kunde, auswahl, liste:z.liste, arbeit:z.arbeit, winter:istWinter(), leute:z.leute, seed:z.seed, holz:z.holz, holzPlatz:holzPlatz(),
-      sammelbar:i => sammelbar(i, err) && nussBereit(i), kann:i => faellbar(i, err) || baubar(i, err) || minebar(i, err), zeiger:zeiger().felder, nachbar:z.nachbarGefunden && z.epoche < 4 ? z.nachbar : -1, bohnerz:z.bohnerz || [], upg:z.upg || {}, jahr:jahrLaeuft() ? imJahr() / WERTE.sommerS : -1,
+      sammelbar:i => sammelbar(i, err) && nussBereit(i), kann:i => faellbar(i, err) || baubar(i, err) || minebar(i, err), zeiger:zeiger().felder, nachbar:z.nachbarGefunden && z.epoche < 4 ? z.nachbar : -1, reuse:i => fischtAmWasser(i) ? reuseStand(i) / WERTE.reuseMax : -1, bohnerz:z.bohnerz || [], upg:z.upg || {}, jahr:jahrLaeuft() ? imJahr() / WERTE.sommerS : -1,
       ...(() => { const p = personal(); return {besetzt:[...p.besetzt], frei:p.frei}; })()};
   }
   window.__erzweltSiedlung = {version:VERSION, pflanzUhr:() => ({...pflanzUhr}), holzfaellerZiel:i => holzfaellerZiel(i), pflanzOrt:i => pflanzOrt(i), werte:WERTE, nachbarOrt, holzNot:() => ({imWald:holzImWald(), bedarf:holzBedarf(), doppelt:waldDoppelt}), holzPruefen, tonErlaubt:() => !!ebene && !ebene.hidden && !besuch && !pausiert(), meldeLog:() => meldeLog.join(" | "), zustand3d, zeiger:() => zeiger(), bauListe:() => bauListe(), bild:i => bild(i), pfahlbau:i => istPfahlbau(i), START, SP, ZE, pruefen, starten, neu, neueKarte, erreicht:() => erreicht(), personal:() => personal(),

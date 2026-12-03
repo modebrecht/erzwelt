@@ -150,15 +150,19 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
     return {epoche:z.epoche, start:z.start, axt:z.axt, bohnerz:z.bohnerz.length >= 2, schritt:A.aktuellerSchritt(), minen:Object.values(z.geb).some(g => ['mine', 'ofen'].includes(g)),
       pruef:A.pruefen(JSON.parse(JSON.stringify(z))), chips:[...document.querySelectorAll('.sd-metall .sd-wert')].filter(e => !e.hidden).map(e => e.className.split(' ').pop()), eisenFrei:__erzweltGeschichte.erreichbar('eisen')}; });
   assert.deepEqual(start, {epoche:3, start:3, axt:3, bohnerz:true, schritt:'erkunden', minen:false, pruef:true, chips:[], eisenFrei:true});
-  // Eisenzeit: kein Pfahlbau mehr (Aussehen), aber ein Haus am Wasser fischt weiter
+  // Eisenzeit: kein Pfahlbau mehr (Aussehen), aber die Reuse am Haus füllt sich (2 Min.) und bringt erst beim Leeren Nahrung
   const fisch = await ez.evaluate(() => { const z = S.siedlung, A = __erzweltSiedlung, snap = JSON.stringify(z);
-    const i = [...Array(A.N).keys()].find(i => z.typ[i] === 'l' && !z.geb[i] && A.nachbarn(i).some(j => z.typ[j] === 'b'));
-    if (i === undefined) return 'kein Ufer';
-    const mess = () => { z.nahrung = 100; z.verderb = 0; A.schritt(1); return z.nahrung; };
-    const ohne = mess(); z.geb[i] = 'huette'; const mit = mess();
-    const r = {bild:A.bild(i), mehr:mit - ohne > .05};
-    Object.assign(z, JSON.parse(snap)); for (const k of Object.keys(z.geb)) if (!(k in JSON.parse(snap).geb)) delete z.geb[k]; A.schritt(.01); return r; });
-  assert.deepEqual(fisch, {bild:'keltenhaus', mehr:true});
+    // Ufer sicherstellen: freie Lichtung, ein freies Nachbarfeld wird zum Bach
+    const frei = j => !z.geb[j] && j !== A.START;
+    const i = [...Array(A.N).keys()].find(i => frei(i) && z.typ[i] !== 'b' && A.nachbarn(i).some(frei));
+    const t = z.typ.split(''); t[i] = 'l'; if (!A.nachbarn(i).some(j => t[j] === 'b')) t[A.nachbarn(i).find(frei)] = 'b'; z.typ = t.join('');
+    z.geb[i] = 'huette'; z.nahrung = 100; z.verderb = 0;
+    for (let k = 0; k < 130; k++){ z.nahrung = 100; A.schritt(1); }
+    const vorLeeren = z.nahrung, voll = Math.floor(z.reuse[i]);
+    A.feldTippen(i); A.tun('reuse-leeren');
+    const r = {bild:A.bild(i), voll, passiv:vorLeeren <= 100.01, geleert:z.nahrung - vorLeeren, leer:Math.floor(z.reuse[i])};
+    A.tun('abwaehlen'); const alt = JSON.parse(snap); for (const k of Object.keys(z)) if (!(k in alt)) delete z[k]; Object.assign(z, alt); A.schritt(.01); return r; });
+  assert.deepEqual(fisch, {bild:'keltenhaus', voll:8, passiv:true, geleert:8, leer:0});
   const schritte = [];
   const merke = () => ez.evaluate(() => __erzweltSiedlung.aktuellerSchritt());
   // 1 Erkunden: Pfeil zeigt auf den Nebelrand Richtung Bohnerz, Kundschafter deckt es auf
