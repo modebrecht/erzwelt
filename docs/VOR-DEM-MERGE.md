@@ -10,7 +10,7 @@ Wichtig: Vercel baut nur `main` – nach dem Merge ist alles sofort live auf erz
 - Alle Modelle überarbeitet: Leute, Tiere, Gebäude, Wald, Boden, Winter, Bronzezeit-Gebäude
 - Aufgabenketten didaktisch geprüft: ein neues Element pro Aufgabe, Fehler «Aufgabe springt zurück» behoben
 - Codes statt Startwahl (BZ7KQ Bronzezeit, GW4XR Gegenwart), Lehrer-Info mit LP21-Bezügen
-- Gegenwart mit Nebel, Schiff statt unsichtbarer Expedition, Hochseefrachter
+- Gegenwart mit Nebel, Schiff statt unsichtbarer Expedition (Hochseefrachter am 3.12. wieder gestrichen: Reise kostet nur nach Entfernung)
 - Tests lokal grün: gameplay, spielstaende, siedlung, siedlung-modi, dorf-3d, audio, lernfeedback,
   wissen-team, transport-spieltempo, geldhelfer, produktentwicklung (+ Simulation), intro-entdeckungen
 
