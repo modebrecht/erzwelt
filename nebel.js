@@ -117,6 +117,21 @@
     chipsZeichnen(); schiffZeichnen();
   }
 
+  /* ---------- In den Nebel tippen: Reise zu diesem Kontinent anbieten ----------
+     Wie die Pins: nur ein Tippen, kein Ziehen der Karte (Weg unter 8 px) */
+  let tippStart = null;
+  document.addEventListener("pointerdown", e => { tippStart = e.target.closest?.("#welt") ? [e.clientX, e.clientY] : null; }, true);
+  document.addEventListener("click", e => {
+    const welt = document.getElementById("welt");
+    if (!aktiv() || !welt || !tippStart || Math.hypot(e.clientX - tippStart[0], e.clientY - tippStart[1]) > 8) return;
+    if (!e.target.closest?.("#welt") || e.target.closest("button, .pin, a, input")) return;
+    const r = welt.getBoundingClientRect(), x = (e.clientX - r.left) / (r.width / KARTE_B), y = (e.clientY - r.top) / (r.height / KARTE_H);
+    if (!imNebel(x, y)) return;
+    const n = region(...lonLat(x, y));
+    if (offenRegion(n)) return;
+    e.stopPropagation(); fragen(n);
+  });
+
   /* ---------- Expeditions-Knöpfe auf der Karte ---------- */
   function chipsZeichnen(){
     const welt = document.getElementById("welt");
@@ -151,7 +166,7 @@
     asien:[...UEBER_KANAL, ...NACH_SUEZ, [88, 6], [96, 6], [101.5, 2.5], [103.8, 1.3]],
     australien:[...UEBER_KANAL, ...NACH_SUEZ, [95, -2], [105, -12], [112, -22], [115.7, -32]]
   };
-  const SICHT_R = 42;   // so weit sieht das Schiff an die Küste (Karten-Einheiten)
+  const SICHT_R = 56;   // so weit sieht das Schiff an die Küste (Karten-Einheiten)
   const routeXY = n => ROUTEN[n].map(p => punkt(...p));
   function aufRoute(n, f){
     const p = routeXY(n), l = [0];
@@ -190,7 +205,6 @@
     schiff.style.transitionDuration = Math.round(tagMs() * .95) + "ms";
     schiff.style.left = q.x.toFixed(1) + "px"; schiff.style.top = q.y.toFixed(1) + "px";
     schiff.classList.toggle("links", q.links);
-    schiff.classList.toggle("hochsee", brauchtHochsee(u.region));
     if (ebene){
       let g = route;
       if (!g){ g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.setAttribute("class", "nb-route"); ebene.append(g); }
@@ -201,12 +215,10 @@
 
   /* ---------- Expedition starten ---------- */
   let fenster = null;
-  /* Hochseefrachter: Der Küstenfrachter schafft nur die Fahrt der Küste entlang nach Afrika. Über den
-     Ozean (Amerika, Australien) und den langen Weg über Suez nach Asien braucht es einmal einen Hochseefrachter. */
-  const HOCHSEE_KOSTEN = 100000;
-  const brauchtHochsee = n => n !== "afrika" && n !== "europa";
-  const fehltHochsee = n => brauchtHochsee(n) && !S.nebel.hochsee;
-  const reiseKosten = n => REGIONEN[n].kosten + (fehltHochsee(n) ? HOCHSEE_KOSTEN : 0);
+  /* Reisekosten nur nach Entfernung (REGIONEN.kosten, .tage). Den Hochseefrachter als Zusatzkauf gibt es
+     nicht mehr (3.12.2026): er verwirrte («220'000») und brachte fürs Lernziel nichts. S.nebel.hochsee aus
+     alten Spielständen wird noch angenommen, aber nicht mehr gebraucht. */
+  const reiseKosten = n => REGIONEN[n].kosten;
   function fragen(n){
     if (!aktiv() || offenRegion(n)) return;
     const u = S.nebel.unterwegs, r = REGIONEN[n];
@@ -220,11 +232,11 @@
         if (b && b.dataset.nb === "los"){ starten(b.dataset.region); fenster.hidden = true; fensterKlasse?.(); }
       });
     }
-    const kosten = reiseKosten(n), zuWenig = S.kasse < kosten, kauf = fehltHochsee(n);
+    const kosten = reiseKosten(n), zuWenig = S.kasse < kosten;
     fenster.innerHTML = `<div class="tafel"><button type="button" class="xzu" data-nb="zu" aria-label="${textVon("html.aria.schliessen")}">${typeof IK !== "undefined" ? IK.x : "×"}</button>
-      <h2>${t("titel", {region:t("region." + n)})}</h2><p>${t("text." + n)}</p><p class="nb-sicht">${t("sicht." + n)}</p>${kauf ? `<p class="nb-hochsee">${t("hochsee-info", {kosten:chf(HOCHSEE_KOSTEN)})}</p>` : ""}
+      <h2>${t("titel", {region:t("region." + n)})}</h2><p>${t("text." + n)}</p><p class="nb-sicht">${t("sicht." + n)}</p>
       ${u ? `<p class="nb-hinweis">${t("schon-unterwegs", {region:t("region." + u.region), tage:u.rest})}</p>`
-        : `<button type="button" class="nb-los" data-nb="los" data-region="${n}" ${zuWenig ? "disabled" : ""}>${t(kauf ? "starten-hochsee" : "starten", {kosten:geldMarke(kosten), tage:r.tage})}</button>
+        : `<button type="button" class="nb-los" data-nb="los" data-region="${n}" ${zuWenig ? "disabled" : ""}>${t("starten", {kosten:geldMarke(kosten), tage:r.tage})}</button>
            ${zuWenig ? `<p class="nb-hinweis">${t("zu-wenig-geld")}</p>` : ""}`}</div>`;
     fenster.hidden = false; fensterKlasse?.();
   }
@@ -232,7 +244,6 @@
     if (!aktiv() || offenRegion(n) || S.nebel.unterwegs) return;
     const r = REGIONEN[n], kosten = reiseKosten(n);
     if (S.kasse < kosten) return;
-    if (fehltHochsee(n)){ S.nebel.hochsee = true; notiz(t("hochsee-gekauft"), "geld"); }
     S.kasse -= kosten; S.ausgegeben += kosten;
     S.nebel.unterwegs = {region:n, rest:r.tage, dauer:r.tage};
     kuesteSehen(n, 0);
@@ -305,12 +316,12 @@
   /* ---------- Expeditions-Aufgabe vor dem Tutorial ---------- */
   let karte = null, missionStand = "";
   const startFehlt = () => fehlend(typeof START_PRODUKT !== "undefined" ? START_PRODUKT : "kabel");
-  // Empfohlenes erstes Ziel: der nächste Kontinent, den das Schiff ohne Hochseefrachter erreicht und der etwas
+  // Empfohlenes erstes Ziel: der günstigste (nächste) Kontinent, der etwas
   // vom Fehlenden hat (beim Start Afrika). Gold markiert wie in der Bauliste; die Wahl bleibt frei.
   function empfohlen(){
     if (!aktiv() || S.nebel.unterwegs || S.nebel.offen.length !== 1) return null;
     const fehlt = startFehlt();
-    return NAMEN.filter(n => !offenRegion(n) && !fehltHochsee(n) && fehlt.some(x => x.regionen.includes(n)))
+    return NAMEN.filter(n => !offenRegion(n) && fehlt.some(x => x.regionen.includes(n)))
       .sort((a, b) => reiseKosten(a) - reiseKosten(b))[0] || null;
   }
   function missionZeichnen(){
@@ -337,7 +348,7 @@
     karte.innerHTML = `<small>${t("mission-art")}</small><b>${erste ? t("mission-titel") : t("mission-titel-mehr")}</b><p>${erste ? t("mission-text") : t("mission-fehlt", {liste:fehlt.map(x => MATERIAL[x.k]?.name || x.k).join(", ")})}</p>` + (u
       ? `<p class="nb-unterwegs">${t("unterwegs", {region:t("region." + u.region), tage:u.rest})}</p><div class="nb-balken"><i style="width:${Math.round((1 - u.rest / u.dauer) * 100)}%"></i></div>`
       : `<div class="nb-ziele">${ziele.map(z => { const r = REGIONEN[z.n], tipp = z.n === empfohlen();
-          return `<button type="button" class="nb-ziel${tipp ? " empfohlen" : ""}" data-nb-ziel="${z.n}" ${S.kasse < reiseKosten(z.n) ? "disabled" : ""}><b>${t("region." + z.n)}${tipp ? ` <em>${t("ziel-empfohlen")}</em>` : ""}</b><span>${t("ziel-hat", {liste:z.hat.join(", ")})}</span><small>${t(fehltHochsee(z.n) ? "ziel-reise-hochsee" : "ziel-reise", {tage:r.tage, kosten:geldMarke(reiseKosten(z.n))})}</small></button>`; }).join("")}</div>`);
+          return `<button type="button" class="nb-ziel${tipp ? " empfohlen" : ""}" data-nb-ziel="${z.n}" ${S.kasse < reiseKosten(z.n) ? "disabled" : ""}><b>${t("region." + z.n)}${tipp ? ` <em>${t("ziel-empfohlen")}</em>` : ""}</b><span>${t("ziel-hat", {liste:z.hat.join(", ")})}</span><small>${t("ziel-reise", {tage:r.tage, kosten:geldMarke(reiseKosten(z.n))})}</small></button>`; }).join("")}</div>`);
   }
 
   /* ---------- Weitere Kontinente: Hinweis und Katalog ---------- */
@@ -449,8 +460,6 @@
     .nb-schiff{position:absolute;z-index:7;width:44px;height:26px;margin:-13px 0 0 -22px;transform:scale(var(--nb-s,1));transition-property:left,top;transition-timing-function:linear;pointer-events:none;filter:drop-shadow(0 2px 3px #0007)}
     .nb-schiff svg{display:block;width:100%;height:100%;animation:nbSchaukeln 1.6s ease-in-out infinite}
     .nb-schiff.links svg{scale:-1 1}
-    .nb-schiff.hochsee{width:58px;height:32px;margin:-16px 0 0 -29px}
-    .nb-hochsee{margin:6px 0;padding:7px 10px;border-radius:10px;background:#fff6dc;border:1.5px solid #f5b73d;color:#3d2a00;font-weight:700;font-size:var(--f0,13px);line-height:1.4}
     .nb-schiff .nb-welle{position:absolute;left:-6px;right:-6px;bottom:-3px;height:5px;border-radius:50%;background:#ffffffaa;filter:blur(1.5px)}
     @keyframes nbSchaukeln{50%{transform:translateY(-1.5px) rotate(-2deg)}}
     @media(prefers-reduced-motion:reduce){.nb-schiff svg{animation:none}.nb-schiff{transition:none}}

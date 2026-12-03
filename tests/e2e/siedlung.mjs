@@ -428,15 +428,21 @@ assert.equal(await page.evaluate(() => __erzweltNebel.pruefen(JSON.parse(JSON.st
 for (let i = 0; i < 2; i++) await page.evaluate(() => window.__erzweltTagTeile.nebel());
 assert.deepEqual(await page.evaluate(() => [S.nebel.offen, S.nebel.unterwegs, !!document.querySelector('#welt > .nb-schiff')]), [['europa', 'afrika'], null, false]);
 assert.equal(await page.evaluate(() => __erzweltNebel.pruefen({offen:['europa'], gesehen:[-1]})), false);
-// Hochseefrachter: Afrika geht mit dem Küstenfrachter; über den Ozean braucht es einmal den Hochseefrachter (CHF 100'000)
-assert.deepEqual(await page.evaluate(() => [__erzweltNebel.reiseKosten('afrika'), __erzweltNebel.reiseKosten('suedamerika')]), [50000, 220000]);
-await page.evaluate(() => { S.kasse = 1000000; __erzweltNebel.fragen('suedamerika'); });
-assert.match(await page.locator('.expedition-fenster .nb-hochsee').textContent(), /Hochseefrachter/);
+// Reisekosten nur nach Entfernung (kein Hochseefrachter mehr); in die Wolken tippen bietet die Reise dorthin an
+assert.deepEqual(await page.evaluate(() => [__erzweltNebel.reiseKosten('afrika'), __erzweltNebel.reiseKosten('suedamerika')]), [50000, 120000]);
+await page.evaluate(() => { S.kasse = 1000000; document.querySelector('.expedition-fenster').hidden = true; if (offenesBlatt) blattZu(); if (offeneLupe) lupeZu?.(); seiteWechseln?.('karte'); });
+await page.waitForTimeout(400);
+await page.evaluate(() => { const [lon, lat] = [-58, -30]; ansicht.z = 1; ansicht.x = sicht.clientWidth / 2 - (lon + 180) / 360 * KARTE_B; ansicht.y = sicht.clientHeight / 2 - (78 - lat) / 138 * KARTE_H; ansichtAnwenden(); });
+await page.waitForTimeout(700);
+const sa = await page.evaluate(() => { const q = document.getElementById('welt').getBoundingClientRect(), [lon, lat] = [-58, -30];
+  return [q.left + (lon + 180) / 360 * q.width, q.top + (78 - lat) / 138 * q.height]; });
+await page.mouse.click(sa[0], sa[1]);
+assert.match(await page.locator('.expedition-fenster:not([hidden]) h2').textContent(), /Südamerika/);
 const kasseH = await page.evaluate(() => S.kasse);
 await page.locator('.expedition-fenster [data-nb="los"]').click();
-assert.deepEqual(await page.evaluate(k => [S.nebel.hochsee, k - S.kasse, __erzweltNebel.reiseKosten('asien')], kasseH), [true, 220000, 120000]);
+assert.deepEqual(await page.evaluate(k => [k - S.kasse, S.nebel.unterwegs?.region], kasseH), [120000, 'suedamerika']);
 assert.equal(await page.evaluate(() => __erzweltNebel.pruefen({offen:['europa'], hochsee:'ja'})), false);
-await page.evaluate(() => { S.nebel.unterwegs = null; S.nebel.hochsee = false; __erzweltNebel.zeichnen(); });
+await page.evaluate(() => { S.nebel.unterwegs = null; __erzweltNebel.zeichnen(); });
 // Kapitel der Gegenwart hängen an Expeditionen: Goldküste nach Afrika, Potosí erst nach Südamerika
 const kapReg = await page.evaluate(() => { const G = __erzweltGeschichte; S.geschichte.gold = 1;
   const r = {kueste:G.erreichbar('goldkueste')}; S.geschichte.goldkueste = 1;
