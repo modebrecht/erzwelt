@@ -119,7 +119,7 @@ assert.match(await page.locator('#lupe .gs-denk .quiz-rueckmeldung').textContent
 const kasse2 = await page.evaluate(() => S.kasse);
 await page.locator('#lupe [data-gs-denk="kongo"][data-wahl="a"]').click();
 assert.deepEqual(await page.evaluate(k => [S.geschichte2.kongo, S.kasse - k], kasse2), [2, 0], 'Später richtig: kein Bonus');
-assert.match(await page.locator('#lupe .gs-denk').textContent(), /Richtig!/);
+assert.match(await page.locator('#lupe .gs-denk').textContent(), /Richtig\./);
 await page.locator('#lupe .xzu').click();
 await page.evaluate(() => __erzweltGeschichte.kapitelZeigen('potosi'));
 const kasse3 = await page.evaluate(() => S.kasse);
@@ -388,7 +388,7 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
     return {titel, rind:!!z.upg.rind, muehle:!!z.upg.muehle, holz1, holz2, wartet:/noch \d+ s/.test(document.querySelector('.sd-panel').textContent), log:A.meldeLog(), pruef:A.pruefen(JSON.parse(JSON.stringify(z))), stoert:Object.keys(z).filter(k => { const c = JSON.parse(JSON.stringify(z)); c[k] = undefined; delete c[k]; return A.pruefen(c); }).join()}; });
   assert.deepEqual([r.titel, r.rind, r.muehle, r.wartet, r.pruef], ['Nachbardorf', true, true, true, true], JSON.stringify({...r, log:''}).slice(0, 600));
   assert.ok(r.holz1 >= 23 && r.holz1 <= 25 && r.holz2 <= r.holz1, 'Brennholz einmal, dann Wartezeit (das Feuer brennt weiter): ' + r.holz1 + '/' + r.holz2);
-  assert.match(r.log, /Nachbardorf!/);
+  assert.match(r.log, /Nachbardorf\./);
   await nd.close();
 }
 

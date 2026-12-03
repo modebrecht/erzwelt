@@ -4632,7 +4632,7 @@ document.addEventListener("click", e => {
       funkenAn(t, ["#6fb8e0","#f5b73d","#fff","#2fbe7e"], 26);
       break; }
     case "entlassen":
-      if (freieArbeiter() >= 5){ S.arbeiterGesamt -= 5; notiz("5 Leute entlassen.", "warn"); } break;
+      if (freieArbeiter() >= 5){ S.arbeiterGesamt -= 5; notiz(textVon("kern.leute-entlassen", {n:5}), "warn"); } break;
     case "handverkauf": {
       if (S.handverkaufTag === S.tag) return;
       const erg = wareVerkaufen(1e9);

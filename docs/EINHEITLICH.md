@@ -54,7 +54,7 @@ Erledigt: `geldMarke(n, art, nach)` in `erzwelt-core.html` (Münze «Fr», rot =
 ## Sprache (offen)
 
 Viele Texte klingen nach KI: Gedankenstrich-Anhängsel («Brücke gebaut! Jetzt kommst du über den Bach.», «X – Y»), Ausrufezeichen, «Los geht’s», «doch nicht …».
-Stand: 1825 Texte, davon 205 mit « – », 26 mit «!».
+Stand 3.12.2026: 2198 Texte, davon noch 84 mit « – » (alle `siedlung.*`), 5 mit «!» (nur echte Erfolge: «Geschafft!», «Dein erstes …!»).
 
 Regeln:
 - Knöpfe: ein Verb, höchstens zwei Wörter («Fällen», «Abbrechen», «Bauen», «Weiter»).
@@ -64,7 +64,8 @@ Regeln:
 - Kein «Wirklich …?», «doch nicht …», «Los geht’s», «Schau mal».
 - Sek-B-Niveau: kurze Hauptsätze, bekannte Wörter.
 
-- [ ] Alle Knopf-Texte durchgehen (`*-knopf`, `*-los`, `*-weiter`, `abbauen*`)
-- [ ] Siedlungs-Meldungen und Status (`siedlung.*`) ohne Gedankenstrich
-- [ ] Hauptspiel-Meldungen (`kern.*`, `kurztexte.*`, `geldhelfer.*`)
+- [x] Knopf-Texte `*-los` («Starten», «Zur Eisenzeit»), `abbauen-frage` («Abbauen bestätigen»), «!» und «Los geht’s» raus
+- [ ] Restliche Knopf-Texte (`*-knopf`, `*-weiter`) auf «ein Verb, höchstens zwei Wörter» prüfen
+- [ ] Siedlungs-Meldungen und Status (`siedlung.*`) ohne Gedankenstrich (84 offen)
+- [x] Hauptspiel-Meldungen (`kern.*`, `kurztexte.*`, `geldhelfer.*`, Ereignisse, Orte, Geschichte, Expedition): 128 Texte ohne « – », Ereignisse als «<b>Titel</b>: Satz.»
 - [ ] Wissens- und Fragetexte nur dort, wo es holpert (sachlich ok lassen)

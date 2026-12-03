@@ -75,7 +75,7 @@ await page.evaluate(() => window.__erzweltAudio.element().dispatchEvent(new Even
 await page.waitForFunction(() => /stein-dorf-/.test(window.__erzweltAudio.zustand().quelle || '') && window.__erzweltAudio.zustand().laeuft, null, {timeout:8000});
 assert.equal(await page.locator('[data-musik-wahl="stein-dorf"]').getAttribute('aria-checked'), 'true', 'Auswahl zieht mit');
 assert.equal((await opt()).musikLied, 'stein-dorf', 'aktuelles Lied wird gespeichert');
-await page.waitForFunction(() => /Dorf läuft – danach kommt Ötzi/.test(document.querySelector('.musik-status').textContent), null, {timeout:8000});   // erst «wird geladen …», dann «läuft»
+await page.waitForFunction(() => /Dorf läuft, danach kommt Ötzi/.test(document.querySelector('.musik-status').textContent), null, {timeout:8000});   // erst «wird geladen …», dann «läuft»
 // «Ein Lied wiederholen»
 await page.locator('#r-musikFolge').fill('1');
 assert.equal(await page.evaluate(() => window.__erzweltAudio.element().loop), true, 'Lied wiederholt sich');

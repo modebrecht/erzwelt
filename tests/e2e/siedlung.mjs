@@ -142,7 +142,7 @@ assert.equal(winter.vorLager, false, 'Vor der Aufgabe «Holzlager» läuft noch 
 assert.equal(winter.winter, true);
 assert.equal(winter.feuer, winter.erwartet, 'Einfach: Feuer 1,5× und jede Hütte heizt halb so viel mit');
 assert.ok(winter.huetten >= 1);
-assert.match(winter.anzeige, /Winter!.*Holz pro Minute/);
+assert.match(winter.anzeige, /Winter\. .*Holz pro Minute/);
 // Winterkarte: einmal vor dem ersten Winter, Spiel steht, «Weiter» erst nach «Verstanden»
 const wk = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung, j = z.jahr; delete z.winterOk; z.jahr = 79.9; A.schritt(.2);
   const k = document.querySelector('.sd-winterkarte'), r = {da:!k.hidden, aus:k.querySelector('button').disabled};
