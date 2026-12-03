@@ -809,7 +809,7 @@ const TEXTE_DE = Object.freeze({
       <button class="cta riesig {p2}" data-tun="handverkauf" {p3}>{p4}{p5}</button>
       <div class="notiz">Selbst verkaufen: einmal pro Tag. Das Verkaufsteam verkauft jeden Tag.</div>
       <h3 style="margin-top:14px">Dein Verkaufsteam</h3><div class="ort">{p6} Personen frei · Lohn {p7} pro Person und Monat</div>
-      <div class="crewzeile"><button data-tun="vcrew" data-n="-5" {p8}>−5</button><button data-tun="vcrew" data-n="-1" {p9}>−</button><div class="zahl"><b>{p10}</b><small>Verkauf</small></div><button data-tun="vcrew" data-n="1" {p11}>+</button><button data-tun="vcrew" data-n="5" {p12}>+5</button></div>
+      {crew}
       <div class="zeile"><span>Verkaufskapazität</span><b>{p13} Stück/Tag</b></div><div class="zeile"><span>Lohnkosten</span><b>{p14}/Mt.</b></div>
       {p15}
     </div>
@@ -1156,11 +1156,10 @@ const TEXTE_DE = Object.freeze({
       {p4}
     </div>`,
   "logikfixes.herkunft-geprueft-von-rohstoffquellen": `<b>{p1}</b>: Herkunft geprüft · {p2} von {p3} Rohstoffquellen haben einen Nachweis.`,
-  "logikfixes.ziel-gesamtgewinn": `Ziel {p1} · Gesamtgewinn`,
-  "logikfixes.davon-investitionen-laufendes-geschaeft": `$1
+  "logikfixes.davon-investitionen-laufendes-geschaeft": `Gesamtgewinn seit Start {p0}</div>
       <div class="zeile" style="margin-top:8px"><span>Davon Investitionen</span><b>{p1}</b></div>
       <div class="zeile"><span>Laufendes Geschäft</span><b style="color:{p2}">{p3}</b></div>
-      <div class="ort">Investitionen: Standorte, Ausbau, Leute, Verbesserungen. Sie lohnen sich erst über Verkäufe.</div>`,
+      <div class="ort">Investitionen sind dein Aufbau: Standorte, Ausbau, Leute, Verbesserungen. Sie zahlen sich über das laufende Geschäft zurück.</div>`,
   "logikfixes.investiert-zaehlt-nicht": `nur laufendes Geschäft</div>
       <div class="zeile" style="margin-top:8px"><span>Investiert (zählt nicht fürs Ziel)</span><b>{p2}</b></div>
       <div class="zeile"><span>Gesamt mit Investitionen</span><b>{p3}</b></div>
@@ -1330,9 +1329,8 @@ const TEXTE_DE = Object.freeze({
   "einfuehrung.das-verkaufsteam-verkauft-jeden": "Das Verkaufsteam verkauft jeden Tag. Du musst nicht mehr selbst verkaufen.",
   "einfuehrung.hier-noch-nicht-in": `Hier noch nicht. In der Einführung ist jetzt <b>{p1}</b> dran.`,
   "einfuehrung.hier-noch-nicht-folge": "Hier noch nicht. Folge Schritt für Schritt der Aufgabe. Danach sind alle Orte offen.",
-  "einfuehrung.noch-nicht-dran": `<button class="cta" data-tun="{p1}"{p2} disabled>Noch nicht dran</button>`,
-  "einfuehrung.stelle-mehr-personen-ein": ">Stelle mehr Personen ein</h3>",
-  "einfuehrung.dein-personal-in-der": ">Dein Personal in der Einführung</h3>",
+  "einfuehrung.team-titel": "Dein Personal in der Einführung",
+  "einfuehrung.zu-ort": "Zu {ort}",
   "einfuehrung.eingestellt-wird-an-der": `<div class="einfuehrung-bedarf">
         <b>Eingestellt wird an der Station</b>
         <small>Öffne eine Rohstoffquelle, Raffinerie oder Fabrik und schieb dort den Regler. Fehlende Leute werden dabei eingestellt. Du siehst, was das jeden Monat an Lohn kostet.</small>
@@ -1360,13 +1358,8 @@ const TEXTE_DE = Object.freeze({
       {p3}
     </div>`,
   "zielpositiv.etappengewinn-mit-investitionen": "<span>Etappengewinn <small class=\"ziel-klein\">mit Investitionen</small></span>",
-  "zielpositiv.investitionen-standorte-ausbau-leute": "Investitionen: Standorte, Ausbau, Leute, Verbesserungen. Sie lohnen sich erst über Verkäufe.",
-  "zielpositiv.investitionen-sind-dein-aufbau": "Investitionen sind dein Aufbau: Standorte, Ausbau, Leute, Verbesserungen. Sie zahlen sich über das laufende Geschäft zurück.",
 
   /* ---------- stil.js ---------- */
-  "stil.personen-einstellen": "$1 Personen einstellen",
-  "stil.selbst-verkaufen": "Selbst verkaufen",
-  "stil.verdoppeln": "Verdoppeln · ",
 
   /* ---------- karteninfo.js ---------- */
   "karteninfo.kartennamen-strg-halten-oder": "Kartennamen (Strg halten oder einschalten)",
@@ -1681,7 +1674,7 @@ const TEXTE_DE = Object.freeze({
   "kern.fertige-produkte-muessen-verkauft-2": "Fertige Produkte müssen verkauft werden. Geh in den Markt und drück auf «Selbst verkaufen».",
   "kern.stell-verkaeufer-an": "Stell Verkäufer an",
   "kern.jeden-tag-selbst-verkaufen": "Jeden Tag selbst verkaufen ist mühsam. Verkäuferinnen erledigen das für dich, gegen Lohn. Schick mindestens 2 Leute in den Verkauf. Ist niemand frei, stell zuerst im Team neue an.",
-  "kern.im-tutorial-gesperrt": "Im Tutorial gesperrt",
+  "kern.im-tutorial-gesperrt": "Noch nicht dran",
   "kern.erledigt": "Erledigt: ",
   "kern.tutorial-geschafft-alle-standorte": "Tutorial geschafft. Alle Standorte, alle Produkte und der Ausbau von Minen und Raffinerien sind jetzt offen.",
   "kern.team": `<button class="orb" role="tab" data-seite="team" aria-selected="{p1}" aria-label="Team: Personal einstellen">
@@ -1701,7 +1694,7 @@ const TEXTE_DE = Object.freeze({
     {p9}
     <div class="notiz">Jede Stufe +5 %, jede 10. Stufe verdoppelt.</div>
   </div>`,
-  "kern.rohstoffquelle": `<div class="titelzeile">{p1}
+  "kern.rohstoffquelle": `<div class="titelzeile{gebKlasse}">{geb}{p1}
     <div><h2>{p2}</h2><div class="ort">{p3} · Rohstoffquelle</div></div></div>`,
   "kern.ergiebigkeit-rohstoff-plaetze-ueblicher": `<div class="werte">
         <div class="wert"><span class="wi">{p1}</span><span class="wt"><small>Förderung pro Person</small><b>≈ {p2} pro Tag</b></span></div>
@@ -1727,14 +1720,7 @@ const TEXTE_DE = Object.freeze({
       <h3>Belegschaft</h3>
       <div class="ort">{p5} von {p6} Plätzen · {p7} Personen frei im Team</div>
       <div style="display:flex;justify-content:center">{p8}</div>
-      <div class="crewzeile">
-        <button data-tun="crew" data-id="{p9}" data-n="-10" {p10}>−10</button>
-        <button data-tun="crew" data-id="{p11}" data-n="-1" {p12}>−</button>
-        <div class="zahl"><b>{p13}</b><small>von {p14}</small></div>
-        <button data-tun="crew" data-id="{p15}" data-n="1" {p16}>+</button>
-        <button data-tun="crew" data-id="{p17}" data-n="10" {p18}>+10</button>
-      </div>
-      <div class="leiste"><i style="width:{p19}%;background:#6fb8e0"></i></div>
+      {crew}
     </div>
 
     {p20}
@@ -1749,7 +1735,7 @@ const TEXTE_DE = Object.freeze({
 
     {p25}
 
-    <div class="karte zufriedenheitskarte">
+    {nachweis}<div class="karte zufriedenheitskarte">
       <h3>Zufriedenheit</h3>
       <div style="display:flex;align-items:center;gap:14px">
         <div style="width:64px;flex:none">{p26}</div>
@@ -1762,7 +1748,7 @@ const TEXTE_DE = Object.freeze({
 
     <div class="notiz">{p31}</div>
     {p32}`,
-  "kern.raffinerie": `<div class="titelzeile">{p1}
+  "kern.raffinerie": `<div class="titelzeile{gebKlasse}">{geb}{p1}
     <div><h2>{p2}</h2><div class="ort">{p3} · Raffinerie</div></div></div>`,
   "kern.kapazitaet-tag-plaetze-lohn": `<div class="werte">
         <div class="wert"><span class="wi">{p1}</span><span class="wt"><small>Verarbeitet bis zu</small><b>{p2}</b><small class="einheit">Rohstoff pro Tag, voll besetzt</small></span></div>
@@ -1783,19 +1769,12 @@ const TEXTE_DE = Object.freeze({
     <div class="karte">
       <h3>Belegschaft</h3>
       <div class="ort">{p6} Personen frei im Team</div>
-      <div class="crewzeile">
-        <button data-tun="rcrew" data-id="{p7}" data-n="-5" {p8}>−5</button>
-        <button data-tun="rcrew" data-id="{p9}" data-n="-1" {p10}>−</button>
-        <div class="zahl"><b>{p11}</b><small>von {p12}</small></div>
-        <button data-tun="rcrew" data-id="{p13}" data-n="1" {p14}>+</button>
-        <button data-tun="rcrew" data-id="{p15}" data-n="5" {p16}>+5</button>
-      </div>
-      <div class="leiste"><i style="width:{p17}%;background:#5b8f7a"></i></div>
+      {crew}
     </div>
     {p18}
     <div class="notiz">Aus 1 Einheit Rohstoff wird je nach Material unterschiedlich viel nutzbares Material. Der Rest ist Abraum: Gestein und Abfall.</div>
     <div class="notiz blau">{p19}</div>`,
-  "kern.fabrikstandort-lohn-monat": `<div class="titelzeile">{p1}
+  "kern.fabrikstandort-lohn-monat": `<div class="titelzeile{gebKlasse}">{geb}{p1}
     <div><h2>{p2}</h2><div class="ort">{p3}Fabrikstandort · Lohn {p4} pro Person und Monat</div></div></div>
     {p5}`,
   "kern.im-bau-noch-tage": `<div class="karte"><h3>{p1}</h3>
@@ -1807,13 +1786,7 @@ const TEXTE_DE = Object.freeze({
       {p4}
       <div class="ort" style="margin-top:7px">Rezept: Material pro Stück</div>
       <div class="stueck">{p5}</div>
-      <div class="crewzeile">
-        <button data-tun="fcrew" data-i="{p6}" data-n="-5" {p7}>−5</button>
-        <button data-tun="fcrew" data-i="{p8}" data-n="-1" {p9}>−</button>
-        <div class="zahl"><b>{p10}</b><small>von {p11}</small></div>
-        <button data-tun="fcrew" data-i="{p12}" data-n="1" {p13}>+</button>
-        <button data-tun="fcrew" data-i="{p14}" data-n="5" {p15}>+5</button>
-      </div>
+      {crew}
       <div class="zeile"><span>Produktion heute</span><b>{p16} Stück</b></div>
       <div class="zeile"><span>Lager</span><b>{p17} Stück</b></div>
       {p18}</div>`,
@@ -1832,11 +1805,9 @@ const TEXTE_DE = Object.freeze({
 
     <div class="karte" style="text-align:center;background:linear-gradient(#fffdf6,#fdf3dd)">
       <div style="display:flex;justify-content:center"><div style="width:min(300px,80%)">{p1}</div></div>
-      <h3 style="font-size:var(--f4);margin-top:6px">Stelle mehr Personen ein</h3>
+      <h3 style="font-size:var(--f4);margin-top:6px">{titel}</h3>
       <div class="ort">Ohne Personal fördert keine Rohstoffquelle und läuft keine Fabrik</div>
-      {p2}
-      <button class="cta riesig {p3}" data-tun="anstellen" {p4}>
-        {p5}{p6}</button>
+      {anstellen}
       <button class="cta still" data-tun="entlassen" {p7}>−5 entlassen · nur freie Leute</button>
     </div>
 
@@ -1858,16 +1829,16 @@ const TEXTE_DE = Object.freeze({
       <div class="zeile team-ausgaben-summe"><strong>Gesamtausgaben pro Monat</strong><b id="team-gesamtausgaben">{p21}</b></div>
     </div>
     {p22}`,
-  "kern.ziel-etappe-alle-tage": `<h1>Ziel · Etappe {p1}</h1><div class="unter">Alle {p2} Tage Abrechnung, danach geht es weiter</div>
+  "kern.ziel-etappe-alle-tage": `<h1>Ziel · Etappe {p1}</h1><div class="unter">Alle {p2} Tage Abrechnung, danach geht es weiter</div>{held}
     <div class="karte" style="background:linear-gradient(#fffdf6,#fdf3dd)">
       <div class="zeile"><span>Schwierigkeit</span><b>{p3} {p4}</b></div>
       <div class="ort">{p5}{p6}</div>
       <div class="zeile" style="margin-top:10px"><span>Nächste Abrechnung</span><b>Tag {p7} · noch {p8} Tage</b></div>
     </div>
     <div class="karte">
-      <div class="zeile"><span>Etappengewinn</span><b>{p9}</b></div>
+      <div class="zeile">{gewinnName}<b>{p9}</b></div>
       <div class="leiste"><i style="width:{p10}%;background:var(--gold)"></i></div>
-      <div class="ort">Ziel {p11} · Gesamtgewinn seit Start {p12}</div>
+      <div class="ort">Ziel {p11} · {gewinnZusatz}
       <div class="zeile" style="margin-top:12px"><span>Ruf</span><b style="color:{p13}">{p14}</b></div>
       <div class="leiste"><i style="width:{p15}%;background:var(--gruen)"></i></div>
       <div class="ort">Ziel {p16} · Tiefer Ruf = weniger Nachfrage</div>
@@ -1876,12 +1847,12 @@ const TEXTE_DE = Object.freeze({
       {p18}</div>
     <div class="karte"><h3>Lieferkettennachweise</h3>
       <div class="zeile"><span>Status</span><b style="color:{p19}">{p20}</b></div>
-      <div class="notiz">Nachweise entscheiden bei Lieferkettengesetzen. Dein Ruf ist davon getrennt und beeinflusst die Nachfrage.</div></div>
+      {nachweis}</div>
     <div class="karte meldungen-karte"><h3>Meldungen</h3>
       {p21}</div>
-    <button class="cta still" data-tun="reset">Neue Runde starten</button>`,
-  "kern.wissen-das-spiel-pausiert": `<h1>Wissen</h1><div class="unter">⏸ Die Zeit steht, solange du hier liest.</div>
-    <div class="karte" style="display:flex;align-items:center;gap:14px">
+    {zertifikat}<button class="cta still" data-tun="reset">Neue Runde starten</button>`,
+  "kern.wissen-kopf": `<h1>Wissen</h1><div class="unter">{pause} Die Zeit steht, solange du hier liest.</div>`,
+  "kern.wissen-felder": `<div class="karte" style="display:flex;align-items:center;gap:14px">
       <div style="width:52px;flex:none;color:var(--gold)">{p1}</div>
       <div style="flex:1;min-width:0">
         <b style="font-family:'Baloo 2',sans-serif;font-size:var(--f3)">{p2} von {p3} Verbesserungen finanziert</b>
@@ -1977,8 +1948,7 @@ const TEXTE_DE = Object.freeze({
   "kern.verbesserung-finanziert": `Verbesserung finanziert: <b>{p1}</b> · {p2}`,
   "kern.leute": " Leute",
   "kern.im-tutorial-genuegen": "Im Tutorial genügen ",
-  "kern.stelle": "STELLE ",
-  "kern.personen-ein": " PERSONEN EIN",
+  "kern.personen-einstellen": "{n} Personen einstellen",
   "kern.neu-ware-verkauft-sich": "Neu: Ware verkauft sich nicht mehr von allein. Du hast ein kleines Verkaufsteam bekommen. Im Markt kannst du es vergrössern.",
   /* ---------- Epoche 1: Siedlung in den Alpen (siedlung.js) ---------- */
   "siedlung.start-titel": "Später einsteigen (mit einem Code)",
@@ -2658,6 +2628,9 @@ const TEXTE_DE = Object.freeze({
         Zukaufen geht nicht. {p2}</div>`,
   "kern.hier-bauen": "Hier bauen · ",
   "kern.wie-viele": "Wie viele?",
+  "kern.team-titel": "Stelle mehr Personen ein",
+  "kern.anstellen-knopf": `<button class="cta riesig {puls}" data-tun="anstellen" {aus}>
+        {ikon}{text}</button>`,
   "kern.personen": " Personen",
   "kern.ort-leute-lohn-pro": `<table><thead><tr><th scope="col">Ort</th><th scope="col" class="n">Leute</th><th scope="col" class="n">Lohn pro Monat</th></tr></thead><tbody>
         {p1}</tbody></table>`,
@@ -2701,7 +2674,7 @@ const TEXTE_DE = Object.freeze({
   /* ---------- didactic-ui.js ---------- */
   "didacticui.nichts-zu-verkaufen": "Nichts zu verkaufen",
   "didacticui.heute-schon-verkauft": "Heute schon verkauft",
-  "didacticui.selbst-verkaufen": "SELBST VERKAUFEN · ",
+  "didacticui.selbst-verkaufen": "Selbst verkaufen · ",
   "didacticui.aktuelle-einfluesse": `<div class="karte"><h3>Aktuelle Einflüsse</h3>{p1}</div>`,
 
   /* ---------- stop-safety-visual.js ---------- */
@@ -2863,7 +2836,6 @@ const TEXTE_DE = Object.freeze({
   "belegschaftreg.mehr": "Eine Person mehr",
   "belegschaftreg.personen": "Personen",
   "blattordnung.lohn-vorschau": "<span>{kosten}/Mt.</span><span>≈ {menge} pro Tag</span>",
-  "belegschaftreg.von-max": "von\\s+(\\d+)",
   "belegschaftreg.personal": "Personal",
   "belegschaftreg.wert-von-max": "{wert} von {max} Personen",
   "zeit.tage": "{n} Tage",
@@ -2884,8 +2856,6 @@ const TEXTE_DE = Object.freeze({
   "logikfixes.fehlt": "fehlt",
   "logikfixes.herkunft-pruefen": "Herkunft prüfen lassen",
   "logikfixes.zu-wenig-geld": "Zu wenig Geld",
-  "kern.etappengewinn": "Etappengewinn",
-  "kern.gesamtgewinn-seit-start": "Gesamtgewinn seit Start",
   "geld.pro-monat": "/Monat",
   "kern.verdoppeln-knopf": "Verdoppeln",
   "kern.ausbauen-knopf": "Ausbauen",
@@ -2919,6 +2889,7 @@ const TEXTE_DE = Object.freeze({
   "daten.feld.dateiformat": "Dateiformat",
   "daten.feld.speicherzeit": "Speicherzeit",
   "daten.feld.speicherplatz": "Speicherplatz",
+  "siedlung.franken-kurz": "Fr.",
   "siedlung.zs-bild.bronzezeit": "Schmelzofen am Berg mit grünem Erz; Kupfer und Zinn ergeben Bronze",
   "siedlung.zs-bild.eisenzeit": "Keltendorf mit Kohlenmeiler und Rennofen; Bohnerz und Holzkohle ergeben Eisen",
   "siedlung.zs-bild.industrie": "Spinnerei mit Wasserrad am Bach, Dampfzug, Baumwolle wird zu Garn",

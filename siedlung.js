@@ -1253,7 +1253,7 @@
     let text = id.startsWith("wachsen") ? t("schritt." + id, {ziel:zielL, platz:hausPlatz()}) + ` <b>${t("leute-ziel", {n:z.leute, ziel:zielL})}</b>`
       : id === "bronze" ? t("schritt.bronze") + ` <b>${Math.min(WERTE.bronzeZiel, Math.floor(z.bronzeGesamt))}/${WERTE.bronzeZiel}</b>` + (bronzeGrund() ? `<small class="sd-grund">${bronzeGrund()}</small>` : tippZeile())
       : id === "eisen" ? t("schritt.eisen") + ` <b>${Math.min(WERTE.eisenZiel, Math.floor(z.eisenGesamt || 0))}/${WERTE.eisenZiel}</b>` + (eisenGrund() ? `<small class="sd-grund">${eisenGrund()}</small>` : tippZeile())
-      : id === "verkaufen" ? t("schritt.verkaufen", {n:WERTE.garnVerkauf}) + ` <b>${Math.min(WERTE.verkaufZiel, Math.floor(z.frankenGesamt || 0))}/${WERTE.verkaufZiel} Fr.</b>` + ((z.baumwolle || 0) < 1 && (z.garn || 0) < WERTE.garnVerkauf ? `<small class="sd-grund">${t("baumwolle-leer")}</small>` : "")
+      : id === "verkaufen" ? t("schritt.verkaufen", {n:WERTE.garnVerkauf}) + ` <b>${Math.min(WERTE.verkaufZiel, Math.floor(z.frankenGesamt || 0))}/${WERTE.verkaufZiel} ${t("franken-kurz")}</b>` + ((z.baumwolle || 0) < 1 && (z.garn || 0) < WERTE.garnVerkauf ? `<small class="sd-grund">${t("baumwolle-leer")}</small>` : "")
       : t("schritt." + id, {bronze:WERTE.barrenBronze, eisen:WERTE.eisenAxt, holz:WERTE.kosten.grube})
         // Bauaufgabe und zu wenig Holz: sagen, wie viel fehlt (und wer helfen kann)
         ;
@@ -1263,15 +1263,18 @@
     const nrText = Math.min(nr + 1, liste.length) + "/" + liste.length;
     // Nebensachen («Neu», Tipp) immer zugeklappt: eine kleine Zeile, antippen klappt auf (Platz für die Karte)
     const tipp = nebenTipp(), auf = k => klappOffen[k] === (k === "neu" ? neuG : tipp);
-    const extra = (fehlt || neuG || tipp) ? `<div class="sd-extra">${fehlt}${neuG ? `<button type="button" class="sd-klapp${auf("neu") ? " offen" : ""}" data-sd-klapp="neu" aria-expanded="${auf("neu")}"><em class="sd-neu">${t("neu")}</em> ${t("geb." + neuG)}</button>` : ""}${tipp ? `<button type="button" class="sd-klapp sd-klapp-tipp${auf("tipp") ? " offen" : ""}" data-sd-klapp="tipp" aria-expanded="${auf("tipp")}">${t("tipp").replace(":", "")}</button>` : ""}</div>`
-      + (auf("neu") ? `<small class="sd-neu-info">${t("neu-info." + neuG)}</small>` : "") + (auf("tipp") ? `<small class="sd-tipp">${tipp}</small>` : "") : "";
+    // Zeile «Fehlt / Neu / Tipp»; nrZeile = Aufgabennummer ganz rechts in dieser Zeile
+    const extraZeile = (nrZeile = "") => `<div class="sd-extra">${fehlt}${neuG ? `<button type="button" class="sd-klapp${auf("neu") ? " offen" : ""}" data-sd-klapp="neu" aria-expanded="${auf("neu")}"><em class="sd-neu">${t("neu")}</em> ${t("geb." + neuG)}</button>` : ""}${tipp ? `<button type="button" class="sd-klapp sd-klapp-tipp${auf("tipp") ? " offen" : ""}" data-sd-klapp="tipp" aria-expanded="${auf("tipp")}">${t("tipp").replace(":", "")}</button>` : ""}${nrZeile}</div>`
+      + (auf("neu") ? `<small class="sd-neu-info">${t("neu-info." + neuG)}</small>` : "") + (auf("tipp") ? `<small class="sd-tipp">${tipp}</small>` : "");
+    const hatExtra = !!(fehlt || neuG || tipp);
     const nrTitel = t("aufgabe", {nr:Math.min(nr + 1, liste.length), gesamt:liste.length});
     // Nummer unten rechts; ein unsichtbarer Platzhalter am Ende der letzten Zeile hält ihr den Platz frei
     // (in der Zeile mit «Fehlt / Neu / Tipp» steht sie als letztes Element ganz rechts)
     const nrB = `<b class="sd-auf-nr" title="${nrTitel}">${nrText}</b>`;
     text = aufgabeKurz(text);
-    const html = knopf ? `<p>${text}</p>${extra}<div class="sd-knopf-zeile">${knopf}${nrB.replace('class="sd-auf-nr"', 'class="sd-auf-nr sd-nr-zeile"')}</div>`
-      : extra ? `<p>${text}</p>${extra.replace(/<\/div>/, nrB.replace('class="sd-auf-nr"', 'class="sd-auf-nr sd-nr-zeile"') + "</div>")}` : `<p>${text} ${nrB}</p>`;   // Nummer fliesst wie ein Wort am Textende mit – überdeckt nie Text
+    const nrZeile = `<b class="sd-auf-nr sd-nr-zeile" title="${nrTitel}">${nrText}</b>`;
+    const html = knopf ? `<p>${text}</p>${hatExtra ? extraZeile() : ""}<div class="sd-knopf-zeile">${knopf}${nrZeile}</div>`
+      : hatExtra ? `<p>${text}</p>${extraZeile(nrZeile)}` : `<p>${text} ${nrB}</p>`;   // Nummer fliesst wie ein Wort am Textende mit – überdeckt nie Text
     ebene.querySelector(".sd-aufgabe").innerHTML = `<div class="sd-auf">${html}</div>`;
     const ort = ebene.querySelector(".sd-ort");   // kurz in der Leiste («Haselberg · Jungsteinzeit»), ganz als Hinweis
     ort.innerHTML = `<b class="sd-dorfname">${dorf()}</b><span class="sd-ort-zeit">${epocheText().split(" · ")[0]}</span>`; ort.title = dorf() + " · " + epocheText();
@@ -2525,21 +2528,17 @@
     tempoSetzen(besuchTempo); zeichnen();
   }
   document.addEventListener("click", e => { if (e.target.closest?.("[data-sd-besuch]")) besuchStart(); });
-  const seitenTeile = window.__erzweltSeitenTeile ||= {};
-  if (typeof seitenTeile.geschichte === "function"){
-    const altGeschichte = seitenTeile.geschichte;
-    seitenTeile.geschichte = html => {
-      const out = altGeschichte(html);
-      if (!S?.siedlung?.fertig) return out;
-      const knopf = `<button type="button" class="gs-kapitel sd-besuch-knopf" data-sd-besuch><svg class="gs-mini" viewBox="-30 -14 60 28" aria-hidden="true">
-          <rect x="-30" y="-14" width="60" height="28" fill="#5c9a45"/><rect x="-30" y="4" width="60" height="10" fill="#dcc690"/>
-          <path d="M-24 8 L-15 -6 L-6 8Z" fill="#d6a54e"/><rect x="-21" y="3" width="12" height="6" fill="#b07b4a"/><rect x="-16.5" y="4" width="3" height="5" fill="#5a3a1c"/>
-          <path d="M4 9 L10 9 M5 7 L9 10" stroke="#6b4a2b" stroke-width="1.6"/><path d="M7 -3 C10 1 11 4 8 7 C7 5 6 5 5 7 C3 4 4 1 7 -3Z" fill="#f08c2e"/>
-          <path d="M20 -9 L26 3 H14Z" fill="#2c5e2a"/><rect x="19" y="3" width="2" height="4" fill="#6b4a2b"/></svg>
-        <span class="gs-zeit">${epocheText()}</span><b>${t("besuch-knopf")}</b><span class="gs-zeit">${t("besuch-unter")}</span></button>`;
-      return out.replace('<div class="gs-liste">', '<div class="gs-liste">' + knopf);
-    };
-  }
+  /* Erster Eintrag in der Liste «Geschichte»: dein Dorf besuchen (geschichte.js) */
+  (window.__erzweltSeitenTeile ||= {}).geschichteVorne = () => {
+    if (!S?.siedlung?.fertig) return "";
+    const knopf = `<button type="button" class="gs-kapitel sd-besuch-knopf" data-sd-besuch><svg class="gs-mini" viewBox="-30 -14 60 28" aria-hidden="true">
+        <rect x="-30" y="-14" width="60" height="28" fill="#5c9a45"/><rect x="-30" y="4" width="60" height="10" fill="#dcc690"/>
+        <path d="M-24 8 L-15 -6 L-6 8Z" fill="#d6a54e"/><rect x="-21" y="3" width="12" height="6" fill="#b07b4a"/><rect x="-16.5" y="4" width="3" height="5" fill="#5a3a1c"/>
+        <path d="M4 9 L10 9 M5 7 L9 10" stroke="#6b4a2b" stroke-width="1.6"/><path d="M7 -3 C10 1 11 4 8 7 C7 5 6 5 5 7 C3 4 4 1 7 -3Z" fill="#f08c2e"/>
+        <path d="M20 -9 L26 3 H14Z" fill="#2c5e2a"/><rect x="19" y="3" width="2" height="4" fill="#6b4a2b"/></svg>
+      <span class="gs-zeit">${epocheText()}</span><b>${t("besuch-knopf")}</b><span class="gs-zeit">${t("besuch-unter")}</span></button>`;
+    return knopf;
+  };
 
   /* Codes wie bei alten Gameboy-Spielen (Matty, 29.11.2026): Wer eine Zeit abschliesst, bekommt einen
      5-stelligen Code. Damit beginnt ein neues Spiel direkt in der nächsten Zeit. Ohne Code: immer Steinzeit.

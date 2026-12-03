@@ -28,16 +28,13 @@
   };
 
   /* Übersicht im Reiter Wissen: Marke pro Feld (Frage offen / ✓ −20 % / ✓ Frage) */
-  (window.__erzweltSeitenTeile ||= {}).wissenQuiz = html => html.replace(
-    /(<button class="segkarte" data-tun="segment" data-s="(\w+)">[\s\S]*?<h3>)([^<]*)(<\/h3>)/g,
-    (m, vor, segId, titel, nach) => {
-      if (!RICHTIG[segId] || tutorialLaeuft()) return m;
-      const s = stand(segId);
-      const marke = s === 1 ? `<span class="quiz-marke ok">${t("markeRabatt")}</span>`
-        : s === 2 ? `<span class="quiz-marke ok">${t("markeOk")}</span>`
-        : `<span class="quiz-marke">${t("markeOffen")}</span>`;
-      return vor + titel + nach + marke;
-    });
+  (window.__erzweltSeitenTeile ||= {}).segMarke = segId => {
+    if (!RICHTIG[segId] || tutorialLaeuft()) return "";
+    const s = stand(segId);
+    return s === 1 ? `<span class="quiz-marke ok">${t("markeRabatt")}</span>`
+      : s === 2 ? `<span class="quiz-marke ok">${t("markeOk")}</span>`
+      : `<span class="quiz-marke">${t("markeOffen")}</span>`;
+  };
 
   function karte(segId){
     const s = stand(segId), geloest = s >= 1;

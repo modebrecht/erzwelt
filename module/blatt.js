@@ -8,16 +8,15 @@
    Reihenfolge hintereinander. Die Teile bleiben in ihrer Datei und melden sich
    in window.__erzweltBlattTeile an:
 
-     nachweis          logik-fixes.js        Herkunftsnachweis-Karte
+     nachweis          logik-fixes.js        Herkunftsnachweis-Karte vor der Zufriedenheit
      kaufPause, kaufPauseEnde   blatt-kauf.js       Kauf hält die Zeit an
-     regler, reglerGezogen      belegschaft-regler.js
-     kaufSperren       einfuehrung.js        Kauf in der Einführung gesperrt
-     knopfText         stil.js
+     reglerGezogen      belegschaft-regler.js   (Regler selbst: besetzung() im Kern)
+     kaufSperre        einfuehrung.js        Einführung: Hinweis statt Kauf
      drossel           performance-pass.js   schnelle Spieltage zeichnen seltener
      stillstand        stop-safety-visual.js
      ordnen            blatt-ordnung.js      Reihenfolge der Karten, Änderungs-Chips
      szeneRaff, szeneFabrik   transformation-animations.js   Raffinerie und Fabrik als Prozess-Szene
-     gebaeudeBild      karten-gebaeude.js    3D-Bild des Orts neben dem Titel
+     gebaeudeBild      karten-gebaeude.js    Bild des Orts neben dem Titel
      katalog           nebel.js              Produkte mit fehlendem Rohstoff markieren
    ============================================================ */
 (function(){
@@ -25,27 +24,13 @@
   const kern = {mine:blattMine, raff:blattRaff, fab:blattFab, fuellen:blattFuellen, zu:blattZu};
 
   /* ---------- Inhalt der drei Blätter ---------- */
-  blattMine = function(id){
-    let html = kern.mine(id);
-    html = T.nachweis(html, id);
-    html = T.regler(html);
-    if (!S.minen[id]) html = T.kaufSperren(html, "mine", id);
-    html = T.gebaeudeBild?.(html, "mine", id) ?? html;
-    return T.knopfText(html);
-  };
-  blattRaff = function(id){
-    let html = kern.raff(id);
-    html = T.regler(html);
-    if (!S.raff[id]) html = T.kaufSperren(html, "raff", id);
-    html = T.gebaeudeBild?.(html, "raff", id) ?? html;
-    return T.knopfText(html);
-  };
-  blattFab = function(land){
-    let html = kern.fab(land);
-    html = T.regler(html);
-    if (!S.fabriken.some(f => f.land === land)) html = T.kaufSperren(html, "fab", land);
-    return T.gebaeudeBild?.(html, "fab", land) ?? html;
-  };
+  /* Die Teile liefern ihren Inhalt, der Kern setzt ihn an feste Stellen der Vorlage */
+  blattMine = id => kern.mine(id, {geb:T.gebaeudeBild?.("mine", id), nachweis:T.nachweis?.(id),
+    sperre:S.minen[id] ? null : T.kaufSperre?.("mine", id)});
+  blattRaff = id => kern.raff(id, {geb:T.gebaeudeBild?.("raff", id),
+    sperre:S.raff[id] ? null : T.kaufSperre?.("raff", id)});
+  blattFab = land => kern.fab(land, {geb:T.gebaeudeBild?.("fab", land),
+    sperre:S.fabriken.some(f => f.land === land) ? null : T.kaufSperre?.("fab", land)});
 
   /* Raffinerie-Szene: in der Einführung mit dem Start-Rohstoff (früher sek-b-klarheit.js, heute fest im Modul) */
   szeneFabrik = (f, def) => T.szeneFabrik(f, def);

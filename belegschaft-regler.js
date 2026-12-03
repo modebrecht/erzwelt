@@ -19,10 +19,6 @@
   const VERSION = 1;
   const FARBE = {crew:"#6fb8e0", rcrew:"#5b8f7a", fcrew:"#b5703c", vcrew:"#e5a83a"};
 
-  /* Alte Crewzeile (−n, −, Zahl, +, +n) samt Fortschrittsleiste direkt danach. */
-  const ALT = /<div class="crewzeile">\s*<button data-tun="(crew|rcrew|fcrew|vcrew)"([^>]*)>[^<]*<\/button>\s*<button[^>]*>[^<]*<\/button>\s*<div class="zahl"><b>(\d+)<\/b><small>([^<]*)<\/small><\/div>\s*<button[^>]*>[^<]*<\/button>\s*<button[^>]*>[^<]*<\/button>\s*<\/div>(\s*<div class="leiste"><i style="[^"]*"><\/i><\/div>)?/g;
-
-  const attr = (s, name) => { const m = s.match(new RegExp(`data-${name}="([^"]*)"`)); return m ? m[1] : null; };
   const prozent = (v, max) => (max > 0 ? Math.min(100, Math.max(0, v / max * 100)) : 0).toFixed(1) + "%";
 
   function zielFuer(tun, ref){
@@ -59,12 +55,11 @@
     return textVon("belegschaftreg.einmalig-pro-neue-person", {p1:(chf(wert * lohn)), p2:(chf(lohn))});
   }
 
-  function bauen(tun, attrs, wert, klein){
-    const id = attr(attrs, "id"), i = attr(attrs, "i");
+  /* Regler für eine Station; der Kern setzt ihn in die Vorlage ({crew}) */
+  function bauen(tun, wo, wert, plaetze){
+    const id = wo && wo.id !== undefined ? String(wo.id) : null, i = wo && wo.i !== undefined ? String(wo.i) : null;
     const ref = id !== null ? `data-id="${id}"` : i !== null ? `data-i="${i}"` : "";
-    const vonMatch = klein.match(textWoerter("belegschaftreg.von-max"));
-    let max = vonMatch ? +vonMatch[1] : (typeof VERKAUF_PLAETZE === "number" ? VERKAUF_PLAETZE : 40);
-    const plaetze = max;
+    let max = plaetze;
     const frei = Math.max(0, freieArbeiter());
     const r = id !== null ? id : i !== null ? +i : null;
     const lohn = lohnProKopf(tun, r);
@@ -99,23 +94,16 @@
     </div>`;
   }
 
-  const umbauen = html => typeof html === "string"
-    ? html.replace(ALT, (_, tun, attrs, wert, klein) => bauen(tun, attrs, +wert, klein))
-    : html;
-
-  /* Blätter: Regler statt Knöpfe (Reihenfolge: module/blatt.js) */
-  (window.__erzweltBlattTeile ||= {}).regler = umbauen;
-  (window.__erzweltSeitenTeile ||= {}).regler = umbauen;
+  besetzung = bauen;   // füllt den Platzhalter im Kern
 
   /* ---------- Team: Monatslohn unter dem Anstellen-Knopf ---------- */
   const lohnSpanne = () => {
     const l = Object.values(LAND).map(x => x.lohn);
     return `${chf(Math.min(...l))}–${chf(Math.max(...l)).replace(/^CHF\s*/, "")}`;
   };
-  (window.__erzweltSeitenTeile ||= {}).teamKosten = function(html){
-    const monat = textVon("belegschaftreg.danach-jeden-monat-lohn", {p1:(lohnSpanne()), p2:(chf(VERKAUF_LOHN)), p3:(chf(200))});
-    return html.replace(/(<button class="cta riesig[^"]*" data-tun="anstellen"[\s\S]*?<\/button>)/, `$1${monat}`);
-  };
+  /* Unter dem Knopf «Anstellen» (module/seiten.js) */
+  (window.__erzweltSeitenTeile ||= {}).teamKosten = () =>
+    textVon("belegschaftreg.danach-jeden-monat-lohn", {p1:(lohnSpanne()), p2:(chf(VERKAUF_LOHN)), p3:(chf(200))});
 
   /* ---------- Bedienung ---------- */
   let gezogen = null;          // Regler, der gerade gezogen wird

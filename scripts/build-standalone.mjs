@@ -113,6 +113,16 @@ function assertKeineDeutschenWoerter(source, filename) {
     texteImCode.push(`${filename}:${zeile}: «${text.trim().slice(0, 60)}»`);
   }
 }
+/* Kein nachträgliches Umbauen von fertigem HTML mit Mustern (bricht, sobald sich eine
+   Vorlage ändert). Stattdessen: Platz in der Vorlage ({name}) und den Inhalt als Teil liefern. */
+function assertKeinHtmlUmbau(source, filename) {
+  if (filename.startsWith("vendor/") || TEXT_DATEN.has(filename)) return;
+  const code = source.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, " ")).replace(/(^|[^:"'`\\])\/\/[^\n]*/g, "$1");
+  for (const m of code.matchAll(/\.(?:replace|replaceAll|split)\(\s*(?:\/\(?<|["'`]<|new RegExp\(\s*["'`]\(?<)/g)) {
+    const zeile = code.slice(0, m.index).split("\n").length;
+    texteImCode.push(`${filename}:${zeile}: HTML wird nachträglich umgebaut – Platz in der Vorlage anlegen`);
+  }
+}
 for (const script of coreScripts) if (!script[0].includes("data-erzwelt-texte")) {
   assertKeineTexteImCode(script[1], "erzwelt-core.html");
   assertKeineDeutschenWoerter(script[1], "erzwelt-core.html");
@@ -128,6 +138,7 @@ for (const { group, file } of entries) {
   assertKeinAbschneiden(source, file);
   assertKeineTexteImCode(source, file);
   assertKeineDeutschenWoerter(source, file);
+  assertKeinHtmlUmbau(source, file);
 
   // Each source remains its own classic-script execution unit. This preserves
   // the existing patch order and avoids changing global declaration semantics.

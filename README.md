@@ -431,19 +431,21 @@ listet, welcher Teil woher kommt.
 - `module/meldungen.js` — **Meldungen, Dialoge, Tempo, Töne**: `notiz`,
   `toastsErneuern`, `dialogZeigen`, `tempoSetzen`, `einstFuellen`.
 
-Prüfung bei jedem Schritt: `tests/vergleich/` nimmt rund 490 Zustände auf (Text,
-Spielstand, Screenshot) und vergleicht sie mit Aufnahmen des Stands vor dem Umbau
-(Branch `vor-umbau`). Die Referenz zweimal aufnehmen: Was schon zwischen den beiden
-schwankt (Zeitabläufe), zählt nicht als Unterschied. Das Skript startet einen eigenen
-kleinen Webserver; Playwright muss per `NODE_PATH` auffindbar sein.
+Regeln, die der Build prüft (`scripts/build-standalone.mjs`):
+- keine Hülle und keine Ersetzung einer Funktion (`node scripts/neuzuweisungen.mjs --pruefen`);
+  neue Schritte melden sich als Teil in einem Modul an, leere Kern-Funktionen sind als
+  «Platzhalter» markiert und werden von genau einer Datei gefüllt;
+- kein nachträgliches Umbauen von fertigem HTML mit Mustern: Platz in der Vorlage (`{name}`)
+  anlegen und den Inhalt als Teil liefern;
+- deutsche Texte nur in `texte.de.js`.
+
+Prüfung bei Umbauten: `tests/vergleich/vorher-nachher.mjs` nimmt 66 Spielsituationen
+(Karte, alle Reiter und Blätter in und nach der Einführung, alle Wissensfelder, Regeln,
+40 Spieltage; Einfach und Mittel) in zwei Fassungen auf und zeigt jede Abweichung.
+Ohne Angaben: letzter Commit gegen den Arbeitsstand.
 
 ```bash
-git worktree add /tmp/vorher vor-umbau
-cp -r tests/vergleich /tmp/vorher/tests/
-(cd /tmp/vorher && node scripts/build-standalone.mjs && \
-  node tests/vergleich/aufnahme.cjs /tmp/ref1 && node tests/vergleich/aufnahme.cjs /tmp/ref2)
-node scripts/build-standalone.mjs && node tests/vergleich/aufnahme.cjs /tmp/neu
-python3 tests/vergleich/vergleich.py /tmp/ref1 /tmp/neu --zweite-referenz /tmp/ref2
+node scripts/build-standalone.mjs && node tests/vergleich/vorher-nachher.mjs
 ```
 
 ## Release-Gates

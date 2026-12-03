@@ -187,9 +187,7 @@
   }
   /* Ziel-Reiter: Zertifikat-Karte vor «Neue Runde» (Reihenfolge: module/seiten.js) */
   const seitenTeile=(window.__erzweltSeitenTeile ||= {});
-  seitenTeile.zielZertifikat=function(html){
-    return html.replace('<button class="cta still" data-tun="reset">',certificateCard()+'<button class="cta still" data-tun="reset">');
-  };
+  seitenTeile.zielZertifikat=()=>certificateCard();
   // Ein laufender Spieltag darf das aktive Formular nicht ersetzen.
   seitenTeile.formularOffen=name=>!!(name==="ziel" && (exporting || document.activeElement?.closest("#erzwelt-zertifikat-form")));
   /* Nach dialogZeigen: PDF-Abschluss am Rundenende (module/meldungen.js) */

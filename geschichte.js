@@ -222,11 +222,11 @@
     return `<section class="karte gs-bereich" aria-labelledby="gs-titel">
       <h3 id="gs-titel">${t("titel")}</h3>
       <div class="unter">${t("unter", {betrag:betrag(), preis:chf(preisCHF())})}</div>
-      <div class="gs-liste">${zeilen}</div>
+      <div class="gs-liste">${window.__erzweltSeitenTeile?.geschichteVorne?.() || ""}${zeilen}</div>
       <small class="gs-stand">${t("stand", {n:gelesen, gesamt:KAPITEL.length})}</small>
     </section>`;
   }
-  (window.__erzweltSeitenTeile ||= {}).geschichte = html => html + bereich();
+  (window.__erzweltSeitenTeile ||= {}).geschichte = bereich;   // module/seiten.js
 
   /* ---------- Kapitel im Fenster (#lupe) ---------- */
   const lupe = document.getElementById("lupe");

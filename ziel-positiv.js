@@ -27,9 +27,7 @@
   }
 
   function prognose(laufend){
-    const api = window.__erzweltLogikFixes;
-    const ziel = api && typeof api.zielGewinn === "function" ? api.zielGewinn() : ZIEL_GEWINN;
-    const gewinn = api && typeof api.zielWert === "function" ? api.zielWert() : etappenGewinn();
+    const ziel = zielGewinn(), gewinn = zielWert();
     const fehlt = ziel - gewinn;
     const restMonate = Math.max(0, Math.floor((etappenEnde() - S.tag + 1) / 30));
     if (fehlt <= 0) return textVon("zielpositiv.gewinnziel-erreicht-fuer-die", {p1:(ZIEL_RUF)});
@@ -55,16 +53,8 @@
     return textVon("zielpositiv.laufendes-geschaeft-pro-monat", {p1:(zahl), p2:(balken(v)), p3:(prognose(laufend))});
   }
 
-  /* (Reihenfolge: module/seiten.js) */
-  (window.__erzweltSeitenTeile ||= {}).zielPositiv = function(html){
-    // Held direkt unter Titel und Untertitel
-    html = html.replace(/(<div class="unter">[\s\S]*?<\/div>)/, `$1${heldKarte()}`);
-    // Investitionen als Aufbau erklären
-    html = html.replace(`<span>${textVon("kern.etappengewinn")}</span>`, textVon("zielpositiv.etappengewinn-mit-investitionen"));
-    html = html.replace(textVon("zielpositiv.investitionen-standorte-ausbau-leute"),
-      textVon("zielpositiv.investitionen-sind-dein-aufbau"));
-    return html;
-  };
+  /* Karte direkt unter Titel und Untertitel (module/seiten.js) */
+  (window.__erzweltSeitenTeile ||= {}).zielHeld = heldKarte;
 
   const style = document.createElement("style");
   style.id = "erzwelt-ziel-positiv-style";

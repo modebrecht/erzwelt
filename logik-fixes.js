@@ -22,46 +22,7 @@
      perfektes Timing mit hohen Schulden. */
   // Einfach zählt nur das laufende Geschäft; die Tutorial-Kette allein bringt
   // rund CHF 50'000 pro Monat – 1 Mio verlangt 2 Jahre Durchhalten und etwas Ausbau.
-  const ZIEL_NACH_STUFE = {einfach:1000000, mittel:3000000, schwer:3000000};
-  const zielGewinn = () => ZIEL_NACH_STUFE[S && S.schwierigkeit] ?? ZIEL_GEWINN;
-  const START_TEAM = 10;   // ältere Spielstände; neue Runden: S.startTeam = 0 (einfuehrung.js)
-
-  /* Wert aller bisherigen Investitionen, aus dem Spielstand berechnet:
-     Erschliessung, Bau, Ausbau, Fabriken, Einstellungen, Verbesserungen. */
-  function investitionswert(){
-    let summe = 0;
-    const ausbauSumme = (grund, stufen) => {
-      let s = 0;
-      for (let n = 0; n < (stufen || 0); n++) s += ausbauKosten(grund, n);
-      return s;
-    };
-    for (const id in S.minen){
-      const d = MINEN.find(x => x.id === id);
-      if (d) summe += d.erschliessung + ausbauSumme(d.erschliessung, S.minen[id].ausbau);
-    }
-    for (const id in S.raff){
-      const d = RAFF_ORTE.find(x => x.id === id);
-      if (d) summe += d.bau + ausbauSumme(d.bau, S.raff[id].ausbau);
-    }
-    for (const f of S.fabriken || []) summe += (PRODUKT[f.produkt] || {}).kosten || 0;
-    for (const id in S.perks || {}) summe += (PERK_INDEX[id] && perkKosten(PERK_INDEX[id].perk)) || 0;
-    summe += Math.max(0, (S.arbeiterGesamt || 0) - (S.startTeam ?? START_TEAM)) * LOHN_PRO_KOPF;
-    return summe;
-  }
-  function etappenInvestitionen(){
-    if (typeof S.investStartWert !== "number"){
-      // Etappe 1 beginnt ohne Anlagen. Ältere Spielstände in späteren
-      // Etappen starten die Zählung ab jetzt.
-      S.investStartWert = (S.etappe || 1) > 1 ? investitionswert() : 0;
-    }
-    return Math.max(0, investitionswert() - S.investStartWert);
-  }
-
-  /* Was fürs Etappenziel zählt. Einfach: nur das laufende Geschäft
-     (Investitionen in Standorte, Ausbau und Verbesserungen zählen nicht als Verlust).
-     Mittel/Schwer: Etappengewinn mit Investitionen. */
-  const ohneInvestitionen = () => S && S.schwierigkeit === "einfach";
-  const zielWert = () => etappenGewinn() + (ohneInvestitionen() ? etappenInvestitionen() : 0);
+  /* Ziel pro Schwierigkeit, Investitionen und zielWert stehen jetzt im Kern (erzwelt-core.html). */
 
   /* Vor jeder neuen Etappe (module/regeln.js) */
   (window.__erzweltRegelnTeile ||= {}).etappeVor = () => { S.investStartWert = investitionswert(); };
@@ -153,12 +114,7 @@
   }
 
   /* Rohstoffquelle: Nachweis-Karte vor der Zufriedenheit (Reihenfolge: module/blatt.js) */
-  (window.__erzweltBlattTeile ||= {}).nachweis = function(html, id){
-    const karte = nachweisKarte(id);
-    if (!karte) return html;
-    const marke = '<div class="karte zufriedenheitskarte">';
-    return html.includes(marke) ? html.replace(marke, karte + marke) : html + karte;
-  };
+  (window.__erzweltBlattTeile ||= {}).nachweis = nachweisKarte;
 
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-didaktik='nachweis']");
@@ -172,30 +128,13 @@
     speichern(); blattStand = ""; seitenStand = ""; zeichnen();
   }, true);
 
-  /* Ziel-Reiter: Ziel pro Schwierigkeit, Investitionen, Nachweis-Zähler. */
-  /* (Reihenfolge: module/seiten.js) */
-  (window.__erzweltSeitenTeile ||= {}).zielEtappe = function(html){
-    const gewinn = etappenGewinn(), ziel = zielGewinn();
-    const invest = etappenInvestitionen();
-    html = html.replace(/(<div class="leiste"><i style="width:)[\d.]+(%;background:var\(--gold\)"><\/i><\/div>)/,
-      `$1${klemm(zielWert() / ziel * 100, 0, 100)}$2`);
-    // Einfach: oben steht, was fürs Ziel zählt (laufendes Geschäft der Etappe)
-    if (ohneInvestitionen()) html = html.replace(new RegExp(`<span>${textVon("kern.etappengewinn")}</span><b>[^<]*</b>`),
-      `<span>${textVon("logikfixes.laufend-etappe")}</span><b>${chf(zielWert())}</b>`);
-    html = html.replace(textVon("logikfixes.ziel-gesamtgewinn", {p1:(chf(ZIEL_GEWINN))}), textVon("logikfixes.ziel-gesamtgewinn", {p1:(chf(ziel))}));
-    html = html.replace(new RegExp(`(${textVon("kern.gesamtgewinn-seit-start")} [^<]*</div>)`),
-      ohneInvestitionen()
-        ? textVon("logikfixes.investiert-zaehlt-nicht", {p1:(chf(ziel)), p2:(chf(-invest)), p3:(chf(gewinn))})
-        : textVon("logikfixes.davon-investitionen-laufendes-geschaeft", {p1:(chf(-invest)), p2:(gewinn + invest >= 0 ? "var(--gruen)" : "var(--alarm)"), p3:(chf(gewinn + invest))}));
-
+  /* Ziel-Reiter: Nachweis-Zähler und Hilfe in der Karte «Lieferkettennachweise» (module/seiten.js) */
+  (window.__erzweltSeitenTeile ||= {}).zielNachweis = function(){
     const n = offeneMinen().length, g = geprueft(), perk = nachweisDurchPerk();
     const hilfe = perk
       ? textVon("logikfixes.der-transparenzbericht-gilt-fuer")
       : textVon("logikfixes.nachweis-holen-quelle-oeffnen", {p1:(chf(NACHWEIS_KOSTEN))});
-    html = html.replace(
-      textVon("logikfixes.nachweise-entscheiden-bei-lieferkettengesetzen"),
-      textVon("logikfixes.das-lieferkettengesetz-verlangt-fuer", {p1:(perk ? "" : textVon("logikfixes.gepruefte-rohstoffquellen-von", {p1:(g), p2:(n)})), p2:(hilfe)}));
-    return html;
+    return textVon("logikfixes.das-lieferkettengesetz-verlangt-fuer", {p1:(perk ? "" : textVon("logikfixes.gepruefte-rohstoffquellen-von", {p1:(g), p2:(n)})), p2:(hilfe)});
   };
 
   const gesetz = EREIGNISSE.find(e => e.id === "lieferkettengesetz");
@@ -246,6 +185,6 @@
   style.textContent = `.nachweiskarte.offen{border:2px solid #e6b450}.nachweiskarte.sicher{border:2px solid #75aa93}`;
   document.head.appendChild(style);
 
-  window.__erzweltLogikFixes = {version:1, ziele:ZIEL_NACH_STUFE, zielGewinn, zielWert, investitionswert, etappenInvestitionen, NACHWEIS_KOSTEN, abschlussZeigen};
+  window.__erzweltLogikFixes = {version:2, ziele:ZIEL_NACH_STUFE, zielGewinn, zielWert, investitionswert, etappenInvestitionen, NACHWEIS_KOSTEN, abschlussZeigen};
   seitenStand = ""; blattStand = "";
 })();

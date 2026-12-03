@@ -1508,6 +1508,54 @@ const etappenEnde = () => Math.max(1,S.etappe||1) * ZIEL_TAGE;
 const etappenGewinn = () => (S.eingenommen-(S.etappeStartEingenommen||0)) - (S.ausgegeben-(S.etappeStartAusgegeben||0));
 const gesamtGewinn = () => S.eingenommen - S.ausgegeben;
 
+/* Personal an einer Station (Regler mit − und +): Fassung in belegschaft-regler.js.
+   tun: crew | rcrew | fcrew | vcrew, ref: {id} oder {i} oder null */
+function besetzung(tun, ref, wert, max){ return ""; }   // Platzhalter: Fassung in belegschaft-regler.js
+
+/* ---------- Etappenziel (früher logik-fixes.js) ----------
+   Einfach: nur laufendes Geschäft zählt; Mittel/Schwer: mit Investitionen. */
+const ZIEL_NACH_STUFE = {einfach:1000000, mittel:3000000, schwer:3000000};
+const zielGewinn = () => ZIEL_NACH_STUFE[S && S.schwierigkeit] ?? ZIEL_GEWINN;
+const INVEST_START_TEAM = 10;   // ältere Spielstände; neue Runden: S.startTeam = 0 (einfuehrung.js)
+
+/* Wert aller bisherigen Investitionen, aus dem Spielstand berechnet:
+   Erschliessung, Bau, Ausbau, Fabriken, Einstellungen, Verbesserungen. */
+function investitionswert(){
+  let summe = 0;
+  const ausbauSumme = (grund, stufen) => {
+    let s = 0;
+    for (let n = 0; n < (stufen || 0); n++) s += ausbauKosten(grund, n);
+    return s;
+  };
+  for (const id in S.minen){
+    const d = MINEN.find(x => x.id === id);
+    if (d) summe += d.erschliessung + ausbauSumme(d.erschliessung, S.minen[id].ausbau);
+  }
+  for (const id in S.raff){
+    const d = RAFF_ORTE.find(x => x.id === id);
+    if (d) summe += d.bau + ausbauSumme(d.bau, S.raff[id].ausbau);
+  }
+  for (const f of S.fabriken || []) summe += (PRODUKT[f.produkt] || {}).kosten || 0;
+  for (const id in S.perks || {}) summe += (PERK_INDEX[id] && perkKosten(PERK_INDEX[id].perk)) || 0;
+  summe += Math.max(0, (S.arbeiterGesamt || 0) - (S.startTeam ?? INVEST_START_TEAM)) * LOHN_PRO_KOPF;
+  return summe;
+}
+function etappenInvestitionen(){
+  if (typeof S.investStartWert !== "number"){
+    // Etappe 1 beginnt ohne Anlagen. Ältere Spielstände in späteren
+    // Etappen starten die Zählung ab jetzt.
+    S.investStartWert = (S.etappe || 1) > 1 ? investitionswert() : 0;
+  }
+  return Math.max(0, investitionswert() - S.investStartWert);
+}
+
+/* Was fürs Etappenziel zählt. Einfach: nur das laufende Geschäft
+   (Investitionen in Standorte, Ausbau und Verbesserungen zählen nicht als Verlust).
+   Mittel/Schwer: Etappengewinn mit Investitionen. */
+const ohneInvestitionen = () => S && S.schwierigkeit === "einfach";
+const zielWert = () => etappenGewinn() + (ohneInvestitionen() ? etappenInvestitionen() : 0);
+
+
 /* Dauerhafte Produktbuchungen: tatsächliche Mengen und Erlöse statt
    Rückrechnung aus heutigen Preisen oder dem begrenzten Meldungsverlauf. */
 function leistungsdatenSichern(){
@@ -4021,17 +4069,19 @@ function ausbauKarte(art, id, stufe, grundpreis, was){
 }
 
 /* ---------- Blatt: Mine ---------- */
-function blattMine(id){
+/* teile (module/blatt.js): geb = Bild neben dem Titel, sperre = Hinweis der Einführung,
+   nachweis = Karte «Herkunftsnachweis» vor der Zufriedenheit */
+function blattMine(id, teile = {}){
   const def = MINEN.find(x=>x.id===id), m = S.minen[id];
   const mat = MATERIAL[def.mat], land = LAND[def.land];
-  const kopf = textVon("kern.rohstoffquelle", {p1:(flagge(def.land,"gross")), p2:(def.ort), p3:(land.name)});
+  const kopf = textVon("kern.rohstoffquelle", {gebKlasse:(teile.geb ? " mit-geb" : ""), geb:(teile.geb || ""), p1:(flagge(def.land,"gross")), p2:(def.ort), p3:(land.name)});
   const band = `<div class="erzband" style="background:${mat.farbe}"><span class="kugel">${mat.sym}</span>${rohstoffDerMine(def)} → ${mat.name}</div>`;
 
   if (!m){
-    const zu = gesperrt("mine", id);
+    const zu = gesperrt("mine", id) || !!teile.sperre;
     const geht = S.kasse >= def.erschliessung && !zu;
     return kopf + band + szeneMine(def, null)
-      + (zu ? `<div class="notiz">${START_MATERIALIEN.includes(def.mat)
+      + (zu ? teile.sperre || `<div class="notiz">${START_MATERIALIEN.includes(def.mat)
             ? textVon("kern.tutorial-mine-schon-da", {p1:(mat.name)})
             : textVon("kern.tutorial-minen-zuerst")}</div>` : "")
       + textVon("kern.ergiebigkeit-rohstoff-plaetze-ueblicher", {p1:(IK.berg), p2:(def.ergiebigkeit >= 10 ? String(Math.round(def.ergiebigkeit)) : (Math.round(def.ergiebigkeit * 10) / 10).toLocaleString("de-CH")), p3:(IK.person), p4:(def.plaetze), p5:(IK.muenze), p6:(chf(land.lohn)), p7:(IK.gluehbirne), p8:(mat.wofuer), p9:(def.info), p10:(geht?"puls":""), p11:(id), p12:(geht?"":"disabled"), p13:(geht?IK.hacke:""), p14:(zu ? SPERRTEXT : geht ? textVon("kern.rohstoffquelle-eroeffnen") + chf(def.erschliessung) : textVon("didacticshould.zu-wenig-geld") + chf(def.erschliessung))});
@@ -4051,33 +4101,33 @@ function blattMine(id){
 
   return kopf + band + szeneMine(def, m)
     + (still ? textVon("kern.die-rohstoffquelle-steht-still", {p1:(m.stillBis-S.tag<900?textVon("kern.noch-tage", {n:m.stillBis-S.tag}):"")}) : "")
-    + textVon("kern.foerderung-tag-lohnkosten-belegschaft", {p1:(IK.berg), p2:(Math.round(ertrag)), p3:(IK.muenze), p4:(chf(m.arbeiter*land.lohn*st.faktor)), p5:(m.arbeiter), p6:(def.plaetze), p7:(freieArbeiter()), p8:(m.arbeiter?`<div style="width:min(190px,60%)">${leuteBild}</div>`:""), p9:(id), p10:(m.arbeiter<=0?"disabled":""), p11:(id), p12:(m.arbeiter<=0?"disabled":""), p13:(m.arbeiter), p14:(def.plaetze), p15:(id), p16:((freieArbeiter()<=0||m.arbeiter>=def.plaetze)?"disabled":""), p17:(id), p18:((freieArbeiter()<=0||m.arbeiter>=def.plaetze)?"disabled":""), p19:((m.arbeiter/def.plaetze*100).toFixed(0)), p20:(tutorialLaeuft() ? "" : ausbauKarte("mine", id, m.ausbau, def.erschliessung, textVon("sekbklarheit.foerderung"))), p21:(LOHNSTUFE.map((s,i)=>
+    + textVon("kern.foerderung-tag-lohnkosten-belegschaft", {nachweis:(teile.nachweis || ""), p1:(IK.berg), p2:(Math.round(ertrag)), p3:(IK.muenze), p4:(chf(m.arbeiter*land.lohn*st.faktor)), p5:(m.arbeiter), p6:(def.plaetze), p7:(freieArbeiter()), p8:(m.arbeiter?`<div style="width:min(190px,60%)">${leuteBild}</div>`:""), crew:(besetzung("crew", {id}, m.arbeiter, def.plaetze)), p9:(id), p10:(m.arbeiter<=0?"disabled":""), p11:(id), p12:(m.arbeiter<=0?"disabled":""), p13:(m.arbeiter), p14:(def.plaetze), p15:(id), p16:((freieArbeiter()<=0||m.arbeiter>=def.plaetze)?"disabled":""), p17:(id), p18:((freieArbeiter()<=0||m.arbeiter>=def.plaetze)?"disabled":""), p19:((m.arbeiter/def.plaetze*100).toFixed(0)), p20:(tutorialLaeuft() ? "" : ausbauKarte("mine", id, m.ausbau, def.erschliessung, textVon("sekbklarheit.foerderung"))), p21:(LOHNSTUFE.map((s,i)=>
         `<button data-tun="lohn" data-id="${id}" data-stufe="${i}" aria-pressed="${i===m.stufe}">
            ${ikonLohn(i, i===m.stufe)}${s.label}</button>`).join("")), p22:(st.name), p23:(chf(land.lohn*st.faktor)), p24:(Math.round(st.ziel - (land.risiko-1)*8 + perkPlus("zufrieden"))), p25:(sicherheitsKarte), p26:(ikonZufrieden(zuf)), p27:(zuf), p28:(farbe), p29:(zuf<32?textVon("kern.streik-ist-wahrscheinlich"):zuf<60?"angespannt":"gut"), p30:(zuf), p31:(def.info), p32:(modellHinweis)});
 }
 
 /* ---------- Blatt: Raffinerie ---------- */
-function blattRaff(id){
+function blattRaff(id, teile = {}){
   const def = RAFF_ORTE.find(x=>x.id===id), r = S.raff[id], land = LAND[def.land];
-  const kopf = textVon("kern.raffinerie", {p1:(flagge(def.land,"gross")), p2:(def.ort), p3:(land.name)});
+  const kopf = textVon("kern.raffinerie", {gebKlasse:(teile.geb ? " mit-geb" : ""), geb:(teile.geb || ""), p1:(flagge(def.land,"gross")), p2:(def.ort), p3:(land.name)});
   const spezial = (def.spezial||[]).map(k=>MATERIAL[k]?.name).filter(Boolean);
   const spezialKarte = tutorialLaeuft() ? "" : textVon("sekbklarheit.spezialisierung-diese-rohstoffe-verarbeitet", {p1:(spezial.join(" · ")||textVon("kern.keine-spezialisierung"))});
   if (!r){
-    const zu = gesperrt("raff");
+    const zu = gesperrt("raff") || !!teile.sperre;
     const geht = S.kasse >= def.bau && !zu;
     return kopf + szeneRaff(def, null)
-      + (zu ? textVon("kern.im-tutorial-baust-du") : "")
+      + (zu ? teile.sperre || textVon("kern.im-tutorial-baust-du") : "")
       + textVon("kern.kapazitaet-tag-plaetze-lohn", {p1:(IK.kolben), p2:(def.kapazitaet), p3:(IK.person), p4:(def.plaetze), p5:(IK.muenze), p6:(chf(land.lohn)), p7:(IK.kalender), p8:(chf(9000)), p9:(spezialKarte), p10:(def.info), p11:(geht?"puls":""), p12:(id), p13:(geht?"":"disabled"), p14:(geht?IK.kolben:""), p15:(zu ? SPERRTEXT : geht ? textVon("kern.raffinerie-bauen") + chf(def.bau) : textVon("didacticshould.zu-wenig-geld") + chf(def.bau))});
   }
   const erzda = Object.values(S.erz).reduce((a,b)=>a+b,0);
-  return kopf + szeneRaff(def, r) + textVon("kern.durchsatz-tag-rohstoff-im", {p1:(IK.kolben), p2:(Math.round(def.kapazitaet*ausbauFaktor(r.ausbau)*(r.arbeiter/def.plaetze)*globalWert("hafen")*perkMult("durchsatz"))), p3:(IK.berg), p4:(Math.round(erzda)), p5:(spezialKarte), p6:(freieArbeiter()), p7:(id), p8:(r.arbeiter<=0?"disabled":""), p9:(id), p10:(r.arbeiter<=0?"disabled":""), p11:(r.arbeiter), p12:(def.plaetze), p13:(id), p14:((freieArbeiter()<=0||r.arbeiter>=def.plaetze)?"disabled":""), p15:(id), p16:((freieArbeiter()<=0||r.arbeiter>=def.plaetze)?"disabled":""), p17:((r.arbeiter/def.plaetze*100).toFixed(0)), p18:(tutorialLaeuft() ? "" : ausbauKarte("raff", id, r.ausbau, def.bau, textVon("kern.durchsatz"))), p19:(def.info)});
+  return kopf + szeneRaff(def, r) + textVon("kern.durchsatz-tag-rohstoff-im", {p1:(IK.kolben), p2:(Math.round(def.kapazitaet*ausbauFaktor(r.ausbau)*(r.arbeiter/def.plaetze)*globalWert("hafen")*perkMult("durchsatz"))), p3:(IK.berg), p4:(Math.round(erzda)), p5:(spezialKarte), p6:(freieArbeiter()), crew:(besetzung("rcrew", {id}, r.arbeiter, def.plaetze)), p7:(id), p8:(r.arbeiter<=0?"disabled":""), p9:(id), p10:(r.arbeiter<=0?"disabled":""), p11:(r.arbeiter), p12:(def.plaetze), p13:(id), p14:((freieArbeiter()<=0||r.arbeiter>=def.plaetze)?"disabled":""), p15:(id), p16:((freieArbeiter()<=0||r.arbeiter>=def.plaetze)?"disabled":""), p17:((r.arbeiter/def.plaetze*100).toFixed(0)), p18:(tutorialLaeuft() ? "" : ausbauKarte("raff", id, r.ausbau, def.bau, textVon("kern.durchsatz"))), p19:(def.info)});
 }
 
 /* ---------- Blatt: Fabrikstandort ---------- */
-function blattFab(land){
+function blattFab(land, teile = {}){
   const meine = S.fabriken.map((f,i)=>({f,i})).filter(o => o.f.land === land);
   const { name, lohn, fabrik, fabrikInfo } = LAND[land];
-  const kopf = textVon("kern.fabrikstandort-lohn-monat", {p1:(flagge(land,"gross")), p2:(fabrik || name), p3:(fabrik ? name + " · " : ""), p4:(chf(lohn)), p5:(fabrikInfo ? `<div class="notiz blau">${fabrikInfo}</div>` : "")});
+  const kopf = textVon("kern.fabrikstandort-lohn-monat", {gebKlasse:(teile.geb ? " mit-geb" : ""), geb:(teile.geb || ""), p1:(flagge(land,"gross")), p2:(fabrik || name), p3:(fabrik ? name + " · " : ""), p4:(chf(lohn)), p5:(fabrikInfo ? `<div class="notiz blau">${fabrikInfo}</div>` : "")});
 
   const laufend = meine.map(({f,i}) => {
     const def = PRODUKT[f.produkt];
@@ -4086,10 +4136,10 @@ function blattFab(land){
     for (const k in def.rezept) stueck = Math.min(stueck, Math.floor((S.mat[k]||0)/def.rezept[k]));
     const fehlt = Object.keys(def.rezept).filter(k => (S.mat[k]||0) < def.rezept[k]);
     return textVon("kern.verkauf-nachfrage-tag-vereinfachtes", {p1:(def.name), p2:(chf(warenPreis(f.produkt))), p3:(Math.round(nachfrage(f.produkt))), p4:(szeneFabrik(f, def)), p5:(Object.keys(def.rezept).map(k =>
-        `<span class="${fehlt.includes(k)?"fehlt":""}" style="background:${MATERIAL[k].farbe}">${MATERIAL[k].sym} ${def.rezept[k]}</span>`).join("")), p6:(i), p7:(f.arbeiter<=0?"disabled":""), p8:(i), p9:(f.arbeiter<=0?"disabled":""), p10:(f.arbeiter), p11:(fabPlaetze(f)), p12:(i), p13:((freieArbeiter()<=0||f.arbeiter>=fabPlaetze(f))?"disabled":""), p14:(i), p15:((freieArbeiter()<=0||f.arbeiter>=fabPlaetze(f))?"disabled":""), p16:(stueck), p17:(S.ware[f.produkt]||0), p18:((tutorialLaeuft() ? "" : fabAusbauZeile(f, i)) + (fehlt.length ? textVon("kern.es-fehlt-zukaufen-geht", {p1:(fehlt.map(k=>MATERIAL[k].name).join(", ")), p2:(((e) => e && e.fab === land ? e.text : textVon("sekbklarheit.sichere-dafuer-eine-eigene"))(window.__erzweltEngpass?.engpass?.()))}) : ""))});
+        `<span class="${fehlt.includes(k)?"fehlt":""}" style="background:${MATERIAL[k].farbe}">${MATERIAL[k].sym} ${def.rezept[k]}</span>`).join("")), crew:(besetzung("fcrew", {i}, f.arbeiter, fabPlaetze(f))), p6:(i), p7:(f.arbeiter<=0?"disabled":""), p8:(i), p9:(f.arbeiter<=0?"disabled":""), p10:(f.arbeiter), p11:(fabPlaetze(f)), p12:(i), p13:((freieArbeiter()<=0||f.arbeiter>=fabPlaetze(f))?"disabled":""), p14:(i), p15:((freieArbeiter()<=0||f.arbeiter>=fabPlaetze(f))?"disabled":""), p16:(stueck), p17:(S.ware[f.produkt]||0), p18:((tutorialLaeuft() ? "" : fabAusbauZeile(f, i)) + (fehlt.length ? textVon("kern.es-fehlt-zukaufen-geht", {p1:(fehlt.map(k=>MATERIAL[k].name).join(", ")), p2:(((e) => e && e.fab === land ? e.text : textVon("sekbklarheit.sichere-dafuer-eine-eigene"))(window.__erzweltEngpass?.engpass?.()))}) : ""))});
   }).join("");
 
-  const zu = gesperrt("fab");
+  const zu = gesperrt("fab") || !!teile.sperre;
   const bauzeitF = perkMult("bauzeit");
   // Im Tutorial gibt es nur das Ladekabel zu bauen.
   // Läuft ein Produkt hier schon, steht es nicht mehr im Katalog (oben die Linie ausbauen)
@@ -4106,7 +4156,7 @@ function blattFab(land){
   const katalog = !auswahl.length ? "" : hatLinie
     ? `<details class="neue-linie" data-land="${land}"${neueLinieOffen.has(land) ? " open" : ""}><summary><h3>${textVon("kern.neue-produktlinie-n", {n:auswahl.length})}</h3><span class="klapp-hinweis">${textVon(neueLinieOffen.has(land) ? "quiz.klappAus" : "quiz.klappZeigen")}</span></summary>${neu}</details>`
     : `<h3 style="margin:18px 0 8px">${textVon(tutorialLaeuft() ? "kern.dein-erstes-produkt" : "kern.neue-produktlinie")}</h3>` + neu;
-  return kopf + laufend + (zu ? textVon("kern.im-tutorial-baust-du-2") : "")
+  return kopf + laufend + (zu ? teile.sperre || textVon("kern.im-tutorial-baust-du-2") : "")
     + katalog;
 }
 
@@ -4170,7 +4220,7 @@ function seiteWechseln(name){
    Hier nur deklariert, damit module/seiten.js sie festlegen kann. */
 function seiteMarkt(){}   // Platzhalter: Fassung in module/seiten.js
 
-function seiteTeam(){
+function seiteTeam(teile = {}){
   const rows = [];
   for (const id in S.minen){ const d = MINEN.find(x=>x.id===id);
     if (S.minen[id].arbeiter) rows.push([d.land, textVon("kern.rohstoffquelle-2") + d.ort, S.minen[id].arbeiter, LAND[d.land].lohn*LOHNSTUFE[S.minen[id].stufe].faktor]); }
@@ -4187,17 +4237,27 @@ function seiteTeam(){
   const lohn = lohnsumme();
   const betrieb = betriebskostenMonat();
 
-  return textVon("kern.dein-team-lohnkosten-im", {p1:(ikonTeam(5, 96, .62)), p2:(regler("anstell", textVon("kern.wie-viele"), textVon("kern.anstellen-kostet-nur-lohn"),
-               5, 50, 5, anstellMenge, anstellMenge + textVon("kern.personen"))), p3:(geht?"puls":""), p4:(geht?"":"disabled"), p5:(IK.person), p6:(menge <= 0 ? textVon("kern.im-tutorial-genuegen") + TUTORIAL_MAX_LEUTE + textVon("kern.leute")
-          : geht ? textVon("kern.stelle") + menge + textVon("kern.personen-ein") : textVon("kern.zu-wenig-geld-anstellen")), p7:(frei<5?"disabled":""), p8:(IK.person), p9:(S.arbeiterGesamt), p10:(IK.hacke), p11:(frei>10?"var(--warn)":"inherit"), p12:(frei), p13:(IK.muenze), p14:(chf(lohn)), p15:(IK.kalender), p16:(chf(lohn/30)), p17:(chf(LOHN_OHNE_EINSATZ * lohnFaktor)), p18:(rows.length ? textVon("kern.ort-leute-lohn-pro", {p1:(rows.map(r=>`<tr><td><span class="flz">${r[0]?flagge(r[0]):`<span style="width:1.7em;display:inline-block">${IK.muenze}</span>`}<span>${r[1]}</span></span></td>
+  /* teile.anstellen: Block der Einführung statt Regler und Knopf (einfuehrung.js),
+     teile.nachAnstellen: Monatslohn unter dem Knopf (belegschaft-regler.js); von module/seiten.js */
+  const anstellen = teile.anstellen || (regler("anstell", textVon("kern.wie-viele"), textVon("kern.anstellen-kostet-nur-lohn"),
+               5, 50, 5, anstellMenge, anstellMenge + textVon("kern.personen")) + textVon("kern.anstellen-knopf", {puls:(geht?"puls":""), aus:(geht?"":"disabled"), ikon:(IK.person), text:(menge <= 0 ? textVon("kern.im-tutorial-genuegen") + TUTORIAL_MAX_LEUTE + textVon("kern.leute")
+          : geht ? textVon("kern.personen-einstellen", {n:menge}) : textVon("kern.zu-wenig-geld-anstellen"))}) + (teile.nachAnstellen || ""));
+  return textVon("kern.dein-team-lohnkosten-im", {p1:(ikonTeam(5, 96, .62)), titel:(teile.titel || textVon("kern.team-titel")), anstellen:(anstellen), p7:(frei<5?"disabled":""), p8:(IK.person), p9:(S.arbeiterGesamt), p10:(IK.hacke), p11:(frei>10?"var(--warn)":"inherit"), p12:(frei), p13:(IK.muenze), p14:(chf(lohn)), p15:(IK.kalender), p16:(chf(lohn/30)), p17:(chf(LOHN_OHNE_EINSATZ * lohnFaktor)), p18:(rows.length ? textVon("kern.ort-leute-lohn-pro", {p1:(rows.map(r=>`<tr><td><span class="flz">${r[0]?flagge(r[0]):`<span style="width:1.7em;display:inline-block">${IK.muenze}</span>`}<span>${r[1]}</span></span></td>
           <td class="n">${r[2]}</td><td class="n">${chf(r[2] * r[3] * lohnFaktor)}</td></tr>`).join(""))})
       : textVon("kern.noch-niemand-angestellt")), p19:(chf(lohn)), p20:(chf(betrieb)), p21:(chf(lohn + betrieb)), p22:("")});
 }
 
-function seiteZiel(){
+/* teile: held (ziel-positiv.js), nachweis (logik-fixes.js), zertifikat (abschluss-zertifikat.js), von module/seiten.js */
+function seiteZiel(teile = {}){
   const gewinn = etappenGewinn(), ruf = Math.round(S.ruf), info = schwierigkeitInfo();
+  const ziel = zielGewinn(), wert = zielWert(), invest = etappenInvestitionen(), einfach = ohneInvestitionen();
   const rest = Math.max(0, etappenEnde() - S.tag + 1);
-  return textVon("kern.ziel-etappe-alle-tage", {p1:(S.etappe||1), p2:(ZIEL_TAGE), p3:(info.icon), p4:(info.name), p5:(verkaufsEffektText()), p6:(S.schwierigkeit==="schwer"?textVon("kern.auf-mittel-freigeschaltet"):""), p7:(etappenEnde()+1), p8:(rest), p9:(chf(gewinn)), p10:(klemm(gewinn/ZIEL_GEWINN*100,0,100)), p11:(chf(ZIEL_GEWINN)), p12:(chf(gesamtGewinn())), p13:(ruf<40?"var(--alarm)":ruf<60?"var(--warn)":"var(--gruen)"), p14:(ruf), p15:(klemm(ruf/ZIEL_RUF*100,0,100)), p16:(ZIEL_RUF), p17:(Object.keys(MATERIAL).filter(k=>(S.mat[k]||0)>.5||(S.erz[k]||0)>.5).map(k=>
+  return textVon("kern.ziel-etappe-alle-tage", {p1:(S.etappe||1), p2:(ZIEL_TAGE), p3:(info.icon), p4:(info.name), p5:(verkaufsEffektText()), p6:(S.schwierigkeit==="schwer"?textVon("kern.auf-mittel-freigeschaltet"):""), p7:(etappenEnde()+1), p8:(rest), p9:(chf(einfach ? wert : gewinn)), p10:(klemm(wert/ziel*100,0,100)), p11:(chf(ziel)),
+    gewinnName:(einfach ? `<span>${textVon("logikfixes.laufend-etappe")}</span>` : textVon("zielpositiv.etappengewinn-mit-investitionen")),
+    gewinnZusatz:(einfach
+      ? textVon("logikfixes.investiert-zaehlt-nicht", {p2:(chf(-invest)), p3:(chf(gewinn))})
+      : textVon("logikfixes.davon-investitionen-laufendes-geschaeft", {p0:(chf(gesamtGewinn())), p1:(chf(-invest)), p2:(gewinn + invest >= 0 ? "var(--gruen)" : "var(--alarm)"), p3:(chf(gewinn + invest))})),
+    held:(teile.held || ""), nachweis:(teile.nachweis || textVon("logikfixes.nachweise-entscheiden-bei-lieferkettengesetzen")), zertifikat:(teile.zertifikat || ""), p13:(ruf<40?"var(--alarm)":ruf<60?"var(--warn)":"var(--gruen)"), p14:(ruf), p15:(klemm(ruf/ZIEL_RUF*100,0,100)), p16:(ZIEL_RUF), p17:(Object.keys(MATERIAL).filter(k=>(S.mat[k]||0)>.5||(S.erz[k]||0)>.5).map(k=>
         `<div class="zeile"><span><i class="punkt" style="background:${MATERIAL[k].farbe}"></i> ${MATERIAL[k].name}</span>
          <b>${Math.round(S.mat[k]||0)}${(S.erz[k]||0)>.5?` <small style="color:var(--grau);font-weight:600">+ ${Math.round(S.erz[k])} Rohstoff</small>`:""}</b></div>`).join("")
         || textVon("kern.noch-nichts-gefoerdert")), p18:(Object.keys(S.perks).length ? Object.keys(S.perks).map(id => { const e = PERK_INDEX[id]; return e
@@ -4207,13 +4267,16 @@ function seiteZiel(){
 }
 
 /* ---------- Wissen: Übersicht der Segmente ---------- */
-function seiteWissen(){
+/* Wissen: Kopf und Felder getrennt, damit module/seiten.js Reiter (Geschichte, Tiere,
+   Forschung) dazwischen setzen kann. teile.pause: Symbol, teile.segMarke(segId): Marke am Feld */
+function wissenKopf(teile = {}){ return textVon("kern.wissen-kopf", {pause:(teile.pause || "⏸")}); }
+function wissenFelder(teile = {}){
   const karten = WISSEN.map(seg => {
     const n = perksGekauft(seg), naechst = naechsterPerk(seg);
     return `<button class="segkarte" data-tun="segment" data-s="${seg.id}">
       <span class="sicon" style="background:${seg.farbe}22;color:${seg.farbe}">${IK[seg.ikon]||IK.wissen}</span>
       <span class="stxt">
-        <h3>${seg.titel}</h3>
+        <h3>${seg.titel}</h3>${teile.segMarke?.(seg.id) || ""}
         <small>${seg.kurz}</small>
         <span class="perkleiste">${seg.perks.map((p,i)=>`<i class="${S.perks[p.id]?"ok":""}"></i>`).join("")}<em>${textVon("kern.perk-zahl", {n, gesamt:seg.perks.length})}</em></span>
         <small style="margin-top:4px">${naechst ? textVon("kern.naechste-verbesserung", {titel:naechst.titel, preis:geldMarke(perkKosten(naechst))}) : textVon("kern.alle-verbesserungen")}</small>
@@ -4221,8 +4284,9 @@ function seiteWissen(){
       <span class="spfeil">${IK.pfeil}</span></button>`;
   }).join("");
   const gesamt = WISSEN.reduce((a,s)=>a+s.perks.length, 0), hat = Object.keys(S.perks).length;
-  return textVon("kern.wissen-das-spiel-pausiert", {p1:(IK.gluehbirne), p2:(hat), p3:(gesamt), p4:((hat/gesamt*100).toFixed(0)), p5:(karten)});
+  return textVon("kern.wissen-felder", {p1:(IK.gluehbirne), p2:(hat), p3:(gesamt), p4:((hat/gesamt*100).toFixed(0)), p5:(karten)});
 }
+function seiteWissen(teile = {}){ return wissenKopf(teile) + wissenFelder(teile); }
 
 /* ---------- Wissen: ein Segment öffnen ---------- */
 function lupeFuellen(segId){
@@ -4546,7 +4610,7 @@ document.addEventListener("input", e => {
         const menge = anstellbar(), kosten = menge * LOHN_PRO_KOPF, geht = menge > 0 && S.kasse >= kosten && S.kasse > 0;
         if (knopf){ knopf.disabled = !geht;
           knopf.innerHTML = (geht?IK.person:"") + (menge <= 0 ? textVon("kern.im-tutorial-genuegen") + TUTORIAL_MAX_LEUTE + textVon("kern.leute")
-            : geht ? textVon("kern.stelle") + menge + textVon("kern.personen-ein") : textVon("kern.zu-wenig-geld-anstellen")); } }
+            : geht ? textVon("kern.personen-einstellen", {n:menge}) : textVon("kern.zu-wenig-geld-anstellen")); } }
       break;
   }
 });

@@ -122,3 +122,23 @@ Mit dem Modul am Ende fehlten vor dem Spielstart Rohstoff-Marken an den Pins.
   (betraf map-focus-navigation.js). Jetzt mit Funktion als Ersatz.
 - Bekannt: `tests/e2e/dorf-3d.mjs` («über die Brücke») schlägt unter Last
   gelegentlich fehl, alte und neue Fassung gleich; einzeln wiederholt grün.
+
+## Nachtrag 3.12.2026, abends: HTML nicht mehr nachträglich umbauen
+
+- Rund 20 Stellen bauten fertiges HTML mit Mustern um. Jetzt hat die Vorlage einen
+  festen Platz, und die Datei liefert nur ihren Inhalt:
+  - Ziel: `{held}`, `{nachweis}`, `{zertifikat}`; die Zielrechnung (Ziel pro
+    Schwierigkeit, Investitionen) steht im Kern statt in logik-fixes.js.
+  - Team: `{titel}`, `{anstellen}` (Einführung), Monatslohn unter dem Knopf.
+  - Personal-Regler: `{crew}` in Quelle, Raffinerie, Fabrik und Verkauf; der Kern ruft
+    `besetzung()` (Platzhalter, gefüllt von belegschaft-regler.js).
+  - Blätter: `{geb}` (Bild neben dem Titel), `{nachweis}`, Sperr-Hinweis der Einführung.
+  - Wissen: Kopf und Felder getrennt, Reiter (Wissen, Geschichte, Tiere, Forschung)
+    bekommen ihre Bereiche statt das HTML zu zerschneiden; Marke am Feld als Teil.
+  - Knopftexte direkt richtig geschrieben statt GROSS und später umgeschrieben.
+  - Siedlung: Dorf-Besuch als erster Eintrag der Geschichte über einen Teil statt einer
+    Hülle um einen Teil.
+- Build-Wächter Nr. 3: `.replace(/<…/)`, `.replace("<…")` usw. in Patches brechen den Build ab.
+- Neuer Prüfstand `tests/vergleich/vorher-nachher.mjs` (66 Situationen, 15 s) ersetzt den
+  alten, der seit dem neuen Spielstart nicht mehr lief. Ergebnis für diesen Schritt:
+  66 von 66 gleich; erkennt Änderungen (gegen einen älteren Stand getestet).

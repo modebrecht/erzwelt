@@ -210,7 +210,7 @@
 
   /* ---------- Tieralbum im Wissen-Reiter (module/seiten.js) ---------- */
   window.__erzweltTiere = Object.assign(window.__erzweltTiere || {}, {fortschritt:() => ({n:ALLE_NAMEN.filter(n => albumAbgleichen()[n]).length, gesamt:ALLE_NAMEN.length})});
-  (window.__erzweltSeitenTeile ||= {}).tierAlbum = function(html){
+  (window.__erzweltSeitenTeile ||= {}).tierAlbum = function(){   // module/seiten.js
     const album = albumAbgleichen();
     const gefunden = ALLE_NAMEN.filter(n => album[n]).length;
     const gesehen = new Set();
@@ -220,7 +220,7 @@
         : `<li class="tier-karte" aria-label="${textVon("tiere.albumOffen")}"><span aria-hidden="true">?</span></li>`).join("");
       return zellen ? `<h4>${textVon("tiere.gruppe." + g)}</h4><ul class="tier-album">${zellen}</ul>` : "";
     }).join("");
-    return html + `<div class="karte tieralbum"><h3>${textVon("tiere.albumTitel")}</h3>
+    return `<div class="karte tieralbum"><h3>${textVon("tiere.albumTitel")}</h3>
       <div class="unter">${textVon("tiere.albumStand", {anzahl:gefunden, gesamt:ALLE_NAMEN.length})}</div>${gruppen}</div>`;
   };
   stil.textContent += `

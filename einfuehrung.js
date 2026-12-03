@@ -233,7 +233,7 @@
   function sperrHinweis(){
     const k = kaufZiel(), t = schritt();
     const ziel = k ? {art:k.art, id:k.id} : zielAusText(t && t.ziel());
-    const wohin = ziel ? `<button class="einfuehrung-hin" data-einfuehrung-hin="${ziel.art}:${ziel.id}">Zu ${ortName(ziel.art, ziel.id)}</button>` : "";
+    const wohin = ziel ? `<button class="einfuehrung-hin" data-einfuehrung-hin="${ziel.art}:${ziel.id}">${textVon("einfuehrung.zu-ort", {ort:ortName(ziel.art, ziel.id)})}</button>` : "";
     const was = k ? textVon("einfuehrung.hier-noch-nicht-in", {p1:(ortName(k.art, k.id))})
                   : textVon("einfuehrung.hier-noch-nicht-folge");
     return `<div class="notiz einfuehrung-sperre">${was}${wohin}</div>`;
@@ -243,26 +243,11 @@
     return m ? {art:m[1], id:m[2]} : null;
   }
 
-  // Hinweise des Kerns, die hier durch den Sperr-Hinweis ersetzt werden
-  const ALTE_NOTIZEN = [
-    new RegExp(`<div class="notiz">(?:${textMuster("kern.tutorial-mine-schon-da").source}|${textMuster("kern.tutorial-minen-zuerst").source})</div>`),
-    textMuster("kern.im-tutorial-baust-du"),
-    textMuster("kern.im-tutorial-baust-du-2")
-  ];
-  const KAUF_KNOPF = /<button class="cta[^"]*"\s+data-tun="(mine-auf|raff-bau|fab-bau)"([^>]*)>[\s\S]*?<\/button>/g;
+  /* Gesperrter Ort in der Einführung: Hinweis mit Weg zum Ziel; der Kern zeigt dann
+     «Noch nicht dran» statt des Kaufknopfs (module/blatt.js) */
+  const kaufSperre = (art, id) => tutorialLaeuft() && !erlaubtKauf(art, id) ? sperrHinweis() : null;
 
-  function kaufSperren(html, art, id){
-    if (!tutorialLaeuft() || erlaubtKauf(art, id)) return html;
-    let ersetzt = false;
-    for (const re of ALTE_NOTIZEN) html = html.replace(re, () => { ersetzt = true; return sperrHinweis(); });
-    html = html.replace(KAUF_KNOPF, (_, tun, attrs) =>
-      textVon("einfuehrung.noch-nicht-dran", {p1:(tun), p2:(attrs.replace(/\sdisabled\b/g, ""))}));
-    if (!ersetzt) html = html.replace(/(<div class="titelzeile">[\s\S]*?<\/div><\/div><\/div>)/, `$1${sperrHinweis()}`);
-    return html;
-  }
-
-  /* Kauf in der Einführung sperren (Reihenfolge: module/blatt.js) */
-  (window.__erzweltBlattTeile ||= {}).kaufSperren = kaufSperren;
+  (window.__erzweltBlattTeile ||= {}).kaufSperre = kaufSperre;
 
   /* Sicherheitsnetz, falls ein Knopf trotzdem erreicht wird */
   document.addEventListener("click", e => {
@@ -299,17 +284,16 @@
   /* Team-Reiter: In der Einführung wird an der Station eingestellt, nicht hier. */
   regeln.anstellbar = () => tutorialLaeuft() ? 0 : undefined;
 
-  const REGLER_ANSTELL = /<div class="reglerzeile">\s*<div class="kopf"><b>Wie viele\?<\/b>[\s\S]*?<\/small><\/div>/;
-  const KNOPF_ANSTELL = /<button class="cta riesig[^"]*" data-tun="anstellen"[\s\S]*?<\/button>(\s*<div class="notiz monatskosten">[\s\S]*?<\/div>)?/;
-  /* Team-Reiter vor und nach dem Zeichnen (Reihenfolge: module/seiten.js) */
   (window.__erzweltSeitenTeile ||= {}).teamVor = function(){
     if (!tutorialLaeuft() && (anstellMenge % 5 || anstellMenge < 5)) anstellMenge = 10;
   };
-  (window.__erzweltSeitenTeile ||= {}).teamEinfuehrung = function(html){
-    if (!tutorialLaeuft()) return html;
+  /* Einführung: Titel und Block statt Regler und Knopf (module/seiten.js) */
+  (window.__erzweltSeitenTeile ||= {}).teamEinfuehrung = function(){
+    if (!tutorialLaeuft()) return null;
     const liste = bedarfListe().map(b => `<span>${b.name} <b>${b.ist}/${b.soll}</b></span>`).join("");
-    return html.replace(textVon("einfuehrung.stelle-mehr-personen-ein"), textVon("einfuehrung.dein-personal-in-der")).replace(REGLER_ANSTELL, "").replace(KNOPF_ANSTELL, textVon("einfuehrung.eingestellt-wird-an-der", {p1:(liste)}));
+    return {titel:textVon("einfuehrung.team-titel"), anstellen:textVon("einfuehrung.eingestellt-wird-an-der", {p1:(liste)})};
   };
+
 
   /* ---------- Wissen: Verbesserungen erst nach der Einführung ---------- */
   /* Nach jedem Füllen der Lupe (module/wissen.js) */

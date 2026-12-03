@@ -67,22 +67,7 @@
   if (!$("#schleier").hidden && $("#d-titel").textContent === textVon("sekbklarheit.waehle-die-schwierigkeit")) schwierigkeitZeigen();
 
   /* Wissen-Reiter: Pause-Zeichen als Symbol (module/seiten.js) */
-  (window.__erzweltSeitenTeile ||= {}).wissenPause = html => html.replace("⏸", IKON.pause);
-
-  /* ---------- Knopftexte als Verb, normale Schreibweise ---------- */
-  const knopfText = html => html
-    .replace(/STELLE (\d+) PERSONEN EIN/g, textVon("stil.personen-einstellen"))
-    .replace(/SELBST VERKAUFEN/g, textVon("stil.selbst-verkaufen"))
-    .replace(/VERDOPPELN · /g, textVon("stil.verdoppeln"));
-  /* Knopftexte im Team- und Markt-Reiter: module/seiten.js */
-  (window.__erzweltSeitenTeile ||= {}).knopfText = knopfText;
-  /* Knopftexte in Rohstoffquelle und Raffinerie: module/blatt.js */
-  (window.__erzweltBlattTeile ||= {}).knopfText = knopfText;
-  document.addEventListener("input", e => {
-    if (!e.target.closest || !e.target.closest('[data-regler="anstell"]')) return;
-    const k = document.querySelector('[data-tun="anstellen"]');
-    if (k && /STELLE \d+ PERSONEN EIN/.test(k.innerHTML)) k.innerHTML = knopfText(k.innerHTML);
-  });
+  (window.__erzweltSeitenTeile ||= {}).pauseIkon = () => IKON.pause;
 
   /* ---------- «Al» lesbar: kleines l mit Bogen ---------- */
   const AL = /\bAl\b/;

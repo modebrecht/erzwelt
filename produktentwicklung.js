@@ -247,21 +247,11 @@
   }
 
   /* Nach seiteWissen (module/seiten.js): Reiter «Wissen & Verbesserungen» | «Produktentwicklung» */
-  (window.__erzweltSeitenTeile ||= {}).produktentwicklung = function(html){
-    const schnitt = html.indexOf('<div class="karte"');
-    if (schnitt < 0) return html;
-    const kopf = html.slice(0, schnitt), rest = html.slice(schnitt);
-    // rest = Wissensfelder · Geschichte (geschichte.js) · Tieralbum (karten-tiere.js) – je ein Reiter
-    const iG = rest.indexOf('<section class="karte gs-bereich"'), iT = rest.indexOf('<div class="karte tieralbum"');
-    const ende = [iG, iT].filter(i => i >= 0);
-    const teil = {
-      wissen: rest.slice(0, ende.length ? Math.min(...ende) : rest.length),
-      geschichte: iG >= 0 ? rest.slice(iG, iT > iG ? iT : rest.length) : "",
-      tiere: iT >= 0 ? rest.slice(iT, iG > iT ? iG : rest.length) : ""
-    };
+  /* Bereiche als Reiter: Wissen, Geschichte, Tiere, Forschung (module/seiten.js) */
+  (window.__erzweltSeitenTeile ||= {}).wissenReiter = function(teil){
     const inhalt = wahl.reiter === "forschung" ? `<div class="pe-bereich" role="tabpanel">${panel()}</div>`
       : `<div role="tabpanel">${teil[wahl.reiter] ?? teil.wissen}</div>`;
-    return kopf + reiterLeiste() + inhalt;
+    return reiterLeiste() + inhalt;
   };
   function neuZeichnen(fokus){
     if (typeof aktiveSeite !== "undefined" && aktiveSeite === "wissen" && typeof seiteFuellen === "function"){

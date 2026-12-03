@@ -83,12 +83,12 @@
     }
   }
   /* Fenster des Orts (module/blatt.js): Bild neben dem Titel; vor dem Kauf blass als Vorschau */
-  function gebaeudeBild(html, typ, id){
-    const a = artVon(typ, id); if (!a || !B[a]) return html;
+  function gebaeudeBild(typ, id){
+    const a = artVon(typ, id); if (!a || !B[a]) return "";
     const hat = besitz(typ, id), st = hat ? stufeVon2(typ, id) : 0, bild = B[st ? a + "-" + st : a] || B[a];
     const text = hat ? (st ? textVon("karte.geb-stufe-" + st) : "") : textVon("karte.geb-vorschau");
     const teil = `<span class="blatt-geb${hat ? "" : " vorschau"}" data-art="${a}" data-stufe="${st}"><img src="${bild}" alt="">${text ? `<small>${text}</small>` : ""}</span>`;
-    return html.replace('<div class="titelzeile">', '<div class="titelzeile mit-geb">' + teil);
+    return teil;
   }
   (window.__erzweltBlattTeile ||= {}).gebaeudeBild = gebaeudeBild;
 

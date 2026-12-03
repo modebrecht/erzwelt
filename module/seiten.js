@@ -9,45 +9,38 @@
    in window.__erzweltSeitenTeile an:
 
      markt                   didactic-ui.js        Markt-Reiter (ersetzt den Kern)
-     regler, teamKosten      belegschaft-regler.js
+     teamKosten              belegschaft-regler.js   Monatslohn unter «Anstellen»
      teamVor, teamEinfuehrung   einfuehrung.js     Team in der Einführung
-     knopfText, wissenPause  stil.js
-     tierAlbum               karten-tiere.js       Tieralbum unter dem Wissen
-     produktentwicklung      produktentwicklung.js Reiter «Produktentwicklung» im Wissen
-     zielZertifikat, formularOffen   abschluss-zertifikat.js
-     zielEtappe              logik-fixes.js        Ziel pro Schwierigkeit, Nachweise
-     zielPositiv             ziel-positiv.js
+     pauseIkon               stil.js               Pause-Symbol im Kopf
+     segMarke                wissen-quiz.js        Marke am Wissensfeld (Frage offen / ✓)
+     geschichte              geschichte.js         Bereich Geschichte
+     tierAlbum               karten-tiere.js       Tieralbum
+     wissenReiter            produktentwicklung.js Reiter: Wissen, Geschichte, Tiere, Forschung
+     zielZertifikat, formularOffen   abschluss-zertifikat.js   Karte vor «Neue Runde»
+     zielNachweis            logik-fixes.js        Nachweis-Zähler und Hilfe
+     zielHeld                ziel-positiv.js       laufendes Geschäft unter dem Titel
      drossel                 performance-pass.js
      kuerzen                 kurztexte.js
    ============================================================ */
 (function(){
   const T = window.__erzweltSeitenTeile;
-  const kern = {team:seiteTeam, ziel:seiteZiel, wissen:seiteWissen, fuellen:seiteFuellen};
+  const kern = {team:seiteTeam, ziel:seiteZiel, wissenKopf, wissenFelder, fuellen:seiteFuellen};
 
-  seiteMarkt = function(){
-    let html = T.markt();
-    html = T.regler(html);
-    return T.knopfText(html);
-  };
+  seiteMarkt = () => T.markt();
   seiteTeam = function(){
     T.teamVor();
-    let html = kern.team();
-    html = T.teamKosten(html);
-    html = T.teamEinfuehrung(html);
-    return T.knopfText(html);
+    // Einführung: eigener Titel und Block statt Regler und Knopf
+    return kern.team({nachAnstellen:T.teamKosten?.() || "", ...(T.teamEinfuehrung?.() || {})});
   };
+  /* Ziel: die Teile liefern ihren Inhalt, der Kern setzt ihn an feste Stellen der Vorlage */
   seiteZiel = function(){
-    let html = kern.ziel();
-    html = T.zielZertifikat(html);
-    html = T.zielEtappe(html);
-    return T.zielPositiv(html);
+    return kern.ziel({held:T.zielHeld?.() || "", nachweis:T.zielNachweis?.(), zertifikat:T.zielZertifikat?.() || ""});
   };
+  /* Wissen: Kopf, dann die Bereiche; produktentwicklung.js macht daraus Reiter */
   seiteWissen = function(){
-    let html = T.wissenPause(kern.wissen.apply(this, arguments));
-    if (T.wissenQuiz) html = T.wissenQuiz(html);
-    if (T.geschichte) html = T.geschichte(html);
-    if (T.tierAlbum) html = T.tierAlbum(html);
-    return T.produktentwicklung ? T.produktentwicklung(html) : html;
+    const teile = {pause:T.pauseIkon?.(), segMarke:T.segMarke};
+    const bereiche = {wissen:kern.wissenFelder(teile), geschichte:T.geschichte?.() || "", tiere:T.tierAlbum?.() || ""};
+    return kern.wissenKopf(teile) + (T.wissenReiter ? T.wissenReiter(bereiche) : bereiche.wissen + bereiche.geschichte + bereiche.tiere);
   };
 
   const gedrosselt = T.drossel(kern.fuellen, name => String(name));
