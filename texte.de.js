@@ -2318,6 +2318,7 @@ const TEXTE_DE = Object.freeze({
   "siedlung.lager-voll-info": "Neues Holz geht verloren.",
   "siedlung.lager-voll-knopf": "Holzlager bauen",
   "siedlung.eng.wald-knopf": "Wald fällen",
+  "siedlung.eng.oder": "{a} oder {b}",
   "siedlung.eng.nahrung-knopf": "Nahrung beschaffen",
   "siedlung.eng.brunnen-knopf": "Brunnen bauen",
   "siedlung.eng.lager-knopf": "Holzlager bauen",

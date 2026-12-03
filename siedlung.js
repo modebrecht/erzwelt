@@ -1457,7 +1457,8 @@
   const lagerVoll = () => Z().holz >= holzPlatz() - .5;
   const nahrungBau = () => ["feld", "jaeger", "stall", "steg"].filter(g => bauListe().includes(g));
   const bauKnopf = (liste, text) => { liste = liste.filter(g => bauListe().includes(g)); if (!liste.length) return null;
-    return {tun:"bau-zeigen", wert:liste.join(","), text:t(text) + (liste.length === 1 ? " " + preis({holz:WERTE.kosten[liste[0]]}) : ""), bild:hausBild(liste[0])}; };
+    return {tun:"bau-zeigen", wert:liste.join(","), bild:hausBild(liste[0]),
+      text:liste.length === 1 ? t("geb." + hausBild(liste[0])) + " " + preis({holz:WERTE.kosten[liste[0]]}) : t("eng.oder", {a:t("geb." + liste[0]), b:t("geb." + liste[1])})}; };
   function engpaesse(){
     const z = Z(), e = {};
     if (besuch || !ebene || aktuellerSchritt() === 0 && !z.gefaellt) return e;
@@ -1516,9 +1517,9 @@
     const knopf = x?.knopf;
     b.className = "sd-blase " + (x?.stufe || "info") + (k === "jahreszeit" ? " unten" : "");
     b.innerHTML = `<button type="button" class="sd-zu" data-sd-tun="blase-zu" aria-label="${t("schliessen")}">×</button>
-      <p><b>${t("eng." + art + ".titel", werte)}</b> ${t("eng." + art + ".info", werte)}${!knopf && x?.stufe ? " " + t("eng.bald") : ""}`
-      // Knopf schwebt rechts am Ende des Texts: passt er in die letzte Zeile, steht er dort, sonst darunter rechts
-      + (knopf ? `<button type="button" class="sd-knopf" data-sd-tun="${knopf.tun}" data-wert="${knopf.wert || ""}">${knopf.text}</button>` : "") + `</p>`;
+      <div class="sd-blase-zeile"><p><b>${t("eng." + art + ".titel", werte)}</b> ${t("eng." + art + ".info", werte)}${!knopf && x?.stufe ? " " + t("eng.bald") : ""}</p>`
+      // Knopf rechts neben dem Text (kurz: Gebäude + Kosten), keine eigene Zeile
+      + (knopf ? `<button type="button" class="sd-knopf" data-sd-tun="${knopf.tun}" data-wert="${knopf.wert || ""}">${knopf.text}</button>` : "") + `</div>`;
     // Pfeil zeigt auf den Zähler, zu dem die Blase gehört
     const chip = ebene.querySelector(k === "jahreszeit" ? ".sd-jahreszeit" : ".sd-werte .sd-" + k), br = ebene.querySelector(".sd-brett").getBoundingClientRect();
     if (chip){ const r = chip.getBoundingClientRect(); b.style.setProperty("--pfeil", Math.round(r.left + r.width / 2 - br.left - 8) + "px"); }
@@ -2725,9 +2726,10 @@
     .sd-blase.unten{top:auto;bottom:52px}
     .sd-blase.unten::before{top:auto;bottom:-7px}
     .sd-blase[hidden]{display:none}
-    .sd-blase p{display:flow-root;margin:0;font-weight:700;line-height:1.3;font-size:calc(13.5px*var(--fs,1)*var(--sk,1))}
+    .sd-blase-zeile{display:flex;align-items:center;gap:10px}
+    .sd-blase p{flex:1;min-width:0;margin:0;font-weight:700;line-height:1.3;font-size:calc(13.5px*var(--fs,1)*var(--sk,1))}
     .sd-blase .sd-zu{position:absolute;top:4px;right:4px;width:28px;height:28px;font-size:18px}
-    .sd-blase .sd-knopf{float:right;margin:4px -26px 0 10px;min-height:34px;padding:4px 12px;font-size:calc(13.5px*var(--fs,1)*var(--sk,1))}
+    .sd-blase .sd-knopf{flex:none;margin:0;min-height:36px;padding:4px 10px 4px 12px;white-space:nowrap;font-size:calc(13.5px*var(--fs,1)*var(--sk,1))}
     .sd-faell-zeile > span{flex:1;min-width:0;line-height:1.25}
     .sd-faell-zeile .sd-knopf{flex:none;width:auto;margin:0;min-height:40px;padding:6px 14px}
     .sd-faell-axt{flex:none;width:30px;height:30px;overflow:visible}
