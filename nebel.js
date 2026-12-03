@@ -268,13 +268,12 @@
     ansicht.y = (oben + unten) / 2 - my * z;
     if (typeof ansichtAnwenden === "function") ansichtAnwenden();
   }
-  if (typeof zeigeAuf === "function"){
-    const alt = zeigeAuf;
-    zeigeAuf = function(id){
-      if (aktiv() && ORT[id] && !offenRegion(regionVonOrt(id))) return europaZeigen();
-      return alt.apply(this, arguments);
-    };
-  }
+  /* Ort unter Nebel: Europa zeigen statt dorthin fahren (module/karte.js) */
+  window.__erzweltKarteTeile.zeigeAufVor = id => {
+    if (!(aktiv() && ORT[id] && !offenRegion(regionVonOrt(id)))) return false;
+    europaZeigen();
+    return true;
+  };
   // Knöpfe behalten ihre Bildschirmgrösse wie die Pins (module/karte.js)
   window.__erzweltKarteTeile.nebelGroesse = function(){
     const k = Math.max(0.62, Math.min(1, 0.45 + ansicht.z * 0.55));

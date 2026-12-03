@@ -77,5 +77,17 @@ Mit dem Modul am Ende fehlten vor dem Spielstart Rohstoff-Marken an den Pins.
 - Prüfung: Text der Aufgabe, nächster Schritt, Pins, Kasse, Blätter, alle
   Wissensfelder vorher/nachher gleich; Startbildschirm, Kaufblatt und Lupe
   pixelgleich; alle E2E-Tests grün.
-- Weiter offen: 15 Hüllen um Kern-Funktionen ohne Modul (siehe
-  `docs/neuzuweisungen.md`, z. B. `produktBuchen`, `zeigeAuf`, Spielstand).
+- Danach auch die übrigen 15 Hüllen aufgelöst:
+  - neues Modul `module/regeln.js`: produktBuchen, wareVerkaufen, warenPreis,
+    etappeWeiter, neuerZustand und die Wächter mineErlaubt, gesperrt, anstellbar
+    (Teile aus geld-sichtbar, produktentdeckungen, premium-spielgefuehl,
+    produktentwicklung, logik-fixes, einfuehrung).
+  - `zeigeAuf` gehört zu `module/karte.js` (Teil `zeigeAufVor` aus nebel.js).
+  - Was performance-pass.js umhüllt hat, steht jetzt in der Funktion selbst:
+    Speichern sammelt im Kern, Migrationen und Lieferweg-Beispiel prüfen ihren
+    Stand in didactic-model.js und didactic-should.js.
+  - Geprüft mit denselben Aufrufen in alter und neuer Fassung (Einführungs-Sperren,
+    Preise, Buchung, Verkauf, Etappe, Kamera unter Nebel, Speichern): gleich.
+- Stand: 0 Hüllen. Übrig sind 12 einfache Ersetzungen (eine spätere Datei legt
+  eine Funktion einmal neu fest, z. B. `tagVor`, `rundeBeenden`, `slotSpeichern`).
+  Sie stapeln sich nicht, die alte Fassung im Kern ist aber toter Code.

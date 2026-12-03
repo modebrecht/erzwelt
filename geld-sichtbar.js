@@ -16,13 +16,10 @@
   const TAKT_MS = 2500;
   let topf = {};                     // produkt → Erlös seit der letzten Anzeige
 
-  if (typeof produktBuchen === "function"){
-    const alt = produktBuchen;
-    produktBuchen = function(produkt, hergestellt, verkauft = 0, erloes = 0){
-      if (erloes > 0) topf[produkt] = (topf[produkt] || 0) + erloes;
-      return alt.apply(this, arguments);
-    };
-  }
+  /* Vor jeder Buchung (module/regeln.js): Erlös sammeln */
+  ((window.__erzweltRegelnTeile ||= {}).buchenVor ||= []).push((produkt, hergestellt, verkauft, erloes) => {
+    if (erloes > 0) topf[produkt] = (topf[produkt] || 0) + erloes;
+  });
 
   const bewegt = () => typeof OPT === "undefined" || (OPT.anim !== 0 && !matchMedia("(prefers-reduced-motion: reduce)").matches);
   function kasseLeuchten(){

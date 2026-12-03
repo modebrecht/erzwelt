@@ -33,6 +33,8 @@ if(modellShould&&modellShould.text){
 }
 function shouldMigration(){
   if(!S||typeof S!=="object")return;
+  // Schon aktuell: nichts tun (früher performance-pass.js)
+  if(S.shouldDidaktikVersion===SHOULD_DIDAKTIK_VERSION&&S.wissenGesehen&&typeof S.wissenGesehen==="object")return;
   if(!S.wissenGesehen||typeof S.wissenGesehen!=="object")S.wissenGesehen={};
   S.shouldDidaktikVersion=SHOULD_DIDAKTIK_VERSION;
 }
@@ -151,7 +153,20 @@ function kmDistanz(idA,idB){
   const q=Math.sin(dLat/2)**2+Math.cos(rad(a[1]))*Math.cos(rad(b[1]))*Math.sin(dLon/2)**2;
   return 6371*2*Math.atan2(Math.sqrt(q),Math.sqrt(1-q));
 }
+/* Lieferweg-Beispiel: nur neu rechnen, wenn sich Standorte geändert haben (früher performance-pass.js) */
+const lieferwegStand=()=>JSON.stringify([
+  tutorialLaeuft()?S.tutorial:-1,
+  Object.keys(S.minen).sort(),Object.keys(S.raff).sort(),
+  S.fabriken.map(f=>[f.produkt,f.land,f.restbau===0?0:1])
+]);
+let beispielStand="",beispielWert=null;
 function beispielKette(){
+  const stand=lieferwegStand();
+  if(stand===beispielStand)return beispielWert;
+  beispielStand=stand;beispielWert=beispielKetteRechnen();
+  return beispielWert;
+}
+function beispielKetteRechnen(){
   if(tutorialLaeuft())return null;
   const fabrik=S.fabriken.find(f=>f.restbau===0);if(!fabrik)return null;
   const fabId="f_"+fabrik.land;if(!ORT[fabId])return null;
@@ -164,7 +179,11 @@ function beispielKette(){
       if(!best||score<best.score)best={mineId,raffId,fabId,mat,d1,d2,score,fabrik};}}
   return best;
 }
+let lieferwegZuletzt="";
 function lieferwegZeichnen(){
+  const stand=lieferwegStand()+"|"+aktiveSeite+"|"+(offenesBlatt?`${offenesBlatt.art}:${offenesBlatt.id}`:"-");
+  if(stand===lieferwegZuletzt)return;
+  lieferwegZuletzt=stand;
   if(!document.querySelector("svg.weltkarte"))return;
   let note=document.getElementById("didaktik-route-note");
   if(!note){

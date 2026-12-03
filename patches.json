@@ -3,7 +3,7 @@
   "groups": [
     {
       "name": "didactic",
-      "files": ["produkt-bilder.js", "module/karte.js", "bewegung-immer.js",
+      "files": ["produkt-bilder.js", "module/karte.js", "module/regeln.js", "bewegung-immer.js",
         "didactic-model.js",
         "didactic-events.js",
         "didactic-ui.js",

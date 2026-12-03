@@ -163,6 +163,9 @@ if (chemieSeg){
 /* Bestehende Spielstände erweitern, ohne Progress zu verlieren. */
 function didaktikMigration(){
   if (!S || typeof S !== "object") return;
+  // Läuft oft beim Zeichnen: Ist der Stand schon aktuell, nichts tun (früher performance-pass.js)
+  if (S.didaktikVersion === DIDAKTIK_VERSION && S.preisMod && typeof S.preisMod === "object" && Object.keys(S.preisMod).length === 0
+      && Object.values(S.minen || {}).every(m => m.sicherheit !== undefined && m.nachweis !== undefined)) return;
   if (!S.preisMod || typeof S.preisMod !== "object") S.preisMod = {};
   S.preisMod = {};
   for (const id in S.minen){

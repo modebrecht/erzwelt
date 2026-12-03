@@ -217,12 +217,8 @@
     kassenBox.appendChild(el);
     kassenTimer = setTimeout(() => el.remove(), 1550);
   }
-  const vorherVerkaufen = wareVerkaufen;
-  wareVerkaufen = function(max){
-    const verkauf = vorherVerkaufen(max);
-    if (verkauf?.erloes > 0) kasseZeigt(verkauf.erloes);
-    return verkauf;
-  };
+  /* Nach jedem Verkauf (module/regeln.js) */
+  (window.__erzweltRegelnTeile ||= {}).verkauft = verkauf => { if (verkauf?.erloes > 0) kasseZeigt(verkauf.erloes); };
 
   /* ---------- 6. Beispiel-Lieferweg als kleiner Knopf ---------- */
   let lwKnopf = null;

@@ -63,11 +63,8 @@
   const ohneInvestitionen = () => S && S.schwierigkeit === "einfach";
   const zielWert = () => etappenGewinn() + (ohneInvestitionen() ? etappenInvestitionen() : 0);
 
-  const originalEtappeWeiter = etappeWeiter;
-  etappeWeiter = function(...args){
-    S.investStartWert = investitionswert();
-    return originalEtappeWeiter.apply(this, args);
-  };
+  /* Vor jeder neuen Etappe (module/regeln.js) */
+  (window.__erzweltRegelnTeile ||= {}).etappeVor = () => { S.investStartWert = investitionswert(); };
 
   rundeBeenden = function(grund){
     if (S.ende) return;

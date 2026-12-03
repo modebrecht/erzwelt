@@ -4794,7 +4794,30 @@ function tempoSetzen(v){
 
 /* ---------- Speichern ---------- */
 let slotSpeichern = () => false;
-function speichern(){ return slotSpeichern(S); }
+/* Speichern: localStorage ist langsam. Bei hohem Tempo kommen bis zu sieben
+   Aufrufe pro Sekunde; sie werden gesammelt (höchstens alle 600 ms), beim
+   Verlassen der Seite sofort geschrieben. speichern(true) schreibt sofort. */
+const SPEICHER_ABSTAND = 600;
+let speichernOffen = null, speichernUhr = 0, speichernZuletzt = -1e9;
+function speichernJetzt(){
+  if (speichernUhr){ clearTimeout(speichernUhr); speichernUhr = 0; }
+  const zustand = speichernOffen;
+  speichernOffen = null;
+  if (!zustand || zustand !== S) return false;
+  speichernZuletzt = performance.now();
+  return slotSpeichern(S);
+}
+function speichern(sofort = false){
+  if (!spielAktiv) return false;
+  speichernOffen = S;
+  if (sofort) return speichernJetzt();
+  const rest = SPEICHER_ABSTAND - (performance.now() - speichernZuletzt);
+  if (rest <= 0) return speichernJetzt();
+  if (!speichernUhr) speichernUhr = setTimeout(speichernJetzt, rest);
+}
+window.addEventListener("pagehide", speichernJetzt);
+window.addEventListener("beforeunload", speichernJetzt);
+document.addEventListener("visibilitychange", () => { if (document.hidden) speichernJetzt(); });
 function spielzustandAufbauen(g){
   const zustand = Object.assign(neuerZustand(), g);
   if (typeof fabrikenZusammenlegen === "function") zustand.fabriken = fabrikenZusammenlegen(zustand.fabriken);

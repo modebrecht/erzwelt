@@ -20,56 +20,9 @@
   `;
   document.head.appendChild(style);
 
-  // Both didactic migrations are called from hot render paths. Once the current
-  // state already has the required schema, skip the repeated object walk/reset.
-  if(typeof didaktikMigration==="function"){
-    const original=didaktikMigration;
-    didaktikMigration=function(){
-      const complete=!!S
-        && S.didaktikVersion===DIDAKTIK_VERSION
-        && S.preisMod && typeof S.preisMod==="object" && Object.keys(S.preisMod).length===0
-        && Object.values(S.minen||{}).every(m=>m.sicherheit!==undefined&&m.nachweis!==undefined);
-      if(complete)return;
-      return original();
-    };
-  }
-  if(typeof shouldMigration==="function"){
-    const original=shouldMigration;
-    shouldMigration=function(){
-      const complete=!!S
-        && S.shouldDidaktikVersion===SHOULD_DIDAKTIK_VERSION
-        && S.wissenGesehen && typeof S.wissenGesehen==="object";
-      if(complete)return;
-      return original();
-    };
-  }
+  // Migrationen und Lieferweg-Beispiel prüfen ihren Stand jetzt selbst (didactic-model.js, didactic-should.js).
 
-  // localStorage is synchronous. At max simulation speed the core can request a save
-  // around seven times per second; coalesce those writes while still flushing on exit.
-  if(typeof speichern==="function"){
-    const original=speichern;
-    const SAVE_INTERVAL=600;
-    let ausstehend=null,timer=0,lastWrite=-1e9;
-    const flushSave=()=>{
-      if(timer){clearTimeout(timer);timer=0;}
-      const zustand=ausstehend;
-      ausstehend=null;
-      if(!zustand || zustand!==S)return false;
-      lastWrite=performance.now();
-      return original();
-    };
-    speichern=function(sofort=false){
-      if(!spielAktiv)return false;
-      ausstehend=S;
-      if(sofort)return flushSave();
-      const rest=SAVE_INTERVAL-(performance.now()-lastWrite);
-      if(rest<=0)return flushSave();
-      if(!timer)timer=setTimeout(flushSave,rest);
-    };
-    window.addEventListener("pagehide",flushSave);
-    window.addEventListener("beforeunload",flushSave);
-    document.addEventListener("visibilitychange",()=>{if(document.hidden)flushSave();});
-  }
+  // Speichern sammelt schnelle Aufrufe jetzt direkt im Kern (erzwelt-core.html: speichern).
 
   const sortedEntries=o=>Object.keys(o||{}).sort().map(k=>[k,o[k]]);
   // Only values that are actually visible on map pins belong in the cache key.
@@ -77,34 +30,6 @@
   const minePinState=()=>sortedEntries(S.minen).map(([id,m])=>[id,m.arbeiter,m.stillBis>S.tag?1:0]);
   const raffPinState=()=>sortedEntries(S.raff).map(([id,r])=>[id,r.arbeiter]);
   const fabPinState=()=>S.fabriken.map(f=>[f.produkt,f.land,f.arbeiter]);
-  const routeState=()=>JSON.stringify([
-    tutorialLaeuft()?S.tutorial:-1,
-    Object.keys(S.minen).sort(),Object.keys(S.raff).sort(),
-    S.fabriken.map(f=>[f.produkt,f.land,f.restbau===0?0:1])
-  ]);
-
-  if(typeof beispielKette==="function"){
-    const original=beispielKette;
-    let key="",value=null;
-    beispielKette=function(){
-      const next=routeState();
-      if(next===key)return value;
-      key=next; value=original();
-      return value;
-    };
-  }
-
-  if(typeof lieferwegZeichnen==="function"){
-    const original=lieferwegZeichnen;
-    let key="";
-    lieferwegZeichnen=function(){
-      const next=routeState()+"|"+aktiveSeite+"|"+(offenesBlatt?`${offenesBlatt.art}:${offenesBlatt.id}`:"-");
-      if(next===key)return;
-      key=next;
-      return original();
-    };
-  }
-
   /* Karte: Stände, an denen module/karte.js erkennt, ob neu gezeichnet werden muss */
   const karteTeile=(window.__erzweltKarteTeile ||= {});
 

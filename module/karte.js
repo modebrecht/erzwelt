@@ -2,7 +2,7 @@
 /* ============================================================
    KARTE UND PINS
 
-   Einziger Ort, an dem zeichnen, pinsZeichnen, pinGroesse, dockZeichnen,
+   Einziger Ort, an dem zeichnen, pinsZeichnen, pinGroesse, zeigeAuf, dockZeichnen,
    ansichtAnwenden, hinweiseSetzen und pinFeiern festgelegt werden. Früher
    lagen bis zu fünfzehn Hüllen übereinander; hier stehen ihre Schritte in
    derselben Reihenfolge hintereinander.
@@ -30,7 +30,7 @@
      dock, arbeiter         karte-mitte.js
      gebaeude               karten-gebaeude.js
      namenEntwirren         pins-im-land.js      Pin-Namen nicht übereinander
-     nebel, nebelPins, nebelGroesse   nebel.js   Nebel, Expedition
+     nebel, nebelPins, nebelGroesse, zeigeAufVor   nebel.js   Nebel, Expedition
      engpassMarken          engpass-marken.js    rote Marken an Kasse und Ort
 
    Neue Schritte melden sich hier an. Eine eigene Hülle um zeichnen,
@@ -39,7 +39,7 @@
 (function(){
   const T = (window.__erzweltKarteTeile ||= {});
   const kern = {zeichnen, pins:pinsZeichnen, dock:dockZeichnen, ansicht:ansichtAnwenden,
-    hinweise:hinweiseSetzen, pinFeiern, pinGroesse};
+    hinweise:hinweiseSetzen, pinFeiern, pinGroesse, zeigeAuf};
 
   /* ---------- Alles zeichnen ---------- */
   zeichnen = function(){
@@ -80,6 +80,13 @@
     T.nebelPins?.();
     T.engpassMarken?.();
     return out;
+  };
+
+  /* ---------- Kamera zu einem Ort ----------
+     zeigeAufVor darf übernehmen (true), z. B. Ort unter Nebel → Europa zeigen. */
+  zeigeAuf = function(id, z){
+    if (T.zeigeAufVor?.(id, z)) return;
+    return kern.zeigeAuf.apply(this, arguments);
   };
 
   /* ---------- Pin-Grösse beim Zoomen ---------- */

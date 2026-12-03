@@ -198,8 +198,8 @@
   const kaufZiel = () => { const t = schritt(); return t && t.kauf ? t.kauf() : null; };
 
   /* ---------- Neue Runde: 0 Personen ---------- */
-  const vorherNeu = neuerZustand;
-  neuerZustand = function(){ const z = vorherNeu.apply(this, arguments); z.arbeiterGesamt = 0; z.startTeam = 0; return z; };
+  const regeln = (window.__erzweltRegelnTeile ||= {});   // module/regeln.js
+  regeln.neuerZustand = z => { z.arbeiterGesamt = 0; z.startTeam = 0; };
 
   /* ---------- Spielstände übernehmen ---------- */
   const LAENGE_FRUEHER = {undefined: ALTE_LAENGE, 2: 13};
@@ -226,17 +226,9 @@
     const k = kaufZiel();
     return !!k && k.art === art && (id === undefined || String(id) === String(k.id));
   };
-  const vorherErlaubt = mineErlaubt;
-  mineErlaubt = function(id){
-    if (!tutorialLaeuft()) return vorherErlaubt(id);
-    return !!S.minen[id] || erlaubtKauf("mine", id);
-  };
-  const vorherGesperrt = gesperrt;
-  gesperrt = function(art, id){
-    if (!tutorialLaeuft()) return vorherGesperrt(art, id);
-    if (art === "mine" || art === "raff" || art === "fab") return !erlaubtKauf(art, id);
-    return vorherGesperrt(art, id);
-  };
+  /* Wächter: undefined = Regel des Kerns gilt */
+  regeln.mineErlaubt = id => tutorialLaeuft() ? (!!S.minen[id] || erlaubtKauf("mine", id)) : undefined;
+  regeln.gesperrt = (art, id) => tutorialLaeuft() && (art === "mine" || art === "raff" || art === "fab") ? !erlaubtKauf(art, id) : undefined;
 
   function sperrHinweis(){
     const k = kaufZiel(), t = schritt();
@@ -304,8 +296,7 @@
   }, true);
 
   /* Team-Reiter: In der Einführung wird an der Station eingestellt, nicht hier. */
-  const vorherAnstellbar = anstellbar;
-  anstellbar = function(){ return tutorialLaeuft() ? 0 : vorherAnstellbar(); };
+  regeln.anstellbar = () => tutorialLaeuft() ? 0 : undefined;
 
   const REGLER_ANSTELL = /<div class="reglerzeile">\s*<div class="kopf"><b>Wie viele\?<\/b>[\s\S]*?<\/small><\/div>/;
   const KNOPF_ANSTELL = /<button class="cta riesig[^"]*" data-tun="anstellen"[\s\S]*?<\/button>(\s*<div class="notiz monatskosten">[\s\S]*?<\/div>)?/;

@@ -12,15 +12,15 @@ function produktentdeckungenInitialisieren(){
   }
 }
 
+/* Vor und nach jeder Buchung (module/regeln.js): erstes Stück → Entdeckung */
 {
-  const buchungVorher = produktBuchen;
-  produktBuchen = function(produkt, hergestellt, verkauft = 0, erloes = 0){
-    produktentdeckungenInitialisieren();
-    buchungVorher(produkt, hergestellt, verkauft, erloes);
+  const T = (window.__erzweltRegelnTeile ||= {});
+  (T.buchenVor ||= []).push(() => produktentdeckungenInitialisieren());
+  (T.buchenNach ||= []).push((produkt, hergestellt) => {
     if (hergestellt > 0 && Object.hasOwn(PRODUKT, produkt) && !S.produktEntdeckungen[produkt]){
       S.produktEntdeckungen[produkt] = {status:"offen", ersterTag:S.tag};
     }
-  };
+  });
 }
 
 const produktEntdeckungsText = {

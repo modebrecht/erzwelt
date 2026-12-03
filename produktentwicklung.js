@@ -64,8 +64,7 @@
   }
 
   /* ---------- Preis: nur das erforschte Produkt, nur der Verkaufspreis ---------- */
-  const kernPreis = warenPreis;
-  warenPreis = function(p){ return kernPreis(p) * faktor(p); };
+  (window.__erzweltRegelnTeile ||= {}).preisFaktor = faktor;   // module/regeln.js
 
   /* ---------- Absatz der letzten Tage (nur für die Schätzung, nicht gespeichert) ---------- */
   const verlauf = [];   // [{tag, verkauft:{p:n}}]
