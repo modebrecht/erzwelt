@@ -38,10 +38,10 @@ if (protestEv){
       wahlen:[
         {text:textVon("didacticevents.lohn-erhoehen"), klein:textVon("didacticevents.dauerhaft-hoehere-kosten-zufriedenheit"),
          tun(){ S.minen[id].stufe=Math.min(2,S.minen[id].stufe+1); S.minen[id].zufriedenheit=62; S.minen[id].stillBis=S.tag+2; notiz(textVon("didacticevents.lohn-in-erhoeht", {p1:(def.ort)}),"gut"); }},
-        {text:textVon("didacticevents.verhandeln-und-praemie-zahlen"), klein:textVon("didacticevents.chf-zufriedenheit-steigt-tage"),
+        {text:textVon("didacticevents.verhandeln-und-praemie-zahlen"), kosten:60000, klein:textVon("didacticevents.chf-zufriedenheit-steigt-tage"),
          tun(){ S.kasse-=60000; S.ausgegeben+=60000; S.minen[id].zufriedenheit=52; S.minen[id].stillBis=S.tag+5; notiz(textVon("didacticevents.einigung-in-praemie-bezahlt", {p1:(def.ort)}),"gut"); }},
         {text:textVon("didacticevents.keine-einigung-suchen"), klein:textVon("didacticevents.tage-stillstand-zufriedenheit-bleibt"),
-         tun(){ S.minen[id].stillBis=S.tag+20; S.minen[id].zufriedenheit=12; rufAendern(-15); notiz(`Streik in ${def.ort} ohne Einigung fortgesetzt.`,"alarm"); }}
+         tun(){ S.minen[id].stillBis=S.tag+20; S.minen[id].zufriedenheit=12; rufAendern(-15); notiz(textVon("didacticevents.streik-in-ohne-einigung", {p1:(def.ort)}),"alarm"); }}
       ]
     };
   };
@@ -61,10 +61,10 @@ if (unfallEv){
       art:textVon("didacticevents.unfall"), titel:textVon("didacticevents.unfall-in", {p1:(def.ort)}), land:def.land,
       text:textVon("didacticevents.in-der-rohstoffquelle-gab"),
       wahlen:[
-        {text:textVon("didacticevents.sicherheitsmassnahmen-verbessern-und-betroffene"), klein:textVon("didacticevents.chf-sicherheit-verbessert-tage"),
+        {text:textVon("didacticevents.sicherheitsmassnahmen-verbessern-und-betroffene"), kosten:140000, klein:textVon("didacticevents.chf-sicherheit-verbessert-tage"),
          tun(){ S.kasse-=140000; S.ausgegeben+=140000; S.minen[id].sicherheit=true; S.minen[id].stillBis=S.tag+10; notiz(textVon("didacticevents.sicherheitsmassnahmen-verbessert-und-entschaedigung", {p1:(def.ort)}),"warn"); }},
-        {text:textVon("didacticevents.nur-reparieren"), klein:textVon("didacticevents.chf-tage-stillstand-sicherheit"),
-         tun(){ S.kasse-=30000; S.ausgegeben+=30000; S.minen[id].stillBis=S.tag+25; notiz(`Notreparatur in ${def.ort}. Sicherheitsproblem bleibt offen.`,"alarm"); }}
+        {text:textVon("didacticevents.nur-reparieren"), kosten:30000, klein:textVon("didacticevents.chf-tage-stillstand-sicherheit"),
+         tun(){ S.kasse-=30000; S.ausgegeben+=30000; S.minen[id].stillBis=S.tag+25; notiz(textVon("didacticevents.notreparatur-in-sicherheitsproblem-bleibt", {p1:(def.ort)}),"alarm"); }}
       ]
     };
   };
@@ -83,7 +83,7 @@ if (rechercheEv){
       art:textVon("didacticevents.recherche"), titel:textVon("didacticevents.fragen-zu-deiner-lieferkette"), land:def.land,
       text:textVon("didacticevents.eine-recherche-stellt-fragen", {p1:(def.ort)}),
       wahlen:[
-        {text:textVon("didacticevents.unabhaengige-pruefung-beauftragen"), klein:textVon("didacticevents.chf-nachweis-vorhanden"),
+        {text:textVon("didacticevents.unabhaengige-pruefung-beauftragen"), kosten:90000, klein:textVon("didacticevents.chf-nachweis-vorhanden"),
          tun(){ S.kasse-=90000; S.ausgegeben+=90000; S.minen[id].nachweis=true; notiz(textVon("didacticevents.unabhaengige-pruefung-abgeschlossen", {p1:(def.ort)}),"gut"); }},
         {text:textVon("didacticevents.keine-pruefung-vorlegen"), klein:textVon("didacticevents.kostet-nichts-ruf-sinkt"),
          tun(){ rufAendern(-18); S.nachfrageMod.phone={faktor:.8,bis:S.tag+60}; notiz(textVon("didacticevents.keine-unabhaengigen-nachweise-vorgelegt"),"alarm"); }}

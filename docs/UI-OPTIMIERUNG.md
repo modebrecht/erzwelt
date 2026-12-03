@@ -28,7 +28,7 @@ Grundsatz: Karte zuerst. Infos auf Antippen statt Meldung. Kein «…». Kosten/
 
 ## D. Hauptspiel / Firma (nach der Siedlung)
 
-- [ ] **14.** CHF als Abzeichen statt Text in Knöpfen (Liste in docs/EINHEITLICH.md).
+- [x] **14.** CHF als Abzeichen statt Text in Knöpfen (Liste in docs/EINHEITLICH.md).
 - [ ] **15.** Engpass-Marken wie in der Siedlung (Geld knapp, Lager voll, Lieferung steckt).
 - [ ] **16.** Sprache: KI-Stil raus (205 Texte mit « – », viele «!»), Regeln in docs/EINHEITLICH.md.
 

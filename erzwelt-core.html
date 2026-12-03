@@ -569,6 +569,10 @@ body[data-anim="0"] *{animation:none!important}
   #seite{left:50%;transform:translateX(-50%);width:600px;border-radius:22px 22px 0 0;top:64px}
   #quest.breit{left:calc(50% - 286px);right:auto;width:472px;top:78px}
 }
+/* Geld-Abzeichen: rot = kostet, grün = bringt (gleich wie Holz/Nahrung in der Siedlung) */
+.geld-marke{display:inline-flex;align-items:center;gap:3px;padding:1px 8px 1px 3px;border-radius:999px;background:#c0352b;color:#fff;font-weight:800;white-space:nowrap;vertical-align:middle;line-height:1.35;font-size:.92em;box-shadow:0 1px 0 #00000026}
+.geld-marke svg{width:1.2em;height:1.2em;flex:none}
+.geld-marke.gewinn{background:#2f9e5e}
 </style>
 <style id="lade-schutz">
 /* Beim Laden blitzte kurz die Firma (Kasse, Tag, Karte) auf, bevor das Startmenü stand.
@@ -844,7 +848,7 @@ function fabAusbauZeile(f, i){
   if (stufe >= FAB_AUSBAU_MAX) return `<div class="fab-ausbau"><div class="zeile"><span>${textVon("kern.fab-ausbau-stufe")}</span><b>${stufe} · ${textVon("kern.fab-ausbau-max")}</b></div></div>`;
   const geht = S.kasse >= kosten && !tutorialLaeuft();
   return `<div class="fab-ausbau"><div class="zeile"><span>${textVon("kern.fab-ausbau-stufe")}</span><b>${stufe} · ${fabPlaetze(f)} ${textVon("kern.fab-plaetze")}</b></div>
-    <button class="cta" data-tun="fab-ausbau" data-i="${i}" ${geht ? "" : "disabled"}>${geht ? IK.fabrik : ""}${textVon(geht ? "kern.fab-ausbau-knopf" : "kern.fab-ausbau-geld", {plaetze:def.plaetze, preis:chf(kosten)})}</button></div>`;
+    <button class="cta" data-tun="fab-ausbau" data-i="${i}" ${geht ? "" : "disabled"}>${geht ? IK.fabrik : ""}${textVon(geht ? "kern.fab-ausbau-knopf" : "kern.fab-ausbau-geld", {plaetze:def.plaetze, preis:geldMarke(kosten)})}</button></div>`;
 }
 
 /* ---------- Ausbau (Idle-Stufen) ----------
@@ -1544,6 +1548,10 @@ function neuerZustand(){
 
 /* ---------- kleine Helfer ---------- */
 const chf = n => (n<0?"−":"") + textVon("abschlusszerti.chf") + Math.abs(Math.round(n)).toLocaleString("de-CH");
+// Franken-Münze «Fr» (IK.muenze zeigt ein $ – passt zu Dollarkurs, nicht zu CHF)
+const FRANKEN_IKON = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#f3d36b" stroke="#a8842e" stroke-width="1.5"/><text x="12" y="15.6" text-anchor="middle" font-size="9.5" font-weight="900" fill="#6b5212" font-family="sans-serif">Fr</text></svg>`;
+// Geld als Abzeichen (wie Holz in der Siedlung): rot = kostet, grün mit «+» = bringt. Vorlesen: «CHF 60'000».
+const geldMarke = (n, art = "kosten", nach = "") => `<span class="geld-marke${art === "gewinn" ? " gewinn" : ""}" role="img" aria-label="${(art === "gewinn" ? "+" : "") + chf(n) + nach}">${FRANKEN_IKON}<span aria-hidden="true">${art === "gewinn" ? "+" : ""}${Math.abs(Math.round(n)).toLocaleString("de-CH")}${nach}</span></span>`;
 const kurz = n => Math.abs(n)>=999500 ? (n/1e6).toFixed(2)+textVon("kern.mio") : Math.abs(n)>=1000 ? Math.round(n/1000)+"k" : Math.round(n); // 999 999 → 1.00 Mio statt 1000k
 const zufall = (a,b) => a + Math.random()*(b-a);
 const klemm = (v,a,b) => Math.max(a, Math.min(b, v));
@@ -1858,7 +1866,7 @@ const EREIGNISSE = [
           {text:textVon("kern.loehne-um-erhoehen"), klein:textVon("kern.kostet-dauerhaft-mehr-zufriedenheit"),
            tun(){ S.minen[id].stufe = Math.min(2, S.minen[id].stufe+1); S.minen[id].zufriedenheit = 62; S.minen[id].stillBis = S.tag+2; rufAendern(6);
                   notiz(textVon("kern.loehne-in-erhoeht-die", {p1:(def.ort)}), "gut"); }},
-          {text:textVon("kern.verhandeln-und-sicherheitsausruestung-stellen"), klein:textVon("kern.einmalig-chf-ruf-steigt"),
+          {text:textVon("kern.verhandeln-und-sicherheitsausruestung-stellen"), kosten:60000, klein:textVon("kern.einmalig-chf-ruf-steigt"),
            tun(){ S.kasse -= 60000; S.ausgegeben += 60000; S.minen[id].zufriedenheit = 55; S.minen[id].stillBis = S.tag+5; rufAendern(10);
                   notiz(textVon("kern.verhandlung-in-ausruestung-bezahlt", {p1:(def.ort)}), "gut"); }},
           {text:textVon("kern.aussitzen-und-streikende-ersetzen"), klein:textVon("kern.kostet-nichts-mine-steht"),
@@ -1878,7 +1886,7 @@ const EREIGNISSE = [
         art:textVon("didacticevents.recherche"), titel:textVon("kern.reportage-ueber-deine-lieferkette"), land:def.land,
         text:textVon("kern.ein-recherche-team-veroeffentlicht", {p1:(def.ort)}),
         wahlen:[
-          {text:textVon("kern.unabhaengiges-audit-bezahlen-und"), klein:textVon("kern.chf-ruf-steigt-deutlich"),
+          {text:textVon("kern.unabhaengiges-audit-bezahlen-und"), kosten:90000, klein:textVon("kern.chf-ruf-steigt-deutlich"),
            tun(){ S.kasse -= 90000; S.ausgegeben += 90000; S.minen[id].stufe = 2; rufAendern(14); notiz(textVon("kern.audit-beauftragt-loehne-angehoben"), "gut"); }},
           {text:textVon("kern.erklaeren-das-sei-ein"), klein:textVon("kern.kostet-nichts-ruf-faellt"),
            tun(){ rufAendern(-22); S.nachfrageMod.phone = {faktor:.7, bis:S.tag+60}; notiz(textVon("kern.dementi-veroeffentlicht-die-nachfrage"), "alarm"); }}
@@ -1897,10 +1905,10 @@ const EREIGNISSE = [
         art:textVon("didacticevents.unfall"), titel:textVon("kern.stolleneinsturz-in", {p1:(def.ort)}), land:def.land,
         text:textVon("kern.in-der-nacht-ist"),
         wahlen:[
-          {text:textVon("kern.entschaedigung-zahlen-und-stollen"), klein:textVon("kern.chf-mine-laeuft-in"),
+          {text:textVon("kern.entschaedigung-zahlen-und-stollen"), kosten:140000, klein:textVon("kern.chf-mine-laeuft-in"),
            tun(){ S.kasse -= 140000; S.ausgegeben += 140000; S.minen[id].stillBis = S.tag+10; S.minen[id].stufe = Math.max(1, S.minen[id].stufe); rufAendern(4);
                   notiz(textVon("kern.gesichert-entschaedigung-bezahlt", {p1:(def.ort)}), "warn"); }},
-          {text:textVon("kern.nur-das-noetigste-reparieren"), klein:textVon("kern.chf-mine-laeuft-in-2"),
+          {text:textVon("kern.nur-das-noetigste-reparieren"), kosten:30000, klein:textVon("kern.chf-mine-laeuft-in-2"),
            tun(){ S.kasse -= 30000; S.ausgegeben += 30000; S.minen[id].stillBis = S.tag+25; rufAendern(-15); S.minen[id].zufriedenheit = 15;
                   notiz(textVon("kern.notreparatur-in-die-belegschaft", {p1:(def.ort)}), "alarm"); }}
         ]
@@ -4366,7 +4374,7 @@ function seiteWissen(){
         <h3>${seg.titel}</h3>
         <small>${seg.kurz}</small>
         <span class="perkleiste">${seg.perks.map((p,i)=>`<i class="${S.perks[p.id]?"ok":""}"></i>`).join("")}<em>${textVon("kern.perk-zahl", {n, gesamt:seg.perks.length})}</em></span>
-        <small style="margin-top:4px">${naechst ? textVon("kern.naechste-verbesserung", {titel:naechst.titel, preis:chf(perkKosten(naechst))}) : textVon("kern.alle-verbesserungen")}</small>
+        <small style="margin-top:4px">${naechst ? textVon("kern.naechste-verbesserung", {titel:naechst.titel, preis:geldMarke(perkKosten(naechst))}) : textVon("kern.alle-verbesserungen")}</small>
       </span>
       <span class="spfeil">${IK.pfeil}</span></button>`;
   }).join("");
@@ -4486,7 +4494,7 @@ function dialogZeigen(e){
   e.wahlen.forEach((w,i) => {
     const b = document.createElement("button");
     b.className = "wahl";
-    b.innerHTML = `<b>${w.text}</b><small>${w.klein||""}</small>`;
+    b.innerHTML = `<b>${w.text}</b><small>${w.kosten ? geldMarke(w.kosten) + " " : ""}${w.klein||""}</small>`;
     b.onclick = () => { w.tun(); if (e.offenesEreignis) delete S.offenesEreignis; S.ruf = klemm(S.ruf,0,100);
       modalOffen = false; $("#schleier").hidden = true; speichern(); zeichnen(); };
     $("#d-wahlen").appendChild(b);

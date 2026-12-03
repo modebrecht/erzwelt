@@ -45,7 +45,7 @@
   function gruende(){
     const out = [];
     const frei = freieArbeiter();
-    if (frei > 0) out.push({ziel:"team", text:t("frei", {n:frei, kosten:chf(frei * LOHN_OHNE_EINSATZ)})});
+    if (frei > 0) out.push({ziel:"team", text:t("frei", {n:frei, kosten:geldMarke(frei * LOHN_OHNE_EINSATZ, "kosten", "/Monat")})});
     const lager = Math.round(warenLager()), kraft = verkaufsKraft();
     if (lager > 0 && kraft === 0) out.push({ziel:"markt", text:t("keineVerkaeufer", {n:lager})});
     else if (kraft > 0 && lager > kraft * 10) out.push({ziel:"markt", text:t("lagerVoll", {n:lager, kraft})});

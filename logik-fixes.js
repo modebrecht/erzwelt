@@ -235,7 +235,7 @@
         art:textVon("didacticevents.recherche"), titel:textVon("didacticevents.fragen-zu-deiner-lieferkette"), land:def.land,
         text:textVon("didacticevents.eine-recherche-stellt-fragen", {p1:(def.ort)}),
         wahlen:[
-          {text:textVon("didacticevents.unabhaengige-pruefung-beauftragen"), klein:textVon("logikfixes.chf-unter-zeitdruck-teurer"),
+          {text:textVon("didacticevents.unabhaengige-pruefung-beauftragen"), kosten:90000, klein:textVon("logikfixes.chf-unter-zeitdruck-teurer"),
            tun(){ S.kasse-=90000; S.ausgegeben+=90000; S.minen[id].nachweis=true; notiz(textVon("didacticevents.unabhaengige-pruefung-abgeschlossen", {p1:(def.ort)}),"gut"); }},
           {text:textVon("didacticevents.keine-pruefung-vorlegen"), klein:textVon("logikfixes.kostet-nichts-ruf-sinkt"),
            tun(){ rufAendern(-18); notiz(textVon("logikfixes.keine-unabhaengigen-nachweise-vorgelegt"),"alarm"); }}

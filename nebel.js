@@ -205,7 +205,7 @@
     fenster.innerHTML = `<div class="tafel"><button type="button" class="xzu" data-nb="zu" aria-label="Schliessen">${typeof IK !== "undefined" ? IK.x : "×"}</button>
       <h2>${t("titel", {region:t("region." + n)})}</h2><p>${t("text." + n)}</p><p class="nb-sicht">${t("sicht." + n)}</p>${kauf ? `<p class="nb-hochsee">${t("hochsee-info", {kosten:chf(HOCHSEE_KOSTEN)})}</p>` : ""}<p class="nb-hinweis">${t("bewilligung")}</p>
       ${u ? `<p class="nb-hinweis">${t("schon-unterwegs", {region:t("region." + u.region), tage:u.rest})}</p>`
-        : `<button type="button" class="nb-los" data-nb="los" data-region="${n}" ${zuWenig ? "disabled" : ""}>${t(kauf ? "starten-hochsee" : "starten", {kosten:chf(kosten), tage:r.tage})}</button>
+        : `<button type="button" class="nb-los" data-nb="los" data-region="${n}" ${zuWenig ? "disabled" : ""}>${t(kauf ? "starten-hochsee" : "starten", {kosten:geldMarke(kosten), tage:r.tage})}</button>
            ${zuWenig ? `<p class="nb-hinweis">${t("zu-wenig-geld")}</p>` : ""}`}</div>`;
     fenster.hidden = false; fensterKlasse?.();
   }
@@ -318,7 +318,7 @@
     karte.innerHTML = `<small>${t("mission-art")}</small><b>${erste ? t("mission-titel") : t("mission-titel-mehr")}</b><p>${erste ? t("mission-text") : t("mission-fehlt", {liste:fehlt.map(x => MATERIAL[x.k]?.name || x.k).join(", ")})}</p>` + (u
       ? `<p class="nb-unterwegs">${t("unterwegs", {region:t("region." + u.region), tage:u.rest})}</p><div class="nb-balken"><i style="width:${Math.round((1 - u.rest / u.dauer) * 100)}%"></i></div>`
       : `<div class="nb-ziele">${ziele.map(z => { const r = REGIONEN[z.n];
-          return `<button type="button" class="nb-ziel" data-nb-ziel="${z.n}" ${S.kasse < reiseKosten(z.n) ? "disabled" : ""}><b>${t("region." + z.n)}</b><span>${t("ziel-hat", {liste:z.hat.join(", ")})}</span><small>${t(fehltHochsee(z.n) ? "ziel-reise-hochsee" : "ziel-reise", {tage:r.tage, kosten:chf(reiseKosten(z.n))})}</small></button>`; }).join("")}</div>`);
+          return `<button type="button" class="nb-ziel" data-nb-ziel="${z.n}" ${S.kasse < reiseKosten(z.n) ? "disabled" : ""}><b>${t("region." + z.n)}</b><span>${t("ziel-hat", {liste:z.hat.join(", ")})}</span><small>${t(fehltHochsee(z.n) ? "ziel-reise-hochsee" : "ziel-reise", {tage:r.tage, kosten:geldMarke(reiseKosten(z.n))})}</small></button>`; }).join("")}</div>`);
   }
 
   /* ---------- Weitere Kontinente: Hinweis und Katalog ---------- */

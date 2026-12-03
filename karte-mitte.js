@@ -49,7 +49,7 @@
     const frei = freieArbeiter();
     const html = REIHE.map(d => d.orb
       ? textVon("kartemitte.karte-2", {p1:(aktiveSeite === "karte"), p2:(globus)})
-      : `<button role="tab" data-seite="${d.s}" aria-selected="${aktiveSeite === d.s}"${d.s === "team" && frei > 0 ? ` aria-label="Team – ${frei} ohne Aufgabe"` : ""}>${d.ik()}${d.t}`
+      : `<button role="tab" data-seite="${d.s}" aria-selected="${aktiveSeite === d.s}"${d.s === "team" && frei > 0 ? ` aria-label="${textVon("kartemitte.team-ohne-aufgabe", {n:frei})}"` : ""}>${d.ik()}${d.t}`
         + (d.s === "team" && frei > 0 ? `<span class="dock-zahl">${frei}</span>` : "") + `</button>`).join("");
     const dock = $("#dock");
     // Nur neu schreiben, wenn sich etwas ändert (Zustände wie «wink» bleiben sonst erhalten)

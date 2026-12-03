@@ -29,6 +29,7 @@
   const stand = id => (S.geschichte || {})[id];
   const setzen = (id, wert) => { (S.geschichte ||= {})[id] = wert; };
   const betrag = () => chf(BELOHNUNG);
+  const gewinnMarke = () => geldMarke(BELOHNUNG, "gewinn");
   const vorgaenger = id => KAPITEL[KAPITEL.indexOf(id) - 1];
   // Kapitel der Gegenwart öffnen sich erst, wenn die Firma die Region erkundet hat (nebel.js)
   const REGION = {goldkueste:"afrika", kongo:"afrika", konflikt:"afrika", potosi:"suedamerika", chile:"suedamerika", lithium:"suedamerika", selten:"asien"};
@@ -48,7 +49,7 @@
     return {chf:preisCHF()};
   }
   const bezahlt = id => stand(id) !== undefined || !!(S.geschichteFrei || {})[id] || !preis(id);
-  const preisText = p => p.barren ? t("preis-barren", {n:p.barren}) : chf(p.chf);
+  const preisText = p => p.barren ? t("preis-barren", {n:p.barren}) : geldMarke(p.chf);
   const leisten = p => p.barren ? (SD()?.barren?.() || 0) >= p.barren : S.kasse >= p.chf;
 
   /* ---------- Bilder (eigene SVG, 320×140) ---------- */
@@ -213,8 +214,8 @@
       const s = stand(id), fertig = s >= 1, zu = !erreichbar(id);
       const marke = fertig ? `<span class="gs-marke ok">✓ ${t("gelesen")}</span>`
         : zu ? `<span class="gs-marke zu">${vorgaengerFertig(id) ? t("gesperrt-region", {region:regionName(id)}) : t("gesperrt", {nr:i})}</span>`
-        : !bezahlt(id) ? `<span class="gs-marke">${t("oeffnen-fuer", {preis:preisText(preis(id)), betrag:betrag()})}</span>`
-        : s === 0 ? "" : `<span class="gs-marke">${t("offen", {betrag:betrag()})}</span>`;
+        : !bezahlt(id) ? `<span class="gs-marke">${t("oeffnen-fuer", {preis:preisText(preis(id))})}</span>`
+        : s === 0 ? "" : `<span class="gs-marke">${t("offen", {betrag:gewinnMarke()})}</span>`;
       return `<button type="button" class="gs-kapitel${fertig ? " fertig" : ""}${zu ? " zu" : ""}" data-geschichte="${id}">
         ${bild(id, true)}<span class="gs-zeit">${t("kapitelNr", {nr:i + 1})} · ${t(id + ".zeit")}</span><b>${t(id + ".titel")}</b>${marke}</button>`;
     }).join("");
@@ -274,7 +275,7 @@
       return `<button type="button" class="quiz-antwort${richtig ? " richtig" : ""}" data-gs-antwort="${id}" data-nr="${nr}"
         ${geloest ? "disabled" : ""}>${t(id + ".a" + nr)}</button>`;
     }).join("");
-    const rm = s === 1 ? t("sofort", {betrag:betrag()}) : s === 2 ? t("spaeter") : s === 0 ? t("falsch") : t("einleitung", {betrag:betrag()});
+    const rm = s === 1 ? t("sofort", {betrag:gewinnMarke()}) : s === 2 ? t("spaeter") : s === 0 ? t("falsch") : t("einleitung", {betrag:gewinnMarke()});
     return `<section class="karte quiz-karte${geloest ? " geloest" : ""}">
       <h3>${t("frageTitel")}</h3>
       <p class="quiz-frage">${t(id + ".frage")}</p>
@@ -312,7 +313,7 @@
         <button type="button" class="cta" data-geschichte="${v}">${t("zum-kapitel", {nr:KAPITEL.indexOf(v) + 1})}</button></section>`;
     }
     const p = preis(id), kann = leisten(p);
-    const text = p.barren ? t("kaufen-barren", {n:p.barren, hast:SD()?.barren?.() || 0}) : t("kaufen-chf", {preis:chf(p.chf), betrag:betrag()});
+    const text = p.barren ? t("kaufen-barren", {n:p.barren, hast:SD()?.barren?.() || 0}) : t("kaufen-chf", {betrag:gewinnMarke()});
     return `<section class="karte gs-sperre"><p>${text}</p>
       <button type="button" class="cta" data-gs-kaufen="${id}" ${kann ? "" : "disabled"}>${t("kaufen-knopf", {preis:preisText(p)})}</button>
       ${kann ? "" : `<p class="gs-fehlt">${t(p.barren ? "fehlt-barren" : "fehlt-chf")}</p>`}</section>`;

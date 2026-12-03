@@ -41,15 +41,15 @@ Marke am Zähler + Blase mit Knopf, der direkt hinführt – statt roter Meldung
 
 ## Hauptspiel / Firma (offen)
 
-Geld steht heute als Text «CHF 50'000» in Knöpfen. Ziel: gleiches Abzeichen-System mit Franken-Symbol (rot = kostet, grün = gibt).
+Erledigt: `geldMarke(n, art, nach)` in `erzwelt-core.html` (Münze «Fr», rot = kostet, grün mit «+» = gibt, optional «/Monat»). Erklärende Fliesstexte und Meldungen im Verlauf bleiben als Text «CHF …».
 
-- [ ] Fabrik ausbauen: `kern.fab-ausbau-knopf`, `kern.fab-ausbau-geld`, `kern.naechste-verbesserung`
-- [ ] Geschichte: `geschichte.oeffnen-fuer`, `geschichte.kaufen-knopf`, `geschichte.offen` (Belohnung)
-- [ ] Expedition: `nebel.starten`, `nebel.starten-hochsee`, `nebel.ziel-reise`, `nebel.ziel-reise-hochsee`
-- [ ] Ereignis-Entscheide: `kern.einmalig-chf-*`, `kern.chf-*`, `didacticevents.chf-*`, `logikfixes.chf-*` (Kosten als Abzeichen, Folgen als Text dahinter)
-- [ ] Belohnungen: `knowledgequest.belohnung*`, `geschichte.belohnung`, `tiere.gefunden` (grünes Abzeichen)
-- [ ] Personal: `geldhelfer.frei`, `kurztexte.nicht-eingeteilte-leute-kosten` (rot «/Monat»)
-- [ ] Gemeinsamen Helfer für beide Teile bauen (eine CSS-Klasse, eine Funktion), statt zwei Systeme
+- [x] Fabrik ausbauen: `kern.fab-ausbau-knopf`, `kern.fab-ausbau-geld`, `kern.naechste-verbesserung`
+- [x] Geschichte: `geschichte.oeffnen-fuer`, `geschichte.kaufen-knopf`, `geschichte.offen` (Belohnung)
+- [x] Expedition: `nebel.starten`, `nebel.starten-hochsee`, `nebel.ziel-reise`, `nebel.ziel-reise-hochsee`
+- [x] Ereignis-Entscheide: `kern.einmalig-chf-*`, `kern.chf-*`, `didacticevents.chf-*`, `logikfixes.chf-*` (Kosten als Abzeichen, Folgen als Text dahinter)
+- [x] Belohnungen in Karten: `knowledgequest.belohnung`, `geschichte.offen/einleitung/sofort/kaufen-chf` (grün). Meldungen im Verlauf (`geschichte.belohnung`, `tiere.gefunden`, `knowledgequest.belohnung-erhalten`) bleiben Text.
+- [x] Personal: `geldhelfer.frei` (rot «/Monat»). `kurztexte.nicht-eingeteilte-leute-kosten` ist eine Laufzeit-Ersetzung, kommt mit DIDAKTIK (kurztexte.js auflösen).
+- [ ] Gemeinsamen Helfer für beide Teile bauen (eine CSS-Klasse, eine Funktion), statt zwei Systeme. Stand: Siedlung `preis()/gewinn()`, Firma `geldMarke()`; gleiche Form, zwei Funktionen.
 
 ## Sprache (offen)
 
