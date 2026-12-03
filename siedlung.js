@@ -933,6 +933,11 @@
     const quer = matchMedia("(min-width:640px) and (min-aspect-ratio:5/4)");
     const meldungPlatz = () => { const m = ebene.querySelector(".sd-meldung"); if (quer.matches) ebene.querySelector(".sd-aufgabe").after(m); else ebene.querySelector(".sd-brett").prepend(m); };
     meldungPlatz(); quer.addEventListener?.("change", meldungPlatz);
+    // Hochkant: Erz, Kupfer … als kleine Zähler in die obere Reihe (keine eigene Zeile mehr), Zahnrad nach unten in die Leiste
+    const kopfOrdnen = () => { const kopf = ebene.querySelector(".sd-kopf"), metall = ebene.querySelector(".sd-metall"), einst = ebene.querySelector(".sd-einst"), leiste = ebene.querySelector(".sd-leiste");
+      if (quer.matches){ kopf.after(metall); kopf.append(einst); ebene.classList.remove("sd-hoch"); }
+      else { kopf.append(metall); leiste.append(einst); ebene.classList.add("sd-hoch"); } };
+    kopfOrdnen(); quer.addEventListener?.("change", kopfOrdnen);
     const einst = ebene.querySelector(".sd-einst");
     einst.innerHTML = typeof IK !== "undefined" ? IK.zahnrad : "⚙";
     einst.addEventListener("click", () => document.getElementById("einstauf")?.click());
@@ -1138,7 +1143,7 @@
     jz.hidden = !laeuft;
     if (laeuft){
       const rest = Math.ceil(winter ? WERTE.sommerS + WERTE.winterS - imJahr() : WERTE.sommerS - imJahr());
-      const html = `${IKON[winter ? "winter" : "sommer"]}<b>${t(winter ? "winter" : "sommer")}</b> <span>${t(winter ? "winter-rest" : "sommer-rest", {s:rest})}</span><i class="sd-marke" aria-hidden="true" hidden></i>`;
+      const html = `${IKON[winter ? "winter" : "sommer"]}<b class="sd-jz-name">${t(winter ? "winter" : "sommer")}</b> <span>${t(winter ? "winter-rest" : "sommer-rest", {s:rest})}</span><i class="sd-marke" aria-hidden="true" hidden></i>`;
       if (jz.innerHTML !== html) jz.innerHTML = html;
     }
     ebene.querySelector(".sd-brett").classList.toggle("winter", winter);
@@ -1149,6 +1154,15 @@
   const anmarsch = {}, anmarschZeit = i => 1.5 + 1.6 * abstand(i, START);   // Sekunden zum Baum (nicht gespeichert)
   const helferAmBaum = (i, frei) => { const k = Z().liste.indexOf(i); return k < 0 ? 0 : Math.max(0, Math.min(WERTE.proBaum, frei - k * WERTE.proBaum)); };
   const tonZuletzt = {}, tonUhr = {knistern:.5, vogel:5, maeh:9, wind:3, pickel:3, hacken:.4, amboss:2};
+  let aufOffen = true, aufZuletzt = "", aufUhr = 0;
+  // Zugeklappt: nur der erste Satz (+ Fortschritt wie «20/43»), Rest mit ▾ – ohne «…», nichts wird mitten im Wort gekürzt
+  function aufgabeKurz(text){
+    if (aufOffen) return text;
+    const m = String(text).match(/^([^<]*?[.!?])\s+(\S[\s\S]*)$/);
+    if (!m) return text;
+    const bleibt = (m[2].match(/<b>[^<]*<\/b>|<small class="sd-grund">[\s\S]*?<\/small>/g) || []).join(" ");
+    return `${m[1]}${bleibt ? " " + bleibt : ""} <button type="button" class="sd-auf-mehr" data-sd-tun="aufgabe-auf" aria-label="${t("mehr")}" aria-expanded="false">▾</button>`;
+  }
   function aufgabeZeichnen(){
     if (besuch){
       if (aufgabeStand === "besuch|" + heute) return;
@@ -1163,10 +1177,13 @@
       return;
     }
     const liste = schritte(), nr = aktuellerSchritt(), [id] = liste[nr], z = Z();
+    // Neuer Schritt: einmal ganz zeigen, nach 8 s auf den ersten Satz zuklappen
+    const aufId = z.epoche + "/" + nr;
+    if (aufId !== aufZuletzt){ aufZuletzt = aufId; aufOffen = true; clearTimeout(aufUhr); aufUhr = setTimeout(() => { aufOffen = false; aufgabeZeichnen(); }, 8000); }
     const stand = neuAktuell() + "|" + z.epoche + "|" + nr + "|" + z.maxLeute + "|" + (id === "axt" && z.holz >= WERTE.axtKosten[1]) + "|" + (id === "bronzeaxt" && z.bronze >= WERTE.bronzeAxt) + "|" + (id === "bronze" ? Math.floor(z.bronzeGesamt) : "") + "|" + (z.barren || 0) + "|" + (id === "barren" && z.bronze >= WERTE.barrenBronze) + "|" + z.name + "|" + (id === "bronze" ? bronzeGrund() : "") + "|" + (id.startsWith("wachsen") ? wachsGrund() + z.leute : "") + "|" + (id.startsWith("wachsen") || id === "bronze" || id === "eisen" ? nebenTipp() : "")
       + "|" + (id === "eisen" ? Math.floor(z.eisenGesamt || 0) + eisenGrund() : "") + "|" + (id === "eisenaxt" && (z.eisen || 0) >= WERTE.eisenAxt)
       + "|" + (id === "verkaufen" ? Math.floor(z.garn || 0) + "/" + Math.floor(z.frankenGesamt || 0) + "/" + Math.floor(z.baumwolle || 0) : "") + "|" + (id === "spinnerei" || id === "dampf" ? istWinter() : "")
-      + "|" + (WERTE.kosten[id] && z.holz < WERTE.kosten[id] ? Math.ceil(WERTE.kosten[id] - z.holz) : "") + "|" + nebenTipp() + "|" + JSON.stringify(klappOffen);
+      + "|" + (WERTE.kosten[id] && z.holz < WERTE.kosten[id] ? Math.ceil(WERTE.kosten[id] - z.holz) : "") + "|" + nebenTipp() + "|" + JSON.stringify(klappOffen) + "|" + aufOffen;
     if (stand === aufgabeStand) return;
     aufgabeStand = stand;
     if (letzteAufgabe && letzteAufgabe[0] === z.epoche && nr > letzteAufgabe[1]) ton("aufgabe", 1);
@@ -1190,7 +1207,7 @@
     const neuG = neuAktuell();
     const tippZeile = () => "";   // Tipps stehen zugeklappt unter der Aufgabe (siehe extra)
     const zielL = id === "wachsen4" ? WERTE.ziel4 : id === "wachsen3" ? WERTE.ziel3 : id === "wachsen2" ? WERTE.ziel2 : WERTE.ziel;
-    const text = id.startsWith("wachsen") ? t("schritt." + id, {ziel:zielL, platz:hausPlatz()}) + ` <b>${z.leute}/${zielL}</b>`
+    let text = id.startsWith("wachsen") ? t("schritt." + id, {ziel:zielL, platz:hausPlatz()}) + ` <b>${z.leute}/${zielL}</b>`
       : id === "bronze" ? t("schritt.bronze") + ` <b>${Math.min(WERTE.bronzeZiel, Math.floor(z.bronzeGesamt))}/${WERTE.bronzeZiel}</b>` + (bronzeGrund() ? `<small class="sd-grund">${bronzeGrund()}</small>` : tippZeile())
       : id === "eisen" ? t("schritt.eisen") + ` <b>${Math.min(WERTE.eisenZiel, Math.floor(z.eisenGesamt || 0))}/${WERTE.eisenZiel}</b>` + (eisenGrund() ? `<small class="sd-grund">${eisenGrund()}</small>` : tippZeile())
       : id === "verkaufen" ? t("schritt.verkaufen", {n:WERTE.garnVerkauf}) + ` <b>${Math.min(WERTE.verkaufZiel, Math.floor(z.frankenGesamt || 0))}/${WERTE.verkaufZiel} Fr.</b>` + ((z.baumwolle || 0) < 1 && (z.garn || 0) < WERTE.garnVerkauf ? `<small class="sd-grund">${t("baumwolle-leer")}</small>` : "")
@@ -1209,6 +1226,7 @@
     // Nummer unten rechts; ein unsichtbarer Platzhalter am Ende der letzten Zeile hält ihr den Platz frei
     // (in der Zeile mit «Fehlt / Neu / Tipp» steht sie als letztes Element ganz rechts)
     const platzhalter = `<span class="sd-nr-platz" aria-hidden="true"></span>`, nrB = `<b class="sd-auf-nr" title="${nrTitel}">${nrText}</b>`;
+    text = aufgabeKurz(text);
     const html = knopf ? `<p>${text}</p>${extra}<div class="sd-knopf-zeile">${knopf}${nrB.replace('class="sd-auf-nr"', 'class="sd-auf-nr sd-nr-zeile"')}</div>`
       : extra ? `<p>${text}</p>${extra.replace(/<\/div>/, nrB.replace('class="sd-auf-nr"', 'class="sd-auf-nr sd-nr-zeile"') + "</div>")}` : `<p>${text}${platzhalter}</p>${nrB}`;
     ebene.querySelector(".sd-aufgabe").innerHTML = `<div class="sd-auf">${html}</div>`;
@@ -1493,7 +1511,7 @@
   }
   function blaseZeigen(k, x){
     const z = Z(), b = ebene.querySelector(".sd-blase"), werte = {n:Math.floor(z.holz), platz:holzPlatz(), schutz:vorratSchutz(),
-      s:Math.ceil(istWinter() ? WERTE.sommerS + WERTE.winterS - imJahr() : WERTE.sommerS - imJahr()), holz:verbrauch({holz:Math.max(1, Math.round(feuerProS() * 60))})};
+      s:Math.ceil(istWinter() ? WERTE.sommerS + WERTE.winterS - imJahr() : WERTE.sommerS - imJahr()), holz:verbrauch({holz:Math.max(1, Math.round(feuerProS() * 60))}), dorf:dorf(), zeit:epocheText().split(" · ")[0]};
     const art = x ? x.art : k === "jahreszeit" ? (istWinter() ? "winter-info" : "sommer-info") : "info-" + k;
     const knopf = x?.knopf;
     b.className = "sd-blase " + (x?.stufe || "info") + (k === "jahreszeit" ? " unten" : "");
@@ -1523,6 +1541,7 @@
     const z = Z();
     if (was === "abwaehlen"){ auswahl = -1; abbauFrage = -1; wunschBau = []; alles(); return; }
     if (was === "blase-zu"){ ebene.querySelector(".sd-blase").hidden = true; return; }
+    if (was === "aufgabe-auf"){ aufOffen = true; clearTimeout(aufUhr); aufgabeZeichnen(); return; }
     if (was === "chip"){ blaseZeigen(wert, engpaesse()[wert] || null); return; }
     if (was === "winter-ok"){ if (!ebene.querySelector(".sd-winterkarte input").checked) return; z.winterOk = true; ebene.querySelector(".sd-winterkarte").hidden = true; speichern(); return; }
     if (was === "bau-zeigen"){
@@ -2664,6 +2683,16 @@
     .sd-fuss{display:flex;align-items:center;gap:8px;margin-top:4px}
     .sd-fuss .sd-hat{flex:1;min-width:0;font-size:calc(12.5px*var(--fs,1)*var(--sk,1));line-height:1.25}
     .sd-fuss .sd-abbau{margin:0 0 0 auto;flex:none;min-height:34px;padding:4px 10px}
+    /* Hochkant: eine Zählerreihe (Metall daneben, bricht nur um, wenn es zu viele sind), unten Leiste ohne Ortsnamen */
+    .sd-hoch .sd-kopf{flex-wrap:wrap;gap:4px}
+    .sd-hoch .sd-kopf > .sd-werte:not(.sd-metall){flex:1 1 250px}
+    .sd-hoch .sd-kopf > .sd-metall{flex:1 0 auto;display:flex;gap:4px}
+    .sd-hoch .sd-kopf > .sd-metall[hidden]{display:none}
+    .sd-hoch .sd-kopf > .sd-metall .sd-wert{flex:1 0 auto;min-height:34px;padding:0 7px}
+    .sd-hoch .sd-leiste .sd-ort{display:none!important}
+    .sd-hoch .sd-jz-name{display:none}
+    .sd-hoch .sd-leiste .sd-einst{order:9;width:36px;height:36px;border-radius:999px;background:#0b231bcc;border:0;pointer-events:auto}
+    .sd-auf-mehr{display:inline-grid;place-items:center;width:24px;height:22px;margin-left:2px;padding:0;border:0;border-radius:7px;background:#00000012;color:#4f4437;font:inherit;font-size:12px;vertical-align:1px;cursor:pointer}
     /* Engpass-Marke an Zähler und Jahreszeit */
     .sd-wert,.sd-jahreszeit{position:relative}
     .sd-jahreszeit{pointer-events:auto;cursor:pointer}
