@@ -7,7 +7,7 @@ Geschichte der Rohstoffe als Epochen; jede Epoche wird über ein Geschichtskapit
 |---|---|---|---|
 | 1 Siedlung (Steinzeit, Alpen) | **gebaut** (`siedlung.js`) | Sechseck-Karte mit Wald und Nebel; Lagerfeuer, Brunnen, Feld, Hütte, Holzfäller; Steinbeil → geschliffenes Steinbeil → Kupferbeil | 10 Leute + Kapitel «Ötzi» richtig |
 | 2 Metall (Bronzezeit) | **gebaut** | gleiche Karte, Berge mit grünem Kupfererz sichtbar; Weg freifällen, Mine, Schmelzofen (Erz + Holz → Kupfer), Handelsplatz (2 Nahrung → 1 Zinn von weit her), Bronze 9 Kupfer + 1 Zinn → 10, Bronzeaxt (30 Bronze, ×2,5) | Kapitel «Bronze» und «Eisen» (Eisenaxt ×3) |
-| 3 Welt (heute) | **gebaut** (`nebel.js`) | Start Europa, Wolkendecke über den anderen Kontinenten (in die Wolken tippen startet die Reise), Expeditionen (Afrika CHF 50'000 / 5 Tage, übrige 120–150'000 / 8–10 Tage), Expeditions-Aufgabe vor dem Tutorial, neue Zinnmine Bisie (DR Kongo); Einführung schlägt nur Erkundetes vor → Ladekabel: Katanga, Boké, Bisie (Afrika) + Raffinerie Pori, Fabrik Dresden (Europa) | – |
+| 3 Welt (heute) | **gebaut** (`nebel.js`) | Start Europa, Wolkendecke über den anderen Kontinenten (in die Wolken tippen startet die Reise), Expeditionen nach Seeweg (Nordamerika 35'000 / 3 Tage, Afrika und Südamerika 50'000 / 5, Asien 80'000 / 8, Australien 90'000 / 9), Expeditions-Aufgabe vor dem Tutorial, neue Zinnmine Bisie (DR Kongo); Einführung schlägt nur Erkundetes vor → Ladekabel: Katanga, Boké, Bisie (Afrika) + Raffinerie Pori, Fabrik Dresden (Europa) | – |
 
 ## Regeln Epoche 1
 - Sanftes Überleben: ohne Wasser/Nahrung/Holz wächst das Dorf nicht, Durst halbiert die Arbeit. Niemand stirbt.

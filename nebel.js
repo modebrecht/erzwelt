@@ -21,11 +21,13 @@
   // eher südlich, weil sich die Karte oben nicht unter die Aufgabenkarte ziehen lässt
   const REGIONEN = {
     europa:     {box:[-25, 34, 45, 72],   mitte:[12, 50],    kosten:0,      tage:0},
+    // Preis und Dauer nach dem Seeweg ab Hamburg (ROUTEN): New York ≈ 6800 km, Lobito ≈ 10 400 km,
+    // Santos ≈ 10 500 km, Singapur über Suez ≈ 16 000 km, Fremantle ≈ 19 200 km (≈ 4.8 CHF und 1/2100 Tag pro km)
     afrika:     {box:[-20, -36, 52, 34],  mitte:[20, 4],     kosten:50000,  tage:5},
-    suedamerika:{box:[-92, -56, -30, 12], mitte:[-60, -14],  kosten:120000, tage:8},
-    nordamerika:{box:[-170, 12, -50, 78], mitte:[-98, 32],  kosten:150000, tage:8},
-    australien: {box:[110, -48, 180, -11],mitte:[134, -26],  kosten:150000, tage:10},
-    asien:      {box:[45, -11, 180, 78],  mitte:[102, 28],    kosten:120000, tage:8}
+    suedamerika:{box:[-92, -56, -30, 12], mitte:[-60, -14],  kosten:50000,  tage:5},
+    nordamerika:{box:[-170, 12, -50, 78], mitte:[-98, 32],  kosten:35000,  tage:3},
+    australien: {box:[110, -48, 180, -11],mitte:[134, -26],  kosten:90000,  tage:9},
+    asien:      {box:[45, -11, 180, 78],  mitte:[102, 28],    kosten:80000,  tage:8}
   };
   const NAMEN = Object.keys(REGIONEN);
   const aktiv = () => typeof S !== "undefined" && S && S.nebel && Array.isArray(S.nebel.offen);
@@ -316,13 +318,13 @@
   /* ---------- Expeditions-Aufgabe vor dem Tutorial ---------- */
   let karte = null, missionStand = "";
   const startFehlt = () => fehlend(typeof START_PRODUKT !== "undefined" ? START_PRODUKT : "kabel");
-  // Empfohlenes erstes Ziel: der günstigste (nächste) Kontinent, der etwas
-  // vom Fehlenden hat (beim Start Afrika). Gold markiert wie in der Bauliste; die Wahl bleibt frei.
+  // Empfohlenes erstes Ziel: der Kontinent mit den meisten fehlenden Rohstoffen, bei Gleichstand der günstigere
+  // (beim Start Afrika: Kupfer, Zinn und Bauxit). Gold markiert wie in der Bauliste; die Wahl bleibt frei.
   function empfohlen(){
     if (!aktiv() || S.nebel.unterwegs || S.nebel.offen.length !== 1) return null;
     const fehlt = startFehlt();
-    return NAMEN.filter(n => !offenRegion(n) && fehlt.some(x => x.regionen.includes(n)))
-      .sort((a, b) => reiseKosten(a) - reiseKosten(b))[0] || null;
+    const zahl = n => fehlt.filter(x => x.regionen.includes(n)).length;
+    return NAMEN.filter(n => !offenRegion(n) && zahl(n) > 0).sort((a, b) => zahl(b) - zahl(a) || reiseKosten(a) - reiseKosten(b))[0] || null;
   }
   function missionZeichnen(){
     const fehlt = aktiv() ? startFehlt() : [];

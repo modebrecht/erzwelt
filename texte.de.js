@@ -2610,7 +2610,7 @@ const TEXTE_DE = Object.freeze({
   "nebel.mission-text": "Das Ladekabel braucht Kupfer, Aluminium und Zinn. Europa hat davon wenig, im Spiel nur Bauxit in Griechenland. Wohin schickst du dein Schiff?",
   "nebel.mission-titel-mehr": "Es fehlen noch Rohstoffe",
   "nebel.mission-fehlt": "Für das Ladekabel fehlt dir noch: {liste}. Wohin fährt dein Schiff als Nächstes?",
-  "nebel.ziel-empfohlen": "am nächsten",
+  "nebel.ziel-empfohlen": "empfohlen",
   "nebel.ziel-hat": "hat {liste}",
   "nebel.ziel-reise": "{tage} Tage Fahrt · {kosten}",
   "nebel.sicht.afrika": "1415 eroberte Portugal die Stadt Ceuta in Nordafrika. Danach segelten Portugiesen immer weiter der Küste Afrikas entlang. Für die Europäer war das eine «Entdeckung». Dort lebten aber längst Menschen in eigenen Reichen und Städten. Deine Firma erkundet heute Lagerstätten.",
