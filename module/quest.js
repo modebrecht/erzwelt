@@ -11,7 +11,7 @@
      phasen, phaseFor, dynamischerText   tutorial-enhance.js
      ortZiel                        map-focus-navigation.js
      zielZeigen                     objective-guide.js  («Ziel zeigen»)
-     engpassKasten, questKompakt    sek-b-klarheit.js
+     questKompakt                  sek-b-klarheit.js
      phaseZeile                     handy-layout.js
      geldHelfer                     geldhelfer.js       «Die Kasse wird knapp» (nur Einfach)
      wissenFeiern                   erfolg-feier.js
@@ -26,7 +26,8 @@
      4. Ort-Ziel antippbar (map-focus-navigation.js)
      5. Wissens-Quest: Kopf, Punkte, «Ansehen» (knowledge-quest-flow.js)
      6. «Ziel zeigen» (objective-guide.js)
-     7. Engpass-Kasten, schmale Zeile auf anderen Reitern (sek-b-klarheit.js)
+     7. Schmale Zeile auf anderen Reitern (sek-b-klarheit.js); Engpass und Geld
+        als Marken (engpass-marken.js)
      8. Phase in einer Zeile, Höhe messen (handy-layout.js)
      9. Neues Wissen feiern (erfolg-feier.js)
     10. Rohstoff-Kürzel im Text (premium-spielgefuehl.js)
@@ -134,7 +135,6 @@
     T.ortZiel();
     T.wissenHinweis();
     T.zielZeigen();
-    T.engpassKasten();
     T.geldHelfer?.();
     T.questKompakt();
     T.phaseZeile();

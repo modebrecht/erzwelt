@@ -44,11 +44,6 @@
 
       /* Wissen freigeschaltet */
       #quest .wissen-quest-action{min-height:36px;margin-top:7px;padding-top:5px;padding-bottom:5px}
-      #quest .engpass-kasten{margin-top:7px;padding:6px 26px 6px 9px;position:relative}
-      #quest .engpass-kasten b{font-size:var(--f0)!important;margin:0!important;white-space:normal;line-height:1.25}
-      #quest .engpass-kasten span{display:none}
-      #quest .engpass-kasten::after{content:"";position:absolute;right:11px;top:50%;width:7px;height:7px;
-        border:solid currentColor;border-width:2px 2px 0 0;transform:translate(0,-50%) rotate(45deg)}
 
       /* Auf anderen Reitern bleibt die ganze Breite für den Titel frei. */
       #quest.kompakt.wissen-bereit{padding-right:11px!important}

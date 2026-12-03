@@ -1,5 +1,5 @@
-// Geldhelfer: nur auf Einfach, erscheint bei knapper Kasse in der Aufgabenkarte,
-// nennt Gründe aus dem Spielstand, «Verstanden» blendet aus, genug Geld → weg.
+// Geldhelfer und Engpass-Marken: Marke an der Kasse (knapp nur auf Einfach, Minus immer),
+// Antippen öffnet Blase mit Grund aus dem Spielstand; Engpass als Marke am Ort.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
@@ -26,35 +26,51 @@ async function spiel(stufe){
     S.produktEntdeckungen = {kabel:{status:'gesehen'}};
     S.arbeiterGesamt += 40; S.ware.kabel = 300;
     for (let i = 0; i < 12; i++) tagVor();
-    S.kasse = 30000; questZeichnen();
-    return document.querySelector('#quest .geld-helfer')?.textContent || null;
+    S.kasse = 30000; zeichnen();
+    return document.querySelector('#hud .pille.kasse .eng-marke')?.className || null;
   });
-}
+}const mittel = await spiel('Mittel');
+assert.equal(mittel, null, 'auf Mittel keine Marke bei knapper Kasse');
+// im Minus: auf jeder Stufe rot
+assert.match(await page.evaluate(() => { S.kasse = -5000; zeichnen(); return document.querySelector('#hud .pille.kasse .eng-marke')?.className; }), /rot/);
 
-const mittel = await spiel('Mittel');
-assert.equal(mittel, null, 'auf Mittel kein Geldhelfer');
-
-const text = await spiel('Einfach');
-assert.ok(text, 'auf Einfach erscheint der Geldhelfer');
+const marke = await spiel('Einfach');
+assert.match(marke || '', /gelb/, 'auf Einfach gelbe Marke an der Kasse');
+assert.equal(await page.locator('#quest .geld-helfer').count(), 0, 'kein Kasten mehr in der Aufgabenkarte');
+await page.locator('#hud .pille.kasse .eng-marke').click();
+const text = await page.locator('.eng-blase').textContent();
 assert.match(text, /Kasse wird knapp/);
 assert.match(text, /Personen ohne Aufgabe/);
-await page.locator('[data-gh-mehr]').click();
-const mehr = await page.locator('#quest .geld-helfer').textContent();
-assert.match(mehr, /niemand verkauft/);
-assert.match(mehr, /kein Personal/);
-await page.locator('[data-gh-ok]').click();
-assert.equal(await page.locator('#quest .geld-helfer').count(), 0, '«Verstanden» blendet aus');
-// sinkt die Kasse stark weiter, kommt er wieder
-await page.evaluate(() => { S.kasse = -5000; questZeichnen(); });
-assert.match(await page.locator('#quest .geld-helfer').textContent(), /Kasse im Minus/);
-// genug Geld: weg
-await page.evaluate(() => { S.kasse = 2e6; questZeichnen(); });
-assert.equal(await page.locator('#quest .geld-helfer').count(), 0);
+assert.match(text, /Kosten/);
+// Antippen daneben schliesst
+await page.mouse.click(200, 500);
+assert.equal(await page.locator('.eng-blase').isHidden(), true);
+// Kasse selbst öffnet auch
+await page.locator('#hud .pille.kasse').click();
+assert.equal(await page.locator('.eng-blase').isVisible(), true);
 // «Zum Team» öffnet den Team-Reiter
-await page.evaluate(() => { S.kasse = 30000; questZeichnen(); });
-await page.locator('[data-gh-ziel="team"]').click();
+await page.locator('.eng-blase [data-eng-seite="team"]').click();
 assert.equal(await page.evaluate(() => aktiveSeite), 'team');
+await page.evaluate(() => seiteWechseln('karte'));
+// im Minus: rot, Blase öffnet einmal von selbst
+await page.evaluate(() => { S.kasse = -5000; zeichnen(); });
+assert.match(await page.locator('#hud .pille.kasse .eng-marke').getAttribute('class'), /rot/);
+assert.match(await page.locator('.eng-blase').textContent(), /Kasse im Minus/);
+// genug Geld: Marke weg
+await page.evaluate(() => { S.kasse = 2e6; zeichnen(); });
+assert.equal(await page.locator('#hud .pille.kasse .eng-marke').count(), 0);
+assert.equal(await page.locator('.eng-blase').isHidden(), true);
+
+// Engpass: Fabrik ohne Material → Marke an der Rohstoffquelle, «Zeigen» öffnet sie
+await page.evaluate(() => {
+  S.minen.katanga = {arbeiter:3,stufe:1,zufriedenheit:60,stillBis:0,malus:1,malusBis:0,ausbau:0,sicherheit:false,nachweis:false};
+  S.fabriken = [{produkt:'kabel', land:'mexiko', arbeiter:12, restbau:0}]; S.mat = {}; zeichnen();
+});
+await page.locator('.pin[data-pin="mine"][data-id="katanga"] .eng-marke').evaluate(m => m.click());   // Pin wippt beim Fördern
+assert.match(await page.locator('.eng-blase').textContent(), /fehlt für/);
+await page.locator('.eng-blase [data-eng-hin]').click();
+assert.equal(await page.evaluate(() => offenesBlatt && offenesBlatt.id), 'katanga');
 
 assert.deepEqual(errors, []);
 await browser.close();
-console.log('PASS Geldhelfer: nur Einfach, Gründe, ausblenden, wieder einblenden, weg bei genug Geld');
+console.log('PASS Geldhelfer und Engpass-Marken: Marke an Kasse (gelb nur Einfach, rot immer), Blase mit Grund, Zum Team, Marke am Ort, Zeigen');

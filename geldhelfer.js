@@ -1,17 +1,17 @@
 "use strict";
 /* ============================================================
-   GELDHELFER (nur Schwierigkeit «Einfach»)
+   GELDHELFER
 
-   Wird die Kasse knapp, erscheint unten in der Aufgabenkarte ein Kasten
-   «Die Kasse wird knapp» mit den wichtigsten Gründen aus dem Spielstand:
+   Wird die Kasse knapp (nur «Einfach») oder ist sie im Minus (jede Stufe),
+   zeigt die Kasse oben eine Marke. Antippen öffnet eine Blase
+   (engpass-marken.js) mit dem wichtigsten Grund aus dem Spielstand:
    Personen ohne Aufgabe, Ware ohne Verkauf, Fabrik ohne Personal oder ohne
    Material, noch keine Fabrik … Dazu Kosten und Einnahmen pro Monat und wie
    lange das Geld noch reicht.
 
    Knapp heisst: Kasse unter null, oder weniger als zwei Monate Löhne und
    Betrieb, oder bei Verlust weniger als drei Monate Verlust.
-   «Verstanden» blendet den Kasten aus, bis die Kasse um die Hälfte weiter
-   sinkt oder 30 Spieltage vergangen sind. Nur Anzeige: ändert nichts am Spiel.
+   Nur Anzeige: ändert nichts am Spiel.
    ============================================================ */
 (function(){
   const VERSION = 1;
@@ -29,17 +29,15 @@
     return Math.max(0, (b.ein - a.ein) / Math.max(1, b.tag - a.tag) * 30);
   }
 
-  let weg = null;   // {bisKasse, bisTag} nach «Verstanden»
-  let aufgeklappt = false;
   function lage(){
-    if (S.schwierigkeit !== "einfach" || tutorialLaeuft() || S.ende) return null;
+    if (tutorialLaeuft() || S.ende) return null;
     const kosten = lohnsumme() + betriebskostenMonat();
     const ein = einnahmenProMonat();
     const netto = ein === null ? null : ein - kosten;
-    const knapp = S.kasse < 0 || (kosten > 0 && S.kasse < 2 * kosten) || (netto !== null && netto < 0 && S.kasse < -3 * netto);
-    if (!knapp) { weg = null; return null; }
-    if (weg && S.kasse >= weg.bisKasse && S.tag < weg.bisTag) return null;
-    return {kosten, ein, netto};
+    // Im Minus: auf jeder Stufe. Knapp (gelb): nur auf «Einfach».
+    const knapp = S.kasse < 0 || (S.schwierigkeit === "einfach" &&
+      ((kosten > 0 && S.kasse < 2 * kosten) || (netto !== null && netto < 0 && S.kasse < -3 * netto)));
+    return knapp ? {kosten, ein, netto} : null;
   }
 
   function gruende(){
@@ -68,61 +66,20 @@
     return out.slice(0, 3);
   }
 
-  function geldHelfer(){
-    const q = document.getElementById("quest");
-    if (!q) return;
-    q.querySelector(".geld-helfer")?.remove();
-    if (q.hidden) return;
+  /* Inhalt für die Blase an der Kasse (engpass-marken.js) */
+  function inhalt(){
     const l = lage();
-    if (!l) return;
-    const box = document.createElement("div");
-    box.className = "geld-helfer";
-    box.setAttribute("role", "status");
-    const warn = window.__erzweltStil ? window.__erzweltStil.ikon.warnung : "";
-    const geld = [t("kostenMonat", {betrag:chf(l.kosten)})];
-    if (l.ein !== null) geld.push(t("einnahmenMonat", {betrag:chf(l.ein)}));
-    const reicht = l.netto !== null && l.netto < 0 && S.kasse > 0
-      ? t("reichtNoch", {monate:Math.max(0.1, S.kasse / -l.netto).toLocaleString("de-CH", {maximumFractionDigits:1})}) : "";
-    const liste = gruende();
-    const zeile = g => `${g.text}${g.ziel ? ` <button type="button" class="gh-link" data-gh-ziel="${g.ziel}">${t("zu." + g.ziel)}</button>` : ""}`;
-    const knoepfe = `<span class="gh-knoepfe">${liste.length > 1 || l.ein !== null ? `<button type="button" class="gh-ok" data-gh-mehr="1" aria-expanded="${aufgeklappt}">${t(aufgeklappt ? "weniger" : "mehr")}</button>` : ""}
-      <button type="button" class="gh-ok" data-gh-ok="1">${t("verstanden")}</button></span>`;
-    box.innerHTML = `<b class="gh-titel">${warn} ${t(S.kasse < 0 ? "titelMinus" : "titel")}</b>
-      ${reicht ? `<span class="gh-geld">${reicht}</span>` : ""}
-      <span class="gh-grund">${zeile(liste[0])}</span>
-      ${knoepfe}
-      ${aufgeklappt ? `<span class="gh-details"><span class="gh-geld">${geld.join(" · ")}</span>${liste.slice(1).map(g => `<span class="gh-grund">${zeile(g)}</span>`).join("")}</span>` : ""}`;
-    const vor = document.getElementById("q-punkte");
-    if (vor) vor.insertAdjacentElement("afterend", box); else q.appendChild(box);
-    if (typeof questHoeheMessen === "function") questHoeheMessen();
+    if (!l) return null;
+    const g = gruende()[0];
+    const zeilen = [];
+    if (l.netto !== null && l.netto < 0 && S.kasse > 0)
+      zeilen.push(t("reichtNoch", {monate:Math.max(0.1, S.kasse / -l.netto).toLocaleString("de-CH", {maximumFractionDigits:1})}));
+    zeilen.push(g.text);
+    const geld = [t("kostenMonat", {betrag:geldMarke(l.kosten, "kosten", "/Monat")})];
+    if (l.ein !== null) geld.push(t("einnahmenMonat", {betrag:geldMarke(l.ein, "gewinn", "/Monat")}));
+    zeilen.push(geld.join(" "));
+    return {stufe:S.kasse < 0 ? "rot" : "gelb", titel:t(S.kasse < 0 ? "titelMinus" : "titel"), zeilen, ziel:g.ziel, knopf:g.ziel ? t("zu." + g.ziel) : ""};
   }
-  /* Nach dem Engpass-Kasten (module/quest.js) */
-  (window.__erzweltQuestTeile ||= {}).geldHelfer = geldHelfer;
 
-  document.addEventListener("click", e => {
-    const b = e.target.closest?.("[data-gh-ziel], [data-gh-ok], [data-gh-mehr]");
-    if (!b) return;
-    e.preventDefault(); e.stopPropagation();
-    if (b.dataset.ghZiel && typeof seiteWechseln === "function") seiteWechseln(b.dataset.ghZiel);
-    if (b.dataset.ghMehr){ aufgeklappt = !aufgeklappt; geldHelfer(); }
-    if (b.dataset.ghOk){ weg = {bisKasse:S.kasse >= 0 ? S.kasse * 0.5 : S.kasse - 100000, bisTag:S.tag + 30}; geldHelfer(); }
-  }, true);
-
-  const stil = document.createElement("style");
-  stil.id = "erzwelt-geldhelfer-style";
-  stil.textContent = `
-    #quest .geld-helfer{display:block;margin-top:9px;padding:8px 10px;border-radius:12px;background:#fff1e3;
-      border-left:4px solid var(--warn);font-size:var(--f0);line-height:1.35;color:var(--tinte)}
-    #quest .geld-helfer .gh-titel{display:flex;align-items:center;gap:5px;font-family:"Baloo 2",sans-serif;font-size:var(--f1);color:#8a4b00}
-    #quest .geld-helfer .gh-titel svg{width:16px;height:16px;flex:none}
-    #quest .geld-helfer .gh-geld{display:block;margin:1px 0 3px;font-weight:700;color:#6b4a1f}
-    #quest .geld-helfer .gh-grund{display:block;margin:3px 0}
-    #quest .geld-helfer .gh-knoepfe{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
-    #quest .geld-helfer .gh-details{display:block;max-height:30vh;overflow:auto;border-top:1px solid #f0d7b8;margin-top:6px;padding-top:4px}
-    #quest .geld-helfer .gh-link{border:0;background:none;padding:0;color:#0b5f8a;font-weight:800;text-decoration:underline;cursor:pointer;font-size:inherit}
-    #quest .geld-helfer .gh-ok{border:1px solid #e3c9a6;background:#fff;border-radius:10px;padding:5px 10px;min-height:32px;
-      font-weight:800;font-size:var(--f0);color:var(--tinte);cursor:pointer}`;
-  document.head.append(stil);
-
-  window.__erzweltGeldhelfer = {version:VERSION, lage, gruende};
+  window.__erzweltGeldhelfer = {version:VERSION, lage, gruende, inhalt};
 })();

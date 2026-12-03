@@ -32,7 +32,7 @@ Nie: Zahl + Material als Fliesstext in Titeln oder Knöpfen («Wald · 8 Holz»,
 
 Marke am Zähler + Blase mit Knopf, der direkt hinführt – statt roter Meldung:
 - [x] Holz leer, Lager voll, Wasser leer/knapp, Nahrung leer/knapp/verdirbt, kein Platz, Winter kommt (`engpaesse()` in siedlung.js)
-- [ ] Gleiches Muster im Hauptspiel (Geld knapp, Lager der Firma, Lieferengpass)
+- [x] Gleiches Muster im Hauptspiel: Marke an der Kasse (gelb knapp nur Einfach, rot im Minus), rote Marke am Ort bei fehlendem Material oder am Reiter Markt bei vollem Lager (`engpass-marken.js`). Die Kästen in der Aufgabenkarte sind weg.
 
 ## Siedlung (offen)
 

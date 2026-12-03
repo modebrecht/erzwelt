@@ -152,7 +152,6 @@
     /* Der Kern setzt svg auf display:block – Symbole im Text bleiben in der Zeile */
     svg.stil-ikon{display:inline-block;width:1.1em;height:1.1em;vertical-align:-.18em;flex:none}
     svg.stil-stufe{display:inline-block;width:28px;height:28px;flex:none}
-    #quest .engpass-kasten b svg.stil-ikon{margin-right:3px}
     .zeile b svg.stil-stufe{width:24px;height:24px;vertical-align:-6px;margin-right:4px}
     .wahl.schwierigkeit .schwierigkeitsicon svg.stil-stufe{width:38px;height:38px}
     #lieferweg-knopf .lw-ikon{display:grid;place-items:center;font-size:20px}

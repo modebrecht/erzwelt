@@ -203,26 +203,11 @@
     return null;
   };
 
-  /* Während einer Wissens-Quest erscheint der Engpass als kleiner Kasten in der Karte. */
-  function engpassKasten(){
-    const q = document.getElementById("quest");
-    if (!q) return;
-    q.querySelector(".engpass-kasten")?.remove();
-    if (q.hidden || !q.classList.contains("wissen-quest")) return;
-    const e = engpass();
-    if (!e) return;
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "engpass-kasten";
-    const warn = window.__erzweltStil ? window.__erzweltStil.ikon.warnung : "⚠";
-    b.innerHTML = `<b>${warn} ${e.titel}</b><span>${e.text}</span>`;
-    b.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); engpassOeffnen(e); });
-    const vor = q.querySelector(".objective-guide-action") || document.getElementById("q-punkte");
-    if (vor) vor.insertAdjacentElement("beforebegin", b); else q.appendChild(b);
-    if (typeof questHoeheMessen === "function") questHoeheMessen();
-  }
+  /* Engpass als Marke am Ort, Antippen öffnet eine Blase (engpass-marken.js) */
+  window.__erzweltEngpass = {engpass, oeffnen:engpassOeffnen};
 
   /* Nach jedem Zeichnen der Aufgabenkarte (module/quest.js) */
-  Object.assign((window.__erzweltQuestTeile ||= {}), {engpassKasten, questKompakt});
+  Object.assign((window.__erzweltQuestTeile ||= {}), {questKompakt});
 
   /* Aufgabe auf anderen Seiten als der Karte nur als schmale Zeile (Handy: immer) – am Desktop ausser
      die Aufgabe wird genau auf dieser Seite erledigt (Tutorial: Team, Markt;
@@ -468,8 +453,6 @@
     #quest.hat-klapp .kopf{padding-right:84px}
     #quest.hat-klapp.kompakt::after{content:none!important}
     #quest.hat-klapp .quest-map-cue{display:none!important}
-    #quest .engpass-kasten{display:block;width:100%;margin-top:8px;padding:7px 9px;border-radius:10px;text-align:left;
-      background:#fff4e5;border:1.5px solid #e6a23c;color:#6b4206;font-size:var(--f0);line-height:1.25;cursor:pointer}
     #blatt{bottom:calc(var(--dockh) + 14px);max-height:calc(76% + 16px)}
     @media (max-width:819px){
       /* Handy: Blatt reicht über die Leiste unten bis an den Rand.
@@ -485,7 +468,6 @@
     #blattinhalt .kaufpause-text{text-align:center;color:#24506f;font-size:var(--f0);font-weight:700;margin:0 0 7px;line-height:1.3}
     .modell-regeln td{vertical-align:top;padding:6px 6px 6px 0}
     .modell-regeln td:first-child{white-space:nowrap}
-    #quest .engpass-kasten b{display:block;font-family:"Baloo 2",sans-serif;font-size:var(--f1);color:#8a4b00;margin-bottom:2px}
   `;
   document.head.appendChild(style);
 
