@@ -3,7 +3,7 @@
    BLÄTTER: Rohstoffquelle, Raffinerie, Fabrik (#blatt)
 
    Einziger Ort, an dem blattMine, blattRaff, blattFab, blattFuellen,
-   blattZu und szeneRaff festgelegt werden. Früher lagen bis zu sieben Hüllen aus
+   blattZu, szeneRaff und szeneFabrik festgelegt werden. Früher lagen bis zu sieben Hüllen aus
    verschiedenen Dateien übereinander; hier stehen ihre Schritte in derselben
    Reihenfolge hintereinander. Die Teile bleiben in ihrer Datei und melden sich
    in window.__erzweltBlattTeile an:
@@ -16,7 +16,7 @@
      drossel           performance-pass.js   schnelle Spieltage zeichnen seltener
      stillstand        stop-safety-visual.js
      ordnen            blatt-ordnung.js      Reihenfolge der Karten, Änderungs-Chips
-     szeneRaff         transformation-animations.js   Raffinerie als Prozess-Szene
+     szeneRaff, szeneFabrik   transformation-animations.js   Raffinerie und Fabrik als Prozess-Szene
      gebaeudeBild      karten-gebaeude.js    3D-Bild des Orts neben dem Titel
      katalog           nebel.js              Produkte mit fehlendem Rohstoff markieren
    ============================================================ */
@@ -48,6 +48,7 @@
   };
 
   /* Raffinerie-Szene: in der Einführung mit dem Start-Rohstoff (früher sek-b-klarheit.js, heute fest im Modul) */
+  szeneFabrik = (f, def) => T.szeneFabrik(f, def);
   szeneRaff = function(def, r){
     if (tutorialLaeuft() && def) return T.szeneRaff({...def, spezial:[START_MATERIALIEN[0]]}, r);
     return T.szeneRaff(def, r);

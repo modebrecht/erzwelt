@@ -2,7 +2,7 @@
 // oder umhüllt wird – in der Ladereihenfolge von patches.json.
 //
 //   node scripts/neuzuweisungen.mjs > docs/neuzuweisungen.md
-//   node scripts/neuzuweisungen.mjs --pruefen   (läuft im Build: keine Hülle um Modul-Funktionen)
+//   node scripts/neuzuweisungen.mjs --pruefen   (läuft im Build: keine Hüllen, keine Ersetzungen)
 //
 // Erkannt werden (textbasiert, ohne Parser):
 //   Definition    `function name(` am Zeilenanfang im Kern oder in einem Patch
@@ -11,6 +11,8 @@
 //                 (`const alt = name;`, `const alt = window.name`) und ruft ihn auf
 //   Modul         Zuweisung in module/*.js: die eine Fassung, die die Schritte
 //                 aller früheren Hüllen in fester Reihenfolge aufruft
+//   Platzhalter   leere Definition mit Kommentar «Platzhalter» in derselben Zeile
+//   Fassung       die eine Zuweisung, die einen Platzhalter füllt
 // Kommentare und Zeichenketten werden vor der Suche entfernt. Das ist eine Übersicht
 // für den Umbau, keine exakte Analyse.
 import { readFile } from "node:fs/promises";
@@ -56,8 +58,16 @@ const merke = (name, e) => { if (!eintraege.has(name)) eintraege.set(name, []); 
 
 // Globale Funktionen: Deklarationen am Zeilenanfang im Kern und in Patches,
 // dazu `let/var name = …=>|function` am Zeilenanfang im Kern.
+const roh = new Map([["erzwelt-core.html", kern.split("\n")]]);
 const quellen = [["erzwelt-core.html", entkernen(kern)]];
-for (const d of dateien) quellen.push([d, entkernen(await readFile(path.join(root, d), "utf8"))]);
+for (const d of dateien) {
+  const text = await readFile(path.join(root, d), "utf8");
+  roh.set(d, text.split("\n"));
+  quellen.push([d, entkernen(text)]);
+}
+// Platzhalter: Definition mit Kommentar «Platzhalter» in derselben Zeile.
+// Genau eine spätere Datei darf sie mit der echten Fassung füllen.
+const platzhalter = (datei, zeile) => /Platzhalter/.test(roh.get(datei)[zeile - 1] || "");
 const global = new Set();
 for (const [, code] of quellen) {
   for (const m of code.matchAll(/^(?:async\s+)?function\s+([A-Za-zÄÖÜäöüß_$][\w$äöüÄÖÜß]*)\s*\(/gmu)) global.add(m[1]);
@@ -66,10 +76,14 @@ for (const m of quellen[0][1].matchAll(/^(?:let|var)\s+([A-Za-zÄÖÜäöüß_$]
 
 for (const [datei, code] of quellen) {
   for (const m of code.matchAll(/^(?:async\s+)?function\s+([A-Za-zÄÖÜäöüß_$][\w$äöüÄÖÜß]*)\s*\(/gmu)) {
-    merke(m[1], { datei, zeile: zeileVon(code, m.index), art: eintraege.has(m[1]) ? "Ersetzung (function)" : "Definition" });
+    const zeile = zeileVon(code, m.index);
+    merke(m[1], { datei, zeile, art: eintraege.has(m[1]) ? "Ersetzung (function)" : platzhalter(datei, zeile) ? "Platzhalter" : "Definition" });
   }
   if (datei === "erzwelt-core.html") {
-    for (const m of code.matchAll(/^(?:let|var)\s+([A-Za-zÄÖÜäöüß_$][\w$äöüÄÖÜß]*)\s*=\s*(?:function|\([^)]*\)\s*=>|[\w$]+\s*=>)/gmu)) merke(m[1], { datei, zeile: zeileVon(code, m.index), art: "Definition" });
+    for (const m of code.matchAll(/^(?:let|var)\s+([A-Za-zÄÖÜäöüß_$][\w$äöüÄÖÜß]*)\s*=\s*(?:function|\([^)]*\)\s*=>|[\w$]+\s*=>)/gmu)) {
+      const zeile = zeileVon(code, m.index);
+      merke(m[1], { datei, zeile, art: platzhalter(datei, zeile) ? "Platzhalter" : "Definition" });
+    }
   }
   for (const name of global) {
     const n = name.replace(/\$/g, "\\$");
@@ -80,7 +94,9 @@ for (const [datei, code] of quellen) {
       new RegExp(`\\(\\s*(?:window\\.)?${n}\\s*\\)\\s*;?\\s*$|\\}\\)\\(\\s*(?:window\\.)?${n}\\s*\\)`, "mu").test(code);
     for (const m of code.matchAll(zuweisung)) {
       if (datei === "erzwelt-core.html") continue; // im Kern: Initialisierung, keine Umhüllung
-      const art = datei.startsWith("module/") ? "Modul" : gemerkt ? "Hülle" : "Ersetzung";
+      const vorher = eintraege.get(name) || [];
+      const art = datei.startsWith("module/") ? "Modul" : gemerkt ? "Hülle"
+        : vorher.some(x => x.art === "Platzhalter") && !vorher.some(x => x.art === "Fassung") ? "Fassung" : "Ersetzung";
       merke(name, { datei, zeile: zeileVon(code, m.index), art });
     }
   }
@@ -89,14 +105,15 @@ for (const [datei, code] of quellen) {
 // Ausgabe: nur Funktionen mit mindestens einer Neuzuweisung, absteigend nach Anzahl
 const reihenfolge = new Map(quellen.map(([d], i) => [d, i]));
 const liste = [...eintraege].map(([name, e]) => [name, e.sort((a, b) => reihenfolge.get(a.datei) - reihenfolge.get(b.datei) || a.zeile - b.zeile)])
-  .filter(([, e]) => e.some(x => x.art !== "Definition"))
+  .filter(([, e]) => e.some(x => x.art !== "Definition" && x.art !== "Platzhalter"))
   .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
 
 const aus = [];
 aus.push("# Neuzuweisungen globaler Funktionen", "",
   "Erzeugt mit `node scripts/neuzuweisungen.mjs` (Ladereihenfolge aus `patches.json`).",
   "Textbasiert: «Hülle» = der Patch merkt sich den Vorgänger und ruft ihn auf,",
-  "«Ersetzung» = neue Fassung ohne Vorgänger, «Modul» = die eine Fassung in `module/`.",
+  "«Ersetzung» = neue Fassung ohne Vorgänger, «Modul» = die eine Fassung in `module/`,",
+  "«Platzhalter» = leere Definition (Kommentar «Platzhalter»), «Fassung» = die eine Datei, die ihn füllt.",
   "Nur Funktionen mit mindestens einer Neuzuweisung.", "",
   `${liste.length} Funktionen werden nach ihrer Definition neu zugewiesen, davon ` +
     `${liste.filter(([, e]) => e.some(x => x.art === "Modul") && e.filter(x => x.art !== "Definition").length === 1).length} nur noch durch ein Modul.`, "",
@@ -112,11 +129,12 @@ for (const [d] of quellen.slice(1)) {
 // --pruefen: Funktionen, die ein Modul festlegt, darf keine andere Datei mehr
 // umhüllen oder ersetzen. Neue Schritte melden sich als Teil im Modul an.
 if (process.argv.includes("--pruefen")) {
-  const fehler = liste.filter(([, e]) => e.some(x => x.art === "Modul"))
-    .flatMap(([name, e]) => e.filter(x => x.art === "Hülle" || x.art.startsWith("Ersetzung")).map(x => `${name}: ${x.datei}:${x.zeile} (${x.art})`));
+  // Keine Hülle und keine Ersetzung mehr: Jede Funktion hat eine Fassung (Kern, Modul
+  // oder die eine Datei, die einen Platzhalter füllt). Neue Schritte melden sich als Teil an.
+  const fehler = liste.flatMap(([name, e]) => e.filter(x => x.art === "Hülle" || x.art.startsWith("Ersetzung")).map(x => `${name}: ${x.datei}:${x.zeile} (${x.art})`));
   if (fehler.length) {
-    console.error("Diese Funktionen legt ein Modul in module/ fest. Bitte als Teil im Modul anmelden statt umhüllen:\n  " + fehler.join("\n  "));
+    console.error("Funktionen nicht umhüllen oder ersetzen. Bitte als Teil in einem Modul (module/) anmelden oder einen Platzhalter füllen:\n  " + fehler.join("\n  "));
     process.exit(1);
   }
-  console.log("Module: keine fremden Hüllen.");
+  console.log("Keine Hüllen, keine Ersetzungen.");
 } else console.log(aus.join("\n"));

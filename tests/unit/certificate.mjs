@@ -6,8 +6,8 @@ const core=await readFile('erzwelt-core.html','utf8');
 const script=core.match(/<script type="text\/plain" data-erzwelt-core>([\s\S]*?)<\/script>/)[1];
 const model=script.slice(script.indexOf('const ZIEL_GEWINN'),script.indexOf('/* ============================================================\n   Ereignisse'));
 const product=script.slice(script.indexOf('const PRODUKT ='),script.indexOf('const FAB_ORTE'));
-const should=await readFile('didactic-should.js','utf8');
-const effectiveDay=should.slice(should.indexOf('tagVor=function(){'),should.indexOf('function kmDistanz'));
+const tagStart=script.indexOf('function tagVor(){');   // Spieltag steht seit 3.12.2026 im Kern
+const effectiveDay=script.slice(tagStart,script.indexOf('\n}\n',tagStart)+3);
 const disk={};
 const listeners={};
 const elements={};
@@ -41,7 +41,8 @@ function dialogZeigen(){}
 `);
 run(product+script.slice(script.indexOf('const VERKAUF_LOHN'),script.indexOf('/* Lohnstufen'))+model);
 // Test the real load/migration code, not a reimplementation.
-run(script.slice(script.indexOf('function spielzustandAufbauen(g){'),script.indexOf('window.addEventListener("pagehide"')));
+const aufbauStart=script.indexOf('function spielzustandAufbauen(g){');
+run(script.slice(aufbauStart,script.indexOf('window.addEventListener("pagehide"',aufbauStart)));
 run('function testSpeicherLaden(){ return laden(JSON.parse(SPEICHER.lies(SCHLUESSEL))); }');
 run('S=neuerZustand();S.schwierigkeit="mittel";');
 run(effectiveDay);
@@ -93,9 +94,9 @@ run('wareVerkaufen(2);speichern();testSpeicherLaden();');
 assert.equal(get().verkauft,2);
 assert.equal(get().abTag,200);
 
-// Both engines contain exactly one booking at the real production point.
+// Der Spieltag (nur noch eine Fassung, im Kern) bucht genau einmal am echten Produktionspunkt.
 assert.equal((effectiveDay.match(/produktBuchen\(f.produkt,stueck\)/g)||[]).length,1);
-assert.equal((model.match(/produktBuchen\(f.produkt, stueck\)/g)||[]).length,1);
+assert.equal((script.match(/produktBuchen\(f\.produkt, ?stueck\)/g)||[]).length,1);
 
 // Guard against UI rerender destroying the input cursor or export.
 // module/seiten.js skips seiteFuellen("ziel") while this reports true.

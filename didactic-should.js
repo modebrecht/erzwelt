@@ -40,7 +40,7 @@ function shouldMigration(){
 }
 /* Praxisaufgabe einer Wissensstufe: Fassung in knowledge-quest-flow.js.
    Hier nur deklariert, damit knowledge-quest-flow.js sie ersetzen kann. */
-function wissenPraxis(segId,stufe){}
+function wissenPraxis(segId,stufe){}   // Platzhalter: Fassung in knowledge-quest-flow.js
 /* Lupe: vor und nach dem Füllen (Reihenfolge: module/wissen.js) */
 (window.__erzweltWissenTeile ||= {}).lupeVor=function(segId){
   shouldMigration();
@@ -102,52 +102,8 @@ function wissenPraxis(segId,stufe){}
   return null;
 };
 /* Aufgabenkarte: Kopf «Hinweis» ausserhalb des Tutorials setzt module/quest.js. */
-tagVor=function(){
-  if(S.ende||modalOffen)return;
-  S.tag++;letzteFoerderung={};
-  const zufBonus=perkPlus("zufrieden");
-  for(const id in S.minen){
-    const m=S.minen[id],def=MINEN.find(x=>x.id===id);
-    const ziel=LOHNSTUFE[m.stufe].ziel-(LAND[def.land].risiko-1)*8+zufBonus;
-    m.zufriedenheit+=(ziel-m.zufriedenheit)*0.04;m.zufriedenheit=klemm(m.zufriedenheit,0,100);
-  }
-  const foerderBonus=perkMult("foerderung");
-  for(const id in S.minen){
-    const m=S.minen[id],def=MINEN.find(x=>x.id===id);if(m.stillBis>S.tag)continue;
-    let f=foerderBonus*ausbauFaktor(m.ausbau);if(m.malusBis>S.tag)f*=m.malus;f*=0.55+(m.zufriedenheit/100)*0.6;
-    const menge=m.arbeiter*def.ergiebigkeit*f;
-    if(menge>0){S.erz[def.mat]=(S.erz[def.mat]||0)+menge;letzteFoerderung[id]=menge;}
-  }
-  const hafen=globalWert("hafen")*perkMult("durchsatz"),ausbeuteBonus=perkMult("ausbeute");
-  for(const id in S.raff){
-    const r=S.raff[id],def=RAFF_ORTE.find(x=>x.id===id);if(r.arbeiter===0)continue;
-    const kap=def.kapazitaet*ausbauFaktor(r.ausbau)*(r.arbeiter/def.plaetze)*hafen;
-    const vorrat=Object.keys(MATERIAL).filter(k=>(S.erz[k]||0)>0.5),total=vorrat.reduce((a,k)=>a+S.erz[k],0);if(total<=0)continue;
-    for(const k of vorrat){
-      const anteil=S.erz[k]/total,tempo=(def.spezial||[]).includes(k)?1.25:1,nimm=Math.min(S.erz[k],kap*anteil*tempo);
-      S.erz[k]-=nimm;S.mat[k]=(S.mat[k]||0)+nimm*MATERIAL[k].ausbeute*ausbeuteBonus;
-    }
-  }
-  const fabrikBonus=perkMult("fabrik");
-  for(const f of S.fabriken){
-    if(f.restbau>0){f.restbau--;if(f.restbau===0)notiz(textVon("ort.fabrik-startet", {produkt:PRODUKT[f.produkt].name, ort:LAND[f.land].fabrik || LAND[f.land].name}),"gut");continue;}
-    if(f.arbeiter===0)continue;
-    const def=PRODUKT[f.produkt];let stueck=Math.floor(f.arbeiter*def.proArbeiter*fabrikBonus);
-    for(const k in def.rezept)stueck=Math.min(stueck,Math.floor((S.mat[k]||0)/def.rezept[k]));
-    if(stueck<=0)continue;for(const k in def.rezept)S.mat[k]-=stueck*def.rezept[k];S.ware[f.produkt]=(S.ware[f.produkt]||0)+stueck;
-    produktBuchen(f.produkt,stueck);
-  }
-  const kraft=verkaufsKraft();if(kraft>0)wareVerkaufen(kraft);
-  if((S.tag-1)%30===0){
-    const lohn=lohnsumme(),betrieb=betriebskostenMonat();
-    S.kasse-=lohn+betrieb;S.ausgegeben+=lohn+betrieb;notiz(textVon("didacticshould.monatsabschluss-loehne-betrieb", {p1:(chf(lohn)), p2:(chf(betrieb))}),"geld");rufAnpassen();
-    if(S.kasse<0)notiz(textVon("didacticshould.die-kasse-ist-im"),"alarm");
-  }
-  /* Nach Verkauf und Monatsende, vor Markt, Ereignissen und Etappenende:
-     forschung  produktentwicklung.js  Forschungslohn des Tages, Projekt fertig? */
-  for(const teil of Object.values(window.__erzweltTagTeile||{}))teil();
-  if(S.tag%5===0)marktBewegen();ereignisPruefen();if(S.kasse<-800000)rundeBeenden("insolvenz");else if(S.tag>etappenEnde())rundeBeenden("etappe");speichern();
-};
+/* Spieltag (tagVor): steht jetzt im Kern */
+
 function kmDistanz(idA,idB){
   const a=ORT[idA],b=ORT[idB];if(!a||!b)return 0;const rad=x=>x*Math.PI/180,dLat=rad(b[1]-a[1]),dLon=rad(b[0]-a[0]);
   const q=Math.sin(dLat/2)**2+Math.cos(rad(a[1]))*Math.cos(rad(b[1]))*Math.sin(dLon/2)**2;

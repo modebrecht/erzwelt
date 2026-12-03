@@ -88,6 +88,19 @@ Mit dem Modul am Ende fehlten vor dem Spielstart Rohstoff-Marken an den Pins.
     Stand in didactic-model.js und didactic-should.js.
   - Geprüft mit denselben Aufrufen in alter und neuer Fassung (Einführungs-Sperren,
     Preise, Buchung, Verkauf, Etappe, Kamera unter Nebel, Speichern): gleich.
-- Stand: 0 Hüllen. Übrig sind 12 einfache Ersetzungen (eine spätere Datei legt
-  eine Funktion einmal neu fest, z. B. `tagVor`, `rundeBeenden`, `slotSpeichern`).
-  Sie stapeln sich nicht, die alte Fassung im Kern ist aber toter Code.
+- Auch die 12 Ersetzungen aufgelöst (3.12.2026, abends):
+  - in den Kern verschoben, alte Fassung gelöscht: `tagVor` (Spieltag, aus
+    didactic-should.js), `ikonLohn`, `matPreis`. `marktBewegen` und `rufAnpassen`
+    waren nur noch leer und sind ganz weg.
+  - `szeneFabrik` gehört wie `szeneRaff` zu `module/blatt.js`.
+  - Die übrigen sind «Platzhalter» im Kern (Kommentar in der Zeile), die genau eine
+    Datei füllt: perkFrei, perkKosten (wissen-quiz.js), rundeBeenden (logik-fixes.js),
+    slotSpeichern, zuruecksetzen (spielstaende.js), wissenPraxis (knowledge-quest-flow.js).
+  - Tote Kern-Fassungen von naechsterSchritt, schwierigkeitZeigen und szeneRaff durch
+    Platzhalter ersetzt (die Module rufen sie nie auf), 30 nur dort benutzte Texte gelöscht.
+- Build-Wächter: weder Hüllen noch Ersetzungen erlaubt; ein Platzhalter darf genau
+  einmal gefüllt werden.
+- Prüfung: 150 Spieltage mit Fabrik und Mine, Sperren, Preise, Buchung, Verkauf,
+  Etappe, Kamera, Speichern, Szenen, nächster Schritt: alte und neue Fassung gleich.
+  Alle E2E-Tests und der Unit-Test grün (der Unit-Test schnitt Code an alten Stellen
+  aus und ist angepasst).

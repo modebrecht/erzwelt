@@ -141,7 +141,7 @@
     return textVon("transformation.rohstoff-raffination-material-rohstoff", {p1:(esc(def.id)), p2:(esc(def.id)), p3:(reaktorSvg()), p4:(esc(mat.sym||"")), farbe:(esc(mat.farbe||"#5b8f7a"))});
   };
 
-  szeneFabrik=function(f,def){
+  (window.__erzweltBlattTeile ||= {}).szeneFabrik=function(f,def){   // module/blatt.js
     const idx=Math.max(0,S.fabriken.indexOf(f));
     const keys=Object.keys(def.rezept||{}); // alle Materialien zeigen – das Smartphone braucht 10
     const chips=keys.map(k=>`<span class="rezeptchip" style="--chip:${MATERIAL[k]?.farbe||"#8c8c8c"}">${esc(MATERIAL[k]?.sym||k)}</span>`).join("");
