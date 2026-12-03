@@ -172,7 +172,7 @@
     leinwand.addEventListener("wheel", e => { e.preventDefault(); zoom = Math.min(1.8, Math.max(.45, zoom * (e.deltaY > 0 ? 1.1 : .9))); }, {passive:false});
     const loslassen = e => {
       finger.delete(e.pointerId);
-      if (e.type === "pointerup" && druck && !gewischt && finger.size === 0){ const i = feldBei(e.clientX, e.clientY); if (i >= 0) A().feldTippen(i); }
+      if (e.type === "pointerup" && druck && !gewischt && finger.size === 0){ const i = feldBei(e.clientX, e.clientY); if (i >= 0) A().feldTippen(i); else A().tun("abwaehlen"); }   // daneben tippen schliesst die Karte
       if (finger.size === 0){ druck = null; pinch = 0; }
     };
     leinwand.addEventListener("pointerup", loslassen);

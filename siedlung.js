@@ -975,7 +975,24 @@
     ebene.querySelector(".sd-brett > svg.sd-feldkarte").addEventListener("click", e => {
       const f = e.target.closest("[data-i]");
       if (f) feldTippen(+f.dataset.i);
+      else if (auswahl >= 0) tun("abwaehlen");   // leere Stelle antippen schliesst die Karte
     });
+    // Karte nach unten wischen schliesst sie (nur wenn ihr Inhalt oben steht, sonst scrollt man)
+    { const panel = ebene.querySelector(".sd-panel"); let y0 = null, x0 = 0;
+      // Touch-Ereignisse statt Pointer: beim Wischen bricht der Browser Pointer-Ereignisse ab, Touch läuft weiter
+      panel.addEventListener("touchstart", e => { const p = e.touches[0]; y0 = panel.scrollTop <= 0 && e.touches.length === 1 ? p.clientY : null; x0 = p.clientX; }, {passive:true});
+      panel.addEventListener("touchmove", e => { const p = e.touches[0]; if (y0 !== null && p.clientY - y0 > 70 && Math.abs(p.clientX - x0) < 50){ y0 = null; tun("abwaehlen"); } }, {passive:true});
+      panel.addEventListener("touchend", () => { y0 = null; }, {passive:true}); }
+    // Abbauen: gedrückt halten (0,7 s, Balken füllt sich) statt «Wirklich abbauen?»; kurz tippen zeigt den Hinweis.
+    // Tastatur (Enter/Leertaste) behält die Nachfrage mit zweitem Drücken.
+    { let uhr = 0, knopf = null;
+      const los = () => { clearTimeout(uhr); knopf?.classList.remove("halten"); knopf = null; };
+      ebene.addEventListener("pointerdown", e => { const k = e.target.closest("[data-sd-halten]"); if (!k || k.disabled) return;
+        knopf = k; k.classList.remove("hinweis"); k.classList.add("halten"); uhr = setTimeout(() => { los(); abbauFrage = auswahl; tun("abbauen"); }, 700); });
+      for (const ev of ["pointerup", "pointerleave", "pointercancel"]) ebene.addEventListener(ev, e => { if (!knopf) return;
+        if (ev === "pointerup"){ const k = knopf; k.classList.add("hinweis"); setTimeout(() => k.classList.remove("hinweis"), 1600); }
+        los(); }, true);
+      ebene.addEventListener("click", e => { const k = e.target.closest("[data-sd-halten]"); if (k && e.detail === 0) tun(k.dataset.sdHalten); }); }
     ebene.addEventListener("click", e => {
       const b = e.target.closest("[data-sd-tun]");
       if (b && !b.disabled) tun(b.dataset.sdTun, b.dataset.wert);
@@ -1388,7 +1405,7 @@
         status += `<div class="sd-upg"><div><b>${t("einladen-titel")}</b><small>${voll ? t("einladen-voll") : t("einladen-info")}</small></div>
           <button type="button" class="sd-knopf" data-sd-tun="einladen" ${!voll && leisten(k) ? "" : "disabled"}>${kostenText(k)}</button></div>`;
       }
-      if (g !== "feuer") fuss = `<button type="button" class="sd-abbau${abbauFrage === i ? " frage" : ""}" data-sd-tun="abbauen">${t(abbauFrage === i ? "abbauen-frage" : "abbauen")} ${gewinn({holz:abbauHolz(g)})}</button>`;
+      if (g !== "feuer") fuss = `<button type="button" class="sd-abbau${abbauFrage === i ? " frage" : ""}" data-sd-halten="abbauen" title="${t("abbauen-halten")}">${t(abbauFrage === i ? "abbauen-frage" : "abbauen")} ${gewinn({holz:abbauHolz(g)})}</button>`;
       const gName = g === "huette" ? hausBild(g, istPfahlbau(i)) : g;
       html = g === "feuer" ? `<h3>${t(z.epoche >= 4 ? "geb.dorfplatz" : "geb.feuer")} · <button type="button" class="sd-name-knopf" data-sd-tun="name-aendern" aria-label="${t("name-aendern", {dorf:dorf()})}">${dorf()} <span aria-hidden="true">✎</span></button>${z.epoche < 4 ? " " + verbrauch({holz:proMin(istWinter() ? stufe().winter : 1)}) : ""}</h3>${status}`
         : `<h3>${t("geb." + gName)}${ertragMarke ? " " + ertragMarke : ""}%INFO%</h3><div class="sd-info">${gebInfo(gName, t("geb." + gName + "-info", {nahrung:WERTE.handelNahrung, fisch:Math.round(WERTE.pfahlFisch * 60), fischSteg:Math.round(WERTE.stegFisch * 60), schutz:WERTE.speicherPlus, holzMin:Math.round(WERTE.raeucherHolz * 60 * 10) / 10, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus, holz:proMin(1), winter:proMin(stufe().winter), heizen:proMin(stufe().winter * WERTE.huetteHeizen), platz:hausPlatz()}))}</div>${status}${hatText || fuss ? `<div class="sd-fuss">${hatText}${fuss}</div>` : ""}`;
@@ -2675,6 +2692,9 @@
     .sd-einzug{position:fixed;width:max-content;z-index:9001;display:flex;align-items:center;height:16px;padding:0 6px 1px;border-radius:7px;background:#e8f7ee;border:2px solid #2f9e5e;color:#1d5a30;font-weight:800;font-size:calc(11px*var(--fs,1)*var(--sk,1));line-height:1;box-shadow:0 3px 10px #0004;pointer-events:none;white-space:nowrap;opacity:0;transform:translateY(-4px);transition:opacity .25s,transform .25s}
     .sd-einzug.an{opacity:1;transform:none}
     .sd-kap{font-size:.72em;opacity:.7;font-weight:800;margin-left:1px}
+    /* Tippflächen: sichtbar bleibt alles gleich gross, die Fläche zum Antippen wird unsichtbar auf etwa 44 px erweitert */
+    .sd-werte .sd-wert::after,.sd-verlauf-knopf::after,.sd-grafik::after,.sd-leiste .sd-einst::after,.sd-jahreszeit::after{content:"";position:absolute;inset:-5px -2px}
+    .sd-verlauf-knopf,.sd-grafik,.sd-leiste .sd-einst{position:relative}
     .sd-reuse-marke circle{fill:#e8f7ee;stroke:#2f9e5e;stroke-width:2}
     .sd-reuse-marke text{font:900 9px system-ui,sans-serif;text-anchor:middle;fill:#1d5a30}
     .sd-reuse-marke.voll circle{fill:#2f9e5e;stroke:#fff}
@@ -2700,6 +2720,10 @@
     .sd-name input:focus{outline:none;border-color:#f5b73d;box-shadow:0 0 0 3px #f5b73d55}
     .sd-abbau{display:block;margin:8px 0 0 auto;min-height:36px;padding:6px 12px;border-radius:10px;border:1.5px solid #d8cbb2;background:#fff;color:#6b5a44;font:inherit;font-size:calc(12.5px*var(--fs,1)*var(--sk,1));font-weight:800}
     .sd-abbau.frage{border-color:#c0473d;background:#fdece7;color:#8a3b28}
+    .sd-abbau{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+    .sd-abbau::before{content:"";position:absolute;inset:0 auto 0 0;width:0;background:#c0473d33;pointer-events:none}
+    .sd-abbau.halten::before{width:100%;transition:width .7s linear}
+    .sd-abbau.hinweis::after{content:attr(title);position:absolute;inset:0;display:grid;place-items:center;background:#fdece7;color:#8a3b28;font-size:.9em}
     .sd-panel .sd-hat{color:#8a5a0c;font-weight:800}
     .sd-upg{display:flex;align-items:center;gap:8px;margin-top:6px;padding:8px;border-radius:12px;background:#fff3d6;border:1px solid #f0d79a}
     .sd-upg > div{flex:1;min-width:0;display:grid;gap:1px}
