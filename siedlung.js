@@ -1271,6 +1271,16 @@
      Bauaufgaben lenkt ein Tipp nur ab. Wildtiere: kein Tipp – der Pfeil auf der Karte zeigt sie sofort,
      und bis ein Tipp aufgeklappt ist, sind sie weg. Verbesserungen zeigt die Marke am Gebäude. */
   // Feld-Info: was das Gebäude tut steht sofort da; Geschichte und Einzelheiten (im Text nach «|») hinter «Mehr ▸»
+  // Gebäude-Info: beim ersten Öffnen eines Typs ganz, danach nur «Info ▸» (aufklappbar)
+  let ersteInfo = "", infoKnopf = "";
+  function gebInfo(name, text){
+    const z = Z(), schl = name + "@" + auswahl;
+    if (!(z.infoGesehen ||= []).includes(name)){ z.infoGesehen.push(name); ersteInfo = schl; }
+    if (ersteInfo === schl || klappOffen.mehr === name){ infoKnopf = ""; return mehrText(name, text); }
+    // zugeklappt: kein eigener Absatz, der Knopf steht im Titel (siehe %INFO%)
+    infoKnopf = `<button type="button" class="sd-klapp sd-mehr sd-info-knopf" data-sd-klapp="mehr" data-wert="${name}" aria-expanded="false">${t("info")}</button>`;
+    return "";
+  }
   function mehrText(name, text){
     const [kurz, mehr] = String(text).split("|"), offen = klappOffen.mehr === name;
     if (!mehr) return `<p>${kurz}</p>`;
@@ -1297,7 +1307,7 @@
     const ueber = z.nahrung > vorratSchutz() + 1;
     const alleOk = z.wasser > 0 && z.nahrung > 0 && z.holz > 0 && !voll;   // alles da: kleine Zeile statt Kacheln (mehr Platz für die Karte)
     return `<p class="sd-check-titel">${t("check-titel")}</p><div class="sd-checks${alleOk ? " alle-ok" : ""}">${kachel("wasser", z.wasser > 0, t("check.wasser"))}${kachel("nahrung", z.nahrung > 0, t("check.nahrung"))}${kachel("holz", z.holz > 0, t("check.holz"))}${kachel("leute", !voll, voll ? t("check.voll") : t("check.platz", {n:platz() - z.leute}))}</div>
-      ${zeigen ? wachs : ""}${ueber ? `<p class="sd-klein sd-vorrat stopp">${t("vorrat-verdirbt", {schutz:vorratSchutz()})}</p>` : ""}
+      ${zeigen ? wachs : ""}
       <p class="sd-klein">${p.frei > 0 || !p.stellen ? t("arbeiter", {besetzt:Math.min(z.leute, p.stellen), frei:p.frei}) : t("ohne-arbeiter")} · ${t("werkzeug", {axt:t("axt." + z.axt), faktor:String(axtFaktor()).replace(".", ",")})}</p>`;
   }
   function nachbarPanel(){
@@ -1370,13 +1380,13 @@
         status += ueberblick();
         const k = einladenKosten(), voll = z.leute >= platz();
         status += `<div class="sd-upg"><div><b>${t("einladen-titel")}</b><small>${voll ? t("einladen-voll") : t("einladen-info")}</small></div>
-          <button type="button" class="sd-knopf" data-sd-tun="einladen" ${!voll && leisten(k) ? "" : "disabled"}>${kostenText(k)}</button></div>
-          <button type="button" class="sd-abbau" data-sd-tun="name-aendern">${t("name-aendern", {dorf:dorf()})}</button>`;
+          <button type="button" class="sd-knopf" data-sd-tun="einladen" ${!voll && leisten(k) ? "" : "disabled"}>${kostenText(k)}</button></div>`;
       }
       if (g !== "feuer") fuss = `<button type="button" class="sd-abbau${abbauFrage === i ? " frage" : ""}" data-sd-tun="abbauen">${t(abbauFrage === i ? "abbauen-frage" : "abbauen")} ${gewinn({holz:abbauHolz(g)})}</button>`;
       const gName = g === "huette" ? hausBild(g, istPfahlbau(i)) : g;
-      html = g === "feuer" ? `<h3>${t(z.epoche >= 4 ? "geb.dorfplatz" : "geb.feuer")} · ${dorf()}</h3>${status}<p class="sd-klein sd-feuer-info">${t("geb.feuer-kurz", {holz:verbrauch({holz:proMin(1)}), winter:verbrauch({holz:proMin(stufe().winter)})})}</p>`
-        : `<h3>${t("geb." + gName)}${ertragMarke ? " " + ertragMarke : ""}</h3><div class="sd-info">${mehrText(gName, t("geb." + gName + "-info", {nahrung:WERTE.handelNahrung, fisch:Math.round(WERTE.pfahlFisch * 60), fischSteg:Math.round(WERTE.stegFisch * 60), schutz:WERTE.speicherPlus, holzMin:Math.round(WERTE.raeucherHolz * 60 * 10) / 10, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus, holz:proMin(1), winter:proMin(stufe().winter), heizen:proMin(stufe().winter * WERTE.huetteHeizen), platz:hausPlatz()}))}</div>${status}${hatText || fuss ? `<div class="sd-fuss">${hatText}${fuss}</div>` : ""}`;
+      html = g === "feuer" ? `<h3>${t(z.epoche >= 4 ? "geb.dorfplatz" : "geb.feuer")} · <button type="button" class="sd-name-knopf" data-sd-tun="name-aendern" aria-label="${t("name-aendern", {dorf:dorf()})}">${dorf()} <span aria-hidden="true">✎</span></button>${z.epoche < 4 ? " " + verbrauch({holz:proMin(istWinter() ? stufe().winter : 1)}) : ""}</h3>${status}`
+        : `<h3>${t("geb." + gName)}${ertragMarke ? " " + ertragMarke : ""}%INFO%</h3><div class="sd-info">${gebInfo(gName, t("geb." + gName + "-info", {nahrung:WERTE.handelNahrung, fisch:Math.round(WERTE.pfahlFisch * 60), fischSteg:Math.round(WERTE.stegFisch * 60), schutz:WERTE.speicherPlus, holzMin:Math.round(WERTE.raeucherHolz * 60 * 10) / 10, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus, holz:proMin(1), winter:proMin(stufe().winter), heizen:proMin(stufe().winter * WERTE.huetteHeizen), platz:hausPlatz()}))}</div>${status}${hatText || fuss ? `<div class="sd-fuss">${hatText}${fuss}</div>` : ""}`;
+      html = html.replace("%INFO%", infoKnopf ? " " + infoKnopf : "");
     } else if (i >= 0 && "wd".includes(typ(i))){
       const imAuftrag = z.liste.includes(i), dicht = typ(i) === "d";
       // Kompakt: Titel mit grünem Holz-Abzeichen, darunter EINE Zeile (Beil + Status + Knopf)
@@ -1656,7 +1666,7 @@
       if (wert === "grube" && !istBohnerz(auswahl)) return;
       if (wert === "wasserrad" && !nachbarn(auswahl).some(j => typ(j) === "b")) return;
       z.holz -= k; z.geb[auswahl] = wert; if (typ(auswahl) === "g") setzeTyp(auswahl, "l");
-      melden(t("gebaut", {name:t("geb." + wert)}), "gut");
+      stillMelden(t("gebaut", {name:t("geb." + wert)}), "gut");   // keine Meldung: Bau-Animation und Ton zeigen es
       if (wert === "spinnerei" && anzahl("spinnerei") === 1) setTimeout(() => melden(t("kinderarbeit"), ""), 400);
       ton("bauen"); if (wert === "brunnen" || wert === "steg") setTimeout(() => ton("wasser"), 520);
       auswahl = -1; speichern(); alles(); return;
@@ -1673,7 +1683,7 @@
       const k = WERTE.kosten.mine;
       if (auswahl < 0 || z.holz < k || !minebar(auswahl, erreicht())) return;
       z.holz -= k; z.geb[auswahl] = "mine";
-      melden(t("gebaut", {name:t("geb.mine")}), "gut"); ton("bauen"); setTimeout(() => ton("pickel"), 600);
+      stillMelden(t("gebaut", {name:t("geb.mine")}), "gut"); ton("bauen"); setTimeout(() => ton("pickel"), 600);
       auswahl = -1; speichern(); alles(); return;
     }
     if (was === "tauschen"){
@@ -1694,7 +1704,7 @@
       if (!u || u.nachbar || hat(u.id) || u !== naechstesUpg(u.geb) || !leisten(u.kosten) || (u.braucht && !hat(u.braucht))) return;
       for (const [r, n] of Object.entries(u.kosten)) z[r] -= n;
       (z.upg ||= {})[u.id] = true;
-      melden(t("upg-fertig", {name:t("upg." + u.id)}), "gut");
+      stillMelden(t("upg-fertig", {name:t("upg." + u.id)}), "gut");   // Marke am Gebäude + Karte zeigen es
       ton(["bogen", "axt"].includes(u.id) ? "klinge" : "bauen");
       gezeichnet = ""; panelStand = ""; speichern(); alles(); return;
     }
@@ -2748,6 +2758,9 @@
     .sd-marke.rot{animation:sdPuls 1.4s ease-in-out infinite}
     .sd-wert.eng-rot{background:#8f2c26e6;border-color:#ffb4ad}
     .sd-blase.gelb{border-left-color:#e5a01a}
+    .sd-info-knopf{margin-left:4px;vertical-align:2px}
+    .sd-name-knopf{border:0;background:none;padding:0 2px;font:inherit;color:inherit;text-decoration:underline dotted 2px;text-underline-offset:3px;cursor:pointer}
+    .sd-name-knopf span{font-size:.8em;opacity:.6}
     .sd-winterkarte{position:absolute;inset:0;z-index:7;display:grid;place-items:center;padding:16px;background:#06202ecc}
     .sd-winterkarte[hidden]{display:none}
     .sd-wk{width:min(100%,360px);padding:16px 18px;border-radius:16px;background:#fffaf0;color:#192f36;box-shadow:0 10px 30px #0008;text-align:center}
