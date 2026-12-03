@@ -2168,7 +2168,7 @@ const TEXTE_DE = Object.freeze({
   "siedlung.name-platzhalter": "Name deines Dorfs",
   "siedlung.name-aendern": "Dorfname ändern: {dorf}",
   "siedlung.einladen-titel": "Familie einladen",
-  "siedlung.einladen-info": "Sie kommen sofort.",
+  "siedlung.einladen-info": "Neue Leute ziehen gleich ein.",
   "siedlung.einladen-voll": "Kein Platz mehr. Baue zuerst ein weiteres Haus.",
   "siedlung.naechste-person": "Nächste Person zieht in {s} s zu.",
   "siedlung.grund-platz": "Niemand zieht zu: kein Platz – baue ein weiteres Haus.",
