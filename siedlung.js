@@ -365,7 +365,9 @@
     return g;
   }
   const hausBild = (g, amWasser) => g !== "huette" ? g : amWasser && Z().epoche <= 2 ? "pfahlbau" : hausArt();
-  const istPfahlbau = i => Z().epoche <= 2 && geb(i) === "huette" && nachbarn(i).some(j => typ(j) === "b");   // Pfahlbauten bis Ende Bronzezeit
+  const istPfahlbau = i => Z().epoche <= 2 && geb(i) === "huette" && nachbarn(i).some(j => typ(j) === "b");   // Pfahlbauten (Aussehen) bis Ende Bronzezeit
+  // Fischen hört mit den Pfahlbauten nicht auf: jedes Haus am Wasser fischt nebenbei weiter (auch Pfostenhaus, Arbeiterhaus)
+  const fischtAmWasser = i => geb(i) === "huette" && nachbarn(i).some(j => typ(j) === "b");
   const vorratSchutz = () => stufe().vorrat + WERTE.speicherPlus * anzahl("speicher") + WERTE.raeucherPlus * anzahl("raeucher") * (hat("salz") ? 2 : 1);
   const naechstesUpg = g => UPG.find(u => u.geb === g && u.ep <= Z().epoche && !hat(u.id) && (!u.nach || hat(u.nach)));
   const leisten = k => Object.entries(k).every(([r, n]) => (Z()[r] || 0) >= n);
@@ -1338,7 +1340,8 @@
       const proMin = f => Math.max(1, Math.round(WERTE.verbrauch.feuer * stufe().verbrauch * f * 60));
       // Ertrag pro Minute (nur wenn besetzt) und nächste Verbesserung mit Vorher/Nachher
       const e = ertrag(i), proMinute = (extra, sommer) => Math.round(ertrag(i, extra, sommer).n * 60);
-      const ertragMarke = e && p.besetzt.has(i) ? gewinn({[e.art]:proMinute()}, "/min") : "";
+      const ertragMarke = e && p.besetzt.has(i) ? gewinn({[e.art]:proMinute()}, "/min") : fischtAmWasser(i) ? gewinn({nahrung:Math.round(WERTE.pfahlFisch * 60)}, "/min") : "";
+      if (fischtAmWasser(i) && !istPfahlbau(i)) status += `<p class="sd-klein">${t("haus-fischt")}</p>`;
       const fertig = UPG.filter(u => u.geb === g && hat(u.id));
       const hatText = fertig.length ? `<span class="sd-hat">${fertig.map(u => "✓ " + t("upg." + u.id)).join(" · ")}</span>` : "";
       const u = naechstesUpg(g);
@@ -1983,9 +1986,9 @@
         z.kunde = null; gezeichnet = ""; panelStand = "";
       }
     }
-    // Pfahlbauten fischen, Räucherhäuser brauchen Holz
+    // Häuser am Wasser fischen, Räucherhäuser brauchen Holz
     for (const [k, g] of Object.entries(z.geb)){
-      if (g === "huette" && istPfahlbau(+k)) z.nahrung += WERTE.pfahlFisch * dt;
+      if (fischtAmWasser(+k)) z.nahrung += WERTE.pfahlFisch * dt;
       if (g === "raeucher") z.holz = Math.max(0, z.holz - WERTE.raeucherHolz * dt);
     }
     // Verbrauch
