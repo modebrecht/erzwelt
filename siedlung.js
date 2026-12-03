@@ -943,7 +943,7 @@
       <div class="sd-werte sd-metall" hidden>${["erz", "kupfer", "zinn", "bronze", "baumwolle", "garn", "franken", "kohle", "eisen", "barren"].map(k =>
           `<span class="sd-wert sd-${k}" title="${t(k)}">${IKON[k]}<b data-sd="${k}">0</b></span>`).join("")}</div>
       <section class="sd-aufgabe" aria-live="polite"></section>
-      <div class="sd-brett"><div class="sd-meldung" role="status" data-sd-tun="verlauf" hidden></div><div class="sd-blase" role="dialog" hidden></div><div class="sd-leiste"><div class="sd-jahreszeit" role="button" tabindex="0" data-sd-tun="chip" data-wert="jahreszeit" hidden></div><div class="sd-ort"></div><button type="button" class="sd-verlauf-knopf" data-sd-tun="verlauf" aria-label="${t("verlauf-knopf")}" title="${t("verlauf-knopf")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 1-6.4 2.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3.5 3.5v5h5M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="sd-verlauf-zahl">0</b></button></div><div class="sd-verlauf" role="dialog" aria-modal="true" hidden></div><svg class="sd-leben" aria-hidden="true"></svg><svg class="sd-feldkarte" viewBox="0 0 ${(W3 * (SP + .5)).toFixed(1)} ${(1.5 * R * (ZE - 1) + 2 * R).toFixed(1)}" role="img" aria-label="${t("titel")}"></svg></div>
+      <div class="sd-brett"><div class="sd-meldung" role="status" hidden></div><div class="sd-blase" role="dialog" hidden></div><div class="sd-leiste"><div class="sd-jahreszeit" role="button" tabindex="0" data-sd-tun="chip" data-wert="jahreszeit" hidden></div><div class="sd-ort"></div><button type="button" class="sd-verlauf-knopf" data-sd-tun="verlauf" aria-label="${t("verlauf-knopf")}" title="${t("verlauf-knopf")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 1-6.4 2.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3.5 3.5v5h5M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="sd-verlauf-zahl">0</b></button></div><div class="sd-verlauf" role="dialog" aria-modal="true" hidden></div><svg class="sd-leben" aria-hidden="true"></svg><svg class="sd-feldkarte" viewBox="0 0 ${(W3 * (SP + .5)).toFixed(1)} ${(1.5 * R * (ZE - 1) + 2 * R).toFixed(1)}" role="img" aria-label="${t("titel")}"></svg></div>
       <section class="sd-panel"></section>
       <div class="sd-zeitsprung" hidden></div>
       <div class="sd-winterkarte" role="dialog" aria-modal="true" hidden></div>`;
@@ -2837,7 +2837,7 @@
     .sd-meldung{position:absolute;left:4px;right:4px;top:4px;z-index:3;padding:9px 12px;border-radius:12px;
       background:#0b3648f2;color:#fff;font-weight:700;border-left:5px solid #f5b73d;box-shadow:0 4px 12px #0005;font-size:calc(14px*var(--fs,1)*var(--sk,1))}
     .sd-meldung.gut{border-left-color:#2fbe7e}
-    .sd-meldung{cursor:pointer;pointer-events:auto}
+    .sd-meldung{cursor:default;pointer-events:auto}
     .sd-verlauf-knopf{margin-left:auto;pointer-events:auto;display:flex;align-items:center;gap:4px;min-height:30px;padding:0 10px 0 8px;border:0;border-radius:999px;
       background:#0b231bcc;color:#fff;font:inherit;font-weight:800;font-size:calc(12px*var(--fs,1)*var(--sk,1))}
     .sd-verlauf-knopf svg{width:15px;height:15px}

@@ -17,12 +17,6 @@
       animation:mapSuggestion .32s cubic-bezier(.18,1.15,.3,1) both;pointer-events:none}
     @keyframes mapSuggestion{0%{opacity:0;transform:translate(-50%,6px) scale(.88)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
 
-    #toasts .toast.map-link{pointer-events:auto;cursor:pointer;padding-right:39px!important}
-    #toasts .toast.map-link:hover::after{background-color:#ffffff18}
-    .toast-map-cue{position:absolute;right:9px;top:50%;transform:translateY(-50%);z-index:3;width:25px;height:25px;
-      border-radius:50%;display:grid;place-items:center;background:#ffffff12;border:1px solid #ffffff2e;color:#fff;pointer-events:none}
-    .toast-map-cue svg{width:14px;height:14px}
-
     #quest.map-link{cursor:pointer;padding-right:43px!important;transition:transform .18s ease,box-shadow .18s ease}
     #quest.map-link:active{transform:scale(.992)}
     .quest-map-cue{position:absolute;right:10px;top:9px;width:27px;height:27px;border-radius:9px;display:grid;place-items:center;
@@ -230,32 +224,11 @@
     });
   }
 
-  function decorateToasts(){
-    const logs=typeof S!=="undefined"?(S.log||[]):[];
-    for(const d of document.querySelectorAll("#toasts .toast:not([data-map-focus-ready])")){
-      d.dataset.mapFocusReady="1";
-      const plain=(d.textContent||"").replace(/\s+/g," ").trim();
-      const entry=logs.find(e=>norm((()=>{const x=document.createElement("div");x.innerHTML=String(e.text||"");return x.textContent||"";})())===norm(plain));
-      const t=locationFromText(entry?.text||plain);
-      if(!t)continue;
-      d.classList.add("map-link");
-      d.dataset.focusKind=t.kind;d.dataset.focusId=t.id;
-      const cue=document.createElement("span");cue.className="toast-map-cue";cue.innerHTML=locateSvg();d.appendChild(cue);
-      d.setAttribute("role","button");d.tabIndex=0;
-      d.setAttribute("aria-label",`${plain}. Standort auf Karte anzeigen`);
-      const go=()=>cameraTo(target(d.dataset.focusKind,d.dataset.focusId));
-      d.addEventListener("click",go);
-      d.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}});
-    }
-  }
-
-  /* Nach toastsErneuern: Meldungen mit Ort antippbar, Ort-Ziel (module/meldungen.js) */
-  (window.__erzweltMeldungenTeile ||= {}).meldungOrte=decorateToasts;
   /* Aufgabenkarte: Ort-Ziel nach jedem Zeichnen (module/quest.js) */
   (window.__erzweltQuestTeile ||= {}).ortZiel=decorateQuest;
   /* Nach hinweiseSetzen ebenfalls (module/karte.js) */
   (window.__erzweltKarteTeile ||= {}).hinweiseOrtZiel=decorateQuest;
 
-  decorateToasts();decorateQuest();
-  window.__erzweltMapFocusNavigation={version:1,features:["clickable-location-notifications","quest-context-focus","suggested-purchase-location","smooth-camera-focus"]};
+  decorateQuest();
+  window.__erzweltMapFocusNavigation={version:1,features:["quest-context-focus","suggested-purchase-location","smooth-camera-focus"]};
 })();

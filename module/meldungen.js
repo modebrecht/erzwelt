@@ -12,13 +12,13 @@
      monatsBilanz          premium-spielgefuehl.js  Monatsabschluss als kleine Bilanz
      tutorialText          tutorial-enhance.js
      verlaufBereit, verlaufNeu, verlaufZu   notification-history.js
-     meldungOrte           map-focus-navigation.js  Meldungen mit Ort antippbar
      dialogZertifikat      abschluss-zertifikat.js
      dialogSpielstand, einstSpielstand   spielstaende.js
      tempoVor              blatt-kauf.js            Kaufpause endet
      audio                 audio.js                 Bereich «Audio»: Musik, Soundeffekte, Vibration
      landschaft            karten-landschaft.js     Regler «Landschaft», «Meereswellen»
      fenster               siedlung.js              Regler «Fensteranordnung (Dorf)»: Normal / Kompakt
+   Meldungen selbst reagieren nicht auf Tippen; dafür gibt es den Verlauf.
    Dazu das Ort-Ziel der Aufgabenkarte (__erzweltQuestTeile.ortZiel) und der
    Lieferfluss der Karte (__erzweltKarteTeile.lieferfluss).
    ============================================================ */
@@ -39,7 +39,6 @@
     T.verlaufBereit();
     kern.toasts();
     T.verlaufNeu();
-    T.meldungOrte();
     Q.ortZiel();
   };
 

@@ -48,3 +48,5 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - 225 Texte ohne « – » (auch mehrzeilige Vorlagen), «!» nur bei echten Erfolgen.
 - Laufzeit-Ersetzungen aufgelöst (siehe oben).
 - Offen: B Siedlung: Sinn und Fakten.
+
+- 2026-12-03 · C/E: Meldungen reagieren nicht mehr auf Tippen (Firma: kein Sprung zur Karte, Siedlung: öffnet nicht den Verlauf). Dafür gibt es den Verlauf-Knopf.
