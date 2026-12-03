@@ -43,7 +43,7 @@
   function gruende(){
     const out = [];
     const frei = freieArbeiter();
-    if (frei > 0) out.push({ziel:"team", text:t("frei", {n:frei, kosten:geldMarke(frei * LOHN_OHNE_EINSATZ, "kosten", "/Monat")})});
+    if (frei > 0) out.push({ziel:"team", text:t("frei", {n:frei, kosten:geldMarke(frei * LOHN_OHNE_EINSATZ, "kosten", textVon("geld.pro-monat"))})});
     const lager = Math.round(warenLager()), kraft = verkaufsKraft();
     if (lager > 0 && kraft === 0) out.push({ziel:"markt", text:t("keineVerkaeufer", {n:lager})});
     else if (kraft > 0 && lager > kraft * 10) out.push({ziel:"markt", text:t("lagerVoll", {n:lager, kraft})});
@@ -75,8 +75,8 @@
     if (l.netto !== null && l.netto < 0 && S.kasse > 0)
       zeilen.push(t("reichtNoch", {monate:Math.max(0.1, S.kasse / -l.netto).toLocaleString("de-CH", {maximumFractionDigits:1})}));
     zeilen.push(g.text);
-    const geld = [t("kostenMonat", {betrag:geldMarke(l.kosten, "kosten", "/Monat")})];
-    if (l.ein !== null) geld.push(t("einnahmenMonat", {betrag:geldMarke(l.ein, "gewinn", "/Monat")}));
+    const geld = [t("kostenMonat", {betrag:geldMarke(l.kosten, "kosten", textVon("geld.pro-monat"))})];
+    if (l.ein !== null) geld.push(t("einnahmenMonat", {betrag:geldMarke(l.ein, "gewinn", textVon("geld.pro-monat"))}));
     zeilen.push(geld.join(" "));
     return {stufe:S.kasse < 0 ? "rot" : "gelb", titel:t(S.kasse < 0 ? "titelMinus" : "titel"), zeilen, ziel:g.ziel, knopf:g.ziel ? t("zu." + g.ziel) : ""};
   }

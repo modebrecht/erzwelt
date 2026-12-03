@@ -202,7 +202,7 @@
       });
     }
     const kosten = reiseKosten(n), zuWenig = S.kasse < kosten, kauf = fehltHochsee(n);
-    fenster.innerHTML = `<div class="tafel"><button type="button" class="xzu" data-nb="zu" aria-label="Schliessen">${typeof IK !== "undefined" ? IK.x : "×"}</button>
+    fenster.innerHTML = `<div class="tafel"><button type="button" class="xzu" data-nb="zu" aria-label="${textVon("html.aria.schliessen")}">${typeof IK !== "undefined" ? IK.x : "×"}</button>
       <h2>${t("titel", {region:t("region." + n)})}</h2><p>${t("text." + n)}</p><p class="nb-sicht">${t("sicht." + n)}</p>${kauf ? `<p class="nb-hochsee">${t("hochsee-info", {kosten:chf(HOCHSEE_KOSTEN)})}</p>` : ""}<p class="nb-hinweis">${t("bewilligung")}</p>
       ${u ? `<p class="nb-hinweis">${t("schon-unterwegs", {region:t("region." + u.region), tage:u.rest})}</p>`
         : `<button type="button" class="nb-los" data-nb="los" data-region="${n}" ${zuWenig ? "disabled" : ""}>${t(kauf ? "starten-hochsee" : "starten", {kosten:geldMarke(kosten), tage:r.tage})}</button>

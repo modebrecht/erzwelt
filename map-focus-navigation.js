@@ -163,7 +163,7 @@
     const wissen = window.__erzweltKnowledgeQuestFlow;
     if (wissen?.active()) return wissen.ziel();
     // Nennt der Hinweis einen Reiter («Im Reiter Wissen …»), führt «Ziel zeigen» dorthin
-    const reiter=norm(document.getElementById("quest")?.textContent).match(/reiter (wissen|team|markt|ziel)\b/);
+    const reiter=norm(document.getElementById("quest")?.textContent).match(textWoerter("mapfocus.reiter"));
     if(reiter&&!tutorialLaeuft())return {type:"dock",seite:reiter[1]};
     const direct=highlightedTarget();if(direct)return {type:"map",target:direct};
     const dock=dockAction();if(dock)return dock;
@@ -171,26 +171,26 @@
     const text=norm(q?.textContent);
     const loc=locationFromText(text);if(loc)return {type:"map",target:loc};
 
-    if(/verkauf|markt/.test(text))return {type:"dock",seite:"markt"};
-    if(/einstellen|team|weitere personen|personal einstellen/.test(text)&&!/zuweisen|besetzen/.test(text))return {type:"dock",seite:"team"};
+    if(textWoerter("mapfocus.verkauf").test(text))return {type:"dock",seite:"markt"};
+    if(textWoerter("mapfocus.team").test(text)&&!textWoerter("mapfocus.zuweisen").test(text))return {type:"dock",seite:"team"};
 
-    if(/rohstoffquelle|mine|förder/.test(text)){
-      const wantsNew=/eröff|öffne|sichere|keine rohstoffquelle|noch keine/.test(text);
+    if(textWoerter("mapfocus.mine").test(text)){
+      const wantsNew=textWoerter("mapfocus.mine-neu").test(text);
       const t=wantsNew?freeTarget("mine"):(existingTarget("mine")||freeTarget("mine"));
       if(t)return {type:"map",target:t};
     }
-    if(/raffiner/.test(text)){
-      const wantsNew=/bau|keine raffiner|noch keine/.test(text);
+    if(textWoerter("mapfocus.raff").test(text)){
+      const wantsNew=textWoerter("mapfocus.raff-neu").test(text);
       const t=wantsNew?freeTarget("raff"):(existingTarget("raff")||freeTarget("raff"));
       if(t)return {type:"map",target:t};
     }
-    if(/fabrik|fertigung|material fehlt|produktion/.test(text)){
-      const wantsNew=/bau|keine fabrik|noch keine/.test(text);
+    if(textWoerter("mapfocus.fab").test(text)){
+      const wantsNew=textWoerter("mapfocus.fab-neu").test(text);
       const t=wantsNew?freeTarget("fab"):(existingTarget("fab")||freeTarget("fab"));
       if(t)return {type:"map",target:t};
     }
-    if(/personal|zuweisen|besetzen/.test(text)){
-      const p=[...document.querySelectorAll("#welt .pin.inaktiv-status")].find(pin=>pin.querySelector(".pin-state-badge")?.textContent?.includes("0 P"));
+    if(textWoerter("mapfocus.personal").test(text)){
+      const p=[...document.querySelectorAll("#welt .pin.inaktiv-status")].find(pin=>pin.querySelector(".pin-state-badge")?.textContent?.includes(textVon("mapfocus.null-personen")));
       const t=fromPin(p);if(t)return {type:"map",target:t};
       return {type:"dock",seite:"team"};
     }

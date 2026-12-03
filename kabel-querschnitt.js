@@ -66,8 +66,8 @@ const kabelQuerschnitt = (() => {
 
   return () => `<div class="es-bild es-ablauf">
     ${BILD}
-    ${chip(CU, "leitet den Strom", {left:36, top:4})}
-    ${chip(AL, "Steckergehäuse", {left:4, top:79})}
-    ${chip(SN, "Lötstelle", {right:5, top:52}, true)}
+    ${chip(CU, textVon("kabelquer.kupfer"), {left:36, top:4})}
+    ${chip(AL, textVon("kabelquer.alu"), {left:4, top:79})}
+    ${chip(SN, textVon("kabelquer.zinn"), {right:5, top:52}, true)}
   </div>`;
 })();

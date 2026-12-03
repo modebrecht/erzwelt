@@ -939,7 +939,7 @@
     ebene.innerHTML = `<header class="sd-kopf">
         <div class="sd-werte">${["holz", "wasser", "nahrung", "leute"].map(k =>
           `<span class="sd-wert sd-${k}" title="${t(k)}" role="button" tabindex="0" data-sd-chip="${k}">${IKON[k]}<b data-sd="${k}">0</b><i class="sd-marke" aria-hidden="true" hidden></i></span>`).join("")}</div>
-        <button type="button" class="sd-einst" aria-label="Einstellungen"></button></header>
+        <button type="button" class="sd-einst" aria-label="${textVon("html.aria.einstellungen")}"></button></header>
       <div class="sd-werte sd-metall" hidden>${["erz", "kupfer", "zinn", "bronze", "baumwolle", "garn", "franken", "kohle", "eisen", "barren"].map(k =>
           `<span class="sd-wert sd-${k}" title="${t(k)}">${IKON[k]}<b data-sd="${k}">0</b></span>`).join("")}</div>
       <section class="sd-aufgabe" aria-live="polite"></section>
@@ -2262,7 +2262,7 @@
   /* ---------- Bilder der Zeitsprünge (eigene SVG) ---------- */
   const ZS_BILD = {
     // Steinzeit → Bronzezeit: Berg mit grünem Erz, Schmelzofen mit Glut, Kupfer + Zinn = Bronze
-    bronzezeit:`<svg class="sd-zs-bild" viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Schmelzofen am Berg mit grünem Erz; Kupfer und Zinn ergeben Bronze">
+    bronzezeit:`<svg class="sd-zs-bild" viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${t("zs-bild.bronzezeit")}">
       <defs><linearGradient id="zs1-himmel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fbfd3"/><stop offset=".75" stop-color="#f3d9a6"/></linearGradient>
         <radialGradient id="zs1-glut" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe27a"/><stop offset=".55" stop-color="#ff8a2e"/><stop offset="1" stop-color="#ff8a2e" stop-opacity="0"/></radialGradient>
         <linearGradient id="zs1-bronze" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0b46a"/><stop offset=".5" stop-color="#c9823e"/><stop offset="1" stop-color="#8f5524"/></linearGradient></defs>
@@ -2298,7 +2298,7 @@
     </svg>`,
     // Industrialisierung → Gegenwart: Dorf, Zeitlinie über 170 Jahre, Stadt mit Fabrik und Smartphone
     // Bronzezeit → Eisenzeit: Keltendorf am Waldrand, rauchender Kohlenmeiler, Rennofen mit Glut, Amboss; Erz + Holzkohle = Eisen
-    eisenzeit:`<svg class="sd-zs-bild" viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Keltendorf mit Kohlenmeiler und Rennofen; Bohnerz und Holzkohle ergeben Eisen">
+    eisenzeit:`<svg class="sd-zs-bild" viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${t("zs-bild.eisenzeit")}">
       <defs><linearGradient id="zs3-himmel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fc3d1"/><stop offset=".8" stop-color="#efe0bd"/></linearGradient>
         <radialGradient id="zs3-glut" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe27a"/><stop offset=".55" stop-color="#ff7a2e"/><stop offset="1" stop-color="#ff7a2e" stop-opacity="0"/></radialGradient></defs>
       <rect width="320" height="160" fill="url(#zs3-himmel)"/>
@@ -2331,7 +2331,7 @@
       </g>
     </svg>`,
     // Eisenzeit → Industrialisierung: Spinnerei am Bach mit Wasserrad, Bahn mit Dampflok, Baumwolle von weit her
-    industrie:`<svg class="sd-zs-bild" viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Spinnerei mit Wasserrad am Bach, Dampfzug, Baumwolle wird zu Garn">
+    industrie:`<svg class="sd-zs-bild" viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${t("zs-bild.industrie")}">
       <defs><linearGradient id="zs4-himmel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9c4cf"/><stop offset=".8" stop-color="#ece3cf"/></linearGradient></defs>
       <rect width="320" height="160" fill="url(#zs4-himmel)"/>
       <path d="M0 82 L50 46 L90 70 L140 38 L190 72 L240 44 L320 78 V100 H0Z" fill="#8d969b"/>
@@ -2360,7 +2360,7 @@
         <text x="116" y="25" text-anchor="middle">Franken</text>
       </g>
     </svg>`,
-    gegenwart:`<svg class="sd-zs-bild" viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Vom Dorf der Bronzezeit über eine lange Zeitlinie zur Stadt mit Fabrik und Smartphone">
+    gegenwart:`<svg class="sd-zs-bild" viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${t("zs-bild.gegenwart")}">
       <defs><linearGradient id="zs2-himmel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f3d9a6"/><stop offset=".55" stop-color="#b9d3dc"/><stop offset="1" stop-color="#7fb2cf"/></linearGradient>
         <linearGradient id="zs2-schirm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f6f9a"/><stop offset="1" stop-color="#0b3648"/></linearGradient></defs>
       <rect width="320" height="160" fill="url(#zs2-himmel)"/>

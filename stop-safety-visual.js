@@ -92,14 +92,14 @@
     const dialogTitle=(document.getElementById("d-titel")?.textContent||"").toLowerCase();
     const dialogArt=(document.getElementById("d-art")?.textContent||"").toLowerCase();
     if(typeof modalOffen!=="undefined"&&modalOffen&&(!ort||dialogTitle.includes(ort))){
-      if(dialogArt.includes("unfall")||dialogTitle.includes("unfall"))return "sicherheit";
-      if(dialogArt.includes("protest")||dialogTitle.includes("streik"))return "streik";
+      if(textWoerter("stopsafetyvisu.woerter-unfall").test(dialogArt+" "+dialogTitle))return "sicherheit";
+      if(textWoerter("stopsafetyvisu.woerter-protest").test(dialogArt)||textWoerter("stopsafetyvisu.woerter-streik-titel").test(dialogTitle))return "streik";
     }
     for(const e of (S?.log||[])){
       const t=textOf(e.text).toLowerCase();
       if(ort&&!t.includes(ort))continue;
-      if(/sicherheit|sicherheits|notreparatur|unfall|entschäd/.test(t))return "sicherheit";
-      if(/streik|einigung|prämie|lohn/.test(t))return "streik";
+      if(textWoerter("stopsafetyvisu.woerter-sicherheit").test(t))return "sicherheit";
+      if(textWoerter("stopsafetyvisu.woerter-streik").test(t))return "streik";
     }
     if((m?.zufriedenheit??100)<32)return "streik";
     return "stillstand";
@@ -109,7 +109,7 @@
     if(!m||m.stillBis<=S.tag)return "";
     const rest=Math.max(0,Math.round(m.stillBis-S.tag));
     if(rest>300)return textVon("stopsafetyvisu.entscheidung-offen");
-    return `${rest} ${rest===1?"Tag":"Tage"}`;
+    return textVon(rest===1?"zeit.tag":"zeit.tage", {n:rest});
   }
 
   function removeDecor(pin){
@@ -150,7 +150,7 @@
     if(!kind){kind=document.createElement("span");kind.className="pin-stop-kind";pin.querySelector(".knopf")?.appendChild(kind);}
     kind.innerHTML=cause==="sicherheit"?shieldSvg():cause==="streik"?pauseSvg():stopSvg();
     const base=pin.dataset.baseAria||pin.getAttribute("aria-label")||textVon("stopsafetyvisu.rohstoffquelle");
-    pin.setAttribute("aria-label",`${base.split(". Förderung gestoppt")[0]}. ${label}. Förderung gestoppt.`);
+    pin.setAttribute("aria-label",textVon("stopsafetyvisu.aria-gestoppt", {base:base.split(textVon("stopsafetyvisu.aria-trenner"))[0], label}));
     if(!before)emit(pin,"stop");
     priorStop.set(def.id,true);
   }

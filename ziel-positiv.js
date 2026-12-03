@@ -20,7 +20,7 @@
   function balken(v){
     if (!v || v.length < 2) return "";
     const max = Math.max(1, ...v.map(x => Math.abs(x.wert)));
-    return `<div class="ziel-verlauf" aria-label="Laufendes Geschäft der letzten Monate">${v.map((x, i) => {
+    return `<div class="ziel-verlauf" aria-label="${textVon("zielpositiv.verlauf-aria")}">${v.map((x, i) => {
       const h = Math.max(6, Math.round(Math.abs(x.wert) / max * 100));
       return `<span class="${x.wert >= 0 ? "plus" : "minus"} ${i === v.length - 1 ? "jetzt" : ""}" style="--h:${h}%" title="${plusMinus(x.wert)}"></span>`;
     }).join("")}</div>`;
@@ -60,7 +60,7 @@
     // Held direkt unter Titel und Untertitel
     html = html.replace(/(<div class="unter">[\s\S]*?<\/div>)/, `$1${heldKarte()}`);
     // Investitionen als Aufbau erklären
-    html = html.replace(/<span>Etappengewinn<\/span>/, textVon("zielpositiv.etappengewinn-mit-investitionen"));
+    html = html.replace(`<span>${textVon("kern.etappengewinn")}</span>`, textVon("zielpositiv.etappengewinn-mit-investitionen"));
     html = html.replace(textVon("zielpositiv.investitionen-standorte-ausbau-leute"),
       textVon("zielpositiv.investitionen-sind-dein-aufbau"));
     return html;

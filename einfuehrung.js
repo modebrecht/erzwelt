@@ -243,10 +243,11 @@
     return m ? {art:m[1], id:m[2]} : null;
   }
 
+  // Hinweise des Kerns, die hier durch den Sperr-Hinweis ersetzt werden
   const ALTE_NOTIZEN = [
-    /<div class="notiz">(?:Für <b>[^<]*<\/b> hast du bereits eine Mine\. Im Tutorial genügt eine pro Material\.|Im Tutorial eröffnest du zuerst[\s\S]*?Danach werden alle Standorte frei\.)<\/div>/,
-    /<div class="notiz">Im Tutorial baust du zuerst nur <b>eine<\/b> Raffinerie\.<\/div>/,
-    /<div class="notiz">Im Tutorial baust du zuerst nur <b>eine<\/b> Fabrik\. Danach stehen alle Produkte offen\.<\/div>/
+    new RegExp(`<div class="notiz">(?:${textMuster("kern.tutorial-mine-schon-da").source}|${textMuster("kern.tutorial-minen-zuerst").source})</div>`),
+    textMuster("kern.im-tutorial-baust-du"),
+    textMuster("kern.im-tutorial-baust-du-2")
   ];
   const KAUF_KNOPF = /<button class="cta[^"]*"\s+data-tun="(mine-auf|raff-bau|fab-bau)"([^>]*)>[\s\S]*?<\/button>/g;
 

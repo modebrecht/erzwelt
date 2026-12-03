@@ -5,7 +5,7 @@
 <meta data-erzwelt-source-redirect http-equiv="refresh" content="0;url=./index.html">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b3648">
-<title>Erzwelt — Rohstoffe &amp; Lieferketten</title>
+<title>Erzwelt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -592,34 +592,34 @@ html:not(.erzwelt-bereit) body{background:radial-gradient(130% 120% at 50% 0%,#1
 
   <div id="hud">
     <div class="hudwerte">
-      <div class="pille kasse"><i id="h-kasse-i"></i><div><small>Kasse</small><b id="h-kasse">–</b></div></div>
-      <div class="pille tag"><i id="h-tag-i"></i><div><small>Tag</small><b id="h-tag">1</b></div></div>
+      <div class="pille kasse"><i id="h-kasse-i"></i><div><small id="h-kasse-l"></small><b id="h-kasse">–</b></div></div>
+      <div class="pille tag"><i id="h-tag-i"></i><div><small id="h-tag-l"></small><b id="h-tag">1</b></div></div>
     </div>
     <div class="hudrechts">
-      <div id="h-tempo" class="tempo" role="group" aria-label="Tempo">
-        <button data-tempo="0" aria-pressed="false" aria-label="Pause">❚❚</button>
+      <div id="h-tempo" class="tempo" role="group" data-t-aria="html.aria.tempo">
+        <button data-tempo="0" aria-pressed="false" data-t-aria="html.aria.pause">❚❚</button>
         <button data-tempo="1" aria-pressed="true">1×</button>
         <button data-tempo="4" aria-pressed="false">4×</button>
       </div>
-      <button class="hudknopf" id="h-abschluss" type="button" data-tun="abschluss" aria-haspopup="dialog" hidden>Etappenabschluss</button>
-      <button class="hudknopf" id="einstauf" data-tun="einst" aria-label="Einstellungen"></button>
+      <button class="hudknopf" id="h-abschluss" type="button" data-tun="abschluss" aria-haspopup="dialog" hidden><span data-t="html.etappenabschluss"></span></button>
+      <button class="hudknopf" id="einstauf" data-tun="einst" data-t-aria="html.aria.einstellungen"></button>
     </div>
   </div>
 
   <div id="toasts"></div>
 
-  <div id="ebenen" role="group" aria-label="Kartenebenen">
-    <button data-ebene="mine" aria-pressed="true"><i style="background:#e8b923"></i>Rohstoffquellen</button>
-    <button data-ebene="raff" aria-pressed="true"><i style="background:#5b8f7a"></i>Werke</button>
-    <button data-ebene="fab" aria-pressed="true"><i style="background:#b5703c"></i>Fabriken</button>
+  <div id="ebenen" role="group" data-t-aria="html.aria.ebenen">
+    <button data-ebene="mine" aria-pressed="true"><i style="background:#e8b923"></i><span data-t="html.ebene.mine"></span></button>
+    <button data-ebene="raff" aria-pressed="true"><i style="background:#5b8f7a"></i><span data-t="html.ebene.raff"></span></button>
+    <button data-ebene="fab" aria-pressed="true"><i style="background:#b5703c"></i><span data-t="html.ebene.fab"></span></button>
   </div>
   <div id="zoom">
-    <button data-zoom="1" aria-label="Näher">+</button>
-    <button data-zoom="-1" aria-label="Weiter weg">−</button>
+    <button data-zoom="1" data-t-aria="html.aria.naeher">+</button>
+    <button data-zoom="-1" data-t-aria="html.aria.weiter-weg">−</button>
   </div>
 
   <div id="quest" hidden>
-    <div class="kopf"><span id="q-emoji"></span><span id="q-art">Aufgabe</span></div>
+    <div class="kopf"><span id="q-emoji"></span><span id="q-art" data-t="html.aufgabe"></span></div>
     <b id="q-titel"></b><small id="q-text"></small>
     <div class="fortschritt" id="q-punkte"></div>
   </div>
@@ -632,14 +632,14 @@ html:not(.erzwelt-bereit) body{background:radial-gradient(130% 120% at 50% 0%,#1
 
   <div id="blatt" aria-live="polite">
     <div class="griff"></div>
-    <button id="zu" class="xzu" aria-label="Schliessen"></button>
+    <button id="zu" class="xzu" data-t-aria="html.aria.schliessen"></button>
     <div class="blattinhalt" id="blattinhalt"></div>
   </div>
 </div>
 
 <div id="schleier" hidden>
   <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="d-titel">
-    <span class="art" id="d-art">Ereignis</span>
+    <span class="art" id="d-art" data-t="html.ereignis"></span>
     <h2 id="d-titel"></h2>
     <div id="d-text"></div>
     <div id="d-wahlen"></div>
@@ -649,15 +649,15 @@ html:not(.erzwelt-bereit) body{background:radial-gradient(130% 120% at 50% 0%,#1
 <dialog id="bilder-intro" aria-labelledby="bilder-intro-titel"></dialog>
 
 <div id="einst" class="ueberlage" hidden>
-  <div class="tafel" role="dialog" aria-modal="true" aria-label="Einstellungen">
-    <button class="xzu" data-schliessen="einst" aria-label="Schliessen"></button>
+  <div class="tafel" role="dialog" aria-modal="true" data-t-aria="html.aria.einstellungen">
+    <button class="xzu" data-schliessen="einst" data-t-aria="html.aria.schliessen"></button>
     <div id="einstinhalt"></div>
   </div>
 </div>
 
 <div id="lupe" class="ueberlage" hidden>
-  <div class="tafel" role="dialog" aria-modal="true" aria-label="Wissensfeld">
-    <button class="xzu" data-schliessen="lupe" aria-label="Schliessen"></button>
+  <div class="tafel" role="dialog" aria-modal="true" data-t-aria="html.aria.wissensfeld">
+    <button class="xzu" data-schliessen="lupe" data-t-aria="html.aria.schliessen"></button>
     <div id="lupeinhalt"></div>
   </div>
 </div>
@@ -4017,7 +4017,7 @@ function ausbauKarte(art, id, stufe, grundpreis, was){
 
   return textVon("kern.ausbau-stufe-reihe-jede", {p1:(reihen ? `<span class="ausbaumarke">×${Math.pow(2,reihen)}</span>` : ""), p2:(stufe), p3:(reihen+1), p4:(was), p5:(ausbauFaktor(stufe).toFixed(2)), p6:(kaesten), p7:(doppelt ? textVon("kern.naechste-stufe-verdoppelt") : textVon("kern.naechste-stufe")), p8:(stufe >= AUSBAU_MAX ? "voll ausgebaut" : "+" + Math.round((ausbauFaktor(stufe+1)/ausbauFaktor(stufe)-1)*100) + " %"), p9:(stufe >= AUSBAU_MAX ? "" : `<button class="cta ${doppelt?"gruen":""} ${geht&&doppelt?"puls":""}"
       data-tun="ausbau" data-art="${art}" data-id="${id}" ${geht?"":"disabled"}>
-      ${geht?IK.berg:""}${geht ? (doppelt ? "VERDOPPELN · " : "Ausbauen · ") + chf(kosten) : "Zu wenig Geld · " + chf(kosten)}</button>`)});
+      ${geht?IK.berg:""}${textVon(geht ? (doppelt ? "kern.verdoppeln-knopf" : "kern.ausbauen-knopf") : "logikfixes.zu-wenig-geld")} ${geldMarke(kosten)}</button>`)});
 }
 
 /* ---------- Blatt: Mine ---------- */
@@ -4046,11 +4046,11 @@ function blattMine(id){
   const leuteBild = ikonTeam(Math.max(1, Math.ceil(m.arbeiter / Math.max(1, def.plaetze/5))), 60, .34);
   const sicher = !!m.sicherheit;
   const sicherKosten = Math.max(20000, Math.round(SICHERHEIT_BASIS_KOSTEN * perkMult("sicherheit") / 1000) * 1000);
-  const sicherheitsKarte = tutorialLaeuft() ? "" : textVon("kern.sicherheit-sicherheitsmassnahmen-senken-das", {p1:(sicher?"sicher":"offen"), p2:(sicher?"var(--gruen)":"var(--warn)"), p3:(sicher?"verbessert":textVon("kern.nicht-verbessert")), p4:(sicher?"":`<button class="cta gruen" data-didaktik="sicherheit" data-id="${id}" ${S.kasse>=sicherKosten?"":"disabled"}>${IK.schild}${S.kasse>=sicherKosten?"Sicherheit verbessern · "+chf(sicherKosten):"Zu wenig Geld · "+chf(sicherKosten)}</button>`)});
+  const sicherheitsKarte = tutorialLaeuft() ? "" : textVon("kern.sicherheit-sicherheitsmassnahmen-senken-das", {p1:(sicher?"sicher":"offen"), p2:(sicher?"var(--gruen)":"var(--warn)"), p3:(textVon(sicher?"kern.verbessert":"kern.nicht-verbessert")), p4:(sicher?"":`<button class="cta gruen" data-didaktik="sicherheit" data-id="${id}" ${S.kasse>=sicherKosten?"":"disabled"}>${IK.schild}${S.kasse>=sicherKosten?"Sicherheit verbessern · "+chf(sicherKosten):"Zu wenig Geld · "+chf(sicherKosten)}</button>`)});
   const modellHinweis = "";
 
   return kopf + band + szeneMine(def, m)
-    + (still ? textVon("kern.die-rohstoffquelle-steht-still", {p1:(m.stillBis-S.tag<900?textVon("kern.noch")+(m.stillBis-S.tag)+" Tage.":"")}) : "")
+    + (still ? textVon("kern.die-rohstoffquelle-steht-still", {p1:(m.stillBis-S.tag<900?textVon("kern.noch-tage", {n:m.stillBis-S.tag}):"")}) : "")
     + textVon("kern.foerderung-tag-lohnkosten-belegschaft", {p1:(IK.berg), p2:(Math.round(ertrag)), p3:(IK.muenze), p4:(chf(m.arbeiter*land.lohn*st.faktor)), p5:(m.arbeiter), p6:(def.plaetze), p7:(freieArbeiter()), p8:(m.arbeiter?`<div style="width:min(190px,60%)">${leuteBild}</div>`:""), p9:(id), p10:(m.arbeiter<=0?"disabled":""), p11:(id), p12:(m.arbeiter<=0?"disabled":""), p13:(m.arbeiter), p14:(def.plaetze), p15:(id), p16:((freieArbeiter()<=0||m.arbeiter>=def.plaetze)?"disabled":""), p17:(id), p18:((freieArbeiter()<=0||m.arbeiter>=def.plaetze)?"disabled":""), p19:((m.arbeiter/def.plaetze*100).toFixed(0)), p20:(tutorialLaeuft() ? "" : ausbauKarte("mine", id, m.ausbau, def.erschliessung, textVon("sekbklarheit.foerderung"))), p21:(LOHNSTUFE.map((s,i)=>
         `<button data-tun="lohn" data-id="${id}" data-stufe="${i}" aria-pressed="${i===m.stufe}">
            ${ikonLohn(i, i===m.stufe)}${s.label}</button>`).join("")), p22:(st.name), p23:(chf(land.lohn*st.faktor)), p24:(Math.round(st.ziel - (land.risiko-1)*8 + perkPlus("zufrieden"))), p25:(sicherheitsKarte), p26:(ikonZufrieden(zuf)), p27:(zuf), p28:(farbe), p29:(zuf<32?textVon("kern.streik-ist-wahrscheinlich"):zuf<60?"angespannt":"gut"), p30:(zuf), p31:(def.info), p32:(modellHinweis)});
@@ -4154,8 +4154,8 @@ function seiteFuellen(name){
   if (html === seitenStand) return;
   seitenStand = html;
   seite.innerHTML = `<div class="seitenleiste">
-      <button class="seitenknopf" data-tun="einst" aria-label="Einstellungen">${IK.zahnrad}</button>
-      <button class="xzu" data-schliessen="seite" aria-label="Schliessen">${IK.x}</button></div>` + html;
+      <button class="seitenknopf" data-tun="einst" data-t-aria="html.aria.einstellungen">${IK.zahnrad}</button>
+      <button class="xzu" data-schliessen="seite" data-t-aria="html.aria.schliessen">${IK.x}</button></div>` + html;
 }
 function seiteWechseln(name){
   const warWissen = aktiveSeite === "wissen";
@@ -4656,6 +4656,10 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && S) 
 let zuruecksetzen = () => {};   // Platzhalter: Fassung in spielstaende.js
 
 /* ---------- Start ---------- */
+// Texte der festen Oberfläche (HTML oben) aus texte.de.js
+document.title = textVon("html.titel");
+document.querySelectorAll("[data-t]").forEach(e => { e.textContent = textVon(e.dataset.t); });
+document.querySelectorAll("[data-t-aria]").forEach(e => e.setAttribute("aria-label", textVon(e.dataset.tAria)));
 metaLaden();
 optLaden();
 optAnwenden();
@@ -4664,6 +4668,8 @@ $("#zu").innerHTML = IK.x;
 document.querySelectorAll("[data-schliessen]").forEach(b => b.innerHTML = IK.x);
 $("#h-kasse-i").innerHTML = FRANKEN_IKON;
 $("#h-tag-i").innerHTML = IK.kalender;
+$("#h-kasse-l").textContent = textVon("kern.hud-kasse");
+$("#h-tag-l").textContent = textVon("kern.hud-tag");
 weltZeichnen();
 S = neuerZustand();
 letzterTagGezeigt = S.tag;

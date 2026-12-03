@@ -32,22 +32,22 @@ const spielstandDatum = datum => spielstandText(datum, 30) &&
   Number.isFinite(Date.parse(datum)) && new Date(datum).toISOString() === datum;
 
 function spielstandName(wert){
-  spielstandFordern(spielstandText(wert, SPIELSTAND_NAME_MAX) && !/[\x00-\x1f\x7f]/.test(wert), "Name");
+  spielstandFordern(spielstandText(wert, SPIELSTAND_NAME_MAX) && !/[\x00-\x1f\x7f]/.test(wert), textVon("daten.feld.name"));
   const name = wert.trim();
-  spielstandFordern(name.length > 0, "Name");
+  spielstandFordern(name.length > 0, textVon("daten.feld.name"));
   return name;
 }
 
 function spielstandBaumPruefen(wurzel){
   let anzahl = 0;
   function besuche(wert, tiefe){
-    spielstandFordern(++anzahl <= 30000 && tiefe <= 16, "Dateistruktur");
+    spielstandFordern(++anzahl <= 30000 && tiefe <= 16, textVon("daten.feld.dateistruktur"));
     if (wert === null || typeof wert === "boolean") return;
-    if (typeof wert === "number") return spielstandFordern(spielstandZahl(wert, -1e15), "Zahlenwert");
-    if (typeof wert === "string") return spielstandFordern(spielstandText(wert, 8192), "Textlänge");
-    spielstandFordern(typeof wert === "object", "Datenstruktur");
+    if (typeof wert === "number") return spielstandFordern(spielstandZahl(wert, -1e15), textVon("daten.feld.zahlenwert"));
+    if (typeof wert === "string") return spielstandFordern(spielstandText(wert, 8192), textVon("daten.feld.textlaenge"));
+    spielstandFordern(typeof wert === "object", textVon("daten.feld.datenstruktur"));
     for (const [schluessel, kind] of Object.entries(wert)){
-      spielstandFordern(!["__proto__", "prototype", "constructor"].includes(schluessel), "Eigenschaft");
+      spielstandFordern(!["__proto__", "prototype", "constructor"].includes(schluessel), textVon("daten.feld.eigenschaft"));
       besuche(kind, tiefe + 1);
     }
   }
@@ -116,7 +116,7 @@ function spielstandMeldung(text){
     }
   }
   // Begrenze auch die Baumtiefe von als Text eingebettetem HTML.
-  spielstandFordern(quelle.content.querySelectorAll("* * * * * * * * *").length === 0, "Meldungsformat");
+  spielstandFordern(quelle.content.querySelectorAll("* * * * * * * * *").length === 0, textVon("daten.feld.meldungsformat"));
   for (const knoten of quelle.content.childNodes) kopiere(knoten, ausgabe);
   return ausgabe.innerHTML;
 }
@@ -179,7 +179,7 @@ function spielstandZustand(daten, alt = false){
     offenesEreignis:e => spielstandFelder(e, {id:id => ["protest", "unglueck", "kinderarbeit"].includes(id),
       mine:id => typeof id === "string" && spielstandObjekt(daten.minen) && Object.hasOwn(daten.minen, id)})
   };
-  spielstandFordern(spielstandObjekt(daten), "Spielzustand");
+  spielstandFordern(spielstandObjekt(daten), textVon("daten.feld.spielzustand"));
   for (const [feld, pruefen] of Object.entries({...pflicht, ...neuer, ...optional})){
     const vorhanden = Object.hasOwn(daten, feld);
     spielstandFordern(vorhanden ? pruefen(daten[feld]) :
@@ -202,9 +202,9 @@ function spielstandLesen(roh){
 
 function spielstandDatei(roh){
   const paket = spielstandLesen(roh);
-  spielstandFordern(spielstandObjekt(paket) && paket.saveFormat === SPIELSTAND_FORMAT, "Dateiformat");
+  spielstandFordern(spielstandObjekt(paket) && paket.saveFormat === SPIELSTAND_FORMAT, textVon("daten.feld.dateiformat"));
   if (paket.schemaVersion !== SPIELSTAND_VERSION) throw new Error(textVon("datei.version"));
-  spielstandFordern(spielstandObjekt(paket.slot) && spielstandDatum(paket.slot.savedAt), "Speicherzeit");
+  spielstandFordern(spielstandObjekt(paket.slot) && spielstandDatum(paket.slot.savedAt), textVon("daten.feld.speicherzeit"));
   return {name:spielstandName(paket.slot.name), savedAt:paket.slot.savedAt,
     state:spielstandZustand(paket.gameState)};
 }
@@ -215,7 +215,7 @@ function slotLesen(id){
     roh = SPEICHER.lies(slotSchluessel(id));
     if (roh === null) return {id, roh};
     const daten = spielstandLesen(roh);
-    spielstandFordern(spielstandObjekt(daten) && daten.version === SPIELSTAND_VERSION && spielstandDatum(daten.savedAt), "Speicherplatz");
+    spielstandFordern(spielstandObjekt(daten) && daten.version === SPIELSTAND_VERSION && spielstandDatum(daten.savedAt), textVon("daten.feld.speicherplatz"));
     return {id, roh, name:spielstandName(daten.name), savedAt:daten.savedAt,
       legacy:daten.legacy === true, state:spielstandZustand(daten.state)};
   } catch (e){ return {id, roh, fehler:true, name:slotStandardname(id)}; }

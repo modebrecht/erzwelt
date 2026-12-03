@@ -26,8 +26,9 @@ if (source.split(sourceRedirect).length !== 2 || source.split(inertCoreScript).l
 }
 // Sichtbare Texte (textVon) laden vor dem Spielskript: auch der Kern holt seine Texte dort.
 const texte = await readFile(path.join(root, "texte.de.js"), "utf8");
+// Ersetzung als Funktion: Texte dürfen «$&» usw. enthalten (z. B. textMuster)
 const core = source.replace(sourceRedirect, "").replace(inertCoreScript,
-  `<script data-erzwelt-texte="texte.de.js">\n${texte.replace(/<\/script/gi, "<\\/script")}\n<\/script>\n<script>`);
+  () => `<script data-erzwelt-texte="texte.de.js">\n${texte.replace(/<\/script/gi, "<\\/script")}\n<\/script>\n<script>`);
 
 function assertScriptSyntax(source, filename) {
   try {
@@ -93,7 +94,29 @@ function assertKeineTexteImCode(source, filename) {
     texteImCode.push(`${filename}:${zeile}: «${roh.slice(0, 60)}»`);
   }
 }
-for (const script of coreScripts) if (!script[0].includes("data-erzwelt-texte")) assertKeineTexteImCode(script[1], "erzwelt-core.html");
+/* Zweite, strengere Prüfung: kurze deutsche Wörter und Umlaute in Zeichenketten,
+   Template-Texten und Regex-Literalen (auch Vergleiche und Muster). Texte gehören nach
+   texte.de.js; Muster über Text mit textMuster(schluessel) oder textWoerter(schluessel). */
+const DEUTSCHE_WOERTER = /(?:^|[^\w-])(Tag|Tage|Monat|Name|Personen|eingestellt|fehlt|Kasse|Löhne|Gewinn|Etappengewinn|Gesamtgewinn|noch|keine?|nicht|und|oder|der|die|das|mit|von|für|ist|sind|seit|neu eröffnet|gestoppt)(?![\w-])/;
+function assertKeineDeutschenWoerter(source, filename) {
+  if (filename.startsWith("vendor/") || TEXT_DATEN.has(filename)) return;
+  const code = source.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, " ")).replace(/(^|[^:"'`\\])\/\/[^\n]*/g, "$1");
+  const re = /"((?:[^"\\\n]|\\.)*)"|'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`|(?<=[(,=:!&|?;{}\[]\s*)\/((?:[^/\\\n]|\\.)+)\/[gimsuy]*/g;
+  for (const m of code.matchAll(re)) {
+    const roh = (m[1] ?? m[2] ?? m[3] ?? m[4] ?? "").replace(/\$\{[^}]*\}/g, " ").replace(/<[^>]+>/g, " ");
+    const text = roh.replace(/A-Za-zÄÖÜäöüß|ÄÖÜäöüß|äöüÄÖÜß/g, "");
+    if (/^\s*[a-z0-9]+(\.[a-zA-Z0-9-]+)+\s*$/.test(text)) continue;       // Textschlüssel
+    if ((m[1] ?? m[2]) !== undefined && /^\s*[a-z][a-z0-9-]*\s*$/.test(text)) continue;   // kurzer Schlüssel oder Kennung
+    if (/var\(--|\d+px|rgba?\(|#[0-9a-f]{3}\b|[{};]\s*$/.test(text) && !/[äöüÄÖÜß]/.test(text)) continue;   // CSS
+    if (!/[äöüÄÖÜß]/.test(text) && !DEUTSCHE_WOERTER.test(text)) continue;
+    const zeile = code.slice(0, m.index).split("\n").length;
+    texteImCode.push(`${filename}:${zeile}: «${text.trim().slice(0, 60)}»`);
+  }
+}
+for (const script of coreScripts) if (!script[0].includes("data-erzwelt-texte")) {
+  assertKeineTexteImCode(script[1], "erzwelt-core.html");
+  assertKeineDeutschenWoerter(script[1], "erzwelt-core.html");
+}
 
 const blocks = [];
 for (const { group, file } of entries) {
@@ -104,6 +127,7 @@ for (const { group, file } of entries) {
   assertScriptSyntax(source, file);
   assertKeinAbschneiden(source, file);
   assertKeineTexteImCode(source, file);
+  assertKeineDeutschenWoerter(source, file);
 
   // Each source remains its own classic-script execution unit. This preserves
   // the existing patch order and avoids changing global declaration semantics.
@@ -127,7 +151,7 @@ const banner = [
 ].join("\n");
 
 // Intro-Bilder sind eigene SVGs (firma-intro-bilder.js, geschichte-bilder.js) und stecken als Patch im Paket
-const standalone = banner + core.replace("</body>", blocks.join("") + "</body>");
+const standalone = banner + core.replace("</body>", () => blocks.join("") + "</body>");   // Funktion: «$&» im Code bleibt unverändert
 
 // Packaging gates: the generated file must contain every patch exactly once,
 // in manifest order, and must not depend on the old HTTP loader at runtime.

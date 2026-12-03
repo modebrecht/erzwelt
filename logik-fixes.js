@@ -147,9 +147,9 @@
     if (!m || tutorialLaeuft()) return "";
     const perk = nachweisDurchPerk();
     const ok = !!(perk || m.nachweis);
-    const status = perk ? `${perk} (Transparenzbericht)` : m.nachweis ? textVon("logikfixes.geprueft") : "fehlt";
+    const status = perk ? textVon("logikfixes.perk-bericht", {perk}) : m.nachweis ? textVon("logikfixes.geprueft") : textVon("logikfixes.fehlt");
     const genug = S.kasse >= NACHWEIS_KOSTEN;
-    return textVon("logikfixes.herkunftsnachweis-eine-pruefung-zeigt", {p1:(ok ? "sicher" : "offen"), p2:(ok ? "var(--gruen)" : "var(--warn)"), p3:(status), p4:(ok ? "" : `<button class="cta gruen" data-didaktik="nachweis" data-id="${id}" ${genug ? "" : "disabled"}>${IK.schild}${genug ? "Herkunft prüfen lassen · " + chf(NACHWEIS_KOSTEN) : "Zu wenig Geld · " + chf(NACHWEIS_KOSTEN)}</button>`)});
+    return textVon("logikfixes.herkunftsnachweis-eine-pruefung-zeigt", {p1:(ok ? "sicher" : "offen"), p2:(ok ? "var(--gruen)" : "var(--warn)"), p3:(status), p4:(ok ? "" : `<button class="cta gruen" data-didaktik="nachweis" data-id="${id}" ${genug ? "" : "disabled"}>${IK.schild}${textVon(genug ? "logikfixes.herkunft-pruefen" : "logikfixes.zu-wenig-geld")} ${geldMarke(NACHWEIS_KOSTEN)}</button>`)});
   }
 
   /* Rohstoffquelle: Nachweis-Karte vor der Zufriedenheit (Reihenfolge: module/blatt.js) */
@@ -180,10 +180,10 @@
     html = html.replace(/(<div class="leiste"><i style="width:)[\d.]+(%;background:var\(--gold\)"><\/i><\/div>)/,
       `$1${klemm(zielWert() / ziel * 100, 0, 100)}$2`);
     // Einfach: oben steht, was fürs Ziel zählt (laufendes Geschäft der Etappe)
-    if (ohneInvestitionen()) html = html.replace(/<span>Etappengewinn<\/span><b>[^<]*<\/b>/,
+    if (ohneInvestitionen()) html = html.replace(new RegExp(`<span>${textVon("kern.etappengewinn")}</span><b>[^<]*</b>`),
       `<span>${textVon("logikfixes.laufend-etappe")}</span><b>${chf(zielWert())}</b>`);
     html = html.replace(textVon("logikfixes.ziel-gesamtgewinn", {p1:(chf(ZIEL_GEWINN))}), textVon("logikfixes.ziel-gesamtgewinn", {p1:(chf(ziel))}));
-    html = html.replace(/(Gesamtgewinn seit Start [^<]*<\/div>)/,
+    html = html.replace(new RegExp(`(${textVon("kern.gesamtgewinn-seit-start")} [^<]*</div>)`),
       ohneInvestitionen()
         ? textVon("logikfixes.investiert-zaehlt-nicht", {p1:(chf(ziel)), p2:(chf(-invest)), p3:(chf(gewinn))})
         : textVon("logikfixes.davon-investitionen-laufendes-geschaeft", {p1:(chf(-invest)), p2:(gewinn + invest >= 0 ? "var(--gruen)" : "var(--alarm)"), p3:(chf(gewinn + invest))}));

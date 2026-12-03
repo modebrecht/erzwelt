@@ -30,9 +30,10 @@
     /* 4. Fehlendes Material deutlich, aber lesbar */
     .stueck span.fehlt{opacity:1!important;text-decoration:none!important;background:#fae4e1!important;color:#9a342f!important;
       box-shadow:inset 0 0 0 1.5px #e39a93}
-    .stueck span.fehlt::after{content:" · fehlt";font-weight:700;font-size:.85em}
+    .stueck span.fehlt::after{content:var(--text-fehlt);font-weight:700;font-size:.85em}
   `;
   document.head.appendChild(style);
+  document.documentElement.style.setProperty("--text-fehlt", JSON.stringify(textVon("feinschliff.fehlt-marke")));
 
   window.__erzweltFeinschliff = {version: VERSION};
 })();

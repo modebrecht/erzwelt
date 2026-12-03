@@ -52,7 +52,7 @@
     const d = v - wert;
     if (d > 0){
       const neu = Math.max(0, d - frei), ausTeam = d - neu;
-      const wer = [ausTeam ? textVon("belegschaftreg.aus-dem-team", {p1:(ausTeam)}) : "", neu ? `${neu} neu eingestellt` : ""].filter(Boolean).join(" · ");
+      const wer = [ausTeam ? textVon("belegschaftreg.aus-dem-team", {p1:(ausTeam)}) : "", neu ? textVon("belegschaftreg.neu-eingestellt", {n:neu}) : ""].filter(Boolean).join(" · ");
       return textVon("belegschaftreg.einmalig-jeden-monat-lohn", {p1:(chf(d * lohn)), p2:(wer)});
     }
     if (d < 0) return textVon("belegschaftreg.einmalig-chf-zurueck-ins", {p1:(-d), p2:(chf(-d * lohn)), p3:(chf(200))});
@@ -62,7 +62,7 @@
   function bauen(tun, attrs, wert, klein){
     const id = attr(attrs, "id"), i = attr(attrs, "i");
     const ref = id !== null ? `data-id="${id}"` : i !== null ? `data-i="${i}"` : "";
-    const vonMatch = klein.match(/von\s+(\d+)/);
+    const vonMatch = klein.match(textWoerter("belegschaftreg.von-max"));
     let max = vonMatch ? +vonMatch[1] : (typeof VERKAUF_PLAETZE === "number" ? VERKAUF_PLAETZE : 40);
     const plaetze = max;
     const frei = Math.max(0, freieArbeiter());
@@ -79,18 +79,18 @@
     const ausTeam = Math.min(max, wert + frei);
     const ziel = zielFuer(tun, r);
     const zielMarke = ziel && ziel <= max ? textVon("belegschaftreg.ziel", {p1:(wert >= ziel ? "ok" : ""), p2:((ziel / max).toFixed(4)), p3:(wert >= ziel ? "✓ " : ""), p4:(ziel)}) : "";
-    const unten = tun === "vcrew" ? textVon("belegschaftreg.im-verkauf") : `von ${plaetze}`;
+    const unten = tun === "vcrew" ? textVon("belegschaftreg.im-verkauf") : textVon("belegschaftreg.von-plaetze", {n:plaetze});
     const hinweis = frei > 0 ? textVon("belegschaftreg.frei-im-team", {p1:(frei)}) : erreichbar > wert ? textVon("belegschaftreg.mehr-neu-einstellen") : S.kasse <= 0 && wert < max ? textVon("belegschaftreg.zu-wenig-geld-zum") : "";
     return `<div class="besetzung" data-art="${tun}" ${ref} data-wert="${wert}" data-max="${max}" data-erreichbar="${erreichbar}" data-frei="${frei}" data-lohn="${lohn}">
       <div class="besetzung-zeile">
-        <button class="besetzung-schritt" data-tun="${tun}" ${ref} data-n="-1" ${wert <= 0 ? "disabled" : ""} aria-label="Eine Person weniger">−</button>
+        <button class="besetzung-schritt" data-tun="${tun}" ${ref} data-n="-1" ${wert <= 0 ? "disabled" : ""} aria-label="${textVon("belegschaftreg.weniger")}">−</button>
         <div class="zahl"><b>${wert}</b><small>${unten}</small></div>
-        <button class="besetzung-schritt" data-tun="${tun}" ${ref} data-n="1" ${wert >= erreichbar ? "disabled" : ""} aria-label="Eine Person mehr">+</button>
+        <button class="besetzung-schritt" data-tun="${tun}" ${ref} data-n="1" ${wert >= erreichbar ? "disabled" : ""} aria-label="${textVon("belegschaftreg.mehr")}">+</button>
       </div>
       <div class="besetzung-bahn ${zielMarke ? "mit-ziel" : ""}">
         <input type="range" class="regler besetzung-regler" min="0" max="${max}" step="1" value="${wert}"
           style="--c:${FARBE[tun]};--p:${prozent(wert, max)};--f:${prozent(ausTeam, max)};--g:${prozent(erreichbar, max)}"
-          aria-label="Personal" aria-valuetext="${wert} von ${max} Personen">
+          aria-label="${textVon("belegschaftreg.personal")}" aria-valuetext="${textVon("belegschaftreg.wert-von-max", {wert, max})}">
         ${zielMarke}
       </div>
       <div class="besetzung-skala"><span>0</span><span>${hinweis}</span><span>${max}</span></div>
@@ -174,7 +174,7 @@
     b.dataset.n = n;
     if (neu > 0){
       S.arbeiterGesamt += neu;
-      notiz(textVon("belegschaftreg.eingestellt-einmalig-danach-lohn", {p1:(neu), p2:(neu === 1 ? "Person" : "Personen")}), "geld");
+      notiz(textVon("belegschaftreg.eingestellt-einmalig-danach-lohn", {p1:(neu), p2:(textVon(neu === 1 ? "belegschaftreg.person" : "belegschaftreg.personen"))}), "geld");
     }
   }, true);
 

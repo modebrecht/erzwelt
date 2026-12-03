@@ -167,7 +167,7 @@
   /* ---------- 4. Monatsabschluss als kleine Bilanz ---------- */
   const zahlAus = t => +String(t || "0").replace(/[^\d]/g, "") || 0;
   function monatsBilanz(text){
-    const roh = text.match(/Löhne (.+?), Betrieb (.+?)\.$/);
+    const roh = text.match(textMuster("didacticshould.monatsabschluss-loehne-betrieb"));
     const lohn = zahlAus(roh?.[1]), betrieb = zahlAus(roh?.[2]);
     const mb = S.monatsBilanz || {ein:S.etappeStartEingenommen || 0, aus:S.etappeStartAusgegeben || 0, letzt:null};
     if (S.eingenommen < mb.ein || S.ausgegeben < mb.aus){ mb.ein = 0; mb.aus = 0; mb.letzt = null; }

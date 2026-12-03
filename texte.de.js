@@ -2826,7 +2826,6 @@ const TEXTE_DE = Object.freeze({
   "abschlusszerti.fruehere-fehlen": ". Frühere Produktzahlen fehlen.",
 
   /* ---------- erzwelt-core.html ---------- */
-  "kern.noch": " Noch ",
   /* ---------- firma-intro-bilder.js (Bildbeschreibungen) ---------- */
   "firmaintro.bild-welt": "Weltkarte mit Rohstoffen aus vielen Ländern, die zu einem Smartphone führen",
   "firmaintro.bild-kette": "Kette von der Mine über die Raffinerie und die Fabrik zum Smartphone",
@@ -2840,6 +2839,90 @@ const TEXTE_DE = Object.freeze({
   "didacticevents.streik-in-ohne-einigung": `Streik in {p1} ohne Einigung fortgesetzt.`,
   "didacticevents.notreparatur-in-sicherheitsproblem-bleibt": `Notreparatur in {p1}. Sicherheitsproblem bleibt offen.`,
   "kartemitte.team-ohne-aufgabe": "Team: {n} ohne Aufgabe",
+
+  /* ---------- Texte aus dem Code (3.12.2026) ---------- */
+  "html.titel": "Erzwelt — Rohstoffe & Lieferketten",
+  "html.aria.tempo": "Tempo",
+  "html.aria.ebenen": "Kartenebenen",
+  "html.aria.naeher": "Näher",
+  "html.aria.weiter-weg": "Weiter weg",
+  "html.aria.wissensfeld": "Wissensfeld",
+  "html.aria.pause": "Pause",
+  "html.aria.einstellungen": "Einstellungen",
+  "html.aria.schliessen": "Schliessen",
+  "html.etappenabschluss": "Etappenabschluss",
+  "html.ebene.mine": "Rohstoffquellen",
+  "html.ebene.raff": "Werke",
+  "html.ebene.fab": "Fabriken",
+  "html.aufgabe": "Aufgabe",
+  "html.ereignis": "Ereignis",
+  "belegschaftreg.neu-eingestellt": "{n} neu eingestellt",
+  "belegschaftreg.von-plaetze": "von {n}",
+  "belegschaftreg.person": "Person",
+  "belegschaftreg.weniger": "Eine Person weniger",
+  "belegschaftreg.mehr": "Eine Person mehr",
+  "belegschaftreg.personen": "Personen",
+  "blattordnung.lohn-vorschau": "<span>{kosten}/Mt.</span><span>≈ {menge} pro Tag</span>",
+  "belegschaftreg.von-max": "von\\s+(\\d+)",
+  "belegschaftreg.personal": "Personal",
+  "belegschaftreg.wert-von-max": "{wert} von {max} Personen",
+  "zeit.tage": "{n} Tage",
+  "zeit.tag": "{n} Tag",
+  "constructionvi.aria-im-bau": "{base}. Im Bau, noch {dauer}{projekte}.",
+  "constructionvi.aria-projekte": ", {n} Bauprojekte",
+  "constructionvi.aria-neu": "{base}. Neu eröffnet.",
+  "stopsafetyvisu.aria-gestoppt": "{base}. {label}. Förderung gestoppt.",
+  "stopsafetyvisu.aria-trenner": ". Förderung gestoppt",
+  "stopsafetyvisu.woerter-sicherheit": "sicherheit|sicherheits|notreparatur|unfall|entschäd",
+  "stopsafetyvisu.woerter-streik": "streik|einigung|prämie|lohn",
+  "feinschliff.fehlt-marke": " · fehlt",
+  "kabelquer.kupfer": "leitet den Strom",
+  "kabelquer.alu": "Steckergehäuse",
+  "kabelquer.zinn": "Lötstelle",
+  "zielpositiv.verlauf-aria": "Laufendes Geschäft der letzten Monate",
+  "logikfixes.perk-bericht": "{perk} (Transparenzbericht)",
+  "logikfixes.fehlt": "fehlt",
+  "logikfixes.herkunft-pruefen": "Herkunft prüfen lassen",
+  "logikfixes.zu-wenig-geld": "Zu wenig Geld",
+  "kern.etappengewinn": "Etappengewinn",
+  "kern.gesamtgewinn-seit-start": "Gesamtgewinn seit Start",
+  "geld.pro-monat": "/Monat",
+  "kern.verdoppeln-knopf": "Verdoppeln",
+  "kern.ausbauen-knopf": "Ausbauen",
+  "kern.noch-tage": " Noch {n} Tage.",
+  "kern.verbessert": "verbessert",
+  "kern.hud-kasse": "Kasse",
+  "kern.hud-tag": "Tag",
+  "mapfocus.reiter": "reiter (wissen|team|markt|ziel)\\b",
+  "mapfocus.verkauf": "verkauf|markt",
+  "mapfocus.team": "einstellen|team|weitere personen|personal einstellen",
+  "mapfocus.zuweisen": "zuweisen|besetzen",
+  "mapfocus.mine": "rohstoffquelle|mine|förder",
+  "mapfocus.mine-neu": "eröff|öffne|sichere|keine rohstoffquelle|noch keine",
+  "mapfocus.raff": "raffiner",
+  "mapfocus.raff-neu": "bau|keine raffiner|noch keine",
+  "mapfocus.fab": "fabrik|fertigung|material fehlt|produktion",
+  "mapfocus.fab-neu": "bau|keine fabrik|noch keine",
+  "mapfocus.personal": "personal|zuweisen|besetzen",
+  "mapfocus.null-personen": "0 P",
+  "stopsafetyvisu.woerter-unfall": "unfall",
+  "stopsafetyvisu.woerter-protest": "protest",
+  "stopsafetyvisu.woerter-streik-titel": "streik",
+  "daten.feld.name": "Name",
+  "daten.feld.dateistruktur": "Dateistruktur",
+  "daten.feld.zahlenwert": "Zahlenwert",
+  "daten.feld.textlaenge": "Textlänge",
+  "daten.feld.datenstruktur": "Datenstruktur",
+  "daten.feld.eigenschaft": "Eigenschaft",
+  "daten.feld.meldungsformat": "Meldungsformat",
+  "daten.feld.spielzustand": "Spielzustand",
+  "daten.feld.dateiformat": "Dateiformat",
+  "daten.feld.speicherzeit": "Speicherzeit",
+  "daten.feld.speicherplatz": "Speicherplatz",
+  "siedlung.zs-bild.bronzezeit": "Schmelzofen am Berg mit grünem Erz; Kupfer und Zinn ergeben Bronze",
+  "siedlung.zs-bild.eisenzeit": "Keltendorf mit Kohlenmeiler und Rennofen; Bohnerz und Holzkohle ergeben Eisen",
+  "siedlung.zs-bild.industrie": "Spinnerei mit Wasserrad am Bach, Dampfzug, Baumwolle wird zu Garn",
+  "siedlung.zs-bild.gegenwart": "Vom Dorf der Bronzezeit über eine lange Zeitlinie zur Stadt mit Fabrik und Smartphone",
 
   /* ---------- karteninfo-daten.js: Namen auf der Karte ---------- */
   "karte.abd-al-kuri": "Abd al-Kuri",
@@ -3591,3 +3674,14 @@ function textVon(schluessel, werte){
   if (text === undefined) throw new Error("Text fehlt: " + schluessel);
   return werte ? text.replace(/\{(\w+)\}/g, (_, k) => String(werte[k])) : text;
 }
+/* Muster zu einem Text: {n} passt auf eine Zahl, andere {platzhalter} auf beliebigen Text.
+   Für Stellen, die einen Text im fertigen HTML wiederfinden müssen. */
+function textMuster(schluessel, flags = ""){
+  const text = TEXTE_DE[schluessel];
+  if (text === undefined) throw new Error("Text fehlt: " + schluessel);
+  // {n} steht für eine Zahl, jeder andere Platzhalter für beliebigen Text
+  const teile = text.split(/(\{\w+\})/);
+  return new RegExp(teile.map((s, i) => i % 2 ? (s === "{n}" ? "(\\d+)" : "(.+?)") : s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(""), flags);
+}
+/* Wortliste aus einem Text («a|b|c») als Muster, z. B. Stichwörter */
+const textWoerter = (schluessel, flags = "") => new RegExp(textVon(schluessel), flags);

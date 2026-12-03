@@ -104,3 +104,21 @@ Mit dem Modul am Ende fehlten vor dem Spielstart Rohstoff-Marken an den Pins.
   Etappe, Kamera, Speichern, Szenen, nächster Schritt: alte und neue Fassung gleich.
   Alle E2E-Tests und der Unit-Test grün (der Unit-Test schnitt Code an alten Stellen
   aus und ist angepasst).
+## Nachtrag 3.12.2026: Deutsch nur in texte.de.js
+
+- Eine strengere Suche fand noch rund 45 deutsche Stellen im Code, die der alte
+  Wächter übersah: kurze Wörter («Tag», «Tage», «fehlt», «Personen»),
+  aria-Beschriftungen, Feldnamen in Spielstand-Fehlern, feste Texte im HTML des
+  Kerns, Muster über Text (z. B. «Löhne (.+?), Betrieb» oder Stichwörter in
+  map-focus-navigation.js und stop-safety-visual.js).
+- Alle stehen jetzt in texte.de.js. Neue Hilfen dort: `textMuster(schluessel)`
+  findet einen Text im fertigen HTML wieder (Platzhalter `{n}` = Zahl),
+  `textWoerter(schluessel)` macht aus einer Stichwortliste ein Muster.
+- Build-Wächter Nr. 2 (`assertKeineDeutschenWoerter`): Umlaute oder typische
+  deutsche Wörter in Zeichenketten, Template-Texten und Regex-Literalen brechen
+  den Build ab.
+- Build-Fehler gefunden und behoben: Der Build setzte Code mit
+  `String.replace(…, text)` ein. Enthielt der Code «$&», wurde es ersetzt
+  (betraf map-focus-navigation.js). Jetzt mit Funktion als Ersatz.
+- Bekannt: `tests/e2e/dorf-3d.mjs` («über die Brücke») schlägt unter Last
+  gelegentlich fehl, alte und neue Fassung gleich; einzeln wiederholt grün.
