@@ -34,7 +34,7 @@
     kosten:{huette:30, brunnen:24, feld:30, jaeger:24, stall:50, holzfaeller:40, lager:30, speicher:40, raeucher:50, mine:60, ofen:50, handel:40, steg:36, grube:30, koehler:40, rennofen:50, schmiede:40, wasserrad:40, spinnerei:60, kontor:50, bahnhof:70, dampf:60, schule:50},
     lagerBasis:60, lagerPlus:100,
     arbeit:{w:14, d:22}, ertrag:{w:8, d:13}, proBaum:2,
-    brunnen:.55, brunnenBach:1.5, feld:.45, holzfaellerArbeit:.6,
+    brunnen:.55, brunnenBach:1.5, feld:.45, holzfaellerArbeit:.6, pflanzS:25,
     verbrauch:{wasser:.12, nahrung:.10, feuer:.06},
     // Hütte = Familienhaus (Jungsteinzeit 5–8 Leute), Blockhaus grösser; Ziel Steinzeit 13 (Feuer 3 + 2 Hütten), Bronzezeit 27 Leute – je Epoche 12–16 min (Matty, 30.11.)
     platzFeuer:3, platzHuette:5, platzBlockhaus:8, wachsenS:25, ziel:13, ziel2:27, max:999,
@@ -1301,7 +1301,7 @@
       const g = geb(i);
       let status = "", fuss = "";
       if (arbeitsplatz(g)) status = p.besetzt.has(i) ? "" : `<p class="sd-warn">${t("geb.ohne-person")}</p>`;
-      if (g === "holzfaeller" && !nachbarn(i).some(j => "wd".includes(typ(j)))) status += `<p class="sd-warn">${t("geb.kein-wald")}</p>`;
+      if (g === "holzfaeller" && holzfaellerZiel(i) === undefined) status += pflanzOrt(i) !== undefined ? `<p class="sd-klein">${t("geb.holzfaeller-pflanzt", {s:WERTE.pflanzS})}</p>` : `<p class="sd-warn">${t("geb.kein-wald")}</p>`;
       if (g === "jaeger") status += `<p class="sd-klein">${t("geb.jaeger-wald", {wald:waldUm(i), prozent:Math.round(jagdAnteil(i) * 100)})}</p>`;
       if (g === "lager") status += `<p class="sd-klein">${t("lager-stand", {holz:Math.floor(z.holz), platz:holzPlatz()})}</p>`;
       if (g === "speicher" || g === "raeucher") status += `<p class="sd-klein">${t("vorrat-stand", {n:Math.floor(z.nahrung), schutz:vorratSchutz()})}</p>`;
@@ -1754,6 +1754,12 @@
     holzPruefUhr = 0;
     if (Z().holz + holzImWald() < holzBedarf()) waldDoppelt = true;
   }
+  // Holzfäller: Reichweite 2, nächstes Waldfeld zuerst (angefangene bevorzugt)
+  const pflanzUhr = {};
+  const holzfaellerZiel = i => [...Array(N).keys()].filter(j => "wd".includes(typ(j)) && !Z().liste.includes(j) && abstand(i, j) <= 2)
+    .sort((a, b) => abstand(i, a) - abstand(i, b) || (Z().arbeit[b] || 0) - (Z().arbeit[a] || 0) || a - b)[0];
+  // Wo er pflanzen kann: leere Lichtung direkt daneben, nicht auf einem Feld, auf das die Aufgabe gerade zeigt
+  const pflanzOrt = i => nachbarn(i).filter(j => typ(j) === "l" && !geb(j) && !Z().liste.includes(j) && !zeiger().felder.includes(j)).sort((a, b) => a - b)[0];
   function nachwachsen(){
     const z = Z();
     // zuerst Lichtungen neben Wald; ist kaum Wald mehr da, bringen Wind und Vögel Samen auch auf freie Lichtungen
@@ -1888,10 +1894,14 @@
       if (g === "brunnen") z.wasser += ertrag(i).n * dt;
       if (g === "feld" || g === "jaeger" || g === "stall") z.nahrung += ertrag(i).n * dt;
       if (g === "holzfaeller"){
-        const ziel = nachbarn(i).filter(j => "wd".includes(typ(j)) && !z.liste.includes(j)).sort((a, b) => (z.arbeit[b] || 0) - (z.arbeit[a] || 0) || a - b)[0];
+        // Fällt Wald bis 2 Felder weit (nächster zuerst); ist keiner mehr da, pflanzt er junge Bäume auf leere Lichtungen daneben
+        const ziel = holzfaellerZiel(i);
         if (ziel !== undefined){
           z.arbeit[ziel] = (z.arbeit[ziel] || 0) + WERTE.holzfaellerArbeit * tempoArbeit * dt;
           if (z.arbeit[ziel] >= WERTE.arbeit[typ(ziel)]) gefaellt(ziel);
+        } else {
+          pflanzUhr[i] = (pflanzUhr[i] || 0) + tempoArbeit * dt;
+          if (pflanzUhr[i] >= WERTE.pflanzS){ const ort = pflanzOrt(i); if (ort !== undefined){ pflanzUhr[i] = 0; setzeTyp(ort, "w"); } }
         }
       }
       if (g === "mine") z.erz = Math.min(WERTE.max, z.erz + ertrag(i).n * dt);
@@ -2960,7 +2970,7 @@
       sammelbar:i => sammelbar(i, err) && nussBereit(i), kann:i => faellbar(i, err) || baubar(i, err) || minebar(i, err), zeiger:zeiger().felder, nachbar:z.nachbarGefunden && z.epoche < 4 ? z.nachbar : -1, bohnerz:z.bohnerz || [], upg:z.upg || {}, jahr:jahrLaeuft() ? imJahr() / WERTE.sommerS : -1,
       ...(() => { const p = personal(); return {besetzt:[...p.besetzt], frei:p.frei}; })()};
   }
-  window.__erzweltSiedlung = {version:VERSION, werte:WERTE, nachbarOrt, holzNot:() => ({imWald:holzImWald(), bedarf:holzBedarf(), doppelt:waldDoppelt}), holzPruefen, tonErlaubt:() => !!ebene && !ebene.hidden && !besuch && !pausiert(), meldeLog:() => meldeLog.join(" | "), zustand3d, zeiger:() => zeiger(), bauListe:() => bauListe(), bild:i => bild(i), pfahlbau:i => istPfahlbau(i), START, SP, ZE, pruefen, starten, neu, neueKarte, erreicht:() => erreicht(), personal:() => personal(),
+  window.__erzweltSiedlung = {version:VERSION, pflanzUhr:() => ({...pflanzUhr}), holzfaellerZiel:i => holzfaellerZiel(i), pflanzOrt:i => pflanzOrt(i), werte:WERTE, nachbarOrt, holzNot:() => ({imWald:holzImWald(), bedarf:holzBedarf(), doppelt:waldDoppelt}), holzPruefen, tonErlaubt:() => !!ebene && !ebene.hidden && !besuch && !pausiert(), meldeLog:() => meldeLog.join(" | "), zustand3d, zeiger:() => zeiger(), bauListe:() => bauListe(), bild:i => bild(i), pfahlbau:i => istPfahlbau(i), START, SP, ZE, pruefen, starten, neu, neueKarte, erreicht:() => erreicht(), personal:() => personal(),
     name:() => (S && S.siedlung && S.siedlung.name) || "", vorratSchutz:() => vorratSchutz(), sicht:() => [...sichtbar(erreicht())], nachbarn, abstand, laeuft:() => !!(S && S.siedlung && S.siedlung.aktiv && !S.siedlung.fertig), barren:() => (S.siedlung && S.siedlung.barren) || 0,
     barrenZahlen:n => { const z = S.siedlung; if (!z || (z.barren || 0) < n) return false; z.barren -= n; aufgabeStand = ""; return true; }, upg:UPG,
     schritt:dt => schritt(dt), istWinter:() => istWinter(), stufe:() => stufe(), feuerProS:() => feuerProS(), wildZeigen:(i, art) => { wild = {i, art, rest:WERTE.wildDa}; gezeichnet = ""; }, wild:() => wild, tun, feldTippen, aktuellerSchritt:() => schritte()[aktuellerSchritt()][0], fragen:FRAGEN, START, N};

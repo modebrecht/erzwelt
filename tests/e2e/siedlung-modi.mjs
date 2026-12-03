@@ -24,6 +24,15 @@ const dorf = await page.evaluate(() => { const z = S.siedlung, A = __erzweltSied
     bronze:__erzweltGeschichte.erreichbar('bronze'), eisen:__erzweltGeschichte.erreichbar('eisen'),
     verdirbt:z.nahrung > A.vorratSchutz()}; });
 assert.deepEqual(dorf, {epoche:2, start:2, leute:14, axt:2, huetten:2, schritt:'weg', pruef:true, meta:true, bronze:true, eisen:false, verdirbt:false});
+// Holzfäller bleibt nicht stecken: Reichweite 2, ohne Wald pflanzt er auf eine leere Lichtung daneben und fällt sie wieder
+const hf = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung, snap = JSON.stringify(z);
+  const i = +Object.keys(z.geb).find(k => z.geb[k] === 'holzfaeller');
+  const t = z.typ.split(''); for (let j = 0; j < A.N; j++) if (A.abstand(i, j) <= 3 && 'wd'.includes(t[j])) t[j] = 'l'; z.typ = t.join('');
+  z.nahrung = 200; z.wasser = 200; z.holz = 10; z.liste = []; const ort = A.pflanzOrt(i), g0 = z.gefaellt;
+  for (let k = 0; k < 120; k++) A.schritt(.5);
+  const r = {ohneZiel:A.holzfaellerZiel(i) === undefined || z.gefaellt > g0, ort:ort !== undefined, gefaellt:z.gefaellt > g0};
+  Object.assign(z, JSON.parse(snap)); A.schritt(.01); return r; });
+assert.deepEqual(hf, {ohneZiel:true, ort:true, gefaellt:true});
 assert.equal(await page.locator('.sd-geb-bild[data-bild="blockhaus"], .sd-geb-bild[data-bild="pfahlbau"]').count(), 2);
 assert.equal(await page.locator('.sd-metall').isVisible(), true);
 // Alte Spielstände (Karte 8 × 12) ziehen in die grosse Karte um: Gebäude bleiben am gleichen Ort
