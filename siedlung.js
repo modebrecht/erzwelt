@@ -1131,7 +1131,10 @@
   function kopfZeichnen(){
     const z = Z();
     const setze = (k, v) => { const el = ebene.querySelector(`[data-sd="${k}"]`); if (el.textContent !== v) el.textContent = v; };
-    setze("holz", zahl(z.holz) + "/" + holzPlatz()); setze("wasser", zahl(z.wasser)); setze("nahrung", zahl(z.nahrung)); setze("leute", z.leute + "/" + platz());
+    // Menge gross, Platz klein und blass («14/19» = 14 Leute, Platz für 19) – damit es nicht wie das Aufgabenziel aussieht
+    const setzePlatz = (k, n, kap) => { const el = ebene.querySelector(`[data-sd="${k}"]`), h = `${n}<small class="sd-kap">/${kap}</small>`; if (el.innerHTML !== h) el.innerHTML = h; };
+    setzePlatz("holz", zahl(z.holz), holzPlatz()); setze("wasser", zahl(z.wasser)); setze("nahrung", zahl(z.nahrung)); setzePlatz("leute", z.leute, platz());
+    ebene.querySelector(".sd-werte .sd-leute").title = t("leute-titel", {n:z.leute, platz:platz()});
     // Balken bis zur nächsten Person (grau, wenn das Wachsen stillsteht)
     const chip = ebene.querySelector(".sd-leute");
     let balken = chip.querySelector(".sd-wachs");
@@ -1226,7 +1229,7 @@
     const neuG = neuAktuell();
     const tippZeile = () => "";   // Tipps stehen zugeklappt unter der Aufgabe (siehe extra)
     const zielL = id === "wachsen4" ? WERTE.ziel4 : id === "wachsen3" ? WERTE.ziel3 : id === "wachsen2" ? WERTE.ziel2 : WERTE.ziel;
-    let text = id.startsWith("wachsen") ? t("schritt." + id, {ziel:zielL, platz:hausPlatz()}) + ` <b>${z.leute}/${zielL}</b>`
+    let text = id.startsWith("wachsen") ? t("schritt." + id, {ziel:zielL, platz:hausPlatz()}) + ` <b>${t("leute-ziel", {n:z.leute, ziel:zielL})}</b>`
       : id === "bronze" ? t("schritt.bronze") + ` <b>${Math.min(WERTE.bronzeZiel, Math.floor(z.bronzeGesamt))}/${WERTE.bronzeZiel}</b>` + (bronzeGrund() ? `<small class="sd-grund">${bronzeGrund()}</small>` : tippZeile())
       : id === "eisen" ? t("schritt.eisen") + ` <b>${Math.min(WERTE.eisenZiel, Math.floor(z.eisenGesamt || 0))}/${WERTE.eisenZiel}</b>` + (eisenGrund() ? `<small class="sd-grund">${eisenGrund()}</small>` : tippZeile())
       : id === "verkaufen" ? t("schritt.verkaufen", {n:WERTE.garnVerkauf}) + ` <b>${Math.min(WERTE.verkaufZiel, Math.floor(z.frankenGesamt || 0))}/${WERTE.verkaufZiel} Fr.</b>` + ((z.baumwolle || 0) < 1 && (z.garn || 0) < WERTE.garnVerkauf ? `<small class="sd-grund">${t("baumwolle-leer")}</small>` : "")
@@ -1244,10 +1247,10 @@
     const nrTitel = t("aufgabe", {nr:Math.min(nr + 1, liste.length), gesamt:liste.length});
     // Nummer unten rechts; ein unsichtbarer Platzhalter am Ende der letzten Zeile hält ihr den Platz frei
     // (in der Zeile mit «Fehlt / Neu / Tipp» steht sie als letztes Element ganz rechts)
-    const platzhalter = `<span class="sd-nr-platz" aria-hidden="true"></span>`, nrB = `<b class="sd-auf-nr" title="${nrTitel}">${nrText}</b>`;
+    const nrB = `<b class="sd-auf-nr" title="${nrTitel}">${nrText}</b>`;
     text = aufgabeKurz(text);
     const html = knopf ? `<p>${text}</p>${extra}<div class="sd-knopf-zeile">${knopf}${nrB.replace('class="sd-auf-nr"', 'class="sd-auf-nr sd-nr-zeile"')}</div>`
-      : extra ? `<p>${text}</p>${extra.replace(/<\/div>/, nrB.replace('class="sd-auf-nr"', 'class="sd-auf-nr sd-nr-zeile"') + "</div>")}` : `<p>${text}${platzhalter}</p>${nrB}`;
+      : extra ? `<p>${text}</p>${extra.replace(/<\/div>/, nrB.replace('class="sd-auf-nr"', 'class="sd-auf-nr sd-nr-zeile"') + "</div>")}` : `<p>${text} ${nrB}</p>`;   // Nummer fliesst wie ein Wort am Textende mit – überdeckt nie Text
     ebene.querySelector(".sd-aufgabe").innerHTML = `<div class="sd-auf">${html}</div>`;
     const ort = ebene.querySelector(".sd-ort");   // kurz in der Leiste («Haselberg · Jungsteinzeit»), ganz als Hinweis
     ort.innerHTML = `<b class="sd-dorfname">${dorf()}</b><span class="sd-ort-zeit">${epocheText().split(" · ")[0]}</span>`; ort.title = dorf() + " · " + epocheText();
@@ -1458,11 +1461,11 @@
   // Nur in den Verlauf (und das Test-Log), ohne Meldung auf dem Bildschirm
   function stillMelden(text, art = ""){
     meldeLog.push(text); if (meldeLog.length > 8) meldeLog.shift();
-    if (verlauf[0]?.text !== text){ verlauf.unshift({text, art, wann:performance.now()}); if (verlauf.length > 40) verlauf.pop(); verlaufZahl(); }
+    if (verlauf[0]?.text !== text){ verlauf.unshift({text, art, wann:performance.now()}); if (verlauf.length > 40) verlauf.pop(); verlaufNeu++; verlaufZahl(); }
   }
   function melden(text, art = ""){
     meldeLog.push(text); if (meldeLog.length > 8) meldeLog.shift();
-    if (verlauf[0]?.text !== text){ verlauf.unshift({text, art, wann:performance.now()}); if (verlauf.length > 40) verlauf.pop(); verlaufZahl(); }
+    if (verlauf[0]?.text !== text){ verlauf.unshift({text, art, wann:performance.now()}); if (verlauf.length > 40) verlauf.pop(); verlaufNeu++; verlaufZahl(); }
     const m = ebene.querySelector(".sd-meldung");
     const offen = !m.hidden && performance.now() - meldungSeit < meldeMin(m.textContent.length);
     if (!m.hidden && m.textContent === text) return;
@@ -1475,7 +1478,9 @@
     meldungUhr = setTimeout(meldungWeiter, Math.max(0, meldeMin(m.textContent.length) - (performance.now() - meldungSeit)));
   }
 
-  function verlaufZahl(){ const b = ebene?.querySelector(".sd-verlauf-zahl"); if (b) b.textContent = String(verlauf.length); }
+  // Zahl nur für ungelesene Einträge (seit dem letzten Öffnen); sonst nur das Symbol – keine «Pflicht»-Zahl
+  let verlaufNeu = 0;
+  function verlaufZahl(){ const b = ebene?.querySelector(".sd-verlauf-zahl"); if (!b) return; const neu = Math.min(verlaufNeu, 40); b.textContent = neu ? String(neu) : ""; b.hidden = !neu; }
   function verlaufZeigen(auf){
     const v = ebene.querySelector(".sd-verlauf");
     if (!auf){ v.hidden = true; return; }
@@ -1580,7 +1585,7 @@
     alles();
   }
   function tun(was, wert){
-    if (was === "verlauf" || was === "verlauf-zu"){ verlaufZeigen(was === "verlauf"); return; }
+    if (was === "verlauf" || was === "verlauf-zu"){ verlaufZeigen(was === "verlauf"); if (was === "verlauf"){ verlaufNeu = 0; verlaufZahl(); } return; }
     const z = Z();
     if (was === "abwaehlen"){ auswahl = -1; abbauFrage = -1; wunschBau = []; alles(); return; }
     if (was === "blase-zu"){ ebene.querySelector(".sd-blase").hidden = true; return; }
@@ -2109,7 +2114,7 @@
     if (["bronzezeit", "eisenzeit", "industrie"].includes(ab)) bronzezeitDorf();
     if (ab === "eisenzeit" || ab === "industrie") eisenzeitDorf();
     if (ab === "industrie") industrieDorf();
-    verlauf.length = 0; verlaufZahl(); if (ebene) verlaufZeigen(false);
+    verlauf.length = 0; verlaufNeu = 0; verlaufZahl(); if (ebene) verlaufZeigen(false);
     auswahl = -1; warnung = {}; gezeichnet = ""; panelStand = ""; aufgabeStand = ""; lebenStand = "";
     tempoSetzen(0); speichern();
     ebeneBauen(); nameZeigen();
@@ -2669,6 +2674,7 @@
     .sd-leute.freude{animation:sdFreude .9s ease-out}
     .sd-einzug{position:fixed;width:max-content;z-index:9001;display:flex;align-items:center;height:16px;padding:0 6px 1px;border-radius:7px;background:#e8f7ee;border:2px solid #2f9e5e;color:#1d5a30;font-weight:800;font-size:calc(11px*var(--fs,1)*var(--sk,1));line-height:1;box-shadow:0 3px 10px #0004;pointer-events:none;white-space:nowrap;opacity:0;transform:translateY(-4px);transition:opacity .25s,transform .25s}
     .sd-einzug.an{opacity:1;transform:none}
+    .sd-kap{font-size:.72em;opacity:.7;font-weight:800;margin-left:1px}
     .sd-reuse-marke circle{fill:#e8f7ee;stroke:#2f9e5e;stroke-width:2}
     .sd-reuse-marke text{font:900 9px system-ui,sans-serif;text-anchor:middle;fill:#1d5a30}
     .sd-reuse-marke.voll circle{fill:#2f9e5e;stroke:#fff}
@@ -2920,6 +2926,7 @@
     .sd-aufgabe .sd-tipp{display:block;margin-top:3px;color:#1f6b46;font-weight:800;font-size:calc(12.5px*var(--fs,1)*var(--sk,1))}
     /* Aufgabe: höchstens 5 Zeilen, sonst scrollen; Nummer klein unten rechts; Nebensachen als zugeklappte Knöpfe */
     .sd-aufgabe{max-height:calc(5 * 1.3 * 13.5px * var(--fs,1) * var(--sk,1) + 12px);overflow-y:auto}
+    #siedlung .sd-aufgabe p .sd-auf-nr{position:static;display:inline-grid;vertical-align:1px;margin-left:2px;white-space:nowrap}
     #siedlung .sd-aufgabe .sd-auf-nr{position:absolute;right:7px;bottom:5px;min-width:0;height:18px;padding:0 6px;border-radius:9px;font-size:calc(10.5px*var(--fs,1)*var(--sk,1));line-height:18px;opacity:.9}
     #siedlung .sd-aufgabe .sd-auf-nr.sd-nr-zeile{position:static;margin-left:auto;flex:0 0 auto}
     .sd-knopf-zeile{display:flex;align-items:center;gap:8px;margin-top:6px}

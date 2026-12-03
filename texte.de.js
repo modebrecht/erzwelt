@@ -2159,6 +2159,8 @@ const TEXTE_DE = Object.freeze({
   "siedlung.neue-leute": "Eine neue Familie zieht ins Dorf. Jetzt {leute} Leute.",
   "siedlung.zugezogen": "{name} ist nach {dorf} gezogen! 🎉",
   "siedlung.eingezogen": "{name} ist eingezogen",
+  "siedlung.leute-titel": "{n} Leute, Platz für {platz}",
+  "siedlung.leute-ziel": "{n} von {ziel}",
   "siedlung.eingeladen": "{name} kommt nach {dorf} – willkommen! 🎉",
   "siedlung.name-titel": "Wie heisst dein Dorf?",
   "siedlung.name-text": "Deine Leute haben am Waldrand in den Alpen ein Feuer gemacht. Hier wollen sie bleiben. Wähle einen Namen für das Dorf – oder erfinde einen eigenen.",

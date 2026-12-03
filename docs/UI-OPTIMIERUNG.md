@@ -14,11 +14,11 @@ Grundsatz: Karte zuerst. Infos auf Antippen statt Meldung. Kein «…». Kosten/
 
 ## B. Verständlichkeit
 
-- [ ] **6. Leute-Zähler eindeutig.** «14/19» = Leute / Platz, die Aufgabe will aber «43». Zwei verschiedene Zahlen mit Schrägstrich verwirren. Vorschlag: Zähler «14» + kleine Platz-Anzeige «von 19», Ziel nur in der Aufgabe.
+- [x] **6. Leute-Zähler eindeutig.** (Platz klein und blass «14/19», Aufgabe «20 von 43») «14/19» = Leute / Platz, die Aufgabe will aber «43». Zwei verschiedene Zahlen mit Schrägstrich verwirren. Vorschlag: Zähler «14» + kleine Platz-Anzeige «von 19», Ziel nur in der Aufgabe.
 - [ ] **7. Metall-Symbole unterscheidbar.** Kupfer, Zinn, Bronze sind fast gleiche Barren in drei Farben. Eigene Formen (Kupfer: Platte, Zinn: Stange, Bronze: Glocke/Beil) oder Anfangsbuchstabe im Symbol.
-- [ ] **8. Verlauf-Knopf.** «⟲ 40» zählt alle Meldungen – wirkt wie eine Pflicht. Zahl nur für ungelesene, sonst nur Symbol.
+- [x] **8. Verlauf-Knopf.** (Zahl nur für Neues seit dem letzten Öffnen) «⟲ 40» zählt alle Meldungen – wirkt wie eine Pflicht. Zahl nur für ungelesene, sonst nur Symbol.
 - [ ] **9. Abbauen.** «Wirklich abbauen?» per zweitem Tippen ist leicht zu übersehen. Besser: gedrückt halten (Füll-Ring), dann kein Nachfragen.
-- [ ] **10. Aufgabennummer «1/10».** Steht über dem Textende und überdeckt bei langen Zeilen Wörter. In die Kopfzeile der Karte oder als kleiner Ring links.
+- [x] **10. Aufgabennummer «1/10».** (fliesst als Wort am Textende mit) Steht über dem Textende und überdeckt bei langen Zeilen Wörter. In die Kopfzeile der Karte oder als kleiner Ring links.
 
 ## C. Bedienung
 
