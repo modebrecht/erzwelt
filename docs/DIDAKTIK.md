@@ -13,7 +13,7 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - [ ] Hauptspiel: Sinn und Fakten
 - [ ] Hauptspiel: KI-Sprache, Sek-B-Niveau
 - [x] Texte aus dem Code in die Textdatei (Build-Sperre in scripts/build-standalone.mjs)
-- [x] Laufzeit-Ersetzungen aufgelöst (3.12.2026): Die kurzen Fassungen stehen direkt in den Vorlagen in texte.de.js. kurztexte.js fasst nur noch die Markt-Tabelle zusammen, sek-b-klarheit.js setzt nur noch den Engpass-Tipp im Fabrik-Blatt ein. 47 tote Schlüssel gelöscht. Dabei gefunden: 5 Ersetzungen griffen nicht mehr, weil der Ausgangstext schon geändert war.
+- [x] Laufzeit-Ersetzungen aufgelöst (3.12.2026): Die kurzen Fassungen stehen direkt in den Vorlagen in texte.de.js. kurztexte.js fasst nur noch die Markt-Tabelle zusammen, sek-b-klarheit.js setzt nur noch den Engpass-Tipp im Fabrik-Blatt ein. 48 tote Schlüssel gelöscht. Dabei gefunden: 5 Ersetzungen griffen nicht mehr, weil der Ausgangstext schon geändert war.
 
 ## C. UI
 - [ ] Siedlung hochkant/quer (Stand: UI-OPTIMIERUNG.md, Punkte 5–13 offen)
