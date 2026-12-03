@@ -1796,6 +1796,7 @@ const TEXTE_DE = Object.freeze({
       <div class="ort" style="margin-top:7px">Rezept: Material pro Stück</div>
       <div class="stueck">{p5}</div>
       <div class="notiz">{p6}</div>
+      {expedition}
       <button class="cta gruen" data-tun="fab-bau" data-p="{p7}" data-l="{p8}" {p9}>
         {p10}{p11}</button></div>`,
   "kern.rohstoffquelle-2": "Rohstoffquelle ",
@@ -2601,6 +2602,8 @@ const TEXTE_DE = Object.freeze({
   "nebel.hint-unterwegs-titel": "Schiff unterwegs",
   "nebel.hint-unterwegs": "Dein Schiff kommt in {tage} Tagen in {region} an. Dann siehst du dort neue Rohstoffquellen.",
   "nebel.katalog": "Braucht eine Expedition: {liste}",
+  "nebel.katalog-knopf": "{region} erkunden",
+  "nebel.katalog-unterwegs": "Dein Schiff ist unterwegs nach {region}, noch {tage} Tage.",
   "nebel.oder": " oder ",
   "nebel.mission-art": "Gegenwart · Start in Europa",
   "nebel.mission-titel": "Europa hat wenig eigene Rohstoffe",

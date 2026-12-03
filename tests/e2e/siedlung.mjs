@@ -457,6 +457,7 @@ const hinweis = await page.evaluate(() => { S.tutorial = TUTORIAL.length;
 assert.match(hinweis[0], /Expedition nötig: Seltene Erden/);
 await page.evaluate(() => { S.fabriken = []; blattFuellen('fab', 'portugal'); document.getElementById('blatt').classList.add('auf'); });
 assert.match(await page.locator('#blattinhalt .nb-braucht').first().innerText(), /Braucht eine Expedition/);
+assert.ok(await page.locator('#blattinhalt .nb-braucht [data-nb-expedition]').count() >= 1, 'Katalog: Knopf zur Expedition schon vor dem Bauen');
 await page.evaluate(() => blattZu());
 
 // «+CHF» über der Fabrik beim Verkauf

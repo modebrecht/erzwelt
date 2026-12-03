@@ -386,19 +386,26 @@
     e.stopPropagation(); e.preventDefault();
     regionZeigen(hinweisRegion);
   }, true);
-  function katalogMarkieren(){
-    if (!aktiv()) return;
-    for (const b of document.querySelectorAll('#blattinhalt [data-tun="fab-bau"][data-p]')){
-      const karte = b.closest(".karte");
-      if (!karte || karte.querySelector(".nb-braucht")) continue;
-      const fe = fehlend(b.dataset.p);
-      if (!fe.length) continue;
-      const liste = fe.map(x => `${MATERIAL[x.k]?.name || x.k} (${regionenText(x.regionen)})`).join(", ");
-      b.insertAdjacentHTML("beforebegin", `<p class="nb-braucht">${t("katalog", {liste})}</p>`);
-    }
-  }
-  /* Nach jedem Füllen eines Blatts (module/blatt.js) */
-  (window.__erzweltBlattTeile ||= {}).katalog = katalogMarkieren;
+  /* Fabrik-Katalog (module/blatt.js → fester Platz {expedition}): Produkt mit Rohstoff aus unerkundetem Gebiet.
+     Hinweis und Knopf zur Expedition schon vor dem Bauen, damit niemand eine Fabrik ohne Rohstoff kauft. */
+  (window.__erzweltBlattTeile ||= {}).expedition = function(p){
+    if (!aktiv()) return "";
+    const fe = fehlend(p);
+    if (!fe.length) return "";
+    const liste = fe.map(x => `${MATERIAL[x.k]?.name || x.k} (${regionenText(x.regionen)})`).join(", ");
+    const ziel = fe[0].regionen.find(n => !offenRegion(n)) || fe[0].regionen[0], u = S.nebel.unterwegs;
+    const weiter = u && fe.every(x => x.regionen.includes(u.region))
+      ? `<span>${t("katalog-unterwegs", {region:t("region." + u.region), tage:u.rest})}</span>`
+      : `<button type="button" class="nb-katalog-knopf" data-nb-expedition="${ziel}">${t("katalog-knopf", {region:t("region." + ziel)})}</button>`;
+    return `<div class="nb-braucht"><p>${t("katalog", {liste})}</p>${weiter}</div>`;
+  };
+  document.addEventListener("click", e => {
+    const b = e.target.closest?.("[data-nb-expedition]");
+    if (!b || !aktiv()) return;
+    e.preventDefault(); e.stopPropagation();
+    if (typeof blattZu === "function") blattZu();
+    karteAuf(); regionZeigen(b.dataset.nbExpedition); fragen(b.dataset.nbExpedition);
+  }, true);
 
   /* ---------- Spielstand prüfen ---------- */
   function pruefen(x){
@@ -436,7 +443,9 @@
     .expedition-karte small{display:block;font-weight:800;color:#7a6a55;font-size:var(--f0,12px)}
     .expedition-karte b{display:block;font-family:"Baloo 2",sans-serif;font-size:var(--f2,16px);line-height:1.2}
     .expedition-karte p{margin:3px 0 0;font-weight:600;font-size:var(--f1,14px);line-height:1.4}
-    .nb-braucht{margin:6px 0 0;padding:6px 9px;border-radius:10px;background:#fff2c9;color:#6b4a0a;font-weight:800;font-size:var(--f0,12.5px)}
+    .nb-braucht{margin:8px 0;padding:8px 10px;border-radius:12px;background:#fff2c9;color:#6b4a0a;font-weight:800;font-size:var(--f0,12.5px);display:grid;gap:6px}
+    .nb-braucht p{margin:0}
+    .nb-katalog-knopf{justify-self:start;min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid #f5b73d;background:#0b3648;color:#fff;font:inherit;font-weight:800;cursor:pointer}
     .nb-schiff{position:absolute;z-index:7;width:44px;height:26px;margin:-13px 0 0 -22px;transform:scale(var(--nb-s,1));transition-property:left,top;transition-timing-function:linear;pointer-events:none;filter:drop-shadow(0 2px 3px #0007)}
     .nb-schiff svg{display:block;width:100%;height:100%;animation:nbSchaukeln 1.6s ease-in-out infinite}
     .nb-schiff.links svg{scale:-1 1}

@@ -17,7 +17,7 @@
      ordnen            blatt-ordnung.js      Reihenfolge der Karten, Änderungs-Chips
      szeneRaff, szeneFabrik   transformation-animations.js   Raffinerie und Fabrik als Prozess-Szene
      gebaeudeBild      karten-gebaeude.js    Bild des Orts neben dem Titel
-     katalog           nebel.js              Produkte mit fehlendem Rohstoff markieren
+     expedition        nebel.js              Produkt mit Rohstoff aus unerkundetem Gebiet: Hinweis + Knopf
    ============================================================ */
 (function(){
   const T = window.__erzweltBlattTeile;
@@ -29,7 +29,7 @@
     sperre:S.minen[id] ? null : T.kaufSperre?.("mine", id)});
   blattRaff = id => kern.raff(id, {geb:T.gebaeudeBild?.("raff", id),
     sperre:S.raff[id] ? null : T.kaufSperre?.("raff", id)});
-  blattFab = land => kern.fab(land, {geb:T.gebaeudeBild?.("fab", land),
+  blattFab = land => kern.fab(land, {geb:T.gebaeudeBild?.("fab", land), expedition:p => T.expedition?.(p),
     sperre:S.fabriken.some(f => f.land === land) ? null : T.kaufSperre?.("fab", land)});
 
   /* Raffinerie-Szene: in der Einführung mit dem Start-Rohstoff (früher sek-b-klarheit.js, heute fest im Modul) */
@@ -51,7 +51,6 @@
       T.kaufPause(art, id);
     }
     T.ordnen(art, id);
-    T.katalog?.();
     return out;
   };
   blattZu = function(){
