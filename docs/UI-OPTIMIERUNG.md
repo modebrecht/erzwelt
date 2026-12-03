@@ -1,0 +1,38 @@
+# UI-Optimierung Siedlung (und danach Hauptspiel)
+
+Start mit einem Satz: «Arbeite docs/UI-OPTIMIERUNG.md ab, Punkt X.»
+Grundsatz: Karte zuerst. Infos auf Antippen statt Meldung. Kein «…». Kosten/Ertrag nur als Abzeichen (siehe docs/EINHEITLICH.md).
+
+## A. Grösster Gewinn (zuerst)
+
+- [ ] **1. Meldungen ausdünnen.** «Ortwin ist nach Eibenau gezogen! 🎉» kommt bei jeder Person. Ersetzen durch kurzes Aufleuchten am Leute-Zähler (+1) – Namen nur im Verlauf. Gleiches für «Brunnen gebaut.», «Verbessert: …!»: Bau-Animation reicht. Meldungen nur noch für echte Ereignisse (neue Epoche, neues Gebäude frei, Kapitel).
+- [ ] **2. Bauliste kompakter.** Karten zeigen Bild, Name, 2–3 Zeilen «wozu», Preis. Hochkant passen nur 3½ Karten. Ziel: «wozu» höchstens eine Zeile (kurze Texte), Karten schmaler, mindestens 4 sichtbar. «Neu» als Punkt statt Schild.
+- [ ] **3. Gebäude-Karte noch kürzer.** Info-Satz («Gibt Wasser. Braucht 1 Person. …») ist für Wiederkehrer Ballast. Nach dem ersten Öffnen eines Gebäudetyps nur noch Titel + Ertrag + Verbesserung, Info hinter «Mehr».
+- [ ] **4. Feuer-/Dorf-Karte.** Überblick, Familie einladen, Dorfname ändern, Verbrauchszeile – zu lang. «Dorfname ändern» in die Einstellungen, Verbrauch als ein Abzeichen im Titel.
+- [ ] **5. Querformat (Schul-PC).** Linke Spalte hat unter der Aufgabe viel leeren Platz, die Karte ist rechts eingeklemmt. Panel und Blase in die linke Spalte, Karte breiter.
+
+## B. Verständlichkeit
+
+- [ ] **6. Leute-Zähler eindeutig.** «14/19» = Leute / Platz, die Aufgabe will aber «43». Zwei verschiedene Zahlen mit Schrägstrich verwirren. Vorschlag: Zähler «14» + kleine Platz-Anzeige «von 19», Ziel nur in der Aufgabe.
+- [ ] **7. Metall-Symbole unterscheidbar.** Kupfer, Zinn, Bronze sind fast gleiche Barren in drei Farben. Eigene Formen (Kupfer: Platte, Zinn: Stange, Bronze: Glocke/Beil) oder Anfangsbuchstabe im Symbol.
+- [ ] **8. Verlauf-Knopf.** «⟲ 40» zählt alle Meldungen – wirkt wie eine Pflicht. Zahl nur für ungelesene, sonst nur Symbol.
+- [ ] **9. Abbauen.** «Wirklich abbauen?» per zweitem Tippen ist leicht zu übersehen. Besser: gedrückt halten (Füll-Ring), dann kein Nachfragen.
+- [ ] **10. Aufgabennummer «1/10».** Steht über dem Textende und überdeckt bei langen Zeilen Wörter. In die Kopfzeile der Karte oder als kleiner Ring links.
+
+## C. Bedienung
+
+- [ ] **11. Tippflächen.** Zähler oben 34 px hoch, Knöpfe in der Leiste 36 px – unter den empfohlenen 44 px. Höhe lassen, aber Tippfläche unsichtbar vergrössern.
+- [ ] **12. Panel schliessen.** Nur «×». Zusätzlich: Antippen der leeren Karte oder nach unten wischen schliesst.
+- [ ] **13. Fäll-Ring in 3D.** Ring mit Beil sitzt manchmal am Bildrand halb ausserhalb (Screenshot Holzfäller). Am Rand nach innen ziehen.
+
+## D. Hauptspiel / Firma (nach der Siedlung)
+
+- [ ] **14.** CHF als Abzeichen statt Text in Knöpfen (Liste in docs/EINHEITLICH.md).
+- [ ] **15.** Engpass-Marken wie in der Siedlung (Geld knapp, Lager voll, Lieferung steckt).
+- [ ] **16.** Sprache: KI-Stil raus (205 Texte mit « – », viele «!»), Regeln in docs/EINHEITLICH.md.
+
+## Prüfen nach jedem Punkt
+
+- Screenshot hochkant 412×915 und 360×780, quer 1280×600
+- `node scripts/build-standalone.mjs` (Build-Sperre gegen «…»)
+- `tests/e2e/siedlung.mjs`, `siedlung-modi.mjs`, `dorf-3d.mjs`
