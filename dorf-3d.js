@@ -2228,7 +2228,9 @@
       // Reuse vor dem Haus am Wasser: Weidenkorb an einem Pfahl, halb im Wasser; mit Fisch, sobald etwas drin ist (voll: Fische schauen heraus)
       const reuseArt = art.match(/\+reuse(\d)/);
       if (reuseArt){
-        const wj = A().nachbarn(i).filter(j => s.typ[j] === "b").sort((x, y) => pos(y).z - pos(x).z)[0];
+        // Wasserseite, die auf dem Bildschirm am weitesten unten liegt (vor dem Haus, nicht dahinter)
+        const unten = j => { const q = pos(j); return new THREE.Vector3(q.x, hoehe[j], q.z).project(kamera).y; };
+        const wj = A().nachbarn(i).filter(j => s.typ[j] === "b").sort((x, y) => unten(x) - unten(y))[0];
         if (wj !== undefined){
           const q = pos(wj), dx = q.x - p.x, dz = q.z - p.z, l = Math.hypot(dx, dz) || 1, f = new THREE.Group(), stufe = +reuseArt[1];
           // Geflochten statt geschlossen: 8 Weidenruten von der weiten Öffnung (x=+.15) zur Spitze (x=−.15), dazu 3 Ringe – man sieht hindurch
@@ -2242,8 +2244,17 @@
             const ring = new THREE.Mesh(new THREE.TorusGeometry(r, .007, 4, 12), mat.stamm); ring.rotation.y = Math.PI / 2; ring.position.x = x; f.add(ring);
           }
           const pfahl = zyl(.012, .014, .42, 5, mat.stamm); pfahl.position.set(.16, .1, 0); f.add(pfahl);
-          for (let k = 0; k < stufe; k++){ const fi = new THREE.Mesh(new THREE.SphereGeometry(.028, 6, 4), mat.fisch); fi.scale.set(2.2, .55, .7); fi.position.set(-.06 - k * .07, .02 + k * .03, (k - .5) * .03); fi.rotation.z = .3; f.add(fi); }
-          f.scale.setScalar(1.4); f.position.set(dx / l * .98, -.04, dz / l * .98); f.rotation.y = Math.atan2(dx, dz) + Math.PI / 2;   // Wasserspiegel .08 unter dem Ufer
+          // Füllstand: 0 / 2 / 4 Fische in der Reuse
+          for (let k = 0; k < [0, 2, 4][stufe]; k++){ const fi = new THREE.Mesh(new THREE.SphereGeometry(.026, 6, 4), mat.fisch); fi.scale.set(2.2, .55, .7);
+            fi.position.set(.06 - k * .05, -.01 + (k % 2) * .025, ((k % 3) - 1) * .025); fi.rotation.z = (k % 2 ? -.2 : .25); f.add(fi); }
+          // Voll: neben der Reuse springt ab und zu ein Fisch aus dem Wasser (Spritzring beim Eintauchen)
+          if (stufe === 2){
+            const sp = new THREE.Mesh(new THREE.SphereGeometry(.038, 6, 4), mat.fisch); sp.scale.set(2.2, .6, .7); sp.visible = false; f.add(sp);
+            const ringMat = mat.gischt.clone(), ring = new THREE.Mesh(new THREE.TorusGeometry(.05, .008, 4, 16), ringMat); ring.rotation.x = Math.PI / 2; ring.visible = false; f.add(ring);
+            f.userData.sprung = {sp, ring, ringMat};
+          }
+          // Etwas draussen im Wasser (Wasserspiegel .08 unter dem Ufer), quer zur Uferlinie
+          f.scale.setScalar(1.4); f.position.set(dx / l * 1.2, -.04, dz / l * 1.2); f.rotation.y = Math.atan2(dx, dz) + Math.PI / 2;
           f.userData.y = f.position.y; obj.add(f); obj.userData.reuse = f;
         }
       }
@@ -2818,7 +2829,16 @@
       for (const sp of rauch){ const u = sp.userData; u.t = (u.t + dt * .25) % 1; sp.position.set(u.x + Math.sin(u.t * 4) * .08 + u.t * .25, u.y + u.t * 1.1, u.z); sp.scale.setScalar(.18 + u.t * .45); sp.material.opacity = .55 * (1 - u.t); }
       for (const w of wolkenGruppe.children){ if (w.isSprite && !w.userData.weg) w.position.x = w.userData.x + Math.sin(t * .15 + w.userData.phase) * .25; }
       for (const e of gebaut.values()){ if (e.obj.userData.wild) e.obj.userData.wild.position.y = Math.abs(Math.sin(t * 4)) * .05;
-        const re = e.obj.userData.reuse; if (re && !ruhig()) re.position.y = re.userData.y + Math.sin(t * 1.3 + e.obj.userData.i) * .008;   // Reuse wippt im Wasser
+        const re = e.obj.userData.reuse; if (re && !ruhig()){ re.position.y = re.userData.y + Math.sin(t * 1.3 + e.obj.userData.i) * .008;   // Reuse wippt im Wasser
+          const sj = re.userData.sprung;
+          if (sj){   // alle 3 s: Sprung (0–0,25), dann Spritzring (0,25–0,5); Wasserspiegel lokal bei y ≈ −0,03, seitlich der Reuse (z = .2)
+            const ph = ((t + e.obj.userData.i * .7) % 3) / 3, w = -.03;
+            sj.sp.visible = ph < .25;
+            if (sj.sp.visible){ const k = ph / .25; sj.sp.position.set(-.08 + k * .16, w + Math.sin(Math.PI * k) * .28, .2); sj.sp.rotation.z = (.5 - k) * 2.2; }
+            sj.ring.visible = ph >= .25 && ph < .5;
+            if (sj.ring.visible){ const k = (ph - .25) / .25; sj.ring.position.set(.08, w + .005, .2); sj.ring.scale.setScalar(.4 + k * 1.4); sj.ringMat.opacity = .7 * (1 - k); }
+          }
+        }
         const rad = e.obj.children[0]?.userData.rad; if (rad && (!istWinter || e.obj.children[0].userData.dampf)) rad.rotation.z -= dt * 1.4; }   // Wasserrad dreht (im Winter eingefroren), Schwungrad der Dampfmaschine immer
       mat.gischt.opacity = .38 + Math.sin(t * 1.6) * .14;
       voegel.position.x += dt * 1.2; if (voegel.position.x > 16) voegel.position.x = -16;
@@ -2888,6 +2908,9 @@
   document.head.append(stil);
 
   window.__erzweltDorf3d = {neu:() => { schmutzig = true; },
+    // Test: Reusen mit Bildschirm-Position (CSS-Pixel) und Sprung-Zustand
+    reusen:() => [...gebaut.values()].filter(e => e.obj.userData.reuse).map(e => { const re = e.obj.userData.reuse, v = new THREE.Vector3(), r = renderer.domElement.getBoundingClientRect();
+      re.getWorldPosition(v); v.project(kamera); return {i:e.obj.userData.i, art:e.art, x:Math.round(r.left + (v.x + 1) / 2 * r.width), y:Math.round(r.top + (1 - v.y) / 2 * r.height), sprung:!!re.userData.sprung}; }),
     // Entwicklung: ein Gebäude allein auf einem Feld rendern (Bild-URL) – für die Modell-Galerie
     galerie:(art, groesse = 480, winkel = 0) => {
       if (art.startsWith("karte:")) return karteBild(art.slice(6), groesse);
