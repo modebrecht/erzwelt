@@ -115,6 +115,22 @@ function assertKeineDeutschenWoerter(source, filename) {
 }
 /* Kein nachträgliches Umbauen von fertigem HTML mit Mustern (bricht, sobald sich eine
    Vorlage ändert). Stattdessen: Platz in der Vorlage ({name}) und den Inhalt als Teil liefern. */
+// Jeder Textschlüssel, den der Code verwendet, muss in texte.de.js stehen (sonst «Text fehlt» erst im Spiel).
+// Geprüft werden feste Schlüssel: textVon/textMuster/textWoerter("…") und t("…") in Dateien mit
+// «const t = (k, w) => textVon("bereich." + k …». Zusammengesetzte Schlüssel («"start-" + art») prüft das nicht.
+const textKontext = { };
+vm.runInNewContext(texte + "\n;globalThis.__schluessel = Object.keys(TEXTE_DE);", textKontext);
+const textSchluessel = new Set(textKontext.__schluessel);
+const fehlendeTexte = [];
+function assertTexteVorhanden(source, filename) {
+  const code = source.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, " ")).replace(/(^|[^:"'`\\])\/\/[^\n]*/g, "$1");
+  const zeile = i => code.slice(0, i).split("\n").length;
+  for (const m of code.matchAll(/\b(?:textVon|textMuster|textWoerter)\(\s*"([^"]+)"\s*(?=[,)])/g))
+    if (!textSchluessel.has(m[1])) fehlendeTexte.push(`${filename}:${zeile(m.index)}: ${m[1]}`);
+  const bereich = code.match(/const t = \(k, w\) => textVon\("([a-z0-9-]+)\." \+ k/);
+  if (bereich) for (const m of code.matchAll(/(?<![\w.$])t\(\s*"([^"]+)"\s*(?=[,)])/g))
+    if (!textSchluessel.has(bereich[1] + "." + m[1])) fehlendeTexte.push(`${filename}:${zeile(m.index)}: ${bereich[1]}.${m[1]}`);
+}
 function assertKeinHtmlUmbau(source, filename) {
   if (filename.startsWith("vendor/") || TEXT_DATEN.has(filename)) return;
   const code = source.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, " ")).replace(/(^|[^:"'`\\])\/\/[^\n]*/g, "$1");
@@ -126,6 +142,7 @@ function assertKeinHtmlUmbau(source, filename) {
 for (const script of coreScripts) if (!script[0].includes("data-erzwelt-texte")) {
   assertKeineTexteImCode(script[1], "erzwelt-core.html");
   assertKeineDeutschenWoerter(script[1], "erzwelt-core.html");
+  assertTexteVorhanden(script[1], "erzwelt-core.html");
 }
 
 const blocks = [];
@@ -139,6 +156,7 @@ for (const { group, file } of entries) {
   assertKeineTexteImCode(source, file);
   assertKeineDeutschenWoerter(source, file);
   assertKeinHtmlUmbau(source, file);
+  assertTexteVorhanden(source, file);
 
   // Each source remains its own classic-script execution unit. This preserves
   // the existing patch order and avoids changing global declaration semantics.
@@ -148,6 +166,7 @@ for (const { group, file } of entries) {
     `<script data-erzwelt-patch="${file}" data-erzwelt-group="${group}">\n${safeSource}\n<\/script>\n`
   );
 }
+if (fehlendeTexte.length) throw new Error(`${fehlendeTexte.length} Textschlüssel fehlen in texte.de.js:\n` + fehlendeTexte.join("\n"));
 if (texteImCode.length) throw new Error(`${texteImCode.length} sichtbare Texte im Code – nach texte.de.js verschieben (python3 scripts/texte_migration.py <datei>):\n` + texteImCode.join("\n"));
 
 const banner = [

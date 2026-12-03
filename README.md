@@ -57,6 +57,7 @@ Der Builder prüft dabei automatisch:
 - sichere Einbettung von `</script>`;
 - kein `text-overflow:ellipsis` / `line-clamp` (Texte brechen um statt mit «…» abgeschnitten zu werden);
 - keine sichtbaren deutschen Sätze im Code: alle Texte in `texte.de.js` (`textVon`), sonst `python3 scripts/texte_migration.py <datei>`;
+- jeder feste Textschlüssel im Code (`textVon("…")`, `textMuster`, `textWoerter`, `t("…")` mit Bereich) steht in `texte.de.js` – sonst bricht der Build mit Datei und Zeile ab statt erst im Spiel mit «Text fehlt»;
 - keine Abhängigkeit vom alten Runtime-Loader;
 - keine lokalen externen JavaScript-Dateien in der Standalone-Ausgabe;
 - dass die geschriebene Datei dem erzeugten Inhalt entspricht.
@@ -437,7 +438,8 @@ Regeln, die der Build prüft (`scripts/build-standalone.mjs`):
   «Platzhalter» markiert und werden von genau einer Datei gefüllt;
 - kein nachträgliches Umbauen von fertigem HTML mit Mustern: Platz in der Vorlage (`{name}`)
   anlegen und den Inhalt als Teil liefern;
-- deutsche Texte nur in `texte.de.js`.
+- deutsche Texte nur in `texte.de.js`;
+- jeder verwendete Textschlüssel existiert in `texte.de.js` (zusammengesetzte wie `"start-" + art` prüft er nicht).
 
 Prüfung bei Umbauten: `tests/vergleich/vorher-nachher.mjs` nimmt 66 Spielsituationen
 (Karte, alle Reiter und Blätter in und nach der Einführung, alle Wissensfelder, Regeln,
