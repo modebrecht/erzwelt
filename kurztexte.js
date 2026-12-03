@@ -7,23 +7,23 @@
   /* Teiltext → kürzere Fassung. Leere Fassung = Element weglassen. */
   const KUERZER = [
     // Wissen
-    [textVon("kurztexte.das-spiel-pausiert-hier"), "Die Zeit steht, solange du hier liest."],
+    [textVon("kurztexte.das-spiel-pausiert-hier"), textVon("kurztexte.die-zeit-steht-solange")],
     [textVon("kurztexte.wissen-ist-frei-zugaenglich"), textVon("kurztexte.wissen-kurz")],
     // Markt
-    [textVon("kurztexte.einmal-pro-tag-kannst"), "Selbst verkaufen: einmal pro Tag. Das Verkaufsteam verkauft jeden Tag."],
-    [textVon("kurztexte.einmal-pro-tag-kannst-2"), "Selbst verkaufen: einmal pro Tag. Das Verkaufsteam verkauft jeden Tag."],
+    [textVon("kurztexte.einmal-pro-tag-kannst"), textVon("kurztexte.selbst-verkaufen-einmal-pro")],
+    [textVon("kurztexte.einmal-pro-tag-kannst-2"), textVon("kurztexte.selbst-verkaufen-einmal-pro")],
     [textVon("kurztexte.produzierst-du-deutlich-mehr"), textVon("kurztexte.mehr-produziert-als-gekauft")],
     // Team
-    [textVon("kurztexte.nicht-eingeteilte-leute-kosten"), "Leute ohne Aufgabe kosten trotzdem CHF 200 pro Monat."],
+    [textVon("kurztexte.nicht-eingeteilte-leute-kosten"), textVon("kurztexte.leute-ohne-aufgabe-kosten")],
     // Ziel
     [textVon("kurztexte.tage-kommt-eine-abrechnung"), textVon("kurztexte.tage-abrechnung-danach-geht")],
     [textVon("kurztexte.ein-niedriger-ruf-senkt"), textVon("kurztexte.tiefer-ruf-weniger-nachfrage")],
-    ["Noch keine Verbesserung finanziert. Im Reiter Wissen siehst du, welche Voraussetzungen noch fehlen.", textVon("kurztexte.noch-keine-im-reiter")],
+    [textVon("kurztexte.noch-keine-verbesserung-finanziert"), textVon("kurztexte.noch-keine-im-reiter")],
     // Blatt Rohstoffquelle
     [textVon("kurztexte.jede-stufe-bringt-und"), textVon("kurztexte.jede-stufe-jede-stufe")],
     [textVon("kurztexte.sicherheitsmassnahmen-senken-das-unfallrisiko"), textVon("kurztexte.senkt-das-unfallrisiko-der")],
-    ["Lohn beeinflusst die Zufriedenheit.", ""],
-    ["Sicherheitsmassnahmen beeinflussen das Unfallrisiko.", ""]
+    [textVon("kurztexte.lohn-beeinflusst-die-zufriedenheit"), ""],
+    [textVon("kurztexte.sicherheitsmassnahmen-beeinflussen-das-unfallrisiko"), ""]
   ];
 
   function kuerzen(root){
@@ -45,7 +45,7 @@
 
   /* Markt: Rohstoffe ohne eigene Quelle in einer Zeile zusammenfassen */
   function rohstoffTabelle(root){
-    const karte = [...(root?.querySelectorAll(".karte") || [])].find(k => ["Deine Rohstoffquellen", "Lager und Rohstoffquellen"].includes(k.querySelector("h3")?.textContent.trim()));
+    const karte = [...(root?.querySelectorAll(".karte") || [])].find(k => [textVon("kurztexte.deine-rohstoffquellen"), textVon("kurztexte.lager-und-rohstoffquellen")].includes(k.querySelector("h3")?.textContent.trim()));
     const tabelle = karte?.querySelector("table");
     if (!tabelle || tabelle.dataset.kurz) return;
     let ohne = 0;

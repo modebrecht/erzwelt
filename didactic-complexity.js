@@ -15,12 +15,12 @@
   for(const r of RAFF_ORTE){ if(raffInfo[r.id]) r.info=raffInfo[r.id]; }
 
   const produktInfo={
-    kabel:"Ein Ladekabel braucht mehrere Materialien. Kupfer leitet den Strom.",
+    kabel:textVon("didacticcomple.ein-ladekabel-braucht-mehrere"),
     phone:textVon("didacticcomple.ein-smartphone-braucht-viele"),
     board:textVon("didacticcomple.eine-leiterplatte-verbindet-elektronische"),
-    konsole:"Eine Spielkonsole braucht unter anderem Kupfer, Silizium und Magnete.",
+    konsole:textVon("didacticcomple.eine-spielkonsole-braucht-unter"),
     tv:textVon("didacticcomple.displays-brauchen-verschiedene-materialien"),
-    akku:"Ein E-Bike-Akku braucht unter anderem Lithium, Nickel, Kobalt, Kupfer und Aluminium."
+    akku:textVon("didacticcomple.ein-bike-akku-braucht")
   };
   for(const [id,text] of Object.entries(produktInfo)){ if(PRODUKT[id]) PRODUKT[id].info=text; }
 

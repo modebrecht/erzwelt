@@ -11,7 +11,7 @@
   if (!ctx || typeof Path2D === "undefined") return;
 
   // Ländernamen der Karte, wo sie vom Spielnamen abweichen
-  const KARTENNAME = { china:"Volksrepublik China" };
+  const KARTENNAME = { china:textVon("pinsimland.volksrepublik-china") };
   const formen = new Map();
   for (const [name, l, o, r, u, d] of KARTENINFO_DATEN.laender){
     if (!formen.has(name)) formen.set(name, []);

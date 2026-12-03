@@ -24,12 +24,12 @@ function produktentdeckungenInitialisieren(){
 }
 
 const produktEntdeckungsText = {
-  motor:"Beim E-Bike wandelt der Motor Strom aus dem Akku in Bewegung um.",
-  phone:"Im Smartphone arbeiten Bildschirm, Akku und winzige Schaltkreise zusammen.",
-  board:"Das Mainboard verbindet die elektronischen Bauteile miteinander.",
+  motor:textVon("produktentdeck.beim-bike-wandelt-der"),
+  phone:textVon("produktentdeck.im-smartphone-arbeiten-bildschirm"),
+  board:textVon("produktentdeck.das-mainboard-verbindet-die"),
   konsole:textVon("produktentdeck.chips-berechnen-das-spielbild"),
   tv:textVon("produktentdeck.der-bildschirm-nutzt-sehr"),
-  akku:"Der Akku speichert Energie und versorgt den E-Bike-Motor mit Strom."
+  akku:textVon("produktentdeck.der-akku-speichert-energie")
 };
 
 function entdeckungsRezept(rezept){

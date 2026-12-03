@@ -83,15 +83,15 @@ ikonLohn = function(stufe, aktiv){
 const leuteSeg = WISSEN.find(s => s.id === "leute");
 if (leuteSeg){
   leuteSeg.titel = textVon("didacticmodel.menschen-loehne-sicherheit");
-  leuteSeg.kurz = "Lohn und Sicherheit sind zwei verschiedene Entscheidungen.";
+  leuteSeg.kurz = textVon("didacticmodel.lohn-und-sicherheit-sind");
   leuteSeg.text = [
-    "Im Spiel beeinflusst der <b>Lohn</b> vor allem die Zufriedenheit. Sinkt sie stark, kann es zum Streik kommen.",
+    textVon("didacticmodel.im-spiel-beeinflusst-der"),
     textVon("didacticmodel.sicherheit-ist-separat-schutz")
   ];
   leuteSeg.fakten = [
     textVon("didacticmodel.sicherheitsmassnahmen-wie-geeignete-ausruestung"),
     textVon("didacticmodel.im-spiel-beeinflusst-die"),
-    "Lohn und Sicherheit werden im Spiel getrennt dargestellt, damit ihre unterschiedlichen Wirkungen sichtbar bleiben."
+    textVon("didacticmodel.lohn-und-sicherheit-werden")
   ];
   const sicherPerk = leuteSeg.perks.find(p => p.id === "leute1");
   if (sicherPerk){
@@ -105,7 +105,7 @@ if (leuteSeg){
 
 const marktSeg = WISSEN.find(s => s.id === "markt");
 if (marktSeg){
-  marktSeg.kurz = "Nachfrage, Lager und Dollarkurs bei Fertigwaren.";
+  marktSeg.kurz = textVon("didacticmodel.nachfrage-lager-und-dollarkurs");
   marktSeg.text = [
     textVon("didacticmodel.fertige-produkte-muessen-verkauft"),
     textVon("didacticmodel.das-spiel-simuliert-preis")
@@ -115,9 +115,9 @@ if (marktSeg){
 const rufSeg = WISSEN.find(s => s.id === "ruf");
 if (rufSeg){
   rufSeg.titel = textVon("didacticmodel.ruf-nachweise");
-  rufSeg.kurz = "Ruf beeinflusst Nachfrage. Nachweise belegen deine Lieferkette.";
+  rufSeg.kurz = textVon("didacticmodel.ruf-beeinflusst-nachfrage-nachweise");
   rufSeg.text = [
-    "Dein <b>Ruf</b> zeigt, wie Kundinnen und Kunden deine Firma wahrnehmen. Ein niedriger Ruf senkt die Nachfrage nach deinen Produkten.",
+    textVon("didacticmodel.dein-ruf-zeigt-wie"),
     textVon("didacticmodel.nachweise-sind-etwas-anderes")
   ];
 }
@@ -129,9 +129,9 @@ if (modellSeg){
     textVon("didacticmodel.das-modell-zeigt-nur")
   ];
   modellSeg.fakten = [
-    "Die Werte sind gerundet und vereinfacht. Reale Lieferketten umfassen weitere Einflussfaktoren.",
+    textVon("didacticmodel.die-werte-sind-gerundet"),
     textVon("didacticmodel.ein-spieltag-folgt-der"),
-    "Rohstoffpreise am Weltmarkt werden im Spiel nicht berechnet."
+    textVon("didacticmodel.rohstoffpreise-am-weltmarkt-werden")
   ];
   modellSeg.formeln = [
     [textVon("didacticmodel.foerderung-tag"),textVon("didacticmodel.arbeiter-ergiebigkeit-zufriedenheit")],
@@ -153,10 +153,10 @@ if (ketteSeg){
 
 const chemieSeg = WISSEN.find(s => s.id === "chemie");
 if (chemieSeg){
-  chemieSeg.kurz = "Aus Rohstoffen werden nutzbare Materialien.";
+  chemieSeg.kurz = textVon("didacticmodel.aus-rohstoffen-werden-nutzbare");
   chemieSeg.text = [
     textVon("didacticmodel.die-ausbeute-ist-im"),
-    "Nicht nur der Abbau, auch die Raffination kann zum Engpass einer Lieferkette werden."
+    textVon("didacticmodel.nicht-nur-der-abbau")
   ];
 }
 

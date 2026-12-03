@@ -131,7 +131,7 @@
           return besetzen("mine", quelle(k), n, erst).text;
         },
         zusammenhang: k === START_MATERIALIEN[0]
-          ? "Personal kostet zweimal: einmal beim Einstellen, danach jeden Monat Lohn."
+          ? textVon("einfuehrung.personal-kostet-zweimal-einmal")
           : textVon("einfuehrung.ohne-personal-wird-kein", {p1:(rohstoffName(k))}),
         ziel: () => besetzen("mine", quelle(k), n, "").ziel,
         crew: () => ({tun:"crew", ref: quelle(k), n}),
@@ -144,8 +144,8 @@
   }
 
   const SCHRITTE = [
-    ...quellenSchritte(CU, "hacke", "Das Ladekabel braucht Kupfer, Aluminium und Zinn. Jede Rohstoffquelle liefert einen Rohstoff.",
-      "Kabel brauchen doppelt so viel Kupfer wie Aluminium."),
+    ...quellenSchritte(CU, "hacke", textVon("einfuehrung.das-ladekabel-braucht-kupfer"),
+      textVon("einfuehrung.kabel-brauchen-doppelt-so")),
     ...quellenSchritte(AL, "berg", textVon("einfuehrung.bauxit-wird-spaeter-zu")),
     ...quellenSchritte(SN, "berg", textVon("einfuehrung.zinnerz-wird-spaeter-zu"),
       textVon("einfuehrung.zinnerz-enthaelt-wenig-zinn")),
@@ -157,7 +157,7 @@
       fertig: () => Object.keys(S.raff).length > 0 },
     { id:"raffcrew", ikon:"person", get titel(){ return textVon("einfuehrung.personal-nach", {p1:(ortName("raff", raffId()))}); },
       get text(){ const o = ortName("raff", raffId()); return besetzen("raff", raffId(), 5, textVon("einfuehrung.oeffne-und-schieb-den-3", {p1:(fett(o))})).text; },
-      zusammenhang:"Ohne Personal steht die Raffinerie still.",
+      zusammenhang:textVon("einfuehrung.ohne-personal-steht-die"),
       ziel: () => besetzen("raff", raffId(), 5, "").ziel,
       crew: () => ({tun:"rcrew", ref: raffId(), n:5}),
       fertig: () => Object.values(S.raff).some(r => r.arbeiter >= 5) },
@@ -170,7 +170,7 @@
     { id:"fab-crew", ikon:"zahnrad", titel:textVon("einfuehrung.personal-in-die-fabrik"),
       get text(){
         const f = S.fabriken[fabIndex()];
-        if (f && f.restbau > 0) return textVon("einfuehrung.die-fabrik-wird-gebaut", {p1:(f.restbau), p2:(f.restbau === 1 ? "Tag" : "Tage")});
+        if (f && f.restbau > 0) return textVon("einfuehrung.die-fabrik-wird-gebaut", {p1:(f.restbau), p2:(f.restbau === 1 ? textVon("einfuehrung.tag") : textVon("einfuehrung.tage"))});
         return besetzen("fab", fabLand(), 5, textVon("einfuehrung.die-fabrik-ist-fertig", {p1:(fett(ortName("fab", fabLand())))})).text;
       },
       zusammenhang:textVon("einfuehrung.personal-material-ladekabel"),

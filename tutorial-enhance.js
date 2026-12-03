@@ -50,14 +50,14 @@
       const lager=S.ware?.[START_PRODUKT]||0;
       if(lager<=0){
         const fab=S.fabriken.find(f=>f.produkt===START_PRODUKT&&f.restbau<=0);
-        if(!fab)return "Noch ist keine fertige Kabelfabrik vorhanden. Lass den Bau zuerst abschliessen.";
-        if(fab.arbeiter<=0)return "Noch entstehen keine Ladekabel. Der Fabrik ist noch kein Personal zugewiesen.";
+        if(!fab)return textVon("tutorialenhanc.noch-ist-keine-fertige");
+        if(fab.arbeiter<=0)return textVon("tutorialenhanc.noch-entstehen-keine-ladekabel-2");
         const def=PRODUKT[START_PRODUKT];
         const fehlt=Object.keys(def.rezept||{}).filter(k=>(S.mat[k]||0)<def.rezept[k]);
         if(fehlt.length)return textVon("tutorialenhanc.noch-entstehen-keine-ladekabel", {p1:(fehlt.map(k=>MATERIAL[k].name).join(", "))});
         return textVon("tutorialenhanc.die-fabrik-kann-produzieren");
       }
-      return `Im Lager liegen ${Math.round(lager)} Ladekabel. Verkaufe einmal selbst im Markt und beobachte, wie aus Ware Geld wird.`;
+      return textVon("tutorialenhanc.im-lager-liegen-ladekabel", {p1:(Math.round(lager))});
     }
     return t.text;
   }
@@ -151,7 +151,7 @@
        «Tutorial abgeschlossen» zeigt schon die grüne Rückmeldung; die Meldung nennt
        darum nur, was neu frei ist, statt die Überschrift zu wiederholen. */
     (window.__erzweltMeldungenTeile ||= {}).tutorialText=function(text){
-      if(typeof text==="string"&&text.startsWith("Tutorial geschafft –"))text=textVon("tutorial.freigeschaltet");
+      if(typeof text==="string"&&text.startsWith(textVon("kern.tutorial-geschafft-alle-standorte").split(" – ")[0] + " –"))text=textVon("tutorial.freigeschaltet");
       return text;
     };
   }

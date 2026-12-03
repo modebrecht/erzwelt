@@ -2621,6 +2621,210 @@ const TEXTE_DE = Object.freeze({
   "nebel.sicht.asien": "1498 fand Vasco da Gama den Seeweg nach Indien. Asien kannten die Europäer aber schon lange – über Handelswege wie die Seidenstrasse. Deine Firma erkundet heute Lagerstätten.",
   "nebel.sicht.australien": "1606 landete mit Willem Janszoon zum ersten Mal ein Europäer in Australien. Die Aborigines leben dort schon seit Zehntausenden von Jahren, wohl seit über 50'000. Deine Firma erkundet heute Lagerstätten.",
   "nebel.sicht.europa": "",
+
+  /* ---------- erzwelt-core.html ---------- */
+  "kern.mainboard-er-pack": "Mainboard V1 5er-Pack",
+  "kern.naechste-stufe-verdoppelt": "Nächste Stufe verdoppelt!",
+  "kern.naechste-stufe": "Nächste Stufe",
+  "kern.rohstoffquelle-eroeffnen": "Rohstoffquelle eröffnen · ",
+  "kern.nicht-verbessert": "nicht verbessert",
+  "kern.streik-ist-wahrscheinlich": "Streik ist wahrscheinlich",
+  "kern.keine-spezialisierung": "keine Spezialisierung",
+  "kern.raffinerie-bauen": "Raffinerie bauen · ",
+  "kern.durchsatz": "Durchsatz",
+  "kern.es-fehlt-zukaufen-geht": `<div class="notiz rot">Es fehlt: {p1}.
+        Zukaufen geht nicht – sichere dafür eine eigene Rohstoffquelle.</div>`,
+  "kern.hier-bauen": "Hier bauen · ",
+  "kern.wie-viele": "Wie viele?",
+  "kern.personen": " Personen",
+  "kern.ort-leute-lohn-pro": `<table><thead><tr><th scope="col">Ort</th><th scope="col" class="n">Leute</th><th scope="col" class="n">Lohn pro Monat</th></tr></thead><tbody>
+        {p1}</tbody></table>`,
+  "kern.auf-mittel-freigeschaltet": " · auf Mittel freigeschaltet",
+  "kern.noch-nichts-gefoerdert": `<p style="color:var(--grau)">Noch nichts gefördert.</p>`,
+  "kern.zuerst-finanzieren": `<div class="notiz">Zuerst «{p1}» finanzieren.</div>`,
+  "kern.noch-gesperrt": "Noch gesperrt",
+  "kern.schriftgroesse": "Schriftgrösse",
+  "kern.verschiebt-die-groesse-aller": "Verschiebt die Grösse aller Texte. Die kleinste Schrift im Spiel wächst mit.",
+  "kern.spieltempo": "Spieltempo",
+  "kern.bei-und-dauert-ein": "Bei 1× und 100 % dauert ein Spieltag 3 Sekunden, bei 4× eine Dreiviertelsekunde.",
+  "kern.animationen": "Animationen",
+  "kern.meldungsdauer": "Meldungsdauer",
+  "kern.lesezeit-fuer-kurze-und": "Lesezeit für kurze und lange Meldungen – in der Firma und im Dorf.",
+  "kern.dauer-fuer-schrittfeedback": "Dauer für Schrittfeedback",
+  "kern.lesezeit-fuer-schritt-abgeschlossen": "Lesezeit für «Schritt abgeschlossen» und «Tutorial abgeschlossen».",
+  "kern.tempo-bei-meldungen": "Tempo bei Meldungen",
+  "kern.der-browserspeicher-ist-nicht": "Der Browserspeicher ist nicht verfügbar. Sichere deinen Spielstand als Datei.",
+
+  /* ---------- kurztexte.js ---------- */
+  "kurztexte.deine-rohstoffquellen": "Deine Rohstoffquellen",
+  "kurztexte.lager-und-rohstoffquellen": "Lager und Rohstoffquellen",
+
+  /* ---------- abschluss-zertifikat.js ---------- */
+  "abschlusszerti.bonus-verkaufserloese": ` · Bonus Verkaufserlöse +{p1} %`,
+  "abschlusszerti.im-bau": ` · {p1} im Bau`,
+  "abschlusszerti.dein-pdf-abschluss": "Dein PDF-Abschluss",
+  "abschlusszerti.dein-leistungsnachweis": "Dein Leistungsnachweis",
+  "abschlusszerti.pdf-abschluss-herunterladen": "PDF-Abschluss herunterladen",
+  "abschlusszerti.pdf-zwischenstand-herunterladen": "PDF-Zwischenstand herunterladen",
+  "abschlusszerti.zurueck-zum-abschluss": "<button type=\"button\" class=\"cta still\" data-tun=\"abschluss\" aria-haspopup=\"dialog\">Zurück zum Abschluss</button>",
+
+  /* ---------- didactic-should.js ---------- */
+  "didacticshould.voraussetzung-erfuellt-die-verbesserung": "✓ Voraussetzung erfüllt. Die Verbesserung kann jetzt finanziert werden.",
+  "didacticshould.voraussetzung-noch-nicht-erfuellt-2": "Voraussetzung noch nicht erfüllt.",
+
+  /* ---------- einfuehrung.js ---------- */
+  "einfuehrung.tag": "Tag",
+  "einfuehrung.tage": "Tage",
+
+  /* ---------- didactic-ui.js ---------- */
+  "didacticui.nichts-zu-verkaufen": "Nichts zu verkaufen",
+  "didacticui.heute-schon-verkauft": "Heute schon verkauft",
+  "didacticui.selbst-verkaufen": "SELBST VERKAUFEN · ",
+  "didacticui.aktuelle-einfluesse": `<div class="karte"><h3>Aktuelle Einflüsse</h3>{p1}</div>`,
+
+  /* ---------- stop-safety-visual.js ---------- */
+  "stopsafetyvisu.sicherheitsmassnahmen-verbessert": "Sicherheitsmassnahmen verbessert",
+  "stopsafetyvisu.sicherheitsmassnahmen-nicht-verbessert": "Sicherheitsmassnahmen nicht verbessert",
+
+  /* ---------- ziel-positiv.js ---------- */
+  "zielpositiv.monaten": "Monaten",
+
+  /* ---------- logik-fixes.js ---------- */
+  "logikfixes.gepruefte-rohstoffquellen-von": `<div class="zeile"><span>Geprüfte Rohstoffquellen</span><b>{p1} von {p2}</b></div>`,
+
+  /* ---------- pins-im-land.js ---------- */
+  "pinsimland.volksrepublik-china": "Volksrepublik China",
+
+  /* ---------- erzwelt-core.html ---------- */
+  "kern.der-cerro-rico-wird": "Der Cerro Rico wird seit 1545 abgebaut. Er gilt als der Berg, der die halbe Welt mit Silber versorgte.",
+  "kern.nahe-an-den-minen": "Nahe an den Minen zu raffinieren spart Transport, kostet aber mehr Lohn.",
+  "kern.reisst-ein-glied-steht": "Fehlt ein Teil, steht die ganze Kette. Genau das erlebst du im Spiel: eine Mine ohne Raffinerie produziert nur Haufen, eine Fabrik ohne Material nur Kosten.",
+  "kern.deine-disponentinnen-planen-transporte": "Deine Disponentinnen planen Transporte im Voraus. Erz kommt schneller in der Raffinerie an.",
+  "kern.du-charterst-eigene-schiffe": "Du charterst eigene Schiffe. Weniger Wartezeit im Hafen, tiefere Betriebskosten.",
+  "kern.die-ergiebigkeit-im-spiel": "Die <b>Ergiebigkeit</b> im Spiel sagt, wie viel Roherz ein Mensch pro Tag aus dem Berg holt. Sie ist in offenen Tagebauen mit Maschinen riesig, in Handarbeit winzig.",
+  "kern.warum-sauber-gerechnet-nicht": "Warum sauber gerechnet nicht reicht, wenn niemand mehr kauft.",
+  "kern.dein-ruf-ist-keine": "Dein <b>Ruf</b> ist keine Dekoration: Er steuert direkt, wie viele Menschen deine Produkte kaufen. Ein Ruf von 20 kostet dich rund ein Drittel deiner Nachfrage.",
+  "kern.jede-zahl-im-spiel": "Jede Zahl im Spiel kommt aus einer Formel. Hier stehen sie.",
+  "kern.zufall-gibt-es-nur": "Zufall gibt es nur bei Marktpreisen und Ereignissen. Alles andere ist berechenbar.",
+  "kern.eine-person-schaut-jeden": "Eine Person schaut jeden Monat auf die Zahlen und streicht, was niemand braucht.",
+  "kern.streik-in-ohne-einigung": `Streik in {p1} ohne Einigung fortgesetzt. 20 Tage kein Erz, Medien berichten.`,
+  "kern.ohne-leute-steht-sie": "Ohne Leute steht sie still und dein Erz stapelt sich.",
+  "kern.tippe-einen-fabrik-pin": "Tippe einen Fabrik-Pin an. Im Tutorial baust du nur das Ladekabel.",
+  "kern.sobald-sie-fertig-gebaut": "Sobald sie fertig gebaut ist, kannst du Leute einteilen. Dann entstehen Kabel.",
+  "kern.tippe-auf-einen-fabrik": "Tippe auf einen Fabrik-Pin. Das Ladekabel braucht am wenigsten Materialien.",
+  "kern.sie-ist-fertig-produziert": "Sie ist fertig, produziert aber nichts.",
+  "kern.sie-kosten-trotzdem-lohn": "Sie kosten trotzdem Lohn. Einteilen oder entlassen.",
+  "kern.im-tutorial-baust-du": `<div class="notiz">Im Tutorial baust du zuerst nur <b>eine</b> Raffinerie.</div>`,
+  "kern.im-tutorial-baust-du-2": `<div class="notiz">Im Tutorial baust du zuerst nur <b>eine</b> Fabrik. Danach stehen alle Produkte offen.</div>`,
+  "kern.spielmodell-die-lohnwerte-sind": `<div class="notiz blau"><b>Spielmodell:</b> Die Lohnwerte sind vereinfacht und keine aktuelle Lohnstatistik.</div>`,
+  "kern.noch-keine-verbesserung-finanziert": `<p style="color:var(--grau)">Noch keine Verbesserung finanziert. Im Reiter Wissen siehst du, welche Voraussetzungen noch fehlen.</p>`,
+  "kern.aus-alles-steht-still": "Aus = alles steht still. Verspielt = mehr Funken und Bewegung.",
+  "kern.dein-fortschritt-wird-automatisch": "Dein Fortschritt wird automatisch in diesem Speicherplatz gesichert.",
+  "kern.auf-stufe-ausgebaut": `<b>{p1}</b> auf Stufe {p2} ausgebaut.`,
+
+  /* ---------- didactic-model.js ---------- */
+  "didacticmodel.lohn-und-sicherheit-sind": "Lohn und Sicherheit sind zwei verschiedene Entscheidungen.",
+  "didacticmodel.im-spiel-beeinflusst-der": "Im Spiel beeinflusst der <b>Lohn</b> vor allem die Zufriedenheit. Sinkt sie stark, kann es zum Streik kommen.",
+  "didacticmodel.lohn-und-sicherheit-werden": "Lohn und Sicherheit werden im Spiel getrennt dargestellt, damit ihre unterschiedlichen Wirkungen sichtbar bleiben.",
+  "didacticmodel.nachfrage-lager-und-dollarkurs": "Nachfrage, Lager und Dollarkurs bei Fertigwaren.",
+  "didacticmodel.dein-ruf-zeigt-wie": "Dein <b>Ruf</b> zeigt, wie Kundinnen und Kunden deine Firma wahrnehmen. Ein niedriger Ruf senkt die Nachfrage nach deinen Produkten.",
+  "didacticmodel.die-werte-sind-gerundet": "Die Werte sind gerundet und vereinfacht. Reale Lieferketten umfassen weitere Einflussfaktoren.",
+  "didacticmodel.rohstoffpreise-am-weltmarkt-werden": "Rohstoffpreise am Weltmarkt werden im Spiel nicht berechnet.",
+  "didacticmodel.nicht-nur-der-abbau": "Nicht nur der Abbau, auch die Raffination kann zum Engpass einer Lieferkette werden.",
+
+  /* ---------- sek-b-klarheit.js ---------- */
+  "sekbklarheit.der-rest-ist-abraum": "Der Rest ist Abraum: Gestein und Abfall.",
+  "sekbklarheit.rohstoffpreise-am-weltmarkt-werden": "Rohstoffpreise am Weltmarkt werden nicht berechnet. Die Rohstoffe stammen im Spiel aus eigenen Quellen und werden anschliessend raffiniert.",
+  "sekbklarheit.die-quelle-liefert-rohstoff": "Die Quelle liefert Rohstoff, die Raffinerie macht Material daraus.",
+  "sekbklarheit.es-liegt-viel-rohstoff": `Es liegt viel Rohstoff bereit, aber die Raffinerie {p1} schafft zu wenig. Setze dort mehr Personal ein (jetzt {p2} von {p3}).`,
+  "sekbklarheit.setze-in-mehr-personal": `Setze in {p1} mehr Personal ein (jetzt {p2} von {p3}).`,
+  "sekbklarheit.mehr-personal-und-zufriedenere": "Mehr Personal und zufriedenere Leute holen mehr Rohstoff aus der Quelle.",
+  "sekbklarheit.ein-volles-lager-senkt": "Ein volles Lager senkt den Preis. Der Dollarkurs kann ihn heben oder senken.",
+
+  /* ---------- kurztexte.js ---------- */
+  "kurztexte.noch-keine-verbesserung-finanziert": "Noch keine Verbesserung finanziert. Im Reiter Wissen siehst du, welche Voraussetzungen noch fehlen.",
+  "kurztexte.lohn-beeinflusst-die-zufriedenheit": "Lohn beeinflusst die Zufriedenheit.",
+  "kurztexte.sicherheitsmassnahmen-beeinflussen-das-unfallrisiko": "Sicherheitsmassnahmen beeinflussen das Unfallrisiko.",
+
+  /* ---------- tutorial-enhance.js ---------- */
+  "tutorialenhanc.noch-ist-keine-fertige": "Noch ist keine fertige Kabelfabrik vorhanden. Lass den Bau zuerst abschliessen.",
+  "tutorialenhanc.noch-entstehen-keine-ladekabel-2": "Noch entstehen keine Ladekabel. Der Fabrik ist noch kein Personal zugewiesen.",
+  "tutorialenhanc.im-lager-liegen-ladekabel": `Im Lager liegen {p1} Ladekabel. Verkaufe einmal selbst im Markt und beobachte, wie aus Ware Geld wird.`,
+
+  /* ---------- abschluss-zertifikat.js ---------- */
+  "abschlusszerti.noch-keine-produkte-hergestellt": "Noch keine Produkte hergestellt oder verkauft.",
+  "abschlusszerti.bitte-gib-deinen-vornamen": "Bitte gib deinen Vornamen ein.",
+  "abschlusszerti.das-pdf-konnte-nicht": "Das PDF konnte nicht erstellt werden. Bitte versuche es erneut.",
+
+  /* ---------- didactic-should.js ---------- */
+  "didacticshould.eine-lieferkette-verbindet-mehrere": "Eine Lieferkette verbindet mehrere Orte. Auf der Karte siehst du nach dem Tutorial einen <b>Beispielweg</b> zwischen einer eigenen Rohstoffquelle, einer Raffinerie und einer Fabrik.",
+  "didacticshould.die-entfernung-ist-geografische": "Die Entfernung ist geografische Orientierung. <b>Transportkosten und Lieferzeiten werden in Erzwelt nicht berechnet.</b> So bleibt klar, was das Spiel wirklich simuliert.",
+  "didacticshould.in-deiner-lieferkette-fehlt": "In deiner Lieferkette fehlt die Verarbeitung zwischen Rohstoffquelle und Fabrik.",
+
+  /* ---------- einfuehrung.js ---------- */
+  "einfuehrung.das-ladekabel-braucht-kupfer": "Das Ladekabel braucht Kupfer, Aluminium und Zinn. Jede Rohstoffquelle liefert einen Rohstoff.",
+  "einfuehrung.ohne-personal-steht-die": "Ohne Personal steht die Raffinerie still.",
+
+  /* ---------- produktentdeckungen.js ---------- */
+  "produktentdeck.beim-bike-wandelt-der": "Beim E-Bike wandelt der Motor Strom aus dem Akku in Bewegung um.",
+  "produktentdeck.im-smartphone-arbeiten-bildschirm": "Im Smartphone arbeiten Bildschirm, Akku und winzige Schaltkreise zusammen.",
+  "produktentdeck.das-mainboard-verbindet-die": "Das Mainboard verbindet die elektronischen Bauteile miteinander.",
+  "produktentdeck.der-akku-speichert-energie": "Der Akku speichert Energie und versorgt den E-Bike-Motor mit Strom.",
+
+  /* ---------- didactic-complexity.js ---------- */
+  "didacticcomple.ein-ladekabel-braucht-mehrere": "Ein Ladekabel braucht mehrere Materialien. Kupfer leitet den Strom.",
+  "didacticcomple.eine-spielkonsole-braucht-unter": "Eine Spielkonsole braucht unter anderem Kupfer, Silizium und Magnete.",
+  "didacticcomple.ein-bike-akku-braucht": "Ein E-Bike-Akku braucht unter anderem Lithium, Nickel, Kobalt, Kupfer und Aluminium.",
+
+  /* ---------- premium-spielgefuehl.js ---------- */
+  "premiumspielge.nur-zur-orientierung-transportkosten": `Nur zur Orientierung: Transportkosten und Lieferzeiten rechnet das Spiel nicht.</span></span>`,
+
+  /* ---------- notification-history.js ---------- */
+  "notificationhi.noch-keine-meldungen-vorhanden": "Noch keine Meldungen vorhanden.",
+
+  /* ---------- ziel-positiv.js ---------- */
+  "zielpositiv.bis-zum-ziel-fehlen-2": `<div class="ziel-prognose">Bis zum Ziel fehlen noch <b>{p1}</b>. Nach dem ersten Monat siehst du hier, ob dein Tempo reicht.</div>`,
+  "zielpositiv.bei-diesem-tempo-fehlen": `<div class="ziel-prognose">Bei diesem Tempo fehlen am Ende rund <b>{p1}</b>. Mehr Gewinn bringt ein Ausbau der Kette oder ein zweites Produkt.</div>`,
+
+  /* ---------- logik-fixes.js ---------- */
+  "logikfixes.nachweise-entscheiden-bei-lieferkettengesetzen": "<div class=\"notiz\">Nachweise entscheiden bei Lieferkettengesetzen. Dein Ruf ist davon getrennt und beeinflusst die Nachfrage.</div>",
+
+  /* ---------- erzwelt-core.html ---------- */
+  "kern.neue-bohrtechnik-erreicht-tiefere": "Neue Bohrtechnik erreicht tiefere, reichere Schichten.",
+  "kern.baugruppen-kommen-vormontiert-an": "Baugruppen kommen vormontiert an. Neue Werke stehen viel schneller.",
+  "kern.schichten-passen-zur-auslastung": "Schichten passen zur Auslastung. Weniger Leerlauf, tiefere Lohnsumme.",
+  "kern.schick-arbeiter-hin-sonst": "Schick Arbeiter hin, sonst stapelt sich dein Erz.",
+  "kern.die-rohstoffquelle-steht-still": `<div class="notiz rot"><b>Die Rohstoffquelle steht still.</b>{p1}</div>`,
+  "kern.noch-niemand-angestellt": `<p style="color:var(--grau)">Noch niemand angestellt.</p>`,
+  "kern.noch-nichts-passiert": `<p style="color:var(--grau)">Noch nichts passiert.</p>`,
+
+  /* ---------- didactic-model.js ---------- */
+  "didacticmodel.ruf-beeinflusst-nachfrage-nachweise": "Ruf beeinflusst Nachfrage. Nachweise belegen deine Lieferkette.",
+  "didacticmodel.aus-rohstoffen-werden-nutzbare": "Aus Rohstoffen werden nutzbare Materialien.",
+
+  /* ---------- sek-b-klarheit.js ---------- */
+  "sekbklarheit.das-knappste-material-bestimmt": "Das knappste Material bestimmt, wie viele Produkte entstehen.",
+
+  /* ---------- kurztexte.js ---------- */
+  "kurztexte.die-zeit-steht-solange": "Die Zeit steht, solange du hier liest.",
+  "kurztexte.selbst-verkaufen-einmal-pro": "Selbst verkaufen: einmal pro Tag. Das Verkaufsteam verkauft jeden Tag.",
+  "kurztexte.leute-ohne-aufgabe-kosten": "Leute ohne Aufgabe kosten trotzdem CHF 200 pro Monat.",
+
+  /* ---------- einfuehrung.js ---------- */
+  "einfuehrung.personal-kostet-zweimal-einmal": "Personal kostet zweimal: einmal beim Einstellen, danach jeden Monat Lohn.",
+  "einfuehrung.kabel-brauchen-doppelt-so": "Kabel brauchen doppelt so viel Kupfer wie Aluminium.",
+  "abschlusszerti.fruehere-fehlen": ". Frühere Produktzahlen fehlen.",
+
+  /* ---------- erzwelt-core.html ---------- */
+  "kern.noch": " Noch ",
+  /* ---------- firma-intro-bilder.js (Bildbeschreibungen) ---------- */
+  "firmaintro.bild-welt": "Weltkarte mit Rohstoffen aus vielen Ländern, die zu einem Smartphone führen",
+  "firmaintro.bild-kette": "Kette von der Mine über die Raffinerie und die Fabrik zum Smartphone",
+  "firmaintro.bild-schiff": "Ein Schiff verlässt den Hafen Hamburg, ferne Küsten liegen noch im Nebel",
+  "firmaintro.hamburg": "Hamburg",
+  "kern.tutorial-minen-zuerst": "Im Tutorial eröffnest du zuerst die Minen für <b>Kupfer, Aluminium und Zinn</b> – die drei Rohstoffe deines Ladekabels. Danach werden alle Standorte frei.",
+  "kern.tutorial-mine-schon-da": "Für <b>{p1}</b> hast du bereits eine Mine. Im Tutorial genügt eine pro Material.",
+  "didacticui.durchsatz-im-hafen": "Durchsatz im Hafen"
 });
 
 function textVon(schluessel, werte){

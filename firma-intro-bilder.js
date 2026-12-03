@@ -10,7 +10,7 @@
   const schirm = `<linearGradient id="schirm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a8bc0"/><stop offset="1" stop-color="#0b3648"/></linearGradient>`;
 
   // 1 · Rohstoffe aus aller Welt: Weltkarte mit Rohstoff-Pins, gestrichelte Wege zum Smartphone
-  const welt = `${kopf(1, "Weltkarte mit Rohstoffen aus vielen Ländern, die zu einem Smartphone führen")}
+  const welt = `${kopf(1, textVon("firmaintro.bild-welt"))}
     <defs><linearGradient id="meer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8cc3dc"/><stop offset="1" stop-color="#3f86b3"/></linearGradient>${schirm}
       <radialGradient id="glanz" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6c8"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></radialGradient></defs>
     <rect width="320" height="180" fill="url(#meer)"/>
@@ -37,7 +37,7 @@
   // 2 · Von der Mine zum Produkt: Mine → Raffinerie → Fabrik → Smartphone
   const pfeil = x => `<path d="M${x} 112 h14 l-4 -5 M${x + 14} 112 l-4 5" fill="none" stroke="#3d2a00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
   const schild = (x, text) => `<g transform="translate(${x} 160)"><rect x="-30" y="-9" width="60" height="16" rx="8" fill="#fffaf0" stroke="#d8c49c"/><text y="3" text-anchor="middle" font-size="8.5" font-weight="800" fill="#3d2a00">${text}</text></g>`;
-  const kette = `${kopf(2, "Kette von der Mine über die Raffinerie und die Fabrik zum Smartphone")}
+  const kette = `${kopf(2, textVon("firmaintro.bild-kette"))}
     <defs><linearGradient id="himmel2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9cbd8"/><stop offset="1" stop-color="#e8f1d8"/></linearGradient>${schirm}
       <radialGradient id="glut2" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe27a"/><stop offset=".6" stop-color="#ff8a2e"/><stop offset="1" stop-color="#ff8a2e" stop-opacity="0"/></radialGradient></defs>
     <rect width="320" height="180" fill="url(#himmel2)"/>
@@ -75,7 +75,7 @@
   </svg>`;
 
   // 3 · Deine Firma: Hafen Hamburg mit Kran, Schiff legt ab, ferne Küsten im Nebel, Kasse
-  const firma = `${kopf(3, "Ein Schiff verlässt den Hafen Hamburg, ferne Küsten liegen noch im Nebel")}
+  const firma = `${kopf(3, textVon("firmaintro.bild-schiff"))}
     <defs><linearGradient id="himmel3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9a0"/><stop offset=".6" stop-color="#bcd6e0"/><stop offset="1" stop-color="#8fbfd3"/></linearGradient>
       <linearGradient id="meer3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a9cc4"/><stop offset="1" stop-color="#2f6f9a"/></linearGradient>
       <linearGradient id="muenze" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d99a1e"/></linearGradient></defs>
@@ -92,7 +92,7 @@
     <g fill="#b85a3a"><rect x="6" y="70" width="34" height="26"/><path d="M4 70 L23 58 L42 70Z" fill="#8f3f28"/></g>
     <g><rect x="46" y="80" width="18" height="8" fill="#2f86c9"/><rect x="64" y="80" width="18" height="8" fill="#e0b33a"/><rect x="52" y="72" width="18" height="8" fill="#d0533f"/><rect x="46" y="88" width="36" height="8" fill="#3fae6a"/></g>
     <g stroke="#e0a024" stroke-width="2.4" fill="none" stroke-linejoin="round"><path d="M92 96 V52 H124 M98 52 L92 60 M112 52 V66"/></g><rect x="108" y="66" width="8" height="5" fill="#d0533f"/>
-    <text x="40" y="108" text-anchor="middle" font-size="8" font-weight="800" fill="#ffffff">Hamburg</text>
+    <text x="40" y="108" text-anchor="middle" font-size="8" font-weight="800" fill="#ffffff">${textVon("firmaintro.hamburg")}</text>
     <!-- Schiff mit Kielwasser und gestrichelter Route -->
     <path d="M196 132 Q240 118 300 102" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="4 4" opacity=".85"/>
     <g transform="translate(156 132)">
@@ -126,7 +126,7 @@
   // Pins auf der verkleinerten Karte: Lage auf der Seite = 112 + y·0.625
   const kp = (x, y) => [x * .625, 120 + y * .625];
   const pinsH = [[84, 126, "#cc7a45", "Cu"], [146, 80, "#d6dade", "Al"], [166, 98, "#4f7fc9", "Co", "#0f2340"], [246, 92, "#aeb6bb", "Sn"], [262, 128, "#c6c9f0", "Li", "#26285a"]];
-  const weltH = `${hoch("Weltkarte mit Rohstoffen aus vielen Ländern, die zu einem Smartphone führen")}
+  const weltH = `${hoch(textVon("firmaintro.bild-welt"))}
     <defs><linearGradient id="meer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8cc3dc"/><stop offset="1" stop-color="#3f86b3"/></linearGradient>${schirm}
       <radialGradient id="glanz" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6c8"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></radialGradient></defs>
     <rect width="200" height="260" fill="url(#meer)"/>
@@ -140,7 +140,7 @@
   // Kette senkrecht: Mine oben, Produkt unten, Schild rechts
   const stufeH = (y, inhalt, text) => `<g transform="translate(62 ${y})">${inhalt}</g><g transform="translate(152 ${y - 8})"><rect x="-38" y="-9" width="76" height="17" rx="8.5" fill="#fffaf0" stroke="#d8c49c"/><text y="3.5" text-anchor="middle" font-size="9" font-weight="800" fill="#3d2a00">${text}</text></g>`;
   const pfeilH = y => `<path d="M62 ${y} v12 l-5 -4 M62 ${y + 12} l5 -4" fill="none" stroke="#3d2a00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const ketteH = `${hoch("Kette von der Mine über die Raffinerie und die Fabrik zum Smartphone")}
+  const ketteH = `${hoch(textVon("firmaintro.bild-kette"))}
     <defs><linearGradient id="himmel2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9cbd8"/><stop offset=".3" stop-color="#e8f1d8"/><stop offset="1" stop-color="#b8cf8a"/></linearGradient>${schirm}
       <radialGradient id="glut2" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe27a"/><stop offset=".6" stop-color="#ff8a2e"/><stop offset="1" stop-color="#ff8a2e" stop-opacity="0"/></radialGradient></defs>
     <rect width="200" height="260" fill="url(#himmel2)"/>
@@ -168,7 +168,7 @@
     ${pfeilH(186)}
     <g transform="translate(62 228)">${handy(0, 0, .8)}</g><g transform="translate(152 222)"><rect x="-38" y="-9" width="76" height="17" rx="8.5" fill="#fffaf0" stroke="#d8c49c"/><text y="3.5" text-anchor="middle" font-size="9" font-weight="800" fill="#3d2a00">Produkt</text></g>
   </svg>`;
-  const firmaH = `${hoch("Ein Schiff verlässt den Hafen Hamburg, ferne Küsten liegen noch im Nebel")}
+  const firmaH = `${hoch(textVon("firmaintro.bild-schiff"))}
     <defs><linearGradient id="himmel3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9a0"/><stop offset=".6" stop-color="#bcd6e0"/><stop offset="1" stop-color="#8fbfd3"/></linearGradient>
       <linearGradient id="meer3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a9cc4"/><stop offset="1" stop-color="#2f6f9a"/></linearGradient>
       <linearGradient id="muenze" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d99a1e"/></linearGradient></defs>
@@ -183,7 +183,7 @@
     <g fill="#b85a3a"><rect x="6" y="70" width="34" height="26"/><path d="M4 70 L23 58 L42 70Z" fill="#8f3f28"/></g>
     <g><rect x="46" y="80" width="18" height="8" fill="#2f86c9"/><rect x="64" y="80" width="18" height="8" fill="#e0b33a"/><rect x="52" y="72" width="18" height="8" fill="#d0533f"/><rect x="46" y="88" width="36" height="8" fill="#3fae6a"/></g>
     <g stroke="#e0a024" stroke-width="2.4" fill="none" stroke-linejoin="round"><path d="M92 96 V52 H124 M98 52 L92 60 M112 52 V66"/></g><rect x="108" y="66" width="8" height="5" fill="#d0533f"/>
-    <text x="40" y="108" text-anchor="middle" font-size="8" font-weight="800" fill="#ffffff">Hamburg</text>
+    <text x="40" y="108" text-anchor="middle" font-size="8" font-weight="800" fill="#ffffff">${textVon("firmaintro.hamburg")}</text>
 </g>
     <path d="M178 202 Q192 160 172 112" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="4 4" opacity=".85"/>
     <g transform="translate(144 210)">

@@ -753,7 +753,7 @@ const MINEN = [
   {id:"boke",      ort:"Boké",             land:"guinea",     mat:"alu",      erschliessung: 85000, ergiebigkeit:8.8, plaetze:60,
    info:textVon("kern.guinea-hat-die-groessten")},
   {id:"potosi",    ort:"Potosí",           land:"bolivien",   mat:"silber",   erschliessung:100000, ergiebigkeit:2.88, plaetze:45,
-   info:"Der Cerro Rico wird seit 1545 abgebaut. Er gilt als der Berg, der die halbe Welt mit Silber versorgte."},
+   info:textVon("kern.der-cerro-rico-wird")},
   {id:"distomo",   ort:textVon("kern.distomo"),          land:"griechenland", mat:"alu",    erschliessung:155000, ergiebigkeit:13.20, plaetze:36,
    info:textVon("kern.in-der-gegend-um")},
   {id:"talnach",   ort:textVon("kern.talnach"),          land:"russland",    mat:"nickel", erschliessung:205000, ergiebigkeit:6.80, plaetze:42,
@@ -776,7 +776,7 @@ const RAFF_ORTE = [
   {id:"r_malay",  land:"malaysia",    ort:textVon("kern.kuantan"),   bau:220000, kapazitaet:850, plaetze:16,
    info:textVon("kern.malaysia-ist-zweitgroesster-standort")},
   {id:"r_chile",  land:"chile",       ort:textVon("kern.antofagasta"),bau:250000, kapazitaet:750, plaetze:16,
-   info:"Nahe an den Minen zu raffinieren spart Transport, kostet aber mehr Lohn."},
+   info:textVon("kern.nahe-an-den-minen")},
   {id:"r_de",     land:"deutschland", ort:textVon("ort.hamburg"),  bau:420000, kapazitaet:700, plaetze:14,
    info:textVon("kern.europa-baut-raffinerien-auf")},
   {id:"r_usa",    land:"usa",         ort:textVon("ort.corpuschristi"),     bau:440000, kapazitaet:750, plaetze:14,
@@ -803,7 +803,7 @@ const PRODUKT = {
   phone: {name:textVon("kern.velocity-smartphone"), preis:1690, nachfrage:26, proArbeiter:1.1, bauzeit:20, plaetze:14, kosten:120000,
     rezept:{silizium:4, kupfer:6, kobalt:3, lithium:3, gold:1, zinn:2, tantal:1, seltene:2, indium:1, alu:4},
     info:textVon("kern.in-einem-smartphone-stecken")},
-  board: {name:"Mainboard V1 5er-Pack", preis:1100, nachfrage:34, proArbeiter:1.6, bauzeit:14, plaetze:10, kosten: 85000,
+  board: {name:textVon("kern.mainboard-er-pack"), preis:1100, nachfrage:34, proArbeiter:1.6, bauzeit:14, plaetze:10, kosten: 85000,
     rezept:{silizium:6, kupfer:8, gold:1, zinn:4, tantal:1, silber:1},
     info:textVon("kern.eine-platine-ist-im")},
   konsole:{name:textVon("kern.konsole-vortex"),preis:1570, nachfrage:18, proArbeiter:0.9, bauzeit:26, plaetze:16, kosten:160000,
@@ -1311,16 +1311,16 @@ const WISSEN = [
     id:"kette", titel:textVon("kern.die-lieferkette"), farbe:"#3f7fb0", ikon:"schiff",
     kurz:textVon("kern.mine-raffinerie-fabrik-markt"),
     text:[textVon("kern.nichts-in-deiner-firma"),
-      "Reisst ein Glied, steht die ganze Kette. Genau das erlebst du im Spiel: eine Mine ohne Raffinerie produziert nur Haufen, eine Fabrik ohne Material nur Kosten."],
+      textVon("kern.reisst-ein-glied-steht")],
     fakten:[textVon("kern.ein-smartphone-legt-vor"),
       textVon("kern.rund-des-welthandels-laufen"),
       textVon("kern.die-teuerste-stelle-der")],
     perks:[
       {id:"kette1", titel:textVon("kern.ladungsplanung"), kosten:70000,
-       text:"Deine Disponentinnen planen Transporte im Voraus. Erz kommt schneller in der Raffinerie an.",
+       text:textVon("kern.deine-disponentinnen-planen-transporte"),
        wirkung:[textVon("kern.raffinerien-durchsatz")], mult:{durchsatz:1.10}},
       {id:"kette2", titel:textVon("kern.eigene-reederei"), kosten:240000,
-       text:"Du charterst eigene Schiffe. Weniger Wartezeit im Hafen, tiefere Betriebskosten.",
+       text:textVon("kern.du-charterst-eigene-schiffe"),
        wirkung:[textVon("kern.raffinerien-durchsatz-2"),textVon("kern.betriebskosten")], mult:{durchsatz:1.15, betrieb:0.90}}
     ]
   },
@@ -1328,7 +1328,7 @@ const WISSEN = [
     id:"geologie", titel:textVon("kern.geologie-lagerstaetten"), farbe:"#b5703c", ikon:"berg",
     kurz:textVon("kern.wo-erz-liegt-entscheidet"),
     text:[textVon("kern.rohstoffe-liegen-dort-wo"),
-      "Die <b>Ergiebigkeit</b> im Spiel sagt, wie viel Roherz ein Mensch pro Tag aus dem Berg holt. Sie ist in offenen Tagebauen mit Maschinen riesig, in Handarbeit winzig.",
+      textVon("kern.die-ergiebigkeit-im-spiel"),
       textVon("kern.mit-dem-ausbau-einer")],
     fakten:[textVon("kern.fuer-gramm-gold-wird"),
       textVon("kern.der-cerro-rico-in"),
@@ -1338,7 +1338,7 @@ const WISSEN = [
        text:textVon("kern.geologinnen-vermessen-die-adern"),
        wirkung:[textVon("kern.alle-minen-foerderung")], mult:{foerderung:1.10}},
       {id:"geo2", titel:textVon("kern.tiefenbohrung"), kosten:280000,
-       text:"Neue Bohrtechnik erreicht tiefere, reichere Schichten.",
+       text:textVon("kern.neue-bohrtechnik-erreicht-tiefere"),
        wirkung:[textVon("kern.alle-minen-foerderung-2")], mult:{foerderung:1.15}}
     ]
   },
@@ -1389,7 +1389,7 @@ const WISSEN = [
        text:textVon("kern.kuerzere-wege-weniger-umbauzeit"),
        wirkung:[textVon("kern.fabriken-ausstoss")], mult:{fabrik:1.12}},
       {id:"fab2", titel:textVon("kern.vorfertigung-in-modulen"), kosten:290000,
-       text:"Baugruppen kommen vormontiert an. Neue Werke stehen viel schneller.",
+       text:textVon("kern.baugruppen-kommen-vormontiert-an"),
        wirkung:[textVon("kern.fabriken-ausstoss"),textVon("kern.bauzeit")], mult:{fabrik:1.12, bauzeit:0.70}}
     ]
   },
@@ -1412,8 +1412,8 @@ const WISSEN = [
   },
   {
     id:"ruf", titel:textVon("kern.ruf-verantwortung"), farbe:"#2fbe7e", ikon:"schild",
-    kurz:"Warum sauber gerechnet nicht reicht, wenn niemand mehr kauft.",
-    text:["Dein <b>Ruf</b> ist keine Dekoration: Er steuert direkt, wie viele Menschen deine Produkte kaufen. Ein Ruf von 20 kostet dich rund ein Drittel deiner Nachfrage.",
+    kurz:textVon("kern.warum-sauber-gerechnet-nicht"),
+    text:[textVon("kern.dein-ruf-ist-keine"),
       textVon("kern.recherchen-gesetze-und-kundinnen")],
     fakten:[textVon("kern.vier-rohstoffe-gelten-offiziell"),
       textVon("kern.die-eu-und-die"),
@@ -1429,7 +1429,7 @@ const WISSEN = [
   },
   {
     id:"modell", titel:textVon("kern.das-modell-im-code"), farbe:"#6b5f50", ikon:"code",
-    kurz:"Jede Zahl im Spiel kommt aus einer Formel. Hier stehen sie.",
+    kurz:textVon("kern.jede-zahl-im-spiel"),
     text:[textVon("kern.ein-spiel-ist-immer"),
       textVon("kern.such-im-quelltext-die")],
     formeln:[
@@ -1441,13 +1441,13 @@ const WISSEN = [
     ],
     fakten:[textVon("kern.alle-zahlen-sind-gerundet"),
       textVon("kern.ein-spieltag-folgt-dieser"),
-      "Zufall gibt es nur bei Marktpreisen und Ereignissen. Alles andere ist berechenbar."],
+      textVon("kern.zufall-gibt-es-nur")],
     perks:[
       {id:"mod1", titel:textVon("kern.controlling"), kosten:85000,
-       text:"Eine Person schaut jeden Monat auf die Zahlen und streicht, was niemand braucht.",
+       text:textVon("kern.eine-person-schaut-jeden"),
        wirkung:[textVon("kern.betriebskosten-2")], mult:{betrieb:0.85}},
       {id:"mod2", titel:textVon("kern.personalplanung"), kosten:270000,
-       text:"Schichten passen zur Auslastung. Weniger Leerlauf, tiefere Lohnsumme.",
+       text:textVon("kern.schichten-passen-zur-auslastung"),
        wirkung:[textVon("kern.lohnsumme")], mult:{lohn:0.94}}
     ]
   }
@@ -1863,7 +1863,7 @@ const EREIGNISSE = [
                   notiz(textVon("kern.verhandlung-in-ausruestung-bezahlt", {p1:(def.ort)}), "gut"); }},
           {text:textVon("kern.aussitzen-und-streikende-ersetzen"), klein:textVon("kern.kostet-nichts-mine-steht"),
            tun(){ S.minen[id].stillBis = S.tag+20; S.minen[id].zufriedenheit = 12; rufAendern(-18);
-                  notiz(`Streik in ${def.ort} ohne Einigung fortgesetzt. 20 Tage kein Erz, Medien berichten.`, "alarm"); }}
+                  notiz(textVon("kern.streik-in-ohne-einigung", {p1:(def.ort)}), "alarm"); }}
         ]
       };
     }
@@ -3798,15 +3798,15 @@ const TUTORIAL = [
     ziel:()=>"raff-frei",
     fertig:()=> Object.keys(S.raff).length > 0 },
   { id:"raffcrew", ikon:"person", titel:textVon("kern.besetze-die-raffinerie"),
-    text:"Ohne Leute steht sie still und dein Erz stapelt sich.",
+    text:textVon("kern.ohne-leute-steht-sie"),
     ziel:()=>"meine-raff",
     fertig:()=> Object.values(S.raff).some(r => r.arbeiter >= 5) },
   { id:"fab", ikon:"fabrik", titel:textVon("kern.bau-die-kabelfabrik"),
-    text:"Tippe einen Fabrik-Pin an. Im Tutorial baust du nur das Ladekabel.",
+    text:textVon("kern.tippe-einen-fabrik-pin"),
     ziel:()=>"fab-frei",
     fertig:()=> S.fabriken.length > 0 },
   { id:"fabcrew", ikon:"zahnrad", titel:textVon("kern.besetze-die-fabrik"),
-    text:"Sobald sie fertig gebaut ist, kannst du Leute einteilen. Dann entstehen Kabel.",
+    text:textVon("kern.sobald-sie-fertig-gebaut"),
     ziel:()=>"meine-fab",
     fertig:()=> S.fabriken.some(f => f.restbau === 0 && f.arbeiter > 0) },
   { id:"verkauf", ikon:"markt", titel:textVon("kern.verkauf-deine-kabel-selber"),
@@ -4020,11 +4020,11 @@ function naechsterSchritt(){
   if (gefahr) return [textVon("kern.streikgefahr-in") + MINEN.find(x=>x.id===gefahr).ort, textVon("kern.zufriedenheit-unter-erhoeh-dort")];
   if (!Object.keys(S.raff).length) return [textVon("kern.bau-eine-raffinerie"), textVon("kern.roherz-allein-nuetzt-nichts")];
   const kapa = Object.keys(S.raff).reduce((a,id)=>{ const d=RAFF_ORTE.find(x=>x.id===id); return a + d.kapazitaet*(S.raff[id].arbeiter/d.plaetze); }, 0);
-  if (kapa === 0) return [textVon("kern.die-raffinerie-steht-still"), "Schick Arbeiter hin, sonst stapelt sich dein Erz."];
+  if (kapa === 0) return [textVon("kern.die-raffinerie-steht-still"), textVon("kern.schick-arbeiter-hin-sonst")];
   if (Object.values(S.erz).reduce((a,b)=>a+b,0) > kapa*5) return [textVon("kern.deine-raffinerie-kommt-nicht"), textVon("kern.mehr-arbeiter-dort-oder")];
-  if (!S.fabriken.length) return [textVon("kern.bau-deine-erste-fabrik"), "Tippe auf einen Fabrik-Pin. Das Ladekabel braucht am wenigsten Materialien."];
+  if (!S.fabriken.length) return [textVon("kern.bau-deine-erste-fabrik"), textVon("kern.tippe-auf-einen-fabrik")];
   const leer = S.fabriken.findIndex(f => f.restbau === 0 && f.arbeiter === 0);
-  if (leer >= 0) return [textVon("kern.deine-fabrik-hat-keine"), "Sie ist fertig, produziert aber nichts."];
+  if (leer >= 0) return [textVon("kern.deine-fabrik-hat-keine"), textVon("kern.sie-ist-fertig-produziert")];
   for (const f of S.fabriken){
     if (f.restbau > 0) continue;
     const fehlt = Object.keys(PRODUKT[f.produkt].rezept).filter(k => (S.mat[k]||0) < PRODUKT[f.produkt].rezept[k]*3);
@@ -4035,7 +4035,7 @@ function naechsterSchritt(){
     return [textVon("kern.deine-ware-bleibt-liegen"), textVon("kern.stell-im-markt-verkaeufer")];
   if (warenLager() > verkaufsKraft() * 12 && verkaufsKraft() > 0)
     return [textVon("kern.das-lager-fuellt-sich"), textVon("kern.mehr-verkaeufer-anstellen-sonst")];
-  if (freieArbeiter() > 15) return [freieArbeiter() + textVon("didacticshould.personen-ohne-aufgabe"), "Sie kosten trotzdem Lohn. Einteilen oder entlassen."];
+  if (freieArbeiter() > 15) return [freieArbeiter() + textVon("didacticshould.personen-ohne-aufgabe"), textVon("kern.sie-kosten-trotzdem-lohn")];
   if (S.ruf < 55) return [textVon("kern.dein-ruf-ist-tief"), textVon("kern.das-senkt-die-nachfrage")];
   const offen = WISSEN.filter(s => naechsterPerk(s) && S.kasse > naechsterPerk(s).kosten*2.5);
   if (offen.length) return [textVon("kern.neues-wissen-ist-bezahlbar"), textVon("kern.im-reiter-wissen-im", {p1:(naechsterPerk(offen[0]).titel), p2:(offen[0].titel)})];
@@ -4165,7 +4165,7 @@ function ausbauKarte(art, id, stufe, grundpreis, was){
       ${voll && frisch && i === inReihe-1 ? "frisch" : ""}">${letzte ? "×2" : voll ? "✓" : ""}</i>`;
   }).join("");
 
-  return textVon("kern.ausbau-stufe-reihe-jede", {p1:(reihen ? `<span class="ausbaumarke">×${Math.pow(2,reihen)}</span>` : ""), p2:(stufe), p3:(reihen+1), p4:(was), p5:(ausbauFaktor(stufe).toFixed(2)), p6:(kaesten), p7:(doppelt ? "Nächste Stufe verdoppelt!" : "Nächste Stufe"), p8:(stufe >= AUSBAU_MAX ? "voll ausgebaut" : "+" + Math.round((ausbauFaktor(stufe+1)/ausbauFaktor(stufe)-1)*100) + " %"), p9:(stufe >= AUSBAU_MAX ? "" : `<button class="cta ${doppelt?"gruen":""} ${geht&&doppelt?"puls":""}"
+  return textVon("kern.ausbau-stufe-reihe-jede", {p1:(reihen ? `<span class="ausbaumarke">×${Math.pow(2,reihen)}</span>` : ""), p2:(stufe), p3:(reihen+1), p4:(was), p5:(ausbauFaktor(stufe).toFixed(2)), p6:(kaesten), p7:(doppelt ? textVon("kern.naechste-stufe-verdoppelt") : textVon("kern.naechste-stufe")), p8:(stufe >= AUSBAU_MAX ? "voll ausgebaut" : "+" + Math.round((ausbauFaktor(stufe+1)/ausbauFaktor(stufe)-1)*100) + " %"), p9:(stufe >= AUSBAU_MAX ? "" : `<button class="cta ${doppelt?"gruen":""} ${geht&&doppelt?"puls":""}"
       data-tun="ausbau" data-art="${art}" data-id="${id}" ${geht?"":"disabled"}>
       ${geht?IK.berg:""}${geht ? (doppelt ? "VERDOPPELN · " : "Ausbauen · ") + chf(kosten) : "Zu wenig Geld · " + chf(kosten)}</button>`)});
 }
@@ -4182,9 +4182,9 @@ function blattMine(id){
     const geht = S.kasse >= def.erschliessung && !zu;
     return kopf + band + szeneMine(def, null)
       + (zu ? `<div class="notiz">${START_MATERIALIEN.includes(def.mat)
-            ? `Für <b>${mat.name}</b> hast du bereits eine Mine. Im Tutorial genügt eine pro Material.`
-            : `Im Tutorial eröffnest du zuerst die Minen für <b>Kupfer, Aluminium und Zinn</b> – die drei Rohstoffe deines Ladekabels. Danach werden alle Standorte frei.`}</div>` : "")
-      + textVon("kern.ergiebigkeit-rohstoff-plaetze-ueblicher", {p1:(IK.berg), p2:(def.ergiebigkeit), p3:(IK.person), p4:(def.plaetze), p5:(IK.muenze), p6:(chf(land.lohn)), p7:(IK.gluehbirne), p8:(mat.wofuer), p9:(def.info), p10:(geht?"puls":""), p11:(id), p12:(geht?"":"disabled"), p13:(geht?IK.hacke:""), p14:(zu ? SPERRTEXT : geht ? "Rohstoffquelle eröffnen · " + chf(def.erschliessung) : "Zu wenig Geld · " + chf(def.erschliessung))});
+            ? textVon("kern.tutorial-mine-schon-da", {p1:(mat.name)})
+            : textVon("kern.tutorial-minen-zuerst")}</div>` : "")
+      + textVon("kern.ergiebigkeit-rohstoff-plaetze-ueblicher", {p1:(IK.berg), p2:(def.ergiebigkeit), p3:(IK.person), p4:(def.plaetze), p5:(IK.muenze), p6:(chf(land.lohn)), p7:(IK.gluehbirne), p8:(mat.wofuer), p9:(def.info), p10:(geht?"puls":""), p11:(id), p12:(geht?"":"disabled"), p13:(geht?IK.hacke:""), p14:(zu ? SPERRTEXT : geht ? textVon("kern.rohstoffquelle-eroeffnen") + chf(def.erschliessung) : textVon("didacticshould.zu-wenig-geld") + chf(def.erschliessung))});
   }
 
   const st = LOHNSTUFE[m.stufe], zuf = Math.round(m.zufriedenheit);
@@ -4196,14 +4196,14 @@ function blattMine(id){
   const leuteBild = ikonTeam(Math.max(1, Math.ceil(m.arbeiter / Math.max(1, def.plaetze/5))), 60, .34);
   const sicher = !!m.sicherheit;
   const sicherKosten = Math.max(20000, Math.round(SICHERHEIT_BASIS_KOSTEN * perkMult("sicherheit") / 1000) * 1000);
-  const sicherheitsKarte = tutorialLaeuft() ? "" : textVon("kern.sicherheit-sicherheitsmassnahmen-senken-das", {p1:(sicher?"sicher":"offen"), p2:(sicher?"var(--gruen)":"var(--warn)"), p3:(sicher?"verbessert":"nicht verbessert"), p4:(sicher?"":`<button class="cta gruen" data-didaktik="sicherheit" data-id="${id}" ${S.kasse>=sicherKosten?"":"disabled"}>${IK.schild}${S.kasse>=sicherKosten?"Sicherheit verbessern · "+chf(sicherKosten):"Zu wenig Geld · "+chf(sicherKosten)}</button>`)});
+  const sicherheitsKarte = tutorialLaeuft() ? "" : textVon("kern.sicherheit-sicherheitsmassnahmen-senken-das", {p1:(sicher?"sicher":"offen"), p2:(sicher?"var(--gruen)":"var(--warn)"), p3:(sicher?"verbessert":textVon("kern.nicht-verbessert")), p4:(sicher?"":`<button class="cta gruen" data-didaktik="sicherheit" data-id="${id}" ${S.kasse>=sicherKosten?"":"disabled"}>${IK.schild}${S.kasse>=sicherKosten?"Sicherheit verbessern · "+chf(sicherKosten):"Zu wenig Geld · "+chf(sicherKosten)}</button>`)});
   const modellHinweis = tutorialLaeuft() ? "" : textVon("sekbklarheit.spielmodell-mengen-und-loehne");
 
   return kopf + band + szeneMine(def, m)
-    + (still ? `<div class="notiz rot"><b>Die Rohstoffquelle steht still.</b>${m.stillBis-S.tag<900?" Noch "+(m.stillBis-S.tag)+" Tage.":""}</div>` : "")
-    + textVon("kern.foerderung-tag-lohnkosten-belegschaft", {p1:(IK.berg), p2:(Math.round(ertrag)), p3:(IK.muenze), p4:(chf(m.arbeiter*land.lohn*st.faktor)), p5:(m.arbeiter), p6:(def.plaetze), p7:(freieArbeiter()), p8:(m.arbeiter?`<div style="width:min(190px,60%)">${leuteBild}</div>`:""), p9:(id), p10:(m.arbeiter<=0?"disabled":""), p11:(id), p12:(m.arbeiter<=0?"disabled":""), p13:(m.arbeiter), p14:(def.plaetze), p15:(id), p16:((freieArbeiter()<=0||m.arbeiter>=def.plaetze)?"disabled":""), p17:(id), p18:((freieArbeiter()<=0||m.arbeiter>=def.plaetze)?"disabled":""), p19:((m.arbeiter/def.plaetze*100).toFixed(0)), p20:(tutorialLaeuft() ? "" : ausbauKarte("mine", id, m.ausbau, def.erschliessung, "Förderung")), p21:(LOHNSTUFE.map((s,i)=>
+    + (still ? textVon("kern.die-rohstoffquelle-steht-still", {p1:(m.stillBis-S.tag<900?textVon("kern.noch")+(m.stillBis-S.tag)+" Tage.":"")}) : "")
+    + textVon("kern.foerderung-tag-lohnkosten-belegschaft", {p1:(IK.berg), p2:(Math.round(ertrag)), p3:(IK.muenze), p4:(chf(m.arbeiter*land.lohn*st.faktor)), p5:(m.arbeiter), p6:(def.plaetze), p7:(freieArbeiter()), p8:(m.arbeiter?`<div style="width:min(190px,60%)">${leuteBild}</div>`:""), p9:(id), p10:(m.arbeiter<=0?"disabled":""), p11:(id), p12:(m.arbeiter<=0?"disabled":""), p13:(m.arbeiter), p14:(def.plaetze), p15:(id), p16:((freieArbeiter()<=0||m.arbeiter>=def.plaetze)?"disabled":""), p17:(id), p18:((freieArbeiter()<=0||m.arbeiter>=def.plaetze)?"disabled":""), p19:((m.arbeiter/def.plaetze*100).toFixed(0)), p20:(tutorialLaeuft() ? "" : ausbauKarte("mine", id, m.ausbau, def.erschliessung, textVon("sekbklarheit.foerderung"))), p21:(LOHNSTUFE.map((s,i)=>
         `<button data-tun="lohn" data-id="${id}" data-stufe="${i}" aria-pressed="${i===m.stufe}">
-           ${ikonLohn(i, i===m.stufe)}${s.label}</button>`).join("")), p22:(st.name), p23:(chf(land.lohn*st.faktor)), p24:(Math.round(st.ziel - (land.risiko-1)*8 + perkPlus("zufrieden"))), p25:(sicherheitsKarte), p26:(ikonZufrieden(zuf)), p27:(zuf), p28:(farbe), p29:(zuf<32?"Streik ist wahrscheinlich":zuf<60?"angespannt":"gut"), p30:(zuf), p31:(def.info), p32:(modellHinweis)});
+           ${ikonLohn(i, i===m.stufe)}${s.label}</button>`).join("")), p22:(st.name), p23:(chf(land.lohn*st.faktor)), p24:(Math.round(st.ziel - (land.risiko-1)*8 + perkPlus("zufrieden"))), p25:(sicherheitsKarte), p26:(ikonZufrieden(zuf)), p27:(zuf), p28:(farbe), p29:(zuf<32?textVon("kern.streik-ist-wahrscheinlich"):zuf<60?"angespannt":"gut"), p30:(zuf), p31:(def.info), p32:(modellHinweis)});
 }
 
 /* ---------- Blatt: Raffinerie ---------- */
@@ -4211,16 +4211,16 @@ function blattRaff(id){
   const def = RAFF_ORTE.find(x=>x.id===id), r = S.raff[id], land = LAND[def.land];
   const kopf = textVon("kern.raffinerie", {p1:(flagge(def.land,"gross")), p2:(def.ort), p3:(land.name)});
   const spezial = (def.spezial||[]).map(k=>MATERIAL[k]?.name).filter(Boolean);
-  const spezialKarte = textVon("sekbklarheit.spezialisierung-im-spiel-durchsatz", {p1:(spezial.join(" · ")||"keine Spezialisierung")});
+  const spezialKarte = textVon("sekbklarheit.spezialisierung-im-spiel-durchsatz", {p1:(spezial.join(" · ")||textVon("kern.keine-spezialisierung"))});
   if (!r){
     const zu = gesperrt("raff");
     const geht = S.kasse >= def.bau && !zu;
     return kopf + szeneRaff(def, null)
-      + (zu ? `<div class="notiz">Im Tutorial baust du zuerst nur <b>eine</b> Raffinerie.</div>` : "")
-      + textVon("kern.kapazitaet-tag-plaetze-lohn", {p1:(IK.kolben), p2:(def.kapazitaet), p3:(IK.person), p4:(def.plaetze), p5:(IK.muenze), p6:(chf(land.lohn)), p7:(IK.kalender), p8:(chf(9000)), p9:(spezialKarte), p10:(def.info), p11:(geht?"puls":""), p12:(id), p13:(geht?"":"disabled"), p14:(geht?IK.kolben:""), p15:(zu ? SPERRTEXT : geht ? "Raffinerie bauen · " + chf(def.bau) : "Zu wenig Geld · " + chf(def.bau))});
+      + (zu ? textVon("kern.im-tutorial-baust-du") : "")
+      + textVon("kern.kapazitaet-tag-plaetze-lohn", {p1:(IK.kolben), p2:(def.kapazitaet), p3:(IK.person), p4:(def.plaetze), p5:(IK.muenze), p6:(chf(land.lohn)), p7:(IK.kalender), p8:(chf(9000)), p9:(spezialKarte), p10:(def.info), p11:(geht?"puls":""), p12:(id), p13:(geht?"":"disabled"), p14:(geht?IK.kolben:""), p15:(zu ? SPERRTEXT : geht ? textVon("kern.raffinerie-bauen") + chf(def.bau) : textVon("didacticshould.zu-wenig-geld") + chf(def.bau))});
   }
   const erzda = Object.values(S.erz).reduce((a,b)=>a+b,0);
-  return kopf + szeneRaff(def, r) + textVon("kern.durchsatz-tag-rohstoff-im", {p1:(IK.kolben), p2:(Math.round(def.kapazitaet*ausbauFaktor(r.ausbau)*(r.arbeiter/def.plaetze)*globalWert("hafen")*perkMult("durchsatz"))), p3:(IK.berg), p4:(Math.round(erzda)), p5:(spezialKarte), p6:(freieArbeiter()), p7:(id), p8:(r.arbeiter<=0?"disabled":""), p9:(id), p10:(r.arbeiter<=0?"disabled":""), p11:(r.arbeiter), p12:(def.plaetze), p13:(id), p14:((freieArbeiter()<=0||r.arbeiter>=def.plaetze)?"disabled":""), p15:(id), p16:((freieArbeiter()<=0||r.arbeiter>=def.plaetze)?"disabled":""), p17:((r.arbeiter/def.plaetze*100).toFixed(0)), p18:(tutorialLaeuft() ? "" : ausbauKarte("raff", id, r.ausbau, def.bau, "Durchsatz")), p19:(def.info)});
+  return kopf + szeneRaff(def, r) + textVon("kern.durchsatz-tag-rohstoff-im", {p1:(IK.kolben), p2:(Math.round(def.kapazitaet*ausbauFaktor(r.ausbau)*(r.arbeiter/def.plaetze)*globalWert("hafen")*perkMult("durchsatz"))), p3:(IK.berg), p4:(Math.round(erzda)), p5:(spezialKarte), p6:(freieArbeiter()), p7:(id), p8:(r.arbeiter<=0?"disabled":""), p9:(id), p10:(r.arbeiter<=0?"disabled":""), p11:(r.arbeiter), p12:(def.plaetze), p13:(id), p14:((freieArbeiter()<=0||r.arbeiter>=def.plaetze)?"disabled":""), p15:(id), p16:((freieArbeiter()<=0||r.arbeiter>=def.plaetze)?"disabled":""), p17:((r.arbeiter/def.plaetze*100).toFixed(0)), p18:(tutorialLaeuft() ? "" : ausbauKarte("raff", id, r.ausbau, def.bau, textVon("kern.durchsatz"))), p19:(def.info)});
 }
 
 /* ---------- Blatt: Fabrikstandort ---------- */
@@ -4236,8 +4236,7 @@ function blattFab(land){
     for (const k in def.rezept) stueck = Math.min(stueck, Math.floor((S.mat[k]||0)/def.rezept[k]));
     const fehlt = Object.keys(def.rezept).filter(k => (S.mat[k]||0) < def.rezept[k]);
     return textVon("kern.verkauf-nachfrage-tag-vereinfachtes", {p1:(def.name), p2:(chf(warenPreis(f.produkt))), p3:(Math.round(nachfrage(f.produkt))), p4:(szeneFabrik(f, def)), p5:(Object.keys(def.rezept).map(k =>
-        `<span class="${fehlt.includes(k)?"fehlt":""}" style="background:${MATERIAL[k].farbe}">${MATERIAL[k].sym} ${def.rezept[k]}</span>`).join("")), p6:(i), p7:(f.arbeiter<=0?"disabled":""), p8:(i), p9:(f.arbeiter<=0?"disabled":""), p10:(f.arbeiter), p11:(fabPlaetze(f)), p12:(i), p13:((freieArbeiter()<=0||f.arbeiter>=fabPlaetze(f))?"disabled":""), p14:(i), p15:((freieArbeiter()<=0||f.arbeiter>=fabPlaetze(f))?"disabled":""), p16:(stueck), p17:(S.ware[f.produkt]||0), p18:((tutorialLaeuft() ? "" : fabAusbauZeile(f, i)) + (fehlt.length ? `<div class="notiz rot">Es fehlt: ${fehlt.map(k=>MATERIAL[k].name).join(", ")}.
-        Zukaufen geht nicht – sichere dafür eine eigene Rohstoffquelle.</div>` : ""))});
+        `<span class="${fehlt.includes(k)?"fehlt":""}" style="background:${MATERIAL[k].farbe}">${MATERIAL[k].sym} ${def.rezept[k]}</span>`).join("")), p6:(i), p7:(f.arbeiter<=0?"disabled":""), p8:(i), p9:(f.arbeiter<=0?"disabled":""), p10:(f.arbeiter), p11:(fabPlaetze(f)), p12:(i), p13:((freieArbeiter()<=0||f.arbeiter>=fabPlaetze(f))?"disabled":""), p14:(i), p15:((freieArbeiter()<=0||f.arbeiter>=fabPlaetze(f))?"disabled":""), p16:(stueck), p17:(S.ware[f.produkt]||0), p18:((tutorialLaeuft() ? "" : fabAusbauZeile(f, i)) + (fehlt.length ? textVon("kern.es-fehlt-zukaufen-geht", {p1:(fehlt.map(k=>MATERIAL[k].name).join(", "))}) : ""))});
   }).join("");
 
   const zu = gesperrt("fab");
@@ -4249,7 +4248,7 @@ function blattFab(land){
     const def = PRODUKT[p], schon = fabLaeuftSchon(p, land), geht = S.kasse >= def.kosten && !zu && !schon;
     const tage = Math.max(3, Math.round(def.bauzeit * bauzeitF));
     return textVon("kern.verkaufspreis-bauzeit-tage-plaetze", {bild:(typeof produktBild === "function" ? produktBild(p, "pb-mittel") : ""), p1:(def.name), p2:(chf(Math.round(def.preis * verkaufsMultiplikator()))), p3:(tage), p4:(def.plaetze), p5:(Object.keys(def.rezept).map(k =>
-        `<span style="background:${MATERIAL[k].farbe}">${MATERIAL[k].sym} ${def.rezept[k]}</span>`).join("")), p6:(def.info), p7:(p), p8:(land), p9:(geht?"":"disabled"), p10:(geht?IK.fabrik:""), p11:(zu ? SPERRTEXT : schon ? textVon("kern.fab-laeuft-schon") : geht ? "Hier bauen · " + chf(def.kosten) : "Zu wenig Geld · " + chf(def.kosten))});
+        `<span style="background:${MATERIAL[k].farbe}">${MATERIAL[k].sym} ${def.rezept[k]}</span>`).join("")), p6:(def.info), p7:(p), p8:(land), p9:(geht?"":"disabled"), p10:(geht?IK.fabrik:""), p11:(zu ? SPERRTEXT : schon ? textVon("kern.fab-laeuft-schon") : geht ? textVon("kern.hier-bauen") + chf(def.kosten) : textVon("didacticshould.zu-wenig-geld") + chf(def.kosten))});
   }).join("");
 
   // Läuft hier schon eine Produktlinie, ist der Katalog zugeklappt (sonst 7 Produkte unter den eigenen Linien)
@@ -4257,7 +4256,7 @@ function blattFab(land){
   const katalog = !auswahl.length ? "" : hatLinie
     ? `<details class="neue-linie" data-land="${land}"${neueLinieOffen.has(land) ? " open" : ""}><summary><h3>${textVon("kern.neue-produktlinie-n", {n:auswahl.length})}</h3><span class="klapp-hinweis">${textVon(neueLinieOffen.has(land) ? "quiz.klappAus" : "quiz.klappZeigen")}</span></summary>${neu}</details>`
     : `<h3 style="margin:18px 0 8px">${textVon(tutorialLaeuft() ? "kern.dein-erstes-produkt" : "kern.neue-produktlinie")}</h3>` + neu;
-  return kopf + laufend + (zu ? `<div class="notiz">Im Tutorial baust du zuerst nur <b>eine</b> Fabrik. Danach stehen alle Produkte offen.</div>` : "")
+  return kopf + laufend + (zu ? textVon("kern.im-tutorial-baust-du-2") : "")
     + katalog;
 }
 
@@ -4338,24 +4337,23 @@ function seiteTeam(){
   const lohn = lohnsumme();
   const betrieb = betriebskostenMonat();
 
-  return textVon("kern.dein-team-lohnkosten-im", {p1:(ikonTeam(5, 96, .62)), p2:(regler("anstell", "Wie viele?", textVon("kern.anstellen-kostet-nur-lohn"),
-               5, 50, 5, anstellMenge, anstellMenge + " Personen")), p3:(geht?"puls":""), p4:(geht?"":"disabled"), p5:(IK.person), p6:(menge <= 0 ? "Im Tutorial genügen " + TUTORIAL_MAX_LEUTE + " Leute"
-          : geht ? "STELLE " + menge + " PERSONEN EIN" : textVon("kern.zu-wenig-geld-anstellen")), p7:(frei<5?"disabled":""), p8:(IK.person), p9:(S.arbeiterGesamt), p10:(IK.hacke), p11:(frei>10?"var(--warn)":"inherit"), p12:(frei), p13:(IK.muenze), p14:(chf(lohn)), p15:(IK.kalender), p16:(chf(lohn/30)), p17:(chf(LOHN_OHNE_EINSATZ * lohnFaktor)), p18:(rows.length ? `<table><thead><tr><th scope="col">Ort</th><th scope="col" class="n">Leute</th><th scope="col" class="n">Lohn pro Monat</th></tr></thead><tbody>
-        ${rows.map(r=>`<tr><td><span class="flz">${r[0]?flagge(r[0]):`<span style="width:1.7em;display:inline-block">${IK.muenze}</span>`}<span>${r[1]}</span></span></td>
-          <td class="n">${r[2]}</td><td class="n">${chf(r[2] * r[3] * lohnFaktor)}</td></tr>`).join("")}</tbody></table>`
-      : `<p style="color:var(--grau)">Noch niemand angestellt.</p>`), p19:(chf(lohn)), p20:(chf(betrieb)), p21:(chf(lohn + betrieb)), p22:(tutorialLaeuft()?"":`<div class="notiz blau"><b>Spielmodell:</b> Die Lohnwerte sind vereinfacht und keine aktuelle Lohnstatistik.</div>`)});
+  return textVon("kern.dein-team-lohnkosten-im", {p1:(ikonTeam(5, 96, .62)), p2:(regler("anstell", textVon("kern.wie-viele"), textVon("kern.anstellen-kostet-nur-lohn"),
+               5, 50, 5, anstellMenge, anstellMenge + textVon("kern.personen"))), p3:(geht?"puls":""), p4:(geht?"":"disabled"), p5:(IK.person), p6:(menge <= 0 ? textVon("kern.im-tutorial-genuegen") + TUTORIAL_MAX_LEUTE + textVon("kern.leute")
+          : geht ? textVon("kern.stelle") + menge + textVon("kern.personen-ein") : textVon("kern.zu-wenig-geld-anstellen")), p7:(frei<5?"disabled":""), p8:(IK.person), p9:(S.arbeiterGesamt), p10:(IK.hacke), p11:(frei>10?"var(--warn)":"inherit"), p12:(frei), p13:(IK.muenze), p14:(chf(lohn)), p15:(IK.kalender), p16:(chf(lohn/30)), p17:(chf(LOHN_OHNE_EINSATZ * lohnFaktor)), p18:(rows.length ? textVon("kern.ort-leute-lohn-pro", {p1:(rows.map(r=>`<tr><td><span class="flz">${r[0]?flagge(r[0]):`<span style="width:1.7em;display:inline-block">${IK.muenze}</span>`}<span>${r[1]}</span></span></td>
+          <td class="n">${r[2]}</td><td class="n">${chf(r[2] * r[3] * lohnFaktor)}</td></tr>`).join(""))})
+      : textVon("kern.noch-niemand-angestellt")), p19:(chf(lohn)), p20:(chf(betrieb)), p21:(chf(lohn + betrieb)), p22:(tutorialLaeuft()?"":textVon("kern.spielmodell-die-lohnwerte-sind"))});
 }
 
 function seiteZiel(){
   const gewinn = etappenGewinn(), ruf = Math.round(S.ruf), info = schwierigkeitInfo();
   const rest = Math.max(0, etappenEnde() - S.tag + 1);
-  return textVon("kern.ziel-etappe-alle-tage", {p1:(S.etappe||1), p2:(ZIEL_TAGE), p3:(info.icon), p4:(info.name), p5:(verkaufsEffektText()), p6:(S.schwierigkeit==="schwer"?" · auf Mittel freigeschaltet":""), p7:(etappenEnde()+1), p8:(rest), p9:(chf(gewinn)), p10:(klemm(gewinn/ZIEL_GEWINN*100,0,100)), p11:(chf(ZIEL_GEWINN)), p12:(chf(gesamtGewinn())), p13:(ruf<40?"var(--alarm)":ruf<60?"var(--warn)":"var(--gruen)"), p14:(ruf), p15:(klemm(ruf/ZIEL_RUF*100,0,100)), p16:(ZIEL_RUF), p17:(Object.keys(MATERIAL).filter(k=>(S.mat[k]||0)>.5||(S.erz[k]||0)>.5).map(k=>
+  return textVon("kern.ziel-etappe-alle-tage", {p1:(S.etappe||1), p2:(ZIEL_TAGE), p3:(info.icon), p4:(info.name), p5:(verkaufsEffektText()), p6:(S.schwierigkeit==="schwer"?textVon("kern.auf-mittel-freigeschaltet"):""), p7:(etappenEnde()+1), p8:(rest), p9:(chf(gewinn)), p10:(klemm(gewinn/ZIEL_GEWINN*100,0,100)), p11:(chf(ZIEL_GEWINN)), p12:(chf(gesamtGewinn())), p13:(ruf<40?"var(--alarm)":ruf<60?"var(--warn)":"var(--gruen)"), p14:(ruf), p15:(klemm(ruf/ZIEL_RUF*100,0,100)), p16:(ZIEL_RUF), p17:(Object.keys(MATERIAL).filter(k=>(S.mat[k]||0)>.5||(S.erz[k]||0)>.5).map(k=>
         `<div class="zeile"><span><i class="punkt" style="background:${MATERIAL[k].farbe}"></i> ${MATERIAL[k].name}</span>
          <b>${Math.round(S.mat[k]||0)}${(S.erz[k]||0)>.5?` <small style="color:var(--grau);font-weight:600">+ ${Math.round(S.erz[k])} Rohstoff</small>`:""}</b></div>`).join("")
-        || `<p style="color:var(--grau)">Noch nichts gefördert.</p>`), p18:(Object.keys(S.perks).length ? Object.keys(S.perks).map(id => { const e = PERK_INDEX[id]; return e
+        || textVon("kern.noch-nichts-gefoerdert")), p18:(Object.keys(S.perks).length ? Object.keys(S.perks).map(id => { const e = PERK_INDEX[id]; return e
         ? `<div class="zeile"><span>${e.perk.titel}</span><b style="font-size:var(--f0);color:var(--grau)">${e.seg.titel}</b></div>` : ""; }).join("")
-        : `<p style="color:var(--grau)">Noch keine Verbesserung finanziert. Im Reiter Wissen siehst du, welche Voraussetzungen noch fehlen.</p>`), p19:(nachweisStatus().stufe?"var(--gruen)":"var(--warn)"), p20:(nachweisStatus().text), p21:(S.log.slice(0,14).map(e=>`<div class="zeile"><span style="font-size:var(--f0)">${e.text}</span><b style="font-size:var(--f0);color:var(--grau)">T${e.tag}</b></div>`).join("")
-        || `<p style="color:var(--grau)">Noch nichts passiert.</p>`)});
+        : textVon("kern.noch-keine-verbesserung-finanziert")), p19:(nachweisStatus().stufe?"var(--gruen)":"var(--warn)"), p20:(nachweisStatus().text), p21:(S.log.slice(0,14).map(e=>`<div class="zeile"><span style="font-size:var(--f0)">${e.text}</span><b style="font-size:var(--f0);color:var(--grau)">T${e.tag}</b></div>`).join("")
+        || textVon("kern.noch-nichts-passiert"))});
 }
 
 /* ---------- Wissen: Übersicht der Segmente ---------- */
@@ -4389,7 +4387,7 @@ function lupeFuellen(segId){
   const erforscht = seg.perks.filter(p => S.perks[p.id]).map(p =>
     textVon("kern.finanziert", {p1:(p.titel), p2:(p.text), p3:(p.wirkung.map(w=>`<span>${w}</span>`).join(""))})).join("");
 
-  const angebot = naechst ? textVon("kern.anwendung", {p1:(naechst.titel), p2:(naechst.text), p3:(naechst.wirkung.map(w=>`<span>${w}</span>`).join("")), p4:(gesperrtDurch ? `<div class="notiz">Zuerst «${gesperrtDurch.titel}» finanzieren.</div>` : ""), p5:(geht?"puls":""), p6:(naechst.id), p7:(geht?"":"disabled"), p8:(geht?IK.gluehbirne:""), p9:(gesperrtDurch ? "Noch gesperrt" : geht ? "Verbesserung finanzieren · " + chf(perkKosten(naechst)) : "Zu wenig Geld · " + chf(perkKosten(naechst)))})
+  const angebot = naechst ? textVon("kern.anwendung", {p1:(naechst.titel), p2:(naechst.text), p3:(naechst.wirkung.map(w=>`<span>${w}</span>`).join("")), p4:(gesperrtDurch ? textVon("kern.zuerst-finanzieren", {p1:(gesperrtDurch.titel)}) : ""), p5:(geht?"puls":""), p6:(naechst.id), p7:(geht?"":"disabled"), p8:(geht?IK.gluehbirne:""), p9:(gesperrtDurch ? textVon("kern.noch-gesperrt") : geht ? textVon("didacticshould.verbesserung-finanzieren") + chf(perkKosten(naechst)) : textVon("didacticshould.zu-wenig-geld") + chf(perkKosten(naechst)))})
     : textVon("kern.vollstaendig-alle-verbesserungen-finanziert", {p1:(seg.titel)});
 
   const formeln = seg.formeln ? textVon("kern.formeln", {p1:(seg.formeln.map(f=>`<tr><td>${f[0]}</td><td><code>${f[1]}</code></td></tr>`).join(""))}) : "";
@@ -4435,16 +4433,16 @@ function meldungsdauerAnzeige(prozent = OPT.meldungsdauer){
   return sekunden(meldungBasis(false)) + " / " + sekunden(meldungBasis(true)) + " s";
 }
 function einstFuellen(){
-  $("#einstinhalt").innerHTML = textVon("kern.einstellungen-alles-wird-sofort", {p1:(regler("schrift", "Schriftgrösse", "Verschiebt die Grösse aller Texte. Die kleinste Schrift im Spiel wächst mit.",
-             90, 175, 5, OPT.schrift, OPT.schrift + " %")), p2:(regler("tempo", "Spieltempo", "Bei 1× und 100 % dauert ein Spieltag 3 Sekunden, bei 4× eine Dreiviertelsekunde.",
-             50, 250, 10, OPT.tempo, OPT.tempo + " %")), p3:(regler("anim", "Animationen", "Aus = alles steht still. Verspielt = mehr Funken und Bewegung.",
+  $("#einstinhalt").innerHTML = textVon("kern.einstellungen-alles-wird-sofort", {p1:(regler("schrift", textVon("kern.schriftgroesse"), textVon("kern.verschiebt-die-groesse-aller"),
+             90, 175, 5, OPT.schrift, OPT.schrift + " %")), p2:(regler("tempo", textVon("kern.spieltempo"), textVon("kern.bei-und-dauert-ein"),
+             50, 250, 10, OPT.tempo, OPT.tempo + " %")), p3:(regler("anim", textVon("kern.animationen"), textVon("kern.aus-alles-steht-still"),
              0, 2, 1, OPT.anim, ANIM_NAME[OPT.anim])), p4:(Object.entries(LIEFERANZEIGEN).map(([art, label]) =>
-          `<option value="${art}"${OPT.lieferanzeige === art ? " selected" : ""}>${label}</option>`).join("")), p5:(regler("meldungsdauer", "Meldungsdauer", "Lesezeit für kurze und lange Meldungen – in der Firma und im Dorf.",
-             50, 200, 25, OPT.meldungsdauer, meldungsdauerAnzeige())), p6:(regler("lernfeedbackdauer", "Dauer für Schrittfeedback", "Lesezeit für «Schritt abgeschlossen» und «Tutorial abgeschlossen».",
-             50, 200, 25, OPT.lernfeedbackdauer, meldungsdauerAnzeige(OPT.lernfeedbackdauer))), p7:(regler("meldungstakt", "Tempo bei Meldungen", textVon("kern.meldungstakt-hilfe"),
+          `<option value="${art}"${OPT.lieferanzeige === art ? " selected" : ""}>${label}</option>`).join("")), p5:(regler("meldungsdauer", textVon("kern.meldungsdauer"), textVon("kern.lesezeit-fuer-kurze-und"),
+             50, 200, 25, OPT.meldungsdauer, meldungsdauerAnzeige())), p6:(regler("lernfeedbackdauer", textVon("kern.dauer-fuer-schrittfeedback"), textVon("kern.lesezeit-fuer-schritt-abgeschlossen"),
+             50, 200, 25, OPT.lernfeedbackdauer, meldungsdauerAnzeige(OPT.lernfeedbackdauer))), p7:(regler("meldungstakt", textVon("kern.tempo-bei-meldungen"), textVon("kern.meldungstakt-hilfe"),
              0, 2, 1, OPT.meldungstakt, MELDUNGSTAKT_NAME[OPT.meldungstakt])), p8:(SPEICHER.echt
-        ? "Dein Fortschritt wird automatisch in diesem Speicherplatz gesichert."
-        : "Der Browserspeicher ist nicht verfügbar. Sichere deinen Spielstand als Datei.")});
+        ? textVon("kern.dein-fortschritt-wird-automatisch")
+        : textVon("kern.der-browserspeicher-ist-nicht"))});
   $("#einst").hidden = false;
   fensterKlasse();
 }
@@ -4658,7 +4656,7 @@ document.addEventListener("click", e => {
       const ort = art === "mine" ? MINEN.find(x=>x.id===id).ort : RAFF_ORTE.find(x=>x.id===id).ort;
       notiz(verdoppelt
         ? textVon("kern.auf-stufe-ausgebaut-die", {p1:(ort), p2:(ziel.ausbau)})
-        : `<b>${ort}</b> auf Stufe ${ziel.ausbau} ausgebaut.`, verdoppelt ? "gut" : "geld");
+        : textVon("kern.auf-stufe-ausgebaut", {p1:(ort), p2:(ziel.ausbau)}), verdoppelt ? "gut" : "geld");
       funkenAn(t, verdoppelt ? ["#2fbe7e","#82e2b4","#f5b73d","#fff"] : ["#f5b73d","#ffe9a8","#fff"],
         verdoppelt ? 40 : 16);
       break; }

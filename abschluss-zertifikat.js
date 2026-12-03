@@ -111,7 +111,7 @@
     const nameLines=wrap(r.name,width,17,bold);
     nameLines.forEach(line=>{space(22);text(line,margin,y,17,bold);y+=22;});
     paragraph(textVon("abschlusszerti.datum-spieltag", {p1:(r.datum), p2:(number(r.tag))}),9);
-    paragraph(textVon("abschlusszerti.etappe", {p1:(r.schwierigkeit), p2:(r.bonus?` · Bonus Verkaufserlöse +${r.bonus} %`:""), p3:(r.etappe), p4:(r.status)}),9);
+    paragraph(textVon("abschlusszerti.etappe", {p1:(r.schwierigkeit), p2:(r.bonus?textVon("abschlusszerti.bonus-verkaufserloese", {p1:(r.bonus)}):""), p3:(r.etappe), p4:(r.status)}),9);
     y+=7;
     const metrics=[[textVon("abschlusszerti.hergestellt"),number(r.hergestellt)+textVon("abschlusszerti.stueck")],[textVon("abschlusszerti.verkauft"),number(r.verkauft)+textVon("abschlusszerti.stueck")],[textVon("abschlusszerti.verkaufserloes"),money(r.erloes)]];
     space(54);
@@ -133,7 +133,7 @@
       });y+=23;
     }
     space(47);tableHeader();
-    if(!r.produkte.length){space(25);text("Noch keine Produkte hergestellt oder verkauft.",margin+7,y+7,9);y+=25;}
+    if(!r.produkte.length){space(25);text(textVon("abschlusszerti.noch-keine-produkte-hergestellt"),margin+7,y+7,9);y+=25;}
     r.produkte.forEach((p,i)=>{
       const lines=wrap(p.name,173,9), height=Math.max(25,lines.length*12+10);
       if(y+height>842-bottom){newPage();tableHeader();}
@@ -154,7 +154,7 @@
     if(r.etappe>1)row(textVon("abschlusszerti.gewinn-verlust-nur-etappe", {p1:(r.etappe)}),money(r.etappengewinn,true));
     paragraph(textVon("abschlusszerti.verkaufserloese-sind-einnahmen-vor"),8);
     heading(textVon("abschlusszerti.deine-lieferkette-entscheidungen"),100);
-    paragraph(textVon("abschlusszerti.rohstoffquellen-rohstoffarten-raffinerien-fertige", {p1:(r.minen), p2:(r.rohstoffe), p3:(r.raffinerien), p4:(r.fabriken), p5:(r.imBau?` · ${r.imBau} im Bau`:"")}),9,ink);
+    paragraph(textVon("abschlusszerti.rohstoffquellen-rohstoffarten-raffinerien-fertige", {p1:(r.minen), p2:(r.rohstoffe), p3:(r.raffinerien), p4:(r.fabriken), p5:(r.imBau?textVon("abschlusszerti.im-bau", {p1:(r.imBau)}):"")}),9,ink);
     paragraph(textVon("abschlusszerti.team-personen-davon-im", {p1:(r.team), p2:(r.verkaufsteam), p3:(r.ruf)}),9,ink);
     paragraph(textVon("abschlusszerti.lieferkettennachweise-sicherheit-verbessert-quellen", {p1:(r.nachweise), p2:(r.sicher), p3:(r.minen)}),9,ink);
     paragraph(textVon("abschlusszerti.wissen-angesehen-bereiche-verbesserungen", {p1:(r.wissen), p2:(r.wissenTotal), p3:(r.verbesserungen)}),9,ink);
@@ -183,7 +183,7 @@
 
   function certificateCard(){
     const r=report();
-    return textVon("abschlusszerti.produkte-verkaeufe-und-deine", {p1:(r.abschluss?"Dein PDF-Abschluss":"Dein Leistungsnachweis"), p2:(money(r.bilanz,true)), p3:(number(r.hergestellt)), p4:(number(r.verkauft)), p5:(number(r.lager)), p6:(escape(zeitraum(r))), p7:(r.vollstaendig?"":". Frühere Produktzahlen fehlen."), p8:(escape(r.name)), p9:(r.abschluss?"PDF-Abschluss herunterladen":"PDF-Zwischenstand herunterladen"), p10:(r.abschluss ? '<button type="button" class="cta still" data-tun="abschluss" aria-haspopup="dialog">Zurück zum Abschluss</button>' : "")});
+    return textVon("abschlusszerti.produkte-verkaeufe-und-deine", {p1:(r.abschluss?textVon("abschlusszerti.dein-pdf-abschluss"):textVon("abschlusszerti.dein-leistungsnachweis")), p2:(money(r.bilanz,true)), p3:(number(r.hergestellt)), p4:(number(r.verkauft)), p5:(number(r.lager)), p6:(escape(zeitraum(r))), p7:(r.vollstaendig?"":textVon("abschlusszerti.fruehere-fehlen")), p8:(escape(r.name)), p9:(r.abschluss?textVon("abschlusszerti.pdf-abschluss-herunterladen"):textVon("abschlusszerti.pdf-zwischenstand-herunterladen")), p10:(r.abschluss ? textVon("abschlusszerti.zurueck-zum-abschluss") : "")});
   }
   /* Ziel-Reiter: Zertifikat-Karte vor «Neue Runde» (Reihenfolge: module/seiten.js) */
   const seitenTeile=(window.__erzweltSeitenTeile ||= {});
@@ -233,7 +233,7 @@
     e.preventDefault();
     if(exporting)return;
     const name=document.getElementById("zertifikat-name");
-    if(!name.value.trim()){name.setCustomValidity("Bitte gib deinen Vornamen ein.");name.reportValidity();name.setCustomValidity("");return;}
+    if(!name.value.trim()){name.setCustomValidity(textVon("abschlusszerti.bitte-gib-deinen-vornamen"));name.reportValidity();name.setCustomValidity("");return;}
     S.zertifikatProfil={vorname:name.value.trim()};speichern();
     const snapshot=report(); // Alle Werte vor dem ersten await festhalten.
     const status=document.getElementById("zertifikat-status");
@@ -247,7 +247,7 @@
       document.body.appendChild(link);link.click();link.remove();
       setTimeout(()=>URL.revokeObjectURL(url),60000);
       status.textContent="";
-    }catch(error){status.textContent="Das PDF konnte nicht erstellt werden. Bitte versuche es erneut.";console.error(textVon("abschlusszerti.erzwelt-pdf"),error);}
+    }catch(error){status.textContent=textVon("abschlusszerti.das-pdf-konnte-nicht");console.error(textVon("abschlusszerti.erzwelt-pdf"),error);}
     finally{exporting=false;}
   });
   window.__erzweltCertificate={version:1,report,pdf};

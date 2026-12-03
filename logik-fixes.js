@@ -196,8 +196,8 @@
       ? textVon("logikfixes.der-transparenzbericht-gilt-fuer")
       : textVon("logikfixes.nachweis-holen-quelle-oeffnen", {p1:(chf(NACHWEIS_KOSTEN))});
     html = html.replace(
-      '<div class="notiz">Nachweise entscheiden bei Lieferkettengesetzen. Dein Ruf ist davon getrennt und beeinflusst die Nachfrage.</div>',
-      textVon("logikfixes.das-lieferkettengesetz-verlangt-fuer", {p1:(perk ? "" : `<div class="zeile"><span>Geprüfte Rohstoffquellen</span><b>${g} von ${n}</b></div>`), p2:(hilfe)}));
+      textVon("logikfixes.nachweise-entscheiden-bei-lieferkettengesetzen"),
+      textVon("logikfixes.das-lieferkettengesetz-verlangt-fuer", {p1:(perk ? "" : textVon("logikfixes.gepruefte-rohstoffquellen-von", {p1:(g), p2:(n)})), p2:(hilfe)}));
     return html;
   };
 

@@ -66,6 +66,28 @@ function assertKeinAbschneiden(source, filename) {
 }
 assertKeinAbschneiden(core, "erzwelt-core.html");
 
+// Sichtbare Texte gehören nach texte.de.js (textVon). Findet deutsche Sätze direkt im Code und bricht ab.
+// Ausnahmen: Datendateien (Orte, Tiere) und Vergleiche (=== / startsWith / includes), die einen angezeigten Text wiedererkennen.
+const TEXT_DATEN = new Set(["texte.de.js", "karteninfo-daten.js", "karten-tiere.js"]);
+const DEUTSCH = /\b(und|der|die|das|ist|nicht|mit|für|ein|eine|zu|auf|du|dein|deine|wird|sind|noch|jetzt|im|von|den|dem|bei|aus|oder|kein|keine|mehr|wie|nur|auch|hier|zum|zur)\b/i;
+const texteImCode = [];
+function assertKeineTexteImCode(source, filename) {
+  if (filename.startsWith("vendor/") || TEXT_DATEN.has(filename)) return;
+  const code = source.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, " ")).replace(/(^|[^:"'`\\])\/\/[^\n]*/g, "$1");
+  const re = /"((?:[^"\\\n]|\\.){12,})"|'((?:[^'\\\n]|\\.){12,})'|`((?:[^`\\]|\\.){12,}?)`/g;
+  for (const m of code.matchAll(re)) {
+    const roh = (m[1] ?? m[2] ?? m[3]).replace(/\$\{[^}]*\}/g, " ").replace(/<[^>]+>/g, " ").trim();
+    const woerter = roh.match(/[A-Za-zÄÖÜäöüß]{2,}/g) || [];
+    if (woerter.length < 3 || !/^[A-ZÄÖÜ«✓]/.test(roh) || !(DEUTSCH.test(roh) || /[äöüÄÖÜß]/.test(roh))) continue;
+    if (/[{};]|=>|#[0-9a-f]{3}|\d+px|var\(--|https?:/.test(m[0])) continue;
+    const davor = code.slice(Math.max(0, m.index - 24), m.index);
+    if (/(===|!==|==|!=)\s*$|\.(startsWith|endsWith|includes|indexOf)\(\s*$/.test(davor) || /^\s*(===|!==)/.test(code.slice(m.index + m[0].length, m.index + m[0].length + 6))) continue;
+    const zeile = code.slice(0, m.index).split("\n").length;
+    texteImCode.push(`${filename}:${zeile}: «${roh.slice(0, 60)}»`);
+  }
+}
+for (const script of coreScripts) if (!script[0].includes("data-erzwelt-texte")) assertKeineTexteImCode(script[1], "erzwelt-core.html");
+
 const blocks = [];
 for (const { group, file } of entries) {
   const filePath = path.join(root, file);
@@ -74,6 +96,7 @@ for (const { group, file } of entries) {
   if (!source.trim()) throw new Error(`${file} ist leer`);
   assertScriptSyntax(source, file);
   assertKeinAbschneiden(source, file);
+  assertKeineTexteImCode(source, file);
 
   // Each source remains its own classic-script execution unit. This preserves
   // the existing patch order and avoids changing global declaration semantics.
@@ -83,6 +106,7 @@ for (const { group, file } of entries) {
     `<script data-erzwelt-patch="${file}" data-erzwelt-group="${group}">\n${safeSource}\n<\/script>\n`
   );
 }
+if (texteImCode.length) throw new Error(`${texteImCode.length} sichtbare Texte im Code – nach texte.de.js verschieben (python3 scripts/texte_migration.py <datei>):\n` + texteImCode.join("\n"));
 
 const banner = [
   "<!--",

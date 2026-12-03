@@ -159,7 +159,7 @@
     if(subtitle)subtitle.textContent=entries.length===1?textVon("notificationhi.vergangene-meldung"):textVon("notificationhi.vergangene-meldungen", {p1:(entries.length)});
     list.replaceChildren();
     if(!entries.length){
-      const empty=document.createElement("div");empty.className="toast-history-empty";empty.textContent="Noch keine Meldungen vorhanden.";list.appendChild(empty);return;
+      const empty=document.createElement("div");empty.className="toast-history-empty";empty.textContent=textVon("notificationhi.noch-keine-meldungen-vorhanden");list.appendChild(empty);return;
     }
     for(const entry of entries){
       const item=document.createElement("article");

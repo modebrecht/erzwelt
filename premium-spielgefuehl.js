@@ -252,7 +252,7 @@
     const km = Math.round(((r.d1 || 0) + (r.d2 || 0)) / 100) * 100;
     const inhalt = textVon("premiumspielge.lieferweg-km", {p1:(IK.karte), p2:(km.toLocaleString("de-CH"))})
       + `<span class="lw-mehr">${mine?.ort || ""} → ${raff?.ort || ""} → ${LAND[r.fabrik.land]?.name || ""}. `
-      + `Nur zur Orientierung: Transportkosten und Lieferzeiten rechnet das Spiel nicht.</span></span>`;
+      + textVon("premiumspielge.nur-zur-orientierung-transportkosten");
     if (lwKnopf.dataset.inhalt !== inhalt){ lwKnopf.innerHTML = inhalt; lwKnopf.dataset.inhalt = inhalt; }
   }
   /* Nach jedem Zeichnen (module/karte.js) */

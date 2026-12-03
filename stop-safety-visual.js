@@ -189,7 +189,7 @@
         const h3=safety.querySelector("h3");
         const head=document.createElement("div");
         head.className="sicherheitskopf";
-        head.innerHTML=textVon("stopsafetyvisu.sicherheit", {p1:(sicher?safeShieldSvg():shieldSvg()), p2:(sicher?"Sicherheitsmassnahmen verbessert":"Sicherheitsmassnahmen nicht verbessert")});
+        head.innerHTML=textVon("stopsafetyvisu.sicherheit", {p1:(sicher?safeShieldSvg():shieldSvg()), p2:(sicher?textVon("stopsafetyvisu.sicherheitsmassnahmen-verbessert"):textVon("stopsafetyvisu.sicherheitsmassnahmen-nicht-verbessert"))});
         if(h3)h3.replaceWith(head);else safety.prepend(head);
       }
     }

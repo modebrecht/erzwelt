@@ -81,8 +81,8 @@
     if (!def) return html;
     const land = LAND[def.land];
     const spezial = (def.spezial||[]).map(k => MATERIAL[k] && MATERIAL[k].name).filter(Boolean);
-    const alteKarte = textVon("sekbklarheit.spezialisierung-im-spiel-durchsatz", {p1:(spezial.join(" · ")||"keine Spezialisierung")});
-    const neueKarte = tutorialLaeuft() ? "" : textVon("sekbklarheit.spezialisierung-diese-rohstoffe-verarbeitet", {p1:(spezial.join(" · ")||"keine Spezialisierung")});
+    const alteKarte = textVon("sekbklarheit.spezialisierung-im-spiel-durchsatz", {p1:(spezial.join(" · ")||textVon("kern.keine-spezialisierung"))});
+    const neueKarte = tutorialLaeuft() ? "" : textVon("sekbklarheit.spezialisierung-diese-rohstoffe-verarbeitet", {p1:(spezial.join(" · ")||textVon("kern.keine-spezialisierung"))});
     html = ersetze(html, alteKarte, neueKarte);
     html = ersetze(html, textVon("sekbklarheit.kapazitaet-tag", {p1:(def.kapazitaet)}),
       textVon("sekbklarheit.verarbeitet-bis-zu-rohstoff", {p1:(def.kapazitaet)}));
@@ -92,7 +92,7 @@
     html = ersetze(html, textVon("sekbklarheit.betrieb-mt", {p1:(chf(9000))}),
       textVon("sekbklarheit.betriebskosten-pro-monat", {p1:(chf(9000))}));
     html = html.replace(/<small>Durchsatz<\/small><b>(\d+)\/Tag<\/b>/, textVon("sekbklarheit.verarbeitet-rohstoff-pro-tag"));
-    html = ersetze(html, textVon("sekbklarheit.der-rest-steht-im"), "Der Rest ist Abraum: Gestein und Abfall.");
+    html = ersetze(html, textVon("sekbklarheit.der-rest-steht-im"), textVon("sekbklarheit.der-rest-ist-abraum"));
     return html;
   };
 
@@ -111,13 +111,13 @@
   const seitenTeile = (window.__erzweltSeitenTeile ||= {});
   seitenTeile.teamTexte = function(html){
     html = ersetze(html, textVon("sekbklarheit.lohnkosten-im-spielmodell"), textVon("sekbklarheit.personal-einstellen-und-auf"));
-    html = ersetze(html, `<div class="notiz blau"><b>Spielmodell:</b> Die Lohnwerte sind vereinfacht und keine aktuelle Lohnstatistik.</div>`, "");
+    html = ersetze(html, textVon("kern.spielmodell-die-lohnwerte-sind"), "");
     return html;
   };
 
   seitenTeile.marktTexte = function(html){
-    html = ersetze(html, "Rohstoffpreise am Weltmarkt werden nicht berechnet. Die Rohstoffe stammen im Spiel aus eigenen Quellen und werden anschliessend raffiniert.",
-      "Die Quelle liefert Rohstoff, die Raffinerie macht Material daraus.");
+    html = ersetze(html, textVon("sekbklarheit.rohstoffpreise-am-weltmarkt-werden"),
+      textVon("sekbklarheit.die-quelle-liefert-rohstoff"));
     return html;
   };
 
@@ -169,10 +169,10 @@
       if ((S.erz[knapp]||0) > 150 && raffIds.length){
         const rid = raffIds.find(id => S.raff[id].arbeiter < RAFF_ORTE.find(x => x.id === id).plaetze) || raffIds[0];
         const rd = RAFF_ORTE.find(x => x.id === rid);
-        return {titel, text:`Es liegt viel Rohstoff bereit, aber die Raffinerie ${rd.ort} schafft zu wenig. Setze dort mehr Personal ein (jetzt ${S.raff[rid].arbeiter} von ${rd.plaetze}).`, ziel:{art:"raff", id:rid}, fab:f.land};
+        return {titel, text:textVon("sekbklarheit.es-liegt-viel-rohstoff", {p1:(rd.ort), p2:(S.raff[rid].arbeiter), p3:(rd.plaetze)}), ziel:{art:"raff", id:rid}, fab:f.land};
       }
       if (m.arbeiter < d.plaetze)
-        return {titel, text:`Setze in ${d.ort} mehr Personal ein (jetzt ${m.arbeiter} von ${d.plaetze}).`, ziel:{art:"mine", id:mineId}, fab:f.land};
+        return {titel, text:textVon("sekbklarheit.setze-in-mehr-personal", {p1:(d.ort), p2:(m.arbeiter), p3:(d.plaetze)}), ziel:{art:"mine", id:mineId}, fab:f.land};
       return {titel, text:textVon("sekbklarheit.ist-voll-besetzt-baue", {p1:(d.ort), p2:(mat.name)}), ziel:{art:"mine", id:mineId}, fab:f.land};
     }
     const kraft = verkaufsKraft(), lager = warenLager();
@@ -359,11 +359,11 @@
     modellSeg.formeln = null;
     modellSeg.fakten = [textVon("didacticcomple.ortsinfos-sind-fuer-den"), textVon("sekbklarheit.die-hintergrundinfos-wurden-geprueft")];
     const REGELN = [
-      [textVon("sekbklarheit.foerderung"), "Mehr Personal und zufriedenere Leute holen mehr Rohstoff aus der Quelle."],
+      [textVon("sekbklarheit.foerderung"), textVon("sekbklarheit.mehr-personal-und-zufriedenere")],
       [textVon("tutorialenhanc.raffination"), textVon("sekbklarheit.aus-rohstoff-wird-material")],
-      [textVon("sekbklarheit.fabrik"), "Das knappste Material bestimmt, wie viele Produkte entstehen."],
+      [textVon("sekbklarheit.fabrik"), textVon("sekbklarheit.das-knappste-material-bestimmt")],
       [textVon("didacticmodel.nachfrage"), textVon("sekbklarheit.saison-ereignisse-und-dein")],
-      [textVon("sekbklarheit.preis"), "Ein volles Lager senkt den Preis. Der Dollarkurs kann ihn heben oder senken."]
+      [textVon("sekbklarheit.preis"), textVon("sekbklarheit.ein-volles-lager-senkt")]
     ];
     /* Lupe «Modell»: Regeln als Tabelle (Reihenfolge: module/wissen.js) */
     wissenTeile.modellRegeln = function(segId){
@@ -490,7 +490,7 @@
   document.head.appendChild(style);
 
   /* Der Startdialog wurde schon vom Kern gezeigt: mit der neuen Fassung ersetzen. */
-  if (!$("#schleier").hidden && $("#d-titel").textContent === "Wähle die Schwierigkeit") schwierigkeitZeigen();
+  if (!$("#schleier").hidden && $("#d-titel").textContent === textVon("sekbklarheit.waehle-die-schwierigkeit")) schwierigkeitZeigen();
 
   window.__erzweltSekBKlarheit = {version:1, engpass};
   seitenStand = ""; blattStand = "";

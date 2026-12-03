@@ -56,6 +56,7 @@ Der Builder prüft dabei automatisch:
 - exakt die Reihenfolge aus `patches.json`;
 - sichere Einbettung von `</script>`;
 - kein `text-overflow:ellipsis` / `line-clamp` (Texte brechen um statt mit «…» abgeschnitten zu werden);
+- keine sichtbaren deutschen Sätze im Code: alle Texte in `texte.de.js` (`textVon`), sonst `python3 scripts/texte_migration.py <datei>`;
 - keine Abhängigkeit vom alten Runtime-Loader;
 - keine lokalen externen JavaScript-Dateien in der Standalone-Ausgabe;
 - dass die geschriebene Datei dem erzeugten Inhalt entspricht.

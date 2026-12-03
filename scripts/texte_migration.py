@@ -108,6 +108,7 @@ def teile_template(roh):
 # ---------- Ist das sichtbarer Text? ----------
 TASTEN = {"Escape", "Enter", "Tab", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space", "Home", "End",
           "Backspace", "Delete", "PageUp", "PageDown", "Error", "Baloo", "Nunito", "UTF", "JSON", "Node", "Object"}
+DEUTSCH = re.compile(r"\b(und|der|die|das|ist|nicht|mit|für|im|auf|ein|eine|zu|von|noch|oder|den|dem|aus|in|wird|sind|kein|keine)\b")
 def sichtbar(text):
     roh = text.strip()
     if re.fullmatch(r"[a-z]+(-[a-z0-9]+)+|[a-z]{2}-[A-Z]{2}|NF[CD]|NFK[CD]|[A-Za-z]-[A-Za-z].*-.*", roh): return False
@@ -125,7 +126,7 @@ def sichtbar(text):
         if t.strip() != w and not re.fullmatch(r"[\W\d]*" + re.escape(w) + r"[\W\d]*", t.strip()): return False
     else:
         if re.fullmatch(r"[\w\-.#\[\]=\"'(): >*+~,]+", t.strip()) and not any(ch in UML for ch in t) and \
-           re.search(r"[#.\[]", t): return False     # Selektor
+           re.search(r"[#.\[]", t) and not DEUTSCH.search(t) and not re.match(r"[A-ZÄÖÜ][a-zäöüß]+ [A-Za-zÄÖÜäöüß]", t.strip()): return False     # Selektor (ein deutscher Satz mit Punkt ist keiner)
         if all(w.islower() for w in woerter) and not any(ch in UML for ch in t) and \
            not re.search(r"\b(und|der|die|das|ist|nicht|mit|für|im|auf|ein|eine|zu|von|noch|oder)\b", t): return False
     return True

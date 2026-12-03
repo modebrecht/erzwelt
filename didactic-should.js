@@ -15,8 +15,8 @@ const ketteShould=WISSEN.find(s=>s.id==="kette");
 if(ketteShould){
   ketteShould.kurz=textVon("didacticshould.rohstoff-raffinerie-fabrik-markt");
   ketteShould.text=[
-    "Eine Lieferkette verbindet mehrere Orte. Auf der Karte siehst du nach dem Tutorial einen <b>Beispielweg</b> zwischen einer eigenen Rohstoffquelle, einer Raffinerie und einer Fabrik.",
-    "Die Entfernung ist geografische Orientierung. <b>Transportkosten und Lieferzeiten werden in Erzwelt nicht berechnet.</b> So bleibt klar, was das Spiel wirklich simuliert."
+    textVon("didacticshould.eine-lieferkette-verbindet-mehrere"),
+    textVon("didacticshould.die-entfernung-ist-geografische")
   ];
 }
 const chemShould=WISSEN.find(s=>s.id==="chemie");
@@ -54,7 +54,7 @@ function wissenPraxis(segId,stufe){}
     card.querySelector(".didaktik-praxis")?.remove();
     const note=document.createElement("div");
     note.className="notiz didaktik-praxis";
-    note.innerHTML=textVon("didacticshould.voraussetzung", {p1:(praxis.text), p2:(praxis.ok?"✓ Voraussetzung erfüllt. Die Verbesserung kann jetzt finanziert werden.":"Voraussetzung noch nicht erfüllt.")});
+    note.innerHTML=textVon("didacticshould.voraussetzung", {p1:(praxis.text), p2:(praxis.ok?textVon("didacticshould.voraussetzung-erfuellt-die-verbesserung"):textVon("didacticshould.voraussetzung-noch-nicht-erfuellt-2"))});
     button?.before(note);
   }
   if(button){
@@ -76,7 +76,7 @@ function wissenPraxis(segId,stufe){}
   if(ohne)return[textVon("didacticshould.eine-rohstoffquelle-steht-still"),textVon("didacticshould.hat-kein-personal-pruefe", {p1:(MINEN.find(x=>x.id===ohne).ort)})];
   const gefahr=minen.find(id=>S.minen[id].zufriedenheit<35&&S.minen[id].arbeiter>0);
   if(gefahr)return[textVon("didacticshould.niedrige-zufriedenheit-in")+MINEN.find(x=>x.id===gefahr).ort,textVon("didacticshould.die-zufriedenheit-ist-niedrig")];
-  if(!Object.keys(S.raff).length)return[textVon("didacticshould.noch-keine-raffinerie-vorhanden"),"In deiner Lieferkette fehlt die Verarbeitung zwischen Rohstoffquelle und Fabrik."];
+  if(!Object.keys(S.raff).length)return[textVon("didacticshould.noch-keine-raffinerie-vorhanden"),textVon("didacticshould.in-deiner-lieferkette-fehlt")];
   const aktiveRaff=Object.keys(S.raff).filter(id=>S.raff[id].arbeiter>0);
   if(!aktiveRaff.length)return[textVon("didacticshould.die-verarbeitung-steht-still"),textVon("didacticshould.du-hast-eine-raffinerie")];
   const kapa=aktiveRaff.reduce((a,id)=>{const d=RAFF_ORTE.find(x=>x.id===id);return a+d.kapazitaet*ausbauFaktor(S.raff[id].ausbau)*(S.raff[id].arbeiter/d.plaetze);},0);

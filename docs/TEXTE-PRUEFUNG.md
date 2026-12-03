@@ -2,7 +2,7 @@
 
 ## 1. Liegen alle Texte in `texte.de.js`?
 
-Nein. 2051 Texte liegen in `texte.de.js`, aber **55 deutsche Texte stehen direkt im Code** (12 Dateien). Teils sind es Fallbacks oder Suchtexte für `ersetze()` (müssen dann mit dem Originaltext übereinstimmen), teils echte Anzeigetexte.
+**Erledigt (Didaktik-Durchgang 1):** Alle Anzeigetexte liegen jetzt in `texte.de.js`; der Build bricht bei neuen Texten im Code ab. Ursprünglicher Befund: 55 Sätze in 12 Dateien (die genauere Suche fand danach rund 140). Teils sind es Fallbacks oder Suchtexte für `ersetze()` (müssen dann mit dem Originaltext übereinstimmen), teils echte Anzeigetexte.
 
 Ziel: alle Anzeigetexte nach `texte.de.js`, Fallbacks entfernen, und `build-standalone.mjs` meldet neue Texte im Code (wie die «…»-Sperre).
 

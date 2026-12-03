@@ -64,7 +64,7 @@
       if (sp) sp.innerHTML = sp.innerHTML.replace("🔒", IKON.schloss);
     });
   };
-  if (!$("#schleier").hidden && $("#d-titel").textContent === "Wähle die Schwierigkeit") schwierigkeitZeigen();
+  if (!$("#schleier").hidden && $("#d-titel").textContent === textVon("sekbklarheit.waehle-die-schwierigkeit")) schwierigkeitZeigen();
 
   /* Wissen-Reiter: Pause-Zeichen als Symbol (module/seiten.js) */
   (window.__erzweltSeitenTeile ||= {}).wissenPause = html => html.replace("⏸", IKON.pause);

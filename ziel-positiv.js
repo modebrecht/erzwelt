@@ -33,12 +33,12 @@
     const fehlt = ziel - gewinn;
     const restMonate = Math.max(0, Math.floor((etappenEnde() - S.tag + 1) / 30));
     if (fehlt <= 0) return textVon("zielpositiv.gewinnziel-erreicht-fuer-die", {p1:(ZIEL_RUF)});
-    if (laufend === null) return `<div class="ziel-prognose">Bis zum Ziel fehlen noch <b>${chf(fehlt)}</b>. Nach dem ersten Monat siehst du hier, ob dein Tempo reicht.</div>`;
+    if (laufend === null) return textVon("zielpositiv.bis-zum-ziel-fehlen-2", {p1:(chf(fehlt))});
     if (laufend <= 0) return textVon("zielpositiv.bis-zum-ziel-fehlen", {p1:(chf(fehlt))});
     const monate = Math.ceil(fehlt / laufend);
-    if (monate <= restMonate) return textVon("zielpositiv.bei-diesem-tempo-erreichst", {p1:(monate), p2:(monate === 1 ? "Monat" : "Monaten"), p3:(restMonate)});
+    if (monate <= restMonate) return textVon("zielpositiv.bei-diesem-tempo-erreichst", {p1:(monate), p2:(monate === 1 ? textVon("monatsuebersicht.spMonat") : textVon("zielpositiv.monaten")), p3:(restMonate)});
     const ende = Math.round(fehlt - laufend * restMonate);
-    return `<div class="ziel-prognose">Bei diesem Tempo fehlen am Ende rund <b>${chf(ende)}</b>. Mehr Gewinn bringt ein Ausbau der Kette oder ein zweites Produkt.</div>`;
+    return textVon("zielpositiv.bei-diesem-tempo-fehlen", {p1:(chf(ende))});
   }
 
   function heldKarte(){

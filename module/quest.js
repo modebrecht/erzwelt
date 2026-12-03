@@ -144,7 +144,7 @@
     wissenBisher = jetzt;
     T.kuerzel(document.getElementById("q-text"));
     const art = document.getElementById("q-art");
-    if (art && art.textContent === "Wissen freigeschaltet") art.textContent = textVon("quest.neues-wissen");
+    if (art && art.textContent === textVon("knowledgequest.wissen-freigeschaltet")) art.textContent = textVon("quest.neues-wissen");
     return out;
   };
 
