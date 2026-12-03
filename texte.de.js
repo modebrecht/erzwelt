@@ -2469,7 +2469,7 @@ const TEXTE_DE = Object.freeze({
   "siedlung.eisenzeit-titel": "Rund 1200 Jahre später …",
   "siedlung.eisenzeit-text": "Jetzt leben hier Kelten. Ein neues Metall verändert alles: Eisen. Eisenerz liegt fast überall im Boden – Zinn von weit her braucht man nicht mehr. Aber für Eisen braucht es sehr viel Holzkohle.",
   "siedlung.eisenzeit-los": "Los geht’s in der Eisenzeit",
-  "siedlung.verwandelt-3": "Aus den Blockhäusern wurden keltische Pfostenhäuser – mit Platz für {n} Leute. Die alte Kupfermine und der Bronze-Ofen sind verlassen.",
+  "siedlung.verwandelt-3": "Aus den Blockhäusern wurden keltische Pfostenhäuser mit Platz für {n} Leute. Die Pfahlbauten am Wasser gab man um 800 v. Chr. auf, auch die alte Kupfermine und der Bronze-Ofen sind verlassen.",
   "siedlung.name-text-3": "Dein Dorf steht seit vielen Generationen. Jetzt leben hier Kelten, und ein neues Metall kommt: Eisen. Wie heisst dein Dorf?",
   "siedlung.zr.salz": "Salz aus Hallstatt",
   "siedlung.zr.latene": "Kelten (La Tène)",
