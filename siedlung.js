@@ -523,6 +523,8 @@
      ab «Dorf wachsen» (Steinzeit) bzw. «Bronze sammeln» (Bronzezeit, z. B. nach Code-Start). Der nächste kommt,
      wenn der letzte gebaut ist oder nach 60 s. Gespeichert in z.neu (Liste der vorgestellten). */
   const EXTRA = ["stall", "raeucher", "steg"], NEU_PAUSE = 60;
+  // Zeitalter, aus dem ein Gebäude stammt (Farbstreifen in der Bauliste: 1 Steinzeit … 4 Industrialisierung)
+  const zeitVon = g => g in BAU_AB_4 ? 4 : g in BAU_AB_3 ? 3 : g in BAU_AB_2 || g === "mine" ? 2 : 1;
   const vorgestellt = g => (Z().neu || []).includes(g) || anzahl(g) > 0;
   const neuAb = () => Z().epoche >= 4 ? 99 : Z().epoche >= 3 ? 9 : Z().epoche >= 2 ? 4 : 9;
   function neuFreischalten(){
@@ -543,7 +545,8 @@
   function bauListe(){
     const nr = aktuellerSchritt(), basis = BAU_ALLE.filter(g => EXTRA.includes(g) ? vorgestellt(g) : (Z().epoche >= 2 || nr < 0 || nr >= BAU_AB[g] || anzahl(g) > 0));
     if (Z().epoche >= 4) return [...basis.filter(g => !["jaeger", "steg"].includes(g) || anzahl(g) > 0), ...Object.keys(BAU_AB_4).filter(g => nr < 0 || nr >= BAU_AB_4[g] || anzahl(g) > 0)];
-    if (Z().epoche >= 3) return [...basis, ...Object.keys(BAU_AB_3).filter(g => nr < 0 || nr >= BAU_AB_3[g] || anzahl(g) > 0)];
+    // Eisenzeit: Bronze-Ofen und Handel gibt es weiter, sobald eine Kupfermine steht
+    if (Z().epoche >= 3) return [...basis, ...Object.keys(BAU_AB_2).filter(g => anzahl("mine") > 0 || anzahl(g) > 0), ...Object.keys(BAU_AB_3).filter(g => nr < 0 || nr >= BAU_AB_3[g] || anzahl(g) > 0)];
     if (Z().epoche >= 2) return [...basis, ...Object.keys(BAU_AB_2).filter(g => nr < 0 || nr >= BAU_AB_2[g] || anzahl(g) > 0)];
     return basis;
   }
@@ -1288,6 +1291,7 @@
       : hatExtra ? `<p>${text}</p>${extraZeile(nrZeile)}` : `<p>${text} ${nrB}</p>`;   // Nummer fliesst wie ein Wort am Textende mit – überdeckt nie Text
     ebene.querySelector(".sd-aufgabe").innerHTML = `<div class="sd-auf">${html}</div>`;
     const ort = ebene.querySelector(".sd-ort");   // kurz in der Leiste («Haselberg · Jungsteinzeit»), ganz als Hinweis
+    ort.className = "sd-ort z" + Math.min(4, z.epoche || 1);
     ort.innerHTML = `<b class="sd-dorfname">${dorf()}</b><span class="sd-ort-zeit">${epocheText().split(" · ")[0]}</span>`; ort.title = dorf() + " · " + epocheText();
   }
 
@@ -1447,7 +1451,7 @@
       html = `<h3>${t(istBohnerz(i) && z.epoche >= 3 ? "bohnerz-titel" : typ(i) === "g" ? "wiese" : "lichtung")}</h3><div class="sd-bauen${liste.length > 4 ? " viele" : ""}">` + liste.map(g => {
         const k = WERTE.kosten[g], fehlt = Math.ceil(k - z.holz);
         const amWasser = nachbarn(i).some(j => typ(j) === "b"), bach = g === "brunnen" && amWasser;
-        return `<button type="button" class="sd-bau${ziel.includes(g) ? " sd-zeig" : ""}" data-sd-tun="bauen" data-wert="${g}" ${fehlt > 0 ? "disabled" : ""}>
+        return `<button type="button" class="sd-bau z${zeitVon(g)}${ziel.includes(g) ? " sd-zeig" : ""}" data-sd-tun="bauen" data-wert="${g}" ${fehlt > 0 ? "disabled" : ""}>
           ${bauNeu(g) ? `<em class="sd-neu">${t("neu")}</em>` : ""}<svg viewBox="-24 -24 48 48" aria-hidden="true"><use href="#sd-${hausBild(g, amWasser)}" x="-24" y="-24" width="48" height="48"/></svg>
           <b>${t("geb." + hausBild(g, amWasser))}</b><span class="sd-wozu">${t(bach ? "wozu.brunnen-bach" : "wozu." + g)}</span>${preis({holz:k})}</button>`;
       }).join("") + `</div>`;
@@ -2774,6 +2778,11 @@
     .sd-panel:empty{display:none}
     .sd-wert[role=button]{cursor:pointer}
     .sd-bau{position:relative}
+    /* Farbe des Zeitalters: Steinzeit Lehmbraun, Bronzezeit Bronze-Orange, Eisenzeit Schiefer-Blaugrau, Industrialisierung Russ-Violett
+       (Rot, Grün und Gold sind für Kosten, Ertrag und Aufgabe vergeben) */
+    .z1{--zf:#a0764a}.z2{--zf:#d08a2e}.z3{--zf:#5f7584}.z4{--zf:#6a4c7c}
+    .sd-bau::before{content:"";position:absolute;left:10px;right:10px;top:0;height:5px;border-radius:0 0 5px 5px;background:var(--zf);pointer-events:none}
+    .sd-ort.z1,.sd-ort.z2,.sd-ort.z3,.sd-ort.z4{box-shadow:inset 4px 0 0 var(--zf)}
     .sd-bau .sd-wozu{font-size:calc(11px*var(--fs,1)*var(--sk,1));font-weight:700;color:#5f5547;line-height:1.15}
     .sd-bau .sd-neu{position:absolute;top:-7px;right:-4px;font-style:normal;font-weight:900;font-size:calc(10.5px*var(--fs,1)*var(--sk,1));background:#e2553f;color:#fff;border-radius:8px;padding:1px 6px;box-shadow:0 2px 4px #0004}
     .sd-aufgabe .sd-knopf:not(:disabled):not([data-sd-tun="besuch-ende"]){animation:sd-knopf-puls 1.2s ease-in-out infinite;animation-play-state:var(--bewegung,running)}
@@ -3031,7 +3040,7 @@
     .sd-bauen::-webkit-scrollbar{display:none}
     .sd-bau,.sd-bauen.viele .sd-bau{flex:0 0 74px;min-height:0;padding:5px 3px 4px;gap:0;border-radius:11px;scroll-snap-align:start}
     .sd-bau svg,.sd-bauen.viele .sd-bau svg{width:30px;height:30px}
-    .sd-bau b,.sd-bauen.viele .sd-bau b{font-size:calc(11.5px*var(--fs,1)*var(--sk,1));line-height:1.15;text-align:center}
+    .sd-bau b,.sd-bauen.viele .sd-bau b{font-size:calc(11.5px*var(--fs,1)*var(--sk,1));line-height:1.15;text-align:center;max-width:100%;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}   /* «Schmelz-ofen» trennt statt über den Rand */
     .sd-bau .sd-wozu{font-size:calc(10px*var(--fs,1)*var(--sk,1));text-align:center}
     .sd-bau small{font-size:calc(10.5px*var(--fs,1)*var(--sk,1))}
     .sd-bau:disabled small{color:#a3322a}
