@@ -13,7 +13,8 @@
   // Ländernamen der Karte, wo sie vom Spielnamen abweichen
   const KARTENNAME = { china:textVon("pinsimland.volksrepublik-china") };
   const formen = new Map();
-  for (const [name, l, o, r, u, d] of KARTENINFO_DATEN.laender){
+  for (const [id, l, o, r, u, d] of KARTENINFO_DATEN.laender){
+    const name = textVon("karte." + id);   // Namen in texte.de.js
     if (!formen.has(name)) formen.set(name, []);
     formen.get(name).push([l, o, r, u, new Path2D(d)]);
   }

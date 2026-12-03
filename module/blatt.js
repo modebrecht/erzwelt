@@ -9,8 +9,7 @@
    in window.__erzweltBlattTeile an:
 
      nachweis          logik-fixes.js        Herkunftsnachweis-Karte
-     mineTexte, raffTexte, fabTexte,
-     kaufPause, kaufPauseEnde   sek-b-klarheit.js   Einheiten, Kauf hält die Zeit an
+     kaufPause, kaufPauseEnde   sek-b-klarheit.js   Kauf hält die Zeit an
      regler, reglerGezogen      belegschaft-regler.js
      kaufSperren       einfuehrung.js        Kauf in der Einführung gesperrt
      knopfText         stil.js
@@ -28,7 +27,6 @@
   blattMine = function(id){
     let html = kern.mine(id);
     html = T.nachweis(html, id);
-    html = T.mineTexte(html, id);
     html = T.regler(html);
     if (!S.minen[id]) html = T.kaufSperren(html, "mine", id);
     html = T.gebaeudeBild?.(html, "mine", id) ?? html;
@@ -36,7 +34,6 @@
   };
   blattRaff = function(id){
     let html = kern.raff(id);
-    html = T.raffTexte(html, id);
     html = T.regler(html);
     if (!S.raff[id]) html = T.kaufSperren(html, "raff", id);
     html = T.gebaeudeBild?.(html, "raff", id) ?? html;
@@ -44,7 +41,6 @@
   };
   blattFab = function(land){
     let html = kern.fab(land);
-    html = T.fabTexte(html, land);
     html = T.regler(html);
     if (!S.fabriken.some(f => f.land === land)) html = T.kaufSperren(html, "fab", land);
     return T.gebaeudeBild?.(html, "fab", land) ?? html;

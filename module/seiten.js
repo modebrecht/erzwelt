@@ -9,7 +9,6 @@
    in window.__erzweltSeitenTeile an:
 
      markt                   didactic-ui.js        Markt-Reiter (ersetzt den Kern)
-     marktTexte, teamTexte   sek-b-klarheit.js
      regler, teamKosten      belegschaft-regler.js
      teamVor, teamEinfuehrung   einfuehrung.js     Team in der Einführung
      knopfText, wissenPause  stil.js
@@ -27,14 +26,12 @@
 
   seiteMarkt = function(){
     let html = T.markt();
-    html = T.marktTexte(html);
     html = T.regler(html);
     return T.knopfText(html);
   };
   seiteTeam = function(){
     T.teamVor();
     let html = kern.team();
-    html = T.teamTexte(html);
     html = T.teamKosten(html);
     html = T.teamEinfuehrung(html);
     return T.knopfText(html);

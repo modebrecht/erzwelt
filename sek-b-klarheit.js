@@ -19,7 +19,6 @@
 (function(){
   const ziele = (window.__erzweltLogikFixes && window.__erzweltLogikFixes.ziele) || {einfach:500000, mittel:3000000, schwer:3000000};
   const kurzChf = n => (n >= 1e6 ? textVon("sekbklarheit.chf-mio", {p1:((n/1e6).toLocaleString("de-CH"))}) : chf(n)).replace(/ /g, "&nbsp;");
-  const ersetze = (html, alt, neu) => html.split(alt).join(neu);
 
   /* ---------- 1. Schwierigkeit ---------- */
   SCHWIERIGKEIT.einfach.effekt = textVon("sekbklarheit.verkauf-bringt-mehr");
@@ -56,28 +55,7 @@
     $("#schleier").hidden = false; zeichnen();
   };
 
-  /* ---------- 5. Einheiten und 8. weniger Vorbehalte ---------- */
-  const proTag = v => v >= 10 ? String(Math.round(v)) : (Math.round(v * 10) / 10).toLocaleString("de-CH");
-
-  /* Einheiten und kurze Bezeichnungen stehen seit 3.12.2026 direkt in den
-     Vorlagen (texte.de.js). Hier bleibt nur, was vom Spielstand abhängt. */
   const blattTeile = (window.__erzweltBlattTeile ||= {});
-  blattTeile.mineTexte = html => html;
-  blattTeile.raffTexte = html => html;
-
-  /* Raffinerie-Szene in der Einführung mit dem Start-Rohstoff: module/blatt.js */
-
-  blattTeile.fabTexte = function(html, land){
-    const e = engpass();
-    const tipp = e && e.fab === land ? e.text : textVon("sekbklarheit.sichere-dafuer-eine-eigene");
-    html = ersetze(html, textVon("sekbklarheit.zukaufen-geht-nicht-sichere"), tipp);
-    return html;
-  };
-
-  /* Texte im Team- und Markt-Reiter (Reihenfolge: module/seiten.js) */
-  const seitenTeile = (window.__erzweltSeitenTeile ||= {});
-  seitenTeile.teamTexte = html => html;
-  seitenTeile.marktTexte = html => html;
 
   /* Fabrik-Materialliste: «Kupfer 303/2» → «Kupfer: 303 da · 2 pro Stück». */
   function materiallisteKlaeren(){
@@ -311,7 +289,7 @@
     /* Lupe «Modell»: Regeln als Tabelle (Reihenfolge: module/wissen.js) */
     wissenTeile.modellRegeln = function(segId){
       if (segId === "modell"){
-        const merken = [...document.querySelectorAll("#lupeinhalt .karte > h3")].find(h => h.textContent.trim() === "Zum Merken");
+        const merken = document.querySelector("#lupeinhalt .karte.zum-merken > h3");
         const karte = document.createElement("div");
         karte.className = "karte modell-regeln";
         karte.innerHTML = textVon("sekbklarheit.so-haengt-es-zusammen", {p1:(REGELN.map(([a, t]) => `<tr><td><b>${a}</b></td><td>${t}</td></tr>`).join(""))});

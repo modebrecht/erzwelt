@@ -37,7 +37,7 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 ### 2026-12-03 · Durchgang 1 · A und B (Texte im Code)
 - A: «Sie kommen sofort», «Glied» (2× in texte.de.js, 1× im Code gefunden), «Nüsse» umformuliert. Sachliche Lehrplaninhalte (Sklaverei, Kinderarbeit, Quecksilber, Kriege) bewusst gelassen.
 - B: 141 Texte aus 18 Dateien nach texte.de.js verschoben (scripts/texte_migration.py, erkennt jetzt auch Sätze mit Punkt ohne Umlaut; verschachtelte Texte von Hand). Bild-Beschreibungen der Firma-Intro einzeln, SVG-Code bleibt im Code.
-- Build bricht ab, wenn ein deutscher Satz direkt im Code steht. Ausnahmen: karteninfo-daten.js, karten-tiere.js (Daten) und Vergleiche (===, startsWith, includes).
+- Build bricht ab, wenn ein deutscher Satz direkt im Code steht. Seit 3.12.2026 ohne Ausnahme: Ländernamen (`karte.*`) und Tiere (`tiere.name.*`, `tiere.ort.*`, `tiere.gruppe.*`) stehen auch in texte.de.js, die Daten-Dateien enthalten nur IDs.
 - Vergleiche auf Anzeigetexte holen den Text jetzt über textVon («Wähle die Schwierigkeit», «Wissen freigeschaltet», «Tutorial geschafft –»).
 - Alle 13 E2E-Tests grün (gameplay: nur externe Schrift nicht ladbar, Umgebung).
 - Offen: B Siedlung: Sinn und Fakten.

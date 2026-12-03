@@ -68,7 +68,7 @@ assertKeinAbschneiden(core, "erzwelt-core.html");
 
 // Sichtbare Texte gehören nach texte.de.js (textVon). Findet deutsche Sätze direkt im Code und bricht ab.
 // Ausnahmen: Datendateien (Orte, Tiere) und Vergleiche (=== / startsWith / includes), die einen angezeigten Text wiedererkennen.
-const TEXT_DATEN = new Set(["texte.de.js", "karteninfo-daten.js", "karten-tiere.js"]);
+const TEXT_DATEN = new Set(["texte.de.js"]);   // die einzige Datei mit deutschen Anzeigetexten
 const DEUTSCH = /\b(und|der|die|das|ist|nicht|mit|für|ein|eine|zu|auf|du|dein|deine|wird|sind|noch|jetzt|im|in|an|von|den|dem|bei|aus|oder|ohne|kein|keine|mehr|wie|nur|auch|hier|zum|zur|hat|wurde|werden|es|sie)\b/i;
 const texteImCode = [];
 function assertKeineTexteImCode(source, filename) {

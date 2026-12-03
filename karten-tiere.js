@@ -21,36 +21,41 @@
   const SICHTBAR_S = 30;      // laufende Sekunden, die ein Tier bleibt
   const BETRAEGE = [1000, 1500, 2000, 2500, 3000];
 
-  // [Zeichen, Name, Ort, Länge, Breite]
+  // [Zeichen, Tier-ID, Ort-ID, Länge, Breite]; Namen in texte.de.js (tiere.name.*, tiere.ort.*)
   const TIERE = {
-    afrika: [["🦁", "Löwe", "Serengeti", 35, -3], ["🐘", "Elefant", "Okavango", 23, -19], ["🦒", "Giraffe", "Kenia", 37.5, 1],
-             ["🦓", "Zebra", "Krüger-Park", 31.5, -24], ["🦏", "Nashorn", "Namibia", 16, -20]],
-    suedamerika: [["🦥", "Faultier", "Amazonas", -62, -4], ["🦜", "Papagei", "Mato Grosso", -55, -11], ["🦙", "Lama", "Altiplano", -69, -16],
-             ["🐆", "Jaguar", "Pantanal", -57, -18], ["🦩", "Flamingo", "Atacama", -67.5, -23]],
-    nordamerika: [["🐻", "Grizzlybär", "Alaska", -150, 63], ["🦬", "Bison", "Great Plains", -102, 44], ["🦝", "Waschbär", "Ohio", -83, 40],
-             ["🦅", "Weisskopfseeadler", "Kanada", -123, 52], ["🦌", "Wapiti", "Rocky Mountains", -110, 45]],
-    europa: [["🦊", "Fuchs", "Deutschland", 10, 51], ["🦔", "Igel", "Frankreich", 2.5, 47], ["🐺", "Wolf", "Finnland", 27, 63],
-             ["🦌", "Rothirsch", "Schottland", -4.5, 57], ["🐻", "Braunbär", "Karpaten", 25, 46]],
-    asien: [["🐼", "Panda", "Sichuan", 103, 31], ["🐅", "Tiger", "Bengalen", 88, 23], ["🐫", "Kamel", "Gobi", 103, 43],
-             ["🦧", "Orang-Utan", "Borneo", 114, 1], ["🐘", "Asiatischer Elefant", "Thailand", 101, 16]],
-    australien: [["🦘", "Känguru", "Outback", 134, -25], ["🐨", "Koala", "New South Wales", 150, -31], ["🐊", "Krokodil", "Kakadu", 132.5, -13]],
-    arktis: [["🐻‍❄️", "Eisbär", "Hudson Bay", -92, 60], ["🦉", "Schneeeule", "Nunavut", -100, 67],
-             ["🦊", "Polarfuchs", "Grönland", -45, 70], ["🦌", "Rentier", "Lappland", 25, 68.5]],
+    afrika: [["🦁", "loewe", "serengeti", 35, -3], ["🐘", "elefant", "okavango", 23, -19], ["🦒", "giraffe", "kenia", 37.5, 1],
+             ["🦓", "zebra", "krueger-park", 31.5, -24], ["🦏", "nashorn", "namibia", 16, -20]],
+    suedamerika: [["🦥", "faultier", "amazonas", -62, -4], ["🦜", "papagei", "mato-grosso", -55, -11], ["🦙", "lama", "altiplano", -69, -16],
+             ["🐆", "jaguar", "pantanal", -57, -18], ["🦩", "flamingo", "atacama", -67.5, -23]],
+    nordamerika: [["🐻", "grizzlybaer", "alaska", -150, 63], ["🦬", "bison", "great-plains", -102, 44], ["🦝", "waschbaer", "ohio", -83, 40],
+             ["🦅", "weisskopfseeadler", "kanada", -123, 52], ["🦌", "wapiti", "rocky-mountains", -110, 45]],
+    europa: [["🦊", "fuchs", "deutschland", 10, 51], ["🦔", "igel", "frankreich", 2.5, 47], ["🐺", "wolf", "finnland", 27, 63],
+             ["🦌", "rothirsch", "schottland", -4.5, 57], ["🐻", "braunbaer", "karpaten", 25, 46]],
+    asien: [["🐼", "panda", "sichuan", 103, 31], ["🐅", "tiger", "bengalen", 88, 23], ["🐫", "kamel", "gobi", 103, 43],
+             ["🦧", "orang-utan", "borneo", 114, 1], ["🐘", "asiatischer-elefant", "thailand", 101, 16]],
+    australien: [["🦘", "kaenguru", "outback", 134, -25], ["🐨", "koala", "new-south-wales", 150, -31], ["🐊", "krokodil", "kakadu", 132.5, -13]],
+    arktis: [["🐻‍❄️", "eisbaer", "hudson-bay", -92, 60], ["🦉", "schneeeule", "nunavut", -100, 67],
+             ["🦊", "polarfuchs", "groenland", -45, 70], ["🦌", "rentier", "lappland", 25, 68.5]],
     // Die Antarktis liegt ausserhalb der Karte – Pinguine gibt es aber auch hier:
-    pinguine: [["🐧", "Magellan-Pinguin", "Patagonien", -66, -45], ["🐧", "Brillenpinguin", "Kap der Guten Hoffnung", 19.5, -33.5]],
-    ozean: [["🐋", "Wal", "Atlantik", -38, 38], ["🐬", "Delfin", "Pazifik", -145, 12], ["🐢", "Meeresschildkröte", "Indischer Ozean", 75, -15],
-             ["🦭", "Robbe", "Nordatlantik", -25, 58]]
+    pinguine: [["🐧", "magellan-pinguin", "patagonien", -66, -45], ["🐧", "brillenpinguin", "kap-der-guten-hoffnung", 19.5, -33.5]],
+    ozean: [["🐋", "wal", "atlantik", -38, 38], ["🐬", "delfin", "pazifik", -145, 12], ["🐢", "meeresschildkroete", "indischer-ozean", 75, -15],
+             ["🦭", "robbe", "nordatlantik", -25, 58]]
   };
   const ALLE = Object.values(TIERE).flat();
-  const ALLE_NAMEN = [...new Set(ALLE.map(t => t[1]))];
+  const ALLE_NAMEN = [...new Set(ALLE.map(t => t[1]))];   // Tier-IDs
+  const tierName = id => textVon("tiere.name." + id);
+  const ortName = id => textVon("tiere.ort." + id);
+  /* Ältere Spielstände speicherten den Anzeigenamen («Löwe»): auf die ID umstellen */
+  const NAME_ZU_ID = Object.fromEntries(ALLE_NAMEN.map(id => [tierName(id), id]));
+  const aufIds = tab => { const out = {}; for (const [n, k] of Object.entries(tab || {})){ const id = NAME_ZU_ID[n] || n; out[id] = Math.max(out[id] || 0, k); } return out; };
 
   /* Album pro Gerät: höchste Anzahl aus Gerät und Spielstand gewinnt, beide werden gleich */
   function albumAbgleichen(){
     if (typeof S === "undefined" || !S) return {};
-    const geraet = (META.tierAlbum && typeof META.tierAlbum === "object") ? META.tierAlbum : {};
+    const geraet = aufIds((META.tierAlbum && typeof META.tierAlbum === "object") ? META.tierAlbum : {});
     const zusammen = {...geraet};
-    for (const [n, k] of Object.entries(S.tierAlbum || {})) zusammen[n] = Math.max(zusammen[n] || 0, k);
-    const neu = JSON.stringify(zusammen) !== JSON.stringify(geraet);
+    for (const [n, k] of Object.entries(aufIds(S.tierAlbum))) zusammen[n] = Math.max(zusammen[n] || 0, k);
+    const neu = JSON.stringify(zusammen) !== JSON.stringify(META.tierAlbum || {});
     if (neu){ META.tierAlbum = zusammen; metaSpeichern(); }
     // Spielstand nur ersetzen, wenn ihm etwas fehlt (sonst bleibt dasselbe Objekt)
     const s = S.tierAlbum || {};
@@ -75,8 +80,8 @@
     .karten-tier:focus-visible .tier-koerper{outline:3px solid #ffd666;outline-offset:2px}
     @keyframes tier-hopsen{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
     @keyframes tier-auftauchen{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
-    .tier-bonus{position:absolute;z-index:5;pointer-events:none;transform:translate(-50%,-100%);font:800 15px/1 "Baloo 2",sans-serif;
-      color:#ffe08a;text-shadow:0 2px 3px rgba(0,0,0,.6);white-space:nowrap;animation:tier-bonus 1.4s ease-out forwards}
+    .tier-bonus{position:absolute;z-index:5;pointer-events:none;transform:translate(-50%,-100%);font-size:15px;white-space:nowrap;animation:tier-bonus 1.4s ease-out forwards}
+    .tier-bonus .abzeichen{font-size:15px;padding:3px 10px 3px 4px;border:2px solid #b6f0cf;box-shadow:0 3px 8px #0005}
     @keyframes tier-bonus{from{opacity:1;margin-top:0}to{opacity:0;margin-top:-34px}}
     body[data-anim="0"] .karten-tier .tier-koerper,body[data-anim="0"] .tier-bonus{animation:none}
     @media (prefers-reduced-motion: reduce){.karten-tier .tier-koerper,.tier-bonus{animation:none}}`;
@@ -137,7 +142,8 @@
     const liste = kandidaten();
     if (!liste.length) return false;
     const {t, x, y} = liste[0];
-    const [zeichen, name, ort] = t;
+    const [zeichen, id, ortId] = t;
+    const name = tierName(id), ort = ortName(ortId);
     const el = document.createElement("button");
     el.type = "button";
     el.className = "karten-tier neu";
@@ -148,7 +154,7 @@
     el.addEventListener("click", e => { e.stopPropagation(); fangen(); });
     el.addEventListener("pointerdown", e => e.stopPropagation());
     welt.append(el);
-    tier = {el, zeichen, name, ort, x, y};
+    tier = {el, zeichen, id, name, ort, x, y};
     tierRest = SICHTBAR_S;
     groesse();
     return true;
@@ -163,7 +169,7 @@
   }
   function fangen(){
     if (!tier) return;
-    const {zeichen, name, ort, x, y} = tier;
+    const {zeichen, id, name, ort, x, y} = tier;
     const betrag = BETRAEGE[Math.floor(Math.random() * BETRAEGE.length)];
     S.kasse += betrag;
     S.eingenommen += betrag;
@@ -171,14 +177,14 @@
     bonus.className = "tier-bonus";
     bonus.style.left = x + "px";
     bonus.style.top = (y - 40) + "px";
-    bonus.textContent = "+" + chf(betrag);
+    bonus.innerHTML = geldMarke(betrag, "gewinn");
     welt.append(bonus);
     setTimeout(() => bonus.remove(), 1500);
     weg();
     window.__erzweltErfolgFeier?.verkaufTon?.();
     const album = albumAbgleichen();
-    const neu = !album[name];
-    album[name] = Math.min(9999, (album[name] || 0) + 1);
+    const neu = !album[id];
+    album[id] = Math.min(9999, (album[id] || 0) + 1);
     META.tierAlbum = {...album};
     metaSpeichern();
     notiz(textVon("tiere.gefunden", {zeichen, tier:name, ort, betrag:chf(betrag)})
@@ -203,18 +209,16 @@
   }, 1000);
 
   /* ---------- Tieralbum im Wissen-Reiter (module/seiten.js) ---------- */
-  const GRUPPE = {afrika:"Afrika", suedamerika:"Südamerika", nordamerika:"Nordamerika", europa:"Europa",
-    asien:"Asien", australien:"Australien", arktis:"Arktis", pinguine:"Pinguine", ozean:"Ozean"};
   window.__erzweltTiere = Object.assign(window.__erzweltTiere || {}, {fortschritt:() => ({n:ALLE_NAMEN.filter(n => albumAbgleichen()[n]).length, gesamt:ALLE_NAMEN.length})});
   (window.__erzweltSeitenTeile ||= {}).tierAlbum = function(html){
     const album = albumAbgleichen();
     const gefunden = ALLE_NAMEN.filter(n => album[n]).length;
     const gesehen = new Set();
     const gruppen = Object.entries(TIERE).map(([g, liste]) => {
-      const zellen = liste.filter(t => !gesehen.has(t[1]) && gesehen.add(t[1])).map(([zeichen, name]) => album[name]
-        ? `<li class="tier-karte gefunden" title="${name}"><span aria-hidden="true">${zeichen}</span><small>${name}${album[name] > 1 ? " ×" + album[name] : ""}</small></li>`
+      const zellen = liste.filter(t => !gesehen.has(t[1]) && gesehen.add(t[1])).map(([zeichen, id]) => album[id]
+        ? `<li class="tier-karte gefunden" title="${tierName(id)}"><span aria-hidden="true">${zeichen}</span><small>${tierName(id)}${album[id] > 1 ? " ×" + album[id] : ""}</small></li>`
         : `<li class="tier-karte" aria-label="${textVon("tiere.albumOffen")}"><span aria-hidden="true">?</span></li>`).join("");
-      return zellen ? `<h4>${GRUPPE[g]}</h4><ul class="tier-album">${zellen}</ul>` : "";
+      return zellen ? `<h4>${textVon("tiere.gruppe." + g)}</h4><ul class="tier-album">${zellen}</ul>` : "";
     }).join("");
     return html + `<div class="karte tieralbum"><h3>${textVon("tiere.albumTitel")}</h3>
       <div class="unter">${textVon("tiere.albumStand", {anzahl:gefunden, gesamt:ALLE_NAMEN.length})}</div>${gruppen}</div>`;
@@ -229,5 +233,5 @@
     .tier-karte.gefunden{background:#fff7e0;color:inherit;box-shadow:inset 0 0 0 1.5px #ffd666}
     .tier-karte.gefunden span{filter:none;opacity:1}`;
 
-  window.__erzweltKartenTiere = {version:2, tiere:TIERE, auftauchen, fangen, albumAbgleichen, stand: () => ({gelaufen, tier: tier && tier.name, rest: tierRest})};
+  window.__erzweltKartenTiere = {version:2, tiere:TIERE, auftauchen, fangen, albumAbgleichen, stand: () => ({gelaufen, tier: tier && tier.name, tierId: tier && tier.id, rest: tierRest})};
 })();

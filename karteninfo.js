@@ -48,7 +48,7 @@
       if (!pfade.has(d)) pfade.set(d, new Path2D(d));
       const pfad = pfade.get(d);
       if (rand ? ortstest.isPointInStroke(pfad,x,y) : ortstest.isPointInPath(pfad,x,y,"evenodd")){
-        return name;
+        return textVon("karte." + name);   // Namen in texte.de.js
       }
     }
     return "";

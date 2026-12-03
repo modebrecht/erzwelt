@@ -26,7 +26,7 @@
 
   /* Ziel: Meldungsliste weglassen – dafür gibt es oben «Verlauf» */
   function meldungenWeg(root){
-    const karte = [...(root?.querySelectorAll(".karte") || [])].find(k => k.querySelector(":scope > h3")?.textContent.trim() === "Meldungen");
+    const karte = root?.querySelector(".karte.meldungen-karte");
     karte?.remove();
   }
 

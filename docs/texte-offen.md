@@ -27,9 +27,7 @@ geänderten Text am Ende der Einführung), E2E-Tests grün.
   wie «Pause», «Einstellungen», «Näher», «Weiter weg», der Seitentitel. Sie stehen im
   HTML vor dem Skript; für eine zweite Sprache bräuchten sie ein `data-text`-Attribut,
   das beim Start ersetzt wird.
-- **Inhaltsdateien:** `karteninfo-daten.js` (Ortsinfos) und die Tiernamen in
-  `karten-tiere.js` sind schon eigene Datenblöcke. Für eine zweite Sprache am besten
-  als eigene Datei je Sprache (z. B. `karteninfo.fr.js`).
+- **Inhaltsdateien:** erledigt (3.12.2026). Ländernamen und Tiere stehen in `texte.de.js`, `karteninfo-daten.js` und `karten-tiere.js` enthalten nur noch IDs.
 - **Vergleichstexte:** Stellen, an denen Code einen Text vergleicht (z. B.
   `art.textContent === "Wissen freigeschaltet"`), sind bewusst Literale geblieben.
   Bei einer Übersetzung müssen sie mitgezogen werden – besser wäre dann ein
