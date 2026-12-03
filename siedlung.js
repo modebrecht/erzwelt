@@ -412,12 +412,14 @@
     ton("zuzug");
   }
   // Kosten als rotes Abzeichen mit Symbol (Holz, Nahrung, Bronze …) – man sieht sofort, womit man bezahlt
-  const preis = k => Object.entries(k).map(([r, n]) => `<span class="sd-preis" aria-label="${n} ${t(r)}">${IKON[r] || ""}<span>${n}</span></span>`).join("");
+  // Abzeichen aus erzwelt-core.html (gleich wie das Geld in der Firma)
+  const abz = (...a) => window.erzAbzeichen(...a);
+  const preis = k => Object.entries(k).map(([r, n]) => abz(IKON[r] || "", n, "kosten", `${n} ${t(r)}`)).join("");
   const kostenText = k => `<span class="sd-preise">${preis(k)}</span>`;
   // Ertrag als grünes Abzeichen «+8» mit Symbol – überall gleich wie die Kosten, nur grün (zusatz z. B. "/min")
-  const gewinn = (k, zusatz = "") => Object.entries(k).map(([r, n]) => `<span class="sd-preis sd-plus-preis" aria-label="+${n} ${t(r)}${zusatz}">${IKON[r] || ""}<span>+${n}${zusatz}</span></span>`).join("");
+  const gewinn = (k, zusatz = "") => Object.entries(k).map(([r, n]) => abz(IKON[r] || "", `+${n}${zusatz}`, "gewinn", `+${n} ${t(r)}${zusatz}`)).join("");
   // Verbrauch pro Minute: rotes Abzeichen «−3/min»
-  const verbrauch = (k, zusatz = "/min") => Object.entries(k).map(([r, n]) => `<span class="sd-preis" aria-label="${n} ${t(r)}${zusatz}">${IKON[r] || ""}<span>${n}${zusatz}</span></span>`).join("");
+  const verbrauch = (k, zusatz = "/min") => Object.entries(k).map(([r, n]) => abz(IKON[r] || "", `${n}${zusatz}`, "kosten", `${n} ${t(r)}${zusatz}`)).join("");
   // Tausch «5 Bronze → 1 Barren» als zwei Abzeichen
   const tausch = (gibt, kriegt) => `<span class="sd-preise sd-tausch">${preis(gibt)}<span aria-hidden="true">→</span>${gewinn(kriegt)}</span>`;
   // «Brücke bauen · 15 Holz» → «Brücke bauen» + rotes Abzeichen, «Nüsse sammeln · +4 Nahrung» → grünes (Texte bleiben übersetzbar)
@@ -1256,7 +1258,7 @@
         // Bauaufgabe und zu wenig Holz: sagen, wie viel fehlt (und wer helfen kann)
         ;
     const wg = id.startsWith("wachsen") && wachsGrund(), was = wg && wg.replace("grund-", "");   // platz, wasser, nahrung, holz
-    const fehlt = wg ? `<span class="sd-fehlt">${t("fehlt")} <span class="sd-preise"><span class="sd-preis">${IKON[was === "platz" ? "leute" : was] || ""}<span>${t("fehlt-" + was)}</span></span></span> <span class="sd-fehlt-tun">${t("fehlt-" + was + "-tun")}</span></span>`
+    const fehlt = wg ? `<span class="sd-fehlt">${t("fehlt")} <span class="sd-preise"><span class="abzeichen">${IKON[was === "platz" ? "leute" : was] || ""}<span>${t("fehlt-" + was)}</span></span></span> <span class="sd-fehlt-tun">${t("fehlt-" + was + "-tun")}</span></span>`
       : WERTE.kosten[id] && z.holz < WERTE.kosten[id] ? `<span class="sd-fehlt">${t("fehlt")} ${kostenText({holz:Math.ceil(WERTE.kosten[id] - z.holz)})}</span>` : "";
     const nrText = Math.min(nr + 1, liste.length) + "/" + liste.length;
     // Nebensachen («Neu», Tipp) immer zugeklappt: eine kleine Zeile, antippen klappt auf (Platz für die Karte)
@@ -1343,7 +1345,7 @@
       if (u && hat(u.id)) return `<div class="sd-upg erledigt"><div><b>${t("nachbar." + a.id)}</b><small>${t("nachbar.erledigt")}</small></div></div>`;
       const fehltGeb = a.braucht && !anzahl(a.braucht), warten = a.warten && (z.nachbarUhr || 0) > z.zeit;
       const info = fehltGeb ? t("nachbar.braucht-" + a.braucht) : warten ? t("nachbar.warten", {s:Math.ceil(z.nachbarUhr - z.zeit)}) : t("nachbar." + a.id + "-info");
-      const gibt = a.gibt ? ` → ${kostenText(a.gibt).replaceAll('class="sd-preis"', 'class="sd-preis sd-plus-preis"').replace(/<span>(\d+)<\/span>/g, "<span>+$1</span>")}` : "";
+      const gibt = a.gibt ? ` → ${`<span class="sd-preise">${gewinn(a.gibt)}</span>`}` : "";
       return `<div class="sd-upg"><div><b>${t("nachbar." + a.id)}</b><small>${info}</small></div>
         <button type="button" class="sd-knopf" data-sd-tun="tauschen" data-wert="${a.id}" ${!fehltGeb && !warten && leisten(kosten) ? "" : "disabled"}>${kostenText(kosten)}${gibt}</button></div>`;
     }).join("");
@@ -2755,17 +2757,15 @@
     .sd-bau small{font-size:calc(11px*var(--fs,1)*var(--sk,1));font-weight:700;color:#7a6a55;line-height:1.1;text-align:center}
     .sd-neu-info{display:block;margin-top:3px;font-weight:700;color:#5f5547}
     .sd-neu-info .sd-neu{position:static;display:inline-block;font-style:normal;font-weight:900;font-size:calc(10.5px*var(--fs,1)*var(--sk,1));background:#e2553f;color:#fff;border-radius:8px;padding:0 6px;vertical-align:1px}
-    .sd-preise{display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:center;vertical-align:middle}
-    .sd-preis{display:inline-flex;align-items:center;gap:2px;margin-top:2px;padding:1px 7px 1px 2px;border-radius:999px;background:#d9472f;color:#fff;
-      font-weight:900;font-size:calc(12px*var(--fs,1)*var(--sk,1));line-height:1.25;white-space:nowrap;box-shadow:0 1px 0 #9c2a17;vertical-align:middle}
-    .sd-preis svg,.sd-bau .sd-preis svg,.sd-bauen.viele .sd-bau .sd-preis svg{width:17px;height:17px;padding:1px;border-radius:50%;background:#fff4e2;flex:none}
-    .sd-preis.sd-plus-preis{background:#2f9e5e;box-shadow:0 1px 0 #1d6b3d}
+    .abzeichene{display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:center;vertical-align:middle}
+    #siedlung .abzeichen{gap:2px;margin-top:2px;padding:1px 7px 1px 2px;font-size:calc(12px*var(--fs,1)*var(--sk,1));line-height:1.25}
+    .abzeichen svg,.sd-bau .abzeichen svg,.sd-bauen.viele .sd-bau .abzeichen svg{width:17px;height:17px;padding:1px;border-radius:50%;background:#fff4e2;flex:none}
     .sd-tausch{display:inline-flex;align-items:center;gap:3px;font-weight:900}
-    .sd-tausch .sd-preis{margin:0}
-    .sd-panel h3:has(> .sd-preis){display:flex;align-items:center;gap:6px}
-    .sd-panel h3 .sd-preis{margin:0;font-size:calc(13px*var(--fs,1)*var(--sk,1))}
-    .sd-ertrag .sd-preis,.sd-upg-wirkung .sd-preis,.sd-feuer-info .sd-preis{margin:0 1px;vertical-align:1px}
-    .sd-abbau .sd-preis{margin:0 0 0 4px}
+    .sd-tausch .abzeichen{margin:0}
+    .sd-panel h3:has(> .abzeichen){display:flex;align-items:center;gap:6px}
+    .sd-panel h3 .abzeichen{margin:0;font-size:calc(13px*var(--fs,1)*var(--sk,1))}
+    .sd-ertrag .abzeichen,.sd-upg-wirkung .abzeichen,.sd-feuer-info .abzeichen{margin:0 1px;vertical-align:1px}
+    .sd-abbau .abzeichen{margin:0 0 0 4px}
     /* Wald: eine Zeile – Beil, Status, Knopf */
     .sd-faell-zeile{display:flex;align-items:center;gap:8px;margin-top:4px}
     /* Gebäude: Info klein, Fusszeile ✓ Verbesserungen links, Abbauen rechts */
@@ -2836,8 +2836,8 @@
     @media (prefers-reduced-motion:no-preference){
       .sd-faell-axt.hackt use,.sd-feldkarte use.sd-hack{animation:sd-hacken .9s ease-in infinite}
     }
-    .sd-knopf .sd-preis{font-size:calc(13px*var(--fs,1)*var(--sk,1));margin:0 0 0 4px}
-    .sd-knopf:disabled .sd-preis,.sd-bau:disabled .sd-preis{background:#b0786c;box-shadow:none}
+    .sd-knopf .abzeichen{font-size:calc(13px*var(--fs,1)*var(--sk,1));margin:0 0 0 4px}
+    .sd-knopf:disabled .abzeichen,.sd-bau:disabled .abzeichen{background:#b0786c;box-shadow:none}
     .sd-bau:disabled{opacity:.55}
     .sd-meldung{position:absolute;left:4px;right:4px;top:4px;z-index:3;padding:9px 12px;border-radius:12px;
       background:#0b3648f2;color:#fff;font-weight:700;border-left:5px solid #f5b73d;box-shadow:0 4px 12px #0005;font-size:calc(14px*var(--fs,1)*var(--sk,1))}
@@ -2964,7 +2964,7 @@
     .sd-klapp::after{content:"▸";font-size:.9em;transition:transform .15s}
     .sd-klapp.offen::after{transform:rotate(90deg)}
     .sd-aufgabe .sd-fehlt{display:inline-flex;align-items:center;gap:4px;margin-right:3px;color:#a4471f;font-weight:800;font-size:calc(12px*var(--fs,1)*var(--sk,1))}
-    .sd-fehlt .sd-preise{display:inline-flex;gap:4px}
+    .sd-fehlt .abzeichene{display:inline-flex;gap:4px}
     .sd-fehlt-tun{color:#7a6a55;font-weight:800}
     .sd-panel .sd-mehr{vertical-align:1px;min-height:20px;padding:0 8px 0 7px;margin-left:2px}
     .sd-panel .sd-mehr-text{color:#5f5547;font-size:calc(12.5px*var(--fs,1)*var(--sk,1));margin-top:-2px}
@@ -2996,8 +2996,8 @@
     .sd-bau,.sd-bauen.viele .sd-bau{flex:0 0 72px;width:72px;min-width:0;display:grid;grid-template-columns:24px auto;grid-template-areas:"bild preis" "name name" "wozu wozu";
       justify-content:center;align-items:center;column-gap:2px;padding:4px 2px 3px}
     .sd-bau > svg{grid-area:bild;width:24px;height:24px}
-    .sd-bau > .sd-preis{grid-area:preis;margin:0;gap:1px;font-size:calc(11px*var(--fs,1)*var(--sk,1));padding:0 4px 0 1px}
-    .sd-bau > .sd-preis svg{width:13px;height:13px}
+    .sd-bau > .abzeichen{grid-area:preis;margin:0;gap:1px;font-size:calc(11px*var(--fs,1)*var(--sk,1));padding:0 4px 0 1px}
+    .sd-bau > .abzeichen svg{width:13px;height:13px}
     .sd-bau > b{grid-area:name;margin-top:1px}
     .sd-bau > .sd-wozu{grid-area:wozu;white-space:nowrap;font-size:calc(10px*var(--fs,1)*var(--sk,1))}
     .sd-bau > .sd-neu{top:3px;right:3px;width:9px;height:9px;padding:0;border-radius:50%;font-size:0;box-shadow:0 0 0 2px #fff}

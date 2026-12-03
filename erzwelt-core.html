@@ -570,9 +570,11 @@ body[data-anim="0"] *{animation:none!important}
   #quest.breit{left:calc(50% - 286px);right:auto;width:472px;top:78px}
 }
 /* Geld-Abzeichen: rot = kostet, grün = bringt (gleich wie Holz/Nahrung in der Siedlung) */
-.geld-marke{display:inline-flex;align-items:center;gap:3px;padding:1px 8px 1px 3px;border-radius:999px;background:#c0352b;color:#fff;font-weight:800;white-space:nowrap;vertical-align:middle;line-height:1.35;font-size:.92em;box-shadow:0 1px 0 #00000026}
-.geld-marke svg{width:1.2em;height:1.2em;flex:none}
-.geld-marke.gewinn{background:#2f9e5e}
+/* Abzeichen für Kosten und Erträge, gleich in Siedlung und Firma: rot = kostet, grün mit «+» = gibt */
+.abzeichen{display:inline-flex;align-items:center;gap:3px;padding:1px 8px 1px 3px;border-radius:999px;background:#d9472f;color:#fff;
+  font-weight:900;font-size:.92em;line-height:1.3;white-space:nowrap;vertical-align:middle;box-shadow:0 1px 0 #9c2a17}
+.abzeichen svg{width:1.25em;height:1.25em;flex:none}
+.abzeichen.gewinn{background:#2f9e5e;box-shadow:0 1px 0 #1d6b3d}
 </style>
 <style id="lade-schutz">
 /* Beim Laden blitzte kurz die Firma (Kasse, Tag, Karte) auf, bevor das Startmenü stand.
@@ -1551,7 +1553,13 @@ const chf = n => (n<0?"−":"") + textVon("abschlusszerti.chf") + Math.abs(Math.
 // Franken-Münze «Fr» (IK.muenze zeigt ein $ – passt zu Dollarkurs, nicht zu CHF)
 const FRANKEN_IKON = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#f3d36b" stroke="#a8842e" stroke-width="1.5"/><text x="12" y="15.6" text-anchor="middle" font-size="9.5" font-weight="900" fill="#6b5212" font-family="sans-serif">Fr</text></svg>`;
 // Geld als Abzeichen (wie Holz in der Siedlung): rot = kostet, grün mit «+» = bringt. Vorlesen: «CHF 60'000».
-const geldMarke = (n, art = "kosten", nach = "") => `<span class="geld-marke${art === "gewinn" ? " gewinn" : ""}" role="img" aria-label="${(art === "gewinn" ? "+" : "") + chf(n) + nach}">${FRANKEN_IKON}<span aria-hidden="true">${art === "gewinn" ? "+" : ""}${Math.abs(Math.round(n)).toLocaleString("de-CH")}${nach}</span></span>`;
+// Ein Abzeichen für beide Teile (Siedlung: Holz, Nahrung …; Firma: Franken)
+const abzeichen = (bild, text, art = "kosten", aria = text) => `<span class="abzeichen${art === "gewinn" ? " gewinn" : ""}" role="img" aria-label="${aria}">${bild}<span aria-hidden="true">${text}</span></span>`;
+window.erzAbzeichen = abzeichen;
+const geldMarke = (n, art = "kosten", nach = "") => {
+  const plus = art === "gewinn" ? "+" : "";
+  return abzeichen(FRANKEN_IKON, plus + Math.abs(Math.round(n)).toLocaleString("de-CH") + nach, art, plus + chf(n) + nach);
+};
 const kurz = n => Math.abs(n)>=999500 ? (n/1e6).toFixed(2)+textVon("kern.mio") : Math.abs(n)>=1000 ? Math.round(n/1000)+"k" : Math.round(n); // 999 999 → 1.00 Mio statt 1000k
 const zufall = (a,b) => a + Math.random()*(b-a);
 const klemm = (v,a,b) => Math.max(a, Math.min(b, v));

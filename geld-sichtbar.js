@@ -1,9 +1,9 @@
 "use strict";
 /* ============================================================
-   GELD SICHTBAR: «+CHF» über der Fabrik
+   GELD SICHTBAR: grünes Geld-Abzeichen über der Fabrik
 
    Idle-Spiel-Gefühl (Gamification, 29.11.2026): Wird Ware verkauft, steigt über
-   der Fabrik, die dieses Produkt herstellt, ein «+CHF …» auf, und die Kasse oben
+   der Fabrik, die dieses Produkt herstellt, ein grünes Abzeichen (Münze «Fr» +Betrag) auf, und die Kasse oben
    leuchtet kurz. So sieht man, woher das Geld kommt.
    - Verkäufe werden pro Produkt gesammelt und höchstens alle 2,5 s gezeigt
      (bei 4× ein Tag ≈ 0,75 s – sonst flimmert es).
@@ -35,7 +35,7 @@
     if (!welt || !pin) return;
     const el = document.createElement("div");
     el.className = "geld-plus";
-    el.textContent = "+" + chf(betrag);
+    el.innerHTML = geldMarke(betrag, "gewinn");   // gleiches Abzeichen wie überall
     el.style.left = pin.offsetLeft + "px";
     el.style.top = pin.offsetTop + "px";
     welt.append(el);
@@ -63,8 +63,8 @@
   stil.textContent = `
     .geld-plus{position:absolute;z-index:30;pointer-events:none;white-space:nowrap;
       transform:translate(-50%,calc(-100% - 46px)) scale(var(--nb-s,1));transform-origin:50% 100%;
-      font:800 15px/1 "Baloo 2",sans-serif;color:#fff;background:#1f8a57;border:2px solid #b6f0cf;border-radius:99px;padding:4px 10px;
-      box-shadow:0 3px 8px #0005;animation:geldPlus 1.6s ease-out forwards}
+      font-size:15px;animation:geldPlus 1.6s ease-out forwards}
+    .geld-plus .abzeichen{font-size:15px;padding:3px 10px 3px 4px;border:2px solid #b6f0cf;box-shadow:0 3px 8px #0005}
     @keyframes geldPlus{0%{opacity:0;margin-top:6px}15%{opacity:1}70%{opacity:1}100%{opacity:0;margin-top:-34px}}
     #hud .pille.kasse.geld-rein{animation:kasseRein .7s ease-out}
     @keyframes kasseRein{0%{box-shadow:0 0 0 0 #2fbe7eaa}40%{box-shadow:0 0 0 6px #2fbe7e55;transform:scale(1.04)}100%{box-shadow:0 0 0 10px #2fbe7e00}}

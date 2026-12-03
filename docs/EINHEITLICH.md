@@ -49,7 +49,7 @@ Erledigt: `geldMarke(n, art, nach)` in `erzwelt-core.html` (Münze «Fr», rot =
 - [x] Ereignis-Entscheide: `kern.einmalig-chf-*`, `kern.chf-*`, `didacticevents.chf-*`, `logikfixes.chf-*` (Kosten als Abzeichen, Folgen als Text dahinter)
 - [x] Belohnungen in Karten: `knowledgequest.belohnung`, `geschichte.offen/einleitung/sofort/kaufen-chf` (grün). Meldungen im Verlauf (`geschichte.belohnung`, `tiere.gefunden`, `knowledgequest.belohnung-erhalten`) bleiben Text.
 - [x] Personal: `geldhelfer.frei` (rot «/Monat»). `kurztexte.nicht-eingeteilte-leute-kosten` ist eine Laufzeit-Ersetzung, kommt mit DIDAKTIK (kurztexte.js auflösen).
-- [ ] Gemeinsamen Helfer für beide Teile bauen (eine CSS-Klasse, eine Funktion), statt zwei Systeme. Stand: Siedlung `preis()/gewinn()`, Firma `geldMarke()`; gleiche Form, zwei Funktionen.
+- [x] Gemeinsamer Helfer `abzeichen(bild, text, art, aria)` und CSS-Klasse `.abzeichen` in `erzwelt-core.html`. Siedlung (`preis/gewinn/verbrauch`) und Firma (`geldMarke`, schwebendes Geld über der Fabrik) nutzen ihn.
 
 ## Sprache (offen)
 
@@ -65,7 +65,7 @@ Regeln:
 - Sek-B-Niveau: kurze Hauptsätze, bekannte Wörter.
 
 - [x] Knopf-Texte `*-los` («Starten», «Zur Eisenzeit»), `abbauen-frage` («Abbauen bestätigen»), «!» und «Los geht’s» raus
-- [ ] Restliche Knopf-Texte (`*-knopf`, `*-weiter`) auf «ein Verb, höchstens zwei Wörter» prüfen
+- [x] Restliche Knopf-Texte: «Zur Eisenzeit →» usw., «Dorf besuchen». Knöpfe mit Abzeichen bleiben «Verb · Abzeichen».
 - [x] Siedlungs-Meldungen und Status (`siedlung.*`) ohne Gedankenstrich (84 Texte)
 - [x] Hauptspiel-Meldungen (`kern.*`, `kurztexte.*`, `geldhelfer.*`, Ereignisse, Orte, Geschichte, Expedition): 128 Texte ohne « – », Ereignisse als «<b>Titel</b>: Satz.»
 - [ ] Wissens- und Fragetexte nur dort, wo es holpert (sachlich ok lassen)
