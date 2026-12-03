@@ -2198,7 +2198,9 @@
     }
     // Gebäude (nur geänderte neu)
     const soll = new Map();
-    for (const [k, g] of Object.entries(s.geb)){ const i = +k; if (!s.sicht.has(i)) continue; soll.set(i, A().bild(i) + (UPG3D[g] || []).filter(([u]) => s.upg?.[u]).map(([, t]) => t).join("")); }
+    for (const [k, g] of Object.entries(s.geb)){ const i = +k; if (!s.sicht.has(i)) continue; soll.set(i, A().bild(i) + (UPG3D[g] || []).filter(([u]) => s.upg?.[u]).map(([, t]) => t).join("")
+      // Haus am Wasser: jemand fischt im Einbaum davor (das Haus bringt nebenbei Fisch)
+      + (g === "huette" && !s.heute && A().nachbarn(i).some(j => s.typ[j] === "b") ? "+fisch" : "")); }
     for (let i = 0; i < N; i++){ if (s.typ[i] === "h" && s.sicht.has(i) && !s.geb[i]) soll.set(i, "hasel"); }
     if (s.nachbar >= 0 && s.sicht.has(s.nachbar) && !s.geb[s.nachbar]) soll.set(s.nachbar, "nachbar");   // Nachbardorf im Westtal
     if (s.wild && s.sicht.has(s.wild.i)) soll.set(s.wild.i, "wild:" + s.wild.art + "|" + (soll.get(s.wild.i) || ""));
@@ -2223,6 +2225,21 @@
         else if (basis === "bruecke"){}
         else teil.rotation.y += ((i * 37) % 10 - 5) * .05;
         obj.add(teil); }
+      if (art.includes("+fisch")){
+        // Wasserseite, die zur Kamera zeigt (sonst versteckt das Dach das Boot)
+        const wj = A().nachbarn(i).filter(j => s.typ[j] === "b").sort((x, y) => pos(y).z - pos(x).z)[0];
+        if (wj !== undefined){
+          const q = pos(wj), dx = q.x - p.x, dz = q.z - p.z, l = Math.hypot(dx, dz) || 1, f = new THREE.Group();
+          const boot = einbaum(); boot.scale.setScalar(.9); f.add(boot);
+          const m = figur(i, s.epoche || 1); m.scale.setScalar(.85); m.position.set(0, -.06, -.06); f.add(m);
+          // Angelrute über das Wasser hinaus, Schnur hängt senkrecht
+          // Rute zeigt vom Ufer weg übers Wasser (lokal −x), Schnur hängt von der Spitze ins Wasser
+          const rute = zyl(.008, .012, .6, 4, mat.stamm); rute.position.set(-.13, .2, 0); rute.rotation.z = .95; f.add(rute);
+          const schnur = zyl(.003, .003, .36, 3, mat.schnee); schnur.position.set(-.37, .19, 0); f.add(schnur);
+          f.position.set(dx / l * 1.05, -.06, dz / l * 1.05);   // Wasserspiegel liegt .08 unter dem Ufer (wie beim Steg) f.rotation.y = Math.atan2(dx, dz) + 1.4;
+          f.userData.y = f.position.y; obj.add(f); obj.userData.angler = f;
+        }
+      }
       if (art.startsWith("wild:")){ const w = wildtier(s.wild.art); w.position.set(.1, 0, .55); w.rotation.y = .35; obj.add(w); obj.userData.wild = w; }
       obj.position.set(p.x, b, p.z); obj.userData.i = i;
       gebGruppe.add(obj); gebaut.set(i, {art, obj});
@@ -2794,6 +2811,7 @@
       for (const sp of rauch){ const u = sp.userData; u.t = (u.t + dt * .25) % 1; sp.position.set(u.x + Math.sin(u.t * 4) * .08 + u.t * .25, u.y + u.t * 1.1, u.z); sp.scale.setScalar(.18 + u.t * .45); sp.material.opacity = .55 * (1 - u.t); }
       for (const w of wolkenGruppe.children){ if (w.isSprite && !w.userData.weg) w.position.x = w.userData.x + Math.sin(t * .15 + w.userData.phase) * .25; }
       for (const e of gebaut.values()){ if (e.obj.userData.wild) e.obj.userData.wild.position.y = Math.abs(Math.sin(t * 4)) * .05;
+        const an = e.obj.userData.angler; if (an && !ruhig()){ an.position.y = an.userData.y + Math.sin(t * 1.4 + e.obj.userData.i) * .012; an.rotation.z = Math.sin(t * 1.1 + e.obj.userData.i) * .035; }   // Einbaum schaukelt
         const rad = e.obj.children[0]?.userData.rad; if (rad && (!istWinter || e.obj.children[0].userData.dampf)) rad.rotation.z -= dt * 1.4; }   // Wasserrad dreht (im Winter eingefroren), Schwungrad der Dampfmaschine immer
       mat.gischt.opacity = .38 + Math.sin(t * 1.6) * .14;
       voegel.position.x += dt * 1.2; if (voegel.position.x > 16) voegel.position.x = -16;
