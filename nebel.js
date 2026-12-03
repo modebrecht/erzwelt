@@ -127,7 +127,7 @@
       if (offenRegion(n)) continue;
       const [x, y] = punkt(...REGIONEN[n].mitte), u = S.nebel.unterwegs;
       const b = document.createElement("button");
-      b.type = "button"; b.className = "expedition-chip" + (u && u.region === n ? " unterwegs" : "");
+      b.type = "button"; b.className = "expedition-chip" + (u && u.region === n ? " unterwegs" : n === empfohlen() ? " empfohlen" : "");
       b.style.left = x.toFixed(1) + "px"; b.style.top = y.toFixed(1) + "px";
       b.dataset.region = n;
       b.innerHTML = u && u.region === n
@@ -222,7 +222,7 @@
     }
     const kosten = reiseKosten(n), zuWenig = S.kasse < kosten, kauf = fehltHochsee(n);
     fenster.innerHTML = `<div class="tafel"><button type="button" class="xzu" data-nb="zu" aria-label="${textVon("html.aria.schliessen")}">${typeof IK !== "undefined" ? IK.x : "×"}</button>
-      <h2>${t("titel", {region:t("region." + n)})}</h2><p>${t("text." + n)}</p><p class="nb-sicht">${t("sicht." + n)}</p>${kauf ? `<p class="nb-hochsee">${t("hochsee-info", {kosten:chf(HOCHSEE_KOSTEN)})}</p>` : ""}<p class="nb-hinweis">${t("bewilligung")}</p>
+      <h2>${t("titel", {region:t("region." + n)})}</h2><p>${t("text." + n)}</p><p class="nb-sicht">${t("sicht." + n)}</p>${kauf ? `<p class="nb-hochsee">${t("hochsee-info", {kosten:chf(HOCHSEE_KOSTEN)})}</p>` : ""}
       ${u ? `<p class="nb-hinweis">${t("schon-unterwegs", {region:t("region." + u.region), tage:u.rest})}</p>`
         : `<button type="button" class="nb-los" data-nb="los" data-region="${n}" ${zuWenig ? "disabled" : ""}>${t(kauf ? "starten-hochsee" : "starten", {kosten:geldMarke(kosten), tage:r.tage})}</button>
            ${zuWenig ? `<p class="nb-hinweis">${t("zu-wenig-geld")}</p>` : ""}`}</div>`;
@@ -305,6 +305,14 @@
   /* ---------- Expeditions-Aufgabe vor dem Tutorial ---------- */
   let karte = null, missionStand = "";
   const startFehlt = () => fehlend(typeof START_PRODUKT !== "undefined" ? START_PRODUKT : "kabel");
+  // Empfohlenes erstes Ziel: der nächste Kontinent, den das Schiff ohne Hochseefrachter erreicht und der etwas
+  // vom Fehlenden hat (beim Start Afrika). Gold markiert wie in der Bauliste; die Wahl bleibt frei.
+  function empfohlen(){
+    if (!aktiv() || S.nebel.unterwegs || S.nebel.offen.length !== 1) return null;
+    const fehlt = startFehlt();
+    return NAMEN.filter(n => !offenRegion(n) && !fehltHochsee(n) && fehlt.some(x => x.regionen.includes(n)))
+      .sort((a, b) => reiseKosten(a) - reiseKosten(b))[0] || null;
+  }
   function missionZeichnen(){
     const fehlt = aktiv() ? startFehlt() : [];
     const zeigen = aktiv() && (fehlt.length > 0 || S.nebel.unterwegs && S.nebel.offen.length === 1) && typeof spielAktiv !== "undefined" && spielAktiv &&
@@ -328,8 +336,8 @@
     const erste = S.nebel.offen.length === 1;
     karte.innerHTML = `<small>${t("mission-art")}</small><b>${erste ? t("mission-titel") : t("mission-titel-mehr")}</b><p>${erste ? t("mission-text") : t("mission-fehlt", {liste:fehlt.map(x => MATERIAL[x.k]?.name || x.k).join(", ")})}</p>` + (u
       ? `<p class="nb-unterwegs">${t("unterwegs", {region:t("region." + u.region), tage:u.rest})}</p><div class="nb-balken"><i style="width:${Math.round((1 - u.rest / u.dauer) * 100)}%"></i></div>`
-      : `<div class="nb-ziele">${ziele.map(z => { const r = REGIONEN[z.n];
-          return `<button type="button" class="nb-ziel" data-nb-ziel="${z.n}" ${S.kasse < reiseKosten(z.n) ? "disabled" : ""}><b>${t("region." + z.n)}</b><span>${t("ziel-hat", {liste:z.hat.join(", ")})}</span><small>${t(fehltHochsee(z.n) ? "ziel-reise-hochsee" : "ziel-reise", {tage:r.tage, kosten:geldMarke(reiseKosten(z.n))})}</small></button>`; }).join("")}</div>`);
+      : `<div class="nb-ziele">${ziele.map(z => { const r = REGIONEN[z.n], tipp = z.n === empfohlen();
+          return `<button type="button" class="nb-ziel${tipp ? " empfohlen" : ""}" data-nb-ziel="${z.n}" ${S.kasse < reiseKosten(z.n) ? "disabled" : ""}><b>${t("region." + z.n)}${tipp ? ` <em>${t("ziel-empfohlen")}</em>` : ""}</b><span>${t("ziel-hat", {liste:z.hat.join(", ")})}</span><small>${t(fehltHochsee(z.n) ? "ziel-reise-hochsee" : "ziel-reise", {tage:r.tage, kosten:geldMarke(reiseKosten(z.n))})}</small></button>`; }).join("")}</div>`);
   }
 
   /* ---------- Weitere Kontinente: Hinweis und Katalog ---------- */
@@ -440,9 +448,15 @@
     .nb-route-plan{fill:none;stroke:#fffaf0;stroke-opacity:.55;stroke-width:2;stroke-dasharray:3 6;stroke-linecap:round}
     .nb-route-weg{fill:none;stroke:#f5b73d;stroke-width:3;stroke-linecap:round}
     .nb-ziele{display:grid;gap:6px;margin-top:8px}
-    .nb-ziel{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:baseline;text-align:left;padding:8px 10px;border-radius:12px;border:2px solid #f5b73d;background:#fff6dc;color:#192f36;font:inherit}
+    .nb-ziel{position:relative;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:baseline;text-align:left;padding:8px 10px;border-radius:12px;border:2px solid #e3d7bf;background:#fff;color:#192f36;font:inherit}
+    .nb-ziel.empfohlen{border:3px solid #f5b73d;background:#fff6dc}
+    .nb-ziel b em{font-style:normal;font-family:inherit;font-size:var(--f0,12px);font-weight:800;background:#f5b73d;color:#3d2a00;border-radius:999px;padding:1px 8px;margin-left:4px;vertical-align:2px}
+    .nb-ziel.empfohlen:not(:disabled)::after,.expedition-chip.empfohlen::after{content:"";position:absolute;inset:-4px;border:3px solid #ffd23f;border-radius:inherit;pointer-events:none;animation:nbPuls 1.1s ease-in-out infinite}
+    @keyframes nbPuls{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.04);opacity:.2}}
+    @media(prefers-reduced-motion:reduce){.nb-ziel.empfohlen::after,.expedition-chip.empfohlen::after{animation:none}}
     .nb-ziel b{font-family:"Baloo 2",sans-serif;font-size:var(--f2,16px)}
-    .nb-ziel span{font-weight:700;font-size:var(--f0,12.5px);color:#1d5a30}
+    .nb-ziel > span{font-weight:700;font-size:var(--f0,12.5px);color:#1d5a30}   /* nur «hat …», nicht die Zahl im Geld-Abzeichen */
+    .nb-ziel small .abzeichen{vertical-align:-1px}
     .nb-ziel small{grid-column:1/-1;font-weight:700;font-size:var(--f0,12px);color:#7a6a55}
     .nb-ziel:disabled{opacity:.5}
     .nb-sicht{margin:6px 0;padding:7px 10px;border-radius:10px;background:#eef4f6;color:#294650;font-weight:600;font-size:var(--f0,13px);line-height:1.4}
