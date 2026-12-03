@@ -2231,8 +2231,16 @@
         const wj = A().nachbarn(i).filter(j => s.typ[j] === "b").sort((x, y) => pos(y).z - pos(x).z)[0];
         if (wj !== undefined){
           const q = pos(wj), dx = q.x - p.x, dz = q.z - p.z, l = Math.hypot(dx, dz) || 1, f = new THREE.Group(), stufe = +reuseArt[1];
-          const korb = new THREE.Mesh(new THREE.ConeGeometry(.09, .3, 9, 1, true), mat.holzHell); korb.rotation.z = Math.PI / 2; f.add(korb);
-          for (const x of [-.08, 0, .08]){ const ring = new THREE.Mesh(new THREE.TorusGeometry(.065 - x * .25, .008, 4, 10), mat.stamm); ring.rotation.y = Math.PI / 2; ring.position.x = x; f.add(ring); }
+          // Geflochten statt geschlossen: 8 Weidenruten von der weiten Öffnung (x=+.15) zur Spitze (x=−.15), dazu 3 Ringe – man sieht hindurch
+          const offen = .095, spitze = .018, laenge = .3;
+          for (let k = 0; k < 8; k++){
+            const w = k / 8 * Math.PI * 2, a0 = new THREE.Vector3(laenge / 2, Math.sin(w) * offen, Math.cos(w) * offen), a1 = new THREE.Vector3(-laenge / 2, Math.sin(w) * spitze, Math.cos(w) * spitze);
+            const rute = zyl(.007, .007, a0.distanceTo(a1), 3, mat.holzHell); rute.position.copy(a0).add(a1).multiplyScalar(.5);
+            rute.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), a1.clone().sub(a0).normalize()); f.add(rute);
+          }
+          for (const [x, r] of [[.15, offen], [.03, offen * .62 + spitze * .38], [-.09, offen * .25 + spitze * .75]]){
+            const ring = new THREE.Mesh(new THREE.TorusGeometry(r, .007, 4, 12), mat.stamm); ring.rotation.y = Math.PI / 2; ring.position.x = x; f.add(ring);
+          }
           const pfahl = zyl(.012, .014, .42, 5, mat.stamm); pfahl.position.set(.16, .1, 0); f.add(pfahl);
           for (let k = 0; k < stufe; k++){ const fi = new THREE.Mesh(new THREE.SphereGeometry(.028, 6, 4), mat.fisch); fi.scale.set(2.2, .55, .7); fi.position.set(-.06 - k * .07, .02 + k * .03, (k - .5) * .03); fi.rotation.z = .3; f.add(fi); }
           f.scale.setScalar(1.4); f.position.set(dx / l * .98, -.04, dz / l * .98); f.rotation.y = Math.atan2(dx, dz) + Math.PI / 2;   // Wasserspiegel .08 unter dem Ufer
