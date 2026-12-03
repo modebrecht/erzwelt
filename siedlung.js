@@ -946,7 +946,10 @@
     document.getElementById("spiel").append(ebene);
     // Quer: Meldung in die Spalte links (unter die Aufgabe), hochkant: oben über der Karte
     const quer = matchMedia("(min-width:640px) and (min-aspect-ratio:5/4)");
-    const meldungPlatz = () => { const m = ebene.querySelector(".sd-meldung"); if (quer.matches) ebene.querySelector(".sd-aufgabe").after(m); else ebene.querySelector(".sd-brett").prepend(m); };
+    // Quer (Schul-PC): Meldung und Engpass-Blase in die linke Spalte unter die Aufgabe, die Karte bleibt frei
+    const meldungPlatz = () => { const m = ebene.querySelector(".sd-meldung"), b = ebene.querySelector(".sd-blase");
+      if (quer.matches){ ebene.querySelector(".sd-aufgabe").after(b, m); ebene.classList.add("sd-quer"); }
+      else { ebene.querySelector(".sd-brett").prepend(m, b); ebene.classList.remove("sd-quer"); } };
     meldungPlatz(); quer.addEventListener?.("change", meldungPlatz);
     // Hochkant: Erz, Kupfer … als kleine Zähler in die obere Reihe (keine eigene Zeile mehr), Zahnrad nach unten in die Leiste
     const kopfOrdnen = () => { const kopf = ebene.querySelector(".sd-kopf"), metall = ebene.querySelector(".sd-metall"), einst = ebene.querySelector(".sd-einst"), leiste = ebene.querySelector(".sd-leiste");
@@ -1557,9 +1560,12 @@
       // Knopf rechts neben dem Text (kurz: Gebäude + Kosten), keine eigene Zeile
       + (knopf ? `<button type="button" class="sd-knopf" data-sd-tun="${knopf.tun}" data-wert="${knopf.wert || ""}">${knopf.text}</button>` : "") + `</div>`;
     // Pfeil zeigt auf den Zähler, zu dem die Blase gehört
-    const chip = ebene.querySelector(k === "jahreszeit" ? ".sd-jahreszeit" : ".sd-werte .sd-" + k), br = ebene.querySelector(".sd-brett").getBoundingClientRect();
-    if (chip){ const r = chip.getBoundingClientRect(); b.style.setProperty("--pfeil", Math.round(r.left + r.width / 2 - br.left - 8) + "px"); }
-    b.hidden = false; blaseArt = x?.stufe ? x.art : "";
+    b.hidden = false;
+    // Pfeil zeigt auf den Zähler, wenn der über (bzw. bei «unten» unter) der Blase liegt; sonst kein Pfeil
+    const chip = ebene.querySelector(k === "jahreszeit" ? ".sd-jahreszeit" : ".sd-werte .sd-" + k), br = b.getBoundingClientRect(), r = chip?.getBoundingClientRect();
+    const passt = r && (b.classList.contains("unten") ? r.top >= br.bottom - 2 : r.bottom <= br.top + 2);
+    b.classList.toggle("ohne-pfeil", !passt);
+    if (passt) b.style.setProperty("--pfeil", Math.round(r.left + r.width / 2 - br.left - 8) + "px"); blaseArt = x?.stufe ? x.art : "";
     clearTimeout(blaseUhr); if (!x) blaseUhr = setTimeout(() => { b.hidden = true; }, 7000);
   }
   function feldTippen(i){
@@ -2778,6 +2784,12 @@
     .sd-blase{position:absolute;left:8px;right:8px;top:8px;z-index:5;padding:8px 36px 8px 11px;border-radius:12px;background:#fffaf0;color:#192f36;box-shadow:0 6px 20px #0006;border-left:4px solid #c0352b}
     .sd-blase::before{content:"";position:absolute;top:-7px;left:var(--pfeil,24px);width:14px;height:14px;background:#fffaf0;transform:rotate(45deg);border-radius:2px}
     .sd-blase.unten{top:auto;bottom:52px}
+    .sd-blase.ohne-pfeil::before{display:none}
+    .sd-quer .sd-blase{position:relative;left:auto;right:auto;top:auto;bottom:auto;margin:8px 0 0}
+    .sd-quer .sd-blase::before{display:none}
+    /* Quer: links ist Platz nach unten – Bauliste umbrechen statt seitlich scrollen, alle Karten sichtbar */
+    .sd-quer .sd-bauen,.sd-quer .sd-bauen.viele{flex-wrap:wrap;overflow:visible;scroll-snap-type:none}
+    .sd-quer .sd-bau,.sd-quer .sd-bauen.viele .sd-bau{flex:1 0 76px;width:auto;max-width:100px}
     .sd-blase.unten::before{top:auto;bottom:-7px}
     .sd-blase[hidden]{display:none}
     .sd-blase-zeile{display:flex;align-items:center;gap:10px}

@@ -10,7 +10,7 @@ Grundsatz: Karte zuerst. Infos auf Antippen statt Meldung. Kein «…». Kosten/
 - [x] **2. Bauliste kompakter.** Karten zeigen Bild, Name, 2–3 Zeilen «wozu», Preis. Hochkant passen nur 3½ Karten. Ziel: «wozu» höchstens eine Zeile (kurze Texte), Karten schmaler, mindestens 4 sichtbar. «Neu» als Punkt statt Schild.
 - [x] **3. Gebäude-Karte noch kürzer.** Info-Satz («Gibt Wasser. Braucht 1 Person. …») ist für Wiederkehrer Ballast. Nach dem ersten Öffnen eines Gebäudetyps nur noch Titel + Ertrag + Verbesserung, Info hinter «Mehr».
 - [x] **4. Feuer-/Dorf-Karte.** (Name im Titel antippbar statt in den Einstellungen) Überblick, Familie einladen, Dorfname ändern, Verbrauchszeile – zu lang. «Dorfname ändern» in die Einstellungen, Verbrauch als ein Abzeichen im Titel.
-- [ ] **5. Querformat (Schul-PC).** Linke Spalte hat unter der Aufgabe viel leeren Platz, die Karte ist rechts eingeklemmt. Panel und Blase in die linke Spalte, Karte breiter.
+- [x] **5. Querformat (Schul-PC, 720p/1080p).** Blase und Meldung links unter der Aufgabe, Bauliste bricht um (alle Karten sichtbar). Linke Spalte hat unter der Aufgabe viel leeren Platz, die Karte ist rechts eingeklemmt. Panel und Blase in die linke Spalte, Karte breiter.
 
 ## B. Verständlichkeit
 
