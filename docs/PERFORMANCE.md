@@ -158,6 +158,27 @@ CPU 6× langsamer, Netz 4G (9 Mbit/s, 80 ms).
 4. Test `transport-spieltempo`: speichert die Einstellungen nach «Animationen an» sofort (die Musik speichert alle 5 s;
    fiel das in den Moment mit «aus», blieb «aus» gespeichert).
 
+## Fenster, Spielstände, Zertifikat, lange Spielzeit (4.12.2026)
+
+`tests/perf/fenster-messung.mjs` (Schul-PC 4× / `HANDY=1` 6×): Aufruf und Pausen in den 1,5 s danach.
+
+| Ablauf | Schul-PC | Handy |
+|---|---|---|
+| Seite Markt / Team / Ziel / Wissen | 0,1–0,2 s | 0,1–0,3 s |
+| Ort-Fenster (Pin) | 0,15 s | 0,25 s |
+| Einstellungen auf / zu | 0,08 / 0,06 s | 0,23 / 0,23 s |
+| Verlauf | 0 s | 0 s |
+| Zertifikat-PDF (einmalig) | 0,46 s | 0,58 s |
+| Spielstand fortsetzen (Firma) | 0,25 s + erster Blick Karte ≈ 1,2 s, in Schritten | 0,41 s + ≈ 2,4 s |
+| Dorf besuchen / «heute» / «damals» / zurück | ≤ 0,35 s | ≤ 0,25 s |
+
+Kein Handlungsbedarf: alles unter einer halben Sekunde ausser dem ersten Blick auf die Firma-Karte (Landschaft,
+Wolken; bereits auf mehrere kurze Schritte verteilt) und dem Zertifikat (pdf-lib, einmal).
+
+`tests/perf/langzeit.mjs`: Dorf 2 min, Firma 150 Spieltage (25 Minen, Tempo 4), 3D-Dorf über drei Zeitsprünge.
+Speicher 7–11 MB, Seitenelemente, Ereignis-Listener und Animationen bleiben gleich (kein Leck). Mehr Elemente nach dem
+Zeitsprung = grössere erkundete Karte (76 → 165 Felder). Spielstand wächst ≈ 30 Byte pro Firma-Tag.
+
 ## Offen
 
 - [ ] **3D-Dorf auf echtem Gerät messen.** Die Sandbox zeichnet ohne Grafikchip (6,7 s bis zum ersten 3D-Bild, davon
