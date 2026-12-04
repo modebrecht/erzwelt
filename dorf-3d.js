@@ -2811,9 +2811,10 @@
   let zuletzt = 0, mess = {zeit:0, n:0, summe:0}, erstesBild = true;
   const ruhig = () => (typeof OPT !== "undefined" && OPT.anim === 0) || matchMedia("(prefers-reduced-motion: reduce)").matches;
   function bild(jetzt){
-    // Ohne 3D nur alle 250 ms nachsehen: eine leere Bild-Schleife hält den Browser sonst 60× pro Sekunde im
-    // Zeichen-Durchgang (Layerize über das ganze 2D-Brett; Schul-PC: ≈ die Hälfte der Rechenzeit)
-    if (!aktiv || document.hidden) { uhr.getDelta(); setTimeout(() => requestAnimationFrame(bild), 250); return; }
+    // Ohne 3D nur alle 250 ms nachsehen, per setTimeout statt requestAnimationFrame: jede Bild-Anfrage löst ein ganzes
+    // Bild aus, mit Neuberechnung aller Bewegungen der Seite (Dorf: Layerize über das ganze Brett; Firma-Karte:
+    // 4 zusätzliche Bilder pro Sekunde)
+    if (!aktiv || document.hidden) { uhr.getDelta(); setTimeout(() => bild(performance.now()), 250); return; }
     requestAnimationFrame(bild);
     if (jetzt - zuletzt < 15) return;   // höchstens ~60 Bilder pro Sekunde
     const dt = Math.min(.1, uhr.getDelta()); zuletzt = jetzt;

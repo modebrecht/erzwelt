@@ -61,7 +61,7 @@ async function aufnehmen(datei) {
       return el.innerText + "|" + [".besetzung", ".blatt-geb", ".einfuehrung-sperre", ".nachweiskarte"].map(s => el.querySelectorAll(s).length).join(",")
         + "|" + [...el.querySelectorAll("button[data-tun]")].map(b => b.dataset.tun + (b.disabled ? "-" : "+")).join(","); };
     const karte = () => [document.getElementById("quest").innerText, JSON.stringify(naechsterSchritt()),
-      [...document.querySelectorAll("#welt .pin")].map(p => p.className.replace(/\s*bez-weg/g, "") + "|" + p.innerText.replace(/\s+/g, " ") + "|" + p.querySelectorAll(".eng-marke").length).join("\n"),
+      [...document.querySelectorAll("#welt .pin")].map(p => [...p.classList].filter(k => k !== "bez-weg").join(" ") + "|" + p.innerText.replace(/\s+/g, " ") + "|" + p.querySelectorAll(".eng-marke").length).join("\n"),
       document.querySelector("#hud .pille.kasse").innerText].join("\n#\n");
     const orte = [["mine", "katanga"], ["mine", "greenbushes"], ["raff", null], ["fab", "mexiko"], ["fab", "china"]];
 

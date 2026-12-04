@@ -17099,10 +17099,15 @@ window.ERZWELT_PINS = {
   /* Rang: Aufgabenziel 0, eigene Standorte 1, fremde 2. Statushinweise («Material fehlt»)
      zählen etwas mehr als der Name desselben Rangs; das Abzeichen am Pin bleibt immer sichtbar. */
   const rang = pin => pin.classList.contains("wink") ? 0 : pin.classList.contains("zu") ? 2 : 1;
+  /* Leistung: «bez-weg»/«hinweis-weg» blenden nur aus (visibility), die Masse bleiben gleich. Darum wird nicht mehr
+     erst alles entfernt und dann neu gesetzt (das liess bei jedem Spieltag alle Pins neu berechnen), sondern das
+     Ergebnis berechnet und nur geänderte Klassen umgeschaltet. «hinweis-hoch» verschiebt den Hinweis und wird vor
+     dem Messen entfernt. */
   function namenEntwirren(){
     const pins = [...document.querySelectorAll("#welt .pin")];
     if (!pins.length) return;
-    pins.forEach(p => p.classList.remove("bez-weg", "hinweis-weg", "hinweis-hoch"));
+    pins.forEach(p => { if (p.classList.contains("hinweis-hoch")) p.classList.remove("hinweis-hoch"); });
+    const wunsch = new Map(pins.map(p => [p, new Set()]));
     const knoepfe = pins.map(p => ({p, k:p.querySelector(".knopf")?.getBoundingClientRect()})).filter(x => x.k);
     const daten = [];
     for (const p of pins){
@@ -17120,13 +17125,14 @@ window.ERZWELT_PINS = {
       // Kein Name und kein Hinweis («Material fehlt») darf einen fremden Knopf überdecken –
       // sonst liegen Zahl und Abzeichen des Nachbarn darunter. Beim Hineinzoomen ist wieder Platz.
       const stoesst = frei.some(b => kreuzt(x.b, b)) || knoepfe.some(({p, k}) => p !== x.p && kreuzt(x.b, k));
-      if (stoesst && x.r > 0) x.p.classList.add(x.weg);
+      if (stoesst && x.r > 0) wunsch.get(x.p).add(x.weg);
       else frei.push(x.b);
     }
     /* Ist der Name weg, rückt der Hinweis an seinen Platz direkt unter den Pin – sonst schwebt er
        weit unten und wirkt wie der Hinweis eines anderen Pins. Passt er dort nicht, wird er ausgeblendet. */
     for (const x of daten){
-      if (x.weg !== "hinweis-weg" || !x.p.classList.contains("bez-weg") || x.p.classList.contains("hinweis-weg")) continue;
+      const w = wunsch.get(x.p);
+      if (x.weg !== "hinweis-weg" || !w.has("bez-weg") || w.has("hinweis-weg")) continue;
       const hint = x.p.querySelector(".pin-status-hint"), bez = x.p.querySelector(".bez");
       x.p.style.setProperty("--hoch", (hint.offsetTop - bez.offsetTop) + "px");
       x.p.classList.add("hinweis-hoch");
@@ -17134,9 +17140,11 @@ window.ERZWELT_PINS = {
       const andere = frei.filter(b => b !== x.b);
       if (andere.some(b => kreuzt(neu, b)) || knoepfe.some(({p, k}) => p !== x.p && kreuzt(neu, k))){
         x.p.classList.remove("hinweis-hoch");
-        if (x.r > 0) x.p.classList.add("hinweis-weg");
+        if (x.r > 0) w.add("hinweis-weg");
       } else x.b = neu;
     }
+    // Nur geänderte Klassen umschalten
+    for (const [p, w] of wunsch) for (const k of ["bez-weg", "hinweis-weg"]) if (p.classList.contains(k) !== w.has(k)) p.classList.toggle(k, w.has(k));
   }
   let geplant = 0;
   const spaeter = () => { if (!geplant) geplant = requestAnimationFrame(() => { geplant = 0; namenEntwirren(); }); };
@@ -26875,9 +26883,10 @@ function alteSpielstaendeUebernehmen(){
   let zuletzt = 0, mess = {zeit:0, n:0, summe:0}, erstesBild = true;
   const ruhig = () => (typeof OPT !== "undefined" && OPT.anim === 0) || matchMedia("(prefers-reduced-motion: reduce)").matches;
   function bild(jetzt){
-    // Ohne 3D nur alle 250 ms nachsehen: eine leere Bild-Schleife hält den Browser sonst 60× pro Sekunde im
-    // Zeichen-Durchgang (Layerize über das ganze 2D-Brett; Schul-PC: ≈ die Hälfte der Rechenzeit)
-    if (!aktiv || document.hidden) { uhr.getDelta(); setTimeout(() => requestAnimationFrame(bild), 250); return; }
+    // Ohne 3D nur alle 250 ms nachsehen, per setTimeout statt requestAnimationFrame: jede Bild-Anfrage löst ein ganzes
+    // Bild aus, mit Neuberechnung aller Bewegungen der Seite (Dorf: Layerize über das ganze Brett; Firma-Karte:
+    // 4 zusätzliche Bilder pro Sekunde)
+    if (!aktiv || document.hidden) { uhr.getDelta(); setTimeout(() => bild(performance.now()), 250); return; }
     requestAnimationFrame(bild);
     if (jetzt - zuletzt < 15) return;   // höchstens ~60 Bilder pro Sekunde
     const dt = Math.min(.1, uhr.getDelta()); zuletzt = jetzt;
@@ -27366,7 +27375,9 @@ function alteSpielstaendeUebernehmen(){
   /* ---------- Pins unter Nebel ausblenden ---------- */
   function pinsPruefen(){
     for (const pin of document.querySelectorAll("#welt .pin[data-pin][data-id]")){
-      const zu = aktiv() && !offen(pin.dataset.pin, pin.dataset.id);
+      // !!: aktiv() kann undefined sein (Spiel ohne Nebel); sonst wurde die Klasse bei jedem Zeichnen an allen Pins
+      // umgeschaltet (Neuberechnung aller Pins bei jedem Spieltag)
+      const zu = !!(aktiv() && !offen(pin.dataset.pin, pin.dataset.id));
       if (pin.classList.contains("im-nebel") !== zu) pin.classList.toggle("im-nebel", zu);
     }
   }

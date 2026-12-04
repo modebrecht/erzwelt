@@ -179,10 +179,15 @@
   /* Rang: Aufgabenziel 0, eigene Standorte 1, fremde 2. Statushinweise («Material fehlt»)
      zählen etwas mehr als der Name desselben Rangs; das Abzeichen am Pin bleibt immer sichtbar. */
   const rang = pin => pin.classList.contains("wink") ? 0 : pin.classList.contains("zu") ? 2 : 1;
+  /* Leistung: «bez-weg»/«hinweis-weg» blenden nur aus (visibility), die Masse bleiben gleich. Darum wird nicht mehr
+     erst alles entfernt und dann neu gesetzt (das liess bei jedem Spieltag alle Pins neu berechnen), sondern das
+     Ergebnis berechnet und nur geänderte Klassen umgeschaltet. «hinweis-hoch» verschiebt den Hinweis und wird vor
+     dem Messen entfernt. */
   function namenEntwirren(){
     const pins = [...document.querySelectorAll("#welt .pin")];
     if (!pins.length) return;
-    pins.forEach(p => p.classList.remove("bez-weg", "hinweis-weg", "hinweis-hoch"));
+    pins.forEach(p => { if (p.classList.contains("hinweis-hoch")) p.classList.remove("hinweis-hoch"); });
+    const wunsch = new Map(pins.map(p => [p, new Set()]));
     const knoepfe = pins.map(p => ({p, k:p.querySelector(".knopf")?.getBoundingClientRect()})).filter(x => x.k);
     const daten = [];
     for (const p of pins){
@@ -200,13 +205,14 @@
       // Kein Name und kein Hinweis («Material fehlt») darf einen fremden Knopf überdecken –
       // sonst liegen Zahl und Abzeichen des Nachbarn darunter. Beim Hineinzoomen ist wieder Platz.
       const stoesst = frei.some(b => kreuzt(x.b, b)) || knoepfe.some(({p, k}) => p !== x.p && kreuzt(x.b, k));
-      if (stoesst && x.r > 0) x.p.classList.add(x.weg);
+      if (stoesst && x.r > 0) wunsch.get(x.p).add(x.weg);
       else frei.push(x.b);
     }
     /* Ist der Name weg, rückt der Hinweis an seinen Platz direkt unter den Pin – sonst schwebt er
        weit unten und wirkt wie der Hinweis eines anderen Pins. Passt er dort nicht, wird er ausgeblendet. */
     for (const x of daten){
-      if (x.weg !== "hinweis-weg" || !x.p.classList.contains("bez-weg") || x.p.classList.contains("hinweis-weg")) continue;
+      const w = wunsch.get(x.p);
+      if (x.weg !== "hinweis-weg" || !w.has("bez-weg") || w.has("hinweis-weg")) continue;
       const hint = x.p.querySelector(".pin-status-hint"), bez = x.p.querySelector(".bez");
       x.p.style.setProperty("--hoch", (hint.offsetTop - bez.offsetTop) + "px");
       x.p.classList.add("hinweis-hoch");
@@ -214,9 +220,11 @@
       const andere = frei.filter(b => b !== x.b);
       if (andere.some(b => kreuzt(neu, b)) || knoepfe.some(({p, k}) => p !== x.p && kreuzt(neu, k))){
         x.p.classList.remove("hinweis-hoch");
-        if (x.r > 0) x.p.classList.add("hinweis-weg");
+        if (x.r > 0) w.add("hinweis-weg");
       } else x.b = neu;
     }
+    // Nur geänderte Klassen umschalten
+    for (const [p, w] of wunsch) for (const k of ["bez-weg", "hinweis-weg"]) if (p.classList.contains(k) !== w.has(k)) p.classList.toggle(k, w.has(k));
   }
   let geplant = 0;
   const spaeter = () => { if (!geplant) geplant = requestAnimationFrame(() => { geplant = 0; namenEntwirren(); }); };

@@ -103,6 +103,15 @@ Ursachen und Abhilfe:
   `rotate:auto`, Ein- und Ausblenden bei 8 % / 88 %, Pause bei Tempo 0. Aussehen gleich (Vergleichsbild).
   Schul-PC, 25 Minen, pro 6 s: Bilder auf dem Haupt-Thread 80 → 35, Layout 297 → 120 ms, Malen 264 → 73 ms,
   Layerize 657 → 338 ms. Messung mit Spiel ist stark gestreut (Ereignisse), darum Browser-Arbeit verglichen.
+- **Neuzeichnen pro Spieltag (4.12.2026):**
+  - `pinsPruefen` (nebel.js) schaltete in Spielen ohne Nebel bei jedem Zeichnen an allen Pins die Klasse `im-nebel` um
+    (`aktiv()` lieferte `undefined`, Vergleich mit `false` schlug fehl): alle Pins jedes Mal neu berechnet. Behoben (`!!`).
+  - `namenEntwirren` entfernt nicht mehr zuerst alle Klassen, sondern schaltet nur geänderte um (Ausblenden per
+    `visibility` ändert die Masse nicht).
+  - `dorf-3d.js` wartet ohne 3D per `setTimeout` statt `requestAnimationFrame`: jede Bild-Anfrage löste ein ganzes Bild
+    aus (Firma: 4 zusätzliche Bilder pro Sekunde mit Neuberechnung aller Bewegungen).
+  - Zusammen mit den Lieferpunkten, Schul-PC, 25 Minen, Tempo 4, pro 6 s: Bilder auf dem Haupt-Thread 80 → 21,
+    Browser-Arbeit (Stil, Layout, Malen, Layerize, Commit, Treffertest) ≈ 3,1 s → ≈ 1,0 s.
 - **Geprüft, nicht gebaut:** Spar-Modus (Staub, Wippen, Wellen anhalten) brächte nur ≈ 15 %; die Ursache waren die
   Lieferpunkte. Was bleibt, ist vor allem das Neuzeichnen bei jedem Spieltag (Tempo 4: alle 0,75 s).
 

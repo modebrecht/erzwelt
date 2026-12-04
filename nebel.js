@@ -314,7 +314,9 @@
   /* ---------- Pins unter Nebel ausblenden ---------- */
   function pinsPruefen(){
     for (const pin of document.querySelectorAll("#welt .pin[data-pin][data-id]")){
-      const zu = aktiv() && !offen(pin.dataset.pin, pin.dataset.id);
+      // !!: aktiv() kann undefined sein (Spiel ohne Nebel); sonst wurde die Klasse bei jedem Zeichnen an allen Pins
+      // umgeschaltet (Neuberechnung aller Pins bei jedem Spieltag)
+      const zu = !!(aktiv() && !offen(pin.dataset.pin, pin.dataset.id));
       if (pin.classList.contains("im-nebel") !== zu) pin.classList.toggle("im-nebel", zu);
     }
   }
