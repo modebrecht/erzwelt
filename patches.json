@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "spaet": ["vendor/pdf-lib-1.17.1.min.js"],
   "groups": [
     {
       "name": "didactic",

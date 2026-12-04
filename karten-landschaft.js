@@ -22,8 +22,12 @@
    Einstellungen (OPT, gespeichert):
      landschaft  0 aus · 1 leicht (Standard) · 2 voll
      wellen      0 aus · 1 an (Standard); bei Animationen «Aus» stehen sie still
+
+   Start (4.12.2026): Die Weltkarte braucht man erst in der Firma. Darum wird die Landschaft erst beim ersten
+   Blick auf die Karte aufgebaut, nicht beim Start (spart ≈ 0,1 s, auf Schul-PCs ≈ 0,3 s bis zum Menü).
    ============================================================ */
 (function(){
+ function aufbauen(){
   const NS = "http://www.w3.org/2000/svg";
   const start = performance.now();
   const svg = document.querySelector("#welt svg.weltkarte");
@@ -550,4 +554,9 @@
 
   window.__erzweltKartenLandschaft = {version:3, zeichen:anzahl, kaemme, pfade:ordnung[0].length + ordnung[1].length, anwenden,
     ms:Math.round(performance.now() - start), zustand:() => ({bildMs, bildBereit, bildFehler, nah, vektorFertig, schaerfe:SCHAERFE, zNah:Z_NAH})};
+ }
+  let fertig = false;
+  const jetzt = () => { if (!fertig){ fertig = true; aufbauen(); } };
+  window.__erzweltKartenLandschaftAufbauen = jetzt;   // für Tests: sofort aufbauen
+  ((window.__erzweltKarteTeile ||= {}).ersterBlick ||= []).push(jetzt);   // erst beim ersten Blick auf die Weltkarte (module/karte.js)
 })();

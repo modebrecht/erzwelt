@@ -30,6 +30,8 @@
      dock, arbeiter         karte-mitte.js
      gebaeude               karten-gebaeude.js
      namenEntwirren         pins-im-land.js      Pin-Namen nicht übereinander
+     ersterBlick (Liste)    pins-im-land.js, karten-landschaft.js   Arbeit nur für die sichtbare Weltkarte:
+                            läuft erst, wenn weder Startmenü noch Dorf die Karte verdecken (Startzeit Epoche 1)
      nebel, nebelPins, nebelGroesse, zeigeAufVor   nebel.js   Nebel, Expedition
      engpassMarken          engpass-marken.js    rote Marken an Kasse und Ort
 
@@ -40,6 +42,19 @@
   const T = (window.__erzweltKarteTeile ||= {});
   const kern = {zeichnen, pins:pinsZeichnen, dock:dockZeichnen, ansicht:ansichtAnwenden,
     hinweise:hinweiseSetzen, pinFeiern, pinGroesse, zeigeAuf};
+
+  /* ---------- Erster Blick auf die Weltkarte ----------
+     Pins ins Land rücken und die Landschaft malen braucht nur, wer die Weltkarte sieht (Firma). Beim Start liegt
+     sie unter dem Menü, in Epoche 1 unter dem Dorf. Darum erst dann, sonst würde es den Start bremsen. */
+  // Sichtbar = an einem von drei Punkten liegt die Karte oben (kein Menü, kein Dorf, kein Intro darüber;
+  // eine Aufgabenkarte deckt höchstens einen Teil)
+  const karteSichtbar = () => !document.hidden && [[.5, .35], [.5, .55], [.3, .7]]
+    .some(([x, y]) => document.elementFromPoint(innerWidth * x, innerHeight * y)?.closest("#sicht"));
+  function ersterBlick(){
+    if (!T.ersterBlick?.length || !karteSichtbar()) return;
+    for (const f of T.ersterBlick.splice(0)) f();
+  }
+  setInterval(ersterBlick, 700);
 
   /* ---------- Alles zeichnen ---------- */
   zeichnen = function(){

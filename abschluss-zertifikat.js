@@ -51,6 +51,7 @@
 
   /* Snapshot hinein, PDF-Bytes heraus. Kein Nachladen von Schriften oder Bibliotheken. */
   async function pdf(r){
+    window.erzweltSpaet?.("vendor/pdf-lib-1.17.1.min.js");   // pdf-lib liegt in der Datei, läuft aber erst jetzt (Startzeit)
     const {PDFDocument, StandardFonts, rgb} = window.PDFLib;
     const doc = await PDFDocument.create();
     doc.setTitle(textVon("abschlusszerti.erzwelt-leistungsnachweis", {p1:(r.name)}));

@@ -105,6 +105,9 @@ Bei Unterrichtsfragen zu aktuellen Produktionsanteilen oder Marktanteilen sollte
 
 ## Bilder von Dritten
 
+- Schriften Baloo 2 und Nunito (`vendor/fonts/`, beim Build eingebettet): SIL Open Font License 1.1,
+  Lizenztexte in `vendor/fonts/LICENSE-*.txt`; Dateien aus den npm-Paketen `@fontsource-variable/baloo-2` und
+  `@fontsource-variable/nunito` 5.3.0 (Untergruppe «latin»). Früher von Google Fonts geladen (4.12.2026 ersetzt).
 - Forscherwahl in der Produktentwicklung (`produktentwicklung.js`): Personenbilder aus
   [Avataaars](https://avataaars.com/) von Pablo Stanley, Lizenz: frei für private und
   kommerzielle Nutzung. Erzeugt mit [DiceBear](https://www.dicebear.com/) 9

@@ -27,7 +27,18 @@ if (source.split(sourceRedirect).length !== 2 || source.split(inertCoreScript).l
 // Sichtbare Texte (textVon) laden vor dem Spielskript: auch der Kern holt seine Texte dort.
 const texte = await readFile(path.join(root, "texte.de.js"), "utf8");
 // Ersetzung als Funktion: Texte dürfen «$&» usw. enthalten (z. B. textMuster)
-const core = source.replace(sourceRedirect, "").replace(inertCoreScript,
+// Schriften (SIL OFL, vendor/fonts) eingebettet statt von Google: keine fremde Anfrage, kein Warten beim ersten Bild,
+// keine IP-Adressen an Google, funktioniert auch ohne Internet. Variable Schriften: alle Stärken in einer Datei.
+const schriftMarke = "<!-- erzwelt-schriften: Baloo 2 und Nunito aus vendor/fonts, beim Build eingebettet (keine Anfrage an Google) -->";
+if (source.split(schriftMarke).length !== 2) throw new Error("Schrift-Marke muss in erzwelt-core.html genau einmal stehen");
+const schrift = async (familie, datei, staerken) => `@font-face{font-family:'${familie}';font-style:normal;font-weight:${staerken};font-display:swap;` +
+  `src:url(data:font/woff2;base64,${(await readFile(path.join(root, "vendor/fonts", datei))).toString("base64")}) format('woff2')}`;
+const schriften = `<style data-erzwelt-schriften>${await schrift("Baloo 2", "baloo-2-latin-wght-normal.woff2", "400 800")}${await schrift("Nunito", "nunito-latin-wght-normal.woff2", "200 1000")}</style>`;
+// erzweltSpaet(datei): eine «spaet»-Datei einmal ausführen (synchron, ohne Netz)
+const spaetHelfer = `<script>window.erzweltSpaet = datei => { const el = document.querySelector('script[type="text/plain"][data-erzwelt-patch=' + JSON.stringify(datei) + ']');
+  if (!el || el.dataset.gelaufen) return; el.dataset.gelaufen = "1"; const s = document.createElement("script"); s.textContent = el.textContent; document.head.append(s); };<\/script>`;
+for (const datei of manifest.spaet || []) if (!manifest.groups.some(g => g.files.includes(datei))) throw new Error(`spaet: ${datei} steht in keiner Gruppe`);
+const core = source.replace(schriftMarke, () => schriften + spaetHelfer).replace(sourceRedirect, "").replace(inertCoreScript,
   () => `<script data-erzwelt-texte="texte.de.js">\n${texte.replace(/<\/script/gi, "<\\/script")}\n<\/script>\n<script>`);
 
 function assertScriptSyntax(source, filename) {
@@ -161,9 +172,12 @@ for (const { group, file } of entries) {
   // Each source remains its own classic-script execution unit. This preserves
   // the existing patch order and avoids changing global declaration semantics.
   const safeSource = source.replace(/<\/script/gi, "<\\/script");
+  // «spaet» (patches.json): steckt in der Datei (offline), läuft aber erst bei Bedarf – erzweltSpaet(datei).
+  // Beispiel pdf-lib (513 KB) nur fürs Zertifikat: spart beim Start Lesezeit (Schul-PC ≈ 0,2 s).
+  const spaet = (manifest.spaet || []).includes(file);
   blocks.push(
-    `\n<!-- ERZWELT PATCH · ${group} · ${file} -->\n` +
-    `<script data-erzwelt-patch="${file}" data-erzwelt-group="${group}">\n${safeSource}\n<\/script>\n`
+    `\n<!-- ERZWELT PATCH · ${group} · ${file}${spaet ? " · erst bei Bedarf" : ""} -->\n` +
+    `<script ${spaet ? 'type="text/plain" ' : ""}data-erzwelt-patch="${file}" data-erzwelt-group="${group}">\n${safeSource}\n<\/script>\n`
   );
 }
 if (fehlendeTexte.length) throw new Error(`${fehlendeTexte.length} Textschlüssel fehlen in texte.de.js:\n` + fehlendeTexte.join("\n"));

@@ -441,6 +441,9 @@ Regeln, die der Build prüft (`scripts/build-standalone.mjs`):
 - deutsche Texte nur in `texte.de.js`;
 - jeder verwendete Textschlüssel existiert in `texte.de.js` (zusammengesetzte wie `"start-" + art` prüft er nicht).
 
+
+Ladezeit messen (App-Start bis Epoche 1, schnell und «Schul-PC»): `NODE_PATH=$(npm root -g) node tests/perf/start-messung.mjs` – Ergebnisse und offene Punkte in `docs/PERFORMANCE.md`.
+
 Prüfung bei Umbauten: `tests/vergleich/vorher-nachher.mjs` nimmt 66 Spielsituationen
 (Karte, alle Reiter und Blätter in und nach der Einführung, alle Wissensfelder, Regeln,
 40 Spieltage; Einfach und Mittel) in zwei Fassungen auf und zeigt jede Abweichung.
