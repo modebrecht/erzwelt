@@ -802,6 +802,8 @@ const TEXTE_DE = Object.freeze({
   "didacticevents.lieferkettengesetz-die-geforderten-herkunftsnachweise": "<b>Lieferkettengesetz</b>: Die geforderten Herkunftsnachweise fehlen. Busse: CHF 180'000.",
   "didacticevents.lieferkettengesetz-deine-nachweise-sind": `<b>Lieferkettengesetz</b>: Deine Nachweise sind {p1}. Grosskunden bestellen 90 Tage lang mehr Mainboards.`,
   /* ---------- didactic-ui.js ---------- */
+  "didacticui.produkte-kopf": `<tr><th>{produkt}</th><th class="n">Prod.</th><th class="n">Nachfr.</th><th class="n">Lager</th><th class="n">CHF</th></tr>`,
+  "didacticui.fabriken-stellen-her": `<div class="zeile"><span>Deine Fabriken stellen her</span><b>{n} Stück/Tag</b></div>`,
   "didacticui.markt-verkauf-fertige-produkte": `<h1>Markt &amp; Verkauf</h1><div class="unter">Fertige Produkte müssen verkauft werden</div>
     <div class="verkauf-kette-mini"><span>Produkt</span><b>→</b><span>Verkauf</span><b>→</b><span>Geld</span></div>
     <div class="karte" style="background:linear-gradient(#fffdf6,#fdf3dd)">
@@ -813,7 +815,7 @@ const TEXTE_DE = Object.freeze({
       <div class="zeile"><span>Verkaufskapazität</span><b>{p13} Stück/Tag</b></div><div class="zeile"><span>Lohnkosten</span><b>{p14}/Mt.</b></div>
       {p15}
     </div>
-    <div class="karte"><h3>Deine Produkte</h3><table><tr><th>Produkt</th><th class="n">Lager</th><th class="n">Nachfr.</th><th class="n">CHF</th></tr>{p16}</table>{weitere}<div class="notiz">Mehr produziert als gekauft wird? Dann füllt sich das Lager und der Preis sinkt.</div></div>
+    <div class="karte"><h3>Deine Produkte</h3><table>{kopf}{p16}</table>{weitere}<div class="notiz">Mehr produziert als gekauft wird? Dann füllt sich das Lager und der Preis sinkt.</div></div>
     <div class="karte"><h3>Lager und Rohstoffquellen</h3><table><tr><th>Material</th><th>Quelle</th><th class="n">Bereit</th><th class="n">Rohstoff</th></tr>{p17}</table><div class="notiz">Die Quelle liefert Rohstoff, die Raffinerie macht Material daraus.</div></div>
     {p18}`,
 
@@ -1066,7 +1068,9 @@ const TEXTE_DE = Object.freeze({
   "abschlusszerti.erzwelt-informatische-bildung": "Erzwelt · Informatische Bildung",
   "abschlusszerti.erzwelt-leistungsnachweis-fortsetzung": "ERZWELT · Leistungsnachweis · Fortsetzung",
   "abschlusszerti.geschichte-erkundung": "Geschichte und Erkundung",
-  "abschlusszerti.siedlung": "Steinzeit-Siedlung {dorf}: {leute} Leute, {gefaellt} Waldfelder gefällt, bestes Werkzeug: {axt}.",
+  "abschlusszerti.siedlung": "Dorf{dorf}, zuletzt in der {zeit}: {leute} Leute, {gefaellt} Waldfelder gefällt, bestes Werkzeug: {axt}.",
+  "abschlusszerti.davon-investiert": "Davon investiert (Standorte, Ausbau, Verbesserungen)",
+  "abschlusszerti.laufend-gesamt": "Laufendes Geschäft (zählt auf Einfach)",
   "abschlusszerti.bronze": "Bronzezeit: {bronze} Bronze gegossen (9 Teile Kupfer, 1 Teil Zinn).",
   "abschlusszerti.dorf": "Dorf verbessert: {n} von {gesamt} Verbesserungen · {barren} Barren gegossen.",
   "abschlusszerti.eisen": "Eisenzeit: {eisen} Eisen aus Bohnerz und Holzkohle gewonnen.",
@@ -1204,6 +1208,10 @@ const TEXTE_DE = Object.freeze({
   "sekbklarheit.steht-gerade-still-oeffne": `{p1} steht gerade still. Öffne die Rohstoffquelle und schau nach dem Grund.`,
   "sekbklarheit.ist-voll-besetzt-baue": `{p1} ist voll besetzt. Baue die Rohstoffquelle aus oder eröffne eine zweite Quelle für {p2}.`,
   "sekbklarheit.dein-lager-wird-voll": "Dein Lager wird voll",
+  "engpass.fabrik-zu-klein": "{produkt}: zu wenig Personal",
+  "engpass.fabrik-zu-klein-text": "{ort} stellt {n} Stück pro Tag her. Gekauft werden etwa {gekauft}. Setze mehr Personal ein (jetzt {a} von {p}).",
+  "engpass.verkauf-zu-gross": "Zu viele Leute im Verkauf",
+  "engpass.verkauf-zu-gross-text": "Dein Verkaufsteam schafft {kraft} Stück pro Tag, die Fabriken machen {n}. {weg} Personen weniger sparen {lohn} im Monat.",
   "sekbklarheit.deine-fabriken-schaffen-etwa": `Deine Fabriken schaffen etwa {p1} Stück pro Tag, dein Verkaufsteam verkauft {p2}. Setze im Markt mehr Leute in den Verkauf.`,
   "sekbklarheit.das-spielmodell": "Das Spielmodell",
   "sekbklarheit.die-hintergrundinfos-wurden-geprueft": "Die Hintergrundinfos wurden 2026 geprüft.",
@@ -1277,6 +1285,7 @@ const TEXTE_DE = Object.freeze({
   "premiumspielge.monat-laufendes-geschaeft": `<span class="mb-kopf"><b>Monat {p1} · Laufendes Geschäft <span class="{p2}">{p3}</span></b>`,
   "premiumspielge.einnahmen-loehne-und-betrieb": ` <span class="mb-zeile">Einnahmen <span class="mb-plus">{p1}</span> · Löhne und Betrieb <span class="mb-minus">{p2}</span></span>`,
   "premiumspielge.dazu-investiert": ` <span class="mb-klein">Dazu investiert: <span class="mb-zahl">{p1}</span></span>`,
+  "premiumspielge.monat-grund": ` <span class="mb-klein mb-grund">Grund: {titel}</span>`,
   "premiumspielge.lieferweg-km": `<span class="lw-ikon" aria-hidden="true">{p1}</span><span>Lieferweg`,
 
   /* ---------- kurztexte.js ---------- */
@@ -1325,7 +1334,10 @@ const TEXTE_DE = Object.freeze({
   "einfuehrung.tippe-unten-auf-markt": "Tippe unten auf «Markt» und dann auf «Selbst verkaufen».",
   "einfuehrung.produkt-verkauf-geld": "Produkt → Verkauf → Geld",
   "einfuehrung.verkaufsteam-einsetzen": "Verkaufsteam einsetzen",
-  "einfuehrung.im-markt-beim-verkaufsteam": `Im Markt beim Verkaufsteam: Schieb den Regler auf {p1} Personen. Jede verkauft {p2} Packs pro Tag. Zusammen ist das mehr, als die Fabrik herstellt.`,
+  "einfuehrung.im-markt-beim-verkaufsteam": `Im Markt beim Verkaufsteam: Schieb den Regler auf {p1} Personen. Jede verkauft {p2} Packs pro Tag. Zusammen ist das etwas mehr, als die Fabrik herstellt.`,
+  "einfuehrung.fabrik-voll": "Fabrik voll besetzen",
+  "einfuehrung.fabrik-voll-text": `Mit {a} Leuten macht die Fabrik {n} Stück pro Tag. Gekauft werden etwa {gekauft}. Öffne {ort} und schieb den Regler auf {p}. Dann macht sie etwa {voll}.`,
+  "einfuehrung.fabrik-voll-zusammenhang": "Die Produktion soll zur Nachfrage passen. Was niemand kauft, bringt kein Geld.",
   "einfuehrung.das-verkaufsteam-verkauft-jeden": "Das Verkaufsteam verkauft jeden Tag. Du musst nicht mehr selbst verkaufen.",
   "einfuehrung.hier-noch-nicht-in": `Hier noch nicht. In der Einführung ist jetzt <b>{p1}</b> dran.`,
   "einfuehrung.hier-noch-nicht-folge": "Hier noch nicht. Folge Schritt für Schritt der Aufgabe. Danach sind alle Orte offen.",
@@ -1788,7 +1800,8 @@ const TEXTE_DE = Object.freeze({
       <div class="ort" style="margin-top:7px">Rezept: Material pro Stück</div>
       <div class="stueck">{p5}</div>
       {crew}
-      <div class="zeile"><span>Produktion heute</span><b>{p16} Stück</b></div>
+      <div class="zeile"><span>Produktion heute</span><b class="{zuwenig}">{p16} Stück</b></div>
+      <div class="zeile"><span>Gekauft pro Tag</span><b>etwa {gekauft} Stück</b></div>
       <div class="zeile"><span>Lager</span><b>{p17} Stück</b></div>
       {p18}</div>`,
   "kern.verkaufspreis-bauzeit-tage-plaetze": `<div class="karte"><div class="pw-kopf">{bild}<div><h3>{p1}</h3>
@@ -2321,6 +2334,13 @@ const TEXTE_DE = Object.freeze({
   "siedlung.eng.speicher-knopf": "Speicher bauen",
   "siedlung.eng.haus-knopf": "Haus bauen",
   "siedlung.eng.bald": "Das kannst du bald bauen.",
+  "siedlung.eng.raten-plus": "Ertrag",
+  "siedlung.eng.raten-minus": "Verbrauch",
+  "siedlung.eng.raten-fehlt-1": "Es fehlt etwa ein {geb}.",
+  "siedlung.eng.raten-fehlt": "Es fehlen etwa {n} {geb}.",
+  "siedlung.geb.brunnen-mehrzahl": "Brunnen",
+  "siedlung.geb.feld-mehrzahl": "Felder",
+  "siedlung.geb.jaeger-mehrzahl": "Jäger",
   "siedlung.eng.holz-leer.titel": "Kein Holz.",
   "siedlung.eng.holz-leer.info": "Das Feuer geht aus.",
   "siedlung.eng.lager.titel": "Holzlager voll.",

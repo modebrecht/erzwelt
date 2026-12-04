@@ -192,7 +192,7 @@ const setSlider = async (scope, value) => {
   await page.waitForTimeout(150);
 };
 const steps = await page.evaluate(() => TUTORIAL.map(t => t.id));
-const expectedSteps = ['kupfer-auf','kupfer-crew','alu-auf','alu-crew','zinn-auf','zinn-crew','raff','raffcrew','fab','fab-crew','verkauf','verkaeufer'];
+const expectedSteps = ['kupfer-auf','kupfer-crew','alu-auf','alu-crew','zinn-auf','zinn-crew','raff','raffcrew','fab','fab-crew','verkauf','fab-voll','verkaeufer'];
 if (JSON.stringify(steps) !== JSON.stringify(expectedSteps)) throw new Error(`Unexpected tutorial steps ${JSON.stringify(steps)}`);
 
 // 1: copper source. A new round starts without staff; a different source must not be buyable.
@@ -272,14 +272,21 @@ await setTempo(0);
 // 11: manual sale.
 await dock('markt');
 await clickVisible('button[data-tun="handverkauf"]:not([disabled])');
-await waitTutorial('verkaeufer');
+await waitTutorial('fab-voll');
 await checkpoint('manual-sale');
 
-// 12: sales team via the market slider (hires the two people directly).
+// 12: factory fully staffed, so production matches demand (12 places, the slider hires the missing people).
+await goMap();
+await openTarget();
+await setSlider('#blatt.auf', 12);
+await waitTutorial('verkaeufer');
+await checkpoint('factory-full');
+
+// 13: sales team via the market slider (hires the missing people directly).
 let s;
 await dock('markt');
-await setSlider('#seite', 4);
-await page.waitForFunction(() => (S.verkaeufer || 0) >= 4 && S.tutorial >= TUTORIAL.length, null, { timeout: 10000 });
+await setSlider('#seite', 8);
+await page.waitForFunction(() => (S.verkaeufer || 0) >= 8 && S.tutorial >= TUTORIAL.length, null, { timeout: 10000 });
 await checkpoint('tutorial-complete');
 await page.screenshot({ path: 'artifacts/tutorial-complete-mobile.png', fullPage: true });
 

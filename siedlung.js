@@ -113,11 +113,14 @@
   const STUFEN = {
     // vorrat: sicher gelagert ohne Speicher · verderb: Faktor fürs Verderben · einladen: Nahrung für die erste Einladung
     // kunde: Kundschafter (Nahrung, Sekunden unterwegs, Felder) · bruecke: Holz · wald: Felder, die im Frühling nachwachsen
-    einfach:{start:25, verbrauch:.7, wachsenS:14, winter:1.5, vorrat:40, verderb:.5, einladen:15, kunde:{n:5, s:3, felder:4}, bruecke:20, wald:3},
+    // essen: Faktor nur für Wasser und Nahrung der Leute (Einfach, 4.12.2026: im Durchspielen klebte Nahrung in jeder Epoche bei 0)
+    einfach:{start:25, verbrauch:.7, essen:.75, wachsenS:14, winter:1.5, vorrat:40, verderb:.5, einladen:15, kunde:{n:5, s:3, felder:4}, bruecke:20, wald:3},
     mittel:{start:15, verbrauch:1, wachsenS:18, winter:2, vorrat:30, verderb:1, einladen:20, kunde:{n:10, s:5, felder:3}, bruecke:30, wald:2},
     schwer:{start:10, verbrauch:1.25, wachsenS:22, winter:3, vorrat:20, verderb:1.5, einladen:25, kunde:{n:15, s:8, felder:3}, bruecke:40, wald:1}
   };
   const stufe = () => STUFEN[typeof S !== "undefined" && S && S.schwierigkeit] || STUFEN.mittel;
+  // Was die Leute pro Sekunde trinken bzw. essen
+  const essenProS = art => WERTE.verbrauch[art] * stufe().verbrauch * (stufe().essen || 1) * Z().leute;
   const t = (k, w) => textVon("siedlung." + k, w);
   const klappOffen = {};   // aufgeklappte Nebensachen der Aufgabe: {neu: Gebäude, tipp: Text}
   // Einstellung «Fensteranordnung» (gilt in allen Epochen): 0 = Normal, 1 = Kompakt – alles etwas kleiner,
@@ -1250,6 +1253,12 @@
   const helferAmBaum = (i, frei) => { const k = Z().liste.indexOf(i); return k < 0 ? 0 : Math.max(0, Math.min(WERTE.proBaum, frei - k * WERTE.proBaum)); };
   const tonZuletzt = {}, tonUhr = {knistern:.5, vogel:5, maeh:9, wind:3, pickel:3, hacken:.4, amboss:2};
   let aufOffen = true, aufZuletzt = "", aufUhr = 0;
+  const aufQuer = matchMedia("(min-width:640px) and (min-aspect-ratio:5/4)");
+  function aufZuklappen(){
+    if (aufQuer.matches) return;
+    if (auswahl >= 0){ aufUhr = setTimeout(aufZuklappen, 2000); return; }
+    aufOffen = false; aufgabeZeichnen();
+  }
   // Zugeklappt: nur der erste Satz (+ Fortschritt wie «20/43»), Rest mit ▾ – ohne «…», nichts wird mitten im Wort gekürzt
   function aufgabeKurz(text){
     if (aufOffen) return text;
@@ -1272,9 +1281,10 @@
       return;
     }
     const liste = schritte(), nr = aktuellerSchritt(), [id] = liste[nr], z = Z();
-    // Neuer Schritt: einmal ganz zeigen, nach 8 s auf den ersten Satz zuklappen
+    // Neuer Schritt: einmal ganz zeigen. Nur hochkant nach 8 s auf den ersten Satz zuklappen, und nur, wenn gerade
+    // kein Feld gewählt ist: Sonst verschiebt sich die Bauliste unter dem Finger (Fehlklick). Quer bleibt sie offen.
     const aufId = z.epoche + "/" + nr;
-    if (aufId !== aufZuletzt){ aufZuletzt = aufId; aufOffen = true; clearTimeout(aufUhr); aufUhr = setTimeout(() => { aufOffen = false; aufgabeZeichnen(); }, 8000); }
+    if (aufId !== aufZuletzt){ aufZuletzt = aufId; aufOffen = true; clearTimeout(aufUhr); aufUhr = setTimeout(aufZuklappen, 8000); }
     const stand = neuAktuell() + "|" + z.epoche + "|" + nr + "|" + z.maxLeute + "|" + (id === "axt" && z.holz >= WERTE.axtKosten[1]) + "|" + (id === "bronzeaxt" && z.bronze >= WERTE.bronzeAxt) + "|" + (id === "bronze" ? Math.floor(z.bronzeGesamt) : "") + "|" + (z.barren || 0) + "|" + (id === "barren" && z.bronze >= WERTE.barrenBronze) + "|" + z.name + "|" + (id === "bronze" ? bronzeGrund() : "") + "|" + (id.startsWith("wachsen") ? wachsGrund() + z.leute : "") + "|" + (id.startsWith("wachsen") || id === "bronze" || id === "eisen" ? nebenTipp() : "")
       + "|" + (id === "eisen" ? Math.floor(z.eisenGesamt || 0) + eisenGrund() : "") + "|" + (id === "eisenaxt" && (z.eisen || 0) >= WERTE.eisenAxt)
       + "|" + (id === "verkaufen" ? Math.floor(z.garn || 0) + "/" + Math.floor(z.frankenGesamt || 0) + "/" + Math.floor(z.baumwolle || 0) : "") + "|" + (id === "spinnerei" || id === "dampf" ? istWinter() : "")
@@ -1665,6 +1675,26 @@
     k.querySelector("input").addEventListener("change", e => { k.querySelector("button").disabled = !e.target.checked; });
     k.hidden = false;
   }
+  /* Ertrag und Verbrauch pro Minute für Wasser und Nahrung: Die Blase zeigt beides, damit man sieht, wie viel fehlt
+     (Durchspielen 4.12.2026: Lernende bauten blind Felder, weil nur «Keine Nahrung» dastand). */
+  function raten(art){
+    const z = Z(), p = personal();
+    let plus = 0;
+    for (const i of p.besetzt){ const e = ertrag(i); if (e && e.art === art && geb(i) !== "steg") plus += e.n; }
+    let minus = essenProS(art);
+    if (art === "nahrung" && [...p.besetzt].some(i => geb(i) === "handel")) minus += WERTE.handelNahrung / handelS() * [...p.besetzt].filter(i => geb(i) === "handel").length;
+    const proMin = n => Math.round(n * 60);
+    // Wie viel bringt ein weiteres Gebäude? Brunnen ohne Bach, Feld im Sommer
+    const g = art === "wasser" ? "brunnen" : bauListe().includes("feld") ? "feld" : "jaeger";
+    const eins = g === "brunnen" ? WERTE.brunnen * mal("eimer") : g === "feld" ? WERTE.feld * mal("pflug") * mal("schar") * (hat("muehle") ? 1.25 : 1) : WERTE.jaeger;
+    const fehlt = Math.max(0, minus - plus), n = fehlt > 0 ? Math.ceil(fehlt / eins) : 0;
+    return {plus:proMin(plus), minus:proMin(minus), n, geb:g};
+  }
+  function ratenZeile(art){
+    const r = raten(art);
+    const zeile = `${t("eng.raten-plus")} ${gewinn({[art]:r.plus}, "/min")} ${t("eng.raten-minus")} ${verbrauch({[art]:r.minus})}`;
+    return `<p class="sd-raten">${zeile}${r.n ? " " + t(r.n === 1 ? "eng.raten-fehlt-1" : "eng.raten-fehlt", {n:r.n, geb:t("geb." + r.geb + (r.n === 1 ? "" : "-mehrzahl"))}) : ""}</p>`;
+  }
   function blaseZeigen(k, x){
     const z = Z(), b = ebene.querySelector(".sd-blase"), werte = {n:Math.floor(z.holz), platz:holzPlatz(), schutz:vorratSchutz(),
       s:Math.ceil(istWinter() ? WERTE.sommerS + WERTE.winterS - imJahr() : WERTE.sommerS - imJahr()), holz:verbrauch({holz:Math.max(1, Math.round(feuerProS() * 60))}), dorf:dorf(), zeit:epocheText().split(" · ")[0]};
@@ -1674,7 +1704,8 @@
     b.innerHTML = `<button type="button" class="sd-zu" data-sd-tun="blase-zu" aria-label="${t("schliessen")}">×</button>
       <div class="sd-blase-zeile"><p><b>${t("eng." + art + ".titel", werte)}</b> ${t("eng." + art + ".info", werte)}${!knopf && x?.stufe ? " " + t("eng.bald") : ""}</p>`
       // Knopf rechts neben dem Text (kurz: Gebäude + Kosten), keine eigene Zeile
-      + (knopf ? `<button type="button" class="sd-knopf" data-sd-tun="${knopf.tun}" data-wert="${knopf.wert || ""}">${knopf.text}</button>` : "") + `</div>`;
+      + (knopf ? `<button type="button" class="sd-knopf" data-sd-tun="${knopf.tun}" data-wert="${knopf.wert || ""}">${knopf.text}</button>` : "") + `</div>`
+      + (/wasser/.test(art) ? ratenZeile("wasser") : /nahrung/.test(art) ? ratenZeile("nahrung") : "");
     // Pfeil zeigt auf den Zähler, zu dem die Blase gehört
     b.hidden = false;
     // Pfeil zeigt auf den Zähler, wenn der über (bzw. bei «unten» unter) der Blase liegt; sonst kein Pfeil
@@ -2145,9 +2176,8 @@
       if (g === "raeucher") z.holz = Math.max(0, z.holz - WERTE.raeucherHolz * dt);
     }
     // Verbrauch
-    const v = stufe().verbrauch;
-    z.wasser = Math.max(0, Math.min(WERTE.max, z.wasser - WERTE.verbrauch.wasser * v * z.leute * dt));
-    z.nahrung = Math.max(0, Math.min(WERTE.max, z.nahrung - WERTE.verbrauch.nahrung * v * z.leute * dt));
+    z.wasser = Math.max(0, Math.min(WERTE.max, z.wasser - essenProS("wasser") * dt));
+    z.nahrung = Math.max(0, Math.min(WERTE.max, z.nahrung - essenProS("nahrung") * dt));
     z.holz = Math.max(0, z.holz - feuerProS() * dt);
     // Vorräte: was über dem sicheren Lager liegt, verdirbt langsam (im Winter langsamer)
     const ueber = z.nahrung - vorratSchutz();
@@ -2930,7 +2960,7 @@
     .sd-blase::before{content:"";position:absolute;top:-7px;left:var(--pfeil,24px);width:14px;height:14px;background:#fffaf0;transform:rotate(45deg);border-radius:2px}
     .sd-blase.unten{top:auto;bottom:52px}
     .sd-blase.ohne-pfeil::before{display:none}
-    .sd-quer .sd-blase{position:relative;left:auto;right:auto;top:auto;bottom:auto;margin:8px 0 0}
+    .sd-quer .sd-blase{position:relative;left:auto;right:auto;top:auto;bottom:auto;margin:8px 0 0;flex:none;height:auto;align-self:stretch}
     .sd-quer .sd-blase::before{display:none}
     /* Quer: links ist Platz nach unten – Bauliste umbrechen statt seitlich scrollen, alle Karten sichtbar */
     .sd-quer .sd-bauen,.sd-quer .sd-bauen.viele{flex-wrap:wrap;overflow:visible;scroll-snap-type:none}
@@ -2938,6 +2968,7 @@
     .sd-blase.unten::before{top:auto;bottom:-7px}
     .sd-blase[hidden]{display:none}
     .sd-blase-zeile{display:flex;align-items:center;gap:10px}
+    .sd-blase p.sd-raten{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:6px;font-weight:600;font-size:calc(12.5px*var(--fs,1)*var(--sk,1))}
     .sd-blase p{flex:1;min-width:0;margin:0;font-weight:700;line-height:1.3;font-size:calc(13.5px*var(--fs,1)*var(--sk,1))}
     .sd-blase .sd-zu{position:absolute;top:4px;right:4px;width:28px;height:28px;font-size:18px}
     .sd-blase .sd-knopf{flex:none;margin:0;min-height:36px;padding:4px 10px 4px 12px;white-space:nowrap;font-size:calc(13.5px*var(--fs,1)*var(--sk,1))}

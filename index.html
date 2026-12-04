@@ -360,6 +360,7 @@ body[data-anim="1"] .ausbaureihe i.naechst,body[data-anim="2"] .ausbaureihe i.na
   padding:8px 0;border-bottom:1px solid var(--linie);font-size:var(--f1)}
 .zeile:last-child{border:none}
 .zeile b{font-variant-numeric:tabular-nums;font-family:"Baloo 2",sans-serif;font-size:var(--f2);white-space:nowrap}
+.zeile b.zu-wenig,td.n.zu-wenig{color:var(--alarm,#c0352b);font-weight:800}
 #team-einsaetze .n{text-align:right}
 #team-einsaetze td:last-child{white-space:nowrap}
 #team-einsaetze .team-ausgaben-summe{margin-top:8px;border-top:2px solid var(--linie)}
@@ -1485,6 +1486,8 @@ const TEXTE_DE = Object.freeze({
   "didacticevents.lieferkettengesetz-die-geforderten-herkunftsnachweise": "<b>Lieferkettengesetz</b>: Die geforderten Herkunftsnachweise fehlen. Busse: CHF 180'000.",
   "didacticevents.lieferkettengesetz-deine-nachweise-sind": `<b>Lieferkettengesetz</b>: Deine Nachweise sind {p1}. Grosskunden bestellen 90 Tage lang mehr Mainboards.`,
   /* ---------- didactic-ui.js ---------- */
+  "didacticui.produkte-kopf": `<tr><th>{produkt}</th><th class="n">Prod.</th><th class="n">Nachfr.</th><th class="n">Lager</th><th class="n">CHF</th></tr>`,
+  "didacticui.fabriken-stellen-her": `<div class="zeile"><span>Deine Fabriken stellen her</span><b>{n} Stück/Tag</b></div>`,
   "didacticui.markt-verkauf-fertige-produkte": `<h1>Markt &amp; Verkauf</h1><div class="unter">Fertige Produkte müssen verkauft werden</div>
     <div class="verkauf-kette-mini"><span>Produkt</span><b>→</b><span>Verkauf</span><b>→</b><span>Geld</span></div>
     <div class="karte" style="background:linear-gradient(#fffdf6,#fdf3dd)">
@@ -1496,7 +1499,7 @@ const TEXTE_DE = Object.freeze({
       <div class="zeile"><span>Verkaufskapazität</span><b>{p13} Stück/Tag</b></div><div class="zeile"><span>Lohnkosten</span><b>{p14}/Mt.</b></div>
       {p15}
     </div>
-    <div class="karte"><h3>Deine Produkte</h3><table><tr><th>Produkt</th><th class="n">Lager</th><th class="n">Nachfr.</th><th class="n">CHF</th></tr>{p16}</table>{weitere}<div class="notiz">Mehr produziert als gekauft wird? Dann füllt sich das Lager und der Preis sinkt.</div></div>
+    <div class="karte"><h3>Deine Produkte</h3><table>{kopf}{p16}</table>{weitere}<div class="notiz">Mehr produziert als gekauft wird? Dann füllt sich das Lager und der Preis sinkt.</div></div>
     <div class="karte"><h3>Lager und Rohstoffquellen</h3><table><tr><th>Material</th><th>Quelle</th><th class="n">Bereit</th><th class="n">Rohstoff</th></tr>{p17}</table><div class="notiz">Die Quelle liefert Rohstoff, die Raffinerie macht Material daraus.</div></div>
     {p18}`,
 
@@ -1749,7 +1752,9 @@ const TEXTE_DE = Object.freeze({
   "abschlusszerti.erzwelt-informatische-bildung": "Erzwelt · Informatische Bildung",
   "abschlusszerti.erzwelt-leistungsnachweis-fortsetzung": "ERZWELT · Leistungsnachweis · Fortsetzung",
   "abschlusszerti.geschichte-erkundung": "Geschichte und Erkundung",
-  "abschlusszerti.siedlung": "Steinzeit-Siedlung {dorf}: {leute} Leute, {gefaellt} Waldfelder gefällt, bestes Werkzeug: {axt}.",
+  "abschlusszerti.siedlung": "Dorf{dorf}, zuletzt in der {zeit}: {leute} Leute, {gefaellt} Waldfelder gefällt, bestes Werkzeug: {axt}.",
+  "abschlusszerti.davon-investiert": "Davon investiert (Standorte, Ausbau, Verbesserungen)",
+  "abschlusszerti.laufend-gesamt": "Laufendes Geschäft (zählt auf Einfach)",
   "abschlusszerti.bronze": "Bronzezeit: {bronze} Bronze gegossen (9 Teile Kupfer, 1 Teil Zinn).",
   "abschlusszerti.dorf": "Dorf verbessert: {n} von {gesamt} Verbesserungen · {barren} Barren gegossen.",
   "abschlusszerti.eisen": "Eisenzeit: {eisen} Eisen aus Bohnerz und Holzkohle gewonnen.",
@@ -1887,6 +1892,10 @@ const TEXTE_DE = Object.freeze({
   "sekbklarheit.steht-gerade-still-oeffne": `{p1} steht gerade still. Öffne die Rohstoffquelle und schau nach dem Grund.`,
   "sekbklarheit.ist-voll-besetzt-baue": `{p1} ist voll besetzt. Baue die Rohstoffquelle aus oder eröffne eine zweite Quelle für {p2}.`,
   "sekbklarheit.dein-lager-wird-voll": "Dein Lager wird voll",
+  "engpass.fabrik-zu-klein": "{produkt}: zu wenig Personal",
+  "engpass.fabrik-zu-klein-text": "{ort} stellt {n} Stück pro Tag her. Gekauft werden etwa {gekauft}. Setze mehr Personal ein (jetzt {a} von {p}).",
+  "engpass.verkauf-zu-gross": "Zu viele Leute im Verkauf",
+  "engpass.verkauf-zu-gross-text": "Dein Verkaufsteam schafft {kraft} Stück pro Tag, die Fabriken machen {n}. {weg} Personen weniger sparen {lohn} im Monat.",
   "sekbklarheit.deine-fabriken-schaffen-etwa": `Deine Fabriken schaffen etwa {p1} Stück pro Tag, dein Verkaufsteam verkauft {p2}. Setze im Markt mehr Leute in den Verkauf.`,
   "sekbklarheit.das-spielmodell": "Das Spielmodell",
   "sekbklarheit.die-hintergrundinfos-wurden-geprueft": "Die Hintergrundinfos wurden 2026 geprüft.",
@@ -1960,6 +1969,7 @@ const TEXTE_DE = Object.freeze({
   "premiumspielge.monat-laufendes-geschaeft": `<span class="mb-kopf"><b>Monat {p1} · Laufendes Geschäft <span class="{p2}">{p3}</span></b>`,
   "premiumspielge.einnahmen-loehne-und-betrieb": ` <span class="mb-zeile">Einnahmen <span class="mb-plus">{p1}</span> · Löhne und Betrieb <span class="mb-minus">{p2}</span></span>`,
   "premiumspielge.dazu-investiert": ` <span class="mb-klein">Dazu investiert: <span class="mb-zahl">{p1}</span></span>`,
+  "premiumspielge.monat-grund": ` <span class="mb-klein mb-grund">Grund: {titel}</span>`,
   "premiumspielge.lieferweg-km": `<span class="lw-ikon" aria-hidden="true">{p1}</span><span>Lieferweg`,
 
   /* ---------- kurztexte.js ---------- */
@@ -2008,7 +2018,10 @@ const TEXTE_DE = Object.freeze({
   "einfuehrung.tippe-unten-auf-markt": "Tippe unten auf «Markt» und dann auf «Selbst verkaufen».",
   "einfuehrung.produkt-verkauf-geld": "Produkt → Verkauf → Geld",
   "einfuehrung.verkaufsteam-einsetzen": "Verkaufsteam einsetzen",
-  "einfuehrung.im-markt-beim-verkaufsteam": `Im Markt beim Verkaufsteam: Schieb den Regler auf {p1} Personen. Jede verkauft {p2} Packs pro Tag. Zusammen ist das mehr, als die Fabrik herstellt.`,
+  "einfuehrung.im-markt-beim-verkaufsteam": `Im Markt beim Verkaufsteam: Schieb den Regler auf {p1} Personen. Jede verkauft {p2} Packs pro Tag. Zusammen ist das etwas mehr, als die Fabrik herstellt.`,
+  "einfuehrung.fabrik-voll": "Fabrik voll besetzen",
+  "einfuehrung.fabrik-voll-text": `Mit {a} Leuten macht die Fabrik {n} Stück pro Tag. Gekauft werden etwa {gekauft}. Öffne {ort} und schieb den Regler auf {p}. Dann macht sie etwa {voll}.`,
+  "einfuehrung.fabrik-voll-zusammenhang": "Die Produktion soll zur Nachfrage passen. Was niemand kauft, bringt kein Geld.",
   "einfuehrung.das-verkaufsteam-verkauft-jeden": "Das Verkaufsteam verkauft jeden Tag. Du musst nicht mehr selbst verkaufen.",
   "einfuehrung.hier-noch-nicht-in": `Hier noch nicht. In der Einführung ist jetzt <b>{p1}</b> dran.`,
   "einfuehrung.hier-noch-nicht-folge": "Hier noch nicht. Folge Schritt für Schritt der Aufgabe. Danach sind alle Orte offen.",
@@ -2471,7 +2484,8 @@ const TEXTE_DE = Object.freeze({
       <div class="ort" style="margin-top:7px">Rezept: Material pro Stück</div>
       <div class="stueck">{p5}</div>
       {crew}
-      <div class="zeile"><span>Produktion heute</span><b>{p16} Stück</b></div>
+      <div class="zeile"><span>Produktion heute</span><b class="{zuwenig}">{p16} Stück</b></div>
+      <div class="zeile"><span>Gekauft pro Tag</span><b>etwa {gekauft} Stück</b></div>
       <div class="zeile"><span>Lager</span><b>{p17} Stück</b></div>
       {p18}</div>`,
   "kern.verkaufspreis-bauzeit-tage-plaetze": `<div class="karte"><div class="pw-kopf">{bild}<div><h3>{p1}</h3>
@@ -3004,6 +3018,13 @@ const TEXTE_DE = Object.freeze({
   "siedlung.eng.speicher-knopf": "Speicher bauen",
   "siedlung.eng.haus-knopf": "Haus bauen",
   "siedlung.eng.bald": "Das kannst du bald bauen.",
+  "siedlung.eng.raten-plus": "Ertrag",
+  "siedlung.eng.raten-minus": "Verbrauch",
+  "siedlung.eng.raten-fehlt-1": "Es fehlt etwa ein {geb}.",
+  "siedlung.eng.raten-fehlt": "Es fehlen etwa {n} {geb}.",
+  "siedlung.geb.brunnen-mehrzahl": "Brunnen",
+  "siedlung.geb.feld-mehrzahl": "Felder",
+  "siedlung.geb.jaeger-mehrzahl": "Jäger",
   "siedlung.eng.holz-leer.titel": "Kein Holz.",
   "siedlung.eng.holz-leer.info": "Das Feuer geht aus.",
   "siedlung.eng.lager.titel": "Holzlager voll.",
@@ -5336,6 +5357,15 @@ function anstellbar(){
 function verkaufsKraft(){
   return Math.floor((S.verkaeufer || 0) * STUECK_PRO_VERKAEUFER * perkMult("verkaufskraft"));
 }
+/* Wie viel stellen die Fabriken pro Tag her (gestern, sonst nach Besetzung)? p: nur dieses Produkt */
+function fabrikProduktion(p){
+  let n = 0;
+  for (const f of S.fabriken || []){
+    if (f.restbau > 0 || f.arbeiter <= 0 || (p && f.produkt !== p)) continue;
+    n += f.heute ?? Math.floor(f.arbeiter * PRODUKT[f.produkt].proArbeiter * perkMult("fabrik"));
+  }
+  return n;
+}
 /* Wie viel liegt insgesamt fertig im Lager? */
 function warenLager(){
   return Object.keys(PRODUKT).reduce((a,p) => a + (S.ware[p] || 0), 0);
@@ -5432,9 +5462,11 @@ function tagVor(){
   const fabrikBonus=perkMult("fabrik");
   for(const f of S.fabriken){
     if(f.restbau>0){f.restbau--;if(f.restbau===0)notiz(textVon("ort.fabrik-startet", {produkt:PRODUKT[f.produkt].name, ort:LAND[f.land].fabrik || LAND[f.land].name}),"gut");continue;}
-    if(f.arbeiter===0)continue;
-    const def=PRODUKT[f.produkt];let stueck=Math.floor(f.arbeiter*def.proArbeiter*fabrikBonus);
-    for(const k in def.rezept)stueck=Math.min(stueck,Math.floor((S.mat[k]||0)/def.rezept[k]));
+    if(f.arbeiter===0){f.heute=0;f.knapp=null;continue;}
+    // f.heute: heute hergestellt; f.knapp: Material, das die Fabrik heute gebremst hat (engpass.js, Markt)
+    const def=PRODUKT[f.produkt],kap=Math.floor(f.arbeiter*def.proArbeiter*fabrikBonus);let stueck=kap,knapp=null;
+    for(const k in def.rezept){const n=Math.floor((S.mat[k]||0)/def.rezept[k]);if(n<stueck){stueck=n;knapp=k;}}
+    f.heute=Math.max(0,stueck);f.knapp=stueck<kap?knapp:null;
     if(stueck<=0)continue;for(const k in def.rezept)S.mat[k]-=stueck*def.rezept[k];S.ware[f.produkt]=(S.ware[f.produkt]||0)+stueck;
     produktBuchen(f.produkt,stueck);
   }
@@ -7538,6 +7570,8 @@ const MELDUNG_LANG_MS = 10700;
 const MELDUNG_EINFACH_PLUS_MS = 2000;
 const meldungBasis = lang => (lang ? MELDUNG_LANG_MS : MELDUNG_KURZ_MS) + (typeof S !== "undefined" && S?.schwierigkeit === "einfach" ? MELDUNG_EINFACH_PLUS_MS : 0);
 const MELDUNG_AUSBLENDEN_MS = 760;
+const MELDUNG_STAU = 2;          // höchstens so viele Meldungen warten
+const MELDUNG_MAX_ALTER = 10;    // Spieltage; ältere stehen nur im Verlauf
 const gezeigt = new Set();
 let toastSpiel = null;
 let toastUhr = null;
@@ -7583,7 +7617,13 @@ function toastsErneuern(){
   }
   const root = $("#toasts");
   if (root.firstElementChild || document.body.classList.contains("fensterauf")) return;
-  const e = S.log.findLast(e => !gezeigt.has(meldungsschluessel(e)));
+  /* Stau abbauen: Bei 4× kommen mehr Meldungen, als man lesen kann (Durchspielen 4.12.2026: «Kabelfabrik gebaut» erschien
+     200 Tage zu spät). Gezeigt werden nur die zwei neuesten, und nur, wenn sie höchstens 10 Spieltage alt sind;
+     der Rest steht im Verlauf. Ein Alarm geht vor. */
+  const offen = S.log.filter(e => !gezeigt.has(meldungsschluessel(e)));   // neueste zuerst
+  offen.forEach((e, i) => { if (i >= MELDUNG_STAU || S.tag - e.tag > MELDUNG_MAX_ALTER) gezeigt.add(meldungsschluessel(e)); });
+  const frisch = offen.slice(0, MELDUNG_STAU).filter(e => S.tag - e.tag <= MELDUNG_MAX_ALTER);
+  const e = frisch.find(e => e.art === "alarm") || frisch.at(-1);
   if (!e) return;
   gezeigt.add(meldungsschluessel(e));
   const toast = document.createElement("div");
@@ -7835,7 +7875,7 @@ function blattFab(land, teile = {}){
     for (const k in def.rezept) stueck = Math.min(stueck, Math.floor((S.mat[k]||0)/def.rezept[k]));
     const fehlt = Object.keys(def.rezept).filter(k => (S.mat[k]||0) < def.rezept[k]);
     return textVon("kern.verkauf-nachfrage-tag-vereinfachtes", {p1:(def.name), p2:(chf(warenPreis(f.produkt))), p3:(Math.round(nachfrage(f.produkt))), p4:(szeneFabrik(f, def)), p5:(Object.keys(def.rezept).map(k =>
-        `<span class="${fehlt.includes(k)?"fehlt":""}" style="background:${MATERIAL[k].farbe}">${MATERIAL[k].sym} ${def.rezept[k]}</span>`).join("")), crew:(besetzung("fcrew", {i}, f.arbeiter, fabPlaetze(f))), p6:(i), p7:(f.arbeiter<=0?"disabled":""), p8:(i), p9:(f.arbeiter<=0?"disabled":""), p10:(f.arbeiter), p11:(fabPlaetze(f)), p12:(i), p13:((freieArbeiter()<=0||f.arbeiter>=fabPlaetze(f))?"disabled":""), p14:(i), p15:((freieArbeiter()<=0||f.arbeiter>=fabPlaetze(f))?"disabled":""), p16:(stueck), p17:(S.ware[f.produkt]||0), p18:((tutorialLaeuft() ? "" : fabAusbauZeile(f, i)) + (fehlt.length ? textVon("kern.es-fehlt-zukaufen-geht", {p1:(fehlt.map(k=>MATERIAL[k].name).join(", ")), p2:(((e) => e && e.fab === land ? e.text : textVon("sekbklarheit.sichere-dafuer-eine-eigene"))(window.__erzweltEngpass?.engpass?.()))}) : ""))});
+        `<span class="${fehlt.includes(k)?"fehlt":""}" style="background:${MATERIAL[k].farbe}">${MATERIAL[k].sym} ${def.rezept[k]}</span>`).join("")), crew:(besetzung("fcrew", {i}, f.arbeiter, fabPlaetze(f))), p6:(i), p7:(f.arbeiter<=0?"disabled":""), p8:(i), p9:(f.arbeiter<=0?"disabled":""), p10:(f.arbeiter), p11:(fabPlaetze(f)), p12:(i), p13:((freieArbeiter()<=0||f.arbeiter>=fabPlaetze(f))?"disabled":""), p14:(i), p15:((freieArbeiter()<=0||f.arbeiter>=fabPlaetze(f))?"disabled":""), p16:(stueck), zuwenig:(stueck < Math.round(nachfrage(f.produkt)) * 0.85 ? "zu-wenig" : ""), gekauft:(Math.round(nachfrage(f.produkt))), p17:(S.ware[f.produkt]||0), p18:((tutorialLaeuft() ? "" : fabAusbauZeile(f, i)) + (fehlt.length ? textVon("kern.es-fehlt-zukaufen-geht", {p1:(fehlt.map(k=>MATERIAL[k].name).join(", ")), p2:(((e) => e && e.fab === land ? e.text : textVon("sekbklarheit.sichere-dafuer-eine-eigene"))(window.__erzweltEngpass?.engpass?.()))}) : ""))});
   }).join("");
 
   const zu = gesperrt("fab") || !!teile.sperre;
@@ -9141,11 +9181,13 @@ if (gesetzEv){
   for (const p in PRODUKT) handStueck += Math.min(S.ware[p]||0, Math.round(nachfrage(p)));
 
   // Eigene Produkte (Fabrik oder Lager) oben; die übrigen aufklappbar – zum Vergleichen vor dem nächsten Fabrikbau
-  const zeile = p => `<tr><td>${typeof produktBild === "function" ? produktBild(p, "pb-klein") : ""}${PRODUKT[p].name}</td><td class="n">${S.ware[p]||0}</td><td class="n">${Math.round(nachfrage(p))}</td><td class="n">${Math.round(warenPreis(p))}</td></tr>`;
+  // Spalte «Prod.»: was die eigenen Fabriken pro Tag herstellen, direkt neben der Nachfrage (Durchspielen 4.12.2026)
+  const zeile = p => { const hat = (S.fabriken||[]).some(f => f.produkt === p), prod = fabrikProduktion(p), nf = Math.round(nachfrage(p));
+    return `<tr><td>${typeof produktBild === "function" ? produktBild(p, "pb-klein") : ""}${PRODUKT[p].name}</td><td class="n${hat && prod < nf * .85 ? " zu-wenig" : ""}">${hat ? prod : "–"}</td><td class="n">${nf}</td><td class="n">${S.ware[p]||0}</td><td class="n">${Math.round(warenPreis(p))}</td></tr>`; };
   const eigen = Object.keys(PRODUKT).filter(p => (S.ware[p]||0) > 0 || (S.fabriken||[]).some(f => f.produkt === p));
   const andere = Object.keys(PRODUKT).filter(p => !eigen.includes(p));
-  const kopfzeile = `<tr><th>${textVon("didacticui.spalte-produkt")}</th><th class="n">Lager</th><th class="n">Nachfr.</th><th class="n">CHF</th></tr>`;
-  const prod = eigen.length ? eigen.map(zeile).join("") : `<tr><td colspan="4" class="leer-zeile">${textVon("didacticui.noch-keine-fabrik")}</td></tr>`;
+  const kopfzeile = textVon("didacticui.produkte-kopf", {produkt:textVon("didacticui.spalte-produkt")});
+  const prod = eigen.length ? eigen.map(zeile).join("") : `<tr><td colspan="5" class="leer-zeile">${textVon("didacticui.noch-keine-fabrik")}</td></tr>`;
   const weitere = andere.length ? `<details class="weitere-produkte"><summary>${textVon("didacticui.weitere-produkte", {n:andere.length})}</summary><table>${kopfzeile}${andere.map(zeile).join("")}</table></details>` : "";
   const roh = Object.keys(MATERIAL).map(k => {
     const quellen = MINEN.filter(m=>m.mat===k && S.minen[m.id]);
@@ -9154,7 +9196,7 @@ if (gesetzEv){
   }).join("");
   const eff = S.globalMod.filter(m => m.bis > S.tag);
 
-  return textVon("didacticui.markt-verkauf-fertige-produkte", {weitere,p1:(lager), p2:((!heuteSchon&&handStueck>0)?"puls":""), p3:((heuteSchon||handStueck<=0)?"disabled":""), p4:(IK.muenze), p5:(handStueck<=0?textVon("didacticui.nichts-zu-verkaufen"):heuteSchon?textVon("didacticui.heute-schon-verkauft"):textVon("didacticui.selbst-verkaufen")+handStueck+textVon("abschlusszerti.stueck")), p6:(frei), p7:(chf(VERKAUF_LOHN)), crew:(besetzung("vcrew", null, S.verkaeufer||0, VERKAUF_PLAETZE)), p8:((S.verkaeufer||0)<=0?"disabled":""), p9:((S.verkaeufer||0)<=0?"disabled":""), p10:(S.verkaeufer||0), p11:((frei<=0||(S.verkaeufer||0)>=VERKAUF_PLAETZE)?"disabled":""), p12:((frei<=0||(S.verkaeufer||0)>=VERKAUF_PLAETZE)?"disabled":""), p13:(kraft), p14:(chf((S.verkaeufer||0)*VERKAUF_LOHN)), p15:(""), p16:(prod), p17:(roh), p18:(eff.length?textVon("didacticui.aktuelle-einfluesse", {p1:(eff.map(m=>`<div class="zeile"><span>${m.art==="dollar"?"US-Dollar / Fertigwaren":textVon("didacticui.durchsatz-im-hafen")}</span><b>${Math.round(m.wert*100)} % · ${m.bis-S.tag} T.</b></div>`).join(""))}):"")});
+  return textVon("didacticui.markt-verkauf-fertige-produkte", {weitere, kopf:kopfzeile, p1:(lager), p2:((!heuteSchon&&handStueck>0)?"puls":""), p3:((heuteSchon||handStueck<=0)?"disabled":""), p4:(IK.muenze), p5:(handStueck<=0?textVon("didacticui.nichts-zu-verkaufen"):heuteSchon?textVon("didacticui.heute-schon-verkauft"):textVon("didacticui.selbst-verkaufen")+handStueck+textVon("abschlusszerti.stueck")), p6:(frei), p7:(chf(VERKAUF_LOHN)), crew:(besetzung("vcrew", null, S.verkaeufer||0, VERKAUF_PLAETZE)), p8:((S.verkaeufer||0)<=0?"disabled":""), p9:((S.verkaeufer||0)<=0?"disabled":""), p10:(S.verkaeufer||0), p11:((frei<=0||(S.verkaeufer||0)>=VERKAUF_PLAETZE)?"disabled":""), p12:((frei<=0||(S.verkaeufer||0)>=VERKAUF_PLAETZE)?"disabled":""), p13:(kraft), p14:(chf((S.verkaeufer||0)*VERKAUF_LOHN)), p15:(textVon("didacticui.fabriken-stellen-her", {n:fabrikProduktion()})), p16:(prod), p17:(roh), p18:(eff.length?textVon("didacticui.aktuelle-einfluesse", {p1:(eff.map(m=>`<div class="zeile"><span>${m.art==="dollar"?"US-Dollar / Fertigwaren":textVon("didacticui.durchsatz-im-hafen")}</span><b>${Math.round(m.wert*100)} % · ${m.bis-S.tag} T.</b></div>`).join(""))}):"")});
 };
 
 /* Vor jedem Zeichnen (Reihenfolge: module/karte.js) */
@@ -12356,6 +12398,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
       produkte, hergestellt:total("hergestellt"), verkauft:total("verkauft"), erloes:total("erloes"), lager:total("lager"),
       startkapital:STARTKAPITAL, einnahmen:S.eingenommen, ausgaben:S.ausgegeben,
       bilanz:gesamtGewinn(), kasse:S.kasse, etappengewinn:etappenGewinn(),
+      einfach:ohneInvestitionen(), investiert:investitionswert(),
       weitereKasse:S.kasse - (STARTKAPITAL + gesamtGewinn()),
       ruf:Math.round(S.ruf), minen:minen.length,
       rohstoffe:new Set(Object.keys(S.minen).map(id => MINEN.find(m => m.id === id)?.mat).filter(Boolean)).size,
@@ -12366,7 +12409,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
       wissen:WISSEN.filter(w => S.wissenGesehen?.[w.id] || S.wissenQuestFlow?.fields?.[w.id]).length,
       wissenTotal:WISSEN.length, verbesserungen:Object.values(S.perks).filter(Boolean).length,
       // Epochen (siedlung.js, nebel.js), Geschichte und Tieralbum
-      siedlung:S.siedlung ? {dorf:S.siedlung.name ? "«" + S.siedlung.name + "»" : "", leute:S.siedlung.maxLeute, gefaellt:S.siedlung.gefaellt, axt:textVon("siedlung.axt." + S.siedlung.axt),
+      siedlung:S.siedlung ? {dorf:S.siedlung.name ? " «" + S.siedlung.name + "»" : "", zeit:textVon((S.siedlung.epoche || 1) > 1 ? "siedlung.zeit-kurz." + Math.min(4, S.siedlung.epoche) : "siedlung.zeit-kurz"), leute:S.siedlung.maxLeute, gefaellt:S.siedlung.gefaellt, axt:textVon("siedlung.axt." + S.siedlung.axt),
         bronze:Math.floor(S.siedlung.bronzeGesamt || 0), eisen:Math.floor(S.siedlung.eisenGesamt || 0), epoche:S.siedlung.epoche,
         fragen:S.siedlung.fragen ? Object.values(S.siedlung.fragen).flat().filter(v => typeof v === "boolean") : [],
         upg:Object.keys(S.siedlung.upg || {}).length, upgGesamt:window.__erzweltSiedlung?.upg?.length || 7, barren:S.siedlung.barrenGesamt || 0} : null,
@@ -12427,12 +12470,12 @@ function gespeicherteMeldungenMarkieren(eintraege){
       for(const line of wrap(value,width,size)){space(size+5);text(line,margin,y,size,regular,color);y+=size+5;}
     }
     function heading(value,reserve=45){space(reserve);y+=10;text(value,margin,y,11,bold,blue);y+=22;}
-    function row(label,value,highlight=false){
+    function row(label,value,highlight=false,wert=r.bilanz){
       space(22);
       if(highlight)rect(margin,y-2,width,23,pale);
       text(label,margin+7,y+3,9,highlight?bold:regular);
       const v=safe(value), font=highlight?bold:regular;
-      text(v,margin+width-7-font.widthOfTextAtSize(v,9),y+3,9,font,highlight?(r.bilanz<0?red:green):ink);
+      text(v,margin+width-7-font.widthOfTextAtSize(v,9),y+3,9,font,highlight?(wert<0?red:green):ink);
       y+=23;
     }
     newPage();
@@ -12480,7 +12523,13 @@ function gespeicherteMeldungenMarkieren(eintraege){
     row(textVon("abschlusszerti.startkapital"),money(r.startkapital));
     row(textVon("abschlusszerti.einnahmen-gesamt"),money(r.einnahmen));
     row(textVon("abschlusszerti.ausgaben-gesamt"),money(-r.ausgaben));
-    row(textVon("abschlusszerti.gewinn-verlust-einnahmen-minus"),money(r.bilanz,true),true);
+    // Einfach: Investitionen zählen nicht fürs Ziel. Darum das laufende Geschäft hervorheben, nicht den Verlust durch den Aufbau
+    // (Durchspielen 4.12.2026: rote Zeile −780'960, der Abschluss-Dialog sagte −61'000)
+    row(textVon("abschlusszerti.gewinn-verlust-einnahmen-minus"),money(r.bilanz,true),!r.einfach);
+    if(r.einfach){
+      row(textVon("abschlusszerti.davon-investiert"),money(-r.investiert));
+      row(textVon("abschlusszerti.laufend-gesamt"),money(r.bilanz+r.investiert,true),true,r.bilanz+r.investiert);
+    }
     if(Math.abs(r.weitereKasse)>.005)row(textVon("abschlusszerti.weitere-kassenbewegungen"),money(r.weitereKasse,true));
     row(textVon("abschlusszerti.schlusskasse-inklusive-startkapital"),money(r.kasse));
     if(r.etappe>1)row(textVon("abschlusszerti.gewinn-verlust-nur-etappe", {p1:(r.etappe)}),money(r.etappengewinn,true));
@@ -12961,15 +13010,20 @@ function gespeicherteMeldungenMarkieren(eintraege){
       const def = PRODUKT[f.produkt];
       const cap = Math.max(1, Math.floor(f.arbeiter * def.proArbeiter * perkMult("fabrik")));
       produktion += cap;
-      let knapp = null, quote = Infinity;
-      for (const k in def.rezept){
-        const q = (S.mat[k]||0) / (def.rezept[k] * cap);
-        if (q < quote){ quote = q; knapp = k; }
+      // Hat ein Material die Fabrik heute gebremst (f.knapp, Tagesrechnung im Kern)? Das zählt auch, wenn jeden
+      // Tag etwas nachkommt (Durchspielen 4.12.2026: Zinn bremste monatelang, das Lager war nie ganz leer).
+      let knapp = f.knapp || null;
+      if (!knapp){
+        let quote = Infinity;
+        for (const k in def.rezept){
+          const q = (S.mat[k]||0) / (def.rezept[k] * cap);
+          if (q < quote){ quote = q; knapp = k; }
+        }
+        if (!knapp || quote >= 1) continue;
+        // Reicht der Rest nach der heutigen Produktion noch für ein weiteres Stück,
+        // hat das Material nicht gebremst – knappes Lager bei abgestimmter Kette ist kein Engpass.
+        if ((S.mat[knapp]||0) >= def.rezept[knapp]) continue;
       }
-      if (!knapp || quote >= 1) continue;
-      // Reicht der Rest nach der heutigen Produktion noch für ein weiteres Stück,
-      // hat das Material nicht gebremst – knappes Lager bei abgestimmter Kette ist kein Engpass.
-      if ((S.mat[knapp]||0) >= def.rezept[knapp]) continue;
       const mat = MATERIAL[knapp];
       const titel = textVon("sekbklarheit.fehlt-fuer", {p1:(mat.name), p2:(def.name)});
       const mineId = materialMine(knapp);
@@ -12996,6 +13050,24 @@ function gespeicherteMeldungenMarkieren(eintraege){
     if (produktion > 0 && lager > Math.max(40, kraft * 6) && kraft < produktion * 0.9){
       return {titel:textVon("sekbklarheit.dein-lager-wird-voll"),
               text:textVon("sekbklarheit.deine-fabriken-schaffen-etwa", {p1:(produktion), p2:(kraft)}),
+              ziel:{art:"seite", id:"markt"}};
+    }
+    // Fabrik schafft deutlich weniger, als gekauft wird, und hat noch freie Plätze (nach dem Tutorial: 5 von 12)
+    for (const f of S.fabriken || []){
+      if (f.restbau > 0 || f.arbeiter <= 0 || f.knapp) continue;
+      const def = PRODUKT[f.produkt], cap = Math.floor(f.arbeiter * def.proArbeiter * perkMult("fabrik"));
+      const gekauft = Math.round(nachfrage(f.produkt)), plaetze = fabPlaetze(f);
+      if (f.arbeiter >= plaetze || cap >= gekauft * 0.85) continue;
+      const ort = LAND[f.land].fabrik || LAND[f.land].name;
+      return {titel:textVon("engpass.fabrik-zu-klein", {produkt:def.name}),
+              text:textVon("engpass.fabrik-zu-klein-text", {ort, n:cap, gekauft, a:f.arbeiter, p:plaetze}),
+              ziel:{art:"fab", id:f.land}, fab:f.land};
+    }
+    // Verkaufsteam viel grösser als die Produktion: Lohn ohne Ware (Durchspielen: 40 statt 8 Leute im Verkauf)
+    const zuViel = Math.floor((kraft - Math.max(produktion, lager > 0 ? produktion + 5 : 0)) / STUECK_PRO_VERKAEUFER);
+    if (produktion > 0 && zuViel >= 3){
+      return {titel:textVon("engpass.verkauf-zu-gross"),
+              text:textVon("engpass.verkauf-zu-gross-text", {kraft, n:produktion, weg:zuViel, lohn:chf(zuViel * VERKAUF_LOHN)}),
               ziel:{art:"seite", id:"markt"}};
     }
     return null;
@@ -14632,6 +14704,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
     .toast .mb-trend{font-size:.95em;margin-left:2px}
     .toast .mb-zeile{display:block;font-weight:700;margin-top:2px}
     .toast .mb-klein{display:block;font-weight:600;opacity:.75;font-size:.92em;margin-top:1px}
+    .toast .mb-grund{opacity:1;font-weight:800;color:#ffd7a8}
     .toast .mb-zahl{white-space:nowrap}
   `;
   document.head.appendChild(style);
@@ -14771,7 +14844,17 @@ function gespeicherteMeldungenMarkieren(eintraege){
     return textVon("premiumspielge.monat-laufendes-geschaeft", {p1:(monat), p2:(laufend >= 0 ? "mb-plus" : "mb-minus"), p3:(betrag(laufend))})
       + (trend ? ` <span class="mb-trend ${besser ? "mb-plus" : "mb-minus"}" title="${trendTitel}">${trend}</span>` : "") + `</span>`
       + textVon("premiumspielge.einnahmen-loehne-und-betrieb", {p1:(betrag(ein)), p2:(betrag(-(lohn + betrieb)))})
-      + (investiert >= 1 ? textVon("premiumspielge.dazu-investiert", {p1:(chf(Math.round(investiert)))}) : "");
+      + (investiert >= 1 ? textVon("premiumspielge.dazu-investiert", {p1:(chf(Math.round(investiert)))}) : "")
+      + monatsGrund(laufend);
+  }
+  /* Monat im Minus: Grund dazuschreiben und die Engpass-Blase öffnen (Durchspielen 4.12.2026: Kasse sank
+     monatelang, ohne dass ein Grund dastand) */
+  function monatsGrund(laufend){
+    if (laufend >= 0) return "";
+    const eng = window.__erzweltEngpass?.engpass?.();
+    if (!eng) return "";
+    setTimeout(() => window.__erzweltEngpassMarken?.zeigen?.("eng", true), 0);
+    return textVon("premiumspielge.monat-grund", {titel:eng.titel});
   }
   /* Meldungstext vor dem Anzeigen (Reihenfolge: module/meldungen.js) */
   const meldungenTeile = (window.__erzweltMeldungenTeile ||= {});
@@ -15161,7 +15244,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
    - Spielstände aus älteren Fassungen werden übernommen (S.einfuehrung).
    ============================================================ */
 (function(){
-  const VERSION = 3;                         // Marke im Spielstand: S.einfuehrung
+  const VERSION = 4;                         // Marke im Spielstand: S.einfuehrung (4: Schritt «Fabrik voll besetzen»)
   const ALTE_LAENGE = 11;
 
   /* ---------- Orte ---------- */
@@ -15201,18 +15284,24 @@ function gespeicherteMeldungenMarkieren(eintraege){
 
   /* ---------- Bedarf: so viele Leute braucht die Einführung ---------- */
   /* Abgestimmt (Simulation ohne Ereignisse, 120 Tage): Fabrik 5 → 16 Kabel pro Tag,
-     dafür Kupfer 15, Aluminium 5, Zinn 10; Verkauf 4 → 20 pro Tag. Kein Engpass,
-     Lager bleibt leer, rund CHF 41'000 laufender Gewinn pro Monat (Einfach). */
-  const BEDARF = {quelle: k => [15, 5, 10][START_MATERIALIEN.indexOf(k)] ?? 5, raff: 5, fab: 5, verkauf: 4};
+     dafür Kupfer 15, Aluminium 5, Zinn 10. Danach «Fabrik voll besetzen» (12 → 38 pro Tag, so viel wird gekauft)
+     und Verkauf 8 → 40 pro Tag. Mit der vollen Fabrik reicht das Zinn nicht mehr: Die Engpass-Marke an Bisie zeigt
+     es, das ist der erste eigene Schritt nach der Einführung (4.12.2026). */
+  const BEDARF = {quelle: k => [15, 5, 10][START_MATERIALIEN.indexOf(k)] ?? 5, raff: 5, fab: 5, verkauf: 8};
   function bedarfListe(){
     const fi = fabIndex();
     return [
       ...START_MATERIALIEN.map(k => { const id = materialMine(k); return {name: MAT_NAME(k), soll: BEDARF.quelle(k), ist: id ? S.minen[id].arbeiter : 0}; }),
       {name:textVon("einfuehrung.raffinerie"), soll: BEDARF.raff, ist: Object.values(S.raff)[0]?.arbeiter || 0},
-      {name:textVon("sekbklarheit.fabrik"), soll: BEDARF.fab, ist: fi >= 0 ? S.fabriken[fi].arbeiter : 0},
+      {name:textVon("sekbklarheit.fabrik"), soll: fabSoll(), ist: fi >= 0 ? S.fabriken[fi].arbeiter : 0},
       {name:textVon("tutorialenhanc.verkauf"), soll: BEDARF.verkauf, ist: S.verkaeufer || 0}
     ];
   }
+  // Ab dem Schritt «Fabrik voll besetzen» darf die Fabrik alle Plätze füllen
+  const fabSoll = () => {
+    const ab = TUTORIAL.findIndex(t => t.id === "fab-voll"), f = S.fabriken[fabIndex()];
+    return ab >= 0 && S.tutorial >= ab && f ? fabPlaetze(f) : BEDARF.fab;
+  };
   const offenerBedarf = () => bedarfListe().reduce((a, b) => a + Math.max(0, b.soll - b.ist), 0);
 
   /* Höchstzahl pro Station während der Einführung */
@@ -15223,7 +15312,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
       return k ? BEDARF.quelle(k) : 0;
     }
     if (tun === "rcrew") return BEDARF.raff;
-    if (tun === "fcrew") return BEDARF.fab;
+    if (tun === "fcrew") return fabSoll();
     if (tun === "vcrew") return BEDARF.verkauf;
     return null;
   }
@@ -15318,6 +15407,19 @@ function gespeicherteMeldungenMarkieren(eintraege){
       zusammenhang:textVon("einfuehrung.produkt-verkauf-geld"),
       ziel: () => "dock:markt",
       fertig: () => S.verkauftSelber },
+    // Nach dem ersten Verkauf: Fabrik ganz besetzen, damit die Produktion zur Nachfrage passt
+    // (Durchspielen 4.12.2026: mit 5 Leuten blieb die Fabrik bei 16 von 39 Stück, das Ziel war so nicht zu schaffen)
+    { id:"fab-voll", ikon:"zahnrad", titel:textVon("einfuehrung.fabrik-voll"),
+      get text(){
+        const f = S.fabriken[fabIndex()], p = f ? fabPlaetze(f) : 12, def = PRODUKT[START_PRODUKT];
+        const ort = fett(ortName("fab", fabLand()));
+        return besetzen("fab", fabLand(), p, textVon("einfuehrung.fabrik-voll-text", {ort, a:f ? f.arbeiter : 5, n:f ? Math.floor(f.arbeiter * def.proArbeiter * perkMult("fabrik")) : 0,
+          gekauft:Math.round(nachfrage(START_PRODUKT)), p, voll:Math.floor(p * def.proArbeiter * perkMult("fabrik"))})).text;
+      },
+      zusammenhang:textVon("einfuehrung.fabrik-voll-zusammenhang"),
+      ziel: () => { const f = S.fabriken[fabIndex()]; return besetzen("fab", fabLand(), f ? fabPlaetze(f) : 12, "").ziel; },
+      crew: () => { const f = S.fabriken[fabIndex()]; return f ? {tun:"fcrew", ref: fabIndex(), n: fabPlaetze(f)} : null; },
+      fertig: () => S.fabriken.some(f => f.restbau === 0 && f.arbeiter >= fabPlaetze(f)) },
     { id:"verkaeufer", ikon:"muenze", titel:textVon("einfuehrung.verkaufsteam-einsetzen"),
       get text(){
         return textVon("einfuehrung.im-markt-beim-verkaufsteam", {p1:(BEDARF.verkauf), p2:(STUECK_PRO_VERKAEUFER)});
@@ -15338,7 +15440,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
   regeln.neuerZustand = z => { z.arbeiterGesamt = 0; z.startTeam = 0; };
 
   /* ---------- Spielstände übernehmen ---------- */
-  const LAENGE_FRUEHER = {undefined: ALTE_LAENGE, 2: 13};
+  const LAENGE_FRUEHER = {undefined: ALTE_LAENGE, 2: 13, 3: 12};
   function migrieren(){
     if (!S || S.einfuehrung === VERSION) return;
     S.startTeam ??= 10;                                   // ältere Spielstände starteten mit zehn Personen
@@ -16886,22 +16988,22 @@ const KARTENINFO_DATEN = {
 "use strict";
 /* Vorberechnete Pin-Positionen der Weltkarte. Erzeugt von scripts/pins-berechnen.mjs, nicht von Hand ändern. */
 window.ERZWELT_PINS = {
-  pruefsumme:"rrje01",
+  pruefsumme:"a05o3u",
   pos:{
     "kolwezi":[552.96,348.93],
-    "katanga":[581.32,370.69],
+    "katanga":[581.82,370.69],
     "rubaya":[582.75,343.73],
     "kigali":[575.35,318.73],
     "bayanobo":[805.28,146.9],
-    "jiangxi":[823.44,223.09],
+    "jiangxi":[822.44,223.09],
     "liuzhou":[808.92,194.11],
     "sprucepine":[272.22,170.43],
     "mountainpass":[192.09,159.52],
     "greenbushes":[836.59,433.37],
-    "kalgoorlie":[822.92,457.97],
+    "kalgoorlie":[822.92,457.47],
     "atacama":[336.24,425.99],
-    "escondida":[303.2,427],
-    "fresnillo":[198.74,213.92],
+    "escondida":[304.2,427],
+    "fresnillo":[198.87,213.44],
     "sanrafael":[308.01,364.34],
     "bangka":[790.86,338.96],
     "sulawesi":[837.5,326.67],
@@ -16913,18 +17015,18 @@ window.ERZWELT_PINS = {
     "talnach":[745.56,56],
     "aktogay":[717.49,131.4],
     "muruntau":[679.44,148.12],
-    "r_china":[802.37,241.55],
+    "r_china":[802.63,240.58],
     "r_malay":[789.11,308.73],
     "r_chile":[305.21,397.41],
-    "r_de":[528.66,96.04],
+    "r_de":[529.01,96.39],
     "r_usa":[228.75,210.92],
     "r_pori":[560.73,67.04],
     "r_pawlodar":[715.94,100.35],
-    "f_china":[837.7,198.97],
+    "f_china":[837.2,198.97],
     "f_vietnam":[800.45,265.27],
     "f_mexiko":[204.24,189.03],
     "f_deutschland":[535.08,122.84],
-    "f_usa":[174.69,184.1],
+    "f_usa":[175.19,184.1],
     "f_portugal":[476.58,147.99]
   }
 };
@@ -17022,7 +17124,7 @@ window.ERZWELT_PINS = {
   /* Ausrichten erst beim ersten Blick auf die Weltkarte (Firma), nicht beim Start.
      Wer vorher Positionen braucht (Tests, Karte), ruft ausrichten() direkt auf. */
   // Gespeichertes Ergebnis? Prüfsumme über Orte, Länderformen und Regeln dieses Skripts
-  const pruefsumme = (() => { let h = 2166136261; const text = JSON.stringify([ids, ids.map(id => ziel[id].map(v => v.toFixed(2))), land, KARTENINFO_DATEN.laender.length, ABSTAND, RAND_OBEN, MAXWEG, 1]);
+  const pruefsumme = (() => { let h = 2166136261; const text = JSON.stringify([ids, ids.map(id => ziel[id].map(v => v.toFixed(2))), land, KARTENINFO_DATEN.laender.length, ABSTAND, RAND_OBEN, MAXWEG, 2]);
     for (let k = 0; k < text.length; k++) h = Math.imul(h ^ text.charCodeAt(k), 16777619); return (h >>> 0).toString(36); })();
   let ausgerichtet = false;
   /* Vorberechnet (pins-positionen.js, erzeugt mit «node scripts/pins-berechnen.mjs»): gleiche Prüfsumme → keine
@@ -17076,6 +17178,31 @@ window.ERZWELT_PINS = {
           if (d < bestD){ bestD = d; best = [x, y]; }
         }
         if (best){ p[0] = best[0]; p[1] = best[1]; }
+      }
+      // Zum Schluss genau prüfen: Ein Kantenpixel konnte einen Pin in den Spalt zwischen zwei
+      // Ländern legen (Katanga zwischen DR Kongo und Sambia, je nach Grafik einmal «an Land», einmal nicht)
+      // (Seen wie der Mweru-See). Sicher ist ein Punkt, wenn Form und Länderbild beide «eigenes Land» sagen.
+      // Mit Rand: Die gespeicherten Positionen sind auf 0,01 gerundet, das darf den Punkt nicht über die Kante schieben.
+      // Harte Regel wie oben: an Land (nicht unbedingt im eigenen Land). Form und Länderbild müssen es beide sagen.
+      const anLandGenau = (x, y) => aufLand(x, y) && [...formen.keys()].some(n => genau(n, x, y));
+      const sicher = (name, x, y) => [[0, 0], [.6, 0], [-.6, 0], [0, .6], [0, -.6]].every(([dx, dy]) => anLandGenau(x+dx, y+dy));
+      const r2 = v => Math.round(v * 100) / 100;   // so steht es in pins-positionen.js
+      for (const id of ids){
+        const p = POS[id], z = ziel[id], name = land[id];
+        p[0] = r2(p[0]); p[1] = r2(p[1]);
+        if (!name || sicher(name, p[0], p[1]) || !sicher(name, z[0], z[1])) continue;
+        // nächster sicherer Punkt, der anderen Pins nicht zu nahe kommt; sonst auf der Linie zum echten Ort
+        let best = null;
+        for (let r = .5; r <= 40 && !best; r += .5) for (const [cx, cy] of RICHTUNGEN){
+          const x = r2(p[0] + cx*r), y = r2(p[1] + cy*r);
+          if (y < RAND_OBEN || Math.hypot(x-z[0], y-z[1]) > MAXWEG*1.5 || naechster(id, x, y) < ABSTAND*0.68 || !sicher(name, x, y)) continue;
+          best = [x, y]; break;
+        }
+        if (!best) for (let s = .1; s <= 1.001 && !best; s += .1){
+          const x = r2(p[0] + (z[0]-p[0])*s), y = r2(p[1] + (z[1]-p[1])*s);
+          if (sicher(name, x, y)) best = [x, y];
+        }
+        if (best){ p[0] = r2(best[0]); p[1] = r2(best[1]); }
       }
       if (!neuRechnen) try {
         for (let k = localStorage.length - 1; k >= 0; k--){ const key = localStorage.key(k); if (key?.startsWith("erzwelt-pins-") && key !== SPEICHER) localStorage.removeItem(key); }
@@ -18553,7 +18680,9 @@ function bilderIntroZeigen(gruendung = false, opt = {}){
 const kabelQuerschnitt = (() => {
   const [CU, AL, SN] = START_MATERIALIEN;
   const ort = k => {
-    const d = MINEN.filter(x => x.mat === k).sort((a, b) => a.erschliessung - b.erschliessung)[0];
+    // Zuerst die eigene Rohstoffquelle, sonst die günstigste (Durchspielen 4.12.2026: Zinn kam aus Bisie, hier stand Bangka)
+    const alle = MINEN.filter(x => x.mat === k), eigen = alle.filter(x => typeof S !== "undefined" && S?.minen?.[x.id]);
+    const d = (eigen.length ? eigen : alle).sort((a, b) => a.erschliessung - b.erschliessung)[0];
     return d ? `${d.ort}, ${LAND[d.land].name}` : "";
   };
   // lage: {left|right: %, top: %}; «rechts» = Symbol rechts, Text rechtsbündig
@@ -18800,7 +18929,7 @@ const spielstandRaff = wert => spielstandFelder(wert, {arbeiter:spielstandGanzza
 const spielstandFabrik = wert => spielstandFelder(wert, {
   produkt:id => produktIds.includes(id), land:id => FAB_ORTE.includes(id),
   arbeiter:spielstandGanzzahl, restbau:spielstandGanzzahl
-}, {ausbau:n => spielstandGanzzahl(n) && n <= 50});
+}, {ausbau:n => spielstandGanzzahl(n) && n <= 50, heute:spielstandGanzzahl, knapp:k => k === null || materialIds.includes(k)});
 const spielstandLeistungsdaten = wert => spielstandFelder(wert, {
   version:n => n === 1, abTag:spielstandTag, vollstaendig:spielstandBoolean,
   produkte:tab => spielstandTabelle(tab, produktIds, zeile =>
@@ -20982,11 +21111,14 @@ function alteSpielstaendeUebernehmen(){
   const STUFEN = {
     // vorrat: sicher gelagert ohne Speicher · verderb: Faktor fürs Verderben · einladen: Nahrung für die erste Einladung
     // kunde: Kundschafter (Nahrung, Sekunden unterwegs, Felder) · bruecke: Holz · wald: Felder, die im Frühling nachwachsen
-    einfach:{start:25, verbrauch:.7, wachsenS:14, winter:1.5, vorrat:40, verderb:.5, einladen:15, kunde:{n:5, s:3, felder:4}, bruecke:20, wald:3},
+    // essen: Faktor nur für Wasser und Nahrung der Leute (Einfach, 4.12.2026: im Durchspielen klebte Nahrung in jeder Epoche bei 0)
+    einfach:{start:25, verbrauch:.7, essen:.75, wachsenS:14, winter:1.5, vorrat:40, verderb:.5, einladen:15, kunde:{n:5, s:3, felder:4}, bruecke:20, wald:3},
     mittel:{start:15, verbrauch:1, wachsenS:18, winter:2, vorrat:30, verderb:1, einladen:20, kunde:{n:10, s:5, felder:3}, bruecke:30, wald:2},
     schwer:{start:10, verbrauch:1.25, wachsenS:22, winter:3, vorrat:20, verderb:1.5, einladen:25, kunde:{n:15, s:8, felder:3}, bruecke:40, wald:1}
   };
   const stufe = () => STUFEN[typeof S !== "undefined" && S && S.schwierigkeit] || STUFEN.mittel;
+  // Was die Leute pro Sekunde trinken bzw. essen
+  const essenProS = art => WERTE.verbrauch[art] * stufe().verbrauch * (stufe().essen || 1) * Z().leute;
   const t = (k, w) => textVon("siedlung." + k, w);
   const klappOffen = {};   // aufgeklappte Nebensachen der Aufgabe: {neu: Gebäude, tipp: Text}
   // Einstellung «Fensteranordnung» (gilt in allen Epochen): 0 = Normal, 1 = Kompakt – alles etwas kleiner,
@@ -22119,6 +22251,12 @@ function alteSpielstaendeUebernehmen(){
   const helferAmBaum = (i, frei) => { const k = Z().liste.indexOf(i); return k < 0 ? 0 : Math.max(0, Math.min(WERTE.proBaum, frei - k * WERTE.proBaum)); };
   const tonZuletzt = {}, tonUhr = {knistern:.5, vogel:5, maeh:9, wind:3, pickel:3, hacken:.4, amboss:2};
   let aufOffen = true, aufZuletzt = "", aufUhr = 0;
+  const aufQuer = matchMedia("(min-width:640px) and (min-aspect-ratio:5/4)");
+  function aufZuklappen(){
+    if (aufQuer.matches) return;
+    if (auswahl >= 0){ aufUhr = setTimeout(aufZuklappen, 2000); return; }
+    aufOffen = false; aufgabeZeichnen();
+  }
   // Zugeklappt: nur der erste Satz (+ Fortschritt wie «20/43»), Rest mit ▾ – ohne «…», nichts wird mitten im Wort gekürzt
   function aufgabeKurz(text){
     if (aufOffen) return text;
@@ -22141,9 +22279,10 @@ function alteSpielstaendeUebernehmen(){
       return;
     }
     const liste = schritte(), nr = aktuellerSchritt(), [id] = liste[nr], z = Z();
-    // Neuer Schritt: einmal ganz zeigen, nach 8 s auf den ersten Satz zuklappen
+    // Neuer Schritt: einmal ganz zeigen. Nur hochkant nach 8 s auf den ersten Satz zuklappen, und nur, wenn gerade
+    // kein Feld gewählt ist: Sonst verschiebt sich die Bauliste unter dem Finger (Fehlklick). Quer bleibt sie offen.
     const aufId = z.epoche + "/" + nr;
-    if (aufId !== aufZuletzt){ aufZuletzt = aufId; aufOffen = true; clearTimeout(aufUhr); aufUhr = setTimeout(() => { aufOffen = false; aufgabeZeichnen(); }, 8000); }
+    if (aufId !== aufZuletzt){ aufZuletzt = aufId; aufOffen = true; clearTimeout(aufUhr); aufUhr = setTimeout(aufZuklappen, 8000); }
     const stand = neuAktuell() + "|" + z.epoche + "|" + nr + "|" + z.maxLeute + "|" + (id === "axt" && z.holz >= WERTE.axtKosten[1]) + "|" + (id === "bronzeaxt" && z.bronze >= WERTE.bronzeAxt) + "|" + (id === "bronze" ? Math.floor(z.bronzeGesamt) : "") + "|" + (z.barren || 0) + "|" + (id === "barren" && z.bronze >= WERTE.barrenBronze) + "|" + z.name + "|" + (id === "bronze" ? bronzeGrund() : "") + "|" + (id.startsWith("wachsen") ? wachsGrund() + z.leute : "") + "|" + (id.startsWith("wachsen") || id === "bronze" || id === "eisen" ? nebenTipp() : "")
       + "|" + (id === "eisen" ? Math.floor(z.eisenGesamt || 0) + eisenGrund() : "") + "|" + (id === "eisenaxt" && (z.eisen || 0) >= WERTE.eisenAxt)
       + "|" + (id === "verkaufen" ? Math.floor(z.garn || 0) + "/" + Math.floor(z.frankenGesamt || 0) + "/" + Math.floor(z.baumwolle || 0) : "") + "|" + (id === "spinnerei" || id === "dampf" ? istWinter() : "")
@@ -22534,6 +22673,26 @@ function alteSpielstaendeUebernehmen(){
     k.querySelector("input").addEventListener("change", e => { k.querySelector("button").disabled = !e.target.checked; });
     k.hidden = false;
   }
+  /* Ertrag und Verbrauch pro Minute für Wasser und Nahrung: Die Blase zeigt beides, damit man sieht, wie viel fehlt
+     (Durchspielen 4.12.2026: Lernende bauten blind Felder, weil nur «Keine Nahrung» dastand). */
+  function raten(art){
+    const z = Z(), p = personal();
+    let plus = 0;
+    for (const i of p.besetzt){ const e = ertrag(i); if (e && e.art === art && geb(i) !== "steg") plus += e.n; }
+    let minus = essenProS(art);
+    if (art === "nahrung" && [...p.besetzt].some(i => geb(i) === "handel")) minus += WERTE.handelNahrung / handelS() * [...p.besetzt].filter(i => geb(i) === "handel").length;
+    const proMin = n => Math.round(n * 60);
+    // Wie viel bringt ein weiteres Gebäude? Brunnen ohne Bach, Feld im Sommer
+    const g = art === "wasser" ? "brunnen" : bauListe().includes("feld") ? "feld" : "jaeger";
+    const eins = g === "brunnen" ? WERTE.brunnen * mal("eimer") : g === "feld" ? WERTE.feld * mal("pflug") * mal("schar") * (hat("muehle") ? 1.25 : 1) : WERTE.jaeger;
+    const fehlt = Math.max(0, minus - plus), n = fehlt > 0 ? Math.ceil(fehlt / eins) : 0;
+    return {plus:proMin(plus), minus:proMin(minus), n, geb:g};
+  }
+  function ratenZeile(art){
+    const r = raten(art);
+    const zeile = `${t("eng.raten-plus")} ${gewinn({[art]:r.plus}, "/min")} ${t("eng.raten-minus")} ${verbrauch({[art]:r.minus})}`;
+    return `<p class="sd-raten">${zeile}${r.n ? " " + t(r.n === 1 ? "eng.raten-fehlt-1" : "eng.raten-fehlt", {n:r.n, geb:t("geb." + r.geb + (r.n === 1 ? "" : "-mehrzahl"))}) : ""}</p>`;
+  }
   function blaseZeigen(k, x){
     const z = Z(), b = ebene.querySelector(".sd-blase"), werte = {n:Math.floor(z.holz), platz:holzPlatz(), schutz:vorratSchutz(),
       s:Math.ceil(istWinter() ? WERTE.sommerS + WERTE.winterS - imJahr() : WERTE.sommerS - imJahr()), holz:verbrauch({holz:Math.max(1, Math.round(feuerProS() * 60))}), dorf:dorf(), zeit:epocheText().split(" · ")[0]};
@@ -22543,7 +22702,8 @@ function alteSpielstaendeUebernehmen(){
     b.innerHTML = `<button type="button" class="sd-zu" data-sd-tun="blase-zu" aria-label="${t("schliessen")}">×</button>
       <div class="sd-blase-zeile"><p><b>${t("eng." + art + ".titel", werte)}</b> ${t("eng." + art + ".info", werte)}${!knopf && x?.stufe ? " " + t("eng.bald") : ""}</p>`
       // Knopf rechts neben dem Text (kurz: Gebäude + Kosten), keine eigene Zeile
-      + (knopf ? `<button type="button" class="sd-knopf" data-sd-tun="${knopf.tun}" data-wert="${knopf.wert || ""}">${knopf.text}</button>` : "") + `</div>`;
+      + (knopf ? `<button type="button" class="sd-knopf" data-sd-tun="${knopf.tun}" data-wert="${knopf.wert || ""}">${knopf.text}</button>` : "") + `</div>`
+      + (/wasser/.test(art) ? ratenZeile("wasser") : /nahrung/.test(art) ? ratenZeile("nahrung") : "");
     // Pfeil zeigt auf den Zähler, zu dem die Blase gehört
     b.hidden = false;
     // Pfeil zeigt auf den Zähler, wenn der über (bzw. bei «unten» unter) der Blase liegt; sonst kein Pfeil
@@ -23014,9 +23174,8 @@ function alteSpielstaendeUebernehmen(){
       if (g === "raeucher") z.holz = Math.max(0, z.holz - WERTE.raeucherHolz * dt);
     }
     // Verbrauch
-    const v = stufe().verbrauch;
-    z.wasser = Math.max(0, Math.min(WERTE.max, z.wasser - WERTE.verbrauch.wasser * v * z.leute * dt));
-    z.nahrung = Math.max(0, Math.min(WERTE.max, z.nahrung - WERTE.verbrauch.nahrung * v * z.leute * dt));
+    z.wasser = Math.max(0, Math.min(WERTE.max, z.wasser - essenProS("wasser") * dt));
+    z.nahrung = Math.max(0, Math.min(WERTE.max, z.nahrung - essenProS("nahrung") * dt));
     z.holz = Math.max(0, z.holz - feuerProS() * dt);
     // Vorräte: was über dem sicheren Lager liegt, verdirbt langsam (im Winter langsamer)
     const ueber = z.nahrung - vorratSchutz();
@@ -23799,7 +23958,7 @@ function alteSpielstaendeUebernehmen(){
     .sd-blase::before{content:"";position:absolute;top:-7px;left:var(--pfeil,24px);width:14px;height:14px;background:#fffaf0;transform:rotate(45deg);border-radius:2px}
     .sd-blase.unten{top:auto;bottom:52px}
     .sd-blase.ohne-pfeil::before{display:none}
-    .sd-quer .sd-blase{position:relative;left:auto;right:auto;top:auto;bottom:auto;margin:8px 0 0}
+    .sd-quer .sd-blase{position:relative;left:auto;right:auto;top:auto;bottom:auto;margin:8px 0 0;flex:none;height:auto;align-self:stretch}
     .sd-quer .sd-blase::before{display:none}
     /* Quer: links ist Platz nach unten – Bauliste umbrechen statt seitlich scrollen, alle Karten sichtbar */
     .sd-quer .sd-bauen,.sd-quer .sd-bauen.viele{flex-wrap:wrap;overflow:visible;scroll-snap-type:none}
@@ -23807,6 +23966,7 @@ function alteSpielstaendeUebernehmen(){
     .sd-blase.unten::before{top:auto;bottom:-7px}
     .sd-blase[hidden]{display:none}
     .sd-blase-zeile{display:flex;align-items:center;gap:10px}
+    .sd-blase p.sd-raten{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:6px;font-weight:600;font-size:calc(12.5px*var(--fs,1)*var(--sk,1))}
     .sd-blase p{flex:1;min-width:0;margin:0;font-weight:700;line-height:1.3;font-size:calc(13.5px*var(--fs,1)*var(--sk,1))}
     .sd-blase .sd-zu{position:absolute;top:4px;right:4px;width:28px;height:28px;font-size:18px}
     .sd-blase .sd-knopf{flex:none;margin:0;min-height:36px;padding:4px 10px 4px 12px;white-space:nowrap;font-size:calc(13.5px*var(--fs,1)*var(--sk,1))}

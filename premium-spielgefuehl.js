@@ -56,6 +56,7 @@
     .toast .mb-trend{font-size:.95em;margin-left:2px}
     .toast .mb-zeile{display:block;font-weight:700;margin-top:2px}
     .toast .mb-klein{display:block;font-weight:600;opacity:.75;font-size:.92em;margin-top:1px}
+    .toast .mb-grund{opacity:1;font-weight:800;color:#ffd7a8}
     .toast .mb-zahl{white-space:nowrap}
   `;
   document.head.appendChild(style);
@@ -195,7 +196,17 @@
     return textVon("premiumspielge.monat-laufendes-geschaeft", {p1:(monat), p2:(laufend >= 0 ? "mb-plus" : "mb-minus"), p3:(betrag(laufend))})
       + (trend ? ` <span class="mb-trend ${besser ? "mb-plus" : "mb-minus"}" title="${trendTitel}">${trend}</span>` : "") + `</span>`
       + textVon("premiumspielge.einnahmen-loehne-und-betrieb", {p1:(betrag(ein)), p2:(betrag(-(lohn + betrieb)))})
-      + (investiert >= 1 ? textVon("premiumspielge.dazu-investiert", {p1:(chf(Math.round(investiert)))}) : "");
+      + (investiert >= 1 ? textVon("premiumspielge.dazu-investiert", {p1:(chf(Math.round(investiert)))}) : "")
+      + monatsGrund(laufend);
+  }
+  /* Monat im Minus: Grund dazuschreiben und die Engpass-Blase öffnen (Durchspielen 4.12.2026: Kasse sank
+     monatelang, ohne dass ein Grund dastand) */
+  function monatsGrund(laufend){
+    if (laufend >= 0) return "";
+    const eng = window.__erzweltEngpass?.engpass?.();
+    if (!eng) return "";
+    setTimeout(() => window.__erzweltEngpassMarken?.zeigen?.("eng", true), 0);
+    return textVon("premiumspielge.monat-grund", {titel:eng.titel});
   }
   /* Meldungstext vor dem Anzeigen (Reihenfolge: module/meldungen.js) */
   const meldungenTeile = (window.__erzweltMeldungenTeile ||= {});

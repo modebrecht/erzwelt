@@ -87,7 +87,7 @@
   /* Ausrichten erst beim ersten Blick auf die Weltkarte (Firma), nicht beim Start.
      Wer vorher Positionen braucht (Tests, Karte), ruft ausrichten() direkt auf. */
   // Gespeichertes Ergebnis? Prüfsumme über Orte, Länderformen und Regeln dieses Skripts
-  const pruefsumme = (() => { let h = 2166136261; const text = JSON.stringify([ids, ids.map(id => ziel[id].map(v => v.toFixed(2))), land, KARTENINFO_DATEN.laender.length, ABSTAND, RAND_OBEN, MAXWEG, 1]);
+  const pruefsumme = (() => { let h = 2166136261; const text = JSON.stringify([ids, ids.map(id => ziel[id].map(v => v.toFixed(2))), land, KARTENINFO_DATEN.laender.length, ABSTAND, RAND_OBEN, MAXWEG, 2]);
     for (let k = 0; k < text.length; k++) h = Math.imul(h ^ text.charCodeAt(k), 16777619); return (h >>> 0).toString(36); })();
   let ausgerichtet = false;
   /* Vorberechnet (pins-positionen.js, erzeugt mit «node scripts/pins-berechnen.mjs»): gleiche Prüfsumme → keine
@@ -141,6 +141,31 @@
           if (d < bestD){ bestD = d; best = [x, y]; }
         }
         if (best){ p[0] = best[0]; p[1] = best[1]; }
+      }
+      // Zum Schluss genau prüfen: Ein Kantenpixel konnte einen Pin in den Spalt zwischen zwei
+      // Ländern legen (Katanga zwischen DR Kongo und Sambia, je nach Grafik einmal «an Land», einmal nicht)
+      // (Seen wie der Mweru-See). Sicher ist ein Punkt, wenn Form und Länderbild beide «eigenes Land» sagen.
+      // Mit Rand: Die gespeicherten Positionen sind auf 0,01 gerundet, das darf den Punkt nicht über die Kante schieben.
+      // Harte Regel wie oben: an Land (nicht unbedingt im eigenen Land). Form und Länderbild müssen es beide sagen.
+      const anLandGenau = (x, y) => aufLand(x, y) && [...formen.keys()].some(n => genau(n, x, y));
+      const sicher = (name, x, y) => [[0, 0], [.6, 0], [-.6, 0], [0, .6], [0, -.6]].every(([dx, dy]) => anLandGenau(x+dx, y+dy));
+      const r2 = v => Math.round(v * 100) / 100;   // so steht es in pins-positionen.js
+      for (const id of ids){
+        const p = POS[id], z = ziel[id], name = land[id];
+        p[0] = r2(p[0]); p[1] = r2(p[1]);
+        if (!name || sicher(name, p[0], p[1]) || !sicher(name, z[0], z[1])) continue;
+        // nächster sicherer Punkt, der anderen Pins nicht zu nahe kommt; sonst auf der Linie zum echten Ort
+        let best = null;
+        for (let r = .5; r <= 40 && !best; r += .5) for (const [cx, cy] of RICHTUNGEN){
+          const x = r2(p[0] + cx*r), y = r2(p[1] + cy*r);
+          if (y < RAND_OBEN || Math.hypot(x-z[0], y-z[1]) > MAXWEG*1.5 || naechster(id, x, y) < ABSTAND*0.68 || !sicher(name, x, y)) continue;
+          best = [x, y]; break;
+        }
+        if (!best) for (let s = .1; s <= 1.001 && !best; s += .1){
+          const x = r2(p[0] + (z[0]-p[0])*s), y = r2(p[1] + (z[1]-p[1])*s);
+          if (sicher(name, x, y)) best = [x, y];
+        }
+        if (best){ p[0] = r2(best[0]); p[1] = r2(best[1]); }
       }
       if (!neuRechnen) try {
         for (let k = localStorage.length - 1; k >= 0; k--){ const key = localStorage.key(k); if (key?.startsWith("erzwelt-pins-") && key !== SPEICHER) localStorage.removeItem(key); }

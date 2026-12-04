@@ -352,6 +352,7 @@ body[data-anim="1"] .ausbaureihe i.naechst,body[data-anim="2"] .ausbaureihe i.na
   padding:8px 0;border-bottom:1px solid var(--linie);font-size:var(--f1)}
 .zeile:last-child{border:none}
 .zeile b{font-variant-numeric:tabular-nums;font-family:"Baloo 2",sans-serif;font-size:var(--f2);white-space:nowrap}
+.zeile b.zu-wenig,td.n.zu-wenig{color:var(--alarm,#c0352b);font-weight:800}
 #team-einsaetze .n{text-align:right}
 #team-einsaetze td:last-child{white-space:nowrap}
 #team-einsaetze .team-ausgaben-summe{margin-top:8px;border-top:2px solid var(--linie)}
@@ -1658,6 +1659,15 @@ function anstellbar(){
 function verkaufsKraft(){
   return Math.floor((S.verkaeufer || 0) * STUECK_PRO_VERKAEUFER * perkMult("verkaufskraft"));
 }
+/* Wie viel stellen die Fabriken pro Tag her (gestern, sonst nach Besetzung)? p: nur dieses Produkt */
+function fabrikProduktion(p){
+  let n = 0;
+  for (const f of S.fabriken || []){
+    if (f.restbau > 0 || f.arbeiter <= 0 || (p && f.produkt !== p)) continue;
+    n += f.heute ?? Math.floor(f.arbeiter * PRODUKT[f.produkt].proArbeiter * perkMult("fabrik"));
+  }
+  return n;
+}
 /* Wie viel liegt insgesamt fertig im Lager? */
 function warenLager(){
   return Object.keys(PRODUKT).reduce((a,p) => a + (S.ware[p] || 0), 0);
@@ -1754,9 +1764,11 @@ function tagVor(){
   const fabrikBonus=perkMult("fabrik");
   for(const f of S.fabriken){
     if(f.restbau>0){f.restbau--;if(f.restbau===0)notiz(textVon("ort.fabrik-startet", {produkt:PRODUKT[f.produkt].name, ort:LAND[f.land].fabrik || LAND[f.land].name}),"gut");continue;}
-    if(f.arbeiter===0)continue;
-    const def=PRODUKT[f.produkt];let stueck=Math.floor(f.arbeiter*def.proArbeiter*fabrikBonus);
-    for(const k in def.rezept)stueck=Math.min(stueck,Math.floor((S.mat[k]||0)/def.rezept[k]));
+    if(f.arbeiter===0){f.heute=0;f.knapp=null;continue;}
+    // f.heute: heute hergestellt; f.knapp: Material, das die Fabrik heute gebremst hat (engpass.js, Markt)
+    const def=PRODUKT[f.produkt],kap=Math.floor(f.arbeiter*def.proArbeiter*fabrikBonus);let stueck=kap,knapp=null;
+    for(const k in def.rezept){const n=Math.floor((S.mat[k]||0)/def.rezept[k]);if(n<stueck){stueck=n;knapp=k;}}
+    f.heute=Math.max(0,stueck);f.knapp=stueck<kap?knapp:null;
     if(stueck<=0)continue;for(const k in def.rezept)S.mat[k]-=stueck*def.rezept[k];S.ware[f.produkt]=(S.ware[f.produkt]||0)+stueck;
     produktBuchen(f.produkt,stueck);
   }
@@ -3860,6 +3872,8 @@ const MELDUNG_LANG_MS = 10700;
 const MELDUNG_EINFACH_PLUS_MS = 2000;
 const meldungBasis = lang => (lang ? MELDUNG_LANG_MS : MELDUNG_KURZ_MS) + (typeof S !== "undefined" && S?.schwierigkeit === "einfach" ? MELDUNG_EINFACH_PLUS_MS : 0);
 const MELDUNG_AUSBLENDEN_MS = 760;
+const MELDUNG_STAU = 2;          // höchstens so viele Meldungen warten
+const MELDUNG_MAX_ALTER = 10;    // Spieltage; ältere stehen nur im Verlauf
 const gezeigt = new Set();
 let toastSpiel = null;
 let toastUhr = null;
@@ -3905,7 +3919,13 @@ function toastsErneuern(){
   }
   const root = $("#toasts");
   if (root.firstElementChild || document.body.classList.contains("fensterauf")) return;
-  const e = S.log.findLast(e => !gezeigt.has(meldungsschluessel(e)));
+  /* Stau abbauen: Bei 4× kommen mehr Meldungen, als man lesen kann (Durchspielen 4.12.2026: «Kabelfabrik gebaut» erschien
+     200 Tage zu spät). Gezeigt werden nur die zwei neuesten, und nur, wenn sie höchstens 10 Spieltage alt sind;
+     der Rest steht im Verlauf. Ein Alarm geht vor. */
+  const offen = S.log.filter(e => !gezeigt.has(meldungsschluessel(e)));   // neueste zuerst
+  offen.forEach((e, i) => { if (i >= MELDUNG_STAU || S.tag - e.tag > MELDUNG_MAX_ALTER) gezeigt.add(meldungsschluessel(e)); });
+  const frisch = offen.slice(0, MELDUNG_STAU).filter(e => S.tag - e.tag <= MELDUNG_MAX_ALTER);
+  const e = frisch.find(e => e.art === "alarm") || frisch.at(-1);
   if (!e) return;
   gezeigt.add(meldungsschluessel(e));
   const toast = document.createElement("div");
@@ -4157,7 +4177,7 @@ function blattFab(land, teile = {}){
     for (const k in def.rezept) stueck = Math.min(stueck, Math.floor((S.mat[k]||0)/def.rezept[k]));
     const fehlt = Object.keys(def.rezept).filter(k => (S.mat[k]||0) < def.rezept[k]);
     return textVon("kern.verkauf-nachfrage-tag-vereinfachtes", {p1:(def.name), p2:(chf(warenPreis(f.produkt))), p3:(Math.round(nachfrage(f.produkt))), p4:(szeneFabrik(f, def)), p5:(Object.keys(def.rezept).map(k =>
-        `<span class="${fehlt.includes(k)?"fehlt":""}" style="background:${MATERIAL[k].farbe}">${MATERIAL[k].sym} ${def.rezept[k]}</span>`).join("")), crew:(besetzung("fcrew", {i}, f.arbeiter, fabPlaetze(f))), p6:(i), p7:(f.arbeiter<=0?"disabled":""), p8:(i), p9:(f.arbeiter<=0?"disabled":""), p10:(f.arbeiter), p11:(fabPlaetze(f)), p12:(i), p13:((freieArbeiter()<=0||f.arbeiter>=fabPlaetze(f))?"disabled":""), p14:(i), p15:((freieArbeiter()<=0||f.arbeiter>=fabPlaetze(f))?"disabled":""), p16:(stueck), p17:(S.ware[f.produkt]||0), p18:((tutorialLaeuft() ? "" : fabAusbauZeile(f, i)) + (fehlt.length ? textVon("kern.es-fehlt-zukaufen-geht", {p1:(fehlt.map(k=>MATERIAL[k].name).join(", ")), p2:(((e) => e && e.fab === land ? e.text : textVon("sekbklarheit.sichere-dafuer-eine-eigene"))(window.__erzweltEngpass?.engpass?.()))}) : ""))});
+        `<span class="${fehlt.includes(k)?"fehlt":""}" style="background:${MATERIAL[k].farbe}">${MATERIAL[k].sym} ${def.rezept[k]}</span>`).join("")), crew:(besetzung("fcrew", {i}, f.arbeiter, fabPlaetze(f))), p6:(i), p7:(f.arbeiter<=0?"disabled":""), p8:(i), p9:(f.arbeiter<=0?"disabled":""), p10:(f.arbeiter), p11:(fabPlaetze(f)), p12:(i), p13:((freieArbeiter()<=0||f.arbeiter>=fabPlaetze(f))?"disabled":""), p14:(i), p15:((freieArbeiter()<=0||f.arbeiter>=fabPlaetze(f))?"disabled":""), p16:(stueck), zuwenig:(stueck < Math.round(nachfrage(f.produkt)) * 0.85 ? "zu-wenig" : ""), gekauft:(Math.round(nachfrage(f.produkt))), p17:(S.ware[f.produkt]||0), p18:((tutorialLaeuft() ? "" : fabAusbauZeile(f, i)) + (fehlt.length ? textVon("kern.es-fehlt-zukaufen-geht", {p1:(fehlt.map(k=>MATERIAL[k].name).join(", ")), p2:(((e) => e && e.fab === land ? e.text : textVon("sekbklarheit.sichere-dafuer-eine-eigene"))(window.__erzweltEngpass?.engpass?.()))}) : ""))});
   }).join("");
 
   const zu = gesperrt("fab") || !!teile.sperre;

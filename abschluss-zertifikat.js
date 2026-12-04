@@ -25,6 +25,7 @@
       produkte, hergestellt:total("hergestellt"), verkauft:total("verkauft"), erloes:total("erloes"), lager:total("lager"),
       startkapital:STARTKAPITAL, einnahmen:S.eingenommen, ausgaben:S.ausgegeben,
       bilanz:gesamtGewinn(), kasse:S.kasse, etappengewinn:etappenGewinn(),
+      einfach:ohneInvestitionen(), investiert:investitionswert(),
       weitereKasse:S.kasse - (STARTKAPITAL + gesamtGewinn()),
       ruf:Math.round(S.ruf), minen:minen.length,
       rohstoffe:new Set(Object.keys(S.minen).map(id => MINEN.find(m => m.id === id)?.mat).filter(Boolean)).size,
@@ -35,7 +36,7 @@
       wissen:WISSEN.filter(w => S.wissenGesehen?.[w.id] || S.wissenQuestFlow?.fields?.[w.id]).length,
       wissenTotal:WISSEN.length, verbesserungen:Object.values(S.perks).filter(Boolean).length,
       // Epochen (siedlung.js, nebel.js), Geschichte und Tieralbum
-      siedlung:S.siedlung ? {dorf:S.siedlung.name ? "«" + S.siedlung.name + "»" : "", leute:S.siedlung.maxLeute, gefaellt:S.siedlung.gefaellt, axt:textVon("siedlung.axt." + S.siedlung.axt),
+      siedlung:S.siedlung ? {dorf:S.siedlung.name ? " «" + S.siedlung.name + "»" : "", zeit:textVon((S.siedlung.epoche || 1) > 1 ? "siedlung.zeit-kurz." + Math.min(4, S.siedlung.epoche) : "siedlung.zeit-kurz"), leute:S.siedlung.maxLeute, gefaellt:S.siedlung.gefaellt, axt:textVon("siedlung.axt." + S.siedlung.axt),
         bronze:Math.floor(S.siedlung.bronzeGesamt || 0), eisen:Math.floor(S.siedlung.eisenGesamt || 0), epoche:S.siedlung.epoche,
         fragen:S.siedlung.fragen ? Object.values(S.siedlung.fragen).flat().filter(v => typeof v === "boolean") : [],
         upg:Object.keys(S.siedlung.upg || {}).length, upgGesamt:window.__erzweltSiedlung?.upg?.length || 7, barren:S.siedlung.barrenGesamt || 0} : null,
@@ -96,12 +97,12 @@
       for(const line of wrap(value,width,size)){space(size+5);text(line,margin,y,size,regular,color);y+=size+5;}
     }
     function heading(value,reserve=45){space(reserve);y+=10;text(value,margin,y,11,bold,blue);y+=22;}
-    function row(label,value,highlight=false){
+    function row(label,value,highlight=false,wert=r.bilanz){
       space(22);
       if(highlight)rect(margin,y-2,width,23,pale);
       text(label,margin+7,y+3,9,highlight?bold:regular);
       const v=safe(value), font=highlight?bold:regular;
-      text(v,margin+width-7-font.widthOfTextAtSize(v,9),y+3,9,font,highlight?(r.bilanz<0?red:green):ink);
+      text(v,margin+width-7-font.widthOfTextAtSize(v,9),y+3,9,font,highlight?(wert<0?red:green):ink);
       y+=23;
     }
     newPage();
@@ -149,7 +150,13 @@
     row(textVon("abschlusszerti.startkapital"),money(r.startkapital));
     row(textVon("abschlusszerti.einnahmen-gesamt"),money(r.einnahmen));
     row(textVon("abschlusszerti.ausgaben-gesamt"),money(-r.ausgaben));
-    row(textVon("abschlusszerti.gewinn-verlust-einnahmen-minus"),money(r.bilanz,true),true);
+    // Einfach: Investitionen zählen nicht fürs Ziel. Darum das laufende Geschäft hervorheben, nicht den Verlust durch den Aufbau
+    // (Durchspielen 4.12.2026: rote Zeile −780'960, der Abschluss-Dialog sagte −61'000)
+    row(textVon("abschlusszerti.gewinn-verlust-einnahmen-minus"),money(r.bilanz,true),!r.einfach);
+    if(r.einfach){
+      row(textVon("abschlusszerti.davon-investiert"),money(-r.investiert));
+      row(textVon("abschlusszerti.laufend-gesamt"),money(r.bilanz+r.investiert,true),true,r.bilanz+r.investiert);
+    }
     if(Math.abs(r.weitereKasse)>.005)row(textVon("abschlusszerti.weitere-kassenbewegungen"),money(r.weitereKasse,true));
     row(textVon("abschlusszerti.schlusskasse-inklusive-startkapital"),money(r.kasse));
     if(r.etappe>1)row(textVon("abschlusszerti.gewinn-verlust-nur-etappe", {p1:(r.etappe)}),money(r.etappengewinn,true));

@@ -22,15 +22,20 @@
       const def = PRODUKT[f.produkt];
       const cap = Math.max(1, Math.floor(f.arbeiter * def.proArbeiter * perkMult("fabrik")));
       produktion += cap;
-      let knapp = null, quote = Infinity;
-      for (const k in def.rezept){
-        const q = (S.mat[k]||0) / (def.rezept[k] * cap);
-        if (q < quote){ quote = q; knapp = k; }
+      // Hat ein Material die Fabrik heute gebremst (f.knapp, Tagesrechnung im Kern)? Das zählt auch, wenn jeden
+      // Tag etwas nachkommt (Durchspielen 4.12.2026: Zinn bremste monatelang, das Lager war nie ganz leer).
+      let knapp = f.knapp || null;
+      if (!knapp){
+        let quote = Infinity;
+        for (const k in def.rezept){
+          const q = (S.mat[k]||0) / (def.rezept[k] * cap);
+          if (q < quote){ quote = q; knapp = k; }
+        }
+        if (!knapp || quote >= 1) continue;
+        // Reicht der Rest nach der heutigen Produktion noch für ein weiteres Stück,
+        // hat das Material nicht gebremst – knappes Lager bei abgestimmter Kette ist kein Engpass.
+        if ((S.mat[knapp]||0) >= def.rezept[knapp]) continue;
       }
-      if (!knapp || quote >= 1) continue;
-      // Reicht der Rest nach der heutigen Produktion noch für ein weiteres Stück,
-      // hat das Material nicht gebremst – knappes Lager bei abgestimmter Kette ist kein Engpass.
-      if ((S.mat[knapp]||0) >= def.rezept[knapp]) continue;
       const mat = MATERIAL[knapp];
       const titel = textVon("sekbklarheit.fehlt-fuer", {p1:(mat.name), p2:(def.name)});
       const mineId = materialMine(knapp);
@@ -57,6 +62,24 @@
     if (produktion > 0 && lager > Math.max(40, kraft * 6) && kraft < produktion * 0.9){
       return {titel:textVon("sekbklarheit.dein-lager-wird-voll"),
               text:textVon("sekbklarheit.deine-fabriken-schaffen-etwa", {p1:(produktion), p2:(kraft)}),
+              ziel:{art:"seite", id:"markt"}};
+    }
+    // Fabrik schafft deutlich weniger, als gekauft wird, und hat noch freie Plätze (nach dem Tutorial: 5 von 12)
+    for (const f of S.fabriken || []){
+      if (f.restbau > 0 || f.arbeiter <= 0 || f.knapp) continue;
+      const def = PRODUKT[f.produkt], cap = Math.floor(f.arbeiter * def.proArbeiter * perkMult("fabrik"));
+      const gekauft = Math.round(nachfrage(f.produkt)), plaetze = fabPlaetze(f);
+      if (f.arbeiter >= plaetze || cap >= gekauft * 0.85) continue;
+      const ort = LAND[f.land].fabrik || LAND[f.land].name;
+      return {titel:textVon("engpass.fabrik-zu-klein", {produkt:def.name}),
+              text:textVon("engpass.fabrik-zu-klein-text", {ort, n:cap, gekauft, a:f.arbeiter, p:plaetze}),
+              ziel:{art:"fab", id:f.land}, fab:f.land};
+    }
+    // Verkaufsteam viel grösser als die Produktion: Lohn ohne Ware (Durchspielen: 40 statt 8 Leute im Verkauf)
+    const zuViel = Math.floor((kraft - Math.max(produktion, lager > 0 ? produktion + 5 : 0)) / STUECK_PRO_VERKAEUFER);
+    if (produktion > 0 && zuViel >= 3){
+      return {titel:textVon("engpass.verkauf-zu-gross"),
+              text:textVon("engpass.verkauf-zu-gross-text", {kraft, n:produktion, weg:zuViel, lohn:chf(zuViel * VERKAUF_LOHN)}),
               ziel:{art:"seite", id:"markt"}};
     }
     return null;

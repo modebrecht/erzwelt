@@ -59,7 +59,7 @@ try {
   await page.evaluate(() => {
     window.__erzweltTutorialEnhance.feedbackZuruecksetzen();
     S.tutorial = TUTORIAL.length - 1;
-    S.verkaeufer = 4;
+    S.verkaeufer = 8;
     tutorialPruefen();
   });
   assert.match(await feedback.innerText(), /Tutorial abgeschlossen/);

@@ -3,7 +3,9 @@
 const kabelQuerschnitt = (() => {
   const [CU, AL, SN] = START_MATERIALIEN;
   const ort = k => {
-    const d = MINEN.filter(x => x.mat === k).sort((a, b) => a.erschliessung - b.erschliessung)[0];
+    // Zuerst die eigene Rohstoffquelle, sonst die günstigste (Durchspielen 4.12.2026: Zinn kam aus Bisie, hier stand Bangka)
+    const alle = MINEN.filter(x => x.mat === k), eigen = alle.filter(x => typeof S !== "undefined" && S?.minen?.[x.id]);
+    const d = (eigen.length ? eigen : alle).sort((a, b) => a.erschliessung - b.erschliessung)[0];
     return d ? `${d.ort}, ${LAND[d.land].name}` : "";
   };
   // lage: {left|right: %, top: %}; «rechts» = Symbol rechts, Text rechtsbündig

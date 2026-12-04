@@ -25,7 +25,7 @@
    - Spielstände aus älteren Fassungen werden übernommen (S.einfuehrung).
    ============================================================ */
 (function(){
-  const VERSION = 3;                         // Marke im Spielstand: S.einfuehrung
+  const VERSION = 4;                         // Marke im Spielstand: S.einfuehrung (4: Schritt «Fabrik voll besetzen»)
   const ALTE_LAENGE = 11;
 
   /* ---------- Orte ---------- */
@@ -65,18 +65,24 @@
 
   /* ---------- Bedarf: so viele Leute braucht die Einführung ---------- */
   /* Abgestimmt (Simulation ohne Ereignisse, 120 Tage): Fabrik 5 → 16 Kabel pro Tag,
-     dafür Kupfer 15, Aluminium 5, Zinn 10; Verkauf 4 → 20 pro Tag. Kein Engpass,
-     Lager bleibt leer, rund CHF 41'000 laufender Gewinn pro Monat (Einfach). */
-  const BEDARF = {quelle: k => [15, 5, 10][START_MATERIALIEN.indexOf(k)] ?? 5, raff: 5, fab: 5, verkauf: 4};
+     dafür Kupfer 15, Aluminium 5, Zinn 10. Danach «Fabrik voll besetzen» (12 → 38 pro Tag, so viel wird gekauft)
+     und Verkauf 8 → 40 pro Tag. Mit der vollen Fabrik reicht das Zinn nicht mehr: Die Engpass-Marke an Bisie zeigt
+     es, das ist der erste eigene Schritt nach der Einführung (4.12.2026). */
+  const BEDARF = {quelle: k => [15, 5, 10][START_MATERIALIEN.indexOf(k)] ?? 5, raff: 5, fab: 5, verkauf: 8};
   function bedarfListe(){
     const fi = fabIndex();
     return [
       ...START_MATERIALIEN.map(k => { const id = materialMine(k); return {name: MAT_NAME(k), soll: BEDARF.quelle(k), ist: id ? S.minen[id].arbeiter : 0}; }),
       {name:textVon("einfuehrung.raffinerie"), soll: BEDARF.raff, ist: Object.values(S.raff)[0]?.arbeiter || 0},
-      {name:textVon("sekbklarheit.fabrik"), soll: BEDARF.fab, ist: fi >= 0 ? S.fabriken[fi].arbeiter : 0},
+      {name:textVon("sekbklarheit.fabrik"), soll: fabSoll(), ist: fi >= 0 ? S.fabriken[fi].arbeiter : 0},
       {name:textVon("tutorialenhanc.verkauf"), soll: BEDARF.verkauf, ist: S.verkaeufer || 0}
     ];
   }
+  // Ab dem Schritt «Fabrik voll besetzen» darf die Fabrik alle Plätze füllen
+  const fabSoll = () => {
+    const ab = TUTORIAL.findIndex(t => t.id === "fab-voll"), f = S.fabriken[fabIndex()];
+    return ab >= 0 && S.tutorial >= ab && f ? fabPlaetze(f) : BEDARF.fab;
+  };
   const offenerBedarf = () => bedarfListe().reduce((a, b) => a + Math.max(0, b.soll - b.ist), 0);
 
   /* Höchstzahl pro Station während der Einführung */
@@ -87,7 +93,7 @@
       return k ? BEDARF.quelle(k) : 0;
     }
     if (tun === "rcrew") return BEDARF.raff;
-    if (tun === "fcrew") return BEDARF.fab;
+    if (tun === "fcrew") return fabSoll();
     if (tun === "vcrew") return BEDARF.verkauf;
     return null;
   }
@@ -182,6 +188,19 @@
       zusammenhang:textVon("einfuehrung.produkt-verkauf-geld"),
       ziel: () => "dock:markt",
       fertig: () => S.verkauftSelber },
+    // Nach dem ersten Verkauf: Fabrik ganz besetzen, damit die Produktion zur Nachfrage passt
+    // (Durchspielen 4.12.2026: mit 5 Leuten blieb die Fabrik bei 16 von 39 Stück, das Ziel war so nicht zu schaffen)
+    { id:"fab-voll", ikon:"zahnrad", titel:textVon("einfuehrung.fabrik-voll"),
+      get text(){
+        const f = S.fabriken[fabIndex()], p = f ? fabPlaetze(f) : 12, def = PRODUKT[START_PRODUKT];
+        const ort = fett(ortName("fab", fabLand()));
+        return besetzen("fab", fabLand(), p, textVon("einfuehrung.fabrik-voll-text", {ort, a:f ? f.arbeiter : 5, n:f ? Math.floor(f.arbeiter * def.proArbeiter * perkMult("fabrik")) : 0,
+          gekauft:Math.round(nachfrage(START_PRODUKT)), p, voll:Math.floor(p * def.proArbeiter * perkMult("fabrik"))})).text;
+      },
+      zusammenhang:textVon("einfuehrung.fabrik-voll-zusammenhang"),
+      ziel: () => { const f = S.fabriken[fabIndex()]; return besetzen("fab", fabLand(), f ? fabPlaetze(f) : 12, "").ziel; },
+      crew: () => { const f = S.fabriken[fabIndex()]; return f ? {tun:"fcrew", ref: fabIndex(), n: fabPlaetze(f)} : null; },
+      fertig: () => S.fabriken.some(f => f.restbau === 0 && f.arbeiter >= fabPlaetze(f)) },
     { id:"verkaeufer", ikon:"muenze", titel:textVon("einfuehrung.verkaufsteam-einsetzen"),
       get text(){
         return textVon("einfuehrung.im-markt-beim-verkaufsteam", {p1:(BEDARF.verkauf), p2:(STUECK_PRO_VERKAEUFER)});
@@ -202,7 +221,7 @@
   regeln.neuerZustand = z => { z.arbeiterGesamt = 0; z.startTeam = 0; };
 
   /* ---------- Spielstände übernehmen ---------- */
-  const LAENGE_FRUEHER = {undefined: ALTE_LAENGE, 2: 13};
+  const LAENGE_FRUEHER = {undefined: ALTE_LAENGE, 2: 13, 3: 12};
   function migrieren(){
     if (!S || S.einfuehrung === VERSION) return;
     S.startTeam ??= 10;                                   // ältere Spielstände starteten mit zehn Personen
