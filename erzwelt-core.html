@@ -893,6 +893,7 @@ const START_MATERIALIEN = Object.keys(PRODUKT[START_PRODUKT].rezept);
 
 /* Verkauf: Fertige Produkte müssen verkauft werden. Entweder du verkaufst
    selber (ein Knopf im Markt) oder du stellst Verkäuferinnen an. */
+const MAT_LAGER_VOLL = 1500;      // Material ab dieser Menge: Raffinerie verarbeitet den Rohstoff nicht weiter
 const VERKAUF_LOHN = 1400;          // CHF pro Verkäufer und Monat
 const STUECK_PRO_VERKAEUFER = 5;    // Stück pro Verkäufer und Tag
 const VERKAUF_PLAETZE = 40;
@@ -1755,7 +1756,9 @@ function tagVor(){
   for(const id in S.raff){
     const r=S.raff[id],def=RAFF_ORTE.find(x=>x.id===id);if(r.arbeiter===0)continue;
     const kap=def.kapazitaet*ausbauFaktor(r.ausbau)*(r.arbeiter/def.plaetze)*hafen;
-    const vorrat=Object.keys(MATERIAL).filter(k=>(S.erz[k]||0)>0.5),total=vorrat.reduce((a,k)=>a+S.erz[k],0);if(total<=0)continue;
+    // Volles Materiallager (MAT_LAGER_VOLL): diesen Rohstoff lässt die Raffinerie liegen und verarbeitet die anderen.
+    // Vorher teilte sie nach Menge auf: ein Berg Kupfererz liess kaum Zinnerz durch (Durchspielen 2, 5.12.2026).
+    const vorrat=Object.keys(MATERIAL).filter(k=>(S.erz[k]||0)>0.5&&(S.mat[k]||0)<MAT_LAGER_VOLL),total=vorrat.reduce((a,k)=>a+S.erz[k],0);if(total<=0)continue;
     for(const k of vorrat){
       const anteil=S.erz[k]/total,tempo=(def.spezial||[]).includes(k)?1.25:1,nimm=Math.min(S.erz[k],kap*anteil*tempo);
       S.erz[k]-=nimm;S.mat[k]=(S.mat[k]||0)+nimm*MATERIAL[k].ausbeute*ausbeuteBonus;

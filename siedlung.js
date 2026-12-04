@@ -46,7 +46,7 @@
     // Epoche 2: Mine → Erz, Ofen: Erz + ½ Holz → Kupfer, 9 Kupfer + 1 Zinn → 10 Bronze, Händler: 2 Nahrung → 1 Zinn alle 6 s
     // Jäger: bis .55 Nahrung/s bei 6+ Waldfeldern im Umkreis 2; Wild alle ~35 s, 12 s sichtbar, +8 Nahrung
     jaeger:.55, jaegerWald:6, wildS:35, wildDa:25, wildNahrung:8,
-    mine:.2, ofen:.5, ofenHolz:.5, handelS:6, handelNahrung:2, handelReserve:15, zinnSpaet:10, bronzeAxt:30, bronzeZiel:30,
+    mine:.2, ofen:.5, ofenHolz:.5, handelS:6, handelNahrung:2, handelReserve:15, zinnSpaet:10, bronzeSpaet:50, bronzeAxt:30, bronzeZiel:30,
     // Jahreszeiten (ab der ersten Hütte): 90 s Sommer, 30 s Winter; im Winter braucht das Feuer mehr Holz, das Feld gibt nichts
     sommerS:90, winterS:30, winterWarnS:10,
     // Im Winter heizt jede Hütte halb so viel wie das Feuer (Matty: Einfach nicht überfordern);
@@ -634,8 +634,11 @@
     if (id === "axt") return {felder:z.holz < WERTE.axtKosten[1] ? wald() : [], bau:[]};
     if (id === "verbessern"){ const g = verbessernGeb(), u = UPG.find(x => x.id === (g === "jaeger" ? "bogen" : "eimer"));
       return {felder:z.holz < u.kosten.holz ? wald() : auswahl >= 0 && geb(auswahl) === g ? [] : nahe(i => geb(i) === g, 1), bau:[]}; }
-    const bau = ZIEL_BAU[id];
-    if (!bau) return leer;
+    // Dorf wachsen lassen: Zeiger auf das, was fehlt (Durchspielen 2, 4.12.2026: «Fehlt: Platz», aber kein Zeiger)
+    const wg = id && id.startsWith("wachsen") ? wachsGrund() : "";
+    const bau = wg === "grund-platz" ? ["huette"] : wg === "grund-wasser" ? ["brunnen"] : wg === "grund-nahrung" ? nahrungBau() : ZIEL_BAU[id];
+    if (wg === "grund-holz") return {felder:wald(), bau:[]};
+    if (!bau || !bau.length) return leer;
     if (z.holz < Math.min(...bau.map(g => WERTE.kosten[g]))) return {felder:wald(), bau, holz:true};
     if (auswahl >= 0 && baubar(auswahl, err)) return {felder:[], bau};
     const amWald = i => nachbarn(i).some(j => "wd".includes(typ(j)));
@@ -1497,7 +1500,7 @@
       if (g !== "feuer") fuss = `<button type="button" class="sd-abbau${abbauFrage === i ? " frage" : ""}" data-sd-halten="abbauen" title="${t("abbauen-halten")}">${t(abbauFrage === i ? "abbauen-frage" : "abbauen")} ${gewinn({holz:abbauHolz(g)})}</button>`;
       const gName = g === "huette" ? hausBild(g, istPfahlbau(i)) : g;
       html = g === "feuer" ? `<h3>${t(z.epoche >= 4 ? "geb.dorfplatz" : "geb.feuer")} · <button type="button" class="sd-name-knopf" data-sd-tun="name-aendern" aria-label="${t("name-aendern", {dorf:dorf()})}">${dorf()} <span aria-hidden="true">✎</span></button>${z.epoche < 4 ? " " + verbrauch({holz:proMin(istWinter() ? stufe().winter : 1)}) : ""}</h3>${status}`
-        : `<h3>${t("geb." + gName)}${ertragMarke ? " " + ertragMarke : ""}%INFO%</h3><div class="sd-info">${gebInfo(gName, t("geb." + gName + "-info", {nahrung:WERTE.handelNahrung, reserve:WERTE.handelReserve, zinnSpaet:WERTE.zinnSpaet, fisch:Math.round(WERTE.pfahlFisch * 60), fischSteg:Math.round(WERTE.stegFisch * 60), schutz:WERTE.speicherPlus, holzMin:Math.round(WERTE.raeucherHolz * 60 * 10) / 10, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus, holz:proMin(1), winter:proMin(stufe().winter), heizen:proMin(stufe().winter * WERTE.huetteHeizen), platz:hausPlatz()}))}</div>${status}${hatText || fuss ? `<div class="sd-fuss">${hatText}${fuss}</div>` : ""}`;
+        : `<h3>${t("geb." + gName)}${ertragMarke ? " " + ertragMarke : ""}%INFO%</h3><div class="sd-info">${gebInfo(gName, t("geb." + gName + "-info", {nahrung:WERTE.handelNahrung, reserve:WERTE.handelReserve, zinnSpaet:WERTE.zinnSpaet, bronzeSpaet:WERTE.bronzeSpaet, fisch:Math.round(WERTE.pfahlFisch * 60), fischSteg:Math.round(WERTE.stegFisch * 60), schutz:WERTE.speicherPlus, holzMin:Math.round(WERTE.raeucherHolz * 60 * 10) / 10, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus, holz:proMin(1), winter:proMin(stufe().winter), heizen:proMin(stufe().winter * WERTE.huetteHeizen), platz:hausPlatz()}))}</div>${status}${hatText || fuss ? `<div class="sd-fuss">${hatText}${fuss}</div>` : ""}`;
       html = html.replace("%INFO%", infoKnopf ? " " + infoKnopf : "");
       if (stillgelegt(i)) html = `<h3>${t("geb." + g)} · ${t("still-titel")}</h3><p>${t("still-info")}</p><div class="sd-fuss">${fuss}</div>`;
     } else if (i >= 0 && "wd".includes(typ(i))){
@@ -1702,7 +1705,7 @@
     let minus = feuerProS() + anzahl("raeucher") * WERTE.raeucherHolz;
     for (const i of p.besetzt){
       if (geb(i) === "koehler" && (z.kohle || 0) < WERTE.kohleMax && z.holz > WERTE.koehlerReserve) minus += ertrag(i).n * WERTE.koehlerHolz;
-      if (geb(i) === "ofen" && (z.erz || 0) > 0) minus += ertrag(i).n * WERTE.ofenHolz;
+      if (geb(i) === "ofen" && (z.erz || 0) > 0 && !(z.epoche >= 3 && z.bronze >= WERTE.bronzeSpaet)) minus += ertrag(i).n * WERTE.ofenHolz;
     }
     return {plus:Math.round(plus), minus:Math.round(minus * 60)};
   }
@@ -2164,7 +2167,8 @@
         }
       }
       if (g === "mine") z.erz = Math.min(WERTE.max, z.erz + ertrag(i).n * dt);
-      if (g === "ofen"){
+      // Ab der Eisenzeit ruht der Bronze-Ofen, wenn genug Bronze da ist (Durchspielen 2: Bronze 45 → 225, das Holz war weg)
+      if (g === "ofen" && !(z.epoche >= 3 && z.bronze >= WERTE.bronzeSpaet)){
         const menge = Math.min(ertrag(i).n * dt, z.erz, z.holz / WERTE.ofenHolz);
         if (menge > 0){ z.erz -= menge; z.holz -= menge * WERTE.ofenHolz; z.kupfer = Math.min(WERTE.max, z.kupfer + menge); }
         if (z.kupfer >= 9 && z.zinn >= 1){

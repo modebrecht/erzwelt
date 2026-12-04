@@ -49,13 +49,26 @@
       if (m.stillBis > S.tag)
         return {titel, text:textVon("sekbklarheit.steht-gerade-still-oeffne", {p1:(d.ort)}), ziel:{art:"mine", id:mineId}, fab:f.land};
       const raffIds = Object.keys(S.raff || {});
-      if ((S.erz[knapp]||0) > 150 && raffIds.length){
+      // Raffinerie als Engpass auch dann, wenn sich ein anderer Rohstoff vor ihr staut: sie teilt ihre Kapazität nach
+      // Menge auf (Durchspielen 2: 715 Kupfererz verstopften Pori, der Hinweis schickte immer mehr Leute nach Boké)
+      const kapa = raffIds.reduce((a, id) => { const d = RAFF_ORTE.find(x => x.id === id), r = S.raff[id];
+        return a + (d ? d.kapazitaet * ausbauFaktor(r.ausbau) * (r.arbeiter / d.plaetze) * globalWert("hafen") * perkMult("durchsatz") : 0); }, 0);
+      const stau = Object.keys(S.erz || {}).filter(k => (S.mat[k] || 0) < MAT_LAGER_VOLL).reduce((a, k) => a + (+S.erz[k] || 0), 0);
+      if (raffIds.length && ((S.erz[knapp]||0) > 150 || stau > Math.max(150, kapa * 2))){
         const rid = raffIds.find(id => S.raff[id].arbeiter < RAFF_ORTE.find(x => x.id === id).plaetze) || raffIds[0];
         const rd = RAFF_ORTE.find(x => x.id === rid);
-        return {titel, text:textVon("sekbklarheit.es-liegt-viel-rohstoff", {p1:(rd.ort), p2:(S.raff[rid].arbeiter), p3:(rd.plaetze)}), ziel:{art:"raff", id:rid}, fab:f.land};
+        // Voll besetzt: «mehr Personal (13 von 13)» half nicht weiter (Durchspielen 2), dann Ausbau oder zweite Raffinerie
+        const voll = S.raff[rid].arbeiter >= rd.plaetze;
+        return {titel, text:voll ? textVon("engpass.raffinerie-voll", {ort:rd.ort}) : textVon("sekbklarheit.es-liegt-viel-rohstoff", {p1:(rd.ort), p2:(S.raff[rid].arbeiter), p3:(rd.plaetze)}), ziel:{art:"raff", id:rid}, fab:f.land};
       }
-      if (m.arbeiter < d.plaetze)
+      if (m.arbeiter < d.plaetze){
+        // Kasse im Minus: Neu einstellen geht nicht. Dann sagen, wo man Leute wegnehmen kann (Durchspielen 2)
+        if (S.kasse <= 0 && freieArbeiter() <= 0){
+          const geber = Object.keys(S.minen).filter(id => id !== mineId).sort((a, b) => S.minen[b].arbeiter - S.minen[a].arbeiter)[0];
+          if (geber && S.minen[geber].arbeiter > 5) return {titel, text:textVon("engpass.umsetzen", {ort:d.ort, a:m.arbeiter, p:d.plaetze, von:MINEN.find(x => x.id === geber).ort, n:S.minen[geber].arbeiter}), ziel:{art:"mine", id:geber}, fab:f.land, umsetzen:mineId};
+        }
         return {titel, text:textVon("sekbklarheit.setze-in-mehr-personal", {p1:(d.ort), p2:(m.arbeiter), p3:(d.plaetze)}), ziel:{art:"mine", id:mineId}, fab:f.land};
+      }
       return {titel, text:textVon("sekbklarheit.ist-voll-besetzt-baue", {p1:(d.ort), p2:(mat.name)}), ziel:{art:"mine", id:mineId}, fab:f.land};
     }
     const kraft = verkaufsKraft(), lager = warenLager();

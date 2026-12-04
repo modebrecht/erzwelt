@@ -1013,7 +1013,7 @@ const TEXTE_DE = Object.freeze({
   "wissenfeld.modell.perk2": "Personalplanung senkt die Lohnsumme.",
   /* ---------- Wissens-Quests (knowledge-quest-flow.js) ---------- */
   "kq.aufgabe-tutorial": "Schliesse zuerst das Tutorial ab.",
-  "kq.aufgabe-markt": "Verkaufe nach dem Tutorial einmal selbst ein Produkt im Markt.",
+  "kq.aufgabe-markt": "Öffne den Markt und vergleiche: Wie viel stellt deine Fabrik her (Prod.), und wie viel wird gekauft (Nachfr.)?",
   "kq.erfolg-ruf": "Gut verglichen: Der Ruf wirkt auf die Nachfrage. Nachweise zeigen, ob die Herkunft der Rohstoffe belegt ist. Das eine ersetzt das andere nicht.",
   "kq.aufgabe-modell": "Schliesse zuerst die vorherigen Wissens-Quests ab.",
   "kq.praxis-kette": "Schliesse das Tutorial ab und erlebe die ganze Lieferkette.",
@@ -1512,6 +1512,8 @@ const TEXTE_DE = Object.freeze({
   "didacticshould.vorherige-verbesserung-fehlt": "Vorherige Verbesserung fehlt",
   "didacticshould.voraussetzung-noch-nicht-erfuellt": "Voraussetzung noch nicht erfüllt",
   "didacticshould.zu-wenig-geld": "Zu wenig Geld · ",
+  "didacticshould.lager-voll": "{mat}-Lager voll",
+  "didacticshould.lager-voll-text": "Du hast mehr {mat}, als deine Fabriken brauchen. Die Raffinerie lässt das Erz jetzt liegen. Setze in {ort} weniger Leute ein, das spart Lohn.",
   "didacticshould.zweites-produkt": "Wachsen mit einem neuen Produkt",
   "didacticshould.zweites-produkt-text": "Vom {produkt} kaufen die Leute etwa {n} Stück pro Tag, und so viel machst du schon. Mehr Geld bringt ein weiteres Produkt. Vergleiche im Markt unter «Weitere Produkte» Nachfrage und Preis, dann baue eine Fabrik.",
   "didacticshould.verbesserung-finanzieren": "Verbesserung finanzieren · ",
@@ -1720,7 +1722,7 @@ const TEXTE_DE = Object.freeze({
   "knowledgequest.eroeffne-eine-eigene-rohstoffquelle": "Eröffne eine eigene Rohstoffquelle, damit du dort die Lohnstufe ändern kannst.",
   "knowledgequest.du-hast-die-lohnstufe": "Du hast die Lohnstufe verändert. Im Spiel wirkt der Lohn auf die Zufriedenheit.",
   "knowledgequest.markt-selbst-ausprobieren": "Markt selbst ausprobieren",
-  "knowledgequest.du-hast-selbst-verkauft": "Du hast selbst verkauft. So wird aus Ware Geld.",
+  "knowledgequest.du-hast-selbst-verkauft": "Du hast verglichen. Stellt die Fabrik mehr her, als gekauft wird, füllt sich das Lager und der Preis sinkt.",
   "knowledgequest.rohstoffstandorte-vergleichen": "Rohstoffstandorte vergleichen",
   "knowledgequest.oeffne-zwei-verschiedene-rohstoffstandorte": `Tippe auf der Karte zwei verschiedene Rohstoffquellen an und vergleiche sie. {p1}/2 angesehen.`,
   "knowledgequest.du-hast-zwei-rohstoffstandorte": "Du hast zwei Rohstoffstandorte angesehen. Rohstoffe liegen nicht überall am selben Ort.",
@@ -1896,6 +1898,8 @@ const TEXTE_DE = Object.freeze({
   "sekbklarheit.dein-lager-wird-voll": "Dein Lager wird voll",
   "engpass.fabrik-zu-klein": "{produkt}: zu wenig Personal",
   "engpass.fabrik-zu-klein-text": "{ort} stellt {n} Stück pro Tag her. Gekauft werden etwa {gekauft}. Setze mehr Personal ein (jetzt {a} von {p}).",
+  "engpass.umsetzen": "{ort} braucht mehr Personal (jetzt {a} von {p}). Die Kasse ist im Minus, neu einstellen geht nicht. Nimm Leute aus {von} ({n}) weg, dann sind sie frei für {ort}.",
+  "engpass.raffinerie-voll": "Es liegt viel Rohstoff bereit, aber die Raffinerie {ort} ist voll besetzt. Baue sie aus oder baue eine zweite Raffinerie.",
   "engpass.verkauf-zu-gross": "Zu viele Leute im Verkauf",
   "engpass.verkauf-zu-gross-text": "Dein Verkaufsteam schafft {kraft} Stück pro Tag, die Fabriken machen {n}. {weg} Personen weniger sparen {lohn} im Monat.",
   "sekbklarheit.deine-fabriken-schaffen-etwa": `Deine Fabriken schaffen etwa {p1} Stück pro Tag, dein Verkaufsteam verkauft {p2}. Setze im Markt mehr Leute in den Verkauf.`,
@@ -3280,7 +3284,7 @@ const TEXTE_DE = Object.freeze({
   "siedlung.geb.mine": "Mine",
   "siedlung.geb.mine-info": "Holt Kupfererz aus dem Berg. Erz ist Gestein, in dem Metall steckt. Darum muss es danach in den Ofen. Braucht 1 Person.",
   "siedlung.geb.ofen": "Schmelzofen",
-  "siedlung.geb.ofen-info": "Schmilzt Erz mit Holzkohle zu Kupfer. Mit Zinn mischt er Bronze (9 Teile Kupfer, 1 Teil Zinn). Wie heute: Mine (Rohstoff) → Ofen (wie eine Raffinerie) → Metall. Braucht 1 Person.",
+  "siedlung.geb.ofen-info": "Schmilzt Erz mit Holzkohle zu Kupfer. Mit Zinn mischt er Bronze (9 Teile Kupfer, 1 Teil Zinn). Wie heute: Mine (Rohstoff) → Ofen (wie eine Raffinerie) → Metall. Ab der Eisenzeit ruht er, sobald {bronzeSpaet} Bronze da sind. Braucht 1 Person.",
   "siedlung.geb.handel": "Handelsplatz",
   "siedlung.geb.handel-info": "Händler bringen Zinn aus Cornwall, der Bretagne oder Spanien. Für {nahrung} Nahrung gibt es 1 Zinn. Getauscht wird nur, wenn mehr als {reserve} Nahrung da ist. Ab der Eisenzeit hört der Händler bei {zinnSpaet} Zinn auf. Braucht 1 Person.",
   "siedlung.bronze-gegossen": "10 Bronze gegossen: 9 Kupfer + 1 Zinn.",
@@ -4596,6 +4600,7 @@ const START_MATERIALIEN = Object.keys(PRODUKT[START_PRODUKT].rezept);
 
 /* Verkauf: Fertige Produkte müssen verkauft werden. Entweder du verkaufst
    selber (ein Knopf im Markt) oder du stellst Verkäuferinnen an. */
+const MAT_LAGER_VOLL = 1500;      // Material ab dieser Menge: Raffinerie verarbeitet den Rohstoff nicht weiter
 const VERKAUF_LOHN = 1400;          // CHF pro Verkäufer und Monat
 const STUECK_PRO_VERKAEUFER = 5;    // Stück pro Verkäufer und Tag
 const VERKAUF_PLAETZE = 40;
@@ -5458,7 +5463,9 @@ function tagVor(){
   for(const id in S.raff){
     const r=S.raff[id],def=RAFF_ORTE.find(x=>x.id===id);if(r.arbeiter===0)continue;
     const kap=def.kapazitaet*ausbauFaktor(r.ausbau)*(r.arbeiter/def.plaetze)*hafen;
-    const vorrat=Object.keys(MATERIAL).filter(k=>(S.erz[k]||0)>0.5),total=vorrat.reduce((a,k)=>a+S.erz[k],0);if(total<=0)continue;
+    // Volles Materiallager (MAT_LAGER_VOLL): diesen Rohstoff lässt die Raffinerie liegen und verarbeitet die anderen.
+    // Vorher teilte sie nach Menge auf: ein Berg Kupfererz liess kaum Zinnerz durch (Durchspielen 2, 5.12.2026).
+    const vorrat=Object.keys(MATERIAL).filter(k=>(S.erz[k]||0)>0.5&&(S.mat[k]||0)<MAT_LAGER_VOLL),total=vorrat.reduce((a,k)=>a+S.erz[k],0);if(total<=0)continue;
     for(const k of vorrat){
       const anteil=S.erz[k]/total,tempo=(def.spezial||[]).includes(k)?1.25:1,nimm=Math.min(S.erz[k],kap*anteil*tempo);
       S.erz[k]-=nimm;S.mat[k]=(S.mat[k]||0)+nimm*MATERIAL[k].ausbeute*ausbeuteBonus;
@@ -9320,7 +9327,7 @@ function wissenPraxis(segId,stufe){}   // Platzhalter: Fassung in knowledge-ques
   const aktiveRaff=Object.keys(S.raff).filter(id=>S.raff[id].arbeiter>0);
   if(!aktiveRaff.length)return[textVon("didacticshould.die-verarbeitung-steht-still"),textVon("didacticshould.du-hast-eine-raffinerie")];
   const kapa=aktiveRaff.reduce((a,id)=>{const d=RAFF_ORTE.find(x=>x.id===id);return a+d.kapazitaet*ausbauFaktor(S.raff[id].ausbau)*(S.raff[id].arbeiter/d.plaetze);},0);
-  if(Object.values(S.erz).reduce((a,b)=>a+(+b||0),0)>kapa*5)return[textVon("didacticshould.rohstoffbestand-ist-hoch"),textVon("didacticshould.vergleiche-foerderung-und-raffineriedurchsatz")];
+  if(Object.keys(S.erz).filter(k=>(S.mat[k]||0)<MAT_LAGER_VOLL).reduce((a,k)=>a+(+S.erz[k]||0),0)>kapa*5)return[textVon("didacticshould.rohstoffbestand-ist-hoch"),textVon("didacticshould.vergleiche-foerderung-und-raffineriedurchsatz")];
   if(!S.fabriken.length)return[textVon("didacticshould.noch-keine-fabrik-vorhanden"),textVon("didacticshould.welche-produkte-passen-zu")];
   const leer=S.fabriken.find(f=>f.restbau===0&&f.arbeiter===0);
   if(leer)return[textVon("didacticshould.eine-fabrik-steht-still"),textVon("didacticshould.die-anlage-ist-fertig")];
@@ -9337,6 +9344,9 @@ function wissenPraxis(segId,stufe){}   // Platzhalter: Fassung in knowledge-ques
   if(praxisOffen.length)return[textVon("didacticshould.voraussetzung-fuer-eine-verbesserung"),textVon("didacticshould.im-reiter-wissen-findest")];
   const nahe=minen.find(id=>ausbauVerdoppelt(S.minen[id].ausbau||0));
   if(nahe)return[textVon("didacticshould.naechste-ausbaustufe-mit-groesserer"),textVon("didacticshould.vergleiche-kosten-und-wirkung")];
+  // Materiallager voll: die Raffinerie lässt den Rohstoff liegen, die Leute in der Quelle arbeiten umsonst
+  const voll=Object.keys(MATERIAL).find(k=>(S.mat[k]||0)>=MAT_LAGER_VOLL&&(S.erz[k]||0)>MAT_LAGER_VOLL/3&&materialMine(k)&&S.minen[materialMine(k)].arbeiter>5);
+  if(voll){const m=MINEN.find(x=>x.id===materialMine(voll));return[textVon("didacticshould.lager-voll",{mat:MATERIAL[voll].name}),textVon("didacticshould.lager-voll-text",{mat:MATERIAL[voll].name,ort:m.ort})];}
   // Alles läuft und jede Fabrik macht etwa so viel, wie gekauft wird: Wachsen geht nur mit einem weiteren Produkt
   // (Durchspielen 4.12.2026: ab Tag ~550 gab es keine Aufgabe mehr, nur Warten)
   const laufen=S.fabriken.filter(f=>f.restbau===0&&f.arbeiter>0);
@@ -12263,6 +12273,9 @@ function gespeicherteMeldungenMarkieren(eintraege){
     if(t?.dataset.tun==="handverkauf") markieren("markt");
     const s=e.target.closest("[data-seite]");
     if(s?.dataset.seite==="ziel") markieren("ruf");
+    // Markt: Vergleich Produktion/Nachfrage reicht. Selbst verkaufen ging nicht mehr, sobald das Verkaufsteam
+    // jeden Tag alles verkauft (Durchspielen 2, 5.12.2026: Quest 3/6 blieb für immer offen)
+    if(s?.dataset.seite==="markt"&&aktiveQuest()?.id==="markt") markieren("markt");
   });
 
   window.__erzweltKnowledgeQuestFlow={
@@ -13049,13 +13062,26 @@ function gespeicherteMeldungenMarkieren(eintraege){
       if (m.stillBis > S.tag)
         return {titel, text:textVon("sekbklarheit.steht-gerade-still-oeffne", {p1:(d.ort)}), ziel:{art:"mine", id:mineId}, fab:f.land};
       const raffIds = Object.keys(S.raff || {});
-      if ((S.erz[knapp]||0) > 150 && raffIds.length){
+      // Raffinerie als Engpass auch dann, wenn sich ein anderer Rohstoff vor ihr staut: sie teilt ihre Kapazität nach
+      // Menge auf (Durchspielen 2: 715 Kupfererz verstopften Pori, der Hinweis schickte immer mehr Leute nach Boké)
+      const kapa = raffIds.reduce((a, id) => { const d = RAFF_ORTE.find(x => x.id === id), r = S.raff[id];
+        return a + (d ? d.kapazitaet * ausbauFaktor(r.ausbau) * (r.arbeiter / d.plaetze) * globalWert("hafen") * perkMult("durchsatz") : 0); }, 0);
+      const stau = Object.keys(S.erz || {}).filter(k => (S.mat[k] || 0) < MAT_LAGER_VOLL).reduce((a, k) => a + (+S.erz[k] || 0), 0);
+      if (raffIds.length && ((S.erz[knapp]||0) > 150 || stau > Math.max(150, kapa * 2))){
         const rid = raffIds.find(id => S.raff[id].arbeiter < RAFF_ORTE.find(x => x.id === id).plaetze) || raffIds[0];
         const rd = RAFF_ORTE.find(x => x.id === rid);
-        return {titel, text:textVon("sekbklarheit.es-liegt-viel-rohstoff", {p1:(rd.ort), p2:(S.raff[rid].arbeiter), p3:(rd.plaetze)}), ziel:{art:"raff", id:rid}, fab:f.land};
+        // Voll besetzt: «mehr Personal (13 von 13)» half nicht weiter (Durchspielen 2), dann Ausbau oder zweite Raffinerie
+        const voll = S.raff[rid].arbeiter >= rd.plaetze;
+        return {titel, text:voll ? textVon("engpass.raffinerie-voll", {ort:rd.ort}) : textVon("sekbklarheit.es-liegt-viel-rohstoff", {p1:(rd.ort), p2:(S.raff[rid].arbeiter), p3:(rd.plaetze)}), ziel:{art:"raff", id:rid}, fab:f.land};
       }
-      if (m.arbeiter < d.plaetze)
+      if (m.arbeiter < d.plaetze){
+        // Kasse im Minus: Neu einstellen geht nicht. Dann sagen, wo man Leute wegnehmen kann (Durchspielen 2)
+        if (S.kasse <= 0 && freieArbeiter() <= 0){
+          const geber = Object.keys(S.minen).filter(id => id !== mineId).sort((a, b) => S.minen[b].arbeiter - S.minen[a].arbeiter)[0];
+          if (geber && S.minen[geber].arbeiter > 5) return {titel, text:textVon("engpass.umsetzen", {ort:d.ort, a:m.arbeiter, p:d.plaetze, von:MINEN.find(x => x.id === geber).ort, n:S.minen[geber].arbeiter}), ziel:{art:"mine", id:geber}, fab:f.land, umsetzen:mineId};
+        }
         return {titel, text:textVon("sekbklarheit.setze-in-mehr-personal", {p1:(d.ort), p2:(m.arbeiter), p3:(d.plaetze)}), ziel:{art:"mine", id:mineId}, fab:f.land};
+      }
       return {titel, text:textVon("sekbklarheit.ist-voll-besetzt-baue", {p1:(d.ort), p2:(mat.name)}), ziel:{art:"mine", id:mineId}, fab:f.land};
     }
     const kraft = verkaufsKraft(), lager = warenLager();
@@ -21080,7 +21106,7 @@ function alteSpielstaendeUebernehmen(){
     // Epoche 2: Mine → Erz, Ofen: Erz + ½ Holz → Kupfer, 9 Kupfer + 1 Zinn → 10 Bronze, Händler: 2 Nahrung → 1 Zinn alle 6 s
     // Jäger: bis .55 Nahrung/s bei 6+ Waldfeldern im Umkreis 2; Wild alle ~35 s, 12 s sichtbar, +8 Nahrung
     jaeger:.55, jaegerWald:6, wildS:35, wildDa:25, wildNahrung:8,
-    mine:.2, ofen:.5, ofenHolz:.5, handelS:6, handelNahrung:2, handelReserve:15, zinnSpaet:10, bronzeAxt:30, bronzeZiel:30,
+    mine:.2, ofen:.5, ofenHolz:.5, handelS:6, handelNahrung:2, handelReserve:15, zinnSpaet:10, bronzeSpaet:50, bronzeAxt:30, bronzeZiel:30,
     // Jahreszeiten (ab der ersten Hütte): 90 s Sommer, 30 s Winter; im Winter braucht das Feuer mehr Holz, das Feld gibt nichts
     sommerS:90, winterS:30, winterWarnS:10,
     // Im Winter heizt jede Hütte halb so viel wie das Feuer (Matty: Einfach nicht überfordern);
@@ -21668,8 +21694,11 @@ function alteSpielstaendeUebernehmen(){
     if (id === "axt") return {felder:z.holz < WERTE.axtKosten[1] ? wald() : [], bau:[]};
     if (id === "verbessern"){ const g = verbessernGeb(), u = UPG.find(x => x.id === (g === "jaeger" ? "bogen" : "eimer"));
       return {felder:z.holz < u.kosten.holz ? wald() : auswahl >= 0 && geb(auswahl) === g ? [] : nahe(i => geb(i) === g, 1), bau:[]}; }
-    const bau = ZIEL_BAU[id];
-    if (!bau) return leer;
+    // Dorf wachsen lassen: Zeiger auf das, was fehlt (Durchspielen 2, 4.12.2026: «Fehlt: Platz», aber kein Zeiger)
+    const wg = id && id.startsWith("wachsen") ? wachsGrund() : "";
+    const bau = wg === "grund-platz" ? ["huette"] : wg === "grund-wasser" ? ["brunnen"] : wg === "grund-nahrung" ? nahrungBau() : ZIEL_BAU[id];
+    if (wg === "grund-holz") return {felder:wald(), bau:[]};
+    if (!bau || !bau.length) return leer;
     if (z.holz < Math.min(...bau.map(g => WERTE.kosten[g]))) return {felder:wald(), bau, holz:true};
     if (auswahl >= 0 && baubar(auswahl, err)) return {felder:[], bau};
     const amWald = i => nachbarn(i).some(j => "wd".includes(typ(j)));
@@ -22531,7 +22560,7 @@ function alteSpielstaendeUebernehmen(){
       if (g !== "feuer") fuss = `<button type="button" class="sd-abbau${abbauFrage === i ? " frage" : ""}" data-sd-halten="abbauen" title="${t("abbauen-halten")}">${t(abbauFrage === i ? "abbauen-frage" : "abbauen")} ${gewinn({holz:abbauHolz(g)})}</button>`;
       const gName = g === "huette" ? hausBild(g, istPfahlbau(i)) : g;
       html = g === "feuer" ? `<h3>${t(z.epoche >= 4 ? "geb.dorfplatz" : "geb.feuer")} · <button type="button" class="sd-name-knopf" data-sd-tun="name-aendern" aria-label="${t("name-aendern", {dorf:dorf()})}">${dorf()} <span aria-hidden="true">✎</span></button>${z.epoche < 4 ? " " + verbrauch({holz:proMin(istWinter() ? stufe().winter : 1)}) : ""}</h3>${status}`
-        : `<h3>${t("geb." + gName)}${ertragMarke ? " " + ertragMarke : ""}%INFO%</h3><div class="sd-info">${gebInfo(gName, t("geb." + gName + "-info", {nahrung:WERTE.handelNahrung, reserve:WERTE.handelReserve, zinnSpaet:WERTE.zinnSpaet, fisch:Math.round(WERTE.pfahlFisch * 60), fischSteg:Math.round(WERTE.stegFisch * 60), schutz:WERTE.speicherPlus, holzMin:Math.round(WERTE.raeucherHolz * 60 * 10) / 10, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus, holz:proMin(1), winter:proMin(stufe().winter), heizen:proMin(stufe().winter * WERTE.huetteHeizen), platz:hausPlatz()}))}</div>${status}${hatText || fuss ? `<div class="sd-fuss">${hatText}${fuss}</div>` : ""}`;
+        : `<h3>${t("geb." + gName)}${ertragMarke ? " " + ertragMarke : ""}%INFO%</h3><div class="sd-info">${gebInfo(gName, t("geb." + gName + "-info", {nahrung:WERTE.handelNahrung, reserve:WERTE.handelReserve, zinnSpaet:WERTE.zinnSpaet, bronzeSpaet:WERTE.bronzeSpaet, fisch:Math.round(WERTE.pfahlFisch * 60), fischSteg:Math.round(WERTE.stegFisch * 60), schutz:WERTE.speicherPlus, holzMin:Math.round(WERTE.raeucherHolz * 60 * 10) / 10, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus, holz:proMin(1), winter:proMin(stufe().winter), heizen:proMin(stufe().winter * WERTE.huetteHeizen), platz:hausPlatz()}))}</div>${status}${hatText || fuss ? `<div class="sd-fuss">${hatText}${fuss}</div>` : ""}`;
       html = html.replace("%INFO%", infoKnopf ? " " + infoKnopf : "");
       if (stillgelegt(i)) html = `<h3>${t("geb." + g)} · ${t("still-titel")}</h3><p>${t("still-info")}</p><div class="sd-fuss">${fuss}</div>`;
     } else if (i >= 0 && "wd".includes(typ(i))){
@@ -22736,7 +22765,7 @@ function alteSpielstaendeUebernehmen(){
     let minus = feuerProS() + anzahl("raeucher") * WERTE.raeucherHolz;
     for (const i of p.besetzt){
       if (geb(i) === "koehler" && (z.kohle || 0) < WERTE.kohleMax && z.holz > WERTE.koehlerReserve) minus += ertrag(i).n * WERTE.koehlerHolz;
-      if (geb(i) === "ofen" && (z.erz || 0) > 0) minus += ertrag(i).n * WERTE.ofenHolz;
+      if (geb(i) === "ofen" && (z.erz || 0) > 0 && !(z.epoche >= 3 && z.bronze >= WERTE.bronzeSpaet)) minus += ertrag(i).n * WERTE.ofenHolz;
     }
     return {plus:Math.round(plus), minus:Math.round(minus * 60)};
   }
@@ -23198,7 +23227,8 @@ function alteSpielstaendeUebernehmen(){
         }
       }
       if (g === "mine") z.erz = Math.min(WERTE.max, z.erz + ertrag(i).n * dt);
-      if (g === "ofen"){
+      // Ab der Eisenzeit ruht der Bronze-Ofen, wenn genug Bronze da ist (Durchspielen 2: Bronze 45 → 225, das Holz war weg)
+      if (g === "ofen" && !(z.epoche >= 3 && z.bronze >= WERTE.bronzeSpaet)){
         const menge = Math.min(ertrag(i).n * dt, z.erz, z.holz / WERTE.ofenHolz);
         if (menge > 0){ z.erz -= menge; z.holz -= menge * WERTE.ofenHolz; z.kupfer = Math.min(WERTE.max, z.kupfer + menge); }
         if (z.kupfer >= 9 && z.zinn >= 1){

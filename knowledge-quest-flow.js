@@ -250,6 +250,9 @@
     if(t?.dataset.tun==="handverkauf") markieren("markt");
     const s=e.target.closest("[data-seite]");
     if(s?.dataset.seite==="ziel") markieren("ruf");
+    // Markt: Vergleich Produktion/Nachfrage reicht. Selbst verkaufen ging nicht mehr, sobald das Verkaufsteam
+    // jeden Tag alles verkauft (Durchspielen 2, 5.12.2026: Quest 3/6 blieb für immer offen)
+    if(s?.dataset.seite==="markt"&&aktiveQuest()?.id==="markt") markieren("markt");
   });
 
   window.__erzweltKnowledgeQuestFlow={

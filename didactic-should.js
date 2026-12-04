@@ -82,7 +82,7 @@ function wissenPraxis(segId,stufe){}   // Platzhalter: Fassung in knowledge-ques
   const aktiveRaff=Object.keys(S.raff).filter(id=>S.raff[id].arbeiter>0);
   if(!aktiveRaff.length)return[textVon("didacticshould.die-verarbeitung-steht-still"),textVon("didacticshould.du-hast-eine-raffinerie")];
   const kapa=aktiveRaff.reduce((a,id)=>{const d=RAFF_ORTE.find(x=>x.id===id);return a+d.kapazitaet*ausbauFaktor(S.raff[id].ausbau)*(S.raff[id].arbeiter/d.plaetze);},0);
-  if(Object.values(S.erz).reduce((a,b)=>a+(+b||0),0)>kapa*5)return[textVon("didacticshould.rohstoffbestand-ist-hoch"),textVon("didacticshould.vergleiche-foerderung-und-raffineriedurchsatz")];
+  if(Object.keys(S.erz).filter(k=>(S.mat[k]||0)<MAT_LAGER_VOLL).reduce((a,k)=>a+(+S.erz[k]||0),0)>kapa*5)return[textVon("didacticshould.rohstoffbestand-ist-hoch"),textVon("didacticshould.vergleiche-foerderung-und-raffineriedurchsatz")];
   if(!S.fabriken.length)return[textVon("didacticshould.noch-keine-fabrik-vorhanden"),textVon("didacticshould.welche-produkte-passen-zu")];
   const leer=S.fabriken.find(f=>f.restbau===0&&f.arbeiter===0);
   if(leer)return[textVon("didacticshould.eine-fabrik-steht-still"),textVon("didacticshould.die-anlage-ist-fertig")];
@@ -99,6 +99,9 @@ function wissenPraxis(segId,stufe){}   // Platzhalter: Fassung in knowledge-ques
   if(praxisOffen.length)return[textVon("didacticshould.voraussetzung-fuer-eine-verbesserung"),textVon("didacticshould.im-reiter-wissen-findest")];
   const nahe=minen.find(id=>ausbauVerdoppelt(S.minen[id].ausbau||0));
   if(nahe)return[textVon("didacticshould.naechste-ausbaustufe-mit-groesserer"),textVon("didacticshould.vergleiche-kosten-und-wirkung")];
+  // Materiallager voll: die Raffinerie lässt den Rohstoff liegen, die Leute in der Quelle arbeiten umsonst
+  const voll=Object.keys(MATERIAL).find(k=>(S.mat[k]||0)>=MAT_LAGER_VOLL&&(S.erz[k]||0)>MAT_LAGER_VOLL/3&&materialMine(k)&&S.minen[materialMine(k)].arbeiter>5);
+  if(voll){const m=MINEN.find(x=>x.id===materialMine(voll));return[textVon("didacticshould.lager-voll",{mat:MATERIAL[voll].name}),textVon("didacticshould.lager-voll-text",{mat:MATERIAL[voll].name,ort:m.ort})];}
   // Alles läuft und jede Fabrik macht etwa so viel, wie gekauft wird: Wachsen geht nur mit einem weiteren Produkt
   // (Durchspielen 4.12.2026: ab Tag ~550 gab es keine Aufgabe mehr, nur Warten)
   const laufen=S.fabriken.filter(f=>f.restbau===0&&f.arbeiter>0);
