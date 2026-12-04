@@ -23558,7 +23558,10 @@ function alteSpielstaendeUebernehmen(){
        liessen den Browser die ganze Karte Bild für Bild neu malen, obwohl man sie nicht sieht (Schul-PC: über die Hälfte
        der Rechenzeit). Solange das Dorf offen ist: unsichtbar und angehalten. */
     body.siedlung-auf #sicht{visibility:hidden}
-    body.siedlung-auf #sicht *,body.siedlung-auf #toasts *{animation-play-state:paused!important}
+    body.siedlung-auf #sicht *,body.siedlung-auf #toasts *,body.siedlung-auf #dock *{animation-play-state:paused!important}
+    /* Leiste der Firma liegt unter dem Dorf (hochkant und quer verdeckt): ihr Team-Knopf hackt sonst weiter und
+       zwingt den Browser zu jedem Bild durch die ganze Seite */
+    body.siedlung-auf #dock{visibility:hidden}
     .sd-kopf{display:flex;align-items:center;gap:6px}
     .sd-werte{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
     .sd-wert{display:flex;align-items:center;justify-content:center;gap:4px;min-height:40px;border-radius:12px;background:#0b3648cc;border:1px solid #ffffff26;

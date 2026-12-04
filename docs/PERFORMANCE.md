@@ -115,6 +115,24 @@ Ursachen und Abhilfe:
 - **Geprüft, nicht gebaut:** Spar-Modus (Staub, Wippen, Wellen anhalten) brächte nur ≈ 15 %; die Ursache waren die
   Lieferpunkte. Was bleibt, ist vor allem das Neuzeichnen bei jedem Spieltag (Tempo 4: alle 0,75 s).
 
+### Stand am Ende des Passes (4.12.2026, Schul-PC-Profil)
+
+`tests/perf/epochen-messung.mjs`, Pausen über 50 ms je 20 s Spiel, Bildzeit-Median:
+
+| | Pausen | Median |
+|---|---|---|
+| Steinzeit | 0 s | 33 ms |
+| Bronzezeit | 0,45 s | 17 ms |
+| Eisenzeit | 0,66 s | 33 ms |
+| Industrialisierung | 0,06 s | 33 ms |
+| Firma | 0 s | 17 ms |
+| Erster Blick Firma-Karte | 1,4 s in 1,9 s, längste 0,34 s | |
+
+Zuletzt: Firma-Leiste unter dem Dorf unsichtbar und angehalten (ihr Team-Knopf hackte weiter). Im 2D-Dorf bleibt pro Bild
+≈ 10 ms (gedrosselt) für das Zusammensetzen des grossen Bretts (viele verschobene SVG-Gruppen). Abhilfe wäre, das
+unveränderliche Brett als fertiges Bild zu zeichnen (grosser Umbau, Tippen auf Felder müsste neu gelöst werden) –
+nicht gemacht. 2D läuft nur, wo 3D zu langsam ist oder ausgeschaltet wurde.
+
 ## Offen
 
 - [ ] **3D-Dorf auf echtem Gerät messen.** Die Sandbox zeichnet ohne Grafikchip (6,7 s bis zum ersten 3D-Bild, davon
