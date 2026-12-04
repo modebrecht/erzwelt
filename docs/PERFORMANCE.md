@@ -98,9 +98,13 @@ Ursachen und Abhilfe:
   gedreht wird (vorher Drehung im SVG, Haupt-Thread). Der Schein am Gebäude (Ziel gold, Warnung/Streik rot) ist eine
   Kopie mit starkem Schein, deren Deckkraft pulsiert (vorher pulsierte der `filter`). Schul-PC, Karte unter Fenster:
   Stil 869 → 362 ms, Layout 441 → 101 ms pro 6 s. Mit laufendem Spiel (4×): Pausen ≈ 3,3 → 2,6 s pro 15 s.
-- **Bleibt:** Die Lieferpunkte fahren per SMIL (`animateMotion`) und brauchen jedes Bild den Haupt-Thread; dann rechnet
-  der Browser auch die übrigen Pin-Bewegungen mit. Umbau auf CSS `offset-path` möglich, aber die Lieferungen sind
-  zentral für das Spiel: erst auf echtem Schul-PC messen. Ebenso die zwei Figuren im Team-Knopf der Leiste.
+- **Lieferpunkte (4.12.2026):** fahren jetzt als kleine HTML-Marken per Web Animation (`transform`, `opacity`, auf dem
+  Grafikchip) statt per SVG-SMIL (`animateMotion`, Haupt-Thread). Weg gleichmässig entlang der Kurve, Richtung wie
+  `rotate:auto`, Ein- und Ausblenden bei 8 % / 88 %, Pause bei Tempo 0. Aussehen gleich (Vergleichsbild).
+  Schul-PC, 25 Minen, pro 6 s: Bilder auf dem Haupt-Thread 80 → 35, Layout 297 → 120 ms, Malen 264 → 73 ms,
+  Layerize 657 → 338 ms. Messung mit Spiel ist stark gestreut (Ereignisse), darum Browser-Arbeit verglichen.
+- **Geprüft, nicht gebaut:** Spar-Modus (Staub, Wippen, Wellen anhalten) brächte nur ≈ 15 %; die Ursache waren die
+  Lieferpunkte. Was bleibt, ist vor allem das Neuzeichnen bei jedem Spieltag (Tempo 4: alle 0,75 s).
 
 ## Offen
 

@@ -6,7 +6,8 @@ const page = await browser.newPage({viewport:{width:390,height:844}});
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
 const tag = () => page.evaluate(() => S.tag);
-const liefersymbole = page.locator('svg.lieferebene [data-lieferanzeige]');
+// Lieferpunkte: HTML-Marken über der Liefer-Ebene, bewegt per Web Animation (läuft auf dem Grafikchip)
+const liefersymbole = page.locator('#welt > .liefermarken [data-lieferanzeige]');
 const auswahl = page.getByRole('combobox', {name:'Liefersymbole'});
 
 try {
@@ -54,8 +55,10 @@ try {
   });
   const routes = await page.evaluate(() => ({
     linien:[...document.querySelectorAll('svg.lieferebene .lieferlinie')].map(el => el.getAttribute('d')),
-    punkte:[...document.querySelectorAll('svg.lieferebene .lieferpunkt animateMotion')].map(el => el.getAttribute('path')),
-    beispiel:[...document.querySelectorAll('#didaktik-transport animateMotion')].map(el => el.getAttribute('dur')),
+    punkte:[...document.querySelectorAll('#welt > .liefermarken .liefermarke[data-lieferanzeige="punkt"]')].map(el => el.dataset.pfad),
+    beispiel:[...document.querySelectorAll('#welt > .liefermarken .liefermarke[data-gruppe="didaktik-transport"]')].map(el => el.dataset.dauer),
+    smil:document.querySelectorAll('svg.lieferebene animateMotion').length,
+    markenPausiert:[...document.querySelectorAll('#welt > .liefermarken .liefermarke')].every(el => el.getAnimations().every(a => a.playState === 'paused')),
     fahrzeuge:document.querySelectorAll('.didaktik-truck,.didaktik-ship').length,
     pausiert:document.querySelector('svg.lieferebene').animationsPaused()
   }));
@@ -65,6 +68,8 @@ try {
   assert.deepEqual(routes.beispiel, ['16.00s','22.00s']);
   assert.equal(routes.fahrzeuge, 0);
   assert.equal(routes.pausiert, true);
+  assert.equal(routes.smil, 0, 'keine SMIL-Bewegung mehr');
+  assert.ok(routes.markenPausiert, 'Lieferpunkte stehen bei Pause');
   assert.doesNotMatch(await page.locator('#lieferweg-knopf').textContent(), /LKW|Lastwagen/);
 
   await page.locator('#einstauf').evaluate(btn => btn.click());
@@ -74,8 +79,8 @@ try {
     assert.deepEqual(await liefersymbole.evaluateAll(els => els.map(el => el.dataset.lieferanzeige)), [art,art,art]);
     if (art !== 'punkt') assert.ok(await liefersymbole.first().locator('path').evaluate(el => el.getTotalLength() > 0));
     const anzeige = await page.evaluate(() => ({
-      pfade:[...document.querySelectorAll('[data-lieferanzeige] animateMotion')].map(el => el.getAttribute('path')).sort(),
-      dauern:[...document.querySelectorAll('#didaktik-transport animateMotion')].map(el => el.getAttribute('dur')),
+      pfade:[...document.querySelectorAll('#welt > .liefermarken [data-lieferanzeige]')].map(el => el.dataset.pfad).sort(),
+      dauern:[...document.querySelectorAll('#welt > .liefermarken [data-gruppe="didaktik-transport"]')].map(el => el.dataset.dauer),
       tempo
     }));
     assert.deepEqual(anzeige.pfade, routes.linien);

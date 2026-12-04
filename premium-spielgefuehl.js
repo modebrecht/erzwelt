@@ -146,6 +146,7 @@
     const schluessel = JSON.stringify([links.map(l => l.von + ">" + l.nach), still, schnell, OPT.lieferanzeige]);
     const steht = typeof tempo !== "undefined" && tempo === 0;
     if (svg.pauseAnimations){ steht ? svg.pauseAnimations() : svg.unpauseAnimations(); }
+    if (typeof lieferMarkenPausieren === "function") lieferMarkenPausieren(steht);
     if (schluessel === flussSchluessel && svg.querySelector("#lieferfluss")) return;
     flussSchluessel = schluessel;
     svg.querySelector("#lieferfluss")?.remove();

@@ -9381,18 +9381,66 @@ function liefersymbol(art, farbe){
   return symbol;
 }
 
+/* Fahrende Lieferpunkte: kleine HTML-Marken über der Liefer-Ebene, bewegt per Web Animation (transform, opacity).
+   Das läuft auf dem Grafikchip. Vorher fuhren sie per SVG-SMIL (animateMotion): jedes Bild brauchte den Haupt-Thread,
+   und der Browser rechnete dabei alle anderen Bewegungen der Karte mit (Schul-PC: grösster Teil der Rechenzeit in
+   der Firma). Weg und Takt wie bisher: gleichmässig entlang der Kurve, Ein- und Ausblenden bei 8 % und 88 %.
+   Jede Marke gehört zu einer Gruppe der Liefer-Ebene; verschwindet die Gruppe, verschwindet die Marke. */
+const lieferMarken = [];
+let lieferPausiert = false;
+function lieferMarkenEbene(){
+  const ebene = lieferEbene();
+  if (!ebene) return null;
+  let box = ebene.parentNode.querySelector(":scope > .liefermarken");
+  if (!box){ box = document.createElement("div"); box.className = "liefermarken"; box.setAttribute("aria-hidden", "true"); ebene.after(box); }
+  return box;
+}
+function lieferMarkenAufraeumen(){
+  for (let k = lieferMarken.length - 1; k >= 0; k--){
+    const m = lieferMarken[k];
+    if (!m.gruppe.isConnected || !m.div.isConnected){ m.anim.cancel(); m.div.remove(); lieferMarken.splice(k, 1); }
+  }
+}
+function lieferMarkenPausieren(steht){
+  lieferPausiert = !!steht;
+  for (const m of lieferMarken) steht ? m.anim.pause() : m.anim.play();
+}
+// Gleichmässig entlang der Kurve «M ax ay Q cx cy bx by» (wie animateMotion), mit Richtung (rotate:auto)
+function lieferBilder(pfad){
+  const z = (pfad.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+  if (z.length < 6) return null;
+  const [ax, ay, cx, cy, bx, by] = z;
+  const punkt = t => [(1 - t) * (1 - t) * ax + 2 * (1 - t) * t * cx + t * t * bx, (1 - t) * (1 - t) * ay + 2 * (1 - t) * t * cy + t * t * by];
+  const richtung = t => Math.atan2(2 * (1 - t) * (cy - ay) + 2 * t * (by - cy), 2 * (1 - t) * (cx - ax) + 2 * t * (bx - cx)) * 180 / Math.PI;
+  const N = 96, laengen = [0];
+  for (let i = 1; i <= N; i++){ const [x0, y0] = punkt((i - 1) / N), [x1, y1] = punkt(i / N); laengen.push(laengen[i - 1] + Math.hypot(x1 - x0, y1 - y0)); }
+  const gesamt = laengen[N] || 1;
+  const tBei = anteil => { const soll = anteil * gesamt; let i = 1; while (i < N && laengen[i] < soll) i++;
+    const a = laengen[i - 1], b = laengen[i]; return (i - 1 + (b > a ? (soll - a) / (b - a) : 0)) / N; };
+  const offsets = [...new Set([...Array.from({length:25}, (_, k) => k / 24), .08, .88])].sort((a, b) => a - b);
+  let vorher = null;
+  return offsets.map(o => {
+    const t = tBei(o), [x, y] = punkt(t);
+    let w = richtung(t); if (vorher !== null){ while (w - vorher > 180) w -= 360; while (w - vorher < -180) w += 360; } vorher = w;
+    const opacity = o < .08 ? o / .08 : o <= .88 ? 1 : Math.max(0, (1 - o) / .12);
+    return {offset:o, transform:`translate(${x.toFixed(2)}px,${y.toFixed(2)}px) rotate(${w.toFixed(1)}deg)`, opacity:+opacity.toFixed(3)};
+  });
+}
 function liefersymbolZeichnen(el, pfad, sekunden, farbe){
   const dauer = (sekunden * RESSOURCEN_ANIMATIONSFAKTOR).toFixed(2) + "s";
   const art = OPT.lieferanzeige;
-  const symbol = liefersymbol(art, farbe);
-  symbol.setAttribute("data-lieferanzeige", art);
-  symbol.setAttribute("aria-hidden", "true");
-  symbol.setAttribute("opacity", "0");
-  symbol.append(
-    svgEl("animateMotion", {path:pfad, dur:dauer, repeatCount:"indefinite", rotate:"auto"}),
-    svgEl("animate", {attributeName:"opacity", values:"0;1;1;0", keyTimes:"0;.08;.88;1", dur:dauer, repeatCount:"indefinite"})
-  );
-  el.append(symbol);
+  const box = lieferMarkenEbene(), bilder = lieferBilder(pfad);
+  if (!box || !bilder) return;   // aufgeräumt wird über den MutationObserver der Ebene (Gruppe ist hier noch nicht eingehängt)
+  const div = document.createElement("div");
+  div.className = "liefermarke";
+  div.dataset.lieferanzeige = art; div.dataset.pfad = pfad; div.dataset.dauer = dauer; div.dataset.gruppe = el.id || "";
+  const bild = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  bild.setAttribute("viewBox", "-10 -10 20 20"); bild.setAttribute("aria-hidden", "true");
+  bild.append(liefersymbol(art, farbe));
+  div.append(bild); box.append(div);
+  const anim = div.animate(bilder, {duration:sekunden * RESSOURCEN_ANIMATIONSFAKTOR * 1000, iterations:Infinity});
+  if (lieferPausiert) anim.pause();
+  lieferMarken.push({div, gruppe:el, anim});
 }
 
 function beispielLinieZeichnen(el, von, nach, farbe, punktfarbe, dauer, reduziert){
@@ -9430,12 +9478,16 @@ function lieferEbene(){
     ebene.setAttribute("viewBox", karte.getAttribute("viewBox"));
     ebene.setAttribute("aria-hidden", "true");
     karte.after(ebene);
+    new MutationObserver(lieferMarkenAufraeumen).observe(ebene, {childList:true, subtree:true});
   }
   return ebene;
 }
 (function(){
   const st = document.createElement("style");
-  st.textContent = "#welt > svg.lieferebene{position:absolute;left:0;top:0;width:1000px;height:560px;overflow:visible;pointer-events:none;will-change:transform}";
+  st.textContent = "#welt > svg.lieferebene{position:absolute;left:0;top:0;width:1000px;height:560px;overflow:visible;pointer-events:none;will-change:transform}"
+    + "#welt > .liefermarken{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}"
+    + "#welt > .liefermarken .liefermarke{position:absolute;left:0;top:0;width:0;height:0;opacity:0}"
+    + "#welt > .liefermarken .liefermarke > svg{position:absolute;left:-10px;top:-10px;width:20px;height:20px;overflow:visible;display:block}";
   document.head.append(st);
 })();
 
@@ -14656,6 +14708,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
     const schluessel = JSON.stringify([links.map(l => l.von + ">" + l.nach), still, schnell, OPT.lieferanzeige]);
     const steht = typeof tempo !== "undefined" && tempo === 0;
     if (svg.pauseAnimations){ steht ? svg.pauseAnimations() : svg.unpauseAnimations(); }
+    if (typeof lieferMarkenPausieren === "function") lieferMarkenPausieren(steht);
     if (schluessel === flussSchluessel && svg.querySelector("#lieferfluss")) return;
     flussSchluessel = schluessel;
     svg.querySelector("#lieferfluss")?.remove();
