@@ -74,7 +74,7 @@
 
   function syncTutorialToastLayout(q,t){
     const root=document.getElementById("toasts");
-    if(!root)return;
+    if(!root||(typeof spielVerdeckt==="function"&&spielVerdeckt()))return;
     const small=window.matchMedia?.("(max-width:560px)").matches;
     const stacked=!!t&&!!q&&!q.hidden&&q.classList.contains("tutorial-aktiv")&&!q.classList.contains("breit")&&small&&aktiveSeite==="karte"&&!offenesBlatt;
     if(!stacked){

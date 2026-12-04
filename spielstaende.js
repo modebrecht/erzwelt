@@ -51,6 +51,9 @@
     body.vor-start {background:radial-gradient(130% 120% at 50% 0%,#2f6d4a,#173f33 50%,#0d2a24 100%)}
     #spielmenue[hidden],.sm-dialogaktionen [hidden],[data-spielstand][hidden] {display:none!important}
     #spiel.spielmenue-offen {visibility:hidden}
+    /* Unsichtbar heisst nicht still: Animationen darunter (Ziel-Pin, Team-Knopf) liessen den Browser sonst jedes Bild
+       die ganze Seite neu berechnen (Handy beim Start ≈ 0,8 s in der ersten Sekunde Menü) */
+    #spiel.spielmenue-offen *{animation-play-state:paused!important}
     .spielmenue-innen {width:min(100%,610px);min-height:100%;margin:auto;display:flex;flex-direction:column;
       justify-content:safe center;padding:calc(20px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right))
       calc(26px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
@@ -407,6 +410,7 @@
     letzteFoerderung = {};
     zeigeAuf("obuasi", 1.15);
     masseMessen();
+    window.__erzweltAufgabeAusrichten?.();   // war verdeckt (Menü): jetzt messen
     zeichnen();
     document.body.classList.toggle("vor-start", !S.schwierigkeit);
     if (!S.schwierigkeit){

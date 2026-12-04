@@ -184,6 +184,7 @@
      Ergebnis berechnet und nur geänderte Klassen umgeschaltet. «hinweis-hoch» verschiebt den Hinweis und wird vor
      dem Messen entfernt. */
   function namenEntwirren(){
+    if (typeof spielVerdeckt === "function" && spielVerdeckt()) return;   // Menü offen: später beim Zeichnen
     const pins = [...document.querySelectorAll("#welt .pin")];
     if (!pins.length) return;
     pins.forEach(p => { if (p.classList.contains("hinweis-hoch")) p.classList.remove("hinweis-hoch"); });

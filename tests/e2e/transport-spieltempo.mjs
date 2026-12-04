@@ -94,7 +94,9 @@ try {
   assert.equal(await page.locator('svg.lieferebene .lieferlinie').count(), 3);
 // Leistung: bewegte Lieferpunkte nie in der detaillierten Weltkarte (sonst malt der Browser sie bei jedem Bild neu)
 assert.equal(await page.locator('svg.weltkarte [data-lieferanzeige], svg.weltkarte .lieferlinie').count(), 0);
-  await page.evaluate(() => { OPT.anim=1; optAnwenden(); });
+  // gleich speichern: die Musik speichert die Einstellungen alle 5 s (Stelle im Lied) – fiel das in die Zeit mit «aus»,
+  // blieb nach dem Neuladen «aus» gespeichert
+  await page.evaluate(() => { OPT.anim=1; optAnwenden(); optSpeichern(); });
   assert.equal(await liefersymbole.count(), 3);
   // Browser-Einstellung «Bewegung reduzieren» schaltet die Animationen nicht mehr ab –
   // nur «Animationen: aus» im Spiel (bewegung-immer.js).

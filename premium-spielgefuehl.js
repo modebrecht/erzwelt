@@ -150,6 +150,7 @@
     if (schluessel === flussSchluessel && svg.querySelector("#lieferfluss")) return;
     flussSchluessel = schluessel;
     svg.querySelector("#lieferfluss")?.remove();
+    if (typeof lieferMarkenAufraeumen === "function") lieferMarkenAufraeumen();
     if (!links.length) return;
     const g = svgEl("g", {id:"lieferfluss", "pointer-events":"none"});
     for (const l of links){

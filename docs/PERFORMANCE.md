@@ -133,6 +133,31 @@ Zuletzt: Firma-Leiste unter dem Dorf unsichtbar und angehalten (ihr Team-Knopf h
 unveränderliche Brett als fertiges Bild zu zeichnen (grosser Umbau, Tippen auf Felder müsste neu gelöst werden) –
 nicht gemacht. 2D läuft nur, wo 3D zu langsam ist oder ausgeschaltet wurde.
 
+## Handy (4.12.2026)
+
+Profil `HANDY=1` in `start-messung.mjs` und `epochen-messung.mjs`: 412 × 915 hochkant, Pixeldichte 2.625, Touch,
+CPU 6× langsamer, Netz 4G (9 Mbit/s, 80 ms).
+
+| Handy | vorher | nachher |
+|---|---|---|
+| Startmenü sichtbar | 4,6 s | **2,5–3,0 s** |
+| Rechenpausen bis Menü | 2,5 s | **0,9–1,4 s** |
+| Dorf spielbar ab Klick | 1,07 s | **0,7 s** |
+| Dorf, Bildzeit-Median | 33 ms | **17 ms** |
+| Pausen Bronzezeit / Industrie (20 s) | 0,84 / 1,44 s | **0,32 / 0,13 s** |
+| Firma spielen | 0 s | 0,15 s |
+
+1. **Spielfeld beim Laden und im Startmenü übersprungen** (`content-visibility:hidden` auf `#spiel`). Jedes Skript fügt
+   beim Laden eigene Stile ein; der Browser berechnete dabei jedes Mal Karte, Kopf und Leiste neu. Messungen per
+   JavaScript, solange das Spielfeld verdeckt ist, entfallen (`spielVerdeckt()`: `masseMessen`, `zeigeAuf`,
+   `aufgabeAusrichten`, `syncTutorialToastLayout`, `namenEntwirren`); beim Schliessen des Menüs wird neu gemessen.
+   Stil 1045 → 156 ms, Layout 361 → 57 ms beim Laden (Handy-Profil).
+2. **Animationen unter dem Startmenü angehalten** (Ziel-Pin, Team-Knopf): sie liefen unsichtbar weiter.
+3. **Wellen im Dorf auf der kleinen Ebene:** zwei Kämme pro Wasserfeld als eigene Bilder, deren Deckkraft pulsiert. Im
+   Brett liessen sie jedes Bild alle Wasserfelder neu rechnen (Industrie: ≈ 7500 Neuberechnungen in 4 s).
+4. Test `transport-spieltempo`: speichert die Einstellungen nach «Animationen an» sofort (die Musik speichert alle 5 s;
+   fiel das in den Moment mit «aus», blieb «aus» gespeichert).
+
 ## Offen
 
 - [ ] **3D-Dorf auf echtem Gerät messen.** Die Sandbox zeichnet ohne Grafikchip (6,7 s bis zum ersten 3D-Bild, davon
@@ -151,6 +176,7 @@ nicht gemacht. 2D läuft nur, wo 3D zu langsam ist oder ausgeschaltet wurde.
 
 - [x] `masseMessen` (4.12.2026): erst messen, dann nur bei Änderung schreiben. Menü Schul-PC 2,1 → 1,8 s, Rechenpausen bis
       zum Menü 1,0 → 0,66 s, längste 0,24 → 0,15 s.
+- [x] Handy gemessen (oben). Offen: echtes Handy, vor allem 3D.
 - [ ] Restliche Startkosten (je 50–100 ms schnell): Kern-Skript, `engpass-marken.js`, `siedlung.js`, `handy-layout.js`.
 - [ ] Firma, erster Blick: Landschaft aufbauen (≈ 0,4 s am Schul-PC) und Baumbild (≈ 0,3 s) könnten ebenfalls
       vorberechnet werden (Bild würde die Datei aber um mehrere 100 KB vergrössern).

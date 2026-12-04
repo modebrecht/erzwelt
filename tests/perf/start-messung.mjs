@@ -7,8 +7,13 @@ import zlib from "node:zlib";
 import fs from "node:fs";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
+// HANDY=1: Handy hochkant (412 × 915, Pixeldichte 2.625, Touch), Profil «handy» = CPU 6× langsamer, Netz 4G (9 Mbit/s, 80 ms)
+const HANDY = !!process.env.HANDY;
+const GERAET = HANDY ? {viewport:{width:412, height:915}, deviceScaleFactor:2.625, isMobile:true, hasTouch:true} : {viewport:{width:1280, height:720}};
 const url = process.argv[2] || "http://127.0.0.1:4173/index.html";
-const PROFILE = {
+const PROFILE = HANDY ? {
+  handy:{cpu:6, netz:{offline:false, latency:80, downloadThroughput:9e6 / 8, uploadThroughput:3e6 / 8}}
+} : {
   schnell:{cpu:1, netz:null},
   schulpc:{cpu:4, netz:{offline:false, latency:40, downloadThroughput:10e6 / 8, uploadThroughput:5e6 / 8}}
 };
@@ -16,7 +21,7 @@ const ms = n => Math.round(n);
 
 async function messen(name, prof){
   const browser = await chromium.launch({args:["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]});
-  const ctx = await browser.newContext({viewport:{width:1280, height:720}});
+  const ctx = await browser.newContext(GERAET);
   const page = await ctx.newPage();
   const cdp = await ctx.newCDPSession(page);
   await cdp.send("Network.enable");

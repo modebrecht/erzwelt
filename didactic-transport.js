@@ -159,7 +159,7 @@ function lieferwegTransportZeichnen(){
   ensureTransportLegend(sichtbar);
   const vorhanden = svg.querySelector("#didaktik-transport");
   if (!sichtbar){
-    vorhanden?.remove();
+    vorhanden?.remove(); lieferMarkenAufraeumen();
     transportRouteCache = "";
     return;
   }
@@ -168,7 +168,7 @@ function lieferwegTransportZeichnen(){
   const schluessel = [mineId, raffId, fabId, reduziert, OPT.lieferanzeige].join("|");
   if (schluessel === transportRouteCache && vorhanden) return;
   transportRouteCache = schluessel;
-  vorhanden?.remove();
+  vorhanden?.remove(); lieferMarkenAufraeumen();   // sofort, nicht erst im MutationObserver
 
   const gruppe = svgEl("g", {id:"didaktik-transport", "pointer-events":"none"});
   beispielLinieZeichnen(gruppe, mineId, raffId, "#f08c2e", "#ffd17a", 6.4, reduziert);

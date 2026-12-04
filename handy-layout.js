@@ -158,6 +158,7 @@
     verlauf.classList.remove("mit-text");
   }
   function aufgabeAusrichten(){
+    if (typeof spielVerdeckt === "function" && spielVerdeckt()) return;   // nach dem Menü neu (spielstaende.js)
     verlaufAnpassen();
     masseMessen();
     if (tempo.hidden) return;
@@ -167,6 +168,7 @@
     questHoeheMessen();
   }
   aufgabeAusrichten();
+  window.__erzweltAufgabeAusrichten = aufgabeAusrichten;
   const aufgabenLayout = new ResizeObserver(aufgabeAusrichten);
   for (const element of [hud, tempo, einstellungen, hudwerte, hudrechts, verlauf]){
     if (element) aufgabenLayout.observe(element);
@@ -258,7 +260,7 @@
     // Nur schreiben, wenn sie sich ändert: eine Variable auf <html> lässt die ganze Seite neu stylen.
     // «hidden» und «breit» ändern die Grösse der Karte, also meldet sich der Observer auch dann.
     const handyMq = window.matchMedia("(max-width:819px)");
-    let zuletzt = -1, hoehe = q.offsetHeight;
+    let zuletzt = -1, hoehe = 0;   // erste Höhe vom Observer (offsetHeight beim Laden erzwang eine ganze Neuberechnung)
     const setzen = () => {
       const h = handyMq.matches && !q.hidden && !q.classList.contains("breit") && hoehe > 0 ? Math.round(hoehe) + 7 : 0;
       if (h === zuletzt) return;

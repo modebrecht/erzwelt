@@ -687,7 +687,7 @@
     <symbol id="sd-platz" viewBox="-24 -24 48 48"><ellipse cx="0" cy="2" rx="17" ry="9" fill="#c7a76e" opacity=".55"/>
       <g stroke="#8fa552" stroke-width="1.1" stroke-linecap="round"><path d="M-16 8 l-1 -2.6 M-16 8 l1 -2.6"/><path d="M16 -6 l-1 -2.6 M16 -6 l1 -2.6"/></g></symbol>
     <symbol id="sd-b" viewBox="-24 -24 48 48"><ellipse cx="0" cy="0" rx="16" ry="12" fill="#4a98cc" opacity=".55"/>
-      <g fill="none" stroke="#e8f6ff" stroke-linecap="round" opacity=".8"><path class="sd-welle" d="M-14 -7 q3.5 -3 7 0 t7 0" stroke-width="1.5"/><path class="sd-welle zwei" d="M-2 4 q3.5 -3 7 0 t7 0" stroke-width="1.5"/><path d="M-12 12 q2.5 -2.2 5 0" stroke-width="1.2"/></g>
+      <g fill="none" stroke="#e8f6ff" stroke-linecap="round" opacity=".8"><path d="M-12 12 q2.5 -2.2 5 0" stroke-width="1.2"/></g>
       <g stroke="#4f7d3a" stroke-width="1.2" stroke-linecap="round"><path d="M15 9 v-6 M17 10 v-4.5 M13 10 v-3.6"/></g>
       <g fill="#7a5332"><ellipse cx="15" cy="2.6" rx=".9" ry="2"/></g></symbol>
     <symbol id="sd-f" viewBox="-24 -24 48 48"><path d="M-18 12 L-6 -10 L1 1 L7 -6 L18 12Z" fill="#7d878d"/>
@@ -1062,6 +1062,9 @@
       {
         const grund = ty === "e" ? (z.epoche >= 2 && !g ? "e" : "f") : g === "bruecke" ? "b" : heute && (g || ty === "l") ? "g" : (g ? "platz" : ty);
         html += `<use href="#sd-${variante(grund, i)}" x="-24" y="-24" width="48" height="48"/>`;
+        // Wellen auf freiem Wasser: auf der kleinen Ebene (im Brett liess ihre Bewegung jedes Bild alle Wasserfelder neu rechnen)
+        if (grund === "b" && !g){ const wx = (x - 24).toFixed(1), wy = (y - 24).toFixed(1);
+          bewegt += `<use class="sd-welle" href="#sd-welle-a" x="${wx}" y="${wy}" width="48" height="48"/><use class="sd-welle zwei" href="#sd-welle-b" x="${wx}" y="${wy}" width="48" height="48"/>`; }
         if (!g && z.epoche === 3 && istBohnerz(i) && !heute) html += `<use class="sd-erzboden" href="#sd-bohnerz" x="-24" y="-24" width="48" height="48"/>`;
         if (i === z.nachbar && !g) html += `<use class="sd-geb-bild" data-bild="nachbar" href="#sd-nachbar" x="-28" y="-29" width="56" height="56"/>`;
         if (g) html += `<use class="sd-geb-bild${stillgelegt(i) ? " sd-still" : ""}" data-bild="${bild(i)}" href="#sd-${bild(i)}" x="-28" y="-29" width="56" height="56"/>`;
@@ -1104,6 +1107,9 @@
     <symbol id="sd-traeger" viewBox="-8 -14 16 18"><g transform="rotate(-8)"><rect x="-7" y="-12" width="13" height="3.2" rx="1.6" fill="#a57240"/><ellipse cx="6" cy="-10.4" rx="1.3" ry="1.6" fill="#e3c08d"/></g>
       <circle cx="0" cy="-8.4" r="2.4" fill="#f2c18d"/><path d="M-3 -6 Q0 -7.4 3 -6 L3.4 0 H-3.4Z" fill="#7d5532"/>
       <path d="M-1.6 0 v3.4 M1.6 0 v3.4" stroke="#5a3a1c" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <!-- Wellen auf dem Wasser: zwei Kämme pro Feld, je ein eigenes Bild, dessen Deckkraft pulsiert (siehe brettZeichnen) -->
+    <symbol id="sd-welle-a" viewBox="-24 -24 48 48"><path d="M-14 -7 q3.5 -3 7 0 t7 0" fill="none" stroke="#e8f6ff" stroke-linecap="round" stroke-width="1.5" opacity=".8"/></symbol>
+    <symbol id="sd-welle-b" viewBox="-24 -24 48 48"><path d="M-2 4 q3.5 -3 7 0 t7 0" fill="none" stroke="#e8f6ff" stroke-linecap="round" stroke-width="1.5" opacity=".8"/></symbol>
     <!-- Flamme hier, nicht im Brett: ein bewegtes Symbol im Brett liesse das ganze Brett jedes Bild neu vermessen -->
     <symbol id="sd-flammen" viewBox="-24 -24 48 48"><g class="sd-flamme"><path d="M0 -14 C6 -6 8 0 3 5 C1 2 -1 2 -3 5 C-8 0 -5 -6 0 -14Z" fill="#f08c2e"/><path d="M0 -6 C3 -2 3 2 1 4 C0 2 -1 2 -2 4 C-3 1 -2 -2 0 -6Z" fill="#ffd66b"/></g></symbol>
     <symbol id="sd-rauch" viewBox="-6 -14 12 16"><g fill="#e8eef0"><circle class="sd-rauch1" cx="0" cy="-2" r="2.2"/><circle class="sd-rauch2" cx="1" cy="-2" r="2.6"/></g></symbol></defs>`;

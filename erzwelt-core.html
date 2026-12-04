@@ -584,6 +584,10 @@ body[data-anim="0"] *{animation:none!important}
 /* Beim Laden blitzte kurz die Firma (Kasse, Tag, Karte) auf, bevor das Startmenü stand.
    Darum: alles ausser dem Startmenü unsichtbar, bis spielstaende.js das Menü zeigt (Klasse erzwelt-bereit). */
 html:not(.erzwelt-bereit) body > *:not(#spielmenue){visibility:hidden}
+/* Leistung: Das Spielfeld (Karte, Leiste, Kopf) zusätzlich ganz überspringen, solange es nicht zu sehen ist (Laden,
+   Startmenü). Beim Laden fügt jedes Skript eigene Stile ein; der Browser berechnete dabei jedes Mal die ganze Karte neu
+   (Handy ≈ 0,6 s). Messungen per JavaScript (getBoundingClientRect) bleiben richtig: dafür rechnet der Browser kurz. */
+html:not(.erzwelt-bereit) #spiel,#spiel.spielmenue-offen{content-visibility:hidden}
 html:not(.erzwelt-bereit) body{background:radial-gradient(130% 120% at 50% 0%,#165676,#0b3648 44%,#082a39 100%)}
 </style>
 <script>setTimeout(function(){ document.documentElement.classList.add("erzwelt-bereit"); }, 6000);   /* Sicherheit, falls das Menü nie kommt */</script>
@@ -3695,6 +3699,7 @@ function pinsZeichnen(){
 
 /* Karte auf einen Ort zentrieren, damit man nach dem Bauen sieht, wo es passiert ist. */
 function zeigeAuf(id, z){
+  if (spielVerdeckt()) return;   // Menü offen: beim Schliessen zeigt spielstaende.js die Karte neu
   const [mx,my] = px(id);
   ansicht.z = z || Math.max(ansicht.z, 1.6);
   ansicht.x = sicht.clientWidth/2 - mx*ansicht.z;
@@ -3819,7 +3824,13 @@ function wissenPauseBeenden(){
 /* Dock-Höhe und HUD-Höhe messen – beides ändert sich mit der Schriftgrösse. */
 /* Erst beide messen, dann schreiben – und nur bei Änderung: eine Variable auf <html> lässt den Browser das ganze
    Dokument neu berechnen (beim Start mehrmals aufgerufen, Schul-PC ≈ 0,25 s). */
+/* Spielfeld verdeckt (Laden, Startmenü): Messen lohnt nicht und zwingt den Browser, das übersprungene Spielfeld
+   (content-visibility) eigens zu berechnen. Beim Schliessen des Menüs wird neu gemessen (spielstaende.js). */
+function spielVerdeckt(){
+  return !document.documentElement.classList.contains("erzwelt-bereit") || !!document.getElementById("spiel")?.classList.contains("spielmenue-offen");
+}
 function masseMessen(){
+  if (spielVerdeckt()) return;
   const d = $("#dock"), h = $("#hud"), wurzel = document.documentElement.style;
   const dh = d ? d.offsetHeight + "px" : null, hh = h ? h.offsetHeight + "px" : null;
   if (dh && wurzel.getPropertyValue("--dockh") !== dh) wurzel.setProperty("--dockh", dh);

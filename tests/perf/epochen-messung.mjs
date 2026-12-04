@@ -6,12 +6,15 @@
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
+// HANDY=1: Handy hochkant (412 × 915, Pixeldichte 2.625, Touch), Profil «handy» = CPU 6× langsamer, Netz 4G (9 Mbit/s, 80 ms)
+const HANDY = !!process.env.HANDY;
+const GERAET = HANDY ? {viewport:{width:412, height:915}, deviceScaleFactor:2.625, isMobile:true, hasTouch:true} : {viewport:{width:1280, height:720}};
 const url = process.argv[2] || "http://127.0.0.1:4174/index.html";
 const SPIEL = +(process.argv[3] || 20) * 1000;
 
 async function lauf(name, cpu){
   const browser = await chromium.launch({args:["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]});
-  const ctx = await browser.newContext({viewport:{width:1280, height:720}});
+  const ctx = await browser.newContext(GERAET);
   const page = await ctx.newPage();
   const fehler = []; page.on("pageerror", e => fehler.push(String(e).slice(0, 160)));
   const cdp = await ctx.newCDPSession(page);
@@ -68,7 +71,7 @@ async function lauf(name, cpu){
   return {name, zeilen, fehler, dreiD};
 }
 
-for (const [name, cpu] of [["schnell", 1], ["schulpc", 4]]){
+for (const [name, cpu] of HANDY ? [["handy", 6]] : [["schnell", 1], ["schulpc", 4]]){
   const r = await lauf(name, cpu);
   console.log(`\n== ${name}${r.fehler.length ? "  FEHLER: " + r.fehler.join(" | ") : ""}`);
   console.log("Abschnitt".padEnd(30), "Aufruf  fertig | Bilder p50 p95 Ruckler | Pausen längste | MB");
