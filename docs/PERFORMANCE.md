@@ -94,11 +94,13 @@ Ursachen und Abhilfe:
 - **Behoben:** Unter einem offenen Fenster prüfte `ersterBlick` alle 400 ms per `elementFromPoint`, ob die Karte
   sichtbar ist (Treffertest über die ganze Karte, Schul-PC ≈ 130 ms pro Prüfung, rund ein Drittel der Rechenzeit).
   Jetzt zuerst `modalOffen`, dann erst `elementFromPoint`.
-- **Offen:** Bei 25 fördernden Minen rechnet der Browser jedes Bild alle Pin-Animationen neu (Hacke im Pin-SVG,
-  Staub, Wippen, Glanz am Gebäude per `filter`). Schul-PC-Profil: Bildzeit Median 50 ms. Ohne Pin-Animationen
-  rechnet die Karte ≈ 4× weniger. In der Sandbox ohne Grafikchip; mit Grafikchip laufen Staub und Wippen
-  vermutlich auf dem Grafikchip. Möglich: Glanz als Deckkraft statt `filter`, Hacke nur bei Pins im Bild,
-  bei vielen Minen weniger Bewegung. Erst auf echtem Schul-PC messen.
+- **Umgebaut (gleiches Aussehen):** Die Hacke der Arbeiter am Pin ist ein eigenes kleines Bild, das als Ganzes
+  gedreht wird (vorher Drehung im SVG, Haupt-Thread). Der Schein am Gebäude (Ziel gold, Warnung/Streik rot) ist eine
+  Kopie mit starkem Schein, deren Deckkraft pulsiert (vorher pulsierte der `filter`). Schul-PC, Karte unter Fenster:
+  Stil 869 → 362 ms, Layout 441 → 101 ms pro 6 s. Mit laufendem Spiel (4×): Pausen ≈ 3,3 → 2,6 s pro 15 s.
+- **Bleibt:** Die Lieferpunkte fahren per SMIL (`animateMotion`) und brauchen jedes Bild den Haupt-Thread; dann rechnet
+  der Browser auch die übrigen Pin-Bewegungen mit. Umbau auf CSS `offset-path` möglich, aber die Lieferungen sind
+  zentral für das Spiel: erst auf echtem Schul-PC messen. Ebenso die zwei Figuren im Team-Knopf der Leiste.
 
 ## Offen
 

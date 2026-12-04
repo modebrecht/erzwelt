@@ -20,15 +20,19 @@
       font-size:11px;font-weight:800;font-family:"Baloo 2",sans-serif;line-height:1}
 
     .knopf > .pin-arbeiter{position:absolute;left:calc(100% - 3px);bottom:-5px;display:flex;gap:0;pointer-events:none;z-index:4}
-    .knopf > .pin-arbeiter svg{width:12px;height:16px;overflow:visible;filter:drop-shadow(0 1px 1px #0008)}
-    .pin-arbeiter .hacke{transform-origin:7px 9px;animation:hacken .9s ease-in-out infinite}
-    .pin-arbeiter svg:nth-child(2) .hacke{animation-delay:-.3s}
-    .pin-arbeiter svg:nth-child(3) .hacke{animation-delay:-.6s}
+    /* Figur und Hacke als zwei übereinanderliegende Bilder: gedreht wird das ganze Hacken-Bild (läuft auf dem
+       Grafikchip). Eine Drehung innerhalb des SVG liess bei 25 fördernden Minen jedes Bild die Karte neu rechnen.
+       Drehpunkt: Griff bei (7, 9) im viewBox 13 × 17, gezeichnet auf 12 × 16 px (Faktor 0.923, 0.15 px Rand oben). */
+    .knopf > .pin-arbeiter .arb{position:relative;width:12px;height:16px;filter:drop-shadow(0 1px 1px #0008)}
+    .knopf > .pin-arbeiter svg{position:absolute;left:0;top:0;width:12px;height:16px;overflow:visible}
+    .pin-arbeiter .hacke-bild{transform-origin:6.46px 8.46px;animation:hacken .9s ease-in-out infinite}
+    .pin-arbeiter .arb:nth-child(2) .hacke-bild{animation-delay:-.3s}
+    .pin-arbeiter .arb:nth-child(3) .hacke-bild{animation-delay:-.6s}
     @keyframes hacken{0%,100%{transform:rotate(-38deg)}55%{transform:rotate(22deg)}}
     .pin-arbeiter.steht{filter:grayscale(1);opacity:.75}
-    .pin-arbeiter.steht .hacke{animation:none;transform:rotate(-10deg)}
-    body[data-anim="0"] .pin-arbeiter .hacke{animation:none}
-    @media (prefers-reduced-motion:reduce){.pin-arbeiter .hacke{animation:none}}
+    .pin-arbeiter.steht .hacke-bild{animation:none;transform:rotate(-10deg)}
+    body[data-anim="0"] .pin-arbeiter .hacke-bild{animation:none}
+    @media (prefers-reduced-motion:reduce){.pin-arbeiter .hacke-bild{animation:none}}
   `;
   document.head.appendChild(style);
 
@@ -58,12 +62,12 @@
   };
 
   /* ---------- Arbeiter an fördernden Quellen ---------- */
-  const figur = `<svg viewBox="0 0 13 17" aria-hidden="true">
+  const figur = `<span class="arb"><svg viewBox="0 0 13 17" aria-hidden="true">
     <circle cx="6" cy="3" r="2.4" fill="#f5b73d" stroke="#5b3a00" stroke-width=".8"/>
     <path d="M3.4 7.2Q6 5.6 8.6 7.2V11H3.4Z" fill="#2f6f9a" stroke="#123" stroke-width=".7"/>
-    <path d="M4.3 11v4.6M7.7 11v4.6" stroke="#123" stroke-width="1.6" stroke-linecap="round"/>
-    <g class="hacke"><path d="M7 9 11.2 2.6" stroke="#6b4a2a" stroke-width="1.3" stroke-linecap="round"/>
-      <path d="M9.1 1.6Q11.6 1.2 13 3" fill="none" stroke="#cfd6dc" stroke-width="1.4" stroke-linecap="round"/></g></svg>`;
+    <path d="M4.3 11v4.6M7.7 11v4.6" stroke="#123" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="hacke-bild" viewBox="0 0 13 17" aria-hidden="true"><path d="M7 9 11.2 2.6" stroke="#6b4a2a" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M9.1 1.6Q11.6 1.2 13 3" fill="none" stroke="#cfd6dc" stroke-width="1.4" stroke-linecap="round"/></svg></span>`;
   function arbeiterZeigen(){
     for (const pin of document.querySelectorAll('#welt .pin[data-pin="mine"]')){
       const m = S.minen[pin.dataset.id];

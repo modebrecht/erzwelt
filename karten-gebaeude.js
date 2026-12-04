@@ -45,13 +45,23 @@
     #welt .pin.geb .staub{top:-2px}
     /* Pin-Animationen vergrössern den Knopf (Wink bis 122 %); beim Gebäude bleibt die Grösse, der Zustand wird zum Schein */
     #welt .pin.geb .knopf{animation:none!important;transform:none!important}
-    #welt .pin.geb.wink .knopf > img.geb3d{animation:gebWink 1.15s ease-in-out infinite}
-    @keyframes gebWink{0%,100%{filter:drop-shadow(0 0 2px #f5b73d) drop-shadow(0 0 1px #f5b73d)}
-      50%{filter:drop-shadow(0 0 7px #f5b73d) drop-shadow(0 0 3px #f5b73d)}}
-    #welt .pin.geb.world-warn-status:not(.alarm) .knopf > img.geb3d{animation:gebAlarm 2.35s ease-in-out infinite}
-    #welt .pin.geb.alarm .knopf > img.geb3d{animation:gebAlarm 1s infinite}
-    @keyframes gebAlarm{0%,100%{filter:drop-shadow(0 0 1px var(--alarm,#e0483c)) drop-shadow(0 0 1px var(--alarm,#e0483c))}
-      50%{filter:drop-shadow(0 0 4px var(--alarm,#e0483c)) drop-shadow(0 0 3px var(--alarm,#e0483c))}}
+    /* Schein (Ziel gold, Warnung/Streik rot): schwacher Schein fest am Gebäude, darüber eine Kopie mit starkem Schein,
+       deren Deckkraft pulsiert. Vorher pulsierte der filter selbst: das zwang den Browser, jedes Bild die ganze Karte
+       neu zu rechnen (Schul-PC ≈ 4× mehr Arbeit). Deckkraft läuft auf dem Grafikchip. */
+    #welt .pin.geb .knopf > img.geb-schein{display:none;position:absolute;left:0;top:0;max-width:46px;max-height:46px;
+      width:auto;height:auto;pointer-events:none;opacity:0;will-change:opacity}
+    #welt .pin.geb .knopf > img.geb-schein[data-stufe="1"]{max-width:51px;max-height:51px}
+    #welt .pin.geb .knopf > img.geb-schein[data-stufe="2"]{max-width:55px;max-height:55px}
+    #welt .pin.geb.wink .knopf > img.geb3d{filter:drop-shadow(0 0 2px #f5b73d) drop-shadow(0 0 1px #f5b73d)}
+    #welt .pin.geb.wink .knopf > img.geb-schein{display:block;filter:drop-shadow(0 0 7px #f5b73d) drop-shadow(0 0 3px #f5b73d);
+      animation:gebSchein 1.15s ease-in-out infinite}
+    #welt .pin.geb.world-warn-status .knopf > img.geb3d,#welt .pin.geb.alarm .knopf > img.geb3d{
+      filter:drop-shadow(0 0 1px var(--alarm,#e0483c)) drop-shadow(0 0 1px var(--alarm,#e0483c))}
+    #welt .pin.geb.world-warn-status .knopf > img.geb-schein,#welt .pin.geb.alarm .knopf > img.geb-schein{display:block;
+      filter:drop-shadow(0 0 4px var(--alarm,#e0483c)) drop-shadow(0 0 3px var(--alarm,#e0483c));animation:gebSchein 2.35s ease-in-out infinite}
+    #welt .pin.geb.alarm .knopf > img.geb-schein{animation:gebSchein 1s infinite}
+    @keyframes gebSchein{0%,100%{opacity:0}50%{opacity:1}}
+    body[data-anim="0"] #welt .pin.geb .knopf > img.geb-schein{animation:none}
     #welt .pin.geb.pop .knopf > img.geb3d{animation:gebAuf .8s cubic-bezier(.2,1.5,.4,1)}
     @keyframes gebAuf{0%{transform:scale(.55,.05);opacity:0}55%{transform:scale(1,1.12);opacity:1}100%{transform:none}}
     body[data-anim="0"] #welt .pin.geb .knopf > img.geb3d{animation:none}
@@ -72,7 +82,7 @@
       const hat = !pin.classList.contains("zu");
       let img = knopf.querySelector(":scope > img.geb3d");
       pin.classList.toggle("geb", hat);
-      if (!hat){ img?.remove(); continue; }
+      if (!hat){ img?.remove(); knopf.querySelector(":scope > img.geb-schein")?.remove(); continue; }
       if (!img){ img = document.createElement("img"); img.className = "geb3d"; img.alt = ""; img.draggable = false; img.decoding = "async"; knopf.prepend(img); }
       const st = stufe(pin), bild = B[st ? a + "-" + st : a] || B[a], vorher = img.dataset.stufe;
       if (img.dataset.art !== a || vorher !== String(st)){
@@ -80,6 +90,12 @@
         // Aufstieg: Gebäude wächst kurz (nicht beim ersten Zeichnen)
         if (vorher !== undefined && Number(vorher) < st){ img.classList.remove("waechst"); void img.offsetWidth; img.classList.add("waechst"); setTimeout(() => img.classList.remove("waechst"), 950); }
       }
+      // Kopie für den pulsierenden Schein (nur bei Ziel, Warnung und Streik sichtbar)
+      let schein = knopf.querySelector(":scope > img.geb-schein");
+      if (!schein){ schein = document.createElement("img"); schein.className = "geb-schein"; schein.alt = ""; schein.draggable = false;
+        schein.decoding = "async"; schein.setAttribute("aria-hidden", "true"); img.after(schein); }
+      if (schein.dataset.stufe !== img.dataset.stufe || schein.getAttribute("src") !== img.getAttribute("src")){
+        schein.src = img.getAttribute("src"); schein.dataset.stufe = img.dataset.stufe; }
     }
   }
   /* Fenster des Orts (module/blatt.js): Bild neben dem Titel; vor dem Kauf blass als Vorschau */

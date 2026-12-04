@@ -46,7 +46,10 @@ try {
   // Ziel-Wink am Gebäude: Schein statt Vergrössern
   await page.evaluate(() => document.querySelector('#welt .pin.geb[data-pin="fab"]').classList.add('wink'));
   assert.equal(await page.locator('#welt .pin.geb[data-pin="fab"] .knopf').evaluate(k => getComputedStyle(k).transform), 'none');
-  assert.equal(await page.locator('#welt .pin.geb[data-pin="fab"] img.geb3d').evaluate(i => getComputedStyle(i).animationName), 'gebWink');
+  // Schein: Kopie mit starkem Schein pulsiert (Deckkraft, läuft auf dem Grafikchip), gleiches Bild und gleiche Grösse
+  const schein = await page.locator('#welt .pin.geb[data-pin="fab"]').evaluate(p => { const i = p.querySelector('img.geb3d'), s = p.querySelector('img.geb-schein'), a = i.getBoundingClientRect(), b = s.getBoundingClientRect();
+    return {anim:getComputedStyle(s).animationName, gleich:s.getAttribute('src') === i.getAttribute('src'), lage:Math.max(Math.abs(a.left - b.left), Math.abs(a.top - b.top), Math.abs(a.width - b.width), Math.abs(a.height - b.height))}; });
+  assert.equal(schein.anim, 'gebSchein'); assert.ok(schein.gleich, 'Schein: gleiches Bild'); assert.ok(schein.lage < 0.5, 'Schein deckt das Gebäude: ' + schein.lage);
   assert.equal(await page.locator('#welt .pin.zu img.geb3d').count(), 0);
   // Ausbau sichtbar: Stufe 0 klein (46 px), ab Ausbau 10 Stufe 1, Fabrik mit 10 Grundplätzen Stufe 2 (55 px)
   const masse = sel => page.locator(sel).evaluate(i => ({st:i.dataset.stufe, max:Math.max(i.getBoundingClientRect().width, i.getBoundingClientRect().height), src:i.src.length}));

@@ -17,9 +17,10 @@ await page.evaluate(() => {
   S.fabriken = [{produkt:"kabel", land:"deutschland", arbeiter:4, restbau:0}, {produkt:"kabel", land:"china", arbeiter:4, restbau:0}];
   S.geld = 5e7; zeichnen();
 });
-// offene Fenster (Einstieg) schliessen, bis das Spiel läuft
-for (let k = 0; k < 8 && await page.evaluate(() => modalOffen); k++){ await page.keyboard.press("Escape"); await page.waitForTimeout(300);
-  if (await page.evaluate(() => modalOffen)) await page.evaluate(() => document.querySelector("#modal button:last-of-type, .modal button.primaer, .modal button")?.click()); await page.waitForTimeout(300); }
+// Ereignisfenster beantworten (erste Wahl), bis das Spiel läuft; auch während der Messung (dialogZeigen)
+const fensterZu = () => page.evaluate(() => { for (let k = 0; k < 6 && modalOffen; k++) document.querySelector("#d-wahlen .wahl")?.click(); });
+await fensterZu();
+await page.evaluate(() => setInterval(() => { if (modalOffen) document.querySelector("#d-wahlen .wahl")?.click(); }, 500));
 await page.evaluate(() => { window.__erzweltKarteTeile?.ersterBlickJetzt?.(); tempoSetzen(4); });
 console.log("Fenster offen:", await page.evaluate(() => modalOffen), "Tag", await page.evaluate(() => S.tag));
 await page.waitForTimeout(4000);
