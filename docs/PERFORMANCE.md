@@ -103,6 +103,8 @@ Ursachen und Abhilfe:
       | Start bis Dorf, schnell | 0,96 s | **0,73 s** |
       | Übertragung (Brotli Stufe 5) | 1,49 MB | 1,34 MB |
 
+- [x] `masseMessen` (4.12.2026): erst messen, dann nur bei Änderung schreiben. Menü Schul-PC 2,1 → 1,8 s, Rechenpausen bis
+      zum Menü 1,0 → 0,66 s, längste 0,24 → 0,15 s.
 - [ ] Restliche Startkosten (je 50–100 ms schnell): Kern-Skript, `engpass-marken.js`, `siedlung.js`, `handy-layout.js`.
 - [ ] Firma, erster Blick: Landschaft aufbauen (≈ 0,4 s am Schul-PC) und Baumbild (≈ 0,3 s) könnten ebenfalls
       vorberechnet werden (Bild würde die Datei aber um mehrere 100 KB vergrössern).

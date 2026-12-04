@@ -3817,10 +3817,13 @@ function wissenPauseBeenden(){
 }
 
 /* Dock-Höhe und HUD-Höhe messen – beides ändert sich mit der Schriftgrösse. */
+/* Erst beide messen, dann schreiben – und nur bei Änderung: eine Variable auf <html> lässt den Browser das ganze
+   Dokument neu berechnen (beim Start mehrmals aufgerufen, Schul-PC ≈ 0,25 s). */
 function masseMessen(){
-  const d = $("#dock"), h = $("#hud");
-  if (d) document.documentElement.style.setProperty("--dockh", d.offsetHeight + "px");
-  if (h) document.documentElement.style.setProperty("--hudh", h.offsetHeight + "px");
+  const d = $("#dock"), h = $("#hud"), wurzel = document.documentElement.style;
+  const dh = d ? d.offsetHeight + "px" : null, hh = h ? h.offsetHeight + "px" : null;
+  if (dh && wurzel.getPropertyValue("--dockh") !== dh) wurzel.setProperty("--dockh", dh);
+  if (hh && wurzel.getPropertyValue("--hudh") !== hh) wurzel.setProperty("--hudh", hh);
 }
 
 /* ---------- Dock mit grossem Orb ---------- */
