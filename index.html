@@ -20632,6 +20632,7 @@ function alteSpielstaendeUebernehmen(){
     boden:(f='#cdb68a')=>`<rect y="112" width="320" height="28" fill="${f}"/>`,
   };
   const BILD = {
+    // Kupferbeil wie das echte (4.12.2026): Eibenholz-Schaft mit Knie, darin die Kupferklinge, mit Riemen festgebunden
     oetzi:`<rect width="320" height="140" fill="#dbeef5"/>
       <path d="M0 112 L56 44 L96 84 L150 26 L214 96 L262 58 L320 92 V112Z" fill="#8fa3ad"/>
       <path d="M130 50 L150 26 L170 50 L160 54 L150 44 L140 54Z" fill="#fff"/><path d="M40 64 L56 44 L72 64 L62 66 L56 58 L50 66Z" fill="#fff"/>
@@ -20644,8 +20645,13 @@ function alteSpielstaendeUebernehmen(){
         <circle cx="0" cy="0" r="9" fill="#e8b98f"/><path d="M-9 -1 a9 9 0 0 1 18 0 Z" fill="#7a5a3a"/>
         <path d="M-7 3 Q0 15 7 3 Z" fill="#5a4030"/>
         <path d="M9 14 L24 24" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round"/>
-        <path d="M25 25 L42 0" stroke="#8a5a2b" stroke-width="3.5" stroke-linecap="round"/>
-        <path d="M37 -6 L52 -9 L54 4 L43 8Z" fill="#d07a3a" stroke="#a5552a" stroke-width="2"/><path d="M42 -4 L50 -6" stroke="#f3b07a" stroke-width="2" stroke-linecap="round"/>
+        <g transform="translate(25 25) rotate(14)">
+          <path d="M0 5 L0 -36" stroke="#8a5a2b" stroke-width="3.8" stroke-linecap="round"/>
+          <path d="M-2.2 -33 Q-1.5 -42.5 6 -42 L6.5 -31 Q1.5 -31.5 -2.2 -33Z" fill="#7a4f24"/>
+          <path d="M5.5 -40.5 L17 -44.5 Q21.5 -37 17 -28.5 L5.5 -32.5Z" fill="#d97f3c" stroke="#9c4f22" stroke-width="1.4" stroke-linejoin="round"/>
+          <path d="M16.6 -42 Q19.6 -36.5 16.6 -31" fill="none" stroke="#f7c08f" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M2.5 -41 L7.5 -39.2 M2.5 -37.4 L7.5 -35.6 M2.5 -33.8 L7.5 -32" stroke="#3f2a16" stroke-width="1.3" stroke-linecap="round"/>
+        </g>
         <circle cx="25" cy="25" r="3.6" fill="#e8b98f"/>
       </g>
       <text x="16" y="132" font-size="12" font-weight="800" fill="#53656c">${t("bild.oetzi")}</text>`,
