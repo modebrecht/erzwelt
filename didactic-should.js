@@ -99,6 +99,13 @@ function wissenPraxis(segId,stufe){}   // Platzhalter: Fassung in knowledge-ques
   if(praxisOffen.length)return[textVon("didacticshould.voraussetzung-fuer-eine-verbesserung"),textVon("didacticshould.im-reiter-wissen-findest")];
   const nahe=minen.find(id=>ausbauVerdoppelt(S.minen[id].ausbau||0));
   if(nahe)return[textVon("didacticshould.naechste-ausbaustufe-mit-groesserer"),textVon("didacticshould.vergleiche-kosten-und-wirkung")];
+  // Alles läuft und jede Fabrik macht etwa so viel, wie gekauft wird: Wachsen geht nur mit einem weiteren Produkt
+  // (Durchspielen 4.12.2026: ab Tag ~550 gab es keine Aufgabe mehr, nur Warten)
+  const laufen=S.fabriken.filter(f=>f.restbau===0&&f.arbeiter>0);
+  if(laufen.length&&!S.fabriken.some(f=>f.restbau>0)&&laufen.every(f=>fabrikProduktion(f.produkt)>=nachfrage(f.produkt)*0.85)){
+    const p=laufen[0].produkt;
+    return[textVon("didacticshould.zweites-produkt"),textVon("didacticshould.zweites-produkt-text",{produkt:PRODUKT[p].name,n:Math.round(nachfrage(p))})];
+  }
   return null;
 };
 /* Aufgabenkarte: Kopf «Hinweis» ausserhalb des Tutorials setzt module/quest.js. */

@@ -1692,7 +1692,20 @@
   }
   /* Ertrag und Verbrauch pro Minute für Wasser und Nahrung: Die Blase zeigt beides, damit man sieht, wie viel fehlt
      (Durchspielen 4.12.2026: Lernende bauten blind Felder, weil nur «Keine Nahrung» dastand). */
+  function holzRaten(){
+    const z = Z(), p = personal();
+    holzRein = holzRein.filter(([t]) => t > spielUhr - 60);
+    const fenster = Math.max(20, Math.min(60, spielUhr));
+    const plus = holzRein.reduce((a, [, n]) => a + n, 0) * 60 / fenster;
+    let minus = feuerProS() + anzahl("raeucher") * WERTE.raeucherHolz;
+    for (const i of p.besetzt){
+      if (geb(i) === "koehler" && (z.kohle || 0) < WERTE.kohleMax && z.holz > WERTE.koehlerReserve) minus += ertrag(i).n * WERTE.koehlerHolz;
+      if (geb(i) === "ofen" && (z.erz || 0) > 0) minus += ertrag(i).n * WERTE.ofenHolz;
+    }
+    return {plus:Math.round(plus), minus:Math.round(minus * 60)};
+  }
   function raten(art){
+    if (art === "holz") return {...holzRaten(), n:0};
     const z = Z(), p = personal();
     let plus = 0;
     for (const i of p.besetzt){ const e = ertrag(i); if (e && e.art === art && geb(i) !== "steg") plus += e.n; }
@@ -1708,7 +1721,8 @@
   function ratenZeile(art){
     const r = raten(art);
     const zeile = `${t("eng.raten-plus")} ${gewinn({[art]:r.plus}, "/min")} ${t("eng.raten-minus")} ${verbrauch({[art]:r.minus})}`;
-    return `<p class="sd-raten">${zeile}${r.n ? " " + t(r.n === 1 ? "eng.raten-fehlt-1" : "eng.raten-fehlt", {n:r.n, geb:t("geb." + r.geb + (r.n === 1 ? "" : "-mehrzahl"))}) : ""}</p>`;
+    const holzFehlt = art === "holz" && r.minus > r.plus ? " " + t("eng.raten-holz") : "";
+    return `<p class="sd-raten">${zeile}${r.n ? " " + t(r.n === 1 ? "eng.raten-fehlt-1" : "eng.raten-fehlt", {n:r.n, geb:t("geb." + r.geb + (r.n === 1 ? "" : "-mehrzahl"))}) : ""}${holzFehlt}</p>`;
   }
   function blaseZeigen(k, x){
     const z = Z(), b = ebene.querySelector(".sd-blase"), werte = {n:Math.floor(z.holz), platz:holzPlatz(), schutz:vorratSchutz(),
@@ -1720,7 +1734,7 @@
       <div class="sd-blase-zeile"><p><b>${t("eng." + art + ".titel", werte)}</b> ${t("eng." + art + ".info", werte)}${!knopf && x?.stufe ? " " + t("eng.bald") : ""}</p>`
       // Knopf rechts neben dem Text (kurz: Gebäude + Kosten), keine eigene Zeile
       + (knopf ? `<button type="button" class="sd-knopf" data-sd-tun="${knopf.tun}" data-wert="${knopf.wert || ""}">${knopf.text}</button>` : "") + `</div>`
-      + (/wasser/.test(art) ? ratenZeile("wasser") : /nahrung/.test(art) ? ratenZeile("nahrung") : "");
+      + (/wasser/.test(art) ? ratenZeile("wasser") : /nahrung/.test(art) ? ratenZeile("nahrung") : /holz|^lager$/.test(art) && !/winter|sommer/.test(art) ? ratenZeile("holz") : "");
     // Pfeil zeigt auf den Zähler, zu dem die Blase gehört
     b.hidden = false;
     // Pfeil zeigt auf den Zähler, wenn der über (bzw. bei «unten» unter) der Blase liegt; sonst kein Pfeil
@@ -2056,8 +2070,11 @@
     a.onfinish = () => { el.remove(); hupf(); };
   }
   function setzeTyp(i, neu){ const a = Z().typ.split(""); a[i] = neu; Z().typ = a.join(""); }
+  // Holz der letzten Spielminute (für die Blase am Holz-Zähler: Ertrag pro Minute)
+  let spielUhr = 0, holzRein = [];
   function gefaellt(i){
     const z = Z(), ty = typ(i);
+    holzRein.push([spielUhr, Math.min(WERTE.ertrag[ty], Math.max(0, holzPlatz() - z.holz))]);
     const voll = z.holz + WERTE.ertrag[ty] > holzPlatz();
     z.holz = Math.min(holzPlatz(), z.holz + WERTE.ertrag[ty]);
     warnung.lager = voll;
@@ -2102,6 +2119,7 @@
   /* ---------- Zeit ---------- */
   let warnung = {};
   function schritt(dt){
+    spielUhr += dt;
     const z = Z(), p = personal(), durst = z.wasser <= 0;
     const tempoArbeit = axtFaktor() * (durst ? .5 : 1);
     // Bäume fällen: freie Leute arbeiten am ersten Baum der Liste
