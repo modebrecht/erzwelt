@@ -2091,6 +2091,7 @@ const TEXTE_DE = Object.freeze({
   "siedlung.bach-titel": "Bach",
   "siedlung.bruecke-bauen": "Brücke bauen · {holz} Holz",
   "siedlung.bruecke-gebaut": "Brücke gebaut. Jetzt kommst du über den Bach.",
+  "siedlung.bruecke-weiter": "Brücke gebaut. Bis zum Ufer fehlt noch ein Stück: Baue auf dem nächsten Feld weiter.",
   "siedlung.geb.bruecke": "Brücke",
   "siedlung.geb.bruecke-info": "Eine Brücke aus Holz über den Bach. Auf der anderen Seite wachsen Haselsträucher.",
   "siedlung.hasel-titel": "Haselstrauch",

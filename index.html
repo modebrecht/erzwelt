@@ -2774,6 +2774,7 @@ const TEXTE_DE = Object.freeze({
   "siedlung.bach-titel": "Bach",
   "siedlung.bruecke-bauen": "Brücke bauen · {holz} Holz",
   "siedlung.bruecke-gebaut": "Brücke gebaut. Jetzt kommst du über den Bach.",
+  "siedlung.bruecke-weiter": "Brücke gebaut. Bis zum Ufer fehlt noch ein Stück: Baue auf dem nächsten Feld weiter.",
   "siedlung.geb.bruecke": "Brücke",
   "siedlung.geb.bruecke-info": "Eine Brücke aus Holz über den Bach. Auf der anderen Seite wachsen Haselsträucher.",
   "siedlung.hasel-titel": "Haselstrauch",
@@ -21178,11 +21179,23 @@ function alteSpielstaendeUebernehmen(){
     z.typ = z.typ.slice(0, z.nachbar) + "g" + z.typ.slice(z.nachbar + 1);   // das Dorf steht auf einer Wiese
     return z.nachbar;
   }
-  // Brücke nur, wenn sie etwas Neues erschliesst: auf der anderen Seite liegt Land, das man noch nicht erreicht
-  // (direkt oder über ein weiteres Bachfeld). Schon erreichbares Wasser (Einbaum) braucht keine Brücke.
+  // Brücke nur, wenn sie etwas Neues erschliesst: über höchstens BRUECKE_MAX Wasserfelder (dieses mitgezählt) liegt
+  // Land, das man noch nicht erreicht. Jedes Feld ist eine eigene Brücke (Holz pro Feld). Schon erreichbares Wasser
+  // (Einbaum) braucht keine Brücke. Länger nicht: sonst baut man quer über einen See.
+  const BRUECKE_MAX = 3;
   const neuesLand = (j, err) => !err.has(j) && typ(j) !== "b";
-  const brueckebar = (i, err) => typ(i) === "b" && !geb(i) && !err.has(i) && nachbarn(i).some(j => err.has(j))
-    && nachbarn(i).some(j => neuesLand(j, err) || (!err.has(j) && typ(j) === "b" && nachbarn(j).some(k => k !== i && neuesLand(k, err))));
+  // Abstand in Wasserfeldern bis zum neuen Land (1 = direkt daneben), sonst Infinity
+  function brueckeRest(i, err){
+    let rand = [i]; const gesehen = new Set(rand);
+    for (let n = 1; n <= BRUECKE_MAX && rand.length; n++){
+      if (rand.some(w => nachbarn(w).some(j => neuesLand(j, err)))) return n;
+      const weiter = [];
+      for (const w of rand) for (const j of nachbarn(w)) if (!gesehen.has(j) && !err.has(j) && typ(j) === "b" && !geb(j)){ gesehen.add(j); weiter.push(j); }
+      rand = weiter;
+    }
+    return Infinity;
+  }
+  const brueckebar = (i, err) => typ(i) === "b" && !geb(i) && !err.has(i) && nachbarn(i).some(j => err.has(j)) && brueckeRest(i, err) <= BRUECKE_MAX;
   const nussBereit = i => ((Z().nuss || {})[i] || 0) <= Z().zeit;
   // Kundschafter: nur zu Nebelfeldern direkt am Rand des Sichtbaren
   const amNebelrand = (i, sicht) => !sicht.has(i) && nachbarn(i).some(j => sicht.has(j));
@@ -22577,10 +22590,17 @@ function alteSpielstaendeUebernehmen(){
     }
     if (was === "bruecke"){
       const k = stufe().bruecke;
-      if (auswahl < 0 || z.holz < k || !brueckebar(auswahl, erreicht())) return;
+      const erreichtVorher = erreicht();
+      if (auswahl < 0 || z.holz < k || !brueckebar(auswahl, erreichtVorher)) return;
       z.holz -= k; z.geb[auswahl] = "bruecke";
-      melden(t("bruecke-gebaut"), "gut"); ton("bauen");
-      auswahl = -1; gezeichnet = ""; speichern(); alles(); return;
+      ton("bauen");
+      // Noch kein Ufer erreicht: das nächste Wasserfeld auf dem kürzesten Weg gleich auswählen (Knopf «Brücke bauen»)
+      const err2 = erreicht(), weiter = nachbarn(auswahl).filter(j => brueckebar(j, err2)).sort((a, b) => brueckeRest(a, err2) - brueckeRest(b, err2))[0];
+      const amUfer = nachbarn(auswahl).some(j => typ(j) !== "b" && !erreichtVorher.has(j));   // Land, das vorher nicht erreicht war
+      if (!amUfer && weiter !== undefined){
+        melden(t("bruecke-weiter"), "gut"); auswahl = weiter;
+      } else { melden(t("bruecke-gebaut"), "gut"); auswahl = -1; }
+      gezeichnet = ""; panelStand = ""; speichern(); alles(); return;
     }
     if (was === "reuse-leeren"){
       const n = auswahl >= 0 && fischtAmWasser(auswahl) ? reuseStand(auswahl) : 0;
@@ -23986,6 +24006,10 @@ function alteSpielstaendeUebernehmen(){
       #siedlung.sd-gewaehlt > .sd-aufgabe{max-height:30vh}
       /* Meldung steht in der Spalte (nicht über der Karte); siehe meldungPlatz() */
       #siedlung > .sd-meldung{grid-column:1;grid-row:4;position:relative;left:auto;right:auto;top:auto;width:auto}
+      /* Gute Meldung ist sonst eine Pille mitten über der Karte (left:50 %, translateX(-50 %)). In der Spalte rutschte
+         sie damit halb aus dem Bild: hier normal breit, ohne Verschieben */
+      #siedlung > .sd-meldung.gut{left:auto;bottom:auto;transform:none;width:auto;max-width:none;border-radius:12px;animation:sd-toast-spalte .35s ease-out}
+      @keyframes sd-toast-spalte{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
       #siedlung > .sd-panel{grid-column:1;grid-row:5;align-self:start;max-height:100%;overflow-y:auto}
       #siedlung > .sd-brett{grid-column:2;grid-row:1 / 6;min-height:0}
     }

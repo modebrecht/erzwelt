@@ -258,6 +258,38 @@ assert.equal(hasel.vorher, 0, 'Ohne Brücke kommt man nicht an die Haselsträuch
 assert.ok(hasel.bruecken >= 1);
 assert.equal(hasel.kostenProBruecke, 20);
 assert.deepEqual([hasel.plus, hasel.nochmal], [15, true]);
+// Brücke über bis zu drei Wasserfelder: Feld für Feld, das nächste ist gleich gewählt, Meldung erst am Ufer «gebaut».
+// Vier Felder Wasser: keine Brücke (sonst quer über jeden See)
+const see = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung, snap = JSON.stringify(z), r = {};
+  for (const breite of [3, 4]){
+    Object.assign(z, JSON.parse(snap)); z.holz = 900;
+    const err = A.erreicht();
+    // Weg durch Unerreichtes (Breitensuche); gesucht: Randfeld a, Wasserfeld w daneben, Ufer c genau «breite» Felder weiter
+    const weg = (von, bis) => { const d = new Map([[von, 0]]), q = [von]; while (q.length){ const i = q.shift(); if (i === bis) return d.get(i); for (const j of A.nachbarn(i)) if (!err.has(j) && !d.has(j)){ d.set(j, d.get(i) + 1); q.push(j); } } return Infinity; };
+    let lage = null;
+    suche: for (const a of err) for (const w of A.nachbarn(a)){ if (err.has(w)) continue;
+      for (let c = 0; c < A.N; c++) if (!err.has(c) && !A.nachbarn(c).some(j => err.has(j)) && A.abstand(c, a) === breite + 1 && weg(w, c) === breite){ lage = {w, c}; break suche; } }
+    if (!lage){ r[breite] = 'keine Lage'; continue; }
+    // Alles Unerreichte wird See, nur c ist Land (Ufer)
+    const t = [...z.typ];
+    for (let i = 0; i < A.N; i++){ if (err.has(i)) continue; t[i] = i === lage.c ? 'l' : 'b'; delete z.geb[i]; }
+    z.typ = t.join('');
+    A.tun('abwaehlen'); A.feldTippen(lage.w);
+    const knoepfe = [];
+    for (let k = 0; k < 5; k++){
+      const knopf = !!document.querySelector('#siedlung [data-sd-tun="bruecke"]'); knoepfe.push(knopf);
+      if (!knopf) break;
+      A.tun('bruecke');
+      if (A.zustand3d().auswahl < 0) break;
+    }
+    r[breite] = {knoepfe, ufer:A.erreicht().has(lage.c), log:A.meldeLog()};
+  }
+  Object.assign(z, JSON.parse(snap)); A.tun('abwaehlen');
+  return r; });
+assert.deepEqual(see[3].knoepfe, [true, true, true], 'drei Wasserfelder: drei Brücken nacheinander');
+assert.ok(see[3].ufer, 'nach der dritten Brücke ist das Ufer erreicht');
+assert.match(see[3].log, /fehlt noch ein Stück.*fehlt noch ein Stück.*Jetzt kommst du über den Bach/, 'Meldung «weiter» bis zum Ufer');
+assert.deepEqual([see[4].knoepfe, see[4].ufer], [[false], false], 'vier Wasserfelder: keine Brücke');
 // Verbesserungen: Jäger → Pfeil und Bogen (+50 %, Vorschau vorher → nachher), dann Jagdhund stellt Wild von allein
 await page.evaluate(() => { const z = S.siedlung; z.holz = 300; z.nahrung = 100;
   __erzweltSiedlung.feldTippen(+Object.keys(z.geb).find(i => z.geb[i] === 'jaeger')); });
