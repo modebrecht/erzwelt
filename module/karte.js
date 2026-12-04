@@ -31,7 +31,7 @@
      gebaeude               karten-gebaeude.js
      namenEntwirren         pins-im-land.js      Pin-Namen nicht übereinander
      ersterBlick (Liste)    pins-im-land.js, karten-landschaft.js   Arbeit nur für die sichtbare Weltkarte:
-                            läuft erst, wenn weder Startmenü noch Dorf die Karte verdecken (Startzeit Epoche 1)
+                            läuft erst, wenn die Karte 1 s am Stück sichtbar ist (Startzeit Epoche 1)
      nebel, nebelPins, nebelGroesse, zeigeAufVor   nebel.js   Nebel, Expedition
      engpassMarken          engpass-marken.js    rote Marken an Kasse und Ort
 
@@ -50,17 +50,24 @@
   // eine Aufgabenkarte deckt höchstens einen Teil)
   const karteSichtbar = () => !document.hidden && [[.5, .35], [.5, .55], [.3, .7]]
     .some(([x, y]) => document.elementFromPoint(innerWidth * x, innerHeight * y)?.closest("#sicht"));
+  // Erst nach 1 s am Stück: beim Wechsel Menü → Intro ist die Karte nur einen Augenblick frei
+  let frei = 0;
+  const ersterBlickJetzt = () => { for (const f of (T.ersterBlick || []).splice(0)) f(); };
   function ersterBlick(){
-    if (!T.ersterBlick?.length || !karteSichtbar()) return;
-    for (const f of T.ersterBlick.splice(0)) f();
+    if (!T.ersterBlick?.length) return;
+    if (!karteSichtbar()){ frei = 0; return; }
+    if (!frei) frei = performance.now();
+    if (performance.now() - frei >= 1000) ersterBlickJetzt();
   }
-  setInterval(ersterBlick, 700);
+  T.ersterBlickJetzt = ersterBlickJetzt;   // Tests, Vergleich: sofort
+  setInterval(ersterBlick, 400);
 
   /* ---------- Alles zeichnen ---------- */
   zeichnen = function(){
     T.einfuehrungMigrieren?.();
     T.shouldVor?.();
     T.didaktikVor?.();
+    ersterBlick();   // Karte seit 1 s sichtbar: Pins ins Land und Landschaft
     kern.zeichnen();
     T.lieferweg?.();
     T.transport?.();

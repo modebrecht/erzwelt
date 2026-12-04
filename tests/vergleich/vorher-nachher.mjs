@@ -66,6 +66,8 @@ async function aufnehmen(datei) {
     const orte = [["mine", "katanga"], ["mine", "greenbushes"], ["raff", null], ["fab", "mexiko"], ["fab", "china"]];
 
     // Einführung
+    // Karte erst beim ersten Blick ausgerichtet (module/karte.js, ersterBlick): hier sofort, verglichen wird der Zustand
+    await p.evaluate(() => { window.__erzweltKarteTeile?.ersterBlickJetzt?.(); zeichnen(); }); await p.waitForTimeout(100);
     await nimm("tut-karte", karte);
     for (const s of ["team", "markt", "ziel"]) await nimm("tut-" + s, seite, s);
     for (const o of orte) await nimm("tut-blatt-" + o.join("-"), blatt, o);
@@ -76,6 +78,8 @@ async function aufnehmen(datei) {
     await p.evaluate(() => { S.tutorial = TUTORIAL.length; S.kasse = 15000;
       S.minen.katanga = {arbeiter:30, stufe:1, zufriedenheit:60, stillBis:0, malus:1, malusBis:0, ausbau:3, sicherheit:false, nachweis:false};
       S.raff = {[RAFF_ORTE[0].id]:{arbeiter:5, ausbau:0}}; S.fabriken = [{produkt:"kabel", land:"mexiko", arbeiter:12, restbau:0}]; S.mat = {}; zeichnen(); });
+    // Karte erst beim ersten Blick ausgerichtet (module/karte.js, ersterBlick): hier sofort, verglichen wird der Zustand
+    await p.evaluate(() => { window.__erzweltKarteTeile?.ersterBlickJetzt?.(); zeichnen(); }); await p.waitForTimeout(100);
     await nimm("karte", karte);
     for (const s of ["team", "markt", "ziel"]) await nimm(s, seite, s);
     for (const o of orte) await nimm("blatt-" + o.join("-"), blatt, o);

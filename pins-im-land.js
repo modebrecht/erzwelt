@@ -86,12 +86,12 @@
 
   /* Ausrichten erst beim ersten Blick auf die Weltkarte (Firma), nicht beim Start.
      Wer vorher Positionen braucht (Tests, Karte), ruft ausrichten() direkt auf. */
+  // Gespeichertes Ergebnis? Prüfsumme über Orte, Länderformen und Regeln dieses Skripts
+  const pruefsumme = (() => { let h = 2166136261; const text = JSON.stringify([ids, ids.map(id => ziel[id].map(v => v.toFixed(2))), land, KARTENINFO_DATEN.laender.length, ABSTAND, RAND_OBEN, MAXWEG, 1]);
+    for (let k = 0; k < text.length; k++) h = Math.imul(h ^ text.charCodeAt(k), 16777619); return (h >>> 0).toString(36); })();
   let ausgerichtet = false;
   function ausrichten(){
     if (ausgerichtet) return; ausgerichtet = true;
-    // Gespeichertes Ergebnis? Prüfsumme über Orte, Länderformen und Regeln dieses Skripts
-    const pruefsumme = (() => { let h = 2166136261; const text = JSON.stringify([ids, ids.map(id => ziel[id].map(v => v.toFixed(2))), land, KARTENINFO_DATEN.laender.length, ABSTAND, RAND_OBEN, MAXWEG, 1]);
-      for (let k = 0; k < text.length; k++) h = Math.imul(h ^ text.charCodeAt(k), 16777619); return (h >>> 0).toString(36); })();
     const SPEICHER = "erzwelt-pins-" + pruefsumme;
     let gespeichert = null;
     try { gespeichert = JSON.parse(localStorage.getItem(SPEICHER) || "null"); } catch {}
@@ -157,8 +157,11 @@
       pin.style.top = POS[key][1] + "px";
     }
   }
-  // erst beim ersten Blick auf die Weltkarte (module/karte.js), nicht beim Start
-  ((window.__erzweltKarteTeile ||= {}).ersterBlick ||= []).push(() => { ausrichten(); window.__erzweltKarteTeile?.namenEntwirren?.(); });
+  // Gespeichert: sofort übernehmen (kostet nichts). Sonst erst beim ersten Blick auf die Weltkarte (module/karte.js).
+  let schonDa = false;
+  try { schonDa = !!localStorage.getItem("erzwelt-pins-" + pruefsumme); } catch {}
+  if (schonDa) ausrichten();
+  else ((window.__erzweltKarteTeile ||= {}).ersterBlick ||= []).push(() => { ausrichten(); window.__erzweltKarteTeile?.namenEntwirren?.(); });
   (window.__erzweltKarteTeile ||= {}).pinsAusrichten = ausrichten;
 
   /* Ortsnamen entwirren: Überdecken sich zwei Namen, bleibt der wichtigere sichtbar

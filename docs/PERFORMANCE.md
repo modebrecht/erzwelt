@@ -9,23 +9,30 @@ Gemessen: Seite öffnen → Startmenü sichtbar → «Neues Spiel» → Einfach 
 
 ## Ergebnis Pass 4.12.2026
 
+Je zwei Läufe, gerundet. Knöpfe werden ausgelöst, sobald sie da sind (ohne auf Einblend-Animationen zu warten).
+
 | | vorher | nachher |
 |---|---|---|
-| Anfragen bis Epoche 1 | 3 (davon Google Fonts: Stylesheet + Schriftdateien) | **1** (nur die Seite) |
-| Menü sichtbar, schnell | 1,4 s | **0,55 s** |
-| Menü sichtbar, Schul-PC | 7,4 s | **3,9 s** |
-| längste Pause bis Menü, Schul-PC | 4,3 s | **1,2 s** |
-| Dorf spielbar ab Klick, schnell | 1,0 s | **0,7 s** |
-| Dorf spielbar ab Klick, Schul-PC | 3,9 s | **2,6 s** |
-| **Start bis Dorf gesamt, Schul-PC** | **11,3 s** | **6,5 s** |
+| Anfragen bis Epoche 1 | 3 (davon Google Fonts) | **1** (nur die Seite) |
+| Menü sichtbar, schnell | 1,7 s | **0,6 s** |
+| Menü sichtbar, Schul-PC | 8,3 s | **4,3 s** |
+| längste Pause bis Menü, Schul-PC | 4,9 s | **1,5 s** |
+| Dorf spielbar ab Klick, schnell | 0,7 s | **0,35 s** |
+| Dorf spielbar ab Klick, Schul-PC | 2,1 s | **0,8 s** |
+| **Start bis Dorf, schnell** | **2,4 s** | **1,0 s** |
+| **Start bis Dorf, Schul-PC** | **10,4 s** | **5,1 s** |
 | Grösse `index.html` | 1,88 MB | 1,98 MB (+ eingebettete Schriften 72 KB) |
+
+Die übrigen 4,3 s bis zum Menü auf dem Schul-PC: ≈ 1,6 s Herunterladen (2 MB bei 10 Mbit/s), Rest Entpacken und
+Skripte lesen (siehe «Offen: Verpackung»).
 
 ## Was geändert wurde
 
 1. **`pins-im-land.js` (0,8 s beim Start, Schul-PC > 3 s):** Pins ins Land rücken prüfte zehntausendfach mit
    `isPointInPath`. Jetzt: Länderkarte als Bild (jedes Land eine Farbe), genaue Prüfung nur auf Kanten –
    Positionen bit-genau gleich. Ergebnis wird pro Gerät gespeichert (Prüfsumme über Orte und Länder).
-   Und: läuft erst beim **ersten Blick auf die Weltkarte** (`module/karte.js`, Liste `ersterBlick`), nie in Epoche 1.
+   Gespeichert → sofort übernommen. Sonst erst beim **ersten Blick auf die Weltkarte** (`module/karte.js`, Liste
+   `ersterBlick`: Karte 1 s am Stück sichtbar, also nicht beim kurzen Übergang Menü → Intro), nie in Epoche 1.
 2. **`karten-landschaft.js`:** Landschaft der Weltkarte ebenfalls erst beim ersten Blick auf die Karte.
 3. **Schriften:** Baloo 2 und Nunito (SIL OFL) aus `vendor/fonts/`, beim Build eingebettet statt Google Fonts.
    Keine fremde Anfrage, kein Warten aufs erste Bild, keine IP-Adressen an Google (Datenschutz Schule), offline.

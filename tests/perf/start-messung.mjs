@@ -40,9 +40,14 @@ async function messen(name, prof){
   await page.waitForTimeout(300);
   if (await page.locator("#bilder-intro").isVisible()) await page.keyboard.press("Escape");
   const wahl = await page.evaluate(() => performance.now());
-  await page.getByRole("button", {name:/Einfach/}).filter({visible:true}).first().click();
+  // Knöpfe direkt auslösen, sobald sie da sind: Playwright wartet sonst, bis Einblend-Animationen fertig sind –
+  // ein Mensch kann früher tippen, das wäre keine Ladezeit
+  const tippen = async sel => { await page.waitForFunction(s => [...document.querySelectorAll(s)].some(b => b.offsetParent), sel, {timeout:120000});
+    await page.evaluate(s => [...document.querySelectorAll(s)].find(b => b.offsetParent).click(), sel); };
+  await page.waitForFunction(() => [...document.querySelectorAll("#d-wahlen button")].some(b => /Einfach/.test(b.textContent) && b.offsetParent), null, {timeout:120000});
+  await page.evaluate(() => [...document.querySelectorAll("#d-wahlen button")].find(b => /Einfach/.test(b.textContent) && b.offsetParent).click());
   await page.waitForFunction(() => !document.getElementById("siedlung")?.hidden, null, {timeout:120000});
-  await page.locator('[data-sd-tun="name-los"]').click();
+  await tippen('[data-sd-tun="name-los"]');
   // spielbar: Dorf sichtbar und zwei Bilder gezeichnet (3D: Canvas da)
   await page.waitForFunction(() => document.querySelector(".sd-kopf") && !document.querySelector(".sd-zeitsprung:not([hidden])"), null, {timeout:120000});
   await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
