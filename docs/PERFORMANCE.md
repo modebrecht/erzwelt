@@ -87,6 +87,19 @@ Ursachen und Abhilfe:
 3. Ländermasse `pointer-events:none`: der Treffertest gegen den Umriss aller Länder kostete bei jeder Mausbewegung
    ≈ 25 ms. Nichts hört auf Klicks auf die Länder.
 
+### Firma im späteren Spiel (4.12.2026)
+
+`tests/perf/firma-spaet.mjs`: alle 25 Minen fördern, Raffinerien und zwei Fabriken laufen.
+
+- **Behoben:** Unter einem offenen Fenster prüfte `ersterBlick` alle 400 ms per `elementFromPoint`, ob die Karte
+  sichtbar ist (Treffertest über die ganze Karte, Schul-PC ≈ 130 ms pro Prüfung, rund ein Drittel der Rechenzeit).
+  Jetzt zuerst `modalOffen`, dann erst `elementFromPoint`.
+- **Offen:** Bei 25 fördernden Minen rechnet der Browser jedes Bild alle Pin-Animationen neu (Hacke im Pin-SVG,
+  Staub, Wippen, Glanz am Gebäude per `filter`). Schul-PC-Profil: Bildzeit Median 50 ms. Ohne Pin-Animationen
+  rechnet die Karte ≈ 4× weniger. In der Sandbox ohne Grafikchip; mit Grafikchip laufen Staub und Wippen
+  vermutlich auf dem Grafikchip. Möglich: Glanz als Deckkraft statt `filter`, Hacke nur bei Pins im Bild,
+  bei vielen Minen weniger Bewegung. Erst auf echtem Schul-PC messen.
+
 ## Offen
 
 - [ ] **3D-Dorf auf echtem Gerät messen.** Die Sandbox zeichnet ohne Grafikchip (6,7 s bis zum ersten 3D-Bild, davon

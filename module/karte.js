@@ -49,7 +49,10 @@
   // Sichtbar = an einem von drei Punkten liegt die Karte oben (kein Menü, kein Dorf, kein Intro darüber;
   // eine Aufgabenkarte deckt höchstens einen Teil)
   // Dorf offen → sicher verdeckt, ohne elementFromPoint (das erzwingt Layout; im Dorf sonst ≈ 2 % Rechenzeit)
+  // Fenster offen (modalOffen) → ebenso ohne elementFromPoint: unter einem Fenster kostete die Prüfung alle 400 ms
+  // am Schul-PC ≈ 130 ms (Treffertest über die ganze Karte), also rund ein Drittel der Rechenzeit.
   const karteSichtbar = () => !document.hidden && document.getElementById("siedlung")?.hidden !== false
+    && !(typeof modalOffen !== "undefined" && modalOffen)
     && !document.getElementById("spiel")?.classList.contains("spielmenue-offen") && [[.5, .35], [.5, .55], [.3, .7]]
     .some(([x, y]) => document.elementFromPoint(innerWidth * x, innerHeight * y)?.closest("#sicht"));
   // Erst nach 1 s am Stück: beim Wechsel Menü → Intro ist die Karte nur einen Augenblick frei
