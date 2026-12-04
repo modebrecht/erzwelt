@@ -2811,8 +2811,10 @@
   let zuletzt = 0, mess = {zeit:0, n:0, summe:0}, erstesBild = true;
   const ruhig = () => (typeof OPT !== "undefined" && OPT.anim === 0) || matchMedia("(prefers-reduced-motion: reduce)").matches;
   function bild(jetzt){
+    // Ohne 3D nur alle 250 ms nachsehen: eine leere Bild-Schleife hält den Browser sonst 60× pro Sekunde im
+    // Zeichen-Durchgang (Layerize über das ganze 2D-Brett; Schul-PC: ≈ die Hälfte der Rechenzeit)
+    if (!aktiv || document.hidden) { uhr.getDelta(); setTimeout(() => requestAnimationFrame(bild), 250); return; }
     requestAnimationFrame(bild);
-    if (!aktiv || document.hidden) { uhr.getDelta(); return; }
     if (jetzt - zuletzt < 15) return;   // höchstens ~60 Bilder pro Sekunde
     const dt = Math.min(.1, uhr.getDelta()); zuletzt = jetzt;
     const t = uhr.elapsedTime, s = A().zustand3d();
@@ -2918,9 +2920,9 @@
     if (!k){ k = document.createElement("button"); k.type = "button"; k.className = "sd-grafik";
       k.addEventListener("click", () => { meta().dorfGrafik = meta().dorfGrafik === "2d" ? "3d" : "2d"; if (meta().dorfGrafik === "3d"){ mess = {zeit:0, n:0, summe:0}; } metaSichern(); umschalten(); });
       (b.querySelector(".sd-leiste") || b).append(k); }
-    const in3d = aktiv;
-    k.textContent = in3d ? "2D" : "3D";
-    k.setAttribute("aria-label", in3d ? textVon("siedlung.grafik-2d") : textVon("siedlung.grafik-3d"));
+    const in3d = aktiv, text = in3d ? "2D" : "3D", label = in3d ? textVon("siedlung.grafik-2d") : textVon("siedlung.grafik-3d");
+    if (k.textContent !== text) k.textContent = text;   // nur bei Änderung schreiben (läuft bei jedem Takt)
+    if (k.getAttribute("aria-label") !== label) k.setAttribute("aria-label", label);
   }
   setInterval(umschalten, 400);
   requestAnimationFrame(bild);
@@ -2935,6 +2937,8 @@
     #siedlung.mit-3d .sd-brett > *{pointer-events:auto}
     #siedlung.mit-3d .sd-brett > svg{pointer-events:none}
     #siedlung .sd-brett.mit-3d > svg{visibility:hidden}
+    /* Leistung: das versteckte 2D-Brett animiert sonst weiter (≈ 23 Animationen), der Browser rechnet jedes Bild mit */
+    #siedlung .sd-brett.mit-3d > svg *{animation-play-state:paused!important}
     #siedlung .sd-brett.mit-3d::after{display:none}
     #siedlung .sd-grafik{margin-left:auto;pointer-events:auto;flex:none;min-width:40px;min-height:30px;border-radius:999px;border:0;background:#0b231bcc;color:#fff;font:inherit;font-weight:800;font-size:calc(12.5px*var(--fs,1))}
   `;

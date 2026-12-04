@@ -48,7 +48,9 @@
      sie unter dem Menü, in Epoche 1 unter dem Dorf. Darum erst dann, sonst würde es den Start bremsen. */
   // Sichtbar = an einem von drei Punkten liegt die Karte oben (kein Menü, kein Dorf, kein Intro darüber;
   // eine Aufgabenkarte deckt höchstens einen Teil)
-  const karteSichtbar = () => !document.hidden && [[.5, .35], [.5, .55], [.3, .7]]
+  // Dorf offen → sicher verdeckt, ohne elementFromPoint (das erzwingt Layout; im Dorf sonst ≈ 2 % Rechenzeit)
+  const karteSichtbar = () => !document.hidden && document.getElementById("siedlung")?.hidden !== false
+    && !document.getElementById("spiel")?.classList.contains("spielmenue-offen") && [[.5, .35], [.5, .55], [.3, .7]]
     .some(([x, y]) => document.elementFromPoint(innerWidth * x, innerHeight * y)?.closest("#sicht"));
   // Erst nach 1 s am Stück: beim Wechsel Menü → Intro ist die Karte nur einen Augenblick frei
   let frei = 0;

@@ -45,7 +45,7 @@ assert.ok(kunde.felder >= 1 && kunde.felder <= 4);
 assert.deepEqual(await page.evaluate(() => [S.siedlung.holz >= 24, S.siedlung.wasser >= 24, __erzweltSiedlung.stufe().verbrauch, S.siedlung.jahr]), [true, true, .7, 0]);
 
 // Anleitung: Zeiger auf Wald neben dem Feuer, unten kein zweites Feld, solange nichts gewählt ist
-const anfang = await page.evaluate(() => ({zeiger:__erzweltSiedlung.zeiger().felder.length, pfeile:document.querySelectorAll('.sd-feldkarte .sd-zeiger').length,
+const anfang = await page.evaluate(() => ({zeiger:__erzweltSiedlung.zeiger().felder.length, pfeile:document.querySelectorAll('.sd-leben .sd-zeiger').length,
   panel:getComputedStyle(document.querySelector('.sd-panel')).display}));
 assert.ok(anfang.zeiger >= 1 && anfang.pfeile === anfang.zeiger, 'Zeiger zeigt auf Wald');
 assert.equal(anfang.panel, 'none', 'Ohne Auswahl kein Feld unten');

@@ -695,7 +695,7 @@
     <symbol id="sd-feuer" viewBox="-24 -24 48 48"><g fill="#8d969b" stroke="#5e676c" stroke-width=".8">
       <circle cx="-8" cy="7" r="3"/><circle cx="-2" cy="10" r="3"/><circle cx="5" cy="10" r="3"/><circle cx="10" cy="5" r="2.8"/><circle cx="-10" cy="1" r="2.6"/></g>
       <path d="M-6 6 L6 2 M-5 2 L7 7" stroke="#6b4a2b" stroke-width="2.4" stroke-linecap="round"/>
-      <g class="sd-flamme"><path d="M0 -14 C6 -6 8 0 3 5 C1 2 -1 2 -3 5 C-8 0 -5 -6 0 -14Z" fill="#f08c2e"/><path d="M0 -6 C3 -2 3 2 1 4 C0 2 -1 2 -2 4 C-3 1 -2 -2 0 -6Z" fill="#ffd66b"/></g></symbol>
+      </symbol>
     <symbol id="sd-nachbar" viewBox="-24 -24 48 48"><use href="#sd-huette" x="-22" y="-20" width="30" height="30"/><use href="#sd-huette" x="-6" y="-12" width="30" height="30"/>
       <path d="M-14 12 h28" stroke="#8a6a44" stroke-width="1.6" stroke-linecap="round"/><path d="M-12 9 v5 M-4 9 v5 M4 9 v5 M12 9 v5" stroke="#8a6a44" stroke-width="1.4"/>
       <path d="M15 -16 v14" stroke="#5b4630" stroke-width="1.2"/><path d="M15 -16 l7 2.5 l-7 2.5z" fill="#d2483f"/></symbol>
@@ -1040,7 +1040,9 @@
     const minB = W3 * 5.5, minH = R * 7;
     if (x1 - x0 < minB){ const m = (x0 + x1) / 2; x0 = m - minB / 2; x1 = m + minB / 2; }
     if (y1 - y0 < minH){ const m = (y0 + y1) / 2; y0 = m - minH / 2; y1 = m + minH / 2; }
-    let html = DEFS, nebel = "", wolken = "", oben = "";
+    // «bewegt»/«zeiger»: alles, was sich dauernd bewegt (Flamme, Axt, Wildtier, Zeiger, Kundschafter), kommt auf die kleine
+    // Ebene .sd-leben. Eine Bewegung im grossen Brett zwingt den Browser, alle ≈ 1700 Formen neu zu vermessen und zu malen.
+    let html = DEFS, nebel = "", wolken = "", oben = "", bewegt = "", zeigerHtml = "";
     for (let i = 0; i < N; i++){
       const [x, y] = mitte(i), sieht = sicht.has(i), g = geb(i), ty = typ(i);
       if (!sieht && (x < x0 - W3 * 1.5 || x > x1 + W3 * 1.5 || y < y0 - R * 2 || y > y1 + R * 2)) continue;   // Nebel ausserhalb des Ausschnitts nicht zeichnen
@@ -1050,7 +1052,7 @@
         nebel += `<g class="sd-feld nebel" data-i="${i}" ${pos}><polygon points="${HEX_GROSS}" fill="#24363b"/></g>`;
         if ((i * 7 + 3) % 4 === 0) wolken += `<use href="#sd-nebel" ${pos} x="-34" y="-34" width="68" height="68"/>`;
         if (i === auswahl) oben += `<polygon ${pos} points="${HEX}" fill="none" stroke="#f5b73d" stroke-width="3"/>`;
-        if (z.kunde && z.kunde.ziel === i) oben += `<g class="sd-kunde-marke" style="${kundeOrt()}"><use href="#sd-kundschafter" x="-11" y="-11" width="22" height="22"/></g>`;
+        if (z.kunde && z.kunde.ziel === i) zeigerHtml += `<g class="sd-kunde-marke" style="${kundeOrt()}"><use href="#sd-kundschafter" x="-11" y="-11" width="22" height="22"/></g>`;
         continue;
       }
       const kann = faellbar(i, err) || baubar(i, err) || minebar(i, err) || (sammelbar(i, err) && nussBereit(i));
@@ -1063,29 +1065,35 @@
         if (!g && z.epoche === 3 && istBohnerz(i) && !heute) html += `<use class="sd-erzboden" href="#sd-bohnerz" x="-24" y="-24" width="48" height="48"/>`;
         if (i === z.nachbar && !g) html += `<use class="sd-geb-bild" data-bild="nachbar" href="#sd-nachbar" x="-28" y="-29" width="56" height="56"/>`;
         if (g) html += `<use class="sd-geb-bild${stillgelegt(i) ? " sd-still" : ""}" data-bild="${bild(i)}" href="#sd-${bild(i)}" x="-28" y="-29" width="56" height="56"/>`;
+        if (g && bild(i) === "feuer") bewegt += `<use href="#sd-flammen" x="${(x - 28).toFixed(1)}" y="${(y - 29).toFixed(1)}" width="56" height="56"/>`;
         if (g && !heute && UPG.some(u => u.geb === g && hat(u.id))) html += `<use href="#sd-upg-marke" x="8" y="-20" width="12" height="12"/>`;
         if (g && !heute && fischtAmWasser(i) && reuseStand(i)) html += `<g class="sd-reuse-marke${reuseStand(i) >= WERTE.reuseMax ? " voll" : ""}" transform="translate(-19 1)"><circle r="8"/><text y="3.5">${reuseStand(i)}</text></g>`;
         if (z.liste.includes(i) || z.arbeit[i]){
           const anteil = Math.min(1, (z.arbeit[i] || 0) / WERTE.arbeit[ty]);
           html += `<circle r="10" fill="#0b3648cc"/><circle class="sd-ring" data-ring="${i}" r="10" fill="none" stroke="#f5b73d" stroke-width="3"
-            stroke-dasharray="${(anteil * 62.8).toFixed(1)} 62.8" transform="rotate(-90)"/><use class="${z.arbeit[i] ? "sd-hack" : ""}" href="#sd-axt" x="-8" y="-8" width="16" height="16"/>`;
+            stroke-dasharray="${(anteil * 62.8).toFixed(1)} 62.8" transform="rotate(-90)"/>`;
+          const axt = `<use class="${z.arbeit[i] ? "sd-hack" : ""}" href="#sd-axt" x="-8" y="-8" width="16" height="16"/>`;
+          if (z.arbeit[i]) bewegt += `<g ${pos}>${axt}</g>`; else html += axt;
         }
-        if (wild && wild.i === i) html += `<g class="sd-wild"><circle r="15" fill="#fff6d6" opacity=".85"/><use href="#sd-wild-${wild.art}" x="-13" y="-13" width="26" height="26"/></g>`;
+        if (wild && wild.i === i) bewegt += `<g ${pos}><g class="sd-wild"><circle r="15" fill="#fff6d6" opacity=".85"/><use href="#sd-wild-${wild.art}" x="-13" y="-13" width="26" height="26"/></g></g>`;
       }
       html += `<polygon class="sd-rand" points="${HEX_OBEN}"/></g>`;
     }
     // Zeiger der Anleitung: blinkender Rand und hüpfender Pfeil über den passenden Feldern
     for (const i of zeiger().felder){   // Wildtiere ohne Pfeil: sie bleiben dafür länger (wildDa)
       const [x, y] = mitte(i);
-      oben += `<g class="sd-zeiger" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" pointer-events="none"><polygon class="sd-zeiger-rand" points="${HEX}" fill="none" stroke="#ffd23f" stroke-width="4"/>
+      zeigerHtml += `<g class="sd-zeiger" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" pointer-events="none"><polygon class="sd-zeiger-rand" points="${HEX}" fill="none" stroke="#ffd23f" stroke-width="4"/>
         <g class="sd-zeiger-pfeil"><path d="M-5 -36 h10 v9 h6 l-11 12 l-11 -12 h6z" fill="#ffd23f" stroke="#3a2a00" stroke-width="1.6" stroke-linejoin="round"/></g></g>`;
     }
     html += `<g class="sd-nebelwand" filter="url(#sd-weich)">${nebel}</g><g class="sd-wolken" pointer-events="none">${wolken}</g>${oben}`;
     const svg = ebene.querySelector(".sd-brett > svg.sd-feldkarte");
     svg.innerHTML = html;
     svg.setAttribute("viewBox", [x0, y0, x1 - x0, y1 - y0].map(n => n.toFixed(1)).join(" "));
+    const leben = lebenGeruest();
+    leben.querySelector(".sd-bewegt-ebene").innerHTML = bewegt;
+    leben.querySelector(".sd-zeiger-ebene").innerHTML = zeigerHtml;
     window.__erzweltDorf3d?.neu?.();   // 3D-Brett (dorf-3d.js) neu aufbauen
-    ebene.querySelector(".sd-leben").setAttribute("viewBox", svg.getAttribute("viewBox"));
+    leben.setAttribute("viewBox", svg.getAttribute("viewBox"));
   }
 
   /* ---------- Leben im Dorf: Leute am Feuer und bei den Hütten, Holzträger, Rauch ----------
@@ -1096,11 +1104,18 @@
     <symbol id="sd-traeger" viewBox="-8 -14 16 18"><g transform="rotate(-8)"><rect x="-7" y="-12" width="13" height="3.2" rx="1.6" fill="#a57240"/><ellipse cx="6" cy="-10.4" rx="1.3" ry="1.6" fill="#e3c08d"/></g>
       <circle cx="0" cy="-8.4" r="2.4" fill="#f2c18d"/><path d="M-3 -6 Q0 -7.4 3 -6 L3.4 0 H-3.4Z" fill="#7d5532"/>
       <path d="M-1.6 0 v3.4 M1.6 0 v3.4" stroke="#5a3a1c" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <!-- Flamme hier, nicht im Brett: ein bewegtes Symbol im Brett liesse das ganze Brett jedes Bild neu vermessen -->
+    <symbol id="sd-flammen" viewBox="-24 -24 48 48"><g class="sd-flamme"><path d="M0 -14 C6 -6 8 0 3 5 C1 2 -1 2 -3 5 C-8 0 -5 -6 0 -14Z" fill="#f08c2e"/><path d="M0 -6 C3 -2 3 2 1 4 C0 2 -1 2 -2 4 C-3 1 -2 -2 0 -6Z" fill="#ffd66b"/></g></symbol>
     <symbol id="sd-rauch" viewBox="-6 -14 12 16"><g fill="#e8eef0"><circle class="sd-rauch1" cx="0" cy="-2" r="2.2"/><circle class="sd-rauch2" cx="1" cy="-2" r="2.6"/></g></symbol></defs>`;
   let lebenStand = "";
+  function lebenGeruest(){
+    const leben = ebene.querySelector(".sd-leben");
+    if (!leben.querySelector(".sd-zeiger-ebene")) leben.innerHTML = LEBEN_DEFS
+      + `<g class="sd-bewegt-ebene"></g><g class="sd-bewohner-ebene"></g><g class="sd-traeger-ebene"></g><g class="sd-zeiger-ebene"></g>`;
+    return leben;
+  }
   function lebenZeichnen(){
-    const z = Z(), leben = ebene.querySelector(".sd-leben");
-    if (!leben.querySelector(".sd-bewohner-ebene")) leben.innerHTML = LEBEN_DEFS + `<g class="sd-bewohner-ebene"></g><g class="sd-traeger-ebene"></g>`;
+    const z = Z(), leben = lebenGeruest();
     const bewohner = leben.querySelector(".sd-bewohner-ebene");
     const orte = [START, ...Object.keys(z.geb).map(Number).filter(i => i !== START && z.geb[i] === "huette"),
       ...Object.keys(z.geb).map(Number).filter(i => !["feuer", "huette", "mine", "bruecke"].includes(z.geb[i]))];
@@ -1200,8 +1215,13 @@
     jz.hidden = !laeuft;
     if (laeuft){
       const rest = Math.ceil(winter ? WERTE.sommerS + WERTE.winterS - imJahr() : WERTE.sommerS - imJahr());
-      const html = `${IKON[winter ? "winter" : "sommer"]}<b class="sd-jz-name">${t(winter ? "winter" : "sommer")}</b> <span>${t(winter ? "winter-rest" : "sommer-rest", {s:rest})}</span><i class="sd-marke" aria-hidden="true" hidden></i>`;
-      if (jz.innerHTML !== html) jz.innerHTML = html;
+      // Leistung: Gerüst nur beim Wechsel Sommer/Winter neu, sonst nur die Sekunden (jedes Schreiben lässt das Brett neu messen)
+      if (jz.dataset.zeit !== (winter ? "w" : "s")){
+        jz.dataset.zeit = winter ? "w" : "s";
+        jz.innerHTML = `${IKON[winter ? "winter" : "sommer"]}<b class="sd-jz-name">${t(winter ? "winter" : "sommer")}</b> <span class="sd-jz-rest"></span><i class="sd-marke" aria-hidden="true" hidden></i>`;
+      }
+      const restText = t(winter ? "winter-rest" : "sommer-rest", {s:rest}), restEl = jz.querySelector(".sd-jz-rest");
+      if (restEl.textContent !== restText) restEl.textContent = restText;
     }
     ebene.querySelector(".sd-brett").classList.toggle("winter", winter);
     if (laeuft) markenZeigen();
@@ -2685,6 +2705,11 @@
     /* Breite Bildschirme: wie auf dem Handy, mittig */
     #siedlung > *:not(.sd-zeitsprung){width:100%;max-width:640px;margin-left:auto;margin-right:auto}
     body.siedlung-auf #toasts,body.siedlung-auf #quest{visibility:hidden}
+    /* Leistung: Die Weltkarte der Firma liegt unter dem Dorf. Ihre Animationen (winkende Pins, Hacke, Funkeln, Toast-Balken)
+       liessen den Browser die ganze Karte Bild für Bild neu malen, obwohl man sie nicht sieht (Schul-PC: über die Hälfte
+       der Rechenzeit). Solange das Dorf offen ist: unsichtbar und angehalten. */
+    body.siedlung-auf #sicht{visibility:hidden}
+    body.siedlung-auf #sicht *,body.siedlung-auf #toasts *{animation-play-state:paused!important}
     .sd-kopf{display:flex;align-items:center;gap:6px}
     .sd-werte{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
     .sd-wert{display:flex;align-items:center;justify-content:center;gap:4px;min-height:40px;border-radius:12px;background:#0b3648cc;border:1px solid #ffffff26;
@@ -2699,7 +2724,7 @@
     .sd-aufgabe p{margin:2px 0 0;font-weight:700;line-height:1.35;font-size:calc(14.5px*var(--fs,1)*var(--sk,1))}
     .sd-aufgabe .sd-knopf{margin-top:8px}
     .sd-brett{position:relative;flex:1;min-height:0;display:grid;place-items:center;overflow:hidden}
-    .sd-brett > svg{width:100%;height:100%;max-height:100%;overflow:hidden;touch-action:manipulation}
+    .sd-brett > svg{width:100%;height:100%;max-height:100%;overflow:hidden;touch-action:manipulation;will-change:transform;contain:strict}   /* eigene Ebene: Änderungen an Leiste und Kopf malen das Brett nicht neu */
     .sd-brett > svg.sd-leben{position:absolute;inset:0;pointer-events:none;z-index:2}
     .sd-bewohner{animation:sdBewohner 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
     .sd-bewohner.neu{animation:sdNeu .7s cubic-bezier(.2,1.4,.4,1) both,sdBewohner 2.2s ease-in-out .7s infinite}
@@ -2891,10 +2916,10 @@
     .sd-faell-zeile > span{flex:1;min-width:0;line-height:1.25}
     .sd-faell-zeile .sd-knopf{flex:none;width:auto;margin:0;min-height:40px;padding:6px 14px}
     .sd-faell-axt{flex:none;width:30px;height:30px;overflow:visible}
-    .sd-faell-axt use,.sd-feldkarte use.sd-hack{transform-box:fill-box;transform-origin:8% 92%}
+    .sd-faell-axt use,.sd-leben use.sd-hack{transform-box:fill-box;transform-origin:8% 92%}
     @keyframes sd-hacken{0%{transform:rotate(0)}55%{transform:rotate(-28deg)}70%{transform:rotate(14deg)}80%{transform:rotate(0)}100%{transform:rotate(0)}}
     @media (prefers-reduced-motion:no-preference){
-      .sd-faell-axt.hackt use,.sd-feldkarte use.sd-hack{animation:sd-hacken .9s ease-in infinite}
+      .sd-faell-axt.hackt use,.sd-leben use.sd-hack{animation:sd-hacken .9s ease-in infinite}
     }
     .sd-knopf .abzeichen{font-size:calc(13px*var(--fs,1)*var(--sk,1));margin:0 0 0 4px}
     .sd-knopf:disabled .abzeichen,.sd-bau:disabled .abzeichen{background:#b0786c;box-shadow:none}
@@ -3136,7 +3161,7 @@
     /* Glitzern im Wasser; steht still bei «Bewegung aus» oder «Bewegung reduzieren» */
     .sd-welle{animation:sdWelle 3.4s ease-in-out infinite alternate;animation-play-state:var(--bewegung,running)}
     .sd-welle.zwei{animation-duration:4.2s;animation-delay:-1.6s}
-    @keyframes sdWelle{from{transform:translateX(-1.4px);opacity:.55}to{transform:translateX(1.4px);opacity:1}}
+    @keyframes sdWelle{from{opacity:.4}to{opacity:1}}
     body[data-anim="0"] .sd-brett,body[data-anim="0"] #siedlung{--bewegung:paused}
     @media (prefers-reduced-motion:reduce){.sd-brett,#siedlung{--bewegung:paused}}
     .sd-vogel{pointer-events:none}
