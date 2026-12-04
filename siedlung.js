@@ -113,10 +113,13 @@
   const STUFEN = {
     // vorrat: sicher gelagert ohne Speicher · verderb: Faktor fürs Verderben · einladen: Nahrung für die erste Einladung
     // kunde: Kundschafter (Nahrung, Sekunden unterwegs, Felder) · bruecke: Holz · wald: Felder, die im Frühling nachwachsen
-    // essen: Faktor nur für Wasser und Nahrung der Leute (Einfach, 4.12.2026: im Durchspielen klebte Nahrung in jeder Epoche bei 0)
+    // essen: Faktor nur für Wasser und Nahrung der Leute (4.12.2026: im Durchspielen klebte Nahrung in jeder Epoche bei 0).
+    // Gerechnet mit Sommer/Winter und Eimer, ohne Jäger/Stall/Fisch: Anteil der Leute, die nur für Essen und Wasser arbeiten,
+    // Ep1–Ep4 ≈ Einfach 31/30/17/17 %, Mittel 46/41/29/25 %, Schwer 46/44/34/31 % (vorher Mittel 46/44/34/31, Schwer 62/56/40/39).
+    // Matty: Schon Einfach ist anspruchsvoll, Mittel/Schwer nicht viel schwerer. Schwer bleibt schwerer über Winter, Vorrat, Verderb, Wald.
     einfach:{start:25, verbrauch:.7, essen:.75, wachsenS:14, winter:1.5, vorrat:40, verderb:.5, einladen:15, kunde:{n:5, s:3, felder:4}, bruecke:20, wald:3},
-    mittel:{start:15, verbrauch:1, wachsenS:18, winter:2, vorrat:30, verderb:1, einladen:20, kunde:{n:10, s:5, felder:3}, bruecke:30, wald:2},
-    schwer:{start:10, verbrauch:1.25, wachsenS:22, winter:3, vorrat:20, verderb:1.5, einladen:25, kunde:{n:15, s:8, felder:3}, bruecke:40, wald:1}
+    mittel:{start:15, verbrauch:1, essen:.8, wachsenS:18, winter:2, vorrat:30, verderb:1, einladen:20, kunde:{n:10, s:5, felder:3}, bruecke:30, wald:2},
+    schwer:{start:10, verbrauch:1.25, essen:.8, wachsenS:22, winter:3, vorrat:20, verderb:1.5, einladen:25, kunde:{n:15, s:8, felder:3}, bruecke:40, wald:1}
   };
   const stufe = () => STUFEN[typeof S !== "undefined" && S && S.schwierigkeit] || STUFEN.mittel;
   // Was die Leute pro Sekunde trinken bzw. essen
