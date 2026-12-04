@@ -1,4 +1,4 @@
-# Leistung: App-Start bis Epoche 1
+# Leistung: App-Start, Epochen, Firma
 
 Messung: `NODE_PATH=$(npm root -g) node tests/perf/start-messung.mjs http://127.0.0.1:4174/index.html` mit
 `node tests/perf/server.mjs` (komprimiert wie Vercel; `python3 -m http.server` sendet unkomprimiert).
@@ -40,6 +40,37 @@ Skripte lesen (siehe «Offen: Verpackung»).
 4. **`pdf-lib` (513 KB):** steckt weiter in der Datei, läuft aber erst beim Zertifikat (`patches.json` → `spaet`,
    `erzweltSpaet(datei)`).
 
+## Pass ab Epoche 1 (4.12.2026)
+
+Messung: `NODE_PATH=$(npm root -g) node tests/perf/epochen-messung.mjs http://127.0.0.1:4174/index.html`
+(spielt jede Epoche 20 s, löst die Zeitsprünge aus, misst Bilder und Pausen über 50 ms). Schul-PC-Profil wie oben.
+
+| Schul-PC | vorher | nachher |
+|---|---|---|
+| Pausen beim Spielen, Bronzezeit (je 20 s) | ≈ 12 s | **0,7 s** |
+| Pausen beim Spielen, Eisenzeit | ≈ 12 s | **0,7 s** |
+| Pausen beim Spielen, Industrialisierung | ≈ 8 s | **0,3 s** |
+| Bildzeit Dorf (Median) | 67–83 ms | **33 ms** |
+| Erster Blick Firma-Karte bis fertig | 11,3 s | **1,5 s** |
+| längste Pause dabei | 3,0 s | **0,36 s** |
+
+Ursachen und Abhilfe:
+
+1. **Bewegung im grossen Dorf-SVG.** Eine CSS-Bewegung (transform) eines einzigen Elements im Brett (≈ 1700 Formen)
+   liess den Browser jedes Bild alle Formen neu vermessen und malen. Flamme, Axt, Wildtier, Zeiger und Kundschafter
+   liegen jetzt auf der kleinen Ebene `.sd-leben`; bewegte Symbole stehen in deren `<defs>` (ein bewegtes Symbol im
+   Brett hätte wieder das ganze Brett betroffen). Wellen und Glut nur mit Deckkraft (kostet kaum).
+2. **Leere 3D-Schleife.** `dorf-3d.js` bat ohne 3D 60× pro Sekunde um ein Bild; jetzt nur alle 250 ms.
+3. **Zeitleiste der Meldung** (`element.animate`) lief unter dem Dorf weiter und erzwang jedes Bild. Jetzt
+   CSS-Animation, im Dorf angehalten.
+4. **Firma-Karte unter dem Dorf** unsichtbar und angehalten; Jahreszeit und 2D/3D-Knopf schreiben nur bei Änderung.
+5. **Pins:** vorberechnet in `pins-positionen.js` (`node scripts/pins-berechnen.mjs`, Prüfung in
+   `tests/e2e/karten-gebaeude.mjs`). Ändern sich Orte oder Karte, rechnet das Spiel wie früher selbst.
+6. **Wolken über unerkundeten Kontinenten:** Ballen als Stempelbild statt Hunderter Farbverläufe, Bild mit
+   1 Pixel pro Karteneinheit (2,5 s → 0,35 s, Aussehen gleich).
+7. **Landschaft:** Bodenfarben direkt im Bild aufs Land zugeschnitten statt SVG-`clip-path` mit allen Ländern
+   (≈ 0,8 s beim ersten Bild), PNG im Hintergrund (`toBlob`). Flüsse ohne Zuschnitt (enden an der Küste).
+
 ## Offen
 
 - [ ] **3D-Dorf auf echtem Gerät messen.** Die Sandbox zeichnet ohne Grafikchip (6,7 s bis zum ersten 3D-Bild, davon
@@ -57,3 +88,6 @@ Skripte lesen (siehe «Offen: Verpackung»).
       | Übertragung (Brotli Stufe 5) | 1,49 MB | 1,34 MB |
 
 - [ ] Restliche Startkosten (je 50–100 ms schnell): Kern-Skript, `engpass-marken.js`, `siedlung.js`, `handy-layout.js`.
+- [ ] Firma, erster Blick: Landschaft aufbauen (≈ 0,4 s am Schul-PC) und Baumbild (≈ 0,3 s) könnten ebenfalls
+      vorberechnet werden (Bild würde die Datei aber um mehrere 100 KB vergrössern).
+- [ ] Zeitsprung Bronze/Industrie: je ≈ 0,3 s am Stück (Kapitelkarte und Neuzeichnen).

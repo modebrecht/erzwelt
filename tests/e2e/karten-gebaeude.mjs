@@ -6,6 +6,8 @@ const page = await (await browser.newContext({viewport:{width:1280, height:720}}
 const fehler = []; page.on('pageerror', e => fehler.push(String(e)));
 try {
   await page.goto(process.env.ERZWELT_URL || 'http://127.0.0.1:4173/index.html');
+  // Pin-Positionen vorberechnet (pins-positionen.js); sonst rechnet der Browser beim ersten Blick auf die Karte
+  assert.ok(await page.evaluate(() => window.__erzweltKarteTeile?.pinsVorberechnet), 'pins-positionen.js veraltet: node scripts/pins-berechnen.mjs');
   await page.locator('#spielmenue-neu').click();
   if (await page.locator('#bilder-intro').isVisible()) await page.locator('#bilder-intro .intro-sprung').evaluate(b => b.click());
   await page.locator('.sd-startwahl').evaluate(d => { d.open = true; });

@@ -70,7 +70,7 @@
     },
     {
       "name": "map-labels",
-      "files": ["karteninfo-daten.js", "pins-im-land.js", "karteninfo.js", "karten-landschaft.js", "karten-tiere.js"]
+      "files": ["karteninfo-daten.js", "pins-positionen.js", "pins-im-land.js", "karteninfo.js", "karten-landschaft.js", "karten-tiere.js"]
     },
     {
       "name": "intro-discoveries",

@@ -90,14 +90,19 @@
   const pruefsumme = (() => { let h = 2166136261; const text = JSON.stringify([ids, ids.map(id => ziel[id].map(v => v.toFixed(2))), land, KARTENINFO_DATEN.laender.length, ABSTAND, RAND_OBEN, MAXWEG, 1]);
     for (let k = 0; k < text.length; k++) h = Math.imul(h ^ text.charCodeAt(k), 16777619); return (h >>> 0).toString(36); })();
   let ausgerichtet = false;
-  function ausrichten(){
-    if (ausgerichtet) return; ausgerichtet = true;
+  /* Vorberechnet (pins-positionen.js, erzeugt mit «node scripts/pins-berechnen.mjs»): gleiche Prüfsumme → keine
+     Rechnung im Browser. Der erste Blick auf die Firma-Karte stockte sonst am Schul-PC fast 2 s. */
+  const vorberechnet = typeof ERZWELT_PINS !== "undefined" && ERZWELT_PINS.pruefsumme === pruefsumme
+    && ids.every(id => Array.isArray(ERZWELT_PINS.pos[id])) ? ERZWELT_PINS.pos : null;
+  function ausrichten(neuRechnen){
+    if (ausgerichtet && !neuRechnen) return; ausgerichtet = true;
     const SPEICHER = "erzwelt-pins-" + pruefsumme;
-    let gespeichert = null;
-    try { gespeichert = JSON.parse(localStorage.getItem(SPEICHER) || "null"); } catch {}
+    let gespeichert = neuRechnen ? null : vorberechnet;
+    if (!gespeichert) try { gespeichert = neuRechnen ? null : JSON.parse(localStorage.getItem(SPEICHER) || "null"); } catch {}
     if (gespeichert && ids.every(id => Array.isArray(gespeichert[id]))) for (const id of ids){ POS[id][0] = gespeichert[id][0]; POS[id][1] = gespeichert[id][1]; }
     else {
-      karteMalen();
+      for (const id of ids){ POS[id][0] = ziel[id][0]; POS[id][1] = Math.max(RAND_OBEN, ziel[id][1]); }
+      if (!karte) karteMalen();
       for (let runde = 0; runde < 200; runde++){
         let bewegt = false;
         for (let i = 0; i < ids.length; i++) for (let j = i+1; j < ids.length; j++){
@@ -137,7 +142,7 @@
         }
         if (best){ p[0] = best[0]; p[1] = best[1]; }
       }
-      try {
+      if (!neuRechnen) try {
         for (let k = localStorage.length - 1; k >= 0; k--){ const key = localStorage.key(k); if (key?.startsWith("erzwelt-pins-") && key !== SPEICHER) localStorage.removeItem(key); }
         localStorage.setItem(SPEICHER, JSON.stringify(Object.fromEntries(ids.map(id => [id, POS[id]]))));
       } catch {}
@@ -158,11 +163,11 @@
     }
   }
   // Gespeichert: sofort übernehmen (kostet nichts). Sonst erst beim ersten Blick auf die Weltkarte (module/karte.js).
-  let schonDa = false;
-  try { schonDa = !!localStorage.getItem("erzwelt-pins-" + pruefsumme); } catch {}
+  let schonDa = !!vorberechnet;
+  if (!schonDa) try { schonDa = !!localStorage.getItem("erzwelt-pins-" + pruefsumme); } catch {}
   if (schonDa) ausrichten();
   else ((window.__erzweltKarteTeile ||= {}).ersterBlick ||= []).push(() => { ausrichten(); window.__erzweltKarteTeile?.namenEntwirren?.(); });
-  (window.__erzweltKarteTeile ||= {}).pinsAusrichten = ausrichten;
+  Object.assign(window.__erzweltKarteTeile ||= {}, {pinsAusrichten:ausrichten, pinsPruefsumme:pruefsumme, pinsVorberechnet:!!vorberechnet});
 
   /* Ortsnamen entwirren: Überdecken sich zwei Namen, bleibt der wichtigere sichtbar
      (Aufgabenziel, dann eigene Standorte, dann von oben nach unten). Beim Hineinzoomen

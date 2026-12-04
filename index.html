@@ -3,7 +3,7 @@
   Generated from erzwelt-core.html + patches.json.
   Do not hand-edit this generated file; edit the source files and rebuild.
   Patch manifest version: 1
-  Patch count: 80
+  Patch count: 81
 -->
 <!DOCTYPE html>
 <html lang="de-CH">
@@ -16797,6 +16797,56 @@ const KARTENINFO_DATEN = {
 
 </script>
 
+<!-- ERZWELT PATCH · map-labels · pins-positionen.js -->
+<script data-erzwelt-patch="pins-positionen.js" data-erzwelt-group="map-labels">
+"use strict";
+/* Vorberechnete Pin-Positionen der Weltkarte. Erzeugt von scripts/pins-berechnen.mjs, nicht von Hand ändern. */
+window.ERZWELT_PINS = {
+  pruefsumme:"rrje01",
+  pos:{
+    "kolwezi":[552.96,348.93],
+    "katanga":[581.32,370.69],
+    "rubaya":[582.75,343.73],
+    "kigali":[575.35,318.73],
+    "bayanobo":[805.28,146.9],
+    "jiangxi":[823.44,223.09],
+    "liuzhou":[808.92,194.11],
+    "sprucepine":[272.22,170.43],
+    "mountainpass":[192.09,159.52],
+    "greenbushes":[836.59,433.37],
+    "kalgoorlie":[822.92,457.97],
+    "atacama":[336.24,425.99],
+    "escondida":[303.2,427],
+    "fresnillo":[198.74,213.92],
+    "sanrafael":[308.01,364.34],
+    "bangka":[790.86,338.96],
+    "sulawesi":[837.5,326.67],
+    "bisie":[567.61,296.45],
+    "obuasi":[495.28,291.36],
+    "boke":[460.28,272.29],
+    "potosi":[336.6,394.56],
+    "distomo":[562.97,160.57],
+    "talnach":[745.56,56],
+    "aktogay":[717.49,131.4],
+    "muruntau":[679.44,148.12],
+    "r_china":[802.37,241.55],
+    "r_malay":[789.11,308.73],
+    "r_chile":[305.21,397.41],
+    "r_de":[528.66,96.04],
+    "r_usa":[228.75,210.92],
+    "r_pori":[560.73,67.04],
+    "r_pawlodar":[715.94,100.35],
+    "f_china":[837.7,198.97],
+    "f_vietnam":[800.45,265.27],
+    "f_mexiko":[204.24,189.03],
+    "f_deutschland":[535.08,122.84],
+    "f_usa":[174.69,184.1],
+    "f_portugal":[476.58,147.99]
+  }
+};
+
+</script>
+
 <!-- ERZWELT PATCH · map-labels · pins-im-land.js -->
 <script data-erzwelt-patch="pins-im-land.js" data-erzwelt-group="map-labels">
 "use strict";
@@ -16891,14 +16941,19 @@ const KARTENINFO_DATEN = {
   const pruefsumme = (() => { let h = 2166136261; const text = JSON.stringify([ids, ids.map(id => ziel[id].map(v => v.toFixed(2))), land, KARTENINFO_DATEN.laender.length, ABSTAND, RAND_OBEN, MAXWEG, 1]);
     for (let k = 0; k < text.length; k++) h = Math.imul(h ^ text.charCodeAt(k), 16777619); return (h >>> 0).toString(36); })();
   let ausgerichtet = false;
-  function ausrichten(){
-    if (ausgerichtet) return; ausgerichtet = true;
+  /* Vorberechnet (pins-positionen.js, erzeugt mit «node scripts/pins-berechnen.mjs»): gleiche Prüfsumme → keine
+     Rechnung im Browser. Der erste Blick auf die Firma-Karte stockte sonst am Schul-PC fast 2 s. */
+  const vorberechnet = typeof ERZWELT_PINS !== "undefined" && ERZWELT_PINS.pruefsumme === pruefsumme
+    && ids.every(id => Array.isArray(ERZWELT_PINS.pos[id])) ? ERZWELT_PINS.pos : null;
+  function ausrichten(neuRechnen){
+    if (ausgerichtet && !neuRechnen) return; ausgerichtet = true;
     const SPEICHER = "erzwelt-pins-" + pruefsumme;
-    let gespeichert = null;
-    try { gespeichert = JSON.parse(localStorage.getItem(SPEICHER) || "null"); } catch {}
+    let gespeichert = neuRechnen ? null : vorberechnet;
+    if (!gespeichert) try { gespeichert = neuRechnen ? null : JSON.parse(localStorage.getItem(SPEICHER) || "null"); } catch {}
     if (gespeichert && ids.every(id => Array.isArray(gespeichert[id]))) for (const id of ids){ POS[id][0] = gespeichert[id][0]; POS[id][1] = gespeichert[id][1]; }
     else {
-      karteMalen();
+      for (const id of ids){ POS[id][0] = ziel[id][0]; POS[id][1] = Math.max(RAND_OBEN, ziel[id][1]); }
+      if (!karte) karteMalen();
       for (let runde = 0; runde < 200; runde++){
         let bewegt = false;
         for (let i = 0; i < ids.length; i++) for (let j = i+1; j < ids.length; j++){
@@ -16938,7 +16993,7 @@ const KARTENINFO_DATEN = {
         }
         if (best){ p[0] = best[0]; p[1] = best[1]; }
       }
-      try {
+      if (!neuRechnen) try {
         for (let k = localStorage.length - 1; k >= 0; k--){ const key = localStorage.key(k); if (key?.startsWith("erzwelt-pins-") && key !== SPEICHER) localStorage.removeItem(key); }
         localStorage.setItem(SPEICHER, JSON.stringify(Object.fromEntries(ids.map(id => [id, POS[id]]))));
       } catch {}
@@ -16959,11 +17014,11 @@ const KARTENINFO_DATEN = {
     }
   }
   // Gespeichert: sofort übernehmen (kostet nichts). Sonst erst beim ersten Blick auf die Weltkarte (module/karte.js).
-  let schonDa = false;
-  try { schonDa = !!localStorage.getItem("erzwelt-pins-" + pruefsumme); } catch {}
+  let schonDa = !!vorberechnet;
+  if (!schonDa) try { schonDa = !!localStorage.getItem("erzwelt-pins-" + pruefsumme); } catch {}
   if (schonDa) ausrichten();
   else ((window.__erzweltKarteTeile ||= {}).ersterBlick ||= []).push(() => { ausrichten(); window.__erzweltKarteTeile?.namenEntwirren?.(); });
-  (window.__erzweltKarteTeile ||= {}).pinsAusrichten = ausrichten;
+  Object.assign(window.__erzweltKarteTeile ||= {}, {pinsAusrichten:ausrichten, pinsPruefsumme:pruefsumme, pinsVorberechnet:!!vorberechnet});
 
   /* Ortsnamen entwirren: Überdecken sich zwei Namen, bleibt der wichtigere sichtbar
      (Aufgabenziel, dann eigene Standorte, dann von oben nach unten). Beim Hineinzoomen
@@ -17506,16 +17561,13 @@ const KARTENINFO_DATEN = {
   if (!land.id) land.id = "erzwelt-land";
   if (inseln && !inseln.id) inseln.id = "erzwelt-inseln";
 
-  const defs = el("defs", {});
-  const clip = el("clipPath", {id:"landschaft-clip"});
-  clip.append(el("use", {href:"#" + land.id}));
-  if (inseln) clip.append(el("use", {href:"#" + inseln.id}));
-  defs.append(clip);
 
   /* Weiche Flächen als kleines Bild statt SVG-Weichzeichner: klein zeichnen,
      dann vergrössern – das Vergrössern macht die Ränder weich. Ein Bild kostet
      beim Verschieben und Zoomen fast nichts, ein Weichzeichner sehr viel. */
-  function weichesBild(zeichnen, grob, fein){
+  /* nurLand: aufs Land zugeschnitten, direkt im Bild. Ein SVG-Zuschnitt (clip-path) mit dem Umriss aller Länder
+     kostete beim ersten Bild der Karte am Schul-PC fast 1 s. Das Bild wird im Hintergrund als PNG verpackt (toBlob). */
+  function weichesBild(zeichnen, grob, fein, nurLand){
     const k = document.createElement("canvas");
     k.width = Math.ceil(KARTE_B * grob); k.height = Math.ceil(KARTE_H * grob);
     const g = k.getContext("2d"); g.scale(grob, grob); zeichnen(g);
@@ -17523,7 +17575,10 @@ const KARTENINFO_DATEN = {
     f.width = Math.ceil(KARTE_B * fein); f.height = Math.ceil(KARTE_H * fein);
     const fg = f.getContext("2d"); fg.imageSmoothingEnabled = true; fg.imageSmoothingQuality = "high";
     fg.drawImage(k, 0, 0, f.width, f.height);
-    return el("image", {href:f.toDataURL("image/png"), x:"0", y:"0", width:String(KARTE_B), height:String(KARTE_H), preserveAspectRatio:"none"});
+    if (nurLand){ fg.globalCompositeOperation = "destination-in"; fg.scale(fein, fein); for (const [, pfad] of landPfade) fg.fill(pfad, "evenodd"); }
+    const bildEl = el("image", {x:"0", y:"0", width:String(KARTE_B), height:String(KARTE_H), preserveAspectRatio:"none"});
+    f.toBlob(blob => { if (blob) bildEl.setAttribute("href", URL.createObjectURL(blob)); }, "image/png");
+    return bildEl;
   }
   const pfadVon = liste => "M" + liste.map(([lon, lat]) => punkt(lon, lat).map(r1).join(",")).join("L");
 
@@ -17534,7 +17589,7 @@ const KARTENINFO_DATEN = {
   };
   const DECKKRAFT = {tundra:.55, taiga:.55, laubwald:.5, regenwald:.75, savanne:.55, wueste:.8, eis:.95};
   const ebene = el("g", {class:"karten-landschaft", "aria-hidden":"true"});
-  const flaechen = el("g", {class:"landschaft-flaechen", "clip-path":"url(#landschaft-clip)"});
+  const flaechen = el("g", {class:"landschaft-flaechen"});
   // Bodenfarbe und Küstensaum entstehen kurz nach dem Start (siehe spaeter())
   function bodenBauen(){
    try {
@@ -17550,7 +17605,7 @@ const KARTENINFO_DATEN = {
       g.fill(new Path2D(pfadVon([[10,66],[30,68],[60,64],[100,64],[140,63],[180,63],[180,72],[100,74],[40,71],[14,70]]) + "Z"));
       g.strokeStyle = "#b59c74"; g.globalAlpha = .45; g.lineWidth = 9; g.lineCap = g.lineJoin = "round";
       for (const {lauf} of GEBIRGE) g.stroke(new Path2D(pfadVon(lauf)));
-    }, .125, .5);
+    }, .125, 1, true);
     boden.setAttribute("class", "landschaft-boden");
     flaechen.prepend(boden);
    } catch (e){ /* ohne Bodenfarbe */ }
@@ -17583,7 +17638,7 @@ const KARTENINFO_DATEN = {
     }
     return d;
   }
-  const fluesse = el("g", {class:"landschaft-fluesse", "clip-path":"url(#landschaft-clip)"});
+  const fluesse = el("g", {class:"landschaft-fluesse"});   // Flüsse enden an der Küste (kein Zuschnitt nötig)
   for (const lauf of FLUESSE){
     fluesse.append(el("path", {d:rund(lauf.map(([lon, lat]) => punkt(lon, lat))),
       fill:"none", stroke:"#5f9ec4", "stroke-width":"1.3", "stroke-linecap":"round", "stroke-linejoin":"round", opacity:".9"}));
@@ -17623,7 +17678,6 @@ const KARTENINFO_DATEN = {
    } catch (e){ /* ohne Küstensaum */ }
   }
 
-  svg.insertBefore(defs, svg.firstChild);
   setTimeout(() => { bodenBauen(); kuesteBauen(); }, 30);
   (inseln || land).after(ebene);
 
@@ -26973,20 +27027,33 @@ function alteSpielstaendeUebernehmen(){
     g.addColorStop(0, innen); g.addColorStop(.65, mitte); g.addColorStop(1, aussen);
     x.fillStyle = g; x.beginPath(); x.arc(cx, cy, rad, 0, Math.PI * 2); x.fill();
   }
-  function wolkenMalen(zellen){
-    const F = 2, c = document.createElement("canvas");
-    c.width = KARTE_B * F; c.height = KARTE_H * F; c.className = "nebelwolken"; c.setAttribute("aria-hidden", "true");
-    const x = c.getContext("2d"); x.scale(F, F);
-    // 1. dichte Decke darunter, damit zwischen den Ballen nichts von der Karte durchscheint; Rand läuft weich aus
-    for (const z of zellen){ const g = x.createRadialGradient(z.x, z.y, 0, z.x, z.y, HR * 1.55);
+  /* Leistung: jeder Ballen als fertiges Stempelbild (einmal gemalt, dann nur kopiert). Hunderte Verläufe einzeln
+     zu rechnen kostete beim ersten Blick auf die Firma-Karte am Schul-PC über 2 s. */
+  const STEMPEL_R = 72, stempel = {};
+  function stempelVon(art){
+    if (stempel[art]) return stempel[art];
+    const c = document.createElement("canvas"); c.width = c.height = STEMPEL_R * 2;
+    const x = c.getContext("2d"), m = STEMPEL_R;
+    if (art === "decke"){ const g = x.createRadialGradient(m, m, 0, m, m, m);
       g.addColorStop(0, "rgba(205,219,227,1)"); g.addColorStop(.6, "rgba(205,219,227,.96)"); g.addColorStop(1, "rgba(205,219,227,0)");
-      x.fillStyle = g; x.fillRect(z.x - HR * 1.6, z.y - HR * 1.6, HR * 3.2, HR * 3.2); }
+      x.fillStyle = g; x.fillRect(0, 0, m * 2, m * 2); }
+    else if (art === "schatten") ball(x, m, m, m, "rgba(96,124,140,.32)", "rgba(96,124,140,.18)", "rgba(96,124,140,0)");
+    else ball(x, m, m, m, "rgba(255,255,255,1)", "rgba(240,245,248,.96)", "rgba(222,232,238,0)");
+    return stempel[art] = c;
+  }
+  const stempeln = (x, art, cx, cy, r) => x.drawImage(stempelVon(art), cx - r, cy - r, r * 2, r * 2);
+  function wolkenMalen(zellen){
+    const F = 1, c = document.createElement("canvas");   // weiche Ballen: 1 Pixel pro Karteneinheit reicht (¼ der Malarbeit)
+    c.width = KARTE_B * F; c.height = KARTE_H * F; c.className = "nebelwolken"; c.setAttribute("aria-hidden", "true");
+    const x = c.getContext("2d", {willReadFrequently:true}); x.scale(F, F);
+    // 1. dichte Decke darunter, damit zwischen den Ballen nichts von der Karte durchscheint; Rand läuft weich aus
+    for (const z of zellen) stempeln(x, "decke", z.x, z.y, HR * 1.55);
     const ballen = [];
     for (const z of zellen){ const r = zufallVon(z.i + 7);
       for (let k = 0; k < 3; k++) ballen.push({x:z.x + (r() - .5) * HW, y:z.y + (r() - .5) * HR * 1.2, r:HR * (.62 + r() * .5)}); }
     // 2. Schatten unter den Ballen (nach unten rechts), 3. die Ballen: oben weiss, zum Rand bläulich
-    for (const b of ballen) ball(x, b.x + 3, b.y + 5, b.r, "rgba(96,124,140,.32)", "rgba(96,124,140,.18)", "rgba(96,124,140,0)");
-    for (const b of ballen) ball(x, b.x, b.y, b.r, "rgba(255,255,255,1)", "rgba(240,245,248,.96)", "rgba(222,232,238,0)");
+    for (const b of ballen) stempeln(x, "schatten", b.x + 3, b.y + 5, b.r);
+    for (const b of ballen) stempeln(x, "ballen", b.x, b.y, b.r);
     return c;
   }
   const ZELLEN = [];

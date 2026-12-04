@@ -317,16 +317,13 @@
   if (!land.id) land.id = "erzwelt-land";
   if (inseln && !inseln.id) inseln.id = "erzwelt-inseln";
 
-  const defs = el("defs", {});
-  const clip = el("clipPath", {id:"landschaft-clip"});
-  clip.append(el("use", {href:"#" + land.id}));
-  if (inseln) clip.append(el("use", {href:"#" + inseln.id}));
-  defs.append(clip);
 
   /* Weiche Flächen als kleines Bild statt SVG-Weichzeichner: klein zeichnen,
      dann vergrössern – das Vergrössern macht die Ränder weich. Ein Bild kostet
      beim Verschieben und Zoomen fast nichts, ein Weichzeichner sehr viel. */
-  function weichesBild(zeichnen, grob, fein){
+  /* nurLand: aufs Land zugeschnitten, direkt im Bild. Ein SVG-Zuschnitt (clip-path) mit dem Umriss aller Länder
+     kostete beim ersten Bild der Karte am Schul-PC fast 1 s. Das Bild wird im Hintergrund als PNG verpackt (toBlob). */
+  function weichesBild(zeichnen, grob, fein, nurLand){
     const k = document.createElement("canvas");
     k.width = Math.ceil(KARTE_B * grob); k.height = Math.ceil(KARTE_H * grob);
     const g = k.getContext("2d"); g.scale(grob, grob); zeichnen(g);
@@ -334,7 +331,10 @@
     f.width = Math.ceil(KARTE_B * fein); f.height = Math.ceil(KARTE_H * fein);
     const fg = f.getContext("2d"); fg.imageSmoothingEnabled = true; fg.imageSmoothingQuality = "high";
     fg.drawImage(k, 0, 0, f.width, f.height);
-    return el("image", {href:f.toDataURL("image/png"), x:"0", y:"0", width:String(KARTE_B), height:String(KARTE_H), preserveAspectRatio:"none"});
+    if (nurLand){ fg.globalCompositeOperation = "destination-in"; fg.scale(fein, fein); for (const [, pfad] of landPfade) fg.fill(pfad, "evenodd"); }
+    const bildEl = el("image", {x:"0", y:"0", width:String(KARTE_B), height:String(KARTE_H), preserveAspectRatio:"none"});
+    f.toBlob(blob => { if (blob) bildEl.setAttribute("href", URL.createObjectURL(blob)); }, "image/png");
+    return bildEl;
   }
   const pfadVon = liste => "M" + liste.map(([lon, lat]) => punkt(lon, lat).map(r1).join(",")).join("L");
 
@@ -345,7 +345,7 @@
   };
   const DECKKRAFT = {tundra:.55, taiga:.55, laubwald:.5, regenwald:.75, savanne:.55, wueste:.8, eis:.95};
   const ebene = el("g", {class:"karten-landschaft", "aria-hidden":"true"});
-  const flaechen = el("g", {class:"landschaft-flaechen", "clip-path":"url(#landschaft-clip)"});
+  const flaechen = el("g", {class:"landschaft-flaechen"});
   // Bodenfarbe und Küstensaum entstehen kurz nach dem Start (siehe spaeter())
   function bodenBauen(){
    try {
@@ -361,7 +361,7 @@
       g.fill(new Path2D(pfadVon([[10,66],[30,68],[60,64],[100,64],[140,63],[180,63],[180,72],[100,74],[40,71],[14,70]]) + "Z"));
       g.strokeStyle = "#b59c74"; g.globalAlpha = .45; g.lineWidth = 9; g.lineCap = g.lineJoin = "round";
       for (const {lauf} of GEBIRGE) g.stroke(new Path2D(pfadVon(lauf)));
-    }, .125, .5);
+    }, .125, 1, true);
     boden.setAttribute("class", "landschaft-boden");
     flaechen.prepend(boden);
    } catch (e){ /* ohne Bodenfarbe */ }
@@ -394,7 +394,7 @@
     }
     return d;
   }
-  const fluesse = el("g", {class:"landschaft-fluesse", "clip-path":"url(#landschaft-clip)"});
+  const fluesse = el("g", {class:"landschaft-fluesse"});   // Flüsse enden an der Küste (kein Zuschnitt nötig)
   for (const lauf of FLUESSE){
     fluesse.append(el("path", {d:rund(lauf.map(([lon, lat]) => punkt(lon, lat))),
       fill:"none", stroke:"#5f9ec4", "stroke-width":"1.3", "stroke-linecap":"round", "stroke-linejoin":"round", opacity:".9"}));
@@ -434,7 +434,6 @@
    } catch (e){ /* ohne Küstensaum */ }
   }
 
-  svg.insertBefore(defs, svg.firstChild);
   setTimeout(() => { bodenBauen(); kuesteBauen(); }, 30);
   (inseln || land).after(ebene);
 

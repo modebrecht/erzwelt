@@ -64,20 +64,33 @@
     g.addColorStop(0, innen); g.addColorStop(.65, mitte); g.addColorStop(1, aussen);
     x.fillStyle = g; x.beginPath(); x.arc(cx, cy, rad, 0, Math.PI * 2); x.fill();
   }
-  function wolkenMalen(zellen){
-    const F = 2, c = document.createElement("canvas");
-    c.width = KARTE_B * F; c.height = KARTE_H * F; c.className = "nebelwolken"; c.setAttribute("aria-hidden", "true");
-    const x = c.getContext("2d"); x.scale(F, F);
-    // 1. dichte Decke darunter, damit zwischen den Ballen nichts von der Karte durchscheint; Rand läuft weich aus
-    for (const z of zellen){ const g = x.createRadialGradient(z.x, z.y, 0, z.x, z.y, HR * 1.55);
+  /* Leistung: jeder Ballen als fertiges Stempelbild (einmal gemalt, dann nur kopiert). Hunderte Verläufe einzeln
+     zu rechnen kostete beim ersten Blick auf die Firma-Karte am Schul-PC über 2 s. */
+  const STEMPEL_R = 72, stempel = {};
+  function stempelVon(art){
+    if (stempel[art]) return stempel[art];
+    const c = document.createElement("canvas"); c.width = c.height = STEMPEL_R * 2;
+    const x = c.getContext("2d"), m = STEMPEL_R;
+    if (art === "decke"){ const g = x.createRadialGradient(m, m, 0, m, m, m);
       g.addColorStop(0, "rgba(205,219,227,1)"); g.addColorStop(.6, "rgba(205,219,227,.96)"); g.addColorStop(1, "rgba(205,219,227,0)");
-      x.fillStyle = g; x.fillRect(z.x - HR * 1.6, z.y - HR * 1.6, HR * 3.2, HR * 3.2); }
+      x.fillStyle = g; x.fillRect(0, 0, m * 2, m * 2); }
+    else if (art === "schatten") ball(x, m, m, m, "rgba(96,124,140,.32)", "rgba(96,124,140,.18)", "rgba(96,124,140,0)");
+    else ball(x, m, m, m, "rgba(255,255,255,1)", "rgba(240,245,248,.96)", "rgba(222,232,238,0)");
+    return stempel[art] = c;
+  }
+  const stempeln = (x, art, cx, cy, r) => x.drawImage(stempelVon(art), cx - r, cy - r, r * 2, r * 2);
+  function wolkenMalen(zellen){
+    const F = 1, c = document.createElement("canvas");   // weiche Ballen: 1 Pixel pro Karteneinheit reicht (¼ der Malarbeit)
+    c.width = KARTE_B * F; c.height = KARTE_H * F; c.className = "nebelwolken"; c.setAttribute("aria-hidden", "true");
+    const x = c.getContext("2d", {willReadFrequently:true}); x.scale(F, F);
+    // 1. dichte Decke darunter, damit zwischen den Ballen nichts von der Karte durchscheint; Rand läuft weich aus
+    for (const z of zellen) stempeln(x, "decke", z.x, z.y, HR * 1.55);
     const ballen = [];
     for (const z of zellen){ const r = zufallVon(z.i + 7);
       for (let k = 0; k < 3; k++) ballen.push({x:z.x + (r() - .5) * HW, y:z.y + (r() - .5) * HR * 1.2, r:HR * (.62 + r() * .5)}); }
     // 2. Schatten unter den Ballen (nach unten rechts), 3. die Ballen: oben weiss, zum Rand bläulich
-    for (const b of ballen) ball(x, b.x + 3, b.y + 5, b.r, "rgba(96,124,140,.32)", "rgba(96,124,140,.18)", "rgba(96,124,140,0)");
-    for (const b of ballen) ball(x, b.x, b.y, b.r, "rgba(255,255,255,1)", "rgba(240,245,248,.96)", "rgba(222,232,238,0)");
+    for (const b of ballen) stempeln(x, "schatten", b.x + 3, b.y + 5, b.r);
+    for (const b of ballen) stempeln(x, "ballen", b.x, b.y, b.r);
     return c;
   }
   const ZELLEN = [];
