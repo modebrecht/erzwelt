@@ -353,7 +353,7 @@
   const karteAuf = () => { if (typeof aktiveSeite !== "undefined" && aktiveSeite !== "karte" && typeof seiteWechseln === "function") seiteWechseln("karte"); };
 
   /* ---------- Expeditions-Aufgabe vor dem Tutorial ---------- */
-  let karte = null, missionStand = "";
+  let karte = null, missionStand = "", pauseVorher = null;
   const startFehlt = () => fehlend(typeof START_PRODUKT !== "undefined" ? START_PRODUKT : "kabel");
   // Empfohlenes erstes Ziel: der Kontinent mit den meisten fehlenden Rohstoffen, bei Gleichstand der günstigere
   // (beim Start Afrika: Kupfer, Zinn und Bauxit). Gold markiert wie in der Bauliste; die Wahl bleibt frei.
@@ -375,6 +375,11 @@
       karte.addEventListener("click", e => { const b = e.target.closest("[data-nb-ziel]"); if (b) fragen(b.dataset.nbZiel); });
     }
     karte.hidden = !zeigen;
+    // Solange man das erste Ziel wählt, steht die Zeit (Durchspielen 4.12.2026: Tag 2 → 11 beim Lesen, die Tage
+    // fehlten danach im Etappenziel). Sobald das Schiff fährt oder die Karte weg ist, läuft sie im alten Tempo weiter.
+    const waehlt = zeigen && !S.nebel.unterwegs;
+    if (waehlt && pauseVorher === null && typeof tempo !== "undefined" && tempo > 0){ pauseVorher = tempo; tempoSetzen(0); }
+    else if (!waehlt && pauseVorher !== null){ const v = pauseVorher; pauseVorher = null; if (tempo === 0) tempoSetzen(v); }
     if (!zeigen) return;
     const u = S.nebel.unterwegs;
     // Ziele: Kontinente unter Nebel, die etwas vom Fehlenden haben – günstigste zuerst

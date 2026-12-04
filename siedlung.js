@@ -46,7 +46,7 @@
     // Epoche 2: Mine → Erz, Ofen: Erz + ½ Holz → Kupfer, 9 Kupfer + 1 Zinn → 10 Bronze, Händler: 2 Nahrung → 1 Zinn alle 6 s
     // Jäger: bis .55 Nahrung/s bei 6+ Waldfeldern im Umkreis 2; Wild alle ~35 s, 12 s sichtbar, +8 Nahrung
     jaeger:.55, jaegerWald:6, wildS:35, wildDa:25, wildNahrung:8,
-    mine:.2, ofen:.5, ofenHolz:.5, handelS:6, handelNahrung:2, bronzeAxt:30, bronzeZiel:30,
+    mine:.2, ofen:.5, ofenHolz:.5, handelS:6, handelNahrung:2, handelReserve:15, zinnSpaet:10, bronzeAxt:30, bronzeZiel:30,
     // Jahreszeiten (ab der ersten Hütte): 90 s Sommer, 30 s Winter; im Winter braucht das Feuer mehr Holz, das Feld gibt nichts
     sommerS:90, winterS:30, winterWarnS:10,
     // Im Winter heizt jede Hütte halb so viel wie das Feuer (Matty: Einfach nicht überfordern);
@@ -472,6 +472,16 @@
     ["fertig", () => false]
   ];
   const kapitel = id => ((S.geschichte || {})[id] || 0) >= 1;
+  /* Schritt «verbessern»: Fehlt Nahrung und Wasser ist genug da, zeigt er auf den Jäger (Pfeil und Bogen) statt auf
+     den Brunnen (Durchspielen 4.12.2026: «mehr Wasser» bei 179 Wasser und 0 Nahrung). Die Wahl bleibt für den Schritt. */
+  let verbessernWahl = null;
+  function verbessernGeb(){
+    const z = Z();
+    if (verbessernWahl && verbessernWahl.seed === z.seed) return verbessernWahl.g;
+    const g = anzahl("jaeger") && !hat("bogen") && z.nahrung < 20 && z.wasser > 40 ? "jaeger" : "brunnen";
+    verbessernWahl = {g, seed:z.seed};
+    return g;
+  }
   const SCHRITTE_2 = [
     ["weg", () => { const err = erreicht(); return [...Array(N).keys()].some(i => typ(i) === "e" && nachbarn(i).some(j => err.has(j))); }],
     ["mine", () => anzahl("mine") > 0],
@@ -619,8 +629,8 @@
     }
     if (id === "niederwald"){ return {felder:auswahl >= 0 && geb(auswahl) === "koehler" ? [] : nahe(i => geb(i) === "koehler", 1), bau:[]}; }
     if (id === "axt") return {felder:z.holz < WERTE.axtKosten[1] ? wald() : [], bau:[]};
-    if (id === "verbessern"){ const u = UPG.find(x => x.id === "eimer");
-      return {felder:z.holz < u.kosten.holz ? wald() : auswahl >= 0 && geb(auswahl) === "brunnen" ? [] : nahe(i => geb(i) === "brunnen", 1), bau:[]}; }
+    if (id === "verbessern"){ const g = verbessernGeb(), u = UPG.find(x => x.id === (g === "jaeger" ? "bogen" : "eimer"));
+      return {felder:z.holz < u.kosten.holz ? wald() : auswahl >= 0 && geb(auswahl) === g ? [] : nahe(i => geb(i) === g, 1), bau:[]}; }
     const bau = ZIEL_BAU[id];
     if (!bau) return leer;
     if (z.holz < Math.min(...bau.map(g => WERTE.kosten[g]))) return {felder:wald(), bau, holz:true};
@@ -1267,6 +1277,8 @@
     const bleibt = (m[2].match(/<b>[^<]*<\/b>|<small class="sd-grund">[\s\S]*?<\/small>/g) || []).join(" ");
     return `${m[1]}${bleibt ? " " + bleibt : ""} <button type="button" class="sd-auf-mehr" data-sd-tun="aufgabe-auf" aria-label="${t("mehr")}" aria-expanded="false">▾</button>`;
   }
+  // Holz für die Bauaufgabe: das billigste Gebäude, das sie erfüllt (Feld oder Jäger: 24, nicht 30), wie bei den Zeigern
+  const bauKosten = id => { const l = (ZIEL_BAU[id] || [id]).map(g => WERTE.kosten[g]).filter(Boolean); return l.length ? Math.min(...l) : 0; };
   function aufgabeZeichnen(){
     if (besuch){
       if (aufgabeStand === "besuch|" + heute) return;
@@ -1288,7 +1300,7 @@
     const stand = neuAktuell() + "|" + z.epoche + "|" + nr + "|" + z.maxLeute + "|" + (id === "axt" && z.holz >= WERTE.axtKosten[1]) + "|" + (id === "bronzeaxt" && z.bronze >= WERTE.bronzeAxt) + "|" + (id === "bronze" ? Math.floor(z.bronzeGesamt) : "") + "|" + (z.barren || 0) + "|" + (id === "barren" && z.bronze >= WERTE.barrenBronze) + "|" + z.name + "|" + (id === "bronze" ? bronzeGrund() : "") + "|" + (id.startsWith("wachsen") ? wachsGrund() + z.leute : "") + "|" + (id.startsWith("wachsen") || id === "bronze" || id === "eisen" ? nebenTipp() : "")
       + "|" + (id === "eisen" ? Math.floor(z.eisenGesamt || 0) + eisenGrund() : "") + "|" + (id === "eisenaxt" && (z.eisen || 0) >= WERTE.eisenAxt)
       + "|" + (id === "verkaufen" ? Math.floor(z.garn || 0) + "/" + Math.floor(z.frankenGesamt || 0) + "/" + Math.floor(z.baumwolle || 0) : "") + "|" + (id === "spinnerei" || id === "dampf" ? istWinter() : "")
-      + "|" + (WERTE.kosten[id] && z.holz < WERTE.kosten[id] ? Math.ceil(WERTE.kosten[id] - z.holz) : "") + "|" + nebenTipp() + "|" + JSON.stringify(klappOffen) + "|" + aufOffen;
+      + "|" + (bauKosten(id) && z.holz < bauKosten(id) ? Math.ceil(bauKosten(id) - z.holz) : "") + "|" + nebenTipp() + "|" + JSON.stringify(klappOffen) + "|" + aufOffen;
     if (stand === aufgabeStand) return;
     aufgabeStand = stand;
     if (letzteAufgabe && letzteAufgabe[0] === z.epoche && nr > letzteAufgabe[1]) ton("aufgabe", 1);
@@ -1316,12 +1328,12 @@
       : id === "bronze" ? t("schritt.bronze") + ` <b>${Math.min(WERTE.bronzeZiel, Math.floor(z.bronzeGesamt))}/${WERTE.bronzeZiel}</b>` + (bronzeGrund() ? `<small class="sd-grund">${bronzeGrund()}</small>` : tippZeile())
       : id === "eisen" ? t("schritt.eisen") + ` <b>${Math.min(WERTE.eisenZiel, Math.floor(z.eisenGesamt || 0))}/${WERTE.eisenZiel}</b>` + (eisenGrund() ? `<small class="sd-grund">${eisenGrund()}</small>` : tippZeile())
       : id === "verkaufen" ? t("schritt.verkaufen", {n:WERTE.garnVerkauf}) + ` <b>${Math.min(WERTE.verkaufZiel, Math.floor(z.frankenGesamt || 0))}/${WERTE.verkaufZiel} ${t("franken-kurz")}</b>` + ((z.baumwolle || 0) < 1 && (z.garn || 0) < WERTE.garnVerkauf ? `<small class="sd-grund">${t("baumwolle-leer")}</small>` : "")
-      : t("schritt." + id, {bronze:WERTE.barrenBronze, eisen:WERTE.eisenAxt, holz:WERTE.kosten.grube})
+      : t("schritt." + id + (id === "verbessern" && verbessernGeb() === "jaeger" ? "-jaeger" : ""), {bronze:WERTE.barrenBronze, eisen:WERTE.eisenAxt, holz:WERTE.kosten.grube})
         // Bauaufgabe und zu wenig Holz: sagen, wie viel fehlt (und wer helfen kann)
         ;
     const wg = id.startsWith("wachsen") && wachsGrund(), was = wg && wg.replace("grund-", "");   // platz, wasser, nahrung, holz
     const fehlt = wg ? `<span class="sd-fehlt">${t("fehlt")} <span class="sd-preise"><span class="abzeichen">${IKON[was === "platz" ? "leute" : was] || ""}<span>${t("fehlt-" + was)}</span></span></span> <span class="sd-fehlt-tun">${t("fehlt-" + was + "-tun")}</span></span>`
-      : WERTE.kosten[id] && z.holz < WERTE.kosten[id] ? `<span class="sd-fehlt">${t("fehlt")} ${kostenText({holz:Math.ceil(WERTE.kosten[id] - z.holz)})}</span>` : "";
+      : bauKosten(id) && z.holz < bauKosten(id) ? `<span class="sd-fehlt">${t("fehlt")} ${kostenText({holz:Math.ceil(bauKosten(id) - z.holz)})}</span>` : "";
     const nrText = Math.min(nr + 1, liste.length) + "/" + liste.length;
     // Nebensachen («Neu», Tipp) immer zugeklappt: eine kleine Zeile, antippen klappt auf (Platz für die Karte)
     const tipp = nebenTipp(), auf = k => klappOffen[k] === (k === "neu" ? neuG : tipp);
@@ -1355,7 +1367,7 @@
     const z = Z(), p = personal();
     for (const g of ["mine", "ofen", "handel"]) if (anzahl(g) && ![...p.besetzt].some(i => geb(i) === g)) return t("bronze-grund-person", {geb:t("geb." + g)});
     if (anzahl("ofen") && z.holz < 1) return t("bronze-grund-holz");
-    if (anzahl("handel") && z.zinn < 1 && z.nahrung < WERTE.handelNahrung) return t("bronze-grund-nahrung", {n:WERTE.handelNahrung});
+    if (anzahl("handel") && z.zinn < 1 && z.nahrung < WERTE.handelNahrung + WERTE.handelReserve) return t("bronze-grund-nahrung", {n:WERTE.handelNahrung, reserve:WERTE.handelReserve});
     return "";
   }
   // Nebenziel für Wartezeiten (Aufgaben «10 Leute», «30 Bronze»): eine Sache, die man jetzt tun kann
@@ -1480,7 +1492,7 @@
       if (g !== "feuer") fuss = `<button type="button" class="sd-abbau${abbauFrage === i ? " frage" : ""}" data-sd-halten="abbauen" title="${t("abbauen-halten")}">${t(abbauFrage === i ? "abbauen-frage" : "abbauen")} ${gewinn({holz:abbauHolz(g)})}</button>`;
       const gName = g === "huette" ? hausBild(g, istPfahlbau(i)) : g;
       html = g === "feuer" ? `<h3>${t(z.epoche >= 4 ? "geb.dorfplatz" : "geb.feuer")} · <button type="button" class="sd-name-knopf" data-sd-tun="name-aendern" aria-label="${t("name-aendern", {dorf:dorf()})}">${dorf()} <span aria-hidden="true">✎</span></button>${z.epoche < 4 ? " " + verbrauch({holz:proMin(istWinter() ? stufe().winter : 1)}) : ""}</h3>${status}`
-        : `<h3>${t("geb." + gName)}${ertragMarke ? " " + ertragMarke : ""}%INFO%</h3><div class="sd-info">${gebInfo(gName, t("geb." + gName + "-info", {nahrung:WERTE.handelNahrung, fisch:Math.round(WERTE.pfahlFisch * 60), fischSteg:Math.round(WERTE.stegFisch * 60), schutz:WERTE.speicherPlus, holzMin:Math.round(WERTE.raeucherHolz * 60 * 10) / 10, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus, holz:proMin(1), winter:proMin(stufe().winter), heizen:proMin(stufe().winter * WERTE.huetteHeizen), platz:hausPlatz()}))}</div>${status}${hatText || fuss ? `<div class="sd-fuss">${hatText}${fuss}</div>` : ""}`;
+        : `<h3>${t("geb." + gName)}${ertragMarke ? " " + ertragMarke : ""}%INFO%</h3><div class="sd-info">${gebInfo(gName, t("geb." + gName + "-info", {nahrung:WERTE.handelNahrung, reserve:WERTE.handelReserve, zinnSpaet:WERTE.zinnSpaet, fisch:Math.round(WERTE.pfahlFisch * 60), fischSteg:Math.round(WERTE.stegFisch * 60), schutz:WERTE.speicherPlus, holzMin:Math.round(WERTE.raeucherHolz * 60 * 10) / 10, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus, holz:proMin(1), winter:proMin(stufe().winter), heizen:proMin(stufe().winter * WERTE.huetteHeizen), platz:hausPlatz()}))}</div>${status}${hatText || fuss ? `<div class="sd-fuss">${hatText}${fuss}</div>` : ""}`;
       html = html.replace("%INFO%", infoKnopf ? " " + infoKnopf : "");
       if (stillgelegt(i)) html = `<h3>${t("geb." + g)} · ${t("still-titel")}</h3><p>${t("still-info")}</p><div class="sd-fuss">${fuss}</div>`;
     } else if (i >= 0 && "wd".includes(typ(i))){
@@ -1682,7 +1694,7 @@
     let plus = 0;
     for (const i of p.besetzt){ const e = ertrag(i); if (e && e.art === art && geb(i) !== "steg") plus += e.n; }
     let minus = essenProS(art);
-    if (art === "nahrung" && [...p.besetzt].some(i => geb(i) === "handel")) minus += WERTE.handelNahrung / handelS() * [...p.besetzt].filter(i => geb(i) === "handel").length;
+    if (art === "nahrung" && z.nahrung >= WERTE.handelNahrung + WERTE.handelReserve && !(z.epoche >= 3 && z.zinn >= WERTE.zinnSpaet) && [...p.besetzt].some(i => geb(i) === "handel")) minus += WERTE.handelNahrung / handelS() * [...p.besetzt].filter(i => geb(i) === "handel").length;
     const proMin = n => Math.round(n * 60);
     // Wie viel bringt ein weiteres Gebäude? Brunnen ohne Bach, Feld im Sommer
     const g = art === "wasser" ? "brunnen" : bauListe().includes("feld") ? "feld" : "jaeger";
@@ -2153,7 +2165,9 @@
       }
       if (g === "dampf" && kraftNoetig) z.kohle = Math.max(0, (z.kohle || 0) - WERTE.dampfKohle * dt);
       if (g === "kontor") kontorZeit(dt);
-      if (g === "handel" && z.nahrung >= WERTE.handelNahrung){
+      // Der Händler nimmt nur Nahrung über einer Reserve; ab der Eisenzeit hört er auf, wenn genug Zinn da ist
+      // (Durchspielen 4.12.2026: er kaufte in der Eisenzeit weiter Zinn und hielt die Nahrung bei 0)
+      if (g === "handel" && z.nahrung >= WERTE.handelNahrung + WERTE.handelReserve && !(z.epoche >= 3 && z.zinn >= WERTE.zinnSpaet)){
         z.handel += dt;
         if (z.handel >= handelS()){ z.handel = 0; z.nahrung -= WERTE.handelNahrung; z.zinn = Math.min(WERTE.max, z.zinn + 1); melden(t("zinn-da"), ""); window.__erzweltErfolgFeier?.verkaufTon?.(); }
       }

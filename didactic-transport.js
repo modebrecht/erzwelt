@@ -6,9 +6,9 @@ const transportBewegungReduziert = matchMedia("(prefers-reduced-motion: reduce)"
 let transportRouteCache = "";
 
 const transportMobileStyle = document.createElement("style");
-transportMobileStyle.textContent = `@media(max-width:560px){
-  #didaktik-transport-legende{display:none!important}
-}`;
+// Die Legende unten rechts lag am PC über dem Zoom-Knopf «−». Der Knopf «Lieferweg» oben links
+// (premium-spielgefuehl.js) zeigt dasselbe, darum bleibt die Legende überall aus (4.12.2026).
+transportMobileStyle.textContent = `#didaktik-transport-legende{display:none!important}`;
 document.head.append(transportMobileStyle);
 
 function svgEl(tag, attrs){

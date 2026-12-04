@@ -433,7 +433,8 @@ const kap = await page.evaluate(() => { const G = __erzweltGeschichte, k = S.kas
   const r = {gold:G.erreichbar('gold'), preis:G.preis('gold'), kueste:G.erreichbar('goldkueste')};
   G.kaufen('gold'); r.bezahlt = G.bezahlt('gold'); r.diff = Math.round(k - S.kasse); document.querySelector('#lupe .xzu')?.click(); return r; });
 assert.deepEqual(kap, {gold:true, preis:{chf:5000}, kueste:false, bezahlt:true, diff:5000}, 'Einfach: Kapitel CHF 5000');
-await page.waitForFunction(() => document.getElementById('siedlung').hidden && tempo > 0);
+// Zeit steht, solange die Expeditions-Karte auf die erste Wahl wartet; mit dem Schiff läuft sie
+await page.waitForFunction(() => document.getElementById('siedlung').hidden && !document.querySelector('.expedition-karte')?.hidden && tempo === 0);
 assert.equal(await page.evaluate(() => S.siedlung.fertig), true);
 assert.equal(await page.evaluate(() => S.tutorial), 0);
 
@@ -450,6 +451,7 @@ await page.locator('.expedition-karte [data-nb-ziel="afrika"]').click();
 assert.match(await page.locator('.expedition-fenster .nb-sicht').textContent(), /1415.*«Entdeckung»/s);
 await page.locator('.expedition-fenster [data-nb="los"]').click();
 assert.equal(await page.evaluate(() => S.nebel.unterwegs.region), 'afrika');
+await page.waitForFunction(() => tempo > 0);
 assert.equal(await page.evaluate(() => S.kasse), kasse - 50000);
 // Schiff fährt sichtbar, unterwegs werden Küsten aufgedeckt (nicht der ganze Kontinent)
 await page.waitForSelector('#welt > .nb-schiff');

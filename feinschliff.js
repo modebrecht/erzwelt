@@ -22,6 +22,14 @@
 
     /* 2. Rückmeldung auf der Karte unterhalb der normalen Meldungen */
     body:not(.fensterauf) #tutorial-lernfeedback{top:auto!important;bottom:calc(var(--dockh) + 12px)}
+    /* Liegt links unten schon eine Meldung (z. B. Ereignis), nicht darüber legen (Durchspielen 4.12.2026):
+       breit rechts daneben, schmal oben unter der Kopfzeile */
+    @media (min-width:900px){
+      body:not(.fensterauf):has(#toasts .toast) #tutorial-lernfeedback{left:calc(min(430px, 100% - 66px) + 22px + min(92vw,480px)/2)}
+    }
+    @media (max-width:899.98px){
+      body:not(.fensterauf):has(#toasts .toast) #tutorial-lernfeedback{bottom:auto!important;top:calc(var(--hudh, 56px) + 8px)!important}
+    }
 
     /* 3. Produktname nicht abschneiden */
     .produktkarton{width:auto!important;min-width:48px;padding:3px 7px!important;font-size:9.5px!important;white-space:nowrap}

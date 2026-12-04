@@ -69,9 +69,10 @@ assert.equal(await page.evaluate(() => __erzweltSiedlung.bauListe().includes('st
 // Bootssteg mit Einbaum: nur am Ufer; Wasser bis 3 Felder vom Steg wird befahrbar; eine Person fischt
 const ufer = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung, err = A.erreicht(); z.neu = ['stall', 'raeucher', 'steg'];
   const istUfer = i => A.nachbarn(i).some(j => z.typ[j] === 'b');
-  let i = [...err].find(i => z.typ[i] === 'l' && !z.geb[i] && istUfer(i));
-  if (i === undefined){ i = [...err].find(k => !z.geb[k] && 'lg'.includes(z.typ[k]) && A.nachbarn(k).some(j => !'b'.includes(z.typ[j]))); const w = A.nachbarn(i).find(j => !err.has(j) && !z.geb[j]); const a = [...z.typ]; a[w] = 'b'; z.typ = a.join(''); }
-  const binnen = [...err].find(k => z.typ[k] === 'l' && !z.geb[k] && !istUfer(k));
+  // nie das Feld des Nachbardorfs (dort darf man nicht bauen, der Test war darum ab und zu rot)
+  let i = [...err].find(i => z.typ[i] === 'l' && !z.geb[i] && i !== z.nachbar && istUfer(i));
+  if (i === undefined){ i = [...err].find(k => !z.geb[k] && k !== z.nachbar && 'lg'.includes(z.typ[k]) && A.nachbarn(k).some(j => !'b'.includes(z.typ[j]))); const w = A.nachbarn(i).find(j => !err.has(j) && !z.geb[j]); const a = [...z.typ]; a[w] = 'b'; z.typ = a.join(''); }
+  const binnen = [...err].find(k => z.typ[k] === 'l' && !z.geb[k] && k !== z.nachbar && !istUfer(k));
   return {i, binnen, vorher:err.size}; });
 await page.evaluate(i => { S.siedlung.holz = 100; __erzweltSiedlung.feldTippen(i); }, ufer.binnen);
 assert.equal(await page.locator('.sd-bau[data-wert="steg"]').count(), 0, 'Kein Steg ohne Wasser daneben');
@@ -186,7 +187,8 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
     for (let k = 0; k < 130; k++){ z.nahrung = 100; A.schritt(1); }
     const vorLeeren = z.nahrung, voll = Math.floor(z.reuse[i]);
     A.feldTippen(i); A.tun('reuse-leeren');
-    const r = {bild:A.bild(i), voll, passiv:vorLeeren <= 100.01, geleert:z.nahrung - vorLeeren, leer:Math.floor(z.reuse[i])};
+    // passiv: der Fang der Reuse kommt nicht von selbst in den Vorrat (Felder dürfen in der letzten Sekunde etwas bringen; Einfach isst seit 4.12. weniger)
+    const r = {bild:A.bild(i), voll, passiv:vorLeeren - 100 < 2, geleert:z.nahrung - vorLeeren, leer:Math.floor(z.reuse[i])};
     A.tun('abwaehlen'); const alt = JSON.parse(snap); for (const k of Object.keys(z)) if (!(k in alt)) delete z[k]; Object.assign(z, alt); A.schritt(.01); return r; });
   assert.deepEqual(fisch, {bild:'keltenhaus', voll:8, passiv:true, geleert:8, leer:0});
   const schritte = [];
