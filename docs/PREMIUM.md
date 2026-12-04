@@ -4,7 +4,7 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 
 ## Project facts (read by the continue-premium skill)
 - Repo / local path: `modebrecht/erzwelt` (GitHub), lokal `/home/claude/erzwelt`
-- Stack: ein HTML-Kern (`erzwelt-core.html`) + Patch-Dateien (`*.js`, `module/*.js`) in der Reihenfolge von `patches.json`; `scripts/build-standalone.mjs` packt alles gzip-komprimiert in `index.html`. Kein Framework, kein Bundler.
+- Stack: ein HTML-Kern (`erzwelt-core.html`) + Patch-Dateien (`*.js`, `module/*.js`) in der Reihenfolge von `patches.json`; `scripts/build-standalone.mjs` baut daraus `index.html` (direkt, Vercel komprimiert) und mit `--offline` `artifacts/erzwelt-offline.html` (gzip + Base64, zum Weitergeben). Kein Framework, kein Bundler.
 - Where assets live: `assets/` (Intro-Bilder, WebP-Bündel), `audio/` (Musik OGG/MP3 mit Prüfwert im Namen), Soundeffekte per Web Audio in `erfolg-feier.js`, Karte/Landschaft als SVG im Code.
 - Where texts live: only `texte.de.js` (Schlüssel → Text, `textVon`), also map names (`karte.*`) and animals (`tiere.*`); offene Punkte in `docs/texte-offen.md`. Zielgruppe: Sek B, 8./9. Klasse, Schweiz. Sprache vorerst nur Deutsch (Schweizer Schreibweise, kein ß). Weitere Sprachen nur auf Wunsch.
 - Build: `node scripts/build-standalone.mjs` (nach jeder Änderung an Kern, Patches oder Texten; `index.html` wird mitcommittet)

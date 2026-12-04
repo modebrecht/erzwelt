@@ -42,6 +42,7 @@ node scripts/build-standalone.mjs
 ```
 
 Der Build erzeugt `index.html` aus `erzwelt-core.html` und allen Einträgen aus `patches.json`.
+`index.html` enthält das Dokument direkt (Vercel liefert es mit Brotli aus, ≈ 1,2 MB). Für die Weitergabe ohne Server: `node scripts/build-standalone.mjs --offline` → `artifacts/erzwelt-offline.html` (gzip + Base64 in einer Datei, ≈ 2 MB, wird beim Öffnen entpackt).
 Zum Spielen `index.html` öffnen. Alle Bilder stecken im Paket (keine externen Bilddateien):
 die Dorfgeschichte als Aufnahmen aus dem eigenen 3D-Dorf (`geschichte-bilder.js`, neu mit
 `node scripts/geschichte-bilder.mjs`), das Firma-Intro als eigene SVG-Bilder (`firma-intro-bilder.js`).

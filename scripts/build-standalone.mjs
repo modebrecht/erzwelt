@@ -216,11 +216,11 @@ if (!standalone.includes("ERZWELT STANDALONE BUILD")) {
   throw new Error("Standalone-Build-Banner fehlt");
 }
 
-// Keep the release file self-contained while avoiding a 400+ KB checked-in HTML
-// artifact. The exact verified standalone document is gzip-compressed and embedded
-// directly in index.html. At runtime the browser expands it in memory; there is no
-// network fetch and the decompressed document still contains every patch as its own
-// classic <script> execution unit.
+// Zwei Ausgaben (4.12.2026, docs/PERFORMANCE.md):
+// - index.html (Vercel): das Dokument direkt. Vercel liefert es komprimiert aus (≈ 1,1 MB statt 2 MB gepackt
+//   in Base64) und der Browser muss nichts entpacken oder per document.write neu aufbauen.
+// - artifacts/erzwelt-offline.html (--offline): gzip + Base64 in einer Datei (≈ 2 MB statt 3,9 MB) zum
+//   Weitergeben ohne Server; der Browser entpackt sie beim Öffnen.
 const sourceBytes = Buffer.from(standalone, "utf8");
 let compressed = gzipSync(sourceBytes, { level: 9, mtime: 0 });
 // Equivalent gzip streams can vary across zlib versions. Reuse an existing
@@ -285,11 +285,12 @@ if (bootstrap.includes('<script src="./')) {
 const bootstrapScripts = [...bootstrap.matchAll(/<script\b(?![^>]*\btype="application\/octet-stream")[^>]*>([\s\S]*?)<\/script>/gi)];
 bootstrapScripts.forEach((match, index) => assertScriptSyntax(match[1], `index.html#bootstrap-${index + 1}`));
 
+const ausgabe = offline ? bootstrap : standalone;
 await mkdir(path.dirname(outputPath), {recursive:true});
-await writeFile(outputPath, bootstrap, "utf8");
+await writeFile(outputPath, ausgabe, "utf8");
 
 const written = await readFile(outputPath, "utf8");
-if (written !== bootstrap) {
+if (written !== ausgabe) {
   throw new Error("Geschriebene index.html weicht vom erzeugten Inhalt ab");
 }
 
