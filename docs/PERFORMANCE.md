@@ -71,6 +71,22 @@ Ursachen und Abhilfe:
 7. **Landschaft:** Bodenfarben direkt im Bild aufs Land zugeschnitten statt SVG-`clip-path` mit allen Ländern
    (≈ 0,8 s beim ersten Bild), PNG im Hintergrund (`toBlob`). Flüsse ohne Zuschnitt (enden an der Küste).
 
+### Firma-Karte zoomen und verschieben (4.12.2026)
+
+`tests/perf/karte-zoom.mjs`: 10 Radschritte rein und raus, Ziehen, Stehen. Schul-PC, Pausen über 50 ms:
+
+| | vorher | nachher |
+|---|---|---|
+| Zoom raus | 0,92 s | **0 s** |
+| Zoom rein | 0,82 s | **0,2 s** (einmalig: Bäume als Pfade beim ersten Hineinzoomen) |
+
+1. `--nb-s` (Massstab der Expeditionsknöpfe) stand vererbbar auf `#welt`: jeder Zoomschritt liess den Browser alle
+   Formen der Karte neu durchgehen. Jetzt `@property … inherits:false`, nur die Knöpfe, das Schiff und die
+   Geld-Anzeige holen den Wert (`--nb-s:inherit`).
+2. Pin-Namen entwirren nur bei geändertem Zoom und erst nach 120 ms Ruhe (Verschieben ändert die Abstände nicht).
+3. Ländermasse `pointer-events:none`: der Treffertest gegen den Umriss aller Länder kostete bei jeder Mausbewegung
+   ≈ 25 ms. Nichts hört auf Klicks auf die Länder.
+
 ## Offen
 
 - [ ] **3D-Dorf auf echtem Gerät messen.** Die Sandbox zeichnet ohne Grafikchip (6,7 s bis zum ersten 3D-Bild, davon
@@ -90,4 +106,6 @@ Ursachen und Abhilfe:
 - [ ] Restliche Startkosten (je 50–100 ms schnell): Kern-Skript, `engpass-marken.js`, `siedlung.js`, `handy-layout.js`.
 - [ ] Firma, erster Blick: Landschaft aufbauen (≈ 0,4 s am Schul-PC) und Baumbild (≈ 0,3 s) könnten ebenfalls
       vorberechnet werden (Bild würde die Datei aber um mehrere 100 KB vergrössern).
-- [ ] Zeitsprung Bronze/Industrie: je ≈ 0,3 s am Stück (Kapitelkarte und Neuzeichnen).
+- [x] Zeitsprung Bronze/Industrie: nach den Änderungen oben höchstens 0,18 s am Stück (Schul-PC), kein Handlungsbedarf.
+- [ ] Erstes Hineinzoomen: Bäume als Pfade (≈ 0,3 s einmalig, Schul-PC). Liesse sich in Ruhezeiten vorbereiten.
+- [ ] `tests/e2e/dorf-3d.mjs` schlägt zufällig fehl (Brücke, zufällige Karte), auch mit dem Stand vor diesem Pass.

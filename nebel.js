@@ -344,7 +344,8 @@
   // Knöpfe behalten ihre Bildschirmgrösse wie die Pins (module/karte.js)
   window.__erzweltKarteTeile.nebelGroesse = function(){
     const k = Math.max(0.62, Math.min(1, 0.45 + ansicht.z * 0.55));
-    document.getElementById("welt")?.style.setProperty("--nb-s", (k / ansicht.z).toFixed(3));
+    const welt = document.getElementById("welt"), wert = (k / ansicht.z).toFixed(3);
+    if (welt && welt.style.getPropertyValue("--nb-s") !== wert) welt.style.setProperty("--nb-s", wert);   // beim Verschieben gleich
   };
 
   const karteAuf = () => { if (typeof aktiveSeite !== "undefined" && aktiveSeite !== "karte" && typeof seiteWechseln === "function") seiteWechseln("karte"); };
@@ -471,6 +472,10 @@
     #welt > canvas.nebelwolken{position:absolute;left:0;top:0;width:1000px;height:560px;pointer-events:none;transition:opacity 1.6s ease-in}
     #welt > canvas.nebelwolken.weg{opacity:0}
     #welt .pin.im-nebel{display:none!important}
+    /* --nb-s (Massstab der Knöpfe) vererbt sich nicht: sonst musste der Browser bei jedem Zoomschritt alle Formen
+       der Karte neu durchgehen (Schul-PC ≈ 40 ms pro Schritt). Nur die direkten Kinder holen sich den Wert. */
+    @property --nb-s{syntax:"<number>";inherits:false;initial-value:1}
+    #welt > .expedition-chip,#welt > .nb-schiff,#welt > .geld-plus{--nb-s:inherit}
     .expedition-chip{position:absolute;z-index:6;transform:translate(-50%,-50%) scale(var(--nb-s,1));transform-origin:50% 50%;
       display:grid;justify-items:center;gap:0;padding:7px 14px;border-radius:14px;border:2px solid #f5b73d;background:#0b3648ee;color:#fff;
       font-family:"Baloo 2",sans-serif;box-shadow:0 4px 12px #0006;cursor:pointer;white-space:nowrap}

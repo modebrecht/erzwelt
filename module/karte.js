@@ -114,9 +114,16 @@
   };
 
   /* ---------- Pin-Grösse beim Zoomen ---------- */
+  /* Namen entwirren nur, wenn sich der Zoom ändert (Verschieben ändert die Abstände nicht), und erst wenn der
+     Zoom kurz ruht: jedes Entwirren misst alle Pins neu (Schul-PC ≈ 15 ms pro Zoomschritt). */
+  let entwirrtBei = null, entwirrUhr = 0;
   pinGroesse = function(){
     const out = kern.pinGroesse.apply(this, arguments);
-    T.namenEntwirren?.();
+    const z = typeof ansicht === "object" && ansicht ? ansicht.z : 1;
+    if (z !== entwirrtBei){
+      entwirrtBei = z; clearTimeout(entwirrUhr);
+      entwirrUhr = setTimeout(() => T.namenEntwirren?.(), 120);
+    }
     T.nebelGroesse?.();
     return out;
   };

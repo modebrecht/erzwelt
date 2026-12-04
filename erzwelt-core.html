@@ -92,6 +92,9 @@ svg{display:block}
 #welt{position:absolute;top:0;left:0;width:1000px;height:560px;transform-origin:0 0}
 #welt svg.weltkarte{display:block;width:1000px;height:560px;background:none}
 #welt .land{fill:var(--land);stroke:var(--landlinie);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke fill}
+/* Ländermasse nicht antippbar (nichts hört darauf): der Treffertest gegen den Umriss aller Länder kostete bei jeder
+   Mausbewegung und jedem Zoomschritt am Schul-PC ≈ 25 ms. Taps landen auf der Karte darunter (#welt). */
+#welt .land{pointer-events:none}
 #welt .kleine-inseln{stroke-width:.25}
 .gitter{stroke:#ffffff14;stroke-width:1;fill:none}
 
