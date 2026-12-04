@@ -3025,6 +3025,7 @@ const TEXTE_DE = Object.freeze({
   "siedlung.eng.raten-minus": "Verbrauch",
   "siedlung.eng.raten-fehlt-1": "Es fehlt etwa ein {geb}.",
   "siedlung.eng.raten-fehlt": "Es fehlen etwa {n} {geb}.",
+  "siedlung.kundschafter-fehlt": "Der Kundschafter braucht Proviant. Es fehlen {n} Nahrung.",
   "siedlung.eng.raten-holz": "Lass mehr Bäume fällen oder baue einen Holzfäller.",
   "siedlung.geb.brunnen-mehrzahl": "Brunnen",
   "siedlung.geb.feld-mehrzahl": "Felder",
@@ -20999,6 +21000,10 @@ function alteSpielstaendeUebernehmen(){
     .gs-sperre .gs-fehlt{color:#a3322a;font-size:var(--f0)}
     .gs-mini{grid-column:1;grid-row:1 / span 3;align-self:center;width:76px;height:34px;border-radius:6px;display:block}
     .gs-bild{display:block;width:100%;height:auto;border-radius:16px;margin:0 0 12px;box-shadow:0 2px 8px #0001}
+    /* Niedrige Bildschirme (Schul-PC 1280×720): Bild kleiner, damit Frage und erste Antworten ohne Scrollen sichtbar sind */
+    @media (max-height:820px){ .gs-bild{width:auto;height:min(110px,16vh);max-width:100%;margin-inline:auto} }
+    @media (min-width:900px) and (max-height:820px){ #lupe .tafel:has(.gs-bild){max-width:820px}
+      #lupe .tafel:has(.gs-bild) .quiz-antworten{display:grid;grid-template-columns:1fr 1fr;gap:8px} }
     .gs-stand{display:block;margin-top:8px;color:var(--grau);font-weight:700;font-size:var(--f0)}
     .gs-icon{background:#f5b73d22;color:#a56d0c;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:none}
     .gs-icon svg{width:26px;height:26px}
@@ -22298,7 +22303,7 @@ function alteSpielstaendeUebernehmen(){
     return `${m[1]}${bleibt ? " " + bleibt : ""} <button type="button" class="sd-auf-mehr" data-sd-tun="aufgabe-auf" aria-label="${t("mehr")}" aria-expanded="false">▾</button>`;
   }
   // Holz für die Bauaufgabe: das billigste Gebäude, das sie erfüllt (Feld oder Jäger: 24, nicht 30), wie bei den Zeigern
-  const bauKosten = id => { const l = (ZIEL_BAU[id] || [id]).map(g => WERTE.kosten[g]).filter(Boolean); return l.length ? Math.min(...l) : 0; };
+  const bauKosten = id => { if (id === "axt") return WERTE.axtKosten[1]; const l = (ZIEL_BAU[id] || [id]).map(g => WERTE.kosten[g]).filter(Boolean); return l.length ? Math.min(...l) : 0; };
   function aufgabeZeichnen(){
     if (besuch){
       if (aufgabeStand === "besuch|" + heute) return;
@@ -22464,7 +22469,9 @@ function alteSpielstaendeUebernehmen(){
       const k = stufe().kunde;
       if (z.kunde) html = `<p>${t("nebel")}</p><p class="sd-klein">${t("kundschafter-unterwegs", {s:Math.max(1, Math.ceil(z.kunde.rest))})}</p>`;
       else if (amNebelrand(i, sicht)) html = `<h3>${t("nebel-titel")}</h3><p>${t("kundschafter-info", {felder:k.felder})}</p>
-        <button type="button" class="sd-knopf" data-sd-tun="kundschafter" ${z.nahrung >= k.n ? "" : "disabled"}>${knopfPreis(t("kundschafter-knopf", {n:k.n}))}</button>`;
+        <button type="button" class="sd-knopf" data-sd-tun="kundschafter" ${z.nahrung >= k.n ? "" : "disabled"}>${knopfPreis(t("kundschafter-knopf", {n:k.n}))}</button>`
+        // Zu wenig Nahrung: sagen, was fehlt, und gleich zum Feld oder Jäger führen (Durchspielen 4.12.2026: grauer Knopf ohne Grund)
+        + (z.nahrung < k.n ? `<p class="sd-klein sd-kunde-fehlt">${t("kundschafter-fehlt", {n:Math.ceil(k.n - z.nahrung)})}</p>${(b => b ? `<button type="button" class="sd-knopf zweit" data-sd-tun="${b.tun}" data-wert="${b.wert}">${b.text}</button>` : "")(bauKnopf(nahrungBau(), "eng.nahrung-knopf"))}` : "");
       else html = `<p>${t("nebel")}</p><p class="sd-klein">${t("nebel-weit")}</p>`;
     }
     else if (i >= 0 && geb(i)){

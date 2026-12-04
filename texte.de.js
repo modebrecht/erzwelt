@@ -2341,6 +2341,7 @@ const TEXTE_DE = Object.freeze({
   "siedlung.eng.raten-minus": "Verbrauch",
   "siedlung.eng.raten-fehlt-1": "Es fehlt etwa ein {geb}.",
   "siedlung.eng.raten-fehlt": "Es fehlen etwa {n} {geb}.",
+  "siedlung.kundschafter-fehlt": "Der Kundschafter braucht Proviant. Es fehlen {n} Nahrung.",
   "siedlung.eng.raten-holz": "Lass mehr Bäume fällen oder baue einen Holzfäller.",
   "siedlung.geb.brunnen-mehrzahl": "Brunnen",
   "siedlung.geb.feld-mehrzahl": "Felder",

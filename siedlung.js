@@ -1281,7 +1281,7 @@
     return `${m[1]}${bleibt ? " " + bleibt : ""} <button type="button" class="sd-auf-mehr" data-sd-tun="aufgabe-auf" aria-label="${t("mehr")}" aria-expanded="false">▾</button>`;
   }
   // Holz für die Bauaufgabe: das billigste Gebäude, das sie erfüllt (Feld oder Jäger: 24, nicht 30), wie bei den Zeigern
-  const bauKosten = id => { const l = (ZIEL_BAU[id] || [id]).map(g => WERTE.kosten[g]).filter(Boolean); return l.length ? Math.min(...l) : 0; };
+  const bauKosten = id => { if (id === "axt") return WERTE.axtKosten[1]; const l = (ZIEL_BAU[id] || [id]).map(g => WERTE.kosten[g]).filter(Boolean); return l.length ? Math.min(...l) : 0; };
   function aufgabeZeichnen(){
     if (besuch){
       if (aufgabeStand === "besuch|" + heute) return;
@@ -1447,7 +1447,9 @@
       const k = stufe().kunde;
       if (z.kunde) html = `<p>${t("nebel")}</p><p class="sd-klein">${t("kundschafter-unterwegs", {s:Math.max(1, Math.ceil(z.kunde.rest))})}</p>`;
       else if (amNebelrand(i, sicht)) html = `<h3>${t("nebel-titel")}</h3><p>${t("kundschafter-info", {felder:k.felder})}</p>
-        <button type="button" class="sd-knopf" data-sd-tun="kundschafter" ${z.nahrung >= k.n ? "" : "disabled"}>${knopfPreis(t("kundschafter-knopf", {n:k.n}))}</button>`;
+        <button type="button" class="sd-knopf" data-sd-tun="kundschafter" ${z.nahrung >= k.n ? "" : "disabled"}>${knopfPreis(t("kundschafter-knopf", {n:k.n}))}</button>`
+        // Zu wenig Nahrung: sagen, was fehlt, und gleich zum Feld oder Jäger führen (Durchspielen 4.12.2026: grauer Knopf ohne Grund)
+        + (z.nahrung < k.n ? `<p class="sd-klein sd-kunde-fehlt">${t("kundschafter-fehlt", {n:Math.ceil(k.n - z.nahrung)})}</p>${(b => b ? `<button type="button" class="sd-knopf zweit" data-sd-tun="${b.tun}" data-wert="${b.wert}">${b.text}</button>` : "")(bauKnopf(nahrungBau(), "eng.nahrung-knopf"))}` : "");
       else html = `<p>${t("nebel")}</p><p class="sd-klein">${t("nebel-weit")}</p>`;
     }
     else if (i >= 0 && geb(i)){

@@ -426,6 +426,10 @@
     .gs-sperre .gs-fehlt{color:#a3322a;font-size:var(--f0)}
     .gs-mini{grid-column:1;grid-row:1 / span 3;align-self:center;width:76px;height:34px;border-radius:6px;display:block}
     .gs-bild{display:block;width:100%;height:auto;border-radius:16px;margin:0 0 12px;box-shadow:0 2px 8px #0001}
+    /* Niedrige Bildschirme (Schul-PC 1280×720): Bild kleiner, damit Frage und erste Antworten ohne Scrollen sichtbar sind */
+    @media (max-height:820px){ .gs-bild{width:auto;height:min(110px,16vh);max-width:100%;margin-inline:auto} }
+    @media (min-width:900px) and (max-height:820px){ #lupe .tafel:has(.gs-bild){max-width:820px}
+      #lupe .tafel:has(.gs-bild) .quiz-antworten{display:grid;grid-template-columns:1fr 1fr;gap:8px} }
     .gs-stand{display:block;margin-top:8px;color:var(--grau);font-weight:700;font-size:var(--f0)}
     .gs-icon{background:#f5b73d22;color:#a56d0c;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:none}
     .gs-icon svg{width:26px;height:26px}
