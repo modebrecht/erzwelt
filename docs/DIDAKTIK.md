@@ -17,10 +17,10 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 
 ## C. UI
 - [x] Siedlung hochkant/quer (UI-OPTIMIERUNG.md: alle 16 Punkte erledigt)
-- [ ] Hauptspiel hochkant/quer
+- [x] Hauptspiel hochkant/quer (5.12.2026, siehe Log)
 
 ## D. Systeme und Berechnungen
-- [ ] Zahlen in Texten = Werte im Code
+- [x] Zahlen in Texten = Werte im Code (Siedlung und Firma, 5.12.2026)
 - [ ] Sackgassen, Brüche beim Zeitalterwechsel, Ausnutzbares (behoben: Holzfäller ohne Wald, Fisch nach Bronzezeit)
 - [ ] Regeln einheitlich (Arbeit braucht Person usw.; Reuse ohne Person, aber nur durch Leeren)
 
@@ -29,7 +29,7 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 |---|---|---|---|---|---|---|
 
 ## F. Gesamtablauf
-- [ ] Erste 5 Minuten
+- [x] Erste 5 Minuten (5.12.2026, 360 px)
 - [ ] Jeder Zeitalterwechsel
 
 ## Log
@@ -162,4 +162,16 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - Behoben: Unter einem Ereignis standen «Speichern & zum Hauptmenü» und «Spielstand exportieren» im gleichen Stil wie die Antworten und wirkten wie zusätzliche Antworten. Jetzt mit Trennlinie, kleiner und ohne Füllung (spielstaende.js).
 - Gesehen, noch offen: Auf 360 px liegen die Pins im Kongo (Co, Ta, Ta, Sn, Cu) dicht übereinander. Prüfen, ob sie sich beim Antippen gegenseitig verdecken.
 - Nächster Durchgang: C Hauptspiel weiter (Mine, Team, Wissen, Markt in allen Grössen; Pins im Kongo).
+
+### 2026-12-05 · C Hauptspiel fertig, D Zahlen, F erste 5 Minuten (1 h am Stück)
+- C, Karte: Tipp auf Katanga öffnete Rubaya (auf allen Grössen). Ursache: Das ausgeblendete Namensschild eines Pins gehörte weiter zum Knopf und lag über dem Nachbar-Pin. Jetzt ist bei ausgeblendetem Namen nur der runde Knopf tippbar (pins-im-land.js). Zweite Ursache: Die vergrösserte Tippfläche der Warnmarke «!» deckte auf verkleinerten Pins die Mitte ab (Tipp auf die Mine öffnete die Erklärung). Auf Pins wächst sie nur noch nach oben und rechts (engpass-marken.js). Neuer Test tests/e2e/pins-tippbar.mjs.
+- C, 720p und quer: Szene im Minenfenster auf niedrigen Bildschirmen flacher, volle Breite, Ausschnitt um die Arbeiter (blatt-kauf.js). Raffinerie: Belegschaft vor der Spezialisierung, damit der Regler ohne Scrollen sichtbar ist.
+- C, Seiten (Markt, Team, Ziel, Wissen): ⚙ und ✕ schwebten beim Scrollen über Zahlen («40 Stück/Tag» verdeckt). Jetzt liegt die Leiste beim Scrollen auf Papier über die ganze Breite.
+- C, Kleinigkeiten: «Mehr»-Knopf der Hinweiskarte mit 44 px Tippfläche (Aussehen gleich). «Laufendes Geschäft (zählt fürs Ziel)» hiess gleich wie die Monatszahl darüber → «Bisher in dieser Etappe (zählt fürs Ziel)». «Mehr = neu einstellen» → «Mehr: neue Leute anstellen». «65 % · 14 T.» → «65 % · noch 14 Tage», «US-Dollar / Fertigwaren» aus dem Code in texte.de.js.
+- D, Zahlen geprüft und stimmen: 16 Verbesserungen, Streik (2/5/20 Tage), Unfall (10/25 Tage), Recherche (−20 % Smartphone, 60 Tage), Lieferkettengesetz (+30 %, 90 Tage, Busse 180'000), Erdbeben, Dollar, Schwierigkeit (+20 %/halbe Betriebskosten, −30 %), Quiz-Rabatt 20 %, Spielende bei −800'000, Lohnspanne 130 bis 5'600, Team-Summen.
+- D, korrigiert: Streik «Löhne um 20 % erhöhen» stimmte nicht (Code: eine Lohnstufe = +43 % bzw. +45 %) → «Löhne eine Stufe erhöhen». «800’000» mit falschem Apostroph.
+- D, nicht mehr angezeigt: alte Tutorial-Texte im Kern («+10», «40 Leute»); einfuehrung.js ersetzt die Schritte.
+- F, erste 5 Minuten (360 px, Einfach, dem Zeiger folgend): Intro 3 Seiten, Wahl klar, 10 von 12 Aufgaben in 5 Minuten, nur 2 kurze Meldungen. Zweimal etwa 75 s Warten auf Holz (Hütte, Steinbeil); das rote «Fehlt»-Abzeichen erklärt «Lass mehr Bäume fällen». Gelassen.
+- OFFEN (Entscheid User): Löhne und Betrieb werden am Monatsende nach dem Stand an diesem Tag abgerechnet. Wer am Tag 30 alle Leute in den Pool zieht, zahlt für sie 200 statt bis 5'600 pro Person; wer am Tag 29 anstellt, zahlt den vollen Monat. Empfehlung: Kosten täglich auflaufen lassen und am Monatsende abrechnen (gleiche Summe bei normalem Spiel, neues Feld im Spielstand nötig).
+- Nächster Durchgang: D Sackgassen/Ausnutzbares Firma (nach dem Entscheid), dann E Aktionen.
 
