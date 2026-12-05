@@ -50,7 +50,7 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 
 ## F. Gesamtablauf
 - [x] Erste 5 Minuten (5.12.2026, 360 px)
-- [ ] Jeder Zeitalterwechsel
+- [x] Jeder Zeitalterwechsel (5.12.2026)
 
 ## Log
 
@@ -199,4 +199,10 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - Alle data-tun-Aktionen der Firma geprüft, Tabelle oben. Käufe haben keine Bestätigung, zeigen aber den Betrag gross auf dem Knopf. «Zurücksetzen» speichert und geht ins Menü, es geht nichts verloren.
 - Behoben: Lohnstufe senken kostete unter 70 % Zufriedenheit nichts, erhöhen gab immer +6. 4× hin und her: 50 → 74. Jetzt kostet Senken immer (6, über 70 wie bisher 12). Test tests/e2e/lohn-umschalten.mjs.
 - Texte aus dem Code: «Raffinerie … gebaut.», «… : Sicherheit verbessert.», «… erstmals hergestellt» nach texte.de.js. Build-Sperre ignoriert jetzt führende Satzzeichen («<b>Ort</b>: …»).
+
+### 2026-12-05 · F Zeitalterwechsel
+- Jungsteinzeit → Bronzezeit: Hütten werden Blockhäuser (Meldung mit Platz), Pfahlbau-Hinweis, Wald wächst nach (Meldung).
+- Bronzezeit → Eisenzeit: Pfostenhäuser, «Kupfermine und Bronze-Ofen arbeiten weiter» (Ofen ruht ab dem Bronze-Ziel, steht im Ofen-Text), Bohnerz neu, Wald wächst nach.
+- Eisenzeit → Industrialisierung: Arbeiterhäuser, «Erz und Kohle gräbt hier niemand mehr», alte Werke stillgelegt und so angezeigt. Eisen-, Erz- und Kohlevorrat verfallen ohne Meldung; die Zähler sind ab dann ausgeblendet, darum gelassen.
+- Alle 16 e2e-Tests grün.
 
