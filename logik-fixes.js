@@ -51,10 +51,19 @@
           tun: () => { setTimeout(() => window.__erzweltSpielstaende.neueRundeEinfach(prozent), 0); }
         }))
       : null;
+    /* Warum pleite? Summe der letzten (bis zu 3) Monate aus dem Monatsbuch: Einnahmen, laufende Kosten, Bauen */
+    function pleiteGrund(){
+      const buch = (S.monatsBuch || []).slice(-3);
+      if (!buch.length) return "";
+      const summe = k => buch.reduce((a, z) => a + (z[k] || 0), 0);
+      const ein = summe("ein"), lauf = summe("betrieb"), bau = Math.max(0, summe("aus") - lauf);
+      return "<br><br>" + textVon("logikfixes.pleite-grund", {monate:buch.length, ein:chf(ein), lauf:chf(lauf), bau:chf(bau)})
+        + " " + textVon(lauf > ein ? "logikfixes.pleite-lauf" : "logikfixes.pleite-bau");
+    }
     if (grund === "insolvenz"){
       dialogZeigen({
         art:textVon("abschlusszerti.insolvenz"), titel:textVon("logikfixes.die-firma-ist-zahlungsunfaehig"),
-        text:textVon("logikfixes.deine-kasse-ist-unter", {p1:(S.tag)})
+        text:textVon("logikfixes.deine-kasse-ist-unter", {p1:(S.tag)}) + pleiteGrund()
           + (hilfeRunden ? "<br><br>" + textVon("bonus.frage") : ""),
         wahlen: hilfeRunden || [{text:textVon("logikfixes.neue-runde-starten"), klein:textVon("logikfixes.schwierigkeit-neu-waehlen"), tun:()=>{ setTimeout(zuruecksetzen,0); }}]
       });

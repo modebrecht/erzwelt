@@ -1820,6 +1820,9 @@ const TEXTE_DE = Object.freeze({
   /* ---------- logik-fixes.js ---------- */
   "logikfixes.die-firma-ist-zahlungsunfaehig": "Die Firma ist zahlungsunfähig",
   "logikfixes.deine-kasse-ist-unter": `Deine Kasse ist unter −CHF 800'000 gefallen. Das Spiel endet an Tag {p1}.`,
+  "logikfixes.pleite-grund": "In den letzten {monate} Monaten: Einnahmen {ein}, Löhne und Betrieb {lauf}, Bauen und Ausbauen {bau}.",
+  "logikfixes.pleite-lauf": "Löhne und Betrieb waren höher als die Einnahmen. Mehr verkaufen oder weniger Personal hilft.",
+  "logikfixes.pleite-bau": "Die Einnahmen deckten die Löhne, aber Bauen und Ausbauen kosteten zu viel auf einmal.",
   "logikfixes.neue-runde-starten": "Neue Runde starten",
   "logikfixes.schwierigkeit-neu-waehlen": "Schwierigkeit neu wählen",
   "logikfixes.schwer-freigeschaltet-du-kannst": `<br><br><b>Schwer freigeschaltet.</b> Du kannst Schwer ab der nächsten neuen Runde wählen.`,
@@ -12732,10 +12735,19 @@ function gespeicherteMeldungenMarkieren(eintraege){
           tun: () => { setTimeout(() => window.__erzweltSpielstaende.neueRundeEinfach(prozent), 0); }
         }))
       : null;
+    /* Warum pleite? Summe der letzten (bis zu 3) Monate aus dem Monatsbuch: Einnahmen, laufende Kosten, Bauen */
+    function pleiteGrund(){
+      const buch = (S.monatsBuch || []).slice(-3);
+      if (!buch.length) return "";
+      const summe = k => buch.reduce((a, z) => a + (z[k] || 0), 0);
+      const ein = summe("ein"), lauf = summe("betrieb"), bau = Math.max(0, summe("aus") - lauf);
+      return "<br><br>" + textVon("logikfixes.pleite-grund", {monate:buch.length, ein:chf(ein), lauf:chf(lauf), bau:chf(bau)})
+        + " " + textVon(lauf > ein ? "logikfixes.pleite-lauf" : "logikfixes.pleite-bau");
+    }
     if (grund === "insolvenz"){
       dialogZeigen({
         art:textVon("abschlusszerti.insolvenz"), titel:textVon("logikfixes.die-firma-ist-zahlungsunfaehig"),
-        text:textVon("logikfixes.deine-kasse-ist-unter", {p1:(S.tag)})
+        text:textVon("logikfixes.deine-kasse-ist-unter", {p1:(S.tag)}) + pleiteGrund()
           + (hilfeRunden ? "<br><br>" + textVon("bonus.frage") : ""),
         wahlen: hilfeRunden || [{text:textVon("logikfixes.neue-runde-starten"), klein:textVon("logikfixes.schwierigkeit-neu-waehlen"), tun:()=>{ setTimeout(zuruecksetzen,0); }}]
       });

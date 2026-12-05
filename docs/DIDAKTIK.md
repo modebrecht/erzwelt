@@ -205,4 +205,5 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - Bronzezeit → Eisenzeit: Pfostenhäuser, «Kupfermine und Bronze-Ofen arbeiten weiter» (Ofen ruht ab dem Bronze-Ziel, steht im Ofen-Text), Bohnerz neu, Wald wächst nach.
 - Eisenzeit → Industrialisierung: Arbeiterhäuser, «Erz und Kohle gräbt hier niemand mehr», alte Werke stillgelegt und so angezeigt. Eisen-, Erz- und Kohlevorrat verfallen ohne Meldung; die Zähler sind ab dann ausgeblendet, darum gelassen.
 - Alle 16 e2e-Tests grün.
+- D, Pleite (Firma): Der Dialog sagte nur «Kasse unter −800'000». Jetzt mit Ursache aus dem Monatsbuch der letzten 3 Monate (Einnahmen, Löhne und Betrieb, Bauen) und einem Satz, was half: weniger Personal/mehr verkaufen oder weniger auf einmal bauen (logik-fixes.js).
 

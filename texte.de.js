@@ -1134,6 +1134,9 @@ const TEXTE_DE = Object.freeze({
   /* ---------- logik-fixes.js ---------- */
   "logikfixes.die-firma-ist-zahlungsunfaehig": "Die Firma ist zahlungsunfähig",
   "logikfixes.deine-kasse-ist-unter": `Deine Kasse ist unter −CHF 800'000 gefallen. Das Spiel endet an Tag {p1}.`,
+  "logikfixes.pleite-grund": "In den letzten {monate} Monaten: Einnahmen {ein}, Löhne und Betrieb {lauf}, Bauen und Ausbauen {bau}.",
+  "logikfixes.pleite-lauf": "Löhne und Betrieb waren höher als die Einnahmen. Mehr verkaufen oder weniger Personal hilft.",
+  "logikfixes.pleite-bau": "Die Einnahmen deckten die Löhne, aber Bauen und Ausbauen kosteten zu viel auf einmal.",
   "logikfixes.neue-runde-starten": "Neue Runde starten",
   "logikfixes.schwierigkeit-neu-waehlen": "Schwierigkeit neu wählen",
   "logikfixes.schwer-freigeschaltet-du-kannst": `<br><br><b>Schwer freigeschaltet.</b> Du kannst Schwer ab der nächsten neuen Runde wählen.`,
