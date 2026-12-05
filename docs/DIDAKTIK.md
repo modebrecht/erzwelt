@@ -36,12 +36,12 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 | Dorf: Werkzeug herstellen (axt, bronzeaxt, eisenaxt) | Werkzeuge der Zeitalter | Meldung «n× so schnell» | nein | gering | nein | ok |
 | Dorf: Fragen und Zeitsprung | Wissen prüfen vor dem nächsten Zeitalter | richtig/falsch mit Erklärung | Wiederholen möglich | gering | nein | ok |
 | Firma: Rohstoffquelle eröffnen (mine-auf) | Rohstoffe liegen ungleich verteilt, Erschliessung kostet | Meldung, Funken, Pin wird Gebäude | nein, Kosten gross auf dem Knopf | gering (Knopf unten, Betrag sichtbar) | nein | ok |
-| Firma: Personal Mine/Raffinerie/Fabrik/Verkauf (crew, rcrew, fcrew, vcrew) | Ohne Personal keine Arbeit, Lohn je Land | Zahl, Regler, Monatslohn-Kachel | ja (Regler zurück) | gering | Lohn-Stichtag am Monatsende (offen, siehe Log 5.12.) | offen |
+| Firma: Personal Mine/Raffinerie/Fabrik/Verkauf (crew, rcrew, fcrew, vcrew) | Ohne Personal keine Arbeit, Lohn je Land | Zahl, Regler, Monatslohn-Kachel | ja (Regler zurück) | gering | nein (Löhne laufen seit 5.12. täglich auf) | ok |
 | Firma: Lohnstufe (lohn) | Lohn wirkt auf Zufriedenheit und Streik | Meldung beim Erhöhen, Zufriedenheit | ja | gering | behoben 5.12.: Hin- und Herschalten gab Gratis-Zufriedenheit | ok |
 | Firma: Raffinerie bauen (raff-bau) | Raffination als eigener Schritt der Lieferkette | Meldung, Funken | nein, Kosten sichtbar | gering | nein | ok |
 | Firma: Fabrik bauen / ausbauen (fab-bau, fab-ausbau) | Aus Materialien werden Produkte, knappstes Material begrenzt | Meldung mit Bauzeit | nein, Kosten sichtbar | gering | nein | ok |
 | Firma: Mine/Raffinerie ausbauen (ausbau) | Investition, jede 10. Stufe verdoppelt | Meldung, Kästchen | nein, Kosten steigen sichtbar | gering | nein | ok |
-| Firma: Personen anstellen / entlassen | Lohn läuft monatlich, freie Leute kosten 200 | Meldung | Entlassen nur freie Leute | gering | siehe Lohn-Stichtag | offen |
+| Firma: Personen anstellen / entlassen | Lohn läuft jeden Tag, freie Leute kosten 200 | Meldung | Entlassen nur freie Leute | gering | nein | ok |
 | Firma: Selbst verkaufen (handverkauf) | Ohne Verkauf kein Geld | Meldung mit Erlös | einmal pro Tag | nein | nein | ok |
 | Firma: Verbesserung finanzieren (perk) | Gezielte Investition nach Wissensfrage | Meldung mit Wirkung | nein, nur nach richtiger Antwort | gering | nein (Wirkungen = Code, 5.12. geprüft) | ok |
 | Firma: Sicherheit / Herkunftsnachweis | Arbeitsschutz und Lieferketten-Sorgfalt | Meldung | nein | gering | nein | ok |
@@ -192,7 +192,7 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - D, korrigiert: Streik «Löhne um 20 % erhöhen» stimmte nicht (Code: eine Lohnstufe = +43 % bzw. +45 %) → «Löhne eine Stufe erhöhen». «800’000» mit falschem Apostroph.
 - D, nicht mehr angezeigt: alte Tutorial-Texte im Kern («+10», «40 Leute»); einfuehrung.js ersetzt die Schritte.
 - F, erste 5 Minuten (360 px, Einfach, dem Zeiger folgend): Intro 3 Seiten, Wahl klar, 10 von 12 Aufgaben in 5 Minuten, nur 2 kurze Meldungen. Zweimal etwa 75 s Warten auf Holz (Hütte, Steinbeil); das rote «Fehlt»-Abzeichen erklärt «Lass mehr Bäume fällen». Gelassen.
-- OFFEN (Entscheid User): Löhne und Betrieb werden am Monatsende nach dem Stand an diesem Tag abgerechnet. Wer am Tag 30 alle Leute in den Pool zieht, zahlt für sie 200 statt bis 5'600 pro Person; wer am Tag 29 anstellt, zahlt den vollen Monat. Empfehlung: Kosten täglich auflaufen lassen und am Monatsende abrechnen (gleiche Summe bei normalem Spiel, neues Feld im Spielstand nötig).
+- ERLEDIGT (Entscheid User 5.12.): Löhne und Betrieb werden am Monatsende nach dem Stand an diesem Tag abgerechnet. Wer am Tag 30 alle Leute in den Pool zieht, zahlt für sie 200 statt bis 5'600 pro Person; wer am Tag 29 anstellt, zahlt den vollen Monat. Empfehlung: Kosten täglich auflaufen lassen und am Monatsende abrechnen (gleiche Summe bei normalem Spiel, neues Feld im Spielstand nötig).
 - Nächster Durchgang: D Sackgassen/Ausnutzbares Firma (nach dem Entscheid), dann E Aktionen.
 
 ### 2026-12-05 · E Aktionen Firma
@@ -207,4 +207,10 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - Alle 16 e2e-Tests grün.
 - D, Pleite (Firma): Der Dialog sagte nur «Kasse unter −800'000». Jetzt mit Ursache aus dem Monatsbuch der letzten 3 Monate (Einnahmen, Löhne und Betrieb, Bauen) und einem Satz, was half: weniger Personal/mehr verkaufen oder weniger auf einmal bauen (logik-fixes.js).
 - C: «CHF» und Betrag brechen nicht mehr auseinander (geschütztes Leerzeichen in chf(); Meldungsverlauf im Spielstand behält es).
+
+### 2026-12-05 · D Lohnabrechnung (Entscheid User)
+- Löhne und Betrieb laufen jeden Tag auf (1/30 der Monatskosten, S.lohnLauf/S.betriebLauf, im Spielstand gespeichert) und werden wie bisher am Monatsende abgerechnet. Bei normalem Spiel gleiche Summe.
+- Vorher: 29 Tage 40 Leute, an Tag 30 alle abziehen → Abrechnung 8'000 statt 224'000. Jetzt 216'800. Wer erst an Tag 59 einteilt, zahlt nur die Tage, an denen gearbeitet wurde (22'400).
+- Text im Team: «Laufende Kosten zählen jeden Tag. Abgerechnet wird alle 30 Spieltage.» Neuer Test tests/e2e/lohn-abrechnung.mjs; wissen-team.mjs angepasst (setzt die bereits aufgelaufenen Tage).
+- Alte Spielstände: Mitten im Monat geladen, zählt die Abrechnung erst ab dem Laden (einmalig etwas tiefer).
 

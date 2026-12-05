@@ -1481,7 +1481,7 @@ function neuerZustand(){
   return {
     tag:1, kasse:STARTKAPITAL, ruf:70, ausgegeben:0, eingenommen:0,
     schwierigkeit:null, hilfsBonus:false, etappe:1, etappeStartEingenommen:0, etappeStartAusgegeben:0,
-    arbeiterGesamt:10, tutorial:0, verkaeufer:0, handverkaufTag:0, verkauftSelber:false,
+    arbeiterGesamt:10, tutorial:0, verkaeufer:0, handverkaufTag:0, verkauftSelber:false, lohnLauf:0, betriebLauf:0,
     minen:{},        // id -> {arbeiter, stufe, zufriedenheit, stillBis, malus, malusBis, ausbau}
     raff:{},         // id -> {arbeiter, ausbau}
     fabriken:[],     // {produkt, land, arbeiter, restbau}
@@ -1778,8 +1778,11 @@ function tagVor(){
     produktBuchen(f.produkt,stueck);
   }
   const kraft=verkaufsKraft();if(kraft>0)wareVerkaufen(kraft);
+  /* Löhne und Betrieb laufen jeden Tag auf (1/30 der Monatskosten) und werden am Monatsende abgerechnet.
+     Vorher zählte nur der Stand am Abrechnungstag: Wer an Tag 30 alle Leute abzog, zahlte fast nichts (5.12.2026). */
+  S.lohnLauf=(S.lohnLauf||0)+lohnsumme()/30;S.betriebLauf=(S.betriebLauf||0)+betriebskostenMonat()/30;
   if((S.tag-1)%30===0){
-    const lohn=lohnsumme(),betrieb=betriebskostenMonat();
+    const lohn=Math.round(S.lohnLauf),betrieb=Math.round(S.betriebLauf);S.lohnLauf=0;S.betriebLauf=0;
     S.kasse-=lohn+betrieb;S.ausgegeben+=lohn+betrieb;notiz(textVon("didacticshould.monatsabschluss-loehne-betrieb", {p1:(chf(lohn)), p2:(chf(betrieb))}),"geld");
     if(S.kasse<0)notiz(textVon("didacticshould.die-kasse-ist-im"),"alarm");
   }

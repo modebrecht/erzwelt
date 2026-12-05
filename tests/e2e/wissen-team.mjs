@@ -52,7 +52,7 @@ try {
   await page.locator('#blatt #zu').click();
   await page.locator('#dock button[data-seite="team"]').click();
   assert.match(await team.innerText(), /Lohn pro Monat/);
-  assert.match(await team.innerText(), /alle 30 Spieltage/);
+  assert.match(await team.innerText(), /alle 30 Spieltage/);   // «Laufende Kosten zählen jeden Tag. Abgerechnet wird alle 30 Spieltage.»
   assert.equal(await team.locator('#team-personalkosten').innerText(), erwartet.personal);
   assert.equal(await team.locator('#team-betriebskosten').innerText(), erwartet.betrieb);
   assert.equal(await team.locator('#team-gesamtausgaben').innerText(), erwartet.gesamt);
@@ -62,6 +62,8 @@ try {
 
   const belastung = await page.evaluate(() => {
     S.tag = 29;
+    // Löhne laufen täglich auf: die Tage 2 bis 29 (28 Tage) sind schon gezählt
+    S.lohnLauf = lohnsumme() * 28 / 30; S.betriebLauf = betriebskostenMonat() * 28 / 30;
     const ausgaben = S.ausgegeben;
     tagVor();
     const tag30 = S.ausgegeben - ausgaben;
@@ -69,7 +71,7 @@ try {
     return [tag30, S.ausgegeben - ausgaben];
   });
   assert.equal(belastung[0], 0);
-  assert.ok(Math.abs(belastung[1] - erwartet.wert) < 1e-6);
+  assert.ok(Math.abs(belastung[1] - erwartet.wert) <= 1, `Abrechnung ${belastung[1]} statt ${erwartet.wert}`);   // auf ganze Franken gerundet
   assert.deepEqual(errors, []);
   console.log('PASS knowledge targets and team costs: owned mine, wage control, monthly wages and actual debit');
 } finally {

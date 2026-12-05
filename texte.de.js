@@ -1851,7 +1851,7 @@ const TEXTE_DE = Object.freeze({
       {p18}
       <div class="zeile"><span>Personalkosten pro Monat</span><b id="team-personalkosten">{p19}</b></div>
       <div class="zeile"><span>Betriebskosten pro Monat</span><b id="team-betriebskosten">{p20}</b></div>
-      <div class="notiz">Laufende Kosten werden alle 30 Spieltage abgerechnet.</div>
+      <div class="notiz">Laufende Kosten zählen jeden Tag. Abgerechnet wird alle 30 Spieltage.</div>
       <div class="zeile team-ausgaben-summe"><strong>Gesamtausgaben pro Monat</strong><b id="team-gesamtausgaben">{p21}</b></div>
     </div>
     {p22}`,

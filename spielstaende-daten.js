@@ -150,6 +150,7 @@ function spielstandZustand(daten, alt = false){
   };
   const optional = {
     startTeam:spielstandGanzzahl, einfuehrung:spielstandGanzzahl, investStartWert:spielstandZahl,
+    lohnLauf:spielstandZahl, betriebLauf:spielstandZahl,   // seit 5.12.2026: Löhne und Betrieb laufen täglich auf
     verkaufsBonus:n => [40, 60].includes(n),
     siedlung:x => !!window.__erzweltSiedlung && window.__erzweltSiedlung.pruefen(x),
     nebel:x => !!window.__erzweltNebel && window.__erzweltNebel.pruefen(x),
