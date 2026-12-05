@@ -293,14 +293,18 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
   await ir.locator('.sd-aufgabe [data-sd-tun="garn-verkaufen"]:not([disabled])').click();
   // Garn: 20 − 10 verkauft; bis zum Klick kann die laufende Spinnerei noch etwas dazu spinnen
   assert.deepEqual(await ir.evaluate(() => [S.siedlung.franken, S.siedlung.frankenGesamt, S.siedlung.garn >= 10 && S.siedlung.garn < 12, __erzweltSiedlung.aktuellerSchritt()]), [50, 30, true, 'kontor']);
-  // Kontor: verkauft Garn von selbst, kauft Baumwolle (alle 5 s); mit Bahnhof doppelt so schnell
+  // Kontor: verkauft Garn von selbst; Baumwolle bringt ein Planwagen (verhandeln), mit Bahnhof ein Zug mit doppelter Ladung
   assert.equal((await ir.evaluate(() => window.__bauTest('kontor'))).gebaut, true);
   const handel = await ir.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung;
-    // Baumwolle immer leer halten: gezählt wird, wie oft das Kontor in 20 s einkauft (je 15 Fr.)
-    const lauf = s => { z.franken = 400; z.garn = 25; z.jahr = 95; for (let k = 0; k < s; k++){ z.baumwolle = 0; z.nahrung = 99; z.wasser = 99; A.schritt(1); } return Math.round((400 + 25 * 3 - z.franken) / 15); };
-    const ohne = lauf(20); window.__bauTest('bahnhof'); const mit = lauf(20); return {ohne, mit, schritt:A.aktuellerSchritt()}; });
-  assert.ok(handel.ohne >= 3 && handel.ohne <= 5, 'Kontor: etwa alle 5 s ein Einkauf: ' + handel.ohne);
-  assert.ok(handel.mit >= handel.ohne * 1.6, 'Mit Bahnhof doppelt so schnell: ' + JSON.stringify(handel));
+    const warten = () => { for (let k = 0; k < 120 && !z.haendler?.da; k++){ z.baumwolle = 5; z.nahrung = 99; z.wasser = 99; z.jahr = 95; A.schritt(1); } return {...z.haendler}; };
+    z.franken = 400; z.garn = 25;
+    const plan = warten(); const bw = z.baumwolle, fr = z.franken; A.tun('haendler-ja');
+    const gekauft = {bw:Math.round(z.baumwolle - bw), fr:Math.round(fr - z.franken)};
+    window.__bauTest('bahnhof'); z.franken = 400;
+    const zug = warten(); A.tun('haendler-ja');
+    return {plan:[plan.art, plan.n], zug:[zug.art, zug.n], gekauft, preisOk:gekauft.fr === plan.preis, schritt:A.aktuellerSchritt()}; });
+  assert.deepEqual(handel.plan, ['plan', 60]); assert.deepEqual(handel.zug, ['zug', 120]);
+  assert.equal(handel.gekauft.bw, 60); assert.ok(handel.preisOk, 'Planwagen: bezahlt seinen Preis: ' + JSON.stringify(handel));
   assert.equal(handel.schritt, 'dampf');
   // Dampfmaschine: läuft mit Kohle (Kontor + Bahn liefern), auch im Winter
   assert.equal((await ir.evaluate(() => window.__bauTest('dampf'))).gebaut, true);

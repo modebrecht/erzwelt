@@ -46,7 +46,9 @@
     // Epoche 2: Mine → Erz, Ofen: Erz + ½ Holz → Kupfer, 9 Kupfer + 1 Zinn → 10 Bronze, Händler: 2 Nahrung → 1 Zinn alle 6 s
     // Jäger: bis .55 Nahrung/s bei 6+ Waldfeldern im Umkreis 2; Wild alle ~35 s, 12 s sichtbar, +8 Nahrung
     jaeger:.55, jaegerWald:6, wildS:35, wildDa:25, wildNahrung:8,
-    mine:.2, ofen:.5, ofenHolz:.5, handelS:6, handelNahrung:2, handelReserve:15, zinnSpaet:10, bronzeSpaet:50, bronzeAxt:30, bronzeZiel:30,
+    mine:.2, ofen:.5, ofenHolz:.5, handelS:6, handelNahrung:2, handelReserve:15, zinnSpaet:10,
+    haendlerS:40, haendlerWeg:6, haendlerZinn:3, haendlerZinnWagen:5, planS:30, planBaumwolle:60, zugBaumwolle:120, baumwollPreis:1.5, baumwolleVoll:200,
+    preisSpanne:[.8, 1.4], minSpanne:[.65, .85], bronzeSpaet:50, bronzeAxt:30, bronzeZiel:30,
     // Jahreszeiten (ab der ersten Hütte): 90 s Sommer, 30 s Winter; im Winter braucht das Feuer mehr Holz, das Feld gibt nichts
     sommerS:90, winterS:30, winterWarnS:10,
     // Im Winter heizt jede Hütte halb so viel wie das Feuer (Matty: Einfach nicht überfordern);
@@ -363,7 +365,6 @@
   const hat = (id, extra) => extra === id || !!(Z().upg || {})[id];
   const mal = (id, extra) => hat(id, extra) ? WERTE.upgFaktor : 1;
   // Händler: Karren (+50 %) und Boot (+50 %) bringen Zinn schneller
-  const handelS = extra => WERTE.handelS / mal("wagen", extra) / mal("boot", extra);
   // Ertrag eines besetzten Gebäudes pro Sekunde (extra = angenommene Verbesserung für die Vorschau)
   function ertrag(i, extra, sommer){
     const g = geb(i);
@@ -374,7 +375,6 @@
     if (g === "holzfaeller") return {art:"holz", n:WERTE.holzfaellerArbeit * axtFaktor() * WERTE.ertrag.w / WERTE.arbeit.w};
     if (g === "mine") return {art:"erz", n:WERTE.mine * mal("feuersetzen", extra)};
     if (g === "ofen") return {art:"kupfer", n:WERTE.ofen * mal("blasebalg", extra)};
-    if (g === "handel") return {art:"zinn", n:1 / handelS(extra)};
     if (g === "steg") return {art:"nahrung", n:WERTE.stegFisch * (istWinter() && !sommer ? .5 : 1)};
     if (g === "grube") return {art:"bohnerz", n:WERTE.grube};
     if (g === "koehler") return {art:"kohle", n:WERTE.koehler};
@@ -607,6 +607,7 @@
     const leer = {felder:[], bau:[]};
     if (besuch || heute) return leer;
     const z = Z(), [id] = schritte()[aktuellerSchritt()] || [], err = erreicht(), alle = [...Array(N).keys()];
+    if (z.haendler?.da && (id === "bronze" || (z.epoche >= 4 && (z.baumwolle || 0) < 10))){ const st = haendlerStand(); if (st >= 0) return {felder:[st], bau:[]}; }   // Händler wartet
     const nahe = (f, n, d = i => abstand(i, START)) => alle.filter(f).sort((a, b) => d(a) - d(b) || a - b).slice(0, n);
     const wald = () => z.liste.length ? [] : nahe(i => faellbar(i, err), 2);
     if (id === "baum") return {felder:wald(), bau:[]};
@@ -838,6 +839,35 @@
       <path d="M-13 11 V-6 H13 V11Z" fill="#e0d2b4"/><path d="M-15 -5 L0 -15 L15 -5Z" fill="#8f4a36"/>
       <g fill="#46606b">${[-10, -3, 4].map(x => `<rect x="${x}" y="-3" width="4" height="4"/><rect x="${x}" y="3" width="4" height="4"/>`).join("")}</g><rect x="9" y="3" width="3.6" height="8" fill="#5a3a1c"/>
       <rect x="7" y="-15" width="3" height="5" fill="#7d4a36"/></symbol>
+    <symbol id="sd-hd-wolke" viewBox="-12 -8 24 16"><path d="M-8 6 h16 a5 5 0 0 0 0 -10 a6 6 0 0 0 -10 -2 a4.5 4.5 0 0 0 -6 6 a3 3 0 0 0 0 6z" fill="#ffffff" stroke="#5d7f95" stroke-width="1.4"/></symbol>
+    <symbol id="sd-hd-fuss" viewBox="-24 -24 48 48"><ellipse cx="0" cy="18" rx="12" ry="3" fill="#0003"/>
+      <rect x="-13" y="-10" width="12" height="16" rx="2" fill="#8a5a32" stroke="#3a2412" stroke-width="1.5"/><path d="M-13 -4 h12 M-13 1 h12" stroke="#5c3a1d" stroke-width="1.2"/>
+      <path d="M-2 18 l2 -12 l2 12" stroke="#3a2412" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="-4" y="-8" width="10" height="15" rx="4" fill="#b5703c" stroke="#3a2412" stroke-width="1.5"/>
+      <circle cx="1" cy="-13" r="5" fill="#e7b48a" stroke="#3a2412" stroke-width="1.5"/><path d="M10 -14 v32" stroke="#6b4a2a" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="sd-hd-ochsen" viewBox="-24 -24 48 48"><ellipse cx="0" cy="17" rx="20" ry="3" fill="#0003"/>
+      <rect x="-21" y="-6" width="16" height="11" rx="2" fill="#a0703f" stroke="#3a2412" stroke-width="1.5"/><circle cx="-13" cy="9" r="6" fill="#7b5132" stroke="#3a2412" stroke-width="1.5"/><circle cx="-13" cy="9" r="1.6" fill="#3a2412"/>
+      <path d="M-5 0 h6" stroke="#3a2412" stroke-width="2"/><ellipse cx="9" cy="2" rx="9" ry="6" fill="#d9cbb3" stroke="#3a2412" stroke-width="1.5"/>
+      <path d="M3 7 v9 M7 7 v9 M12 7 v9 M16 7 v9" stroke="#3a2412" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="19" cy="-2" rx="4.5" ry="4" fill="#d9cbb3" stroke="#3a2412" stroke-width="1.5"/>
+      <path d="M16 -6 q-3 -5 1 -6 M22 -6 q3 -5 -1 -6" stroke="#f5e6c8" stroke-width="1.8" fill="none"/></symbol>
+    <symbol id="sd-hd-boot" viewBox="-24 -24 48 48"><path d="M-22 6 q22 14 44 0 z" fill="#6b4a2a" stroke="#2c1b0c" stroke-width="1.6"/>
+      <path d="M-20 6 h40" stroke="#2c1b0c" stroke-width="1.4"/><rect x="-14" y="-4" width="10" height="10" rx="2" fill="#8394a7" stroke="#2c1b0c" stroke-width="1.3"/>
+      <rect x="2" y="-9" width="8" height="14" rx="3" fill="#b5703c" stroke="#2c1b0c" stroke-width="1.4"/><circle cx="6" cy="-13" r="4.5" fill="#e7b48a" stroke="#2c1b0c" stroke-width="1.4"/>
+      <path d="M12 -8 l8 18" stroke="#6b4a2a" stroke-width="2.4" stroke-linecap="round"/><path d="M-22 12 q6 -3 12 0 q6 3 12 0 q6 -3 12 0 q6 3 10 0" stroke="#8fd0f0" stroke-width="2" fill="none"/></symbol>
+    <symbol id="sd-hd-pferd" viewBox="-24 -24 48 48"><ellipse cx="0" cy="17" rx="21" ry="3" fill="#0003"/>
+      <rect x="-22" y="-7" width="15" height="10" rx="2" fill="#a0703f" stroke="#3a2412" stroke-width="1.5"/>
+      <g stroke="#3a2412" stroke-width="1.3" fill="none"><circle cx="-14" cy="8" r="6.5" fill="#e3c9a0"/><path d="M-14 1.5 v13 M-20.5 8 h13 M-18.6 3.4 l9.2 9.2 M-18.6 12.6 l9.2 -9.2"/></g>
+      <path d="M-7 -2 h7" stroke="#3a2412" stroke-width="2"/><ellipse cx="8" cy="0" rx="9" ry="5.5" fill="#8a5a32" stroke="#3a2412" stroke-width="1.5"/>
+      <path d="M2 5 v11 M6 5 v11 M11 5 v11 M15 5 v11" stroke="#3a2412" stroke-width="2.2" stroke-linecap="round"/><path d="M14 -3 l6 -9 l3 1 l-2 9 z" fill="#8a5a32" stroke="#3a2412" stroke-width="1.5"/><path d="M15 -6 l4 -6" stroke="#2c1b0c" stroke-width="2"/></symbol>
+    <symbol id="sd-hd-plan" viewBox="-24 -24 48 48"><ellipse cx="0" cy="17" rx="22" ry="3" fill="#0003"/>
+      <path d="M-23 0 v-8 q8 -12 16 0 v8 z" fill="#f3ead8" stroke="#3a2412" stroke-width="1.5"/><rect x="-23" y="0" width="16" height="5" fill="#8a5a32" stroke="#3a2412" stroke-width="1.4"/>
+      <g stroke="#3a2412" stroke-width="1.2" fill="none"><circle cx="-19" cy="10" r="5" fill="#e3c9a0"/><circle cx="-10" cy="10" r="5" fill="#e3c9a0"/><path d="M-19 5 v10 M-24 10 h10 M-10 5 v10 M-15 10 h10"/></g>
+      <path d="M-7 1 h6" stroke="#3a2412" stroke-width="2"/><ellipse cx="7" cy="1" rx="8" ry="5" fill="#5c3a1d" stroke="#2c1b0c" stroke-width="1.4"/><ellipse cx="9" cy="-2" rx="7" ry="4" fill="#8a5a32" stroke="#2c1b0c" stroke-width="1.2"/>
+      <path d="M1 5 v11 M5 5 v11 M10 5 v11 M14 5 v11" stroke="#2c1b0c" stroke-width="2" stroke-linecap="round"/><path d="M14 -4 l6 -8 l3 1 l-2 8 z" fill="#8a5a32" stroke="#2c1b0c" stroke-width="1.4"/></symbol>
+    <symbol id="sd-hd-zug" viewBox="-24 -24 48 48"><path d="M-24 16 h48" stroke="#6b5a48" stroke-width="2.5"/>
+      <rect x="-23" y="-6" width="15" height="14" rx="2" fill="#f3ead8" stroke="#2c2c2c" stroke-width="1.5"/><path d="M-23 -1 h15" stroke="#c9b99d" stroke-width="1.5"/>
+      <path d="M-8 4 h3" stroke="#2c2c2c" stroke-width="2"/><rect x="-5" y="-2" width="18" height="10" rx="3" fill="#2f3b44" stroke="#111" stroke-width="1.5"/><rect x="10" y="-10" width="11" height="18" rx="2" fill="#7a2f2a" stroke="#111" stroke-width="1.5"/>
+      <rect x="1" y="-12" width="5" height="10" fill="#2f3b44" stroke="#111" stroke-width="1.3"/><circle cx="3" cy="-17" r="3.5" fill="#d9d9d9" opacity=".8"/>
+      <g fill="#b23a2e" stroke="#111" stroke-width="1.2"><circle cx="-19" cy="11" r="3.5"/><circle cx="-12" cy="11" r="3.5"/><circle cx="0" cy="11" r="4"/><circle cx="9" cy="11" r="4"/><circle cx="17" cy="11" r="3.5"/></g></symbol>
     <symbol id="sd-handel" viewBox="-24 -24 48 48"><ellipse cx="0" cy="12" rx="16" ry="3" fill="#0000002e"/>
       <path d="M-12 -3 V11 M12 -3 V11" stroke="#6b4a2b" stroke-width="2"/>
       <path d="M-15 -3 L-11 -11 H11 L15 -3Z" fill="#e8e1cf"/><g fill="#c9473f"><path d="M-11 -11 H-6.6 L-8.6 -3 H-15Z"/><path d="M-2.2 -11 H2.2 L2.2 -3 H-2.2Z"/><path d="M6.6 -11 H11 L15 -3 H8.6Z"/></g>
@@ -1063,7 +1093,8 @@
   function brettZeichnen(){
     const z = Z(), err = erreicht(), sicht = heute ? new Set(Array.from({length:N}, (_, k) => k)) : sichtbar(err);
     const schluessel = (heute ? "heute|" : "") + z.typ + JSON.stringify(z.geb) + z.liste.join(",") + "|" + auswahl + "|" + z.epoche + "|" + (wild ? wild.i + wild.art : "")
-      + "|" + [...sicht].length + "|" + (z.kunde ? z.kunde.ziel : "") + "|" + JSON.stringify(z.nuss || {}) + "|" + zeiger().felder.join(",") + "|" + Object.keys(z.geb).map(k => fischtAmWasser(+k) ? reuseStand(+k) : "").join("");
+      + "|" + [...sicht].length + "|" + (z.kunde ? z.kunde.ziel : "") + "|" + JSON.stringify(z.nuss || {}) + "|" + zeiger().felder.join(",") + "|" + Object.keys(z.geb).map(k => fischtAmWasser(+k) ? reuseStand(+k) : "").join("")
+      + "|" + (z.haendler ? [z.haendler.da, z.haendler.weg > 0, z.haendler.geduld, z.haendler.art].join(",") : "");
     if (schluessel === gezeichnet) return;
     gezeichnet = schluessel;
     // Kamera folgt dem Erkundeten: sichtbare Felder plus ein Nebelring, mindestens 5 Felder breit
@@ -1128,7 +1159,7 @@
     svg.setAttribute("viewBox", [x0, y0, x1 - x0, y1 - y0].map(n => n.toFixed(1)).join(" "));
     const leben = lebenGeruest();
     leben.querySelector(".sd-bewegt-ebene").innerHTML = bewegt;
-    leben.querySelector(".sd-zeiger-ebene").innerHTML = zeigerHtml;
+    leben.querySelector(".sd-zeiger-ebene").innerHTML = zeigerHtml + haendlerMarke();
     window.__erzweltDorf3d?.neu?.();   // 3D-Brett (dorf-3d.js) neu aufbauen
     leben.setAttribute("viewBox", svg.getAttribute("viewBox"));
   }
@@ -1376,7 +1407,8 @@
     const z = Z(), p = personal();
     for (const g of ["mine", "ofen", "handel"]) if (anzahl(g) && ![...p.besetzt].some(i => geb(i) === g)) return t("bronze-grund-person", {geb:t("geb." + g)});
     if (anzahl("ofen") && z.holz < 1) return t("bronze-grund-holz");
-    if (anzahl("handel") && z.zinn < 1 && z.nahrung < WERTE.handelNahrung + WERTE.handelReserve) return t("bronze-grund-nahrung", {n:WERTE.handelNahrung, reserve:WERTE.handelReserve});
+    if (anzahl("handel") && z.zinn < 1 && z.haendler?.da) return t("bronze-grund-haendler");
+    if (anzahl("handel") && z.zinn < 1 && z.nahrung < WERTE.haendlerZinn * WERTE.handelNahrung * 1.4) return t("bronze-grund-nahrung");
     return "";
   }
   // Nebenziel für Wartezeiten (Aufgaben «10 Leute», «30 Bronze»): eine Sache, die man jetzt tun kann
@@ -1479,7 +1511,7 @@
       const u = naechstesUpg(g);
       if (u){
         const fehlt = (u.braucht && !hat(u.braucht)) || u.nachbar;
-        const wirkung = u.nachbar ? t(z.nachbarGefunden ? "upg-beim-nachbar" : "upg-beim-nachbar-suchen") : fehlt ? t("upg-braucht." + u.braucht) : ["hund", "salz", "niederwald"].includes(u.id) ? t("upg." + u.id + "-wirkung") : e ? t("upg-wirkung", {vorher:gewinn({[e.art]:proMinute(undefined, true)}, "/min"), nachher:gewinn({[e.art]:proMinute(u.id, true)}, "/min")}) : "";
+        const wirkung = u.nachbar ? t(z.nachbarGefunden ? "upg-beim-nachbar" : "upg-beim-nachbar-suchen") : fehlt ? t("upg-braucht." + u.braucht) : ["hund", "salz", "niederwald", "wagen", "boot"].includes(u.id) ? t("upg." + u.id + "-wirkung") : e ? t("upg-wirkung", {vorher:gewinn({[e.art]:proMinute(undefined, true)}, "/min"), nachher:gewinn({[e.art]:proMinute(u.id, true)}, "/min")}) : "";
         status += `<div class="sd-upg"><div><b>${t("upg-titel", {name:t("upg." + u.id)})}</b><small>${t("upg." + u.id + "-info")}</small><small class="sd-upg-wirkung">${wirkung}</small></div>
           ${u.nachbar ? "" : `<button type="button" class="sd-knopf" data-sd-tun="upg" data-wert="${u.id}" ${leisten(u.kosten) && !fehlt ? "" : "disabled"}>${kostenText(u.kosten)}</button>`}</div>`;
       }
@@ -1500,11 +1532,17 @@
         status += `<div class="sd-upg"><div><b>${t("einladen-titel")}</b><small>${voll ? t("einladen-voll") : t("einladen-info")}</small></div>
           <button type="button" class="sd-knopf" data-sd-tun="einladen" ${!voll && leisten(k) ? "" : "disabled"}>${kostenText(k)}</button></div>`;
       }
+      let haendlerHtml = "";
+      if ((g === "handel" || g === "kontor") && i === haendlerStand(p)){
+        if (z.haendler?.da) haendlerHtml = haendlerBlock();
+        else if (z.haendler?.weg > 0) status = `<p class="sd-klein">${t("haendler.unterwegs", {titel:t("haendler.art." + (z.haendler.art || haendlerArt()))})}</p>` + status;
+      }
       if (g !== "feuer") fuss = `<button type="button" class="sd-abbau${abbauFrage === i ? " frage" : ""}" data-sd-halten="abbauen" title="${t("abbauen-halten")}">${t(abbauFrage === i ? "abbauen-frage" : "abbauen")} ${gewinn({holz:abbauHolz(g)})}</button>`;
       const gName = g === "huette" ? hausBild(g, istPfahlbau(i)) : g;
       html = g === "feuer" ? `<h3>${t(z.epoche >= 4 ? "geb.dorfplatz" : "geb.feuer")} · <button type="button" class="sd-name-knopf" data-sd-tun="name-aendern" aria-label="${t("name-aendern", {dorf:dorf()})}">${dorf()} <span aria-hidden="true">✎</span></button>${z.epoche < 4 ? " " + verbrauch({holz:proMin(istWinter() ? stufe().winter : 1)}) : ""}</h3>${status}`
-        : `<h3>${t("geb." + gName)}${ertragMarke ? " " + ertragMarke : ""}%INFO%</h3><div class="sd-info">${gebInfo(gName, t("geb." + gName + "-info", {nahrung:WERTE.handelNahrung, reserve:WERTE.handelReserve, zinnSpaet:WERTE.zinnSpaet, bronzeSpaet:WERTE.bronzeSpaet, fisch:Math.round(WERTE.pfahlFisch * 60), fischSteg:Math.round(WERTE.stegFisch * 60), schutz:WERTE.speicherPlus, holzMin:Math.round(WERTE.raeucherHolz * 60 * 10) / 10, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus, holz:proMin(1), winter:proMin(stufe().winter), kHolz:WERTE.koehlerHolz, kRest:WERTE.koehlerReserve, kMax:WERTE.kohleMax, rErz:WERTE.rennErz, rKohle:WERTE.rennKohle, eMax:WERTE.eisenMax, heizen:proMin(stufe().winter * WERTE.huetteHeizen), platz:hausPlatz()}))}</div>${status}${hatText || fuss ? `<div class="sd-fuss">${hatText}${fuss}</div>` : ""}`;
+        : `<h3>${t("geb." + gName)}${ertragMarke ? " " + ertragMarke : ""}%INFO%</h3>%HAENDLER%<div class="sd-info">${gebInfo(gName, t("geb." + gName + "-info", {nahrung:WERTE.handelNahrung, reserve:WERTE.handelReserve, zinnSpaet:WERTE.zinnSpaet, bronzeSpaet:WERTE.bronzeSpaet, fisch:Math.round(WERTE.pfahlFisch * 60), fischSteg:Math.round(WERTE.stegFisch * 60), schutz:WERTE.speicherPlus, holzMin:Math.round(WERTE.raeucherHolz * 60 * 10) / 10, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus, holz:proMin(1), winter:proMin(stufe().winter), kHolz:WERTE.koehlerHolz, kRest:WERTE.koehlerReserve, kMax:WERTE.kohleMax, rErz:WERTE.rennErz, rKohle:WERTE.rennKohle, eMax:WERTE.eisenMax, heizen:proMin(stufe().winter * WERTE.huetteHeizen), platz:hausPlatz()}))}</div>${status}${hatText || fuss ? `<div class="sd-fuss">${hatText}${fuss}</div>` : ""}`;
       html = html.replace("%INFO%", infoKnopf ? " " + infoKnopf : "");
+      html = html.replace("%HAENDLER%", haendlerHtml);   // wartender Händler gleich unter dem Titel
       if (stillgelegt(i)) html = `<h3>${t("geb." + g)} · ${t("still-titel")}</h3><p>${t("still-info")}</p><div class="sd-fuss">${fuss}</div>`;
     } else if (i >= 0 && "wd".includes(typ(i))){
       const imAuftrag = z.liste.includes(i), dicht = typ(i) === "d";
@@ -1566,7 +1604,7 @@
     }
     liste.addEventListener("scroll", () => { bauRolle = {i, x:liste.scrollLeft}; }, {passive:true});
   }
-  function alles(){ brettZeichnen(); lebenZeichnen(); kopfZeichnen(); aufgabeZeichnen(); panelZeichnen(); kundeBewegen(); }
+  function alles(){ brettZeichnen(); lebenZeichnen(); kopfZeichnen(); aufgabeZeichnen(); panelZeichnen(); kundeBewegen(); haendlerBewegen(); }
   // Kundschafter unterwegs: Anteil des Wegs vom Feuer zum Ziel (0 … 1); ältere Spielstände ohne Dauer stehen schon am Ziel
   const kundeAnteil = () => { const k = Z().kunde; return !k ? 0 : k.dauer ? Math.min(1, Math.max(0, 1 - k.rest / k.dauer)) : 1; };
   function kundeOrt(){
@@ -1720,7 +1758,6 @@
     let plus = 0;
     for (const i of p.besetzt){ const e = ertrag(i); if (e && e.art === art && geb(i) !== "steg") plus += e.n; }
     let minus = essenProS(art);
-    if (art === "nahrung" && z.nahrung >= WERTE.handelNahrung + WERTE.handelReserve && !(z.epoche >= 3 && z.zinn >= WERTE.zinnSpaet) && [...p.besetzt].some(i => geb(i) === "handel")) minus += WERTE.handelNahrung / handelS() * [...p.besetzt].filter(i => geb(i) === "handel").length;
     const proMin = n => Math.round(n * 60);
     // Wie viel bringt ein weiteres Gebäude? Brunnen ohne Bach, Feld im Sommer
     const g = art === "wasser" ? "brunnen" : bauListe().includes("feld") ? "feld" : "jaeger";
@@ -1766,6 +1803,7 @@
     alles();
   }
   function tun(was, wert){
+    if (typeof was === "string" && was.startsWith("haendler-")){ haendlerTun(was); return; }
     if (was === "verlauf" || was === "verlauf-zu"){ verlaufZeigen(was === "verlauf"); if (was === "verlauf"){ verlaufNeu = 0; verlaufZahl(); } return; }
     const z = Z();
     if (was === "abwaehlen"){ auswahl = -1; abbauFrage = -1; wunschBau = []; alles(); return; }
@@ -1959,7 +1997,149 @@
     if (was === "heute" || was === "damals"){ heute = was === "heute"; gezeichnet = ""; panelStand = ""; aufgabeStand = ""; lebenStand = ""; alles(); return; }
     if (was === "gegenwart"){ beenden(); return; }
   }
-  // Kontor (Industrialisierung): verkauft Garn, kauft Baumwolle, Kohle (mit Bahnhof und Dampfmaschine) und Nahrung
+  /* ---------- Händler (Matty, 5.12.2026) ----------
+     Statt «alle 6 s 1 Zinn» kommt ein Händler sichtbar ins Dorf und wartet am Handelsplatz (Bronze-, Eisenzeit)
+     bzw. am Kontor (Industrialisierung), bis man mit ihm verhandelt. Sein Preis schwankt (Weg, Jahreszeit).
+     Annehmen, ablehnen oder ein Gegenangebot machen: Ist es zu tief, verliert er eine von drei «Geduld-Wolken»
+     und kommt etwas entgegen; ohne Geduld zieht er weiter. Er wartet, bis man ihn antippt.
+     Aussehen je Zeitalter: zu Fuss mit Trage → «Karren»: Ochsenkarren mit Scheibenrädern → «Boot»: Einbaum;
+     Eisenzeit: Pferdewagen mit Speichenrädern; Industrialisierung: Planwagen mit zwei Pferden, mit Bahnhof ein Zug. */
+  const zufallZw = (a, b) => a + Math.random() * (b - a);
+  function haendlerArt(){
+    const z = Z();
+    if (z.epoche >= 4) return anzahl("bahnhof") ? "zug" : "plan";
+    if (hat("boot")) return "boot";
+    return z.epoche >= 3 ? "pferd" : hat("wagen") ? "ochsen" : "fuss";
+  }
+  // Stand, an dem der Händler hält: besetzter Handelsplatz (Ep. 2–3) bzw. besetztes Kontor (Ep. 4)
+  function haendlerStand(p = personal()){
+    const z = Z(), g = z.epoche >= 4 ? "kontor" : z.epoche >= 2 ? "handel" : null;
+    if (!g) return -1;
+    const i = [...p.besetzt].find(k => geb(k) === g);
+    return i === undefined ? -1 : i;
+  }
+  const haendlerWare = () => Z().epoche >= 4 ? "baumwolle" : "zinn";
+  const haendlerZahl = () => Z().epoche >= 4 ? "franken" : "nahrung";
+  const haendlerTakt = () => Z().epoche >= 4 ? WERTE.planS : WERTE.haendlerS / mal("boot");
+  function haendlerMenge(){
+    const z = Z();
+    if (z.epoche >= 4) return anzahl("bahnhof") ? WERTE.zugBaumwolle : WERTE.planBaumwolle;
+    return hat("wagen") ? WERTE.haendlerZinnWagen : WERTE.haendlerZinn;
+  }
+  // Kommt gerade ein Händler? Nicht, wenn genug Ware da ist (Eisenzeit: Zinn-Vorrat, Industrie: Baumwolle)
+  function haendlerNoetig(){
+    const z = Z();
+    if (z.epoche >= 4) return (z.baumwolle || 0) < WERTE.baumwolleVoll;
+    return !(z.epoche >= 3 && z.zinn >= WERTE.zinnSpaet);
+  }
+  function haendlerAngebot(){
+    const z = Z(), n = haendlerMenge(), basis = z.epoche >= 4 ? WERTE.baumwollPreis : WERTE.handelNahrung;
+    const faktor = zufallZw(...WERTE.preisSpanne) + (z.epoche < 4 && istWinter() ? .2 : 0);   // im Winter ist Nahrung knapp und mehr wert
+    const preis = Math.max(1, Math.round(n * basis * faktor));
+    const min = Math.max(1, Math.round(preis * zufallZw(...WERTE.minSpanne)));
+    const her = z.epoche >= 4 ? 0 : Math.floor(Math.random() * 3);
+    return {preis, min, n, geduld:3, gebot:Math.max(1, Math.round(preis * .7)), her, rede:""};
+  }
+  const haendlerSchritt = () => (Z().haendler?.preis || 0) > 40 ? 5 : 1;
+  function haendlerZeit(dt){
+    const z = Z(), h = z.haendler || (z.haendler = {uhr:Math.max(0, haendlerTakt() - 6), weg:0, da:false});   // der erste kommt bald
+    const stand = haendlerStand();
+    if (stand < 0) return;
+    if (h.da) return;   // er wartet, bis man ihn antippt
+    if (h.weg > 0){
+      h.weg -= dt;
+      if (h.weg <= 0){
+        h.weg = 0; Object.assign(h, haendlerAngebot(), {da:true});
+        if (!h.erst){ h.erst = true; melden(t(z.epoche >= 4 ? "haendler.erst-4" : "haendler.erst"), "gut"); } else stillMelden(t("haendler.da", {titel:t("haendler.art." + haendlerArt())}), "");
+        window.__erzweltErfolgFeier?.verkaufTon?.();
+        gezeichnet = ""; panelStand = ""; aufgabeStand = "";
+      }
+      return;
+    }
+    if (!haendlerNoetig()) return;
+    h.uhr += dt;
+    if (h.uhr >= haendlerTakt()){ h.uhr = 0; h.weg = WERTE.haendlerWeg; h.art = haendlerArt(); gezeichnet = ""; }
+  }
+  function haendlerFort(textKey){
+    const z = Z(), h = z.haendler;
+    Object.assign(h, {da:false, weg:0, uhr:0, rede:""});
+    if (textKey) stillMelden(t(textKey), "");
+    gezeichnet = ""; panelStand = ""; aufgabeStand = ""; speichern(); alles();
+  }
+  function haendlerHandel(preis){
+    const z = Z(), h = z.haendler, zahl = haendlerZahl(), ware = haendlerWare();
+    if ((z[zahl] || 0) < preis) return;
+    z[zahl] -= preis; z[ware] = Math.min(WERTE.max, (z[ware] || 0) + h.n);
+    const stand = haendlerStand();
+    if (stand >= 0) ertragZeigen(stand, h.n, ware);
+    window.__erzweltErfolgFeier?.verkaufTon?.();
+    const text = t("haendler.handel", {n:h.n, ware:t("haendler.ware." + ware), preis, zahl:t("haendler.zahl." + zahl)});
+    Object.assign(h, {da:false, weg:0, uhr:0, rede:""});
+    stillMelden(text, "gut");
+    gezeichnet = ""; panelStand = ""; aufgabeStand = ""; speichern(); alles();
+  }
+  function haendlerTun(was){
+    const z = Z(), h = z.haendler;
+    if (!h || !h.da) return;
+    const zahl = haendlerZahl(), hab = Math.floor(z[zahl] || 0);
+    if (was === "haendler-ja"){ haendlerHandel(h.preis); return; }
+    if (was === "haendler-nein"){ haendlerFort("haendler.weg-nein"); return; }
+    if (was === "haendler-minus" || was === "haendler-plus"){
+      const s = haendlerSchritt();
+      h.gebot = Math.max(1, Math.min(h.preis - 1, h.gebot + (was === "haendler-plus" ? s : -s)));
+      panelStand = ""; alles(); return;
+    }
+    if (was === "haendler-bieten"){
+      if (h.gebot > hab || h.gebot >= h.preis) return;
+      if (h.gebot >= h.min){ haendlerHandel(h.gebot); return; }
+      h.geduld--;
+      if (h.geduld <= 0){ haendlerFort("haendler.weg-geduld"); return; }
+      h.rede = h.gebot >= h.min * .85 ? "haendler.fast" : "haendler.zu-wenig";
+      h.preis = Math.max(h.min, Math.round(h.preis - (h.preis - h.gebot) * .3));   // er kommt etwas entgegen
+      h.gebot = Math.min(h.gebot, h.preis - 1);
+      gezeichnet = ""; panelStand = ""; speichern(); alles();
+    }
+  }
+  function haendlerBlock(){
+    const z = Z(), h = z.haendler, ware = haendlerWare(), zahl = haendlerZahl(), hab = Math.floor(z[zahl] || 0);
+    const her = ware === "zinn" ? t("haendler.her." + h.her) : t("haendler.her.baumwolle");
+    const wolken = [0, 1, 2].map(k => `<svg class="sd-hd-wolke${k < h.geduld ? "" : " aus"}" viewBox="0 0 24 16" aria-hidden="true"><use href="#sd-hd-wolke" width="24" height="16"/></svg>`).join("");
+    return `<div class="sd-handel-box">
+      <div class="sd-hd-kopf"><b>${t("haendler.art." + haendlerArt())}</b><span class="sd-hd-geduld" role="img" aria-label="${t("haendler.geduld", {n:h.geduld})}">${wolken}</span></div>
+      <p class="sd-hd-rede">${t("haendler.angebot", {n:h.n, ware:t("haendler.ware." + ware), her, preis:h.preis, zahl:t("haendler.zahl." + zahl)})}</p>
+      ${h.rede ? `<p class="sd-hd-antwort">${t(h.rede)}</p>` : ""}
+      <button type="button" class="sd-knopf" data-sd-tun="haendler-ja" ${hab >= h.preis ? "" : "disabled"}>${t("haendler.ja")} ${tausch({[zahl]:h.preis}, {[ware]:h.n})}</button>
+      <div class="sd-hd-gegen"><small>${t("haendler.gegen")}</small>
+        <button type="button" class="sd-knopf zweit sd-hd-pm" data-sd-tun="haendler-minus" aria-label="${t("haendler.weniger")}" ${h.gebot <= 1 ? "disabled" : ""}>−</button>
+        <b>${h.gebot} ${t("haendler.zahl." + zahl)}</b>
+        <button type="button" class="sd-knopf zweit sd-hd-pm" data-sd-tun="haendler-plus" aria-label="${t("haendler.mehr")}" ${h.gebot >= h.preis - 1 ? "disabled" : ""}>+</button>
+        <button type="button" class="sd-knopf" data-sd-tun="haendler-bieten" ${h.gebot <= hab && h.gebot < h.preis ? "" : "disabled"}>${t("haendler.bieten")}</button></div>
+      ${hab < h.gebot ? `<p class="sd-warn">${t("haendler.zu-wenig-vorrat", {zahl:t("haendler.zahl." + zahl)})}</p>` : ""}
+      <button type="button" class="sd-knopf zweit" data-sd-tun="haendler-nein">${t("haendler.nein")}</button>
+      <small class="sd-hd-info">${t("haendler.info")}</small></div>`;
+  }
+  // 2D-Karte: Händler läuft vom Rand zum Stand; dort Sprechblase mit «…» und drei Geduld-Wolken
+  function haendlerOrt(){
+    const h = Z().haendler, stand = haendlerStand();
+    const [x1, y1] = mitte(stand), ziel = [x1 + 16, y1 + 4];
+    if (h.da) return `transform:translate(${ziel[0].toFixed(1)}px,${ziel[1].toFixed(1)}px)`;
+    const a = 1 - Math.max(0, Math.min(1, h.weg / WERTE.haendlerWeg)), x0 = x1 - W3 * 4, y0 = y1 + R * 1.5;
+    return `transform:translate(${(x0 + (ziel[0] - x0) * a).toFixed(1)}px,${(y0 + (ziel[1] - y0) * a).toFixed(1)}px)`;
+  }
+  function haendlerMarke(){
+    const z = Z(), h = z.haendler;
+    if (!h || (!h.da && !(h.weg > 0)) || haendlerStand() < 0) return "";
+    const art = h.art || haendlerArt();
+    const blase = h.da ? `<g class="sd-hd-blase" transform="translate(0 -30)"><path d="M-17 -11 h34 a6 6 0 0 1 6 6 v8 a6 6 0 0 1 -6 6 h-12 l-5 6 l-5 -6 h-12 a6 6 0 0 1 -6 -6 v-8 a6 6 0 0 1 6 -6z" fill="#fffdf5" stroke="#3a2a00" stroke-width="1.6"/>
+        <g fill="#3a2a00"><circle cx="-7" cy="-1" r="2"/><circle cx="0" cy="-1" r="2"/><circle cx="7" cy="-1" r="2"/></g>
+        ${[0, 1, 2].map(k => `<use href="#sd-hd-wolke" class="sd-hd-wolke${k < h.geduld ? "" : " aus"}" x="${-23 + k * 16}" y="-26" width="14" height="10"/>`).join("")}</g>` : "";
+    return `<g class="sd-haendler-marke${h.da ? " da" : ""}" style="${haendlerOrt()}" pointer-events="none"><use href="#sd-hd-${art}" x="-15" y="-15" width="30" height="30"/>${blase}</g>`;
+  }
+  function haendlerBewegen(){
+    const h = Z()?.haendler, m = h && h.weg > 0 && ebene.querySelector(".sd-haendler-marke");
+    if (m) m.setAttribute("style", haendlerOrt());
+  }
+  // Kontor (Industrialisierung): verkauft Garn, kauft Kohle (mit Bahnhof und Dampfmaschine), Nahrung und Holz; Baumwolle bringt der Händler
   let kontorUhr = 0;
   function frankenDazu(n){ const z = Z(); z.franken = (z.franken || 0) + n; z.frankenGesamt = (z.frankenGesamt || 0) + n; }
   function kontorZeit(dt){
@@ -1969,7 +2149,6 @@
     kontorUhr = Math.min(kontorUhr - WERTE.kontorS, WERTE.kontorS);
     if ((z.garn || 0) >= WERTE.garnVerkauf){ const n = Math.floor(z.garn); z.garn -= n; frankenDazu(n * WERTE.garnPreis); }
     const kauf = (k, r) => { if ((z.franken || 0) < k.fr) return; z.franken -= k.fr; z[r] = Math.min(WERTE.max, (z[r] || 0) + k.n); };
-    if ((z.baumwolle || 0) < 15) kauf(WERTE.kontorBaumwolle, "baumwolle");
     if (anzahl("bahnhof") && anzahl("dampf") && (z.kohle || 0) < 10) kauf(WERTE.kontorKohle, "kohle");
     if (z.nahrung < 20) kauf(WERTE.kontorNahrung, "nahrung");
     // Holz war im 19. Jh. knapp (Wälder übernutzt): das Kontor kauft Brennholz von weiter her
@@ -2218,13 +2397,8 @@
       }
       if (g === "dampf" && kraftNoetig) z.kohle = Math.max(0, (z.kohle || 0) - WERTE.dampfKohle * dt);
       if (g === "kontor") kontorZeit(dt);
-      // Der Händler nimmt nur Nahrung über einer Reserve; ab der Eisenzeit hört er auf, wenn genug Zinn da ist
-      // (Durchspielen 4.12.2026: er kaufte in der Eisenzeit weiter Zinn und hielt die Nahrung bei 0)
-      if (g === "handel" && z.nahrung >= WERTE.handelNahrung + WERTE.handelReserve && !(z.epoche >= 3 && z.zinn >= WERTE.zinnSpaet)){
-        z.handel += dt;
-        if (z.handel >= handelS()){ z.handel = 0; z.nahrung -= WERTE.handelNahrung; z.zinn = Math.min(WERTE.max, z.zinn + 1); melden(t("zinn-da"), ""); window.__erzweltErfolgFeier?.verkaufTon?.(); }
-      }
     }
+    haendlerZeit(dt);   // Händler kommt, wartet am Stand (siehe haendlerZeit)
     // Kundschafter unterwegs: bei Ankunft werden das Ziel und Nachbarn im Nebel sichtbar
     if (z.kunde){
       z.kunde.rest -= dt;
@@ -2381,6 +2555,7 @@
   }
   function industrieUmbau(z){
     Object.assign(z, {erz:0, eisenerz:0, kohle:0, eisen:0, baumwolle:WERTE.startBaumwolle, garn:0, franken:WERTE.startFranken, frankenGesamt:0});
+    if (z.haendler) Object.assign(z.haendler, {da:false, weg:0, uhr:0, rede:""});
   }
   // Modus «Industrialisierung» (vierte Lektion): Dorf der Eisenzeit mit Arbeiterhäusern
   function industrieDorf(){
@@ -2681,6 +2856,7 @@
   function eisenzeitBeginnen(){
     const z = Z();
     z.epoche = 3; ebene.querySelector(".sd-zeitsprung").hidden = true;
+    if (z.haendler) Object.assign(z.haendler, {da:false, weg:0, uhr:0, rede:""});   // neuer Händler im neuen Zeitalter
     z.eisenerz = 0; z.kohle = 0; z.eisen = 0; z.eisenGesamt = 0;   // Mine, Ofen und Handel bleiben: Bronze braucht man weiter
     z.bohnerz = bohnerzFelder();
     delete z.neuLetzt;   // ein «Neu»-Hinweis aus der Bronzezeit gilt nicht mehr
@@ -2810,6 +2986,17 @@
     for (const k of ["franken", "frankenGesamt"]) if (x[k] !== undefined && !zahlOk(x[k], 0, 1e7)) return false;
     if (x.eisenGesamt !== undefined && !zahlOk(x.eisenGesamt, 0, 1e6)) return false;
     if (x.nachbar !== undefined && (!Number.isInteger(x.nachbar) || x.nachbar < 0 || x.nachbar >= N)) return false;
+    if (x.haendler !== undefined && x.haendler !== null){   // Händler (5.12.2026)
+      const h = x.haendler;
+      if (typeof h !== "object" || Array.isArray(h) || !zahlOk(h.uhr, 0, 1000) || !zahlOk(h.weg, 0, 60) || typeof h.da !== "boolean") return false;
+      for (const k of ["preis", "min", "n", "gebot"]) if (h[k] !== undefined && (!Number.isInteger(h[k]) || h[k] < 0 || h[k] > 1e5)) return false;
+      if (h.geduld !== undefined && ![0, 1, 2, 3].includes(h.geduld)) return false;
+      if (h.her !== undefined && ![0, 1, 2].includes(h.her)) return false;
+      if (h.art !== undefined && !["fuss", "ochsen", "boot", "pferd", "plan", "zug"].includes(h.art)) return false;
+      if (h.rede !== undefined && !["", "haendler.fast", "haendler.zu-wenig"].includes(h.rede)) return false;
+      if (h.erst !== undefined && typeof h.erst !== "boolean") return false;
+      if (h.da && !(h.preis > 0 && h.n > 0)) return false;
+    }
     if (x.nachbarGefunden !== undefined && typeof x.nachbarGefunden !== "boolean") return false;
     if (x.nachbarUhr !== undefined && !zahlOk(x.nachbarUhr, 0, 1e7)) return false;
     if (x.bohnerz !== undefined && (!Array.isArray(x.bohnerz) || x.bohnerz.length > 6 || x.bohnerz.some(i => !Number.isInteger(i) || i < 0 || i >= N))) return false;
@@ -3121,6 +3308,21 @@
     .sd-zr-weiter{position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));border:0;border-radius:999px;background:#ffffff22;color:#fff;font:inherit;font-weight:800;padding:8px 14px}
     .sd-zeitsprung[hidden]{display:none}
     .sd-kunde-marke{transition:transform .3s linear}
+    /* Händler: Marke auf der Karte (läuft an, wartet mit Sprechblase und drei Geduld-Wolken), Verhandlung im Fenster */
+    .sd-haendler-marke{transition:transform .3s linear}
+    .sd-haendler-marke.da .sd-hd-blase{animation:sd-hd-hups 1.4s ease-in-out infinite}
+    @keyframes sd-hd-hups{0%,100%{transform:translate(0px,-30px)}50%{transform:translate(0px,-34px)}}
+    .sd-hd-wolke.aus{opacity:.25}
+    .sd-handel-box{margin:4px 0 10px;padding:10px 12px;border-radius:14px;background:#fff7e3;border:2px solid #f5b73d;display:grid;gap:8px}
+    .sd-hd-kopf{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .sd-hd-geduld{display:inline-flex;gap:3px}.sd-hd-geduld svg{width:24px;height:16px}
+    .sd-hd-rede{margin:0;font-style:italic}
+    .sd-hd-antwort{margin:0;font-weight:800;color:#8a3b12}
+    .sd-hd-gegen{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+    .sd-hd-gegen small{flex:1 0 100%}
+    .sd-hd-gegen b{min-width:96px;text-align:center}
+    .sd-hd-pm{min-width:44px;min-height:44px;padding:0;font-size:1.3em}
+    .sd-hd-info{color:#5b5348;line-height:1.3}
     .sd-geb-bild.sd-still{filter:grayscale(1) brightness(.85);opacity:.75}
     .sd-zs-karte{max-width:420px;background:var(--papier,#fffaf0);color:#192f36;border-radius:20px;padding:20px;text-align:center;animation:sdZeit .8s ease-out both}
     .sd-zs-karte h2{font-family:"Baloo 2",sans-serif;margin:4px 0 8px}
