@@ -219,3 +219,13 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - Ursache 2 (echter Darstellungsfehler): Beim Ausweichen (andere Leute, Seitwärtsschritt beim Hängen, Sprung nach langem Hängen) liefen Leute neben der Brücke übers Wasserfeld. dorf-3d.js: Ein Schritt auf ein Wasserfeld ohne Brücke ist nur erlaubt, wenn das Ziel dort liegt (Boot am Steg); sonst geht die Person ohne Ausweichen direkt zum Wegpunkt oder bleibt kurz stehen.
 - Ergebnis: vorher etwa jeder 2. bis 4. Lauf rot, jetzt 14 von 15 grün. Der Test schreibt im Fehlerfall den Verlauf der ersten Person im Wasser (Rolle, Phase, Feld) mit, damit der seltene Rest gefunden werden kann. leutePos() liefert dafür zusätzlich Rolle und Phase.
 
+### 2026-12-05 · Händler zum Verhandeln (Wunsch Matty)
+- Vorher: Handelsplatz gab alle 6 s 1 Zinn für 2 Nahrung, mit Meldung jedes Mal; man sah keinen Händler. Kontor kaufte Baumwolle automatisch.
+- Jetzt: Ein Händler kommt sichtbar an (2D: läuft vom Rand zum Stand; 3D: Figur/Gespann läuft über die Felder) und wartet am besetzten Handelsplatz (Bronze-, Eisenzeit) bzw. Kontor (Industrialisierung), bis man ihn antippt. Sprechblase «…» und drei Geduld-Wolken.
+- Verhandeln im Fenster des Stands: Annehmen, Ablehnen oder Gegenangebot (−/+, «Bieten»). Unter seinem verdeckten Mindestpreis (65–85 % des Angebots): eine Wolke weniger, er sagt «Das ist viel zu wenig.» oder «Fast.» und kommt 30 % entgegen; nach drei Wolken zieht er weiter. Preis schwankt (×0,8–1,4, im Winter teurer, weil Nahrung knapp ist).
+- Aussehen je Zeitalter (zeitgerecht): Bronzezeit zu Fuss mit Rückentrage, mit «Karren» Ochsenkarren mit Scheibenrädern (5 statt 3 Zinn), mit «Boot» Einbaum (kommt öfter); Eisenzeit Pferdewagen mit Speichenrädern; Industrialisierung Planwagen mit zwei Pferden (60 Baumwolle), mit Bahnhof Güterzug (120). Planwagen mit Pferden erst um 1850, nicht in der Bronzezeit.
+- Lernziel: Preise entstehen beim Handeln (Weg, Jahreszeit, Verhandlung); Feilschen hat ein Risiko; der Transport ändert sich über 3000 Jahre.
+- Zeiger zeigt auf den Stand, wenn ein Händler wartet und Zinn (Bronze-Aufgabe) bzw. Baumwolle fehlt. Erste Ankunft mit Meldung, danach nur kurze Meldung.
+- Garn verkaufen sowie Nahrung, Holz und Kohle kaufen bleiben beim Kontor automatisch.
+- Tests: neuer tests/e2e/haendler.mjs; Kontor-Test in siedlung-modi.mjs auf Planwagen und Zug umgestellt.
+

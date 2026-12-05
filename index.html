@@ -24673,7 +24673,9 @@ function alteSpielstaendeUebernehmen(){
     return {err, typ:z.typ, geb:z.geb, sicht:heute ? new Set(Array.from({length:N}, (_, k) => k)) : sichtbar(err), epoche:z.epoche, axt:z.axt || 0, heute, besuch,
       wild, kunde:z.kunde, auswahl, liste:z.liste, arbeit:z.arbeit, winter:istWinter(), leute:z.leute, seed:z.seed, holz:z.holz, holzPlatz:holzPlatz(),
       sammelbar:i => sammelbar(i, err) && nussBereit(i), kann:i => faellbar(i, err) || baubar(i, err) || minebar(i, err), zeiger:zeiger().felder, nachbar:z.nachbarGefunden && z.epoche < 4 ? z.nachbar : -1, reuse:i => fischtAmWasser(i) ? reuseStand(i) / WERTE.reuseMax : -1, bohnerz:z.bohnerz || [], upg:z.upg || {}, jahr:jahrLaeuft() ? imJahr() / WERTE.sommerS : -1,
-      ...(() => { const p = personal(); return {besetzt:[...p.besetzt], frei:p.frei}; })()};
+      ...(() => { const p = personal(); return {besetzt:[...p.besetzt], frei:p.frei}; })(),
+      haendler:(() => { const h = z.haendler, st = h && (h.da || h.weg > 0) ? haendlerStand() : -1;   // Händler im 3D-Dorf
+        return st >= 0 ? {art:h.art || haendlerArt(), da:!!h.da, stand:st, geduld:h.geduld ?? 3} : null; })()};
   }
   window.__erzweltSiedlung = {version:VERSION, pflanzUhr:() => ({...pflanzUhr}), holzfaellerZiel:i => holzfaellerZiel(i), pflanzOrt:i => pflanzOrt(i), werte:WERTE, nachbarOrt, holzNot:() => ({imWald:holzImWald(), bedarf:holzBedarf(), doppelt:waldDoppelt}), holzPruefen, tonErlaubt:() => !!ebene && !ebene.hidden && !besuch && !pausiert(), meldeLog:() => meldeLog.join(" | "), zustand3d, zeiger:() => zeiger(), bauListe:() => bauListe(), bild:i => bild(i), pfahlbau:i => istPfahlbau(i), START, SP, ZE, pruefen, starten, neu, neueKarte, erreicht:() => erreicht(), personal:() => personal(),
     name:() => (S && S.siedlung && S.siedlung.name) || "", vorratSchutz:() => vorratSchutz(), sicht:() => [...sichtbar(erreicht())], nachbarn, abstand, laeuft:() => !!(S && S.siedlung && S.siedlung.aktiv && !S.siedlung.fertig), barren:() => (S.siedlung && S.siedlung.barren) || 0,
@@ -27519,6 +27521,120 @@ function alteSpielstaendeUebernehmen(){
     });
   }
 
+  /* ---------- Händler (5.12.2026) ----------
+     Kommt vom Rand des Erreichten zum Stand (Handelsplatz/Kontor) und wartet dort mit Sprechblase «…» und drei
+     Geduld-Wolken. Aussehen je Zeitalter: zu Fuss mit Trage, Ochsenkarren (Scheibenräder), Einbaum, Pferdewagen
+     (Speichenräder), Planwagen mit zwei Pferden, Güterzug. Nach dem Handel geht er zurück und verschwindet. */
+  const HD_MAT = {plane:M("#f1e9d6"), lok:M("#2f3b44"), lokRot:M("#7a2f2a"), rad:M("#b23a2e"), pferd:M("#7b4a2a"), maehne:M("#2c1b0c"), trage:M("#8a5a32")};
+  function pferd3d(){
+    const f = "#7b4a2a", d = "#2c1b0c";
+    const beine = [[.07, .035], [.07, -.035], [-.07, .035], [-.07, -.035]].map(([x, z]) => [Zy(.011, .009, .16, 4), d, [x, .08, z]]);
+    const g = farbMesh([...beine, [Ku(.085, 8, 6), f, [0, .2, 0], [0, 0, 0], [1.5, .8, .7]], [Zy(.026, .034, .13, 5), f, [.1, .26, 0], [0, 0, -.7]],
+      [Bx(.11, .045, .045), f, [.16, .3, 0], [0, 0, -.5]], [Bx(.1, .03, .012), d, [.09, .3, 0], [0, 0, -.7]], [Zy(.01, .004, .12, 4), d, [-.14, .17, 0], [0, 0, -.4]]]);
+    g.rotation.y = -Math.PI / 2;   // Kopf nach +z (Fahrtrichtung)
+    const h = new THREE.Group(); h.add(g); return h;
+  }
+  function rind3d(){ const g = tier("rind"); g.rotation.y = -Math.PI / 2; const h = new THREE.Group(); h.add(g); return h; }
+  function rad3d(r, speichen){
+    const g = new THREE.Group();
+    if (!speichen){ const s = zyl(r, r, .03, 10, mat.holz); s.rotation.z = Math.PI / 2; g.add(s); return g; }   // Scheibenrad (Bronzezeit)
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(r, .012, 5, 12), mat.holz); ring.rotation.y = Math.PI / 2; g.add(ring);
+    for (let k = 0; k < 4; k++){ const s = box(.012, r * 2, .012, mat.holz); s.rotation.x = k * Math.PI / 4; g.add(s); }
+    return g;
+  }
+  function karren3d(speichen, plane){
+    const g = new THREE.Group(), r = .085;
+    const kasten = box(.22, .07, .3, mat.holz); kasten.position.y = r + .05; g.add(kasten);
+    const ladung = box(.16, .06, .2, HD_MAT.trage); ladung.position.y = r + .11; g.add(ladung);
+    for (const x of [-.13, .13]){ const rad = rad3d(r, speichen); rad.position.set(x, r, plane ? .08 : 0); g.add(rad);
+      if (plane){ const r2 = rad3d(r, speichen); r2.position.set(x, r, -.1); g.add(r2); } }
+    if (plane){ const plan = new THREE.Mesh(new THREE.CylinderGeometry(.13, .13, .34, 10, 1, true, -Math.PI / 2, Math.PI), HD_MAT.plane);
+      plan.rotation.x = -Math.PI / 2; plan.position.y = r + .09;   /* Rundung nach oben */ plan.material.side = THREE.DoubleSide; g.add(plan); }
+    const deichsel = box(.02, .02, .3, mat.stamm); deichsel.position.set(0, r + .02, .28); g.add(deichsel);
+    return g;
+  }
+  function zug3d(){
+    const g = new THREE.Group();
+    const kessel = zyl(.07, .07, .3, 10, HD_MAT.lok); kessel.rotation.x = Math.PI / 2; kessel.position.set(0, .14, .12); g.add(kessel);
+    const kabine = box(.17, .17, .12, HD_MAT.lokRot); kabine.position.set(0, .17, -.07); g.add(kabine);
+    const kamin = zyl(.03, .025, .1, 8, HD_MAT.lok); kamin.position.set(0, .26, .22); g.add(kamin);
+    const wagen = box(.18, .13, .3, HD_MAT.plane); wagen.position.set(0, .14, -.36); g.add(wagen);
+    for (const z of [.2, .05, -.28, -.44]) for (const x of [-.08, .08]){ const r = zyl(.04, .04, .02, 8, HD_MAT.rad); r.rotation.z = Math.PI / 2; r.position.set(x, .045, z); g.add(r); }
+    return g;
+  }
+  function haendlerModell(art, ep){
+    const g = new THREE.Group(), leute3 = [];
+    const person = (x, z, sitzt) => { const p = figur(7, ep); p.position.set(x, sitzt ? .14 : 0, z); g.add(p); leute3.push({p, sitzt}); return p; };
+    if (art === "fuss"){ const p = person(0, 0); const trage = box(.07, .1, .05, HD_MAT.trage); trage.position.set(0, .24, -.05); p.add(trage); }
+    else if (art === "ochsen"){ const o = rind3d(); o.position.z = .42; g.add(o); g.add(karren3d(false, false)); person(.2, .3); }
+    else if (art === "boot"){ const b = einbaum(); b.scale.setScalar(1.3); g.add(b); const kiste = box(.06, .05, .08, mat.zinn); kiste.position.set(0, .05, -.12); g.add(kiste); person(0, .06, true).position.y = .02; }
+    else if (art === "pferd"){ const p = pferd3d(); p.position.z = .45; g.add(p); g.add(karren3d(true, false)); person(0, -.02, true).position.y = .19; }
+    else if (art === "plan"){ for (const x of [-.07, .07]){ const p = pferd3d(); p.position.set(x, 0, .5); g.add(p); } g.add(karren3d(true, true)); person(0, .14, true).position.y = .2; }
+    else g.add(zug3d());
+    g.userData = {art, ep, leute3, k:99};
+    return g;
+  }
+  // Sprechblase mit «…» und drei Geduld-Wolken als Sprite (Canvas)
+  function blasenTextur(geduld){
+    const c = document.createElement("canvas"); c.width = 256; c.height = 176; const x = c.getContext("2d");
+    const wolke = (cx, cy, an) => { x.globalAlpha = an ? 1 : .3; x.fillStyle = "#fff"; x.strokeStyle = "#5d7f95"; x.lineWidth = 4;
+      x.beginPath(); x.arc(cx - 14, cy + 4, 11, 0, Math.PI * 2); x.arc(cx, cy - 4, 15, 0, Math.PI * 2); x.arc(cx + 15, cy + 4, 11, 0, Math.PI * 2); x.fill(); x.stroke(); x.globalAlpha = 1; };
+    for (let k = 0; k < 3; k++) wolke(68 + k * 60, 30, k < geduld);
+    x.fillStyle = "#fffdf5"; x.strokeStyle = "#3a2a00"; x.lineWidth = 6;
+    x.beginPath(); const [bx, by, bw, bh, br] = [40, 62, 176, 76, 22];
+    x.moveTo(bx + br, by); x.arcTo(bx + bw, by, bx + bw, by + bh, br); x.arcTo(bx + bw, by + bh, bx, by + bh, br); x.lineTo(142, by + bh); x.lineTo(128, 166); x.lineTo(120, by + bh);
+    x.arcTo(bx, by + bh, bx, by, br); x.arcTo(bx, by, bx + bw, by, br); x.closePath(); x.fill(); x.stroke();
+    x.fillStyle = "#3a2a00"; for (const px of [96, 128, 160]){ x.beginPath(); x.arc(px, 100, 10, 0, Math.PI * 2); x.fill(); }
+    const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; return tex;
+  }
+  let haendler3 = null;   // {m, blase, geduld, ziel:[x,z], start:[x,z], geht}
+  function haendlerWeg3(s, stand, art){
+    const p = pos(stand);
+    if (art === "boot"){
+      const w = A().nachbarn(stand).find(j => s.typ[j] === "b" && s.geb[j] !== "bruecke");
+      if (w !== undefined){ const q = pos(w); return {ziel:[q.x, q.z], start:[q.x - W3 * 2.5, q.z + R * .6], gerade:true}; }
+    }
+    // Start: erreichtes Feld möglichst weit weg vom Stand («kommt von weit her»)
+    // 3–4 Felder vor dem Stand (passt zu den 6 s Anlauf in der 2D-Karte); sonst das weiteste erreichbare Feld
+    const land = [...s.err].filter(i => s.typ[i] !== "b" && s.geb[i] !== "bruecke"), d = i => A().abstand(i, stand);
+    const rand = land.filter(i => d(i) >= 3 && d(i) <= 4).sort((a, b) => d(b) - d(a) || a - b)[0] ?? land.sort((a, b) => d(b) - d(a))[0];
+    const q = pos(rand ?? stand);
+    return {ziel:[p.x + .55, p.z + .3], start:[q.x, q.z], gerade:art === "zug"};
+  }
+  function haendlerFuehren(s, dt, t){
+    const h = s.haendler, still = ruhig();
+    if (!h && !haendler3) return;
+    if (h && haendler3 && (haendler3.m.userData.art !== h.art || haendler3.stand !== h.stand)){ welt.remove(haendler3.m); if (haendler3.blase) welt.remove(haendler3.blase); haendler3 = null; }
+    if (h && !haendler3){
+      const ep = s.epoche || 2, m = haendlerModell(h.art, ep), w = haendlerWeg3(s, h.stand, h.art);
+      m.position.set(w.start[0], 0, w.start[1]); welt.add(m);
+      haendler3 = {m, stand:h.stand, geduld:-1, blase:null, ...w, geht:false};
+    }
+    const H = haendler3, m = H.m;
+    if (m.parent !== welt) welt.add(m);
+    if (!h && !H.geht){ H.geht = true; if (H.blase) H.blase.visible = false; }
+    const [zx, zz] = H.geht ? H.start : H.ziel;
+    let gehend = false;
+    if (still){ m.position.x = zx; m.position.z = zz; }
+    else if (H.gerade){ const dx = zx - m.position.x, dz = zz - m.position.z, d = Math.hypot(dx, dz), sch = Math.min(d, .8 * dt);
+      if (d > .02){ m.position.x += dx / d * sch; m.position.z += dz / d * sch; m.rotation.y = Math.atan2(dx, dz); gehend = true; } }
+    else gehend = !laufen(m, zx, zz, dt, .85);
+    if (H.geht && !gehend){ welt.remove(m); if (H.blase) welt.remove(H.blase); haendler3 = null; return; }
+    if (!gehend && !H.geht && h?.da){ const p = pos(H.stand); m.rotation.y = Math.atan2(p.x - m.position.x, p.z - m.position.z) + (h.art === "fuss" ? 0 : Math.PI / 2); }
+    // Höhe: Boden unter dem Händler (Boot: Wasser)
+    const unter = feldBeiPunkt(m.position.x, m.position.z), y0 = (hoehe[START()] || .34) + .01;
+    m.position.y = h?.art === "boot" || H.m.userData.art === "boot" ? .22 + Math.sin(t * 1.5) * .008 : (unter < 0 ? y0 : (hoehe[unter] || y0) + .01) + (gehend ? Math.abs(Math.sin(t * 9)) * .01 : 0);
+    // Figuren: gehen oder sitzen
+    for (const {p, sitzt} of m.userData.leute3){ const u = p.userData, sw = Math.sin(t * 9);
+      if (sitzt) haltung(u, true, 0, 0, -.6, -.6, 0); else if (gehend && !still) haltung(u, false, sw * .55, -sw * .55, -sw * .45, sw * .45, .06, .12); else haltung(u, false, 0, 0, 0, 0, 0); }
+    // Sprechblase, sobald er wartet
+    if (h?.da && !H.geht){
+      if (!H.blase){ H.blase = new THREE.Sprite(new THREE.SpriteMaterial({transparent:true, depthWrite:false})); H.blase.scale.set(.75, .52, 1); H.blase.renderOrder = 5; welt.add(H.blase); }
+      if (H.geduld !== h.geduld){ H.geduld = h.geduld; H.blase.material.map?.dispose?.(); H.blase.material.map = blasenTextur(h.geduld); H.blase.material.needsUpdate = true; }
+      H.blase.visible = true; H.blase.position.set(m.position.x, m.position.y + .75 + (still ? 0 : Math.sin(t * 3) * .03), m.position.z);
+    } else if (H.blase){ H.blase.visible = false; }
+  }
+
   /* ---------- Schleife ---------- */
   const uhr = new THREE.Clock();
   let zuletzt = 0, mess = {zeit:0, n:0, summe:0}, erstesBild = true;
@@ -27594,6 +27710,7 @@ function alteSpielstaendeUebernehmen(){
       voegel.children.forEach((v, k) => { v.scale.y = 1 + Math.sin(t * 8 + k) * .6; });
     }
     leuteFuehren(s, dt, t);
+    haendlerFuehren(s, dt, t);
     beigenFuellen(s);
     renderer.render(szene, kamera);
     messen(dt);
@@ -27687,7 +27804,7 @@ function alteSpielstaendeUebernehmen(){
     feldAn:(x, z) => feldBeiPunkt(x, z),
     // Test: Brücke (Drehung, Endfelder) und wo die Leute gerade stehen (x, y, z, Feld)
     messenAus:() => { mess.fertig = true; },   // Test: Grafikstufe nicht mehr messen (lange Messreihen im Software-Renderer)
-    bruecke:i => brueckeAchse(i, A().zustand3d()), leutePos:() => leute.map(m => [m.position.x, m.position.y, m.position.z, feldBeiPunkt(m.position.x, m.position.z), m.userData.rolle, m.userData.phase]),
+    bruecke:i => brueckeAchse(i, A().zustand3d()), haendlerPos:() => haendler3 ? {x:haendler3.m.position.x, z:haendler3.m.position.z, ziel:haendler3.ziel, start:haendler3.start, geht:haendler3.geht, feld:feldBeiPunkt(haendler3.m.position.x, haendler3.m.position.z), punkte:haendler3.m.userData.weg?.punkte} : null, leutePos:() => leute.map(m => [m.position.x, m.position.y, m.position.z, feldBeiPunkt(m.position.x, m.position.z), m.userData.rolle, m.userData.phase]),
     feldPos:i => { const p = pos(i); return [p.x, p.z, hoehe[i]]; },
     weg:(von, nach) => { const p = pos(von), q = pos(nach), w = feldWeg(p.x, p.z, q.x, q.z); return w && w.map(([x, z]) => feldBeiPunkt(x, z)); },
     // Steht schon jemand am Baum? null = keine Figuren (2D, ruhig, Tab weg) → die Spiellogik nimmt die Wegzeit
