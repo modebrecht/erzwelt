@@ -1540,6 +1540,7 @@ const TEXTE_DE = Object.freeze({
   "kern.rund-des-welthandels-laufen": "Rund 90 % des Welthandels laufen über Schiffe. Ein einziger Containerstau verschiebt Lieferungen um Monate.",
   "kern.die-teuerste-stelle-der": "Die teuerste Stelle der Kette ist selten die Mine. Meistens ist es die Verarbeitung.",
   "kern.ladungsplanung": "Ladungsplanung",
+  "kern.raffinerie-gebaut": "Raffinerie <b>{ort}</b> gebaut.",
   "kern.raffinerien-durchsatz": "Raffinerien +10 % Durchsatz",
   "kern.eigene-reederei": "Eigene Reederei",
   "kern.raffinerien-durchsatz-2": "Raffinerien +15 % Durchsatz",

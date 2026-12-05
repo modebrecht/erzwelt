@@ -2226,6 +2226,7 @@ const TEXTE_DE = Object.freeze({
   "kern.rund-des-welthandels-laufen": "Rund 90 % des Welthandels laufen über Schiffe. Ein einziger Containerstau verschiebt Lieferungen um Monate.",
   "kern.die-teuerste-stelle-der": "Die teuerste Stelle der Kette ist selten die Mine. Meistens ist es die Verarbeitung.",
   "kern.ladungsplanung": "Ladungsplanung",
+  "kern.raffinerie-gebaut": "Raffinerie <b>{ort}</b> gebaut.",
   "kern.raffinerien-durchsatz": "Raffinerien +10 % Durchsatz",
   "kern.eigene-reederei": "Eigene Reederei",
   "kern.raffinerien-durchsatz-2": "Raffinerien +15 % Durchsatz",
@@ -8215,7 +8216,8 @@ document.addEventListener("click", e => {
     case "lohn": {
       const neu = +t.dataset.stufe, m = S.minen[id];
       if (neu === m.stufe) return;
-      if (neu < m.stufe && m.zufriedenheit > 70) m.zufriedenheit -= 12;
+      // Senken kostet immer Zufriedenheit (sonst bringt Hin- und Herschalten gratis +6)
+      if (neu < m.stufe) m.zufriedenheit = Math.max(0, m.zufriedenheit - (m.zufriedenheit > 70 ? 12 : 6));
       if (neu > m.stufe){
         funkenAn(t, ["#f5b73d","#ffe9a8","#2fbe7e"], 18);
         m.zufriedenheit = Math.min(100, m.zufriedenheit + 6);
@@ -8226,7 +8228,7 @@ document.addEventListener("click", e => {
       const def = RAFF_ORTE.find(x=>x.id===id);
       if (S.kasse < def.bau || gesperrt("raff")) return;
       S.kasse -= def.bau; S.ausgegeben += def.bau; S.raff[id] = {arbeiter:0, ausbau:0};
-      notiz(`Raffinerie <b>${def.ort}</b> gebaut.`, "gut");
+      notiz(textVon("kern.raffinerie-gebaut", {ort:def.ort}), "gut");
       zeigeAuf(id); pinFeiern(id);
       const [fx,fy] = pinAufSchirm(id); funken(fx, fy, ["#5b8f7a","#cfe8dd","#fff"], 22);
       break; }
