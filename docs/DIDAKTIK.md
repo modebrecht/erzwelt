@@ -214,3 +214,8 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - Text im Team: «Laufende Kosten zählen jeden Tag. Abgerechnet wird alle 30 Spieltage.» Neuer Test tests/e2e/lohn-abrechnung.mjs; wissen-team.mjs angepasst (setzt die bereits aufgelaufenen Tage).
 - Alte Spielstände: Mitten im Monat geladen, zählt die Abrechnung erst ab dem Laden (einmalig etwas tiefer).
 
+### 2026-12-05 · 3D-Dorf: Leute über Wasser, Test «Brücke» wackelte
+- Ursache 1 (Test): Liegt die Brücke weit vom Dorf, ist die Figur nach 12 s noch nicht dort (die Arbeit läuft schon). Test wartet jetzt bis 30 s und hört auf, sobald 40 Schritte auf der Brücke gemessen sind.
+- Ursache 2 (echter Darstellungsfehler): Beim Ausweichen (andere Leute, Seitwärtsschritt beim Hängen, Sprung nach langem Hängen) liefen Leute neben der Brücke übers Wasserfeld. dorf-3d.js: Ein Schritt auf ein Wasserfeld ohne Brücke ist nur erlaubt, wenn das Ziel dort liegt (Boot am Steg); sonst geht die Person ohne Ausweichen direkt zum Wegpunkt oder bleibt kurz stehen.
+- Ergebnis: vorher etwa jeder 2. bis 4. Lauf rot, jetzt 14 von 15 grün. Der Test schreibt im Fehlerfall den Verlauf der ersten Person im Wasser (Rolle, Phase, Feld) mit, damit der seltene Rest gefunden werden kann. leutePos() liefert dafür zusätzlich Rolle und Phase.
+

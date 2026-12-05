@@ -112,14 +112,17 @@ await bronze.evaluate(() => __erzweltDorf3d.messenAus());
     return null; });
   assert.ok(f, 'Bach mit Wald dahinter gefunden');
   const [bx, bz, bh] = await bronze.evaluate(w => __erzweltDorf3d.feldPos(w), f.w);
-  let auf = 0, nass = 0, tief = 0;
-  for (let k = 0; k < 120; k++){
+  let auf = 0, nass = 0, tief = 0; const verlauf = []; let erster = null;
+  // bis zu 30 s: liegt die Brücke weit vom Dorf, braucht die Figur länger (die Arbeit läuft schon, die Figur ist noch unterwegs)
+  for (let k = 0; k < 300 && auf < 40; k++){
     await bronze.waitForTimeout(100);
-    for (const [x, y, z, typ, geb] of await bronze.evaluate(() => __erzweltDorf3d.leutePos().map(p => [...p.slice(0, 3), S.siedlung.typ[p[3]], S.siedlung.geb[p[3]] || '']))){
+    const lp = await bronze.evaluate(() => __erzweltDorf3d.leutePos().map(p => [...p.slice(0, 3), S.siedlung.typ[p[3]], S.siedlung.geb[p[3]] || '', p[4] + '/' + p[5] + '@' + p[3]]));
+    lp.forEach((q, n) => { (verlauf[n] ||= []).push([k, +q[0].toFixed(2), +q[2].toFixed(2), q[3], q[5]]); if (verlauf[n].length > 30) verlauf[n].shift(); if (q[3] === 'b' && q[4] !== 'bruecke' && q[1] > .3 && !erster) erster = verlauf[n].slice(); });
+    for (const [x, y, z, typ, geb] of lp){
       if (geb === 'bruecke'){ auf++; if (Math.hypot(x - bx, z - bz) < .6 && y - bh < .25) tief++; }   // am Ufer weicher Übergang
       else if (typ === 'b' && y > .3) nass++; } }
   assert.ok(auf > 0, 'jemand geht über die Brücke');
-  assert.deepEqual([nass, tief], [0, 0], 'nie übers Wasser, auf der Brücke auf den Brettern'); }
+  assert.deepEqual([nass, tief], [0, 0], 'nie übers Wasser, auf der Brücke auf den Brettern. Verlauf der ersten Person im Wasser [Schritt, x, z, Feldtyp, Rolle/Phase@Feld]: ' + JSON.stringify(erster)); }
 // Kleidung je Epoche: Bronzezeit-Leute tragen Wolle; Wechsel der Epoche kleidet alle neu ein
 await bronze.waitForFunction(() => __erzweltDorf3d.info().leuteEp === 2, null, {timeout:8000});
 await bronze.evaluate(() => { S.siedlung.epoche = 4; });

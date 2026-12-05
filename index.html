@@ -27152,7 +27152,8 @@ function alteSpielstaendeUebernehmen(){
     if (d < W.best - .08){ W.best = d; W.uhr = 0; }
     else if (W.uhr > 1.6){
       W.uhr = 0; W.best = Infinity;
-      if (++W.haenger >= 4){ W.haenger = 0; if (istZiel){ W.punkte = [[x, z]]; m.position.x += (px - m.position.x) * .5; m.position.z += (pz - m.position.z) * .5; } else W.punkte.shift(); return false; }
+      if (++W.haenger >= 4){ W.haenger = 0; if (istZiel){ W.punkte = [[x, z]]; const hx = m.position.x + (px - m.position.x) * .5, hz = m.position.z + (pz - m.position.z) * .5, hf = feldBeiPunkt(hx, hz);
+        if (!laufZustand || laufZustand.typ[hf] !== "b" || laufZustand.geb[hf] === "bruecke" || hf === feldBeiPunkt(x, z)){ m.position.x = hx; m.position.z = hz; } }   /* der Sprung landet nie im Wasser */ else W.punkte.shift(); return false; }
       const a = Math.atan2(px - m.position.x, pz - m.position.z) + W.seite * Math.PI / 2.4;
       W.seite = -W.seite;
       W.punkte.unshift([m.position.x + Math.sin(a) * .35, m.position.z + Math.cos(a) * .35]);
@@ -27165,11 +27166,24 @@ function alteSpielstaendeUebernehmen(){
       const ox = m.position.x - o.position.x, oz = m.position.z - o.position.z, r = Math.hypot(ox, oz);
       if (r > 1e-4 && r < .17){ const k = (.17 - r) / .17 * 1.4; dx += ox / r * k; dz += oz / r * k; }
     }
-    const l = Math.hypot(dx, dz) || 1, sch = Math.min(d, tempo * dt);
+    let l = Math.hypot(dx, dz) || 1;
+    const sch = Math.min(d, tempo * dt);
+    // Nie seitlich ins Wasser: Ausweichen (andere Leute, Seitwärtsschritt beim Hängen) schob Leute neben der Brücke
+    // übers Wasserfeld. Ein Wasserfeld ohne Brücke nur, wenn das Ziel selbst dort liegt (z. B. Boot am Steg).
+    const sz = laufZustand;
+    if (sz){
+      const nass = f => f >= 0 && sz.typ[f] === "b" && sz.geb[f] !== "bruecke";
+      const neu = feldBeiPunkt(m.position.x + dx / l * sch, m.position.z + dz / l * sch);
+      if (nass(neu) && !nass(feldBeiPunkt(m.position.x, m.position.z)) && feldBeiPunkt(x, z) !== neu){
+        dx = (px - m.position.x) / d; dz = (pz - m.position.z) / d; l = 1;   // ohne Ausweichen direkt zum Wegpunkt
+        if (nass(feldBeiPunkt(m.position.x + dx * sch, m.position.z + dz * sch)) && feldBeiPunkt(px, pz) !== feldBeiPunkt(m.position.x + dx * sch, m.position.z + dz * sch)) return false;   // stehen bleiben, Hänger-Logik sucht einen anderen Weg
+      }
+    }
     m.position.x += dx / l * sch; m.position.z += dz / l * sch;
     m.rotation.y = Math.atan2(dx, dz);
     return false;
   }
+  let laufZustand = null;   // Zustand des Dorfs für laufen() (gesetzt in leuteFuehren)
   const _sitz = new THREE.Vector3();
   function sitzPlaetze(){
     const teil = gebaut.get(START())?.obj.children[0];
@@ -27181,6 +27195,7 @@ function alteSpielstaendeUebernehmen(){
   const WERKZEUG = {holzfaeller:"axt", feld:"stock", brunnen:"krug", stall:"stock", jaeger:"bogen", mine:"axt", grube:"axt", koehler:"stock", rennofen:"stock", schmiede:"axt", dampf:"stock"};
   function leuteFuehren(s, dt, t){
     if (!leute.length) return;
+    laufZustand = s;
     // Besuch «heute»: keine Steinzeit-Leute im heutigen Dorf
     if (leute[0].visible === !!s.heute) leute.forEach(m => { m.visible = !s.heute; });
     if (s.heute) return;
@@ -27435,7 +27450,7 @@ function alteSpielstaendeUebernehmen(){
     feldAn:(x, z) => feldBeiPunkt(x, z),
     // Test: Brücke (Drehung, Endfelder) und wo die Leute gerade stehen (x, y, z, Feld)
     messenAus:() => { mess.fertig = true; },   // Test: Grafikstufe nicht mehr messen (lange Messreihen im Software-Renderer)
-    bruecke:i => brueckeAchse(i, A().zustand3d()), leutePos:() => leute.map(m => [m.position.x, m.position.y, m.position.z, feldBeiPunkt(m.position.x, m.position.z)]),
+    bruecke:i => brueckeAchse(i, A().zustand3d()), leutePos:() => leute.map(m => [m.position.x, m.position.y, m.position.z, feldBeiPunkt(m.position.x, m.position.z), m.userData.rolle, m.userData.phase]),
     feldPos:i => { const p = pos(i); return [p.x, p.z, hoehe[i]]; },
     weg:(von, nach) => { const p = pos(von), q = pos(nach), w = feldWeg(p.x, p.z, q.x, q.z); return w && w.map(([x, z]) => feldBeiPunkt(x, z)); },
     // Steht schon jemand am Baum? null = keine Figuren (2D, ruhig, Tab weg) → die Spiellogik nimmt die Wegzeit
