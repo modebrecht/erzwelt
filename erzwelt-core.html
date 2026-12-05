@@ -271,6 +271,8 @@ svg{display:block}
 /* Auf den Seiten kleben Zahnrad und Kreuz oben rechts und scrollen nicht weg */
 .seitenleiste{position:sticky;top:0;height:0;z-index:7;display:flex;justify-content:flex-end;gap:8px;pointer-events:none}
 .seitenleiste .xzu,.seitenleiste .seitenknopf{position:relative;top:0;right:0;pointer-events:auto}
+/* Beim Scrollen: Leiste mit Papier-Hintergrund über die ganze Breite, sonst decken ⚙ und ✕ Zahlen rechts ab */
+#seite.gescrollt .seitenleiste{height:54px;margin:0 -14px -54px;padding:0 14px;align-items:flex-start;background:var(--papier);box-shadow:0 -18px 0 0 var(--papier),0 10px 10px -10px #0003}
 .seitenknopf{width:42px;height:42px;border-radius:14px;background:#fff;border:3px solid var(--linie);
   color:var(--grau);display:grid;place-items:center;box-shadow:0 3px 0 #e0d3b8}
 .seitenknopf svg{width:21px;height:21px}
@@ -3822,6 +3824,7 @@ function tutorialPruefen(){
    ========================================================== */
 const $ = s => document.querySelector(s);
 const blatt = $("#blatt"), blattinhalt = $("#blattinhalt"), seite = $("#seite");
+seite.addEventListener("scroll", () => seite.classList.toggle("gescrollt", seite.scrollTop > 6), {passive:true});
 let offenesBlatt = null, aktiveSeite = "karte", offeneLupe = null;
 let reglerAktiv = false, letzterTagGezeigt = 0, anstellMenge = 10;
 let wissenTempoVorher = null;

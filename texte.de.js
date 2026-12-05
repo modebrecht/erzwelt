@@ -2846,6 +2846,8 @@ const TEXTE_DE = Object.freeze({
   "kern.tutorial-minen-zuerst": "Im Tutorial eröffnest du zuerst die Minen für <b>Kupfer, Aluminium und Zinn</b>. Das sind die drei Rohstoffe deines Ladekabels. Danach werden alle Standorte frei.",
   "kern.tutorial-mine-schon-da": "Für <b>{p1}</b> hast du bereits eine Mine. Im Tutorial genügt eine pro Material.",
   "didacticui.durchsatz-im-hafen": "Durchsatz im Hafen",
+  "didacticui.dollar-fertigwaren": "Dollarkurs: Preise deiner Produkte",
+  "didacticui.einfluss-wert": "{prozent} % · noch {tage} Tage",
 
   /* ---------- didactic-events.js ---------- */
   "didacticevents.streik-in-ohne-einigung": `Streik in {p1} ohne Einigung fortgesetzt.`,

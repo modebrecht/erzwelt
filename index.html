@@ -279,6 +279,8 @@ svg{display:block}
 /* Auf den Seiten kleben Zahnrad und Kreuz oben rechts und scrollen nicht weg */
 .seitenleiste{position:sticky;top:0;height:0;z-index:7;display:flex;justify-content:flex-end;gap:8px;pointer-events:none}
 .seitenleiste .xzu,.seitenleiste .seitenknopf{position:relative;top:0;right:0;pointer-events:auto}
+/* Beim Scrollen: Leiste mit Papier-Hintergrund über die ganze Breite, sonst decken ⚙ und ✕ Zahlen rechts ab */
+#seite.gescrollt .seitenleiste{height:54px;margin:0 -14px -54px;padding:0 14px;align-items:flex-start;background:var(--papier);box-shadow:0 -18px 0 0 var(--papier),0 10px 10px -10px #0003}
 .seitenknopf{width:42px;height:42px;border-radius:14px;background:#fff;border:3px solid var(--linie);
   color:var(--grau);display:grid;place-items:center;box-shadow:0 3px 0 #e0d3b8}
 .seitenknopf svg{width:21px;height:21px}
@@ -3530,6 +3532,8 @@ const TEXTE_DE = Object.freeze({
   "kern.tutorial-minen-zuerst": "Im Tutorial eröffnest du zuerst die Minen für <b>Kupfer, Aluminium und Zinn</b>. Das sind die drei Rohstoffe deines Ladekabels. Danach werden alle Standorte frei.",
   "kern.tutorial-mine-schon-da": "Für <b>{p1}</b> hast du bereits eine Mine. Im Tutorial genügt eine pro Material.",
   "didacticui.durchsatz-im-hafen": "Durchsatz im Hafen",
+  "didacticui.dollar-fertigwaren": "Dollarkurs: Preise deiner Produkte",
+  "didacticui.einfluss-wert": "{prozent} % · noch {tage} Tage",
 
   /* ---------- didactic-events.js ---------- */
   "didacticevents.streik-in-ohne-einigung": `Streik in {p1} ohne Einigung fortgesetzt.`,
@@ -7530,6 +7534,7 @@ function tutorialPruefen(){
    ========================================================== */
 const $ = s => document.querySelector(s);
 const blatt = $("#blatt"), blattinhalt = $("#blattinhalt"), seite = $("#seite");
+seite.addEventListener("scroll", () => seite.classList.toggle("gescrollt", seite.scrollTop > 6), {passive:true});
 let offenesBlatt = null, aktiveSeite = "karte", offeneLupe = null;
 let reglerAktiv = false, letzterTagGezeigt = 0, anstellMenge = 10;
 let wissenTempoVorher = null;
@@ -9209,7 +9214,7 @@ if (gesetzEv){
   }).join("");
   const eff = S.globalMod.filter(m => m.bis > S.tag);
 
-  return textVon("didacticui.markt-verkauf-fertige-produkte", {weitere, kopf:kopfzeile, p1:(lager), p2:((!heuteSchon&&handStueck>0)?"puls":""), p3:((heuteSchon||handStueck<=0)?"disabled":""), p4:(IK.muenze), p5:(handStueck<=0?textVon("didacticui.nichts-zu-verkaufen"):heuteSchon?textVon("didacticui.heute-schon-verkauft"):textVon("didacticui.selbst-verkaufen")+handStueck+textVon("abschlusszerti.stueck")), p6:(frei), p7:(chf(VERKAUF_LOHN)), crew:(besetzung("vcrew", null, S.verkaeufer||0, VERKAUF_PLAETZE)), p8:((S.verkaeufer||0)<=0?"disabled":""), p9:((S.verkaeufer||0)<=0?"disabled":""), p10:(S.verkaeufer||0), p11:((frei<=0||(S.verkaeufer||0)>=VERKAUF_PLAETZE)?"disabled":""), p12:((frei<=0||(S.verkaeufer||0)>=VERKAUF_PLAETZE)?"disabled":""), p13:(kraft), p14:(chf((S.verkaeufer||0)*VERKAUF_LOHN)), p15:(textVon("didacticui.fabriken-stellen-her", {n:fabrikProduktion()})), p16:(prod), p17:(roh), p18:(eff.length?textVon("didacticui.aktuelle-einfluesse", {p1:(eff.map(m=>`<div class="zeile"><span>${m.art==="dollar"?"US-Dollar / Fertigwaren":textVon("didacticui.durchsatz-im-hafen")}</span><b>${Math.round(m.wert*100)} % · ${m.bis-S.tag} T.</b></div>`).join(""))}):"")});
+  return textVon("didacticui.markt-verkauf-fertige-produkte", {weitere, kopf:kopfzeile, p1:(lager), p2:((!heuteSchon&&handStueck>0)?"puls":""), p3:((heuteSchon||handStueck<=0)?"disabled":""), p4:(IK.muenze), p5:(handStueck<=0?textVon("didacticui.nichts-zu-verkaufen"):heuteSchon?textVon("didacticui.heute-schon-verkauft"):textVon("didacticui.selbst-verkaufen")+handStueck+textVon("abschlusszerti.stueck")), p6:(frei), p7:(chf(VERKAUF_LOHN)), crew:(besetzung("vcrew", null, S.verkaeufer||0, VERKAUF_PLAETZE)), p8:((S.verkaeufer||0)<=0?"disabled":""), p9:((S.verkaeufer||0)<=0?"disabled":""), p10:(S.verkaeufer||0), p11:((frei<=0||(S.verkaeufer||0)>=VERKAUF_PLAETZE)?"disabled":""), p12:((frei<=0||(S.verkaeufer||0)>=VERKAUF_PLAETZE)?"disabled":""), p13:(kraft), p14:(chf((S.verkaeufer||0)*VERKAUF_LOHN)), p15:(textVon("didacticui.fabriken-stellen-her", {n:fabrikProduktion()})), p16:(prod), p17:(roh), p18:(eff.length?textVon("didacticui.aktuelle-einfluesse", {p1:(eff.map(m=>`<div class="zeile"><span>${textVon(m.art==="dollar"?"didacticui.dollar-fertigwaren":"didacticui.durchsatz-im-hafen")}</span><b>${textVon("didacticui.einfluss-wert", {prozent:Math.round(m.wert*100), tage:m.bis-S.tag})}</b></div>`).join(""))}):"")});
 };
 
 /* Vor jedem Zeichnen (Reihenfolge: module/karte.js) */
