@@ -118,7 +118,7 @@ function spielstandMeldung(text){
   // Begrenze auch die Baumtiefe von als Text eingebettetem HTML.
   spielstandFordern(quelle.content.querySelectorAll("* * * * * * * * *").length === 0, textVon("daten.feld.meldungsformat"));
   for (const knoten of quelle.content.childNodes) kopiere(knoten, ausgabe);
-  return ausgabe.innerHTML;
+  return ausgabe.innerHTML.replace(/&nbsp;/g, "\u00a0");   // innerHTML schreibt das geschützte Leerzeichen (CHF 700) als Entität
 }
 
 function spielstandZustand(daten, alt = false){

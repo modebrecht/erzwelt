@@ -1495,7 +1495,7 @@ function neuerZustand(){
 }
 
 /* ---------- kleine Helfer ---------- */
-const chf = n => (n<0?"−":"") + textVon("abschlusszerti.chf") + Math.abs(Math.round(n)).toLocaleString("de-CH");
+const chf = n => (n<0?"−":"") + textVon("abschlusszerti.chf").replace(/ $/, "\u00a0") + Math.abs(Math.round(n)).toLocaleString("de-CH");   // «CHF» und Betrag nicht trennen
 // Franken-Münze «Fr» (IK.muenze zeigt ein $ – passt zu Dollarkurs, nicht zu CHF)
 const FRANKEN_IKON = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#f3d36b" stroke="#a8842e" stroke-width="1.5"/><text x="12" y="15.6" text-anchor="middle" font-size="9.5" font-weight="900" fill="#6b5212" font-family="sans-serif">Fr</text></svg>`;
 // Geld als Abzeichen (wie Holz in der Siedlung): rot = kostet, grün mit «+» = bringt. Vorlesen: «CHF 60'000».
