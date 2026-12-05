@@ -10,7 +10,7 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 ## B. Texte
 - [x] Siedlung: Sinn und Fakten (5.12.2026, siehe Log)
 - [x] Siedlung: KI-Sprache, Sek-B-Niveau (5.12.2026)
-- [ ] Hauptspiel: Sinn und Fakten
+- [x] Hauptspiel: Sinn und Fakten (5.12.2026)
 - [ ] Hauptspiel: KI-Sprache, Sek-B-Niveau
 - [x] Texte aus dem Code in die Textdatei (Build-Sperre in scripts/build-standalone.mjs)
 - [x] Laufzeit-Ersetzungen aufgelöst (3.12.2026): Die kurzen Fassungen stehen direkt in den Vorlagen in texte.de.js. kurztexte.js fasst nur noch die Markt-Tabelle zusammen, sek-b-klarheit.js setzt nur noch den Engpass-Tipp im Fabrik-Blatt ein. 48 tote Schlüssel gelöscht. Dabei gefunden: 5 Ersetzungen griffen nicht mehr, weil der Ausgangstext schon geändert war.
@@ -133,4 +133,19 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - Knopf «Zurück in die Gegenwart» → «Zur Gegenwart». Knöpfe mit Kosten («Brücke bauen · 40 Holz») bleiben so, das Muster ist einheitlich.
 - Gelassen: «Industrialisierung» (Name des Zeitalters, wird im Kapitel erklärt), «nachhaltige Forstwirtschaft» (Lernziel, im Satz davor erklärt).
 - Nächster Durchgang: B Hauptspiel: Sinn und Fakten.
+
+### 2026-12-05 · B Hauptspiel: Sinn und Fakten
+- Geprüft: 12 Geschichtskapitel, 26 Minen-Orte, 5 Fabrik-Orte, 47 Tiere mit Orten, Quiz (8 Fragen), Wissensfelder, 112 längere Infotexte in kern. Quellen in SOURCES.md (Abschnitt «Prüfung 5.12.2026»).
+- Fakten korrigiert:
+  - Kongo-Kapitel und Bild: Katanga-Kupfer «ab 1906» → «ab 1911» (1906 wurde die Firma gegründet, 1911 floss das erste Kupfer).
+  - Goldküste: «1872 ... wurde britische Kolonie» → «1872 übernahm Grossbritannien Elmina. Ab 1874 war die Goldküste eine britische Kolonie.»
+  - Gold-Kapitel: Zeitangabe «ab 600 v. Chr.» → «ab 630 v. Chr.» (passt zu «7. Jahrhundert» im Text).
+- Widersprüche zwischen Texten behoben:
+  - China fördert Seltene Erden: «rund 60 %» (2 Texte) gegen «rund 70 %» (Ort Bayan Obo). Jetzt überall 70 % (USGS).
+  - China Silizium: «etwa 70 %» gegen «fast 80 %». Jetzt überall fast 80 %.
+  - Spruce Pine: «fast ausschliesslich» gegen «ein grosser Teil». Jetzt «zum grössten Teil».
+- Spielzahl korrigiert: «Zufriedene fördern bis zu 60 % mehr» stimmte nicht mit dem Code (Faktor 0,55 bis 1,15). Jetzt: «etwa doppelt so viel wie sehr unzufriedene».
+- Gegen den Code geprüft und stimmen: Lohn Kongo 130, Ladekabel-Rezept, Ausbeute Kupfer 35 % / Gold 8 % / Silizium 70 %, Lager drückt Preis bis 35 %, Streik unter 32 %, Ruf 20 kostet rund ein Drittel Nachfrage (gegenüber Start 70), Ausbau verdoppelt jede 10. Stufe, Spieltag 3 s, Ereignisse (18 Tage, 30 Tage 55 %, 80 Tage ×3, 28 Tage 65 %, 45 Tage −40 %, Busse 180'000), Saison Konsole/TV ×1,8.
+- Gelassen: Weltanteile Kobalt (73 %), Tantal (52 %), Nickel (67 %), Bauxit (34 %), Silber Mexiko (23 %, «rund ein Fünftel»), Ghana grösster Goldförderer Afrikas, Escondida, Mountain Pass, Bisie 2025, alle Tiere passen zu ihren Orten.
+- Nächster Durchgang: B Hauptspiel: KI-Sprache, Sek-B-Niveau.
 

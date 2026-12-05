@@ -139,3 +139,13 @@ Bei Unterrichtsfragen zu aktuellen Produktionsanteilen oder Marktanteilen sollte
 - Zielhäfen der Schiffsroute: Lobito (Angola, Bahnlinie zum Kupfergürtel Katanga), Santos (Brasilien), New York, Singapur (über Suez), Fremantle.
 - Einbaum (Bootssteg im Dorf): Einbaum aus dem Bodensee, über 4000 Jahre alt (24.–23. Jh. v. Chr.), belegt den See als Wasserstrasse oder Fischereigewässer (Land Baden-Württemberg, Pressemitteilung «Bergung eines über 4000 Jahre alten Einbaums im Bodensee»; Nachrichtenblatt der Landesdenkmalpflege BW). Abgerufen 30.11.2026.
 - Uluburun (Kapitel Bronze, Verbesserung «Händler mit Boot»): Schiff aus dem späten 14. Jh. v. Chr., gefunden 1982 vor Uluburun bei Kaş (Türkei); Ladung rund 10 t Kupfer (Barren, laut Blei-Isotopen aus Zypern) und rund 1 t Zinn, zusammen etwa 11 t Bronze (C. Pulak 2008, «The Uluburun Shipwreck and Late Bronze Age Trade»; World History Encyclopedia «Uluburun Shipwreck»; Biblical Archaeology Society Library). Abgerufen 30.11.2026.
+
+## Prüfung 5.12.2026 (Didaktik B, Hauptspiel)
+- Kobalt: USGS Mineral Commodity Summaries 2026, Kongo 73 % der Weltförderung 2025.
+- Tantal: USGS MCS 2026, Kongo 1300 von rund 2500 t (2025), also rund die Hälfte.
+- Nickel: USGS MCS 2026, Indonesien 2,6 von 3,9 Mio. t (2025), rund zwei Drittel.
+- Bauxit: USGS Länderprofil Guinea, 33 % der Weltförderung 2024; MCS 2026 rund 150 von 440 Mio. t (2025).
+- Silber: USGS Länderprofil Mexiko, 22,8 % der Weltförderung 2024.
+- Gold Ghana: Ghana Chamber of Mines 2025, grösster Goldförderer Afrikas 2024.
+- Katanga: Union Minière du Haut-Katanga gegründet 1906, erstes Kupfer 1911 (Universität Lüttich, Glossar «Union Minière of Haut-Katanga»).
+- Goldküste: britische Kolonie ab 1874 (Elmina 1872 von den Niederlanden übernommen).
