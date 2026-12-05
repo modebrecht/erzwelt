@@ -229,3 +229,8 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - Garn verkaufen sowie Nahrung, Holz und Kohle kaufen bleiben beim Kontor automatisch.
 - Tests: neuer tests/e2e/haendler.mjs; Kontor-Test in siedlung-modi.mjs auf Planwagen und Zug umgestellt.
 
+
+### 2026-12-05 · Händler gut sichtbar
+- Wartet ein Händler, zeigt in jedem Schritt ein gelber Pfeil mit Rand auf den Handelsplatz (2D und 3D), zusätzlich zu den Pfeilen der Aufgabe. Bisher nur bei «Bronze sammeln» oder wenig Baumwolle.
+- Der Pfeil sitzt beim Händler über Sprechblase und Wolken, sonst wäre er verdeckt. Ist der Händler weg, verschwindet der Pfeil.
+- Test haendler.mjs prüft Pfeil da/weg.

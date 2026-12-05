@@ -31,6 +31,7 @@ try {
   assert.ok(h.preis >= h.min && h.n === 3, 'Angebot: ' + JSON.stringify(h));
   await page.waitForTimeout(300);
   assert.equal(await page.locator('.sd-haendler-marke.da').count(), 1, 'Marke mit Sprechblase auf der Karte');
+  assert.ok(await page.evaluate(i => __erzweltSiedlung.zeiger().felder.includes(i), stand), 'Pfeil zeigt auf den wartenden Händler');
   // Er wartet, auch wenn man ihn nicht antippt
   assert.ok(await page.evaluate(() => { for (let k = 0; k < 60; k++) __erzweltSiedlung.schritt(1); return S.siedlung.haendler.da; }), 'wartet, bis man tippt');
   if (bilder) await page.screenshot({path:`${bilder}/haendler-karte.png`});
@@ -49,6 +50,7 @@ try {
   const weg = await page.evaluate(() => { const A = __erzweltSiedlung, h = S.siedlung.haendler;
     for (let k = 0; k < 2; k++){ h.gebot = 1; A.tun('haendler-bieten'); } return {da:h.da, zinn:S.siedlung.zinn}; });
   assert.deepEqual(weg, {da:false, zinn:0});
+  assert.ok(!(await page.evaluate(i => __erzweltSiedlung.zeiger().felder.includes(i), stand)), 'kein Pfeil mehr, wenn er weg ist');
   // Nächster Händler: Gegenangebot über seinem Mindestpreis → Handel zum gebotenen Preis
   h = await lauf();
   const gegen = await page.evaluate(() => { const z = S.siedlung, h = z.haendler, n = z.nahrung; h.gebot = Math.min(h.preis - 1, h.min); if (h.gebot < h.min) h.gebot = h.min;

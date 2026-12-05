@@ -2965,7 +2965,7 @@
     zeigerMat.gelb.opacity = .55 + .45 * puls;
     zeigerObj.forEach((g, k) => { const i = zf[k]; g.visible = i !== undefined; if (!g.visible) return;
       const p = pos(i); g.position.set(p.x, hoehe[i] || .34, p.z);
-      g.userData.pfeil.position.y = .55 + (ruhig() ? 0 : Math.abs(Math.sin(t * 5.7)) * .25); });
+      g.userData.pfeil.position.y = (s.haendler?.da && i === s.haendler.stand ? 1.2 : .55) + (ruhig()   /* beim Händler über der Sprechblase */ ? 0 : Math.abs(Math.sin(t * 5.7)) * .25); });
     // Fäll-Fortschritt: Ring mit Beil über dem Feld, Späne fliegen, solange gearbeitet wird
     const arbeit = Object.keys(s.arbeit).map(Number).concat(s.liste).filter((i, k, a) => a.indexOf(i) === k && s.sicht.has(i));
     if (fest) arbeit.length = 0;

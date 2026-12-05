@@ -603,11 +603,15 @@
     }
     return -1;
   }
+  // Wartet ein Händler, zeigt immer ein Pfeil auf seinen Stand (zusätzlich zu den Pfeilen der Aufgabe, als letzter)
   function zeiger(){
+    const r = zeigerAufgabe(), z = Z(), st = z?.haendler?.da && !besuch && !heute ? haendlerStand() : -1;
+    return st >= 0 ? {...r, felder:[...r.felder.filter(f => f !== st), st]} : r;
+  }
+  function zeigerAufgabe(){
     const leer = {felder:[], bau:[]};
     if (besuch || heute) return leer;
     const z = Z(), [id] = schritte()[aktuellerSchritt()] || [], err = erreicht(), alle = [...Array(N).keys()];
-    if (z.haendler?.da && (id === "bronze" || (z.epoche >= 4 && (z.baumwolle || 0) < 10))){ const st = haendlerStand(); if (st >= 0) return {felder:[st], bau:[]}; }   // Händler wartet
     const nahe = (f, n, d = i => abstand(i, START)) => alle.filter(f).sort((a, b) => d(a) - d(b) || a - b).slice(0, n);
     const wald = () => z.liste.length ? [] : nahe(i => faellbar(i, err), 2);
     if (id === "baum") return {felder:wald(), bau:[]};
@@ -1149,9 +1153,9 @@
     }
     // Zeiger der Anleitung: blinkender Rand und hüpfender Pfeil über den passenden Feldern
     for (const i of zeiger().felder){   // Wildtiere ohne Pfeil: sie bleiben dafür länger (wildDa)
-      const [x, y] = mitte(i);
+      const [x, y] = mitte(i), hoch = z.haendler?.da && i === haendlerStand() ? -44 : 0;   // beim Händler über Sprechblase und Wolken
       zeigerHtml += `<g class="sd-zeiger" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" pointer-events="none"><polygon class="sd-zeiger-rand" points="${HEX}" fill="none" stroke="#ffd23f" stroke-width="4"/>
-        <g class="sd-zeiger-pfeil"><path d="M-5 -36 h10 v9 h6 l-11 12 l-11 -12 h6z" fill="#ffd23f" stroke="#3a2a00" stroke-width="1.6" stroke-linejoin="round"/></g></g>`;
+        <g class="sd-zeiger-pfeil"><path transform="translate(0 ${hoch})" d="M-5 -36 h10 v9 h6 l-11 12 l-11 -12 h6z" fill="#ffd23f" stroke="#3a2a00" stroke-width="1.6" stroke-linejoin="round"/></g></g>`;
     }
     html += `<g class="sd-nebelwand" filter="url(#sd-weich)">${nebel}</g><g class="sd-wolken" pointer-events="none">${wolken}</g>${oben}`;
     const svg = ebene.querySelector(".sd-brett > svg.sd-feldkarte");
