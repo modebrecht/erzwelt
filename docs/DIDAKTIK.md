@@ -27,6 +27,14 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 ## E. Aktionen
 | Aktion | Lernziel | Feedback | rückgängig/Bestätigung | Fehlbedienung | ausnutzbar | ok? |
 |---|---|---|---|---|---|---|
+| Dorf: Bäume fällen (faellen) | Holz ist Rohstoff Nummer 1, Wald ist begrenzt | Feld markiert, Leute laufen hin, +Holz | ja (nochmals tippen) | gering | nein (Wald wächst nur nach, Wege bleiben frei) | ok |
+| Dorf: Bauen (bauen, platz, mine, bruecke) | Jedes Gebäude braucht Rohstoffe und Platz | Bau-Animation, Zähler | Abreissen gibt die Hälfte zurück | gering | nein | ok |
+| Dorf: Abreissen (abbauen) | Fehlplanung korrigieren | Meldung mit Holz | zwei Tipps (Frage) | gering | nein (50 % zurück) | ok |
+| Dorf: Verbessern (upg) | Werkzeuge und Technik erhöhen den Ertrag | Meldung, Zähler | nein, Kosten sichtbar | gering | nein | ok |
+| Dorf: Tauschen mit Nachbardorf (tauschen, barren-tauschen) | Handel gleicht Mangel aus | Meldung | nein | gering | nein (nur Einweg, 30 s Wartezeit) | ok |
+| Dorf: Kundschafter, Nüsse, Reuse leeren, Garn verkaufen | Erkunden, Sammeln, Verkaufen | Meldung, Zahl am Feld | nein | gering | nein (Nahrungskosten, Wartezeit, Vorrat) | ok |
+| Dorf: Werkzeug herstellen (axt, bronzeaxt, eisenaxt) | Werkzeuge der Zeitalter | Meldung «n× so schnell» | nein | gering | nein | ok |
+| Dorf: Fragen und Zeitsprung | Wissen prüfen vor dem nächsten Zeitalter | richtig/falsch mit Erklärung | Wiederholen möglich | gering | nein | ok |
 | Firma: Rohstoffquelle eröffnen (mine-auf) | Rohstoffe liegen ungleich verteilt, Erschliessung kostet | Meldung, Funken, Pin wird Gebäude | nein, Kosten gross auf dem Knopf | gering (Knopf unten, Betrag sichtbar) | nein | ok |
 | Firma: Personal Mine/Raffinerie/Fabrik/Verkauf (crew, rcrew, fcrew, vcrew) | Ohne Personal keine Arbeit, Lohn je Land | Zahl, Regler, Monatslohn-Kachel | ja (Regler zurück) | gering | Lohn-Stichtag am Monatsende (offen, siehe Log 5.12.) | offen |
 | Firma: Lohnstufe (lohn) | Lohn wirkt auf Zufriedenheit und Streik | Meldung beim Erhöhen, Zufriedenheit | ja | gering | behoben 5.12.: Hin- und Herschalten gab Gratis-Zufriedenheit | ok |
