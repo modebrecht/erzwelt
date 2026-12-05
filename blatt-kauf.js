@@ -87,6 +87,9 @@
     }
     #blattinhalt .kaufpause{margin:6px 0 4px;padding:7px 12px;border-radius:12px;background:#eef4fb;color:#24506f;font-size:var(--f0);font-weight:700;line-height:1.3}
     #blattinhalt.kaufblatt .szene svg.buehne{height:clamp(84px,15vh,118px)}
+    /* Niedrige Bildschirme (Schul-PC 720p, Laptop quer): Szene auch in gekauften Orten flach, damit Belegschaft und Regler ohne Scrollen sichtbar sind */
+    @media (max-height:760px){#blattinhalt:not(.kaufblatt) .szene{height:clamp(84px,15vh,118px)}
+      #blattinhalt:not(.kaufblatt) .szene svg.buehne{position:absolute;left:0;top:50%;transform:translateY(-66%)}}   /* volle Breite, Ausschnitt um die Arbeiter */
     #blattinhalt .kaufleiste{position:sticky;bottom:-14px;z-index:5;margin:12px -16px -14px;padding:8px 16px 14px;
       background:var(--papier);box-shadow:0 -12px 14px -10px rgba(0,0,0,.22)}
     #blattinhalt .kaufleiste .cta{margin-top:0}

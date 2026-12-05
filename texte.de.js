@@ -1784,12 +1784,12 @@ const TEXTE_DE = Object.freeze({
       <div class="wert"><span class="wi">{p1}</span><span class="wt"><small>Verarbeitet</small><b>{p2}</b><small class="einheit">Rohstoff pro Tag</small></span></div>
       <div class="wert"><span class="wi">{p3}</span><span class="wt"><small>Rohstoff im Lager</small><b>{p4}</b></span></div>
     </div>
-    {p5}
     <div class="karte">
       <h3>Belegschaft</h3>
       <div class="ort">{p6} Personen frei im Team</div>
       {crew}
     </div>
+    {p5}
     {p18}
     <div class="notiz">Aus 1 Einheit Rohstoff wird je nach Material unterschiedlich viel nutzbares Material. Der Rest ist Abraum: Gestein und Abfall.</div>
     <div class="notiz blau">{p19}</div>`,
