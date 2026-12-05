@@ -107,3 +107,9 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
   - Hinweis «Wachsen mit einem neuen Produkt» stand hinter «Verbesserung möglich» und erschien darum nie → auf Mittel/Schwer zuerst. Er kommt erst, wenn der letzte Monat im Plus war und die Kasse ≥ 400k hat (sonst Bau an Tag 15 und Schulden).
   - «Nimm Leute weg» (Kasse im Minus) nahm immer die grösste Quelle, Leute pendelten zwischen Katanga und Bangka → zuerst Quellen mit vollem Materiallager.
   - Mit E-Bike-Motor ab Tag 82: Etappengewinn 3,74 Mio, Ziel erreicht. Einfach zum Vergleich: +2,5 Mio laufend nur mit Ladekabel.
+
+### 2026-12-05 – Kontrollrunde Schwer (Dorf + Firma mit Expedition)
+- Dorf Ep2: Sackgasse, wenn der erreichbare Wald abgeholzt ist und der Rest hinter dem Bach liegt (Brücke 40 Holz). Jetzt: Notfall-Nachwachsen (mind. 3 Felder nahe am Dorf, wenn weniger als 3 erreichbar), Holzfäller pflanzt auch im Umkreis 2, Holz-Blase erklärt «kein Wald in Reichweite», Jäger wird ohne Wald nicht mehr vorgeschlagen. Gepflanzte Bäume schneiden weder Gebäude noch Erz vom Dorf ab.
+- Ofen ruht in allen Zeitaltern ab {bronzeSpaet} Bronze (vorher nur Ep2); Info-Text ergänzt.
+- Firma: Hinweis «zweites Produkt» kommt nicht mehr, solange ein Engpass offen ist.
+- Offen (Balance, Entscheid User): Schwer-Firma verfehlt das Etappenziel deutlich (379k statt 3 Mio). Kupfer ist Engpass für beide Produkte, Kabel zu 105 macht Verlust.

@@ -1640,7 +1640,8 @@
   let wunschBau = [], blaseArt = "", blaseUhr = 0;
   const gesehen = new Set();
   const lagerVoll = () => Z().holz >= holzPlatz() - .5;
-  const nahrungBau = () => ["feld", "jaeger", "stall", "steg"].filter(g => bauListe().includes(g));
+  // Ohne Wald in Reichweite findet ein Jäger kaum Wild: dann nicht vorschlagen (Kontrolllauf Schwer: 4 Jäger brachten 8/min)
+  const nahrungBau = () => ["feld", "jaeger", "stall", "steg"].filter(g => bauListe().includes(g) && (g !== "jaeger" || waldInReichweite()));
   const bauKnopf = (liste, text) => { liste = liste.filter(g => bauListe().includes(g)); if (!liste.length) return null;
     return {tun:"bau-zeigen", wert:liste.join(","), bild:hausBild(liste[0]),
       text:liste.length === 1 ? t("geb." + hausBild(liste[0])) + " " + preis({holz:WERTE.kosten[liste[0]]}) : t("eng.oder", {a:t("geb." + liste[0]), b:t("geb." + liste[1])})}; };
@@ -1697,6 +1698,7 @@
   }
   /* Ertrag und Verbrauch pro Minute für Wasser und Nahrung: Die Blase zeigt beides, damit man sieht, wie viel fehlt
      (Durchspielen 4.12.2026: Lernende bauten blind Felder, weil nur «Keine Nahrung» dastand). */
+  const waldInReichweite = () => { const err = erreicht(); return [...Array(N).keys()].some(i => "wd".includes(typ(i)) && (err.has(i) || nachbarn(i).some(j => err.has(j)))); };
   function holzRaten(){
     const z = Z(), p = personal();
     holzRein = holzRein.filter(([t]) => t > spielUhr - 60);
@@ -1705,7 +1707,7 @@
     let minus = feuerProS() + anzahl("raeucher") * WERTE.raeucherHolz;
     for (const i of p.besetzt){
       if (geb(i) === "koehler" && (z.kohle || 0) < WERTE.kohleMax && z.holz > WERTE.koehlerReserve) minus += ertrag(i).n * WERTE.koehlerHolz;
-      if (geb(i) === "ofen" && (z.erz || 0) > 0 && !(z.epoche >= 3 && z.bronze >= WERTE.bronzeSpaet)) minus += ertrag(i).n * WERTE.ofenHolz;
+      if (geb(i) === "ofen" && (z.erz || 0) > 0 && !(z.bronze >= WERTE.bronzeSpaet)) minus += ertrag(i).n * WERTE.ofenHolz;
     }
     return {plus:Math.round(plus), minus:Math.round(minus * 60)};
   }
@@ -1726,7 +1728,7 @@
   function ratenZeile(art){
     const r = raten(art);
     const zeile = `${t("eng.raten-plus")} ${gewinn({[art]:r.plus}, "/min")} ${t("eng.raten-minus")} ${verbrauch({[art]:r.minus})}`;
-    const holzFehlt = art === "holz" && r.minus > r.plus ? " " + t("eng.raten-holz") : "";
+    const holzFehlt = art === "holz" && r.minus > r.plus ? " " + t(waldInReichweite() ? "eng.raten-holz" : "eng.raten-holz-kein-wald") : "";
     return `<p class="sd-raten">${zeile}${r.n ? " " + t(r.n === 1 ? "eng.raten-fehlt-1" : "eng.raten-fehlt", {n:r.n, geb:t("geb." + r.geb + (r.n === 1 ? "" : "-mehrzahl"))}) : ""}${holzFehlt}</p>`;
   }
   function blaseZeigen(k, x){
@@ -2017,7 +2019,14 @@
   const holzfaellerZiel = i => [...Array(N).keys()].filter(j => "wd".includes(typ(j)) && !Z().liste.includes(j) && abstand(i, j) <= 2)
     .sort((a, b) => abstand(i, a) - abstand(i, b) || (Z().arbeit[b] || 0) - (Z().arbeit[a] || 0) || a - b)[0];
   // Wo er pflanzen kann: leere Lichtung direkt daneben, nicht auf einem Feld, auf das die Aufgabe gerade zeigt
-  const pflanzOrt = i => nachbarn(i).filter(j => typ(j) === "l" && !geb(j) && !Z().liste.includes(j) && !zeiger().felder.includes(j)).sort((a, b) => a - b)[0];
+  // Holzfäller pflanzt neben sich; ist dort alles bebaut, auch ein Feld weiter (Kontrolllauf Schwer: mitten im Dorf
+  // pflanzte er nie, «Kein Wald» blieb stehen)
+  const pflanzOrt = i => {
+    const frei = j => typ(j) === "l" && !geb(j) && !Z().liste.includes(j) && !zeiger().felder.includes(j);
+    const nah = nachbarn(i).filter(frei).sort((a, b) => a - b);
+    if (nah.length) return nah[0];
+    return [...new Set(nachbarn(i).flatMap(j => nachbarn(j)))].filter(j => j !== i && frei(j)).sort((a, b) => a - b)[0];
+  };
   function nachwachsen(){
     const z = Z();
     // zuerst Lichtungen neben Wald; ist kaum Wald mehr da, bringen Wind und Vögel Samen auch auf freie Lichtungen
@@ -2026,10 +2035,15 @@
     const weit = (a, b) => abstand(b, START) - abstand(a, START);
     const mitWald = [...Array(N).keys()].filter(i => leer(i) && nachbarn(i).some(j => "wd".includes(typ(j)))).sort(weit);
     const doppelt = waldDoppelt; waldDoppelt = false;
-    const soviel = (stufe().wald + (hat("niederwald") ? WERTE.niederwaldPlus : 0)) * (doppelt ? 2 : 1);
+    // Notfall: Ist kein Wald mehr in Reichweite (alles gefällt, der Rest jenseits vom Bach), wachsen mindestens 3 Felder
+    // nahe beim Dorf nach (Kontrolllauf Schwer, 5.12.2026: Holz 0, Brücke 40 Holz, nur 1 Feld pro Frühling, Sackgasse)
+    const err = erreicht(), waldNah = [...Array(N).keys()].filter(i => "wd".includes(typ(i)) && (err.has(i) || nachbarn(i).some(j => err.has(j)))).length;
+    const not = waldNah < 3;
+    const soviel = Math.max(not ? 3 : 0, (stufe().wald + (hat("niederwald") ? WERTE.niederwaldPlus : 0)) * (doppelt ? 2 : 1));
     if (doppelt) waldDoppeltGewesen = true;
-    const samen = mitWald.length >= soviel ? [] : [...Array(N).keys()].filter(i => leer(i) && !mitWald.includes(i) && !nachbarn(i).some(j => geb(j))).sort(weit);
-    const orte = [...mitWald, ...samen].slice(0, soviel + 4);
+    const nahZuerst = (a, b) => abstand(a, START) - abstand(b, START);
+    const samen = mitWald.length >= soviel && !not ? [] : [...Array(N).keys()].filter(i => leer(i) && !mitWald.includes(i) && !nachbarn(i).some(j => geb(j)) && (!not || err.has(i) || nachbarn(i).some(j => err.has(j)))).sort(not ? nahZuerst : weit);
+    const orte = (not ? [...samen, ...mitWald] : [...mitWald, ...samen]).slice(0, soviel + 4);
     let n = 0;
     for (const i of orte){
       if (n >= soviel) break;
@@ -2163,12 +2177,16 @@
           if (z.arbeit[ziel] >= WERTE.arbeit[typ(ziel)]) gefaellt(ziel);
         } else {
           pflanzUhr[i] = (pflanzUhr[i] || 0) + tempoArbeit * dt;
-          if (pflanzUhr[i] >= WERTE.pflanzS){ const ort = pflanzOrt(i); if (ort !== undefined){ pflanzUhr[i] = 0; setzeTyp(ort, "w"); } }
+          if (pflanzUhr[i] >= WERTE.pflanzS){ const ort = pflanzOrt(i); if (ort !== undefined){ pflanzUhr[i] = 0;
+            // nicht pflanzen, wenn der Baum ein Gebäude oder das Erz vom Dorf abschneidet (wie beim Nachwachsen)
+            const vorher = erreicht(), erzVorher = erzErreicht(vorher); setzeTyp(ort, "w"); const nachher = erreicht();
+            if (Object.keys(z.geb).some(k => vorher.has(+k) && !nachher.has(+k)) || (erzVorher && !erzErreicht(nachher))) setzeTyp(ort, "l"); } }
         }
       }
       if (g === "mine") z.erz = Math.min(WERTE.max, z.erz + ertrag(i).n * dt);
-      // Ab der Eisenzeit ruht der Bronze-Ofen, wenn genug Bronze da ist (Durchspielen 2: Bronze 45 → 225, das Holz war weg)
-      if (g === "ofen" && !(z.epoche >= 3 && z.bronze >= WERTE.bronzeSpaet)){
+      // Der Bronze-Ofen ruht, wenn genug Bronze da ist (Durchspielen 2: Bronze 45 → 225, das Holz war weg;
+      // Kontrolllauf Schwer: schon in der Bronzezeit 115 Bronze, Holz 0 im Winter)
+      if (g === "ofen" && !(z.bronze >= WERTE.bronzeSpaet)){
         const menge = Math.min(ertrag(i).n * dt, z.erz, z.holz / WERTE.ofenHolz);
         if (menge > 0){ z.erz -= menge; z.holz -= menge * WERTE.ofenHolz; z.kupfer = Math.min(WERTE.max, z.kupfer + menge); }
         if (z.kupfer >= 9 && z.zinn >= 1){

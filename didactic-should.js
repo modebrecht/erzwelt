@@ -73,9 +73,9 @@ function wissenPraxis(segId,stufe){}   // Platzhalter: Fassung in knowledge-ques
 function neuesProduktHinweis(){
   const laufen=S.fabriken.filter(f=>f.restbau===0&&f.arbeiter>0);
   if(!laufen.length||S.fabriken.some(f=>f.restbau>0)||!laufen.every(f=>fabrikProduktion(f.produkt)>=nachfrage(f.produkt)*0.85))return null;
-  // Erst wachsen, wenn das Geschäft trägt: letzter Monat im Plus und Geld für Fabrik und Rohstoffquelle da
-  const letzter=(S.monatsVerlauf||[]).at(-1);
-  if(!letzter||letzter.wert<=0||S.kasse<400000)return null;
+  // Erst wachsen, wenn die Kette steht: kein Engpass, gut zwei Monate gelaufen, Geld für Fabrik und Rohstoffquelle da.
+  // Nicht «Monat im Plus» verlangen: auf Schwer macht das Ladekabel allein jeden Monat Verlust (Kontrolllauf Schwer)
+  if(S.tag<60||S.kasse<400000||window.__erzweltEngpass?.engpass?.())return null;
   const p=laufen[0].produkt;
   return[textVon("didacticshould.zweites-produkt"),textVon("didacticshould.zweites-produkt-text",{produkt:PRODUKT[p].name,n:Math.round(nachfrage(p))})];
 }
