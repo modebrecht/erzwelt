@@ -234,3 +234,4 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - Wartet ein Händler, zeigt in jedem Schritt ein gelber Pfeil mit Rand auf den Handelsplatz (2D und 3D), zusätzlich zu den Pfeilen der Aufgabe. Bisher nur bei «Bronze sammeln» oder wenig Baumwolle.
 - Der Pfeil sitzt beim Händler über Sprechblase und Wolken, sonst wäre er verdeckt. Ist der Händler weg, verschwindet der Pfeil.
 - Test haendler.mjs prüft Pfeil da/weg.
+- Ankunft: Die ersten 6 Sekunden nach der Ankunft ist der Pfeil grösser, hüpft schneller und der Rand blinkt rascher (2D und 3D). Danach normaler Pfeil, bis man mit ihm handelt.

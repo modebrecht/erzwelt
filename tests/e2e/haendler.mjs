@@ -32,6 +32,8 @@ try {
   await page.waitForTimeout(300);
   assert.equal(await page.locator('.sd-haendler-marke.da').count(), 1, 'Marke mit Sprechblase auf der Karte');
   assert.ok(await page.evaluate(i => __erzweltSiedlung.zeiger().felder.includes(i), stand), 'Pfeil zeigt auf den wartenden Händler');
+  assert.equal(await page.locator('.sd-zeiger.neu').count(), 1, 'gerade angekommen: Pfeil hüpft stärker');
+  await page.waitForFunction(() => !document.querySelector('.sd-zeiger.neu'), null, {timeout:9000});   // nach ein paar Sekunden wieder normal
   // Er wartet, auch wenn man ihn nicht antippt
   assert.ok(await page.evaluate(() => { for (let k = 0; k < 60; k++) __erzweltSiedlung.schritt(1); return S.siedlung.haendler.da; }), 'wartet, bis man tippt');
   if (bilder) await page.screenshot({path:`${bilder}/haendler-karte.png`});

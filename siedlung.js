@@ -1013,6 +1013,8 @@
   /* ---------- Darstellung ---------- */
   let ebene = null, auswahl = -1, gezeichnet = "", meldungUhr = 0, abbauFrage = -1;
   let wild = null, wildUhr = 0;
+  let haendlerNeuBis = 0;   // gerade angekommen: Pfeil hüpft ein paar Sekunden stärker (nur Anzeige, nicht gespeichert)
+  const haendlerNeu = () => !!Z()?.haendler?.da && performance.now() < haendlerNeuBis;
   let besuch = false, besuchTempo = 1;   // Dorf besuchen (nach dem Zeitsprung): nur anschauen, nichts läuft       // {i, art, rest} – Wildtier für ein paar Sekunden im Wald (nicht gespeichert)
   function ebeneBauen(){
     if (ebene) return ebene;
@@ -1098,7 +1100,7 @@
     const z = Z(), err = erreicht(), sicht = heute ? new Set(Array.from({length:N}, (_, k) => k)) : sichtbar(err);
     const schluessel = (heute ? "heute|" : "") + z.typ + JSON.stringify(z.geb) + z.liste.join(",") + "|" + auswahl + "|" + z.epoche + "|" + (wild ? wild.i + wild.art : "")
       + "|" + [...sicht].length + "|" + (z.kunde ? z.kunde.ziel : "") + "|" + JSON.stringify(z.nuss || {}) + "|" + zeiger().felder.join(",") + "|" + Object.keys(z.geb).map(k => fischtAmWasser(+k) ? reuseStand(+k) : "").join("")
-      + "|" + (z.haendler ? [z.haendler.da, z.haendler.weg > 0, z.haendler.geduld, z.haendler.art].join(",") : "");
+      + "|" + (z.haendler ? [z.haendler.da, z.haendler.weg > 0, z.haendler.geduld, z.haendler.art, haendlerNeu()].join(",") : "");
     if (schluessel === gezeichnet) return;
     gezeichnet = schluessel;
     // Kamera folgt dem Erkundeten: sichtbare Felder plus ein Nebelring, mindestens 5 Felder breit
@@ -1153,8 +1155,8 @@
     }
     // Zeiger der Anleitung: blinkender Rand und hüpfender Pfeil über den passenden Feldern
     for (const i of zeiger().felder){   // Wildtiere ohne Pfeil: sie bleiben dafür länger (wildDa)
-      const [x, y] = mitte(i), hoch = z.haendler?.da && i === haendlerStand() ? -44 : 0;   // beim Händler über Sprechblase und Wolken
-      zeigerHtml += `<g class="sd-zeiger" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" pointer-events="none"><polygon class="sd-zeiger-rand" points="${HEX}" fill="none" stroke="#ffd23f" stroke-width="4"/>
+      const [x, y] = mitte(i), amHaendler = z.haendler?.da && i === haendlerStand(), hoch = amHaendler ? -44 : 0;   // beim Händler über Sprechblase und Wolken
+      zeigerHtml += `<g class="sd-zeiger${amHaendler && haendlerNeu() ? " neu" : ""}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" pointer-events="none"><polygon class="sd-zeiger-rand" points="${HEX}" fill="none" stroke="#ffd23f" stroke-width="4"/>
         <g class="sd-zeiger-pfeil"><path transform="translate(0 ${hoch})" d="M-5 -36 h10 v9 h6 l-11 12 l-11 -12 h6z" fill="#ffd23f" stroke="#3a2a00" stroke-width="1.6" stroke-linejoin="round"/></g></g>`;
     }
     html += `<g class="sd-nebelwand" filter="url(#sd-weich)">${nebel}</g><g class="sd-wolken" pointer-events="none">${wolken}</g>${oben}`;
@@ -2053,7 +2055,7 @@
     if (h.weg > 0){
       h.weg -= dt;
       if (h.weg <= 0){
-        h.weg = 0; Object.assign(h, haendlerAngebot(), {da:true});
+        h.weg = 0; Object.assign(h, haendlerAngebot(), {da:true}); haendlerNeuBis = performance.now() + 6000;
         if (!h.erst){ h.erst = true; melden(t(z.epoche >= 4 ? "haendler.erst-4" : "haendler.erst"), "gut"); } else stillMelden(t("haendler.da", {titel:t("haendler.art." + haendlerArt())}), "");
         window.__erzweltErfolgFeier?.verkaufTon?.();
         gezeichnet = ""; panelStand = ""; aufgabeStand = "";
@@ -3152,6 +3154,9 @@
     @keyframes sd-zeig-rand{0%,100%{opacity:.35}50%{opacity:1}}
     .sd-zeiger-pfeil{animation:sd-zeig-hops .55s ease-in-out infinite alternate;animation-play-state:var(--bewegung,running)}
     @keyframes sd-zeig-hops{from{transform:translateY(-5px)}to{transform:translateY(0)}}
+    .sd-zeiger.neu .sd-zeiger-pfeil{animation:sd-zeig-hops-neu .32s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+    @keyframes sd-zeig-hops-neu{from{transform:translateY(-14px) scale(1.3)}to{transform:translateY(0) scale(1.1)}}
+    .sd-zeiger.neu .sd-zeiger-rand{animation-duration:.4s;stroke-width:6}
     .sd-bau{display:grid;justify-items:center;gap:1px;padding:6px 2px;border-radius:12px;border:2px solid #e3d7bf;background:#fff;color:#192f36;font:inherit;min-height:84px}
     .sd-bau svg{width:36px;height:36px}
     .sd-bau b{font-size:calc(12.5px*var(--fs,1)*var(--sk,1));line-height:1.1}
@@ -3536,7 +3541,7 @@
       sammelbar:i => sammelbar(i, err) && nussBereit(i), kann:i => faellbar(i, err) || baubar(i, err) || minebar(i, err), zeiger:zeiger().felder, nachbar:z.nachbarGefunden && z.epoche < 4 ? z.nachbar : -1, reuse:i => fischtAmWasser(i) ? reuseStand(i) / WERTE.reuseMax : -1, bohnerz:z.bohnerz || [], upg:z.upg || {}, jahr:jahrLaeuft() ? imJahr() / WERTE.sommerS : -1,
       ...(() => { const p = personal(); return {besetzt:[...p.besetzt], frei:p.frei}; })(),
       haendler:(() => { const h = z.haendler, st = h && (h.da || h.weg > 0) ? haendlerStand() : -1;   // Händler im 3D-Dorf
-        return st >= 0 ? {art:h.art || haendlerArt(), da:!!h.da, stand:st, geduld:h.geduld ?? 3} : null; })()};
+        return st >= 0 ? {art:h.art || haendlerArt(), da:!!h.da, stand:st, geduld:h.geduld ?? 3, neu:haendlerNeu()} : null; })()};
   }
   window.__erzweltSiedlung = {version:VERSION, pflanzUhr:() => ({...pflanzUhr}), holzfaellerZiel:i => holzfaellerZiel(i), pflanzOrt:i => pflanzOrt(i), werte:WERTE, nachbarOrt, holzNot:() => ({imWald:holzImWald(), bedarf:holzBedarf(), doppelt:waldDoppelt}), holzPruefen, tonErlaubt:() => !!ebene && !ebene.hidden && !besuch && !pausiert(), meldeLog:() => meldeLog.join(" | "), zustand3d, zeiger:() => zeiger(), bauListe:() => bauListe(), bild:i => bild(i), pfahlbau:i => istPfahlbau(i), START, SP, ZE, pruefen, starten, neu, neueKarte, erreicht:() => erreicht(), personal:() => personal(),
     name:() => (S && S.siedlung && S.siedlung.name) || "", vorratSchutz:() => vorratSchutz(), sicht:() => [...sichtbar(erreicht())], nachbarn, abstand, laeuft:() => !!(S && S.siedlung && S.siedlung.aktiv && !S.siedlung.fertig), barren:() => (S.siedlung && S.siedlung.barren) || 0,
