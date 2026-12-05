@@ -11,7 +11,7 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - [x] Siedlung: Sinn und Fakten (5.12.2026, siehe Log)
 - [x] Siedlung: KI-Sprache, Sek-B-Niveau (5.12.2026)
 - [x] Hauptspiel: Sinn und Fakten (5.12.2026)
-- [ ] Hauptspiel: KI-Sprache, Sek-B-Niveau
+- [x] Hauptspiel: KI-Sprache, Sek-B-Niveau (5.12.2026)
 - [x] Texte aus dem Code in die Textdatei (Build-Sperre in scripts/build-standalone.mjs)
 - [x] Laufzeit-Ersetzungen aufgelöst (3.12.2026): Die kurzen Fassungen stehen direkt in den Vorlagen in texte.de.js. kurztexte.js fasst nur noch die Markt-Tabelle zusammen, sek-b-klarheit.js setzt nur noch den Engpass-Tipp im Fabrik-Blatt ein. 48 tote Schlüssel gelöscht. Dabei gefunden: 5 Ersetzungen griffen nicht mehr, weil der Ausgangstext schon geändert war.
 
@@ -148,4 +148,12 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - Gegen den Code geprüft und stimmen: Lohn Kongo 130, Ladekabel-Rezept, Ausbeute Kupfer 35 % / Gold 8 % / Silizium 70 %, Lager drückt Preis bis 35 %, Streik unter 32 %, Ruf 20 kostet rund ein Drittel Nachfrage (gegenüber Start 70), Ausbau verdoppelt jede 10. Stufe, Spieltag 3 s, Ereignisse (18 Tage, 30 Tage 55 %, 80 Tage ×3, 28 Tage 65 %, 45 Tage −40 %, Busse 180'000), Saison Konsole/TV ×1,8.
 - Gelassen: Weltanteile Kobalt (73 %), Tantal (52 %), Nickel (67 %), Bauxit (34 %), Silber Mexiko (23 %, «rund ein Fünftel»), Ghana grösster Goldförderer Afrikas, Escondida, Mountain Pass, Bisie 2025, alle Tiere passen zu ihren Orten.
 - Nächster Durchgang: B Hauptspiel: KI-Sprache, Sek-B-Niveau.
+
+### 2026-12-05 · B Hauptspiel: KI-Sprache, Sek-B-Niveau
+- Rund 1700 Texte ausserhalb von Siedlung und Ländernamen geprüft. KI-Floskeln: praktisch keine. Entfernt: ✨ im Status «Bonus aktiv». Gelassen: «Dein erstes {Produkt}!» (echtes Ereignis, einmal).
+- Sätze ab 17 Wörtern geteilt: Eisen t2/t3, Kongo t3, Konfliktmineralien t1/t3, E-Bike-Motor, Modell-Hinweis, Beispielweg. Grammatik: «Fast drei Viertel … kommen» (Plural).
+- Fachwörter vereinfacht: Kathodenmaterial → «Pluspol im Akku (Kathode)», Permanentmagnete → «Magnete», korrosionsbeständig → «die nicht rosten», Fertigwarenpreise, Raffineriedurchsatz, Einflussfaktoren, Kassenbewegungen.
+- Gelassen (Lernziel oder Eigenname): Lieferkettengesetz, Herkunftsnachweis, Konfliktmineralien, Transparenzbericht, Konzernverantwortungsinitiative.
+- Knöpfe: alle höchstens 2 Wörter oder Verb + Kosten.
+- Bereich B ist damit fertig. Nächster Durchgang: C UI (Siedlung hochkant/quer).
 
