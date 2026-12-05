@@ -51,7 +51,7 @@ function produktentdeckungZeigen(tempoDanach = tempo, fokusDanach = document.act
   const [id, eintrag] = offen;
   const produkt = PRODUKT[id];
   const kabel = id === "kabel";
-  const titel = kabel ? textVon("produktentdeck.dein-erstes", {p1:(produkt.name)}) : `${produkt.name} erstmals hergestellt`;
+  const titel = kabel ? textVon("produktentdeck.dein-erstes", {p1:(produkt.name)}) : textVon("produktentdeck.erstmals-hergestellt", {produkt:produkt.name});
   const beschreibung = kabel
     ? textVon("produktentdeck.aus-drei-materialien-hast")
     : produktEntdeckungsText[id] || produkt.info || textVon("produktentdeck.deine-fabrik-hat-das");

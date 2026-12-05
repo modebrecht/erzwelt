@@ -97,7 +97,8 @@ function assertKeineTexteImCode(source, filename) {
   for (const m of code.matchAll(re)) {
     const roh = (m[1] ?? m[2] ?? m[3]).replace(/\$\{[^}]*\}/g, " ").replace(/<[^>]+>/g, " ").trim();
     const woerter = roh.match(/[A-Za-zÄÖÜäöüß]{2,}/g) || [];
-    if (woerter.length < 3 || !/^[A-ZÄÖÜ«✓]/.test(roh) || !(DEUTSCH.test(roh) || /[äöüÄÖÜß]/.test(roh))) continue;
+    const kopf = roh.replace(/^[\s:·,.–-]+/, "");   // «<b>${ort}</b>: Sicherheit verbessert.» beginnt nach dem Entfernen mit «:»
+    if (woerter.length < 3 || !/^[A-ZÄÖÜ«✓]/.test(kopf) || !(DEUTSCH.test(roh) || /[äöüÄÖÜß]/.test(roh))) continue;
     if (/[{};]|=>|#[0-9a-f]{3}|\d+px|var\(--|https?:/.test((m[1] ?? m[2] ?? m[3]).replace(/\$\{[^}]*\}/g, ""))) continue;   // Code/CSS, aber ${…} in Texten ist erlaubt
     const davor = code.slice(Math.max(0, m.index - 24), m.index);
     if (/(===|!==|==|!=)\s*$|\.(startsWith|endsWith|includes|indexOf)\(\s*$/.test(davor) || /^\s*(===|!==)/.test(code.slice(m.index + m[0].length, m.index + m[0].length + 6))) continue;

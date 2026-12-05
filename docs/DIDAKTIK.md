@@ -27,6 +27,18 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 ## E. Aktionen
 | Aktion | Lernziel | Feedback | rückgängig/Bestätigung | Fehlbedienung | ausnutzbar | ok? |
 |---|---|---|---|---|---|---|
+| Firma: Rohstoffquelle eröffnen (mine-auf) | Rohstoffe liegen ungleich verteilt, Erschliessung kostet | Meldung, Funken, Pin wird Gebäude | nein, Kosten gross auf dem Knopf | gering (Knopf unten, Betrag sichtbar) | nein | ok |
+| Firma: Personal Mine/Raffinerie/Fabrik/Verkauf (crew, rcrew, fcrew, vcrew) | Ohne Personal keine Arbeit, Lohn je Land | Zahl, Regler, Monatslohn-Kachel | ja (Regler zurück) | gering | Lohn-Stichtag am Monatsende (offen, siehe Log 5.12.) | offen |
+| Firma: Lohnstufe (lohn) | Lohn wirkt auf Zufriedenheit und Streik | Meldung beim Erhöhen, Zufriedenheit | ja | gering | behoben 5.12.: Hin- und Herschalten gab Gratis-Zufriedenheit | ok |
+| Firma: Raffinerie bauen (raff-bau) | Raffination als eigener Schritt der Lieferkette | Meldung, Funken | nein, Kosten sichtbar | gering | nein | ok |
+| Firma: Fabrik bauen / ausbauen (fab-bau, fab-ausbau) | Aus Materialien werden Produkte, knappstes Material begrenzt | Meldung mit Bauzeit | nein, Kosten sichtbar | gering | nein | ok |
+| Firma: Mine/Raffinerie ausbauen (ausbau) | Investition, jede 10. Stufe verdoppelt | Meldung, Kästchen | nein, Kosten steigen sichtbar | gering | nein | ok |
+| Firma: Personen anstellen / entlassen | Lohn läuft monatlich, freie Leute kosten 200 | Meldung | Entlassen nur freie Leute | gering | siehe Lohn-Stichtag | offen |
+| Firma: Selbst verkaufen (handverkauf) | Ohne Verkauf kein Geld | Meldung mit Erlös | einmal pro Tag | nein | nein | ok |
+| Firma: Verbesserung finanzieren (perk) | Gezielte Investition nach Wissensfrage | Meldung mit Wirkung | nein, nur nach richtiger Antwort | gering | nein (Wirkungen = Code, 5.12. geprüft) | ok |
+| Firma: Sicherheit / Herkunftsnachweis | Arbeitsschutz und Lieferketten-Sorgfalt | Meldung | nein | gering | nein | ok |
+| Firma: Ereignis-Antworten (Streik, Unfall, Recherche) | Entscheidungen mit Folgen für Ruf und Kosten | Meldung, Werte | nein; Speichern/Export jetzt klar abgesetzt | gering | nein (Texte = Code, 5.12. geprüft) | ok |
+| Firma: Tier antippen | Erdkunde nebenbei | Bonus 1'000–3'000, Album | – | nein | klein (etwa 60'000 pro Stunde) | ok |
 
 ## F. Gesamtablauf
 - [x] Erste 5 Minuten (5.12.2026, 360 px)
@@ -174,4 +186,9 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - F, erste 5 Minuten (360 px, Einfach, dem Zeiger folgend): Intro 3 Seiten, Wahl klar, 10 von 12 Aufgaben in 5 Minuten, nur 2 kurze Meldungen. Zweimal etwa 75 s Warten auf Holz (Hütte, Steinbeil); das rote «Fehlt»-Abzeichen erklärt «Lass mehr Bäume fällen». Gelassen.
 - OFFEN (Entscheid User): Löhne und Betrieb werden am Monatsende nach dem Stand an diesem Tag abgerechnet. Wer am Tag 30 alle Leute in den Pool zieht, zahlt für sie 200 statt bis 5'600 pro Person; wer am Tag 29 anstellt, zahlt den vollen Monat. Empfehlung: Kosten täglich auflaufen lassen und am Monatsende abrechnen (gleiche Summe bei normalem Spiel, neues Feld im Spielstand nötig).
 - Nächster Durchgang: D Sackgassen/Ausnutzbares Firma (nach dem Entscheid), dann E Aktionen.
+
+### 2026-12-05 · E Aktionen Firma
+- Alle data-tun-Aktionen der Firma geprüft, Tabelle oben. Käufe haben keine Bestätigung, zeigen aber den Betrag gross auf dem Knopf. «Zurücksetzen» speichert und geht ins Menü, es geht nichts verloren.
+- Behoben: Lohnstufe senken kostete unter 70 % Zufriedenheit nichts, erhöhen gab immer +6. 4× hin und her: 50 → 74. Jetzt kostet Senken immer (6, über 70 wie bisher 12). Test tests/e2e/lohn-umschalten.mjs.
+- Texte aus dem Code: «Raffinerie … gebaut.», «… : Sicherheit verbessert.», «… erstmals hergestellt» nach texte.de.js. Build-Sperre ignoriert jetzt führende Satzzeichen («<b>Ort</b>: …»).
 

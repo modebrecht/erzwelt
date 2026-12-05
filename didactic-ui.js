@@ -38,7 +38,7 @@ document.addEventListener("click", e => {
   const kosten = Math.max(20000, Math.round(SICHERHEIT_BASIS_KOSTEN * perkMult("sicherheit") / 1000) * 1000);
   if (S.kasse < kosten) return;
   S.kasse -= kosten; S.ausgegeben += kosten; m.sicherheit = true;
-  notiz(`<b>${MINEN.find(x=>x.id===id).ort}</b>: Sicherheit verbessert.`, "gut");
+  notiz(textVon("didacticui.sicherheit-verbessert", {ort:MINEN.find(x=>x.id===id).ort}), "gut");
   speichern(); blattStand=""; seitenStand=""; zeichnen();
 }, true);
 

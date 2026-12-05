@@ -1390,6 +1390,7 @@ const TEXTE_DE = Object.freeze({
   "produktentdeck.der-bildschirm-nutzt-sehr": "Der Bildschirm nutzt sehr dünne, durchsichtige Schichten, die Strom leiten.",
   "produktentdeck.alle-materialien-anzeigen": `<details><summary>Alle Materialien anzeigen</summary>{p1}</details>`,
   "produktentdeck.dein-erstes": `Dein erstes {p1}!`,
+  "produktentdeck.erstmals-hergestellt": "{produkt} erstmals hergestellt",
   "produktentdeck.aus-drei-materialien-hast": "Aus drei Materialien hast du dein erstes Produkt hergestellt. Deine Lieferkette ist bereit für den Verkauf.",
   "produktentdeck.deine-fabrik-hat-das": "Deine Fabrik hat das erste Stück hergestellt.",
   "produktentdeck.produkt-entdeckt": "Produkt entdeckt",
@@ -2847,6 +2848,7 @@ const TEXTE_DE = Object.freeze({
   "kern.tutorial-minen-zuerst": "Im Tutorial eröffnest du zuerst die Minen für <b>Kupfer, Aluminium und Zinn</b>. Das sind die drei Rohstoffe deines Ladekabels. Danach werden alle Standorte frei.",
   "kern.tutorial-mine-schon-da": "Für <b>{p1}</b> hast du bereits eine Mine. Im Tutorial genügt eine pro Material.",
   "didacticui.durchsatz-im-hafen": "Durchsatz im Hafen",
+  "didacticui.sicherheit-verbessert": "<b>{ort}</b>: Sicherheit verbessert.",
   "didacticui.dollar-fertigwaren": "Dollarkurs: Preise deiner Produkte",
   "didacticui.einfluss-wert": "{prozent} % · noch {tage} Tage",
 
