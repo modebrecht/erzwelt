@@ -119,6 +119,9 @@
     .eng-marke{position:absolute;top:-7px;right:-7px;z-index:3;width:22px;height:22px;border-radius:50%;
       background:#fff6e8;border:2.5px solid #c0352b;box-shadow:0 2px 6px #0006;display:grid;place-items:center;cursor:pointer;pointer-events:auto}
     .eng-marke::after{content:"";position:absolute;inset:-11px}
+    /* Auf Pins nur nach oben und rechts vergrössern: Sonst deckt die Tippfläche die Mitte des (verkleinerten) Pins ab,
+       und ein Tipp auf die Mine öffnet die Erklärung statt die Mine. */
+    .pin .eng-marke::after{inset:-11px -11px -2px -2px}
     .eng-marke b{color:#c0352b;font-weight:900;font-size:14px;line-height:1;font-family:Nunito,sans-serif}
     .eng-marke.gelb{border-color:#e5a01a;background:#fff8df}
     .eng-marke.gelb b{color:#a86a00}

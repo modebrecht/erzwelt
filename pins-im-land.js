@@ -199,7 +199,10 @@
      haben wieder mehr Namen Platz. Der Pin selbst bleibt immer sichtbar und tippbar. */
   const stil = document.createElement("style");
   stil.textContent = "#welt .pin.bez-weg .bez,#welt .pin.hinweis-weg .pin-status-hint{visibility:hidden}" +
-    "#welt .pin.hinweis-hoch .pin-status-hint{top:calc(100% + 31px - var(--hoch, 0px))}";
+    "#welt .pin.hinweis-hoch .pin-status-hint{top:calc(100% + 31px - var(--hoch, 0px))}" +
+    /* Ausgeblendeter Name: Sein Platz gehört weiter zum Knopf und lag über dem Nachbar-Pin (Rubaya über Katanga).
+       Dann ist nur der runde Knopf tippbar; der Klick steigt zum Pin auf (closest(".pin")). */
+    "#welt .pin.bez-weg{pointer-events:none}#welt .pin.bez-weg .knopf{pointer-events:auto}";
   document.head.append(stil);
   /* Rang: Aufgabenziel 0, eigene Standorte 1, fremde 2. Statushinweise («Material fehlt»)
      zählen etwas mehr als der Name desselben Rangs; das Abzeichen am Pin bleibt immer sichtbar. */

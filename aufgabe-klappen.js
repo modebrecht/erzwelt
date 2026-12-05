@@ -96,6 +96,7 @@
     #quest .klapp-knopf{position:absolute;top:6px;right:8px;display:inline-flex;align-items:center;gap:3px;min-height:30px;
       padding:3px 8px 3px 10px;border:0;border-radius:99px;background:#efe4cb;color:#4d3b1c;font:800 var(--f0)/1 Nunito,sans-serif;cursor:pointer;z-index:2}
     #quest .klapp-knopf[hidden]{display:none}
+    #quest .klapp-knopf::before{content:"";position:absolute;inset:-7px -4px}   /* Tippfläche 44 px, Aussehen bleibt */
     #quest .klapp-knopf svg{width:14px;height:14px;transition:transform .15s}
     #quest .klapp-knopf[aria-expanded="true"] svg{transform:rotate(180deg)}
     #quest.hat-klapp .kopf{padding-right:84px}

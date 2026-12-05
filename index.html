@@ -1826,7 +1826,7 @@ const TEXTE_DE = Object.freeze({
   "logikfixes.speicherplatz-und-schwierigkeit-waehlen": "Speicherplatz und Schwierigkeit wählen",
   "logikfixes.etappe-tage": `Etappe {p1} · {p2} Tage`,
   "logikfixes.laufend-ziel-ruf-ziel": `Laufendes Geschäft dieser Etappe: {p1} (Ziel {p2}) · Ruf: {p3} (Ziel {p4}).<br>`,
-  "logikfixes.laufend-etappe": "Laufendes Geschäft (zählt fürs Ziel)",
+  "logikfixes.laufend-etappe": "Bisher in dieser Etappe (zählt fürs Ziel)",
   "logikfixes.etappengewinn-ziel-ruf-ziel": `Etappengewinn: {p1} (Ziel {p2}) · Ruf: {p3} (Ziel {p4}).<br>`,
   "logikfixes.schwierigkeit": `Schwierigkeit: {p1} <b>{p2}</b> · {p3}.<br><br>`,
   "logikfixes.du-hast-geld-verdient": "Du hast Geld verdient <b>und</b> den Ruf gehalten. Weiter geht es mit der nächsten Etappe, gleich lang wie diese.",
@@ -1990,7 +1990,7 @@ const TEXTE_DE = Object.freeze({
   "belegschaftreg.ziel": `<span class="besetzung-ziel {p1}" style="--z:{p2}"><i></i><b>{p3}Ziel {p4}</b></span>`,
   "belegschaftreg.im-verkauf": "im Verkauf",
   "belegschaftreg.frei-im-team": `{p1} frei im Team`,
-  "belegschaftreg.mehr-neu-einstellen": "Mehr = neu einstellen",
+  "belegschaftreg.mehr-neu-einstellen": "Mehr: neue Leute anstellen",
   "belegschaftreg.zu-wenig-geld-zum": "Kasse im Minus: niemand neu",
   "belegschaftreg.danach-jeden-monat-lohn": `<div class="notiz monatskosten"><b>Danach jeden Monat Lohn:</b> je nach Land {p1} pro Person,
       im Verkauf {p2}. Wer keine Aufgabe hat, kostet {p3}.</div>`,
@@ -13250,6 +13250,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
     #quest .klapp-knopf{position:absolute;top:6px;right:8px;display:inline-flex;align-items:center;gap:3px;min-height:30px;
       padding:3px 8px 3px 10px;border:0;border-radius:99px;background:#efe4cb;color:#4d3b1c;font:800 var(--f0)/1 Nunito,sans-serif;cursor:pointer;z-index:2}
     #quest .klapp-knopf[hidden]{display:none}
+    #quest .klapp-knopf::before{content:"";position:absolute;inset:-7px -4px}   /* Tippfläche 44 px, Aussehen bleibt */
     #quest .klapp-knopf svg{width:14px;height:14px;transition:transform .15s}
     #quest .klapp-knopf[aria-expanded="true"] svg{transform:rotate(180deg)}
     #quest.hat-klapp .kopf{padding-right:84px}
@@ -17295,7 +17296,10 @@ window.ERZWELT_PINS = {
      haben wieder mehr Namen Platz. Der Pin selbst bleibt immer sichtbar und tippbar. */
   const stil = document.createElement("style");
   stil.textContent = "#welt .pin.bez-weg .bez,#welt .pin.hinweis-weg .pin-status-hint{visibility:hidden}" +
-    "#welt .pin.hinweis-hoch .pin-status-hint{top:calc(100% + 31px - var(--hoch, 0px))}";
+    "#welt .pin.hinweis-hoch .pin-status-hint{top:calc(100% + 31px - var(--hoch, 0px))}" +
+    /* Ausgeblendeter Name: Sein Platz gehört weiter zum Knopf und lag über dem Nachbar-Pin (Rubaya über Katanga).
+       Dann ist nur der runde Knopf tippbar; der Klick steigt zum Pin auf (closest(".pin")). */
+    "#welt .pin.bez-weg{pointer-events:none}#welt .pin.bez-weg .knopf{pointer-events:auto}";
   document.head.append(stil);
   /* Rang: Aufgabenziel 0, eigene Standorte 1, fremde 2. Statushinweise («Material fehlt»)
      zählen etwas mehr als der Name desselben Rangs; das Abzeichen am Pin bleibt immer sichtbar. */
@@ -28159,6 +28163,9 @@ function alteSpielstaendeUebernehmen(){
     .eng-marke{position:absolute;top:-7px;right:-7px;z-index:3;width:22px;height:22px;border-radius:50%;
       background:#fff6e8;border:2.5px solid #c0352b;box-shadow:0 2px 6px #0006;display:grid;place-items:center;cursor:pointer;pointer-events:auto}
     .eng-marke::after{content:"";position:absolute;inset:-11px}
+    /* Auf Pins nur nach oben und rechts vergrössern: Sonst deckt die Tippfläche die Mitte des (verkleinerten) Pins ab,
+       und ein Tipp auf die Mine öffnet die Erklärung statt die Mine. */
+    .pin .eng-marke::after{inset:-11px -11px -2px -2px}
     .eng-marke b{color:#c0352b;font-weight:900;font-size:14px;line-height:1;font-family:Nunito,sans-serif}
     .eng-marke.gelb{border-color:#e5a01a;background:#fff8df}
     .eng-marke.gelb b{color:#a86a00}
