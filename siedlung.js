@@ -590,7 +590,10 @@
     while (q.length){
       q.sort((a, b) => kosten.get(a) - kosten.get(b));
       const i = q.shift();
-      if (ziele.has(i)){ let k = i; while (von.has(k) && !err.has(von.get(k))) k = von.get(k); return k; }
+      if (ziele.has(i)){ let k = i; while (von.has(k) && !err.has(von.get(k))) k = von.get(k);
+        // Eine Wiese wird erst betretbar, wenn daneben freies Land liegt: dann auf den Wald daneben zeigen (sonst Sackgasse)
+        if (typ(k) === "g"){ const w = nachbarn(k).find(j => "wd".includes(typ(j)) && nachbarn(j).some(m => err.has(m))); if (w !== undefined) return w; }
+        return k; }
       for (const j of nachbarn(i)){
         if ("feh".includes(typ(j))) continue;   // Fels und Haselsträucher bleiben stehen
         // (das erste Feld nach dem Erreichten ist immer sichtbar; dahinter darf der Weg durch den Nebel gehen)
@@ -1331,7 +1334,7 @@
     const tippZeile = () => "";   // Tipps stehen zugeklappt unter der Aufgabe (siehe extra)
     const zielL = id === "wachsen4" ? WERTE.ziel4 : id === "wachsen3" ? WERTE.ziel3 : id === "wachsen2" ? WERTE.ziel2 : WERTE.ziel;
     let text = id.startsWith("wachsen") ? t("schritt." + id, {ziel:zielL, platz:hausPlatz()}) + ` <b>${t("leute-ziel", {n:z.leute, ziel:zielL})}</b>`
-      : id === "bronze" ? t("schritt.bronze") + ` <b>${Math.min(WERTE.bronzeZiel, Math.floor(z.bronzeGesamt))}/${WERTE.bronzeZiel}</b>` + (bronzeGrund() ? `<small class="sd-grund">${bronzeGrund()}</small>` : tippZeile())
+      : id === "bronze" ? t("schritt.bronze", {ziel:WERTE.bronzeZiel}) + ` <b>${Math.min(WERTE.bronzeZiel, Math.floor(z.bronzeGesamt))}/${WERTE.bronzeZiel}</b>` + (bronzeGrund() ? `<small class="sd-grund">${bronzeGrund()}</small>` : tippZeile())
       : id === "eisen" ? t("schritt.eisen") + ` <b>${Math.min(WERTE.eisenZiel, Math.floor(z.eisenGesamt || 0))}/${WERTE.eisenZiel}</b>` + (eisenGrund() ? `<small class="sd-grund">${eisenGrund()}</small>` : tippZeile())
       : id === "verkaufen" ? t("schritt.verkaufen", {n:WERTE.garnVerkauf}) + ` <b>${Math.min(WERTE.verkaufZiel, Math.floor(z.frankenGesamt || 0))}/${WERTE.verkaufZiel} ${t("franken-kurz")}</b>` + ((z.baumwolle || 0) < 1 && (z.garn || 0) < WERTE.garnVerkauf ? `<small class="sd-grund">${t("baumwolle-leer")}</small>` : "")
       : t("schritt." + id + (id === "verbessern" && verbessernGeb() === "jaeger" ? "-jaeger" : ""), {bronze:WERTE.barrenBronze, eisen:WERTE.eisenAxt, holz:WERTE.kosten.grube})
@@ -1500,7 +1503,7 @@
       if (g !== "feuer") fuss = `<button type="button" class="sd-abbau${abbauFrage === i ? " frage" : ""}" data-sd-halten="abbauen" title="${t("abbauen-halten")}">${t(abbauFrage === i ? "abbauen-frage" : "abbauen")} ${gewinn({holz:abbauHolz(g)})}</button>`;
       const gName = g === "huette" ? hausBild(g, istPfahlbau(i)) : g;
       html = g === "feuer" ? `<h3>${t(z.epoche >= 4 ? "geb.dorfplatz" : "geb.feuer")} · <button type="button" class="sd-name-knopf" data-sd-tun="name-aendern" aria-label="${t("name-aendern", {dorf:dorf()})}">${dorf()} <span aria-hidden="true">✎</span></button>${z.epoche < 4 ? " " + verbrauch({holz:proMin(istWinter() ? stufe().winter : 1)}) : ""}</h3>${status}`
-        : `<h3>${t("geb." + gName)}${ertragMarke ? " " + ertragMarke : ""}%INFO%</h3><div class="sd-info">${gebInfo(gName, t("geb." + gName + "-info", {nahrung:WERTE.handelNahrung, reserve:WERTE.handelReserve, zinnSpaet:WERTE.zinnSpaet, bronzeSpaet:WERTE.bronzeSpaet, fisch:Math.round(WERTE.pfahlFisch * 60), fischSteg:Math.round(WERTE.stegFisch * 60), schutz:WERTE.speicherPlus, holzMin:Math.round(WERTE.raeucherHolz * 60 * 10) / 10, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus, holz:proMin(1), winter:proMin(stufe().winter), heizen:proMin(stufe().winter * WERTE.huetteHeizen), platz:hausPlatz()}))}</div>${status}${hatText || fuss ? `<div class="sd-fuss">${hatText}${fuss}</div>` : ""}`;
+        : `<h3>${t("geb." + gName)}${ertragMarke ? " " + ertragMarke : ""}%INFO%</h3><div class="sd-info">${gebInfo(gName, t("geb." + gName + "-info", {nahrung:WERTE.handelNahrung, reserve:WERTE.handelReserve, zinnSpaet:WERTE.zinnSpaet, bronzeSpaet:WERTE.bronzeSpaet, fisch:Math.round(WERTE.pfahlFisch * 60), fischSteg:Math.round(WERTE.stegFisch * 60), schutz:WERTE.speicherPlus, holzMin:Math.round(WERTE.raeucherHolz * 60 * 10) / 10, basis:WERTE.lagerBasis, mehr:WERTE.lagerPlus, holz:proMin(1), winter:proMin(stufe().winter), kHolz:WERTE.koehlerHolz, kRest:WERTE.koehlerReserve, kMax:WERTE.kohleMax, rErz:WERTE.rennErz, rKohle:WERTE.rennKohle, eMax:WERTE.eisenMax, heizen:proMin(stufe().winter * WERTE.huetteHeizen), platz:hausPlatz()}))}</div>${status}${hatText || fuss ? `<div class="sd-fuss">${hatText}${fuss}</div>` : ""}`;
       html = html.replace("%INFO%", infoKnopf ? " " + infoKnopf : "");
       if (stillgelegt(i)) html = `<h3>${t("geb." + g)} · ${t("still-titel")}</h3><p>${t("still-info")}</p><div class="sd-fuss">${fuss}</div>`;
     } else if (i >= 0 && "wd".includes(typ(i))){
@@ -1972,7 +1975,9 @@
     // Holz war im 19. Jh. knapp (Wälder übernutzt): das Kontor kauft Brennholz von weiter her
     if (z.holz < 20) kauf(WERTE.kontorHolz, "holz");
   }
-  const erzErreicht = err => [...Array(N).keys()].some(i => typ(i) === "e" && nachbarn(i).some(j => err.has(j)));
+  // Kupfererz (Berg) und Bohnerz (Eisenzeit): Nachwachsender Wald darf den Weg dorthin nicht wieder zumachen
+  const erzErreicht = err => [...Array(N).keys()].some(i => typ(i) === "e" && nachbarn(i).some(j => err.has(j)))
+    || bohnerz().some(i => err.has(i) || nachbarn(i).some(j => err.has(j)));
   // Frühling: junge Bäume auf leeren Lichtungen am Rand (mind. 3 Felder vom Feuer, neben Wald)
   /* Holz-Notbremse: Einmal pro Minute prüfen, ob Holz im Lager plus Holz im erreichbaren Wald (auch Wald hinter
      Wald, aber nicht über Wasser oder Berge) für die nächste Aufgabe reicht. Wenn nicht, wächst im nächsten
@@ -2043,14 +2048,17 @@
     if (doppelt) waldDoppeltGewesen = true;
     const nahZuerst = (a, b) => abstand(a, START) - abstand(b, START);
     const samen = mitWald.length >= soviel && !not ? [] : [...Array(N).keys()].filter(i => leer(i) && !mitWald.includes(i) && !nachbarn(i).some(j => geb(j)) && (!not || err.has(i) || nachbarn(i).some(j => err.has(j)))).sort(not ? nahZuerst : weit);
-    const orte = (not ? [...samen, ...mitWald] : [...mitWald, ...samen]).slice(0, soviel + 4);
+    const orte = (not ? [...samen, ...mitWald] : [...mitWald, ...samen]).slice(0, soviel + 12);
     let n = 0;
     for (const i of orte){
       if (n >= soviel) break;
       const vorher = erreicht(), erzVorher = erzErreicht(vorher);
+      // nicht auf die Spitze eines frisch gefällten Wegs (sonst wächst ein Weg, z. B. zum Bohnerz, gleich wieder zu)
+      if (vorher.has(i) && nachbarn(i).filter(j => vorher.has(j)).length < 2) continue;
       setzeTyp(i, "w");
       const nachher = erreicht();
-      const getrennt = Object.keys(z.geb).some(k => vorher.has(+k) && !nachher.has(+k)) || (erzVorher && !erzErreicht(nachher));
+      const getrennt = Object.keys(z.geb).some(k => vorher.has(+k) && !nachher.has(+k)) || (erzVorher && !erzErreicht(nachher))
+        || nachher.size < vorher.size - 1;   // neuer Wald darf keine Felder abschneiden (keinen Weg zumachen)
       if (getrennt){ setzeTyp(i, "l"); continue; }
       delete z.arbeit[i]; n++;
     }
@@ -2180,7 +2188,7 @@
           if (pflanzUhr[i] >= WERTE.pflanzS){ const ort = pflanzOrt(i); if (ort !== undefined){ pflanzUhr[i] = 0;
             // nicht pflanzen, wenn der Baum ein Gebäude oder das Erz vom Dorf abschneidet (wie beim Nachwachsen)
             const vorher = erreicht(), erzVorher = erzErreicht(vorher); setzeTyp(ort, "w"); const nachher = erreicht();
-            if (Object.keys(z.geb).some(k => vorher.has(+k) && !nachher.has(+k)) || (erzVorher && !erzErreicht(nachher))) setzeTyp(ort, "l"); } }
+            if (Object.keys(z.geb).some(k => vorher.has(+k) && !nachher.has(+k)) || (erzVorher && !erzErreicht(nachher)) || nachher.size < vorher.size - 1) setzeTyp(ort, "l"); } }
         }
       }
       if (g === "mine") z.erz = Math.min(WERTE.max, z.erz + ertrag(i).n * dt);

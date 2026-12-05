@@ -195,7 +195,7 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
   const merke = () => ez.evaluate(() => __erzweltSiedlung.aktuellerSchritt());
   // 1 Erkunden: Pfeil zeigt auf den Nebelrand Richtung Bohnerz, Kundschafter deckt es auf
   await ez.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.nahrung = 99;
-    for (let k = 0; k < 25 && A.aktuellerSchritt() === 'erkunden'; k++){ if (!z.kunde){ const f = A.zeiger().felder[0]; A.tun('abwaehlen'); A.feldTippen(f); A.tun('kundschafter'); } A.schritt(1); }
+    for (let k = 0; k < 60 && A.aktuellerSchritt() === 'erkunden'; k++){ if (!z.kunde){ const f = A.zeiger().felder[0]; A.tun('abwaehlen'); A.feldTippen(f); A.tun('kundschafter'); } A.schritt(1); }
     A.tun('abwaehlen'); });
   schritte.push(await merke());
   // 2 Weg: dem Pfeil folgen – Brücke über Wasser oder Wald fällen

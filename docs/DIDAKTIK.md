@@ -8,7 +8,7 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - [x] Texte im Code, Namen, Fehlermeldungen (nach dem Verschieben erneut geprüft)
 
 ## B. Texte
-- [ ] Siedlung: Sinn und Fakten
+- [x] Siedlung: Sinn und Fakten (5.12.2026, siehe Log)
 - [ ] Siedlung: KI-Sprache, Sek-B-Niveau
 - [ ] Hauptspiel: Sinn und Fakten
 - [ ] Hauptspiel: KI-Sprache, Sek-B-Niveau
@@ -113,3 +113,15 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - Ofen ruht in allen Zeitaltern ab {bronzeSpaet} Bronze (vorher nur Ep2); Info-Text ergänzt.
 - Firma: Hinweis «zweites Produkt» kommt nicht mehr, solange ein Engpass offen ist.
 - Balance (Entscheid User): Schwer-Firma verfehlte das Etappenziel deutlich (379k statt 3 Mio). Schwer-Ziel jetzt CHF 2 Mio, Verkaufserlös bleibt bei 70 %.
+
+### 2026-12-05 · B Siedlung: Sinn und Fakten
+- Alle 61 Siedlungstexte mit Zahlen gegen WERTE geprüft: stimmen. Feste Zahlen in Köhlerei, Rennofen und Bronze-Aufgabe jetzt als Platzhalter aus WERTE (veralten nicht mehr bei Balance-Änderungen).
+- Widerspruch behoben: Schmiede-Knopf «Eisen ist härter als Bronze» widersprach dem Eisen-Kapitel («zuerst eher weich») und der Quizantwort. Jetzt: «Der Schmied macht die Schneide in der Glut zu Stahl. Stahl ist härter als Bronze.»
+- Niederwald: «statt sie auszureissen» war schief. Jetzt Stockausschlag und Wiederfällen nach 10 bis 30 Jahren (Quelle: waldwissen.net, Historische Waldnutzungsformen).
+- Fakten geprüft und gelassen: Ötzi (Kupfer aus der Toskana, Bogen 1,82 m Eibe, Steinbock/Hirsch/Einkorn), Uluburun (spätes 14. Jh. v. Chr., 10 t Kupfer, 1 t Zinn), Holzrad Ljubljana-Moor ~5200 Jahre, Holzbrunnen >7000 Jahre, Pfahlbauten 111/56, Einbaum Bodensee 24.–23. Jh. v. Chr. (Landesdenkmalpflege BW), Hallstatt, Mitterberg, Hard 1802, Bahn 1847, Schulpflicht 1874, Fabrikgesetz 1877, Zeitangaben der Epochen.
+- Dabei gefunden (D, Sackgassen), behoben:
+  - Zeiger zum Bohnerz konnte auf eine Wiese zeigen, die man nicht betreten kann (Wiese braucht freies Land daneben). Jetzt zeigt er auf den Wald daneben.
+  - Im Frühling wuchs der frisch gefällte Weg zum Bohnerz wieder zu (Schutzregel kannte nur das Kupfererz). Bohnerz zählt jetzt mit; neuer Wald (Frühling, Notfall, Holzfäller) darf keine Felder abschneiden und nicht auf die Spitze eines Wegs wachsen.
+  - Test siedlung-modi: Kundschafter hatte zu wenig Zeit (25 → 60 s). Der Test war dadurch etwa jedes 4. Mal rot; jetzt 15 von 15 grün.
+- Offen: dorf-3d wackelt selten («Brücke»), war schon vorher so. Nächster Durchgang: B Siedlung: KI-Sprache, Sek-B-Niveau.
+
