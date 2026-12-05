@@ -9,7 +9,7 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 
 ## B. Texte
 - [x] Siedlung: Sinn und Fakten (5.12.2026, siehe Log)
-- [ ] Siedlung: KI-Sprache, Sek-B-Niveau
+- [x] Siedlung: KI-Sprache, Sek-B-Niveau (5.12.2026)
 - [ ] Hauptspiel: Sinn und Fakten
 - [ ] Hauptspiel: KI-Sprache, Sek-B-Niveau
 - [x] Texte aus dem Code in die Textdatei (Build-Sperre in scripts/build-standalone.mjs)
@@ -124,4 +124,13 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
   - Im Frühling wuchs der frisch gefällte Weg zum Bohnerz wieder zu (Schutzregel kannte nur das Kupfererz). Bohnerz zählt jetzt mit; neuer Wald (Frühling, Notfall, Holzfäller) darf keine Felder abschneiden und nicht auf die Spitze eines Wegs wachsen.
   - Test siedlung-modi: Kundschafter hatte zu wenig Zeit (25 → 60 s). Der Test war dadurch etwa jedes 4. Mal rot; jetzt 15 von 15 grün.
 - Offen: dorf-3d wackelt selten («Brücke»), war schon vorher so. Nächster Durchgang: B Siedlung: KI-Sprache, Sek-B-Niveau.
+
+### 2026-12-05 · B Siedlung: KI-Sprache, Sek-B-Niveau
+- 636 Siedlungstexte geprüft. KI-Floskeln: nur «Geschafft!» am Ende jedes Zeitalters, gelassen (echtes Ereignis, 4×).
+- Sätze ab 16 Wörtern geteilt: Blockhaus, Winter, Pfahlbau, Kontor, Bahnhof, Händler (Zinn).
+- Schwere Wörter ersetzt: «Netzschwimmer» → «Schwimmer aus Rinde für die Netze», «Pfahlbausiedlungen/-Fundstellen» → «Pfahlbauten/Pfahlbau-Orte», «bronzezeitliche Siedlung» → «Siedlung aus der Bronzezeit», «Fensteranordnung» → «Grösse der Fenster».
+- Einheitlich «Zeitalter» statt «Epoche» (Axt-Info, Fenster-Hilfe, Zertifikat).
+- Knopf «Zurück in die Gegenwart» → «Zur Gegenwart». Knöpfe mit Kosten («Brücke bauen · 40 Holz») bleiben so, das Muster ist einheitlich.
+- Gelassen: «Industrialisierung» (Name des Zeitalters, wird im Kapitel erklärt), «nachhaltige Forstwirtschaft» (Lernziel, im Satz davor erklärt).
+- Nächster Durchgang: B Hauptspiel: Sinn und Fakten.
 
