@@ -69,6 +69,16 @@ function wissenPraxis(segId,stufe){}   // Platzhalter: Fassung in knowledge-ques
   }
   speichern();
 };
+/* Alles läuft und jede Fabrik macht etwa so viel, wie gekauft wird: Wachsen geht nur mit einem weiteren Produkt */
+function neuesProduktHinweis(){
+  const laufen=S.fabriken.filter(f=>f.restbau===0&&f.arbeiter>0);
+  if(!laufen.length||S.fabriken.some(f=>f.restbau>0)||!laufen.every(f=>fabrikProduktion(f.produkt)>=nachfrage(f.produkt)*0.85))return null;
+  // Erst wachsen, wenn das Geschäft trägt: letzter Monat im Plus und Geld für Fabrik und Rohstoffquelle da
+  const letzter=(S.monatsVerlauf||[]).at(-1);
+  if(!letzter||letzter.wert<=0||S.kasse<400000)return null;
+  const p=laufen[0].produkt;
+  return[textVon("didacticshould.zweites-produkt"),textVon("didacticshould.zweites-produkt-text",{produkt:PRODUKT[p].name,n:Math.round(nachfrage(p))})];
+}
 /* Hinweis für die Aufgabenkarte ausserhalb von Tutorial und Wissens-Quest:
    ersetzt die Fassung des Kerns (Reihenfolge: module/wissen.js) */
 (window.__erzweltWissenTeile ||= {}).hinweis=function(){
@@ -95,6 +105,9 @@ function wissenPraxis(segId,stufe){}   // Platzhalter: Fassung in knowledge-ques
   if(warenLager()>verkaufsKraft()*12&&verkaufsKraft()>0)return[textVon("didacticshould.warenbestand-ist-hoch"),textVon("didacticshould.mehr-verkauf")];
   if(freieArbeiter()>15)return[freieArbeiter()+textVon("didacticshould.personen-ohne-aufgabe"),textVon("didacticshould.pruefe-ob-du-dieses")];
   if(S.ruf<55)return[textVon("didacticshould.ein-niedriger-ruf-senkt"),textVon("didacticshould.pruefe-meldungen-und-fruehere")];
+  // Mittel/Schwer: Das Ziel braucht ein zweites Produkt. Dieser Hinweis kommt darum vor «Verbesserung möglich»
+  // (Kontrolllauf Mittel, 5.12.2026: mit dem Ladekabel allein nur +15–40k pro Monat, Ziel 3 Mio)
+  if(S.schwierigkeit!=="einfach"){const w=neuesProduktHinweis();if(w)return w;}
   const praxisOffen=WISSEN.filter(seg=>{const p=naechsterPerk(seg);return p&&wissenPraxis(seg.id,seg.perks.indexOf(p)).ok;});
   if(praxisOffen.length)return[textVon("didacticshould.voraussetzung-fuer-eine-verbesserung"),textVon("didacticshould.im-reiter-wissen-findest")];
   const nahe=minen.find(id=>ausbauVerdoppelt(S.minen[id].ausbau||0));
@@ -104,12 +117,7 @@ function wissenPraxis(segId,stufe){}   // Platzhalter: Fassung in knowledge-ques
   if(voll){const m=MINEN.find(x=>x.id===materialMine(voll));return[textVon("didacticshould.lager-voll",{mat:MATERIAL[voll].name}),textVon("didacticshould.lager-voll-text",{mat:MATERIAL[voll].name,ort:m.ort})];}
   // Alles läuft und jede Fabrik macht etwa so viel, wie gekauft wird: Wachsen geht nur mit einem weiteren Produkt
   // (Durchspielen 4.12.2026: ab Tag ~550 gab es keine Aufgabe mehr, nur Warten)
-  const laufen=S.fabriken.filter(f=>f.restbau===0&&f.arbeiter>0);
-  if(laufen.length&&!S.fabriken.some(f=>f.restbau>0)&&laufen.every(f=>fabrikProduktion(f.produkt)>=nachfrage(f.produkt)*0.85)){
-    const p=laufen[0].produkt;
-    return[textVon("didacticshould.zweites-produkt"),textVon("didacticshould.zweites-produkt-text",{produkt:PRODUKT[p].name,n:Math.round(nachfrage(p))})];
-  }
-  return null;
+  return neuesProduktHinweis();
 };
 /* Aufgabenkarte: Kopf «Hinweis» ausserhalb des Tutorials setzt module/quest.js. */
 /* Spieltag (tagVor): steht jetzt im Kern */

@@ -64,7 +64,11 @@
       if (m.arbeiter < d.plaetze){
         // Kasse im Minus: Neu einstellen geht nicht. Dann sagen, wo man Leute wegnehmen kann (Durchspielen 2)
         if (S.kasse <= 0 && freieArbeiter() <= 0){
-          const geber = Object.keys(S.minen).filter(id => id !== mineId).sort((a, b) => S.minen[b].arbeiter - S.minen[a].arbeiter)[0];
+          // Geber: zuerst eine Quelle, deren Material-Lager voll ist (dort arbeiten die Leute umsonst), sonst die grösste
+          // (Kontrolllauf Mittel: Leute pendelten zwischen Katanga und Bangka, Mountain Pass mit vollem Lager blieb besetzt)
+          const vollLager = id => (S.mat[MINEN.find(x => x.id === id)?.mat] || 0) >= MAT_LAGER_VOLL;
+          const geber = Object.keys(S.minen).filter(id => id !== mineId && S.minen[id].arbeiter > 5)
+            .sort((a, b) => vollLager(b) - vollLager(a) || S.minen[b].arbeiter - S.minen[a].arbeiter)[0];
           if (geber && S.minen[geber].arbeiter > 5) return {titel, text:textVon("engpass.umsetzen", {ort:d.ort, a:m.arbeiter, p:d.plaetze, von:MINEN.find(x => x.id === geber).ort, n:S.minen[geber].arbeiter}), ziel:{art:"mine", id:geber}, fab:f.land, umsetzen:mineId};
         }
         return {titel, text:textVon("sekbklarheit.setze-in-mehr-personal", {p1:(d.ort), p2:(m.arbeiter), p3:(d.plaetze)}), ziel:{art:"mine", id:mineId}, fab:f.land};
