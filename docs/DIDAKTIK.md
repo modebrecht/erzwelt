@@ -112,4 +112,4 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - Dorf Ep2: Sackgasse, wenn der erreichbare Wald abgeholzt ist und der Rest hinter dem Bach liegt (Brücke 40 Holz). Jetzt: Notfall-Nachwachsen (mind. 3 Felder nahe am Dorf, wenn weniger als 3 erreichbar), Holzfäller pflanzt auch im Umkreis 2, Holz-Blase erklärt «kein Wald in Reichweite», Jäger wird ohne Wald nicht mehr vorgeschlagen. Gepflanzte Bäume schneiden weder Gebäude noch Erz vom Dorf ab.
 - Ofen ruht in allen Zeitaltern ab {bronzeSpaet} Bronze (vorher nur Ep2); Info-Text ergänzt.
 - Firma: Hinweis «zweites Produkt» kommt nicht mehr, solange ein Engpass offen ist.
-- Offen (Balance, Entscheid User): Schwer-Firma verfehlt das Etappenziel deutlich (379k statt 3 Mio). Kupfer ist Engpass für beide Produkte, Kabel zu 105 macht Verlust.
+- Balance (Entscheid User): Schwer-Firma verfehlte das Etappenziel deutlich (379k statt 3 Mio). Schwer-Ziel jetzt CHF 2 Mio, Verkaufserlös bleibt bei 70 %.

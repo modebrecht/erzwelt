@@ -5232,7 +5232,7 @@ function besetzung(tun, ref, wert, max){ return ""; }   // Platzhalter: Fassung 
 
 /* ---------- Etappenziel (früher logik-fixes.js) ----------
    Einfach: nur laufendes Geschäft zählt; Mittel/Schwer: mit Investitionen. */
-const ZIEL_NACH_STUFE = {einfach:1000000, mittel:3000000, schwer:3000000};
+const ZIEL_NACH_STUFE = {einfach:1000000, mittel:3000000, schwer:2000000};
 const zielGewinn = () => ZIEL_NACH_STUFE[S && S.schwierigkeit] ?? ZIEL_GEWINN;
 const INVEST_START_TEAM = 10;   // ältere Spielstände; neue Runden: S.startTeam = 0 (einfuehrung.js)
 
@@ -12675,7 +12675,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
    LOGIK-FIXES (Sek B)
 
    1. Etappenziel passend zur Schwierigkeit: Einfach CHF 1 Mio (nur laufendes Geschäft),
-      Mittel und Schwer CHF 3 Mio. Investitionen werden im
+      Mittel CHF 3 Mio, Schwer CHF 2 Mio (weniger Erlös). Investitionen werden im
       Ziel-Reiter getrennt ausgewiesen, damit das Minus nach dem Bau
       nachvollziehbar ist.
    2. Herkunftsnachweise sind eine sichtbare Entscheidung pro

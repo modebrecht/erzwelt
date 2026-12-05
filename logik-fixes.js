@@ -3,7 +3,7 @@
    LOGIK-FIXES (Sek B)
 
    1. Etappenziel passend zur Schwierigkeit: Einfach CHF 1 Mio (nur laufendes Geschäft),
-      Mittel und Schwer CHF 3 Mio. Investitionen werden im
+      Mittel CHF 3 Mio, Schwer CHF 2 Mio (weniger Erlös). Investitionen werden im
       Ziel-Reiter getrennt ausgewiesen, damit das Minus nach dem Bau
       nachvollziehbar ist.
    2. Herkunftsnachweise sind eine sichtbare Entscheidung pro
