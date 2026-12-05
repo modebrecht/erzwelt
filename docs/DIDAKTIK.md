@@ -157,3 +157,9 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - Knöpfe: alle höchstens 2 Wörter oder Verb + Kosten.
 - Bereich B ist damit fertig. Nächster Durchgang: C UI (Siedlung hochkant/quer).
 
+### 2026-12-05 · C Hauptspiel hochkant/quer (begonnen)
+- Screenshots mit einem Spielstand an Tag 93 (Einfach) in 412×915, 360×780, 1280×600 und 1280×720. Kein waagrechtes Überlaufen, keine Texte mit «…» abgeschnitten.
+- Behoben: Unter einem Ereignis standen «Speichern & zum Hauptmenü» und «Spielstand exportieren» im gleichen Stil wie die Antworten und wirkten wie zusätzliche Antworten. Jetzt mit Trennlinie, kleiner und ohne Füllung (spielstaende.js).
+- Gesehen, noch offen: Auf 360 px liegen die Pins im Kongo (Co, Ta, Ta, Sn, Cu) dicht übereinander. Prüfen, ob sie sich beim Antippen gegenseitig verdecken.
+- Nächster Durchgang: C Hauptspiel weiter (Mine, Team, Wissen, Markt in allen Grössen; Pins im Kongo).
+
