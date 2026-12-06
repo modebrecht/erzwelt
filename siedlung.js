@@ -322,7 +322,9 @@
   // Land, das man noch nicht erreicht. Jedes Feld ist eine eigene Brücke (Holz pro Feld). Schon erreichbares Wasser
   // (Einbaum) braucht keine Brücke. Länger nicht: sonst baut man quer über einen See.
   const BRUECKE_MAX = 3;
-  // Eigenes Ufer: alles Land, das man ohne Brücke erreicht (zu Fuss durch Wald, Wiese, Lichtung), dazu Fels daran.
+  // Eigenes Ufer: alles Land, das man ohne Brücke erreicht (zu Fuss durch Wald, Wiese, Lichtung). Fels zählt nicht dazu:
+  // sonst galt das Bohnerz drüben als «eigenes Ufer» (die Berge berühren beide Ufer), und die Brücke dorthin fehlte
+  // (Testlauf 3D, 6.12.2026: Eisenzeit hing bei «Mach einen Weg zum Bohnerz»).
   // Ein Wald am eigenen Ufer ist kein «neues Land», sonst führt die Brücke den Bach entlang statt hinüber.
   const uferMerk = new WeakMap();
   function eigenesUfer(err){
@@ -331,7 +333,6 @@
     for (const i of err) if (typ(i) !== "b"){ ok.add(i); weg.push(i); }
     while (weg.length){ const i = weg.pop();
       for (const j of nachbarn(i)) if (!ok.has(j) && "wdglh".includes(typ(j))){ ok.add(j); weg.push(j); } }
-    for (const i of [...ok]) for (const j of nachbarn(i)) if ("fe".includes(typ(j))) ok.add(j);
     uferMerk.set(err, ok); return ok;
   }
   const neuesLand = (j, err) => !err.has(j) && typ(j) !== "b" && !eigenesUfer(err).has(j);

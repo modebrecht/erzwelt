@@ -334,6 +334,15 @@ const drei = await page.evaluate(f => { const A = __erzweltSiedlung, z = S.siedl
   return {n, log}; }, EISENZEIT);
 assert.equal(drei.n, 3, 'drei Brücken nacheinander bis ans andere Ufer');
 assert.match(drei.log, /fehlt noch ein Stück.*fehlt noch ein Stück.*Jetzt kommst du über den Bach/);
+// Dritte Lage (Testlauf 3D, Eisenzeit): Der Pfeil «Weg zum Bohnerz» zeigt auf Feld 101; dort muss eine Brücke gehen
+const BOHNERZ = {"v": 1, "aktiv": true, "fertig": false, "epoche": 3, "seed": 100812094, "typ": "ffffffffffffdffdfwwwwfffwdwwgwbbwwwwwwgdwwbglwwdddffffbfflffwwwwfbfeellfhwwwwbllllwwwgwgdbwlgddwwwgdwbllwwddwddwdbbggwwwwbbwhbbwwlgwbbwwwbbbllwwwdgwwbblllldwwhgwblllllwwwwdhdbllllwdwgdddbllllw", "geb": {"67": "mine", "129": "huette", "140": "huette", "141": "brunnen", "151": "brunnen", "152": "jaeger", "153": "handel", "154": "feld", "162": "huette", "163": "feuer", "164": "holzfaeller", "165": "ofen", "166": "feld", "175": "lager", "176": "speicher", "177": "feld", "178": "feld", "187": "feld", "188": "feld", "189": "feld", "190": "brunnen"}, "arbeit": {}, "liste": [], "holz": 103.21009219999985, "wasser": 260.0499114999996, "nahrung": 310.59749600906093, "leute": 33, "jahr": 1247.5447999999994, "wachsen": 0, "axt": 3, "zeit": 1503.2315000000012, "gefaellt": 111, "maxLeute": 33, "erz": 108.14034000000001, "eisenerz": 0, "kupfer": 0.01652000000002296, "zinn": 26, "bronze": 50, "bronzeGesamt": 100, "handel": 0, "upg": {"eimer": true, "wagen": true, "boot": true}, "barren": 0, "barrenGesamt": 1, "eingeladen": 0, "name": "Birkenhof", "erkundet": [99, 86, 87, 98, 97, 84, 85, 96], "kunde": null, "nuss": {}, "haendler": {"uhr": 0, "weg": 0, "da": false, "erst": true}, "nachbar": 159, "reuse": {"140": 8, "162": 8}, "namen": ["Theresia", "Kunhild", "Magnus", "Ida", "Walburga", "Elfriede", "Adalbert", "Leokadia", "Siegfried", "Traugott", "Wolfram", "Kunigunde", "Konrad", "Volkmar", "Wigbert", "Notker", "Ludmilla", "Bertold", "Irmtraud", "Rupert", "Philomena", "Mathilde", "Burkhard", "Berta", "Wilhelmine", "Engelbert", "Severin", "Theobald", "Vinzenz", "Roswitha"], "winterOk": true, "infoGesehen": ["brunnen", "handel"], "neu": ["stall", "raeucher", "steg"], "neuZeit": 562.0495999999999, "fragen": {"1": [true, true, true], "2": [true, true, true]}, "kohle": 0, "eisen": 0, "eisenGesamt": 0, "bohnerz": [97, 60, 120]};
+const erzWeg = await page.evaluate(f => { const A = __erzweltSiedlung, z = S.siedlung, snap = JSON.stringify(z);
+  Object.assign(z, JSON.parse(JSON.stringify(f))); z.holz = 900;
+  const ziel = A.zeiger().felder[0]; A.tun('abwaehlen'); A.feldTippen(ziel);
+  const knopf = !!document.querySelector('#siedlung [data-sd-tun="bruecke"]');
+  Object.assign(z, JSON.parse(snap)); A.tun('abwaehlen');
+  return {ziel, knopf}; }, BOHNERZ);
+assert.deepEqual(erzWeg, {ziel:101, knopf:true}, 'Brücke auf dem Weg zum Bohnerz');
 // Verbesserungen: Jäger → Pfeil und Bogen (+50 %, Vorschau vorher → nachher), dann Jagdhund stellt Wild von allein
 await page.evaluate(() => { const z = S.siedlung; z.holz = 300; z.nahrung = 100;
   __erzweltSiedlung.feldTippen(+Object.keys(z.geb).find(i => z.geb[i] === 'jaeger')); });
