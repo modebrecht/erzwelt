@@ -282,9 +282,11 @@ assert.equal(hasel.kostenProBruecke, 20);
 assert.deepEqual([hasel.plus, hasel.nochmal], [15, true]);
 // Brücke über bis zu drei Wasserfelder: Feld für Feld, das nächste ist gleich gewählt, Meldung erst am Ufer «gebaut».
 // Vier Felder Wasser: keine Brücke (sonst quer über jeden See)
-const see = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung, snap = JSON.stringify(z), r = {};
+const BIRKENHOF = {"v": 1, "aktiv": true, "fertig": false, "epoche": 2, "seed": 849674413, "typ": "fffffffffffffffffdffffflwwggwbbllllgdwwwwblllwwwddfffbffflffgwdwfbffwleegwwwdwbwwlwwwddwwdbwlwwwhwdwhbbdgdwwddwwdbbblwdwdbbwwhbblwddbbddwwbblwwwddwdwwblllwdwdhgdbllllwwwwwddblllldwdwwdwbwlgdwd", "geb": {"70": "mine", "140": "speicher", "151": "brunnen", "152": "jaeger", "153": "huette", "162": "huette", "163": "feuer", "164": "lager", "165": "ofen", "174": "handel", "175": "holzfaeller", "176": "feld", "177": "feld"}, "arbeit": {"186": 6.15}, "liste": [], "holz": 121.62144780000071, "wasser": 0, "nahrung": 59.675866499999984, "leute": 19, "jahr": 918.5070000000002, "wachsen": 0, "axt": 2, "zeit": 1141.5069999999998, "gefaellt": 86, "maxLeute": 19, "erz": 0, "eisenerz": 0, "kupfer": 93.74977999999962, "zinn": 0, "bronze": 30, "bronzeGesamt": 30, "handel": 0, "upg": {"bogen": true}, "barren": 0, "barrenGesamt": 0, "eingeladen": 0, "name": "Birkenhof", "erkundet": [], "kunde": null, "nuss": {}, "haendler": {"uhr": 0, "weg": 0, "da": false, "erst": true}, "nachbar": 159, "reuse": {"162": 8}, "namen": ["Arnold", "Kreszentia", "Gundula", "Kunibert", "Alois", "Kunigunde", "Ludmilla", "Bertold", "Walther", "Fridolin", "Isidor", "Siegfried", "Elfriede", "Hedwig", "Annelore", "Eusebius"], "winterOk": true, "infoGesehen": ["jaeger", "handel"], "neu": ["stall", "raeucher", "steg"], "neuZeit": 539.0069000000008, "fragen": {"1": [true, true, true]}, "neuLetzt": "steg"};
+// Fester Spielstand statt des gerade gespielten Dorfs: die Lage hing sonst vom Zufall ab (Test schlug ab und zu fehl)
+const see = await page.evaluate(f => { const A = __erzweltSiedlung, z = S.siedlung, snap = JSON.stringify(z), basis = JSON.stringify(f), r = {};
   for (const breite of [3, 4]){
-    Object.assign(z, JSON.parse(snap)); z.holz = 900;
+    Object.assign(z, JSON.parse(basis)); z.holz = 900;
     const err = A.erreicht();
     // Weg durch Unerreichtes (Breitensuche); gesucht: Randfeld a, Wasserfeld w daneben, Ufer c genau «breite» Felder weiter
     const weg = (von, bis) => { const d = new Map([[von, 0]]), q = [von]; while (q.length){ const i = q.shift(); if (i === bis) return d.get(i); for (const j of A.nachbarn(i)) if (!err.has(j) && !d.has(j)){ d.set(j, d.get(i) + 1); q.push(j); } } return Infinity; };
@@ -307,13 +309,12 @@ const see = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedl
     r[breite] = {knoepfe, ufer:A.erreicht().has(lage.c), log:A.meldeLog()};
   }
   Object.assign(z, JSON.parse(snap)); A.tun('abwaehlen');
-  return r; });
+  return r; }, BIRKENHOF);
 assert.deepEqual(see[3].knoepfe, [true, true, true], 'drei Wasserfelder: drei Brücken nacheinander');
 assert.ok(see[3].ufer, 'nach der dritten Brücke ist das Ufer erreicht');
 assert.match(see[3].log, /fehlt noch ein Stück.*fehlt noch ein Stück.*Jetzt kommst du über den Bach/, 'Meldung «weiter» bis zum Ufer');
 assert.deepEqual([see[4].knoepfe, see[4].ufer], [[false], false], 'vier Wasserfelder: keine Brücke');
 // Lage aus einem Testlauf (Birkenhof, Bronzezeit): früher führte die Doppelbrücke ab Feld 127 schräg den Bach hinauf zu Wald am eigenen Ufer
-const BIRKENHOF = {"v": 1, "aktiv": true, "fertig": false, "epoche": 2, "seed": 849674413, "typ": "fffffffffffffffffdffffflwwggwbbllllgdwwwwblllwwwddfffbffflffgwdwfbffwleegwwwdwbwwlwwwddwwdbwlwwwhwdwhbbdgdwwddwwdbbblwdwdbbwwhbblwddbbddwwbblwwwddwdwwblllwdwdhgdbllllwwwwwddblllldwdwwdwbwlgdwd", "geb": {"70": "mine", "140": "speicher", "151": "brunnen", "152": "jaeger", "153": "huette", "162": "huette", "163": "feuer", "164": "lager", "165": "ofen", "174": "handel", "175": "holzfaeller", "176": "feld", "177": "feld"}, "arbeit": {"186": 6.15}, "liste": [], "holz": 121.62144780000071, "wasser": 0, "nahrung": 59.675866499999984, "leute": 19, "jahr": 918.5070000000002, "wachsen": 0, "axt": 2, "zeit": 1141.5069999999998, "gefaellt": 86, "maxLeute": 19, "erz": 0, "eisenerz": 0, "kupfer": 93.74977999999962, "zinn": 0, "bronze": 30, "bronzeGesamt": 30, "handel": 0, "upg": {"bogen": true}, "barren": 0, "barrenGesamt": 0, "eingeladen": 0, "name": "Birkenhof", "erkundet": [], "kunde": null, "nuss": {}, "haendler": {"uhr": 0, "weg": 0, "da": false, "erst": true}, "nachbar": 159, "reuse": {"162": 8}, "namen": ["Arnold", "Kreszentia", "Gundula", "Kunibert", "Alois", "Kunigunde", "Ludmilla", "Bertold", "Walther", "Fridolin", "Isidor", "Siegfried", "Elfriede", "Hedwig", "Annelore", "Eusebius"], "winterOk": true, "infoGesehen": ["jaeger", "handel"], "neu": ["stall", "raeucher", "steg"], "neuZeit": 539.0069000000008, "fragen": {"1": [true, true, true]}, "neuLetzt": "steg"};
 const schraeg = await page.evaluate(f => { const A = __erzweltSiedlung, z = S.siedlung, snap = JSON.stringify(z);
   Object.assign(z, JSON.parse(JSON.stringify(f))); z.holz = 900;
   const ufer = err => { const ok = new Set([...err].filter(i => z.typ[i] !== 'b')), weg = [...ok];
