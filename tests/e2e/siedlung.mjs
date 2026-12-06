@@ -236,6 +236,26 @@ for (const g of ['ofen', 'handel']){
 // Bronze: 9 Kupfer + 1 Zinn → 10 Bronze (Ofen mischt selbst)
 const bronze = await page.evaluate(() => { const z = S.siedlung; z.leute = 30; z.kupfer = 9; z.zinn = 1; const vorher = z.bronze; __erzweltSiedlung.schritt(.01); return [z.bronze - vorher, z.kupfer, z.zinn]; });
 assert.equal(bronze[0], 10, 'Bronze aus 9 Kupfer + 1 Zinn');
+// Jede Brücke im echten Tal führt ans andere Ufer, nie den Bach entlang zu Wald am eigenen Ufer
+const quer = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung, snap = JSON.stringify(z), fehler = [];
+  const ufer = err => { const ok = new Set([...err].filter(i => z.typ[i] !== 'b')), weg = [...ok];
+    while (weg.length){ const i = weg.pop(); for (const j of A.nachbarn(i)) if (!ok.has(j) && 'wdglh'.includes(z.typ[j])){ ok.add(j); weg.push(j); } } return ok; };
+  const start = [...A.erreicht()].flatMap(i => A.nachbarn(i)).filter((w, k, a) => a.indexOf(w) === k && z.typ[w] === 'b' && !z.geb[w] && !A.erreicht().has(w));
+  let gebaut = 0;
+  for (const w of start){
+    Object.assign(z, JSON.parse(snap)); z.holz = 900;
+    const vorher = ufer(A.erreicht());
+    A.tun('abwaehlen'); A.feldTippen(w);
+    if (!document.querySelector('#siedlung [data-sd-tun="bruecke"]')) continue;
+    for (let k = 0; k < 4; k++){ A.tun('bruecke'); if (A.zustand3d().auswahl < 0) break; }
+    gebaut++;
+    const neu = [...A.erreicht()].flatMap(i => [i, ...A.nachbarn(i)]).filter(i => z.typ[i] !== 'b' && !vorher.has(i));
+    if (!neu.length) fehler.push(w);
+  }
+  Object.assign(z, JSON.parse(snap)); A.tun('abwaehlen');
+  return {gebaut, fehler}; });
+assert.ok(quer.gebaut >= 1, 'mindestens eine Brücke möglich');
+assert.deepEqual(quer.fehler, [], 'Brücke führt ans andere Ufer');
 // Bach ist eine Grenze: Haselsträucher dahinter erst mit Brücke (Einfach: 20 Holz); Nüsse +15, dann wächst es nach
 const hasel = await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.holz = 300;
   const h = [...z.typ].map((c, i) => c === 'h' ? i : -1).filter(i => i >= 0);
@@ -290,6 +310,20 @@ assert.deepEqual(see[3].knoepfe, [true, true, true], 'drei Wasserfelder: drei Br
 assert.ok(see[3].ufer, 'nach der dritten Brücke ist das Ufer erreicht');
 assert.match(see[3].log, /fehlt noch ein Stück.*fehlt noch ein Stück.*Jetzt kommst du über den Bach/, 'Meldung «weiter» bis zum Ufer');
 assert.deepEqual([see[4].knoepfe, see[4].ufer], [[false], false], 'vier Wasserfelder: keine Brücke');
+// Lage aus einem Testlauf (Birkenhof, Bronzezeit): früher führte die Doppelbrücke ab Feld 127 schräg den Bach hinauf zu Wald am eigenen Ufer
+const BIRKENHOF = {"v": 1, "aktiv": true, "fertig": false, "epoche": 2, "seed": 849674413, "typ": "fffffffffffffffffdffffflwwggwbbllllgdwwwwblllwwwddfffbffflffgwdwfbffwleegwwwdwbwwlwwwddwwdbwlwwwhwdwhbbdgdwwddwwdbbblwdwdbbwwhbblwddbbddwwbblwwwddwdwwblllwdwdhgdbllllwwwwwddblllldwdwwdwbwlgdwd", "geb": {"70": "mine", "140": "speicher", "151": "brunnen", "152": "jaeger", "153": "huette", "162": "huette", "163": "feuer", "164": "lager", "165": "ofen", "174": "handel", "175": "holzfaeller", "176": "feld", "177": "feld"}, "arbeit": {"186": 6.15}, "liste": [], "holz": 121.62144780000071, "wasser": 0, "nahrung": 59.675866499999984, "leute": 19, "jahr": 918.5070000000002, "wachsen": 0, "axt": 2, "zeit": 1141.5069999999998, "gefaellt": 86, "maxLeute": 19, "erz": 0, "eisenerz": 0, "kupfer": 93.74977999999962, "zinn": 0, "bronze": 30, "bronzeGesamt": 30, "handel": 0, "upg": {"bogen": true}, "barren": 0, "barrenGesamt": 0, "eingeladen": 0, "name": "Birkenhof", "erkundet": [], "kunde": null, "nuss": {}, "haendler": {"uhr": 0, "weg": 0, "da": false, "erst": true}, "nachbar": 159, "reuse": {"162": 8}, "namen": ["Arnold", "Kreszentia", "Gundula", "Kunibert", "Alois", "Kunigunde", "Ludmilla", "Bertold", "Walther", "Fridolin", "Isidor", "Siegfried", "Elfriede", "Hedwig", "Annelore", "Eusebius"], "winterOk": true, "infoGesehen": ["jaeger", "handel"], "neu": ["stall", "raeucher", "steg"], "neuZeit": 539.0069000000008, "fragen": {"1": [true, true, true]}, "neuLetzt": "steg"};
+const schraeg = await page.evaluate(f => { const A = __erzweltSiedlung, z = S.siedlung, snap = JSON.stringify(z);
+  Object.assign(z, JSON.parse(JSON.stringify(f))); z.holz = 900;
+  const ufer = err => { const ok = new Set([...err].filter(i => z.typ[i] !== 'b')), weg = [...ok];
+    while (weg.length){ const i = weg.pop(); for (const j of A.nachbarn(i)) if (!ok.has(j) && 'wdglh'.includes(z.typ[j])){ ok.add(j); weg.push(j); } } return ok; };
+  const vorher = ufer(A.erreicht()); A.tun('abwaehlen'); A.feldTippen(127);
+  let n = 0; for (; n < 4 && document.querySelector('#siedlung [data-sd-tun="bruecke"]'); n++){ A.tun('bruecke'); if (A.zustand3d().auswahl < 0){ n++; break; } }
+  const neu = Object.keys(z.geb).filter(i => z.geb[i] === 'bruecke' && +i !== 127).map(Number);
+  const drueben = neu.some(b => A.nachbarn(b).some(j => z.typ[j] !== 'b' && !vorher.has(j)));   // eine Brücke grenzt an Land drüben
+  const bruecken = neu.length + 1;
+  Object.assign(z, JSON.parse(snap)); A.tun('abwaehlen');
+  return {drueben, bruecken}; }, BIRKENHOF);
+assert.ok(schraeg.drueben, 'Brücke ab Feld 127 erreicht das andere Ufer');
 // Verbesserungen: Jäger → Pfeil und Bogen (+50 %, Vorschau vorher → nachher), dann Jagdhund stellt Wild von allein
 await page.evaluate(() => { const z = S.siedlung; z.holz = 300; z.nahrung = 100;
   __erzweltSiedlung.feldTippen(+Object.keys(z.geb).find(i => z.geb[i] === 'jaeger')); });
