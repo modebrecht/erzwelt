@@ -28080,6 +28080,9 @@ function alteSpielstaendeUebernehmen(){
   const lonLat = (x, y) => [x / KARTE_B * 360 - 180, 78 - y / KARTE_H * 138];
   const punkt = (lon, lat) => [(lon + 180) / 360 * KARTE_B, (78 - lat) / 138 * KARTE_H];
   function region(lon, lat){
+    // Madagaskar und das Meer östlich davon gehören zu Afrika: Sonst lagen Asien-Wolken über der Insel, bis Asien erkundet
+    // war (Matty, 6.12.2026: «Schüler könnten falsche Schlüsse ziehen»)
+    if (lat < -11 && lat > -36 && lon > 40 && lon < 66) return "afrika";
     for (const n of NAMEN){ const [a, b, c, d] = REGIONEN[n].box; if (lon >= a && lon <= c && lat >= b && lat <= d) return n; }
     // Meer und Ränder: nächstgelegene Region
     let best = "europa", min = Infinity;
