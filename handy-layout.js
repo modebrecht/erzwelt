@@ -111,6 +111,9 @@
       #spiel #quest:not(.mini):not(.kompakt):has(> .objective-guide-action) > .kopf + #q-titel{grid-column:2}
       #spiel #quest:not(.mini):not(.kompakt) > .phase-zeile{margin-top:7px}
       #spiel #quest:not(.mini):not(.kompakt) > .objective-guide-action{grid-column:3;grid-row:1;justify-self:end;width:auto;margin:0!important;min-height:34px;padding:3px 11px}
+      /* Mit Klapp-Knopf oben rechts: der zeigt nur den Pfeil, die Knöpfe stehen links davon */
+      #spiel #quest.hat-klapp:not(.mini):not(.kompakt):is(:has(> .objective-guide-action),:has(> .wissen-quest-action)) > .klapp-knopf{font-size:0;gap:0;padding:0;width:34px;justify-content:center;top:10px}
+      #spiel #quest.hat-klapp:not(.mini):not(.kompakt):not(#_) > :is(.objective-guide-action,.wissen-quest-action){margin-right:38px!important}
       /* Schmale Handys: nur der Pfeil, damit der Titel Platz hat */
       @media (max-width:379px){
         #spiel #quest:not(.mini):not(.kompakt) > .objective-guide-action{padding:0;width:40px;gap:0}

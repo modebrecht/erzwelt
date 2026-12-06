@@ -30,6 +30,8 @@
     #spiel #quest #tutorial-lernfeedback.in-aufgabe{position:relative;inset:auto!important;z-index:auto;width:auto;transform:none;float:none;
       margin:0 0 7px;padding:5px 9px 7px;border-width:1.5px;border-radius:10px;box-shadow:none;text-align:left;font-size:var(--f0);line-height:1.35;
       animation:aufgabeFeedbackEin .22s ease-out both}
+    #spiel #quest:is(.mini,.kompakt) > #tutorial-lernfeedback.in-aufgabe{display:block!important;margin:0 0 5px}
+    #spiel #quest.mini:has(> #tutorial-lernfeedback) > .klapp-knopf{top:auto!important;bottom:4px;transform:none!important}
     #quest #tutorial-lernfeedback.in-aufgabe b{display:inline;font-size:inherit;margin:0;line-height:inherit}
     #quest #tutorial-lernfeedback.in-aufgabe.feedback-aus{animation:aufgabeFeedbackAus 240ms ease-in both}
     @keyframes aufgabeFeedbackEin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
@@ -86,6 +88,7 @@
     feedbackAktuell.animation?.cancel();
     feedbackAktuell.element.remove();
     feedbackAktuell = null;
+    if (typeof questHoeheMessen === "function") questHoeheMessen();   // Karte wieder kürzer: Seite rückt nach
   }
 
   function feedbackZuruecksetzen(){
@@ -131,14 +134,16 @@
     zeit.className = "lernfeedback-zeit";
     zeit.setAttribute("aria-hidden", "true");
     // In der offenen Aufgabenkarte als grüne Zeile oben statt als Kasten darüber (Matty, 6.12.2026: «verschmelzen»,
-    // der Kasten verdeckte die Karte). Eingeklappte Karte: wie bisher als Kasten.
+    // der Kasten verdeckte die Karte). Ohne sichtbare Karte: als Kasten.
     const karte = document.getElementById("quest");
-    const inKarte = karte && !karte.hidden && karte.offsetParent && !karte.classList.contains("mini") && !karte.classList.contains("kompakt");
+    // Auch die eingeklappte Karte nimmt die Zeile auf: der Kasten darüber verdeckte sie (Matty, 6.12.2026)
+    const inKarte = karte && !karte.hidden && karte.offsetParent;
     if (inKarte){
       element.classList.add("in-aufgabe");
       titel.textContent = eintrag.finale ? "✓ " + textVon("tutorialenhanc.tutorial-abgeschlossen") + ":" : textVon("tutorialenhanc.schritt-erledigt");
       element.append(titel, " ", eintrag.text, zeit);
       karte.prepend(element);
+      if (typeof questHoeheMessen === "function") questHoeheMessen();
     } else {
       element.append(titel, document.createElement("br"), eintrag.text, zeit);
       document.body.append(element);

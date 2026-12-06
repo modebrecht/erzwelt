@@ -266,3 +266,7 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - Tipp: gleicher Knopf mit Text statt nur Pfeil. «Wissen ansehen» ebenfalls oben rechts, Titel der Wissens-Quest darunter.
 - Unter 380 px Breite nur der Pfeil, damit der Titel nicht umbricht (gameplay.mjs prüft 320 px).
 - Bauliste: Karten 94 px breit, die grüne Rate hat links und rechts Abstand zum Rand.
+
+### 2026-12-06 – C: «Erledigt» verdeckt die Karte nicht mehr
+- Die grüne Zeile «Erledigt: …» kommt jetzt auch in die eingeklappte Aufgabenkarte (Karte und Menüs), statt als Kasten darüber zu liegen. Die Seite rückt nach, solange die Zeile steht.
+- Ist der Klapp-Knopf da, zeigt er nur den Pfeil; «Ziel zeigen» und «Wissen ansehen» stehen links davon.
