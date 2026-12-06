@@ -105,7 +105,14 @@ function neuesProduktHinweis(){
     if(fehlt.length)return[textVon("didacticshould.produktion-stockt")+fehlt.map(k=>MATERIAL[k].name).join(", "),textVon("didacticshould.kette-rueckwaerts")];
   }
   if(warenLager()>0&&verkaufsKraft()===0)return[textVon("didacticshould.fertige-ware-liegt-im"),textVon("didacticshould.vergleiche-lager-nachfrage-und")];
-  if(warenLager()>verkaufsKraft()*12&&verkaufsKraft()>0)return[textVon("didacticshould.warenbestand-ist-hoch"),textVon("didacticshould.mehr-verkauf")];
+  if(warenLager()>verkaufsKraft()*12&&verkaufsKraft()>0){
+    // Verkauf schafft schon die ganze Nachfrage: mehr Verkaufspersonal hilft nicht, die Fabrik macht zu viel (Testlauf 6.12.2026:
+    // Verbesserung «Fabrik +12 %» → 43 statt 39 Stück, Lager 1100, Preis −35 %)
+    const produkte=S.fabriken.filter(f=>f.restbau===0&&f.arbeiter>0).map(f=>f.produkt).filter((p,i,a)=>a.indexOf(p)===i);
+    const zuviel=produkte.find(p=>fabrikProduktion(p)>nachfrage(p)*1.03);
+    if(zuviel&&verkaufsKraft()>=produkte.reduce((a,p)=>a+nachfrage(p),0))return[textVon("didacticshould.warenbestand-ist-hoch"),textVon("didacticshould.zu-viel-produktion",{produkt:PRODUKT[zuviel].name,n:Math.round(nachfrage(zuviel)),m:fabrikProduktion(zuviel)})];
+    return[textVon("didacticshould.warenbestand-ist-hoch"),textVon("didacticshould.mehr-verkauf")];
+  }
   if(freieArbeiter()>15)return[freieArbeiter()+textVon("didacticshould.personen-ohne-aufgabe"),textVon("didacticshould.pruefe-ob-du-dieses")];
   if(S.ruf<55)return[textVon("didacticshould.ein-niedriger-ruf-senkt"),textVon("didacticshould.pruefe-meldungen-und-fruehere")];
   // Das Ziel braucht ein zweites Produkt. Dieser Hinweis kommt darum vor «Verbesserung möglich»

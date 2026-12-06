@@ -31,6 +31,13 @@ try {
   }, prodHeute);
   assert.equal(await hinweis(38), 'Wachsen mit einem neuen Produkt', 'Fabrik macht so viel, wie gekauft wird');
   assert.equal(await hinweis(12), 'Rohstoffbestand ist hoch', 'Fabrik bleibt unter der Nachfrage: mehr Material hilft');
+  // Fabrik macht mehr, als gekauft wird, Verkauf schafft die Nachfrage schon: weniger Leute in die Fabrik statt mehr Verkauf
+  const ware = await page.evaluate(() => { window.fabrikProduktion = () => 43; window.nachfrage = () => 39; S.erz = {kupfer:0, alu:0, zinn:0};
+    S.ware = {kabel:1100}; S.verkaeufer = 8; return window.__erzweltWissenTeile.hinweis(); });
+  assert.equal(ware[0], 'Warenbestand ist hoch');
+  assert.match(ware[1], /nur etwa 39 Stück.*macht 43.*weniger Leute in die Fabrik/);
+  const wenigVerkauf = await page.evaluate(() => { S.verkaeufer = 1; return window.__erzweltWissenTeile.hinweis()[1]; });
+  assert.match(wenigVerkauf, /mehr Leute in den Verkauf/, 'Zu wenig Verkauf: mehr Verkaufspersonal');
   assert.deepEqual(errors, []);
   console.log('PASS firma-hinweis');
 } finally { await browser.close(); }

@@ -851,6 +851,7 @@ const TEXTE_DE = Object.freeze({
   "didacticshould.produktion-stockt": "Produktion stockt: ",
   "didacticshould.kette-rueckwaerts": "Fehlt Rohstoff, Personal in der Raffinerie oder eine Quelle? Folge der Kette rückwärts bis zur Rohstoffquelle.",
   "didacticshould.mehr-verkauf": "Du stellst mehr her, als du verkaufst. Setze mehr Leute in den Verkauf, sonst sinkt der Preis.",
+  "didacticshould.zu-viel-produktion": "Vom {produkt} kaufen die Leute nur etwa {n} Stück pro Tag, deine Fabrik macht {m}. Mehr Verkauf hilft nicht. Setze weniger Leute in die Fabrik, sonst sinkt der Preis.",
   "didacticshould.fertige-ware-liegt-im": "Fertige Ware liegt im Lager",
   "didacticshould.vergleiche-lager-nachfrage-und": "Niemand verkauft. Setze im Markt Leute ins Verkaufsteam oder verkaufe selbst.",
   "didacticshould.warenbestand-ist-hoch": "Warenbestand ist hoch",
