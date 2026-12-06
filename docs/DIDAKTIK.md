@@ -327,3 +327,6 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 
 ### 2026-12-06 – Code: Meldungen und toter Code
 - Toasts ohne überflüssige Vorrang-Markierungen; Lieferweg-Knopf-Code und -Stil gelöscht (Knopf war schon aus). !important 194 → 173. Neuer Test meldungen.mjs (Ein-/Ausblenden, Lage).
+
+### 2026-12-06 – Code: Vorrang-Markierungen
+- Kartenfilter und Dorf-Stil aufgeräumt: !important 173 → 148 (heute insgesamt 222 → 148). Aussehen unverändert.
