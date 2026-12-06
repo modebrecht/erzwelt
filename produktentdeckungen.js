@@ -39,7 +39,7 @@ function entdeckungsRezept(rezept){
     return `<li><span style="--materialfarbe:${m.farbe}">${m.sym}</span>${m.name}</li>`;
   }).join("")}</ul>`;
   return liste(materialien.slice(0, 4)) + (materialien.length > 4
-    ? textVon("produktentdeck.alle-materialien-anzeigen", {p1:(liste(materialien.slice(4)))}) : "");
+    ? `<details><summary>${textVon("produktentdeck.alle-materialien-anzeigen")}</summary>${liste(materialien.slice(4))}</details>` : "");
 }
 
 function produktentdeckungZeigen(tempoDanach = tempo, fokusDanach = document.activeElement){

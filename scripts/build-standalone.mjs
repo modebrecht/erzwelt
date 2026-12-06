@@ -187,6 +187,14 @@ for (const { group, file } of entries) {
   for (const k of schluessel){ if (gesehen.has(k)) doppelt.add(k); gesehen.add(k); }
   if (doppelt.size) throw new Error(`Textschlüssel doppelt in texte.de.js: ${[...doppelt].join(", ")}`);
 }
+// texte.de.js enthält nur Sätze (7.12.2026): Bauteile wie div, span, button, Tabellen, class= oder style=
+// gehören in den Code. Erlaubt sind Betonungen im Satz: <b>, <br>, <em>, <strong>.
+{
+  const bauteil = /<(div|span|button|section|p|small|h[1-6]|ul|ol|li|table|tr|td|th|svg|img|input|label|details|summary|a)\b|\b(class|style)=/;
+  const zeilen = [...texte.matchAll(/^\s*"([a-z0-9._-]+)":\s*([`"])([\s\S]*?)\2,?[ \t]*$/gm)]
+    .filter(m => bauteil.test(m[3])).map(m => m[1]);
+  if (zeilen.length) throw new Error(`${zeilen.length} Texte mit HTML-Bauteilen in texte.de.js – Bauteil in den Code, Satz bleibt im Text:\n` + zeilen.join("\n"));
+}
 // «!important» nur nach unten (Matty, 6.12.2026): neue Regeln sollen sich nicht mehr gegenseitig überstimmen.
 // Grenze in scripts/css-grenze.json; sinkt die Zahl, wird die Grenze hier gleich mitgesenkt.
 {

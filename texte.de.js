@@ -1399,7 +1399,7 @@ const TEXTE_DE = Object.freeze({
   /* ---------- produktentdeckungen.js ---------- */
   "produktentdeck.chips-berechnen-das-spielbild": "Chips berechnen das Spielbild. Ein Lüfter führt die Wärme ab.",
   "produktentdeck.der-bildschirm-nutzt-sehr": "Der Bildschirm nutzt sehr dünne, durchsichtige Schichten, die Strom leiten.",
-  "produktentdeck.alle-materialien-anzeigen": `<details><summary>Alle Materialien anzeigen</summary>{p1}</details>`,
+  "produktentdeck.alle-materialien-anzeigen": "Alle Materialien anzeigen",
   "produktentdeck.dein-erstes": `Dein erstes {p1}!`,
   "produktentdeck.erstmals-hergestellt": "{produkt} erstmals hergestellt",
   "produktentdeck.aus-drei-materialien-hast": "Aus drei Materialien hast du dein erstes Produkt hergestellt. Deine Lieferkette ist bereit für den Verkauf.",
