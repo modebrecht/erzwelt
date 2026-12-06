@@ -19054,14 +19054,14 @@ function bilderIntroZeigen(gruendung = false, opt = {}){
 (function(){
   const st = document.createElement("style");
   st.textContent = `
-    .intro-innen .intro-sprung[hidden]{display:none!important}
-    .intro-innen .intro-sprung:not([hidden]){display:inline-flex!important;align-items:center;min-height:36px;padding:0 12px;border:0;border-radius:999px;
+    .intro-innen .intro-sprung[hidden]{display:none}
+    .intro-innen .intro-sprung:not([hidden]){display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:0;border-radius:999px;
       background:#00000055;color:#fff;font:inherit;font-size:var(--f1);font-weight:800;margin-left:auto}
     .intro-innen header .intro-zaehler{margin-left:auto}
     .intro-innen header .intro-zaehler + .intro-sprung{margin-left:10px}
     .intro-innen nav .intro-weiter{min-height:54px;font-size:var(--f3)}
     .intro-innen .intro-text{font-size:var(--f3);line-height:1.4;text-shadow:0 2px 8px #0009}
-    .intro-innen .intro-zurueck{display:none!important}
+    .intro-innen .intro-zurueck{display:none}
     #bilder-intro.geschichte .intro-bild{object-fit:cover;object-position:50% 50%}
     .intro-innen nav .intro-weiter{flex:1 1 100%}`;
   document.head.append(st);
