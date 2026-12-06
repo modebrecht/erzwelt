@@ -1625,16 +1625,16 @@ const TEXTE_DE = Object.freeze({
 
   /* ---------- construction-visibility.js ---------- */
   "constructionvi.standort": "Standort",
-  "constructionvi.im-bau": `<span class="pin-status-hint">Im Bau</span>`,
-  "constructionvi.neu": `<span class="pin-state-badge">Neu</span><span class="pin-build-tool">{p1}</span>`,
-  "constructionvi.neu-eroeffnet": `<span class="pin-status-hint">Neu eröffnet</span>`,
+  "constructionvi.im-bau": "Im Bau",
+  "constructionvi.neu": "Neu",
+  "constructionvi.neu-eroeffnet": "Neu eröffnet",
   "constructionvi.foerderung-gestoppt": "Förderung gestoppt",
   "constructionvi.kein-personal": "Kein Personal",
   "constructionvi.kein-rohstoff": "Kein Rohstoff",
   "constructionvi.material-fehlt": "Material fehlt",
 
   /* ---------- notification-history.js ---------- */
-  "notificationhi.verlauf": `{p1}<span class="toast-history-label">Verlauf</span><span class="toast-history-count">0</span>`,
+  "notificationhi.verlauf": "Verlauf",
   /* Meldungsverlauf: nur Wörter, Gerüst in notification-history.js */
   "notificationhi.verlauf.titel": "Meldungsverlauf",
   "notificationhi.verlauf.unter": "Vergangene Meldungen",
@@ -1664,8 +1664,8 @@ const TEXTE_DE = Object.freeze({
   "stopsafetyvisu.die-foerderung-steht-wegen": "Die Leute streiken, weil sie mit dem Lohn unzufrieden sind.",
   "stopsafetyvisu.die-foerderung-steht-wegen-2": "Nach einem Unfall ist die Rohstoffquelle geschlossen. Entscheide über die Sicherheit.",
   "stopsafetyvisu.die-foerderung-steht-voruebergehend": "Die Förderung steht vorübergehend still.",
-  "stopsafetyvisu.foerderung-gestoppt": `<div class="karte mine-stillstand-card {p1}"><div class="mine-stillstand-head"><span class="mine-stillstand-icon">{p2}</span><div><h3>{p3}</h3><small>Förderung gestoppt{p4}</small></div></div><div class="ort">{p5}</div></div>`,
-  "stopsafetyvisu.sicherheit": `<span class="sicherheits-symbol">{p1}</span><div><h3>Sicherheit</h3><small>{p2}</small></div>`,
+  "stopsafetyvisu.foerderung-gestoppt": "Förderung gestoppt",
+  "stopsafetyvisu.sicherheit": "Sicherheit",
   "stopsafetyvisu.getrennte-zusammenhaenge": "Was hängt womit zusammen?",
   "stopsafetyvisu.lohn-zufriedenheit-streik-lohn": "<div class=\"mine-ursache lohn\"><b>Lohn → Zufriedenheit → Streik</b></div><div class=\"mine-ursache sicherheit\"><b>Sicherheit → Unfallrisiko</b></div>",
 
@@ -1764,7 +1764,7 @@ const TEXTE_DE = Object.freeze({
   "knowledgequest.belohnung-zeile": "Wissens-Quest {nr}/{von}. Belohnung +{betrag}.",
 
   /* ---------- objective-guide.js ---------- */
-  "objectiveguide.ziel-zeigen": `{p1}<span>Ziel zeigen</span>`,
+  "objectiveguide.ziel-zeigen": "Ziel zeigen",
   "objectiveguide.aktuelles-ziel-anzeigen": "Aktuelles Ziel anzeigen",
   "objectiveguide.ziel-zeigen-2": "Ziel zeigen",
 
@@ -2070,8 +2070,9 @@ const TEXTE_DE = Object.freeze({
   "zielpositiv.prognose.verlust": "Bis zum Ziel fehlen noch <b>{betrag}</b>. Im Moment kostet der Betrieb mehr, als er bringt. Prüfe Engpässe und den Verkauf.",
   "zielpositiv.prognose.reicht": "Bei diesem Tempo erreichst du das Ziel in etwa <b>{n} {einheit}</b>. Du hast noch {rest}.",
   "zielpositiv.prognose.reicht-nicht": "Bei diesem Tempo fehlen am Ende rund <b>{betrag}</b>. Mehr Gewinn bringt ein Ausbau der Kette oder ein zweites Produkt.",
-  "zielpositiv.noch-offen-erste-monatsabrechnung": `<b class="ziel-held-zahl leer">Noch offen</b><span>Erste Monatsabrechnung an Tag {p1}</span>`,
-  "zielpositiv.einnahmen-minus-loehne-und": `<b class="ziel-held-zahl {p1}">{p2}{p3}</b><span>Einnahmen minus Löhne und Betrieb</span>`,
+  "zielpositiv.noch-offen-erste-monatsabrechnung": "Erste Monatsabrechnung an Tag {p1}",
+  "zielpositiv.noch-offen": "Noch offen",
+  "zielpositiv.einnahmen-minus-loehne-und": "Einnahmen minus Löhne und Betrieb",
   "zielpositiv.etappengewinn-mit-investitionen": "<span>Etappengewinn <small class=\"ziel-klein\">mit Investitionen</small></span>",
 
   /* ---------- stil.js ---------- */
@@ -2098,7 +2099,7 @@ const TEXTE_DE = Object.freeze({
   "kartemitte.karte": "Karte",
   "kartemitte.ziel": "Ziel",
   "kartemitte.wissen": "Wissen",
-  "kartemitte.karte-2": `<button class="orb" role="tab" data-seite="karte" aria-selected="{p1}" aria-label="Weltkarte"><span class="orbring globus">{p2}</span>Karte</button>`,
+  "kartemitte.karte-2": "Weltkarte",
 
   /* ---------- blatt-ordnung.js ---------- */
   "blattordnung.belegschaft": "Belegschaft",
@@ -2396,9 +2397,8 @@ const TEXTE_DE = Object.freeze({
   "kern.im-tutorial-gesperrt": "Noch nicht dran",
   "kern.erledigt": "Erledigt: ",
   "kern.tutorial-geschafft-alle-standorte": "Tutorial geschafft. Alle Standorte, alle Produkte und der Ausbau von Minen und Raffinerien sind jetzt offen.",
-  "kern.team": `<button class="orb" role="tab" data-seite="team" aria-selected="{p1}" aria-label="Team: Personal einstellen">
-         <span class="orbring">{p2}
-           <span class="orbzahl {p3}">{p4}</span></span>Team</button>`,
+  "kern.team": "Team",
+  "kern.team-aria": "Team: Personal einstellen",
   "kern.es-fehlt": "Es fehlt ",
   "kern.aufgabe": `Aufgabe {p1}/{p2}`,
   "kern.etappenabschluss": "Etappenabschluss",
@@ -7517,7 +7517,9 @@ const DOCK = [
 function dockZeichnen(){
   const frei = freieArbeiter();
   $("#dock").innerHTML = DOCK.map(d => d.orb
-    ? textVon("kern.team", {p1:(aktiveSeite==="team"), p2:(ikonTeam(3, 34, .40)), p3:(frei===0?"leer":""), p4:(frei)})
+    ? `<button class="orb" role="tab" data-seite="team" aria-selected="${aktiveSeite==="team"}" aria-label="${textVon("kern.team-aria")}">
+         <span class="orbring">${ikonTeam(3, 34, .40)}
+           <span class="orbzahl ${frei===0?"leer":""}">${frei}</span></span>${textVon("kern.team")}</button>`
     : `<button role="tab" data-seite="${d.s}" aria-selected="${aktiveSeite===d.s}">${d.ik()}${d.t}</button>`
   ).join("");
 }
@@ -10580,14 +10582,14 @@ lieferwegTransportZeichnen();
       pin.classList.add("bau-status");pin.style.setProperty("--pin-status","#f5b73d");
       pin.querySelector(".knopf")?.insertAdjacentHTML("beforeend",ringSvg(state.progress));
       pin.querySelector(".knopf")?.insertAdjacentHTML("beforeend",`<span class="pin-state-badge status-bau">${state.count>1?state.count+"× · ":""}${state.rest} T</span><span class="pin-build-tool">${toolSvg()}</span>`);
-      pin.insertAdjacentHTML("beforeend",textVon("constructionvi.im-bau"));
+      pin.insertAdjacentHTML("beforeend",`<span class="pin-status-hint">${textVon("constructionvi.im-bau")}</span>`);
       pin.setAttribute("aria-label",textVon("constructionvi.aria-im-bau", {base, dauer:textVon(state.rest===1?"zeit.tag":"zeit.tage", {n:state.rest}), projekte:state.count>1?textVon("constructionvi.aria-projekte", {n:state.count}):""}));
       return;
     }
     if(state.kind==="neu"){
       pin.classList.add("neu-status");
-      pin.querySelector(".knopf")?.insertAdjacentHTML("beforeend",textVon("constructionvi.neu", {p1:(toolSvg())}));
-      pin.insertAdjacentHTML("beforeend",textVon("constructionvi.neu-eroeffnet"));
+      pin.querySelector(".knopf")?.insertAdjacentHTML("beforeend",`<span class="pin-state-badge">${textVon("constructionvi.neu")}</span><span class="pin-build-tool">${toolSvg()}</span>`);
+      pin.insertAdjacentHTML("beforeend",`<span class="pin-status-hint">${textVon("constructionvi.neu-eroeffnet")}</span>`);
       pin.setAttribute("aria-label",textVon("constructionvi.aria-neu", {base}));return;
     }
     if(state.kind==="warn"){
@@ -11335,7 +11337,7 @@ lieferwegTransportZeichnen();
       button.type="button";
       button.setAttribute("aria-haspopup","dialog");
       button.setAttribute("aria-controls","toast-history-panel");
-      button.innerHTML=textVon("notificationhi.verlauf", {p1:(clockSvg)});
+      button.innerHTML=`${clockSvg}<span class="toast-history-label">${textVon("notificationhi.verlauf")}</span><span class="toast-history-count">0</span>`;
       const hud=document.getElementById("hud");
       hud.insertBefore(button,hud.querySelector(".hudrechts"));
       button.addEventListener("click",openHistory);
@@ -11607,7 +11609,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
         ?textVon("stopsafetyvisu.die-foerderung-steht-wegen-2")
         :textVon("stopsafetyvisu.die-foerderung-steht-voruebergehend");
     const icon=cause==="sicherheit"?shieldSvg():cause==="streik"?pauseSvg():stopSvg();
-    return textVon("stopsafetyvisu.foerderung-gestoppt", {p1:(cause), p2:(icon), p3:(title), p4:(rest?" · "+rest:""), p5:(body)});
+    return `<div class="karte mine-stillstand-card ${cause}"><div class="mine-stillstand-head"><span class="mine-stillstand-icon">${icon}</span><div><h3>${title}</h3><small>${textVon("stopsafetyvisu.foerderung-gestoppt")}${rest?" · "+rest:""}</small></div></div><div class="ort">${body}</div></div>`;
   }
 
   function decorateMineDetail(){
@@ -11626,7 +11628,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
         const h3=safety.querySelector("h3");
         const head=document.createElement("div");
         head.className="sicherheitskopf";
-        head.innerHTML=textVon("stopsafetyvisu.sicherheit", {p1:(sicher?safeShieldSvg():shieldSvg()), p2:(sicher?textVon("stopsafetyvisu.sicherheitsmassnahmen-verbessert"):textVon("stopsafetyvisu.sicherheitsmassnahmen-nicht-verbessert"))});
+        head.innerHTML=`<span class="sicherheits-symbol">${sicher?safeShieldSvg():shieldSvg()}</span><div><h3>${textVon("stopsafetyvisu.sicherheit")}</h3><small>${sicher?textVon("stopsafetyvisu.sicherheitsmassnahmen-verbessert"):textVon("stopsafetyvisu.sicherheitsmassnahmen-nicht-verbessert")}</small></div>`;
         if(h3)h3.replaceWith(head);else safety.prepend(head);
       }
     }
@@ -12480,7 +12482,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
     button.type="button";
     button.className="objective-guide-action";
     button.dataset.objectiveGuide="1";
-    button.innerHTML=textVon("objectiveguide.ziel-zeigen", {p1:(arrowSvg)});
+    button.innerHTML=`${arrowSvg}<span>${textVon("objectiveguide.ziel-zeigen")}</span>`;
     button.setAttribute("aria-label",textVon("objectiveguide.aktuelles-ziel-anzeigen"));
     button.addEventListener("click",e=>{
       e.preventDefault();
@@ -16019,8 +16021,8 @@ function gespeicherteMeldungenMarkieren(eintraege){
     const imMonat = (S.tag - 1) % 30;                 // Abrechnung an Tag 31, 61, …
     const naechster = S.tag + (imMonat === 0 ? 30 : 30 - imMonat);
     const zahl = laufend === null
-      ? textVon("zielpositiv.noch-offen-erste-monatsabrechnung", {p1:(naechster)})
-      : textVon("zielpositiv.einnahmen-minus-loehne-und", {p1:(laufend >= 0 ? "plus" : "minus"), p2:(plusMinus(laufend)), p3:(trend ? ` <i class="ziel-trend">${trend}</i>` : "")});
+      ? `<b class="ziel-held-zahl leer">${textVon("zielpositiv.noch-offen")}</b><span>${textVon("zielpositiv.noch-offen-erste-monatsabrechnung", {p1:(naechster)})}</span>`
+      : `<b class="ziel-held-zahl ${laufend >= 0 ? "plus" : "minus"}">${plusMinus(laufend)}${trend ? ` <i class="ziel-trend">${trend}</i>` : ""}</b><span>${textVon("zielpositiv.einnahmen-minus-loehne-und")}</span>`;
     return `<div class="karte ziel-held">
       <small>${textVon("zielpositiv.karte.titel")}</small>
       ${zahl}
@@ -20114,7 +20116,7 @@ function alteSpielstaendeUebernehmen(){
   karteTeile.dock = function(){
     const frei = freieArbeiter();
     const html = REIHE.map(d => d.orb
-      ? textVon("kartemitte.karte-2", {p1:(aktiveSeite === "karte"), p2:(globus)})
+      ? `<button class="orb" role="tab" data-seite="karte" aria-selected="${aktiveSeite === "karte"}" aria-label="${textVon("kartemitte.karte-2")}"><span class="orbring globus">${globus}</span>${textVon("kartemitte.karte")}</button>`
       : `<button role="tab" data-seite="${d.s}" aria-selected="${aktiveSeite === d.s}"${d.s === "team" && frei > 0 ? ` aria-label="${textVon("kartemitte.team-ohne-aufgabe", {n:frei})}"` : ""}>${d.ik()}${d.t}`
         + (d.s === "team" && frei > 0 ? `<span class="dock-zahl">${frei}</span>` : "") + `</button>`).join("");
     const dock = $("#dock");

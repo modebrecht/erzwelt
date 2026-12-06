@@ -79,14 +79,14 @@
       pin.classList.add("bau-status");pin.style.setProperty("--pin-status","#f5b73d");
       pin.querySelector(".knopf")?.insertAdjacentHTML("beforeend",ringSvg(state.progress));
       pin.querySelector(".knopf")?.insertAdjacentHTML("beforeend",`<span class="pin-state-badge status-bau">${state.count>1?state.count+"× · ":""}${state.rest} T</span><span class="pin-build-tool">${toolSvg()}</span>`);
-      pin.insertAdjacentHTML("beforeend",textVon("constructionvi.im-bau"));
+      pin.insertAdjacentHTML("beforeend",`<span class="pin-status-hint">${textVon("constructionvi.im-bau")}</span>`);
       pin.setAttribute("aria-label",textVon("constructionvi.aria-im-bau", {base, dauer:textVon(state.rest===1?"zeit.tag":"zeit.tage", {n:state.rest}), projekte:state.count>1?textVon("constructionvi.aria-projekte", {n:state.count}):""}));
       return;
     }
     if(state.kind==="neu"){
       pin.classList.add("neu-status");
-      pin.querySelector(".knopf")?.insertAdjacentHTML("beforeend",textVon("constructionvi.neu", {p1:(toolSvg())}));
-      pin.insertAdjacentHTML("beforeend",textVon("constructionvi.neu-eroeffnet"));
+      pin.querySelector(".knopf")?.insertAdjacentHTML("beforeend",`<span class="pin-state-badge">${textVon("constructionvi.neu")}</span><span class="pin-build-tool">${toolSvg()}</span>`);
+      pin.insertAdjacentHTML("beforeend",`<span class="pin-status-hint">${textVon("constructionvi.neu-eroeffnet")}</span>`);
       pin.setAttribute("aria-label",textVon("constructionvi.aria-neu", {base}));return;
     }
     if(state.kind==="warn"){

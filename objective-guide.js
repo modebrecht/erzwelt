@@ -31,7 +31,7 @@
     button.type="button";
     button.className="objective-guide-action";
     button.dataset.objectiveGuide="1";
-    button.innerHTML=textVon("objectiveguide.ziel-zeigen", {p1:(arrowSvg)});
+    button.innerHTML=`${arrowSvg}<span>${textVon("objectiveguide.ziel-zeigen")}</span>`;
     button.setAttribute("aria-label",textVon("objectiveguide.aktuelles-ziel-anzeigen"));
     button.addEventListener("click",e=>{
       e.preventDefault();

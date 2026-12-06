@@ -167,7 +167,7 @@
         ?textVon("stopsafetyvisu.die-foerderung-steht-wegen-2")
         :textVon("stopsafetyvisu.die-foerderung-steht-voruebergehend");
     const icon=cause==="sicherheit"?shieldSvg():cause==="streik"?pauseSvg():stopSvg();
-    return textVon("stopsafetyvisu.foerderung-gestoppt", {p1:(cause), p2:(icon), p3:(title), p4:(rest?" · "+rest:""), p5:(body)});
+    return `<div class="karte mine-stillstand-card ${cause}"><div class="mine-stillstand-head"><span class="mine-stillstand-icon">${icon}</span><div><h3>${title}</h3><small>${textVon("stopsafetyvisu.foerderung-gestoppt")}${rest?" · "+rest:""}</small></div></div><div class="ort">${body}</div></div>`;
   }
 
   function decorateMineDetail(){
@@ -186,7 +186,7 @@
         const h3=safety.querySelector("h3");
         const head=document.createElement("div");
         head.className="sicherheitskopf";
-        head.innerHTML=textVon("stopsafetyvisu.sicherheit", {p1:(sicher?safeShieldSvg():shieldSvg()), p2:(sicher?textVon("stopsafetyvisu.sicherheitsmassnahmen-verbessert"):textVon("stopsafetyvisu.sicherheitsmassnahmen-nicht-verbessert"))});
+        head.innerHTML=`<span class="sicherheits-symbol">${sicher?safeShieldSvg():shieldSvg()}</span><div><h3>${textVon("stopsafetyvisu.sicherheit")}</h3><small>${sicher?textVon("stopsafetyvisu.sicherheitsmassnahmen-verbessert"):textVon("stopsafetyvisu.sicherheitsmassnahmen-nicht-verbessert")}</small></div>`;
         if(h3)h3.replaceWith(head);else safety.prepend(head);
       }
     }

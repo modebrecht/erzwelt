@@ -3880,7 +3880,9 @@ const DOCK = [
 function dockZeichnen(){
   const frei = freieArbeiter();
   $("#dock").innerHTML = DOCK.map(d => d.orb
-    ? textVon("kern.team", {p1:(aktiveSeite==="team"), p2:(ikonTeam(3, 34, .40)), p3:(frei===0?"leer":""), p4:(frei)})
+    ? `<button class="orb" role="tab" data-seite="team" aria-selected="${aktiveSeite==="team"}" aria-label="${textVon("kern.team-aria")}">
+         <span class="orbring">${ikonTeam(3, 34, .40)}
+           <span class="orbzahl ${frei===0?"leer":""}">${frei}</span></span>${textVon("kern.team")}</button>`
     : `<button role="tab" data-seite="${d.s}" aria-selected="${aktiveSeite===d.s}">${d.ik()}${d.t}</button>`
   ).join("");
 }

@@ -933,16 +933,16 @@ const TEXTE_DE = Object.freeze({
 
   /* ---------- construction-visibility.js ---------- */
   "constructionvi.standort": "Standort",
-  "constructionvi.im-bau": `<span class="pin-status-hint">Im Bau</span>`,
-  "constructionvi.neu": `<span class="pin-state-badge">Neu</span><span class="pin-build-tool">{p1}</span>`,
-  "constructionvi.neu-eroeffnet": `<span class="pin-status-hint">Neu eröffnet</span>`,
+  "constructionvi.im-bau": "Im Bau",
+  "constructionvi.neu": "Neu",
+  "constructionvi.neu-eroeffnet": "Neu eröffnet",
   "constructionvi.foerderung-gestoppt": "Förderung gestoppt",
   "constructionvi.kein-personal": "Kein Personal",
   "constructionvi.kein-rohstoff": "Kein Rohstoff",
   "constructionvi.material-fehlt": "Material fehlt",
 
   /* ---------- notification-history.js ---------- */
-  "notificationhi.verlauf": `{p1}<span class="toast-history-label">Verlauf</span><span class="toast-history-count">0</span>`,
+  "notificationhi.verlauf": "Verlauf",
   /* Meldungsverlauf: nur Wörter, Gerüst in notification-history.js */
   "notificationhi.verlauf.titel": "Meldungsverlauf",
   "notificationhi.verlauf.unter": "Vergangene Meldungen",
@@ -972,8 +972,8 @@ const TEXTE_DE = Object.freeze({
   "stopsafetyvisu.die-foerderung-steht-wegen": "Die Leute streiken, weil sie mit dem Lohn unzufrieden sind.",
   "stopsafetyvisu.die-foerderung-steht-wegen-2": "Nach einem Unfall ist die Rohstoffquelle geschlossen. Entscheide über die Sicherheit.",
   "stopsafetyvisu.die-foerderung-steht-voruebergehend": "Die Förderung steht vorübergehend still.",
-  "stopsafetyvisu.foerderung-gestoppt": `<div class="karte mine-stillstand-card {p1}"><div class="mine-stillstand-head"><span class="mine-stillstand-icon">{p2}</span><div><h3>{p3}</h3><small>Förderung gestoppt{p4}</small></div></div><div class="ort">{p5}</div></div>`,
-  "stopsafetyvisu.sicherheit": `<span class="sicherheits-symbol">{p1}</span><div><h3>Sicherheit</h3><small>{p2}</small></div>`,
+  "stopsafetyvisu.foerderung-gestoppt": "Förderung gestoppt",
+  "stopsafetyvisu.sicherheit": "Sicherheit",
   "stopsafetyvisu.getrennte-zusammenhaenge": "Was hängt womit zusammen?",
   "stopsafetyvisu.lohn-zufriedenheit-streik-lohn": "<div class=\"mine-ursache lohn\"><b>Lohn → Zufriedenheit → Streik</b></div><div class=\"mine-ursache sicherheit\"><b>Sicherheit → Unfallrisiko</b></div>",
 
@@ -1072,7 +1072,7 @@ const TEXTE_DE = Object.freeze({
   "knowledgequest.belohnung-zeile": "Wissens-Quest {nr}/{von}. Belohnung +{betrag}.",
 
   /* ---------- objective-guide.js ---------- */
-  "objectiveguide.ziel-zeigen": `{p1}<span>Ziel zeigen</span>`,
+  "objectiveguide.ziel-zeigen": "Ziel zeigen",
   "objectiveguide.aktuelles-ziel-anzeigen": "Aktuelles Ziel anzeigen",
   "objectiveguide.ziel-zeigen-2": "Ziel zeigen",
 
@@ -1378,8 +1378,9 @@ const TEXTE_DE = Object.freeze({
   "zielpositiv.prognose.verlust": "Bis zum Ziel fehlen noch <b>{betrag}</b>. Im Moment kostet der Betrieb mehr, als er bringt. Prüfe Engpässe und den Verkauf.",
   "zielpositiv.prognose.reicht": "Bei diesem Tempo erreichst du das Ziel in etwa <b>{n} {einheit}</b>. Du hast noch {rest}.",
   "zielpositiv.prognose.reicht-nicht": "Bei diesem Tempo fehlen am Ende rund <b>{betrag}</b>. Mehr Gewinn bringt ein Ausbau der Kette oder ein zweites Produkt.",
-  "zielpositiv.noch-offen-erste-monatsabrechnung": `<b class="ziel-held-zahl leer">Noch offen</b><span>Erste Monatsabrechnung an Tag {p1}</span>`,
-  "zielpositiv.einnahmen-minus-loehne-und": `<b class="ziel-held-zahl {p1}">{p2}{p3}</b><span>Einnahmen minus Löhne und Betrieb</span>`,
+  "zielpositiv.noch-offen-erste-monatsabrechnung": "Erste Monatsabrechnung an Tag {p1}",
+  "zielpositiv.noch-offen": "Noch offen",
+  "zielpositiv.einnahmen-minus-loehne-und": "Einnahmen minus Löhne und Betrieb",
   "zielpositiv.etappengewinn-mit-investitionen": "<span>Etappengewinn <small class=\"ziel-klein\">mit Investitionen</small></span>",
 
   /* ---------- stil.js ---------- */
@@ -1406,7 +1407,7 @@ const TEXTE_DE = Object.freeze({
   "kartemitte.karte": "Karte",
   "kartemitte.ziel": "Ziel",
   "kartemitte.wissen": "Wissen",
-  "kartemitte.karte-2": `<button class="orb" role="tab" data-seite="karte" aria-selected="{p1}" aria-label="Weltkarte"><span class="orbring globus">{p2}</span>Karte</button>`,
+  "kartemitte.karte-2": "Weltkarte",
 
   /* ---------- blatt-ordnung.js ---------- */
   "blattordnung.belegschaft": "Belegschaft",
@@ -1704,9 +1705,8 @@ const TEXTE_DE = Object.freeze({
   "kern.im-tutorial-gesperrt": "Noch nicht dran",
   "kern.erledigt": "Erledigt: ",
   "kern.tutorial-geschafft-alle-standorte": "Tutorial geschafft. Alle Standorte, alle Produkte und der Ausbau von Minen und Raffinerien sind jetzt offen.",
-  "kern.team": `<button class="orb" role="tab" data-seite="team" aria-selected="{p1}" aria-label="Team: Personal einstellen">
-         <span class="orbring">{p2}
-           <span class="orbzahl {p3}">{p4}</span></span>Team</button>`,
+  "kern.team": "Team",
+  "kern.team-aria": "Team: Personal einstellen",
   "kern.es-fehlt": "Es fehlt ",
   "kern.aufgabe": `Aufgabe {p1}/{p2}`,
   "kern.etappenabschluss": "Etappenabschluss",

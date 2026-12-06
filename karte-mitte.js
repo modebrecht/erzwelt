@@ -51,7 +51,7 @@
   karteTeile.dock = function(){
     const frei = freieArbeiter();
     const html = REIHE.map(d => d.orb
-      ? textVon("kartemitte.karte-2", {p1:(aktiveSeite === "karte"), p2:(globus)})
+      ? `<button class="orb" role="tab" data-seite="karte" aria-selected="${aktiveSeite === "karte"}" aria-label="${textVon("kartemitte.karte-2")}"><span class="orbring globus">${globus}</span>${textVon("kartemitte.karte")}</button>`
       : `<button role="tab" data-seite="${d.s}" aria-selected="${aktiveSeite === d.s}"${d.s === "team" && frei > 0 ? ` aria-label="${textVon("kartemitte.team-ohne-aufgabe", {n:frei})}"` : ""}>${d.ik()}${d.t}`
         + (d.s === "team" && frei > 0 ? `<span class="dock-zahl">${frei}</span>` : "") + `</button>`).join("");
     const dock = $("#dock");

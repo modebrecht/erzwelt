@@ -50,8 +50,8 @@
     const imMonat = (S.tag - 1) % 30;                 // Abrechnung an Tag 31, 61, …
     const naechster = S.tag + (imMonat === 0 ? 30 : 30 - imMonat);
     const zahl = laufend === null
-      ? textVon("zielpositiv.noch-offen-erste-monatsabrechnung", {p1:(naechster)})
-      : textVon("zielpositiv.einnahmen-minus-loehne-und", {p1:(laufend >= 0 ? "plus" : "minus"), p2:(plusMinus(laufend)), p3:(trend ? ` <i class="ziel-trend">${trend}</i>` : "")});
+      ? `<b class="ziel-held-zahl leer">${textVon("zielpositiv.noch-offen")}</b><span>${textVon("zielpositiv.noch-offen-erste-monatsabrechnung", {p1:(naechster)})}</span>`
+      : `<b class="ziel-held-zahl ${laufend >= 0 ? "plus" : "minus"}">${plusMinus(laufend)}${trend ? ` <i class="ziel-trend">${trend}</i>` : ""}</b><span>${textVon("zielpositiv.einnahmen-minus-loehne-und")}</span>`;
     return `<div class="karte ziel-held">
       <small>${textVon("zielpositiv.karte.titel")}</small>
       ${zahl}

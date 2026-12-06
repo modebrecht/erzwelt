@@ -110,7 +110,7 @@
       button.type="button";
       button.setAttribute("aria-haspopup","dialog");
       button.setAttribute("aria-controls","toast-history-panel");
-      button.innerHTML=textVon("notificationhi.verlauf", {p1:(clockSvg)});
+      button.innerHTML=`${clockSvg}<span class="toast-history-label">${textVon("notificationhi.verlauf")}</span><span class="toast-history-count">0</span>`;
       const hud=document.getElementById("hud");
       hud.insertBefore(button,hud.querySelector(".hudrechts"));
       button.addEventListener("click",openHistory);
