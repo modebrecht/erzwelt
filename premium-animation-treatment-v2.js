@@ -16,7 +16,7 @@
     .premium-v2-fx.final::after{inset:8px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#ffffff 0 8%,#bdf3d555 27%,transparent 58%),conic-gradient(from 0deg,transparent 0 8%,#baf1d088 8% 10%,transparent 10% 23%,#fff7c988 23% 25%,transparent 25% 48%,#baf1d088 48% 50%,transparent 50% 73%,#fff7c988 73% 75%,transparent 75%);opacity:0;animation:premiumV2FinalFlash .86s ease-out both}
     @keyframes premiumV2FinalRing{0%{opacity:0;transform:scale(.55)}25%{opacity:1}72%{opacity:.42}100%{opacity:0;transform:scale(1.55)}}
     @keyframes premiumV2FinalFlash{0%{opacity:0;transform:scale(.58) rotate(-10deg)}22%{opacity:.95;transform:scale(1) rotate(0)}100%{opacity:0;transform:scale(1.42) rotate(12deg)}}
-    .pin.premium-v2-final .knopf{animation:premiumV2FinalSettle .82s cubic-bezier(.16,1.28,.3,1) both!important}
+    body[data-anim] .pin.premium-v2-final .knopf{animation:premiumV2FinalSettle .82s cubic-bezier(.16,1.28,.3,1) both}   /* schlägt die ruhigen Regeln body[data-anim="1"] … .knopf */
     @keyframes premiumV2FinalSettle{0%{transform:scale(.96)}32%{transform:scale(1.14)}58%{transform:scale(.985)}78%{transform:scale(1.025)}100%{transform:scale(1)}}
     .pin.bau-status .pin-state-badge.status-bau{overflow:hidden}
     .pin.bau-status .pin-state-badge.status-bau::after{content:"";position:absolute;inset:-4px -18px;background:linear-gradient(105deg,transparent 25%,#ffffff80 48%,transparent 68%);transform:translateX(-120%);animation:premiumV2BuildBadgeGlint 4.6s ease-in-out infinite;pointer-events:none}

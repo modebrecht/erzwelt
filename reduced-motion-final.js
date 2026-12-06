@@ -11,9 +11,8 @@
       animation:none!important;
       transition:none!important;
     }
-    /* Premium presentation rules intentionally use !important. Give the final
-       in-game motion gate an ID-scoped specificity advantage so Animationen = aus
-       wins over every motion rule inside the game, plus body-level tutorial/toast UI. */
+    /* «Animationen: aus» muss jede Bewegung stoppen: auch Regeln mit IDs und laufende
+       Animationen mit fill «both». Darum hier Vorrang (Test: tests/e2e/animationen-aus.mjs). */
     body[data-anim="0"] #spiel *,body[data-anim="0"] #spiel *::before,body[data-anim="0"] #spiel *::after,
     body[data-anim="0"] #tutorial-lernfeedback,
     body[data-anim="0"] #toasts,body[data-anim="0"] #toasts *,body[data-anim="0"] #toasts *::before,body[data-anim="0"] #toasts *::after,
