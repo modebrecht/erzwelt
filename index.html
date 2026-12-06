@@ -21814,6 +21814,12 @@ function alteSpielstaendeUebernehmen(){
   const mal = (id, extra) => hat(id, extra) ? WERTE.upgFaktor : 1;
   // Händler: Karren (+50 %) und Boot (+50 %) bringen Zinn schneller
   // Ertrag eines besetzten Gebäudes pro Sekunde (extra = angenommene Verbesserung für die Vorschau)
+  // Ertrag, den ein Gebäude g auf Feld i hätte (für die Bauliste; Feld im Sommer gerechnet)
+  function ertragAls(i, g){
+    const zz = Z(), alt = zz.geb[i];
+    zz.geb[i] = g;
+    try { return ertrag(i, undefined, true); } catch { return null; } finally { if (alt === undefined) delete zz.geb[i]; else zz.geb[i] = alt; }
+  }
   function ertrag(i, extra, sommer){
     const g = geb(i);
     if (g === "brunnen") return {art:"wasser", n:WERTE.brunnen * (nachbarn(i).some(j => typ(j) === "b") ? WERTE.brunnenBach : 1) * mal("eimer", extra)};
@@ -23014,9 +23020,12 @@ function alteSpielstaendeUebernehmen(){
       html = `<h3>${t(istBohnerz(i) && z.epoche >= 3 ? "bohnerz-titel" : typ(i) === "g" ? "wiese" : "lichtung")}</h3><div class="sd-bauen${liste.length > 4 ? " viele" : ""}">` + liste.map(g => {
         const k = WERTE.kosten[g], fehlt = Math.ceil(k - z.holz);
         const amWasser = nachbarn(i).some(j => typ(j) === "b"), bach = g === "brunnen" && amWasser;
+        // Was es hier bringt, als Zahl («+33/min Wasser») statt «mehr Wasser» (Matty, 6.12.2026); sonst ein kurzes Wort
+        const e = ertragAls(i, g), rate = e && e.n > 0 ? Math.max(1, Math.round(e.n * 60)) : 0;
+        const wozu = rate ? `<span class="sd-wozu sd-rate">${gewinn({[e.art]:rate}, "/min")}</span>` : `<span class="sd-wozu">${t(bach ? "wozu.brunnen-bach" : "wozu." + g)}</span>`;
         return `<button type="button" class="sd-bau z${zeitVon(g)}${ziel.includes(g) ? " sd-zeig" : ""}" data-sd-tun="bauen" data-wert="${g}" ${fehlt > 0 ? "disabled" : ""}>
           ${bauNeu(g) ? `<em class="sd-neu">${t("neu")}</em>` : ""}<svg viewBox="-24 -24 48 48" aria-hidden="true"><use href="#sd-${hausBild(g, amWasser)}" x="-24" y="-24" width="48" height="48"/></svg>
-          <b>${t("geb." + hausBild(g, amWasser))}</b><span class="sd-wozu">${t(bach ? "wozu.brunnen-bach" : "wozu." + g)}</span>${preis({holz:k})}</button>`;
+          <b>${t("geb." + hausBild(g, amWasser))}</b>${wozu}${preis({holz:k})}</button>`;
       }).join("") + `</div>`;
     } else if (i >= 0 && typ(i) === "e" && z.epoche >= 4) html = `<h3>${t("erzfels-alt-titel")}</h3><p>${t("erzfels-alt")}</p>`;
     else if (i >= 0 && typ(i) === "e" && z.epoche >= 2){
@@ -24899,6 +24908,18 @@ function alteSpielstaendeUebernehmen(){
     .sd-bau > b{grid-area:name;margin-top:1px}
     .sd-bau > .sd-wozu{grid-area:wozu;white-space:nowrap;font-size:calc(10px*var(--fs,1)*var(--sk,1))}
     .sd-bau > .sd-neu{top:3px;right:3px;width:9px;height:9px;padding:0;border-radius:50%;font-size:0;box-shadow:0 0 0 2px #fff}
+    /* Bauliste lesbar (Matty, 6.12.2026: «verschlimmbessert»): Bild gross oben, darunter Name, was es bringt, Preis zuunterst.
+       Farbe des Zeitalters als Rahmen statt als Streifen; der Pfeil der Aufgabe als gelber Ring aussen */
+    .sd-bau,.sd-bauen.viele .sd-bau{flex:0 0 78px;width:78px;grid-template-columns:1fr;grid-template-areas:"bild" "name" "wozu" "preis";
+      justify-items:center;row-gap:2px;padding:5px 3px 6px;border:2.5px solid var(--zf,#e3d7bf)}
+    .sd-bau::before{content:none}
+    .sd-bau > svg,.sd-bauen.viele .sd-bau > svg{width:36px;height:36px}
+    .sd-bau > .sd-rate .abzeichen{font-size:calc(11px*var(--fs,1)*var(--sk,1));padding:0 5px 0 1px}
+    .sd-bau > .sd-rate .abzeichen svg{width:13px;height:13px}
+    .sd-bau > .abzeichen{grid-area:preis;margin-top:2px;background:#fde4df;color:#9b2a20;box-shadow:none;border:1.5px solid #e9a79f;
+      font-size:calc(12.5px*var(--fs,1)*var(--sk,1));font-weight:900;padding:1px 7px 1px 2px}
+    .sd-bau > .abzeichen svg{width:15px;height:15px}
+    .sd-bau.sd-zeig{border-color:var(--zf,#e3d7bf)!important;border-width:2.5px!important;box-shadow:0 0 0 3px #f5b73d}
     .sd-meldung{padding:7px 10px;border-radius:11px;font-size:calc(13.5px*var(--fs,1)*var(--sk,1))}
     /* Nie zu viel Text über der Karte: Aufgabe, Meldung und Panel haben eine Höchsthöhe und scrollen sonst */
     .sd-aufgabe{max-height:min(30vh,230px);overflow-y:auto;padding-bottom:0;border-bottom:6px solid transparent;overscroll-behavior:contain;scrollbar-width:thin}

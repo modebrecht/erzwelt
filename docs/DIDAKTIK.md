@@ -254,3 +254,9 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - Karte: Lieferweg-Knopf entfernt; nach Zwei-Finger-Zoom kein Sprung mehr an den Rand; Pins wachsen beim Hineinzoomen mit; Madagaskar gehört zu Afrika (Nebel). Kabelbild: Aluminium nicht mehr abgeschnitten.
 - Arbeiter standen still: Einstellung «Animationen: aus» (gewollt).
 - 3D-Lauf Einfach + Firma ohne/halb/alle Quiz: [TESTLAUF-2026-12-06-3D.md](TESTLAUF-2026-12-06-3D.md). Brücken-Hänger in der Eisenzeit (Fels als eigenes Ufer) behoben. Mit den neuen Wissen-Regeln: ohne Quiz 2,15 Mio, halb 3,37 Mio, alles 3,43 Mio laufendes Geschäft.
+
+### 2026-12-06 – C/D: Bauliste im Dorf
+- Karte neu: Bild 36 px oben, Name, Ertrag als grüne Rate («+50/min Wasser» statt «mehr Wasser»), Preis zuunterst als hellrote Pille mit dunkler Zahl.
+- Farbe des Zeitalters als Rahmen statt Streifen oben; Aufgaben-Hinweis als gelber Ring aussen.
+- Rate kommt aus `ertrag()` für genau dieses Feld (Bach, Wald, Werkzeug zählen mit). Gebäude ohne Ertrag (Wohnplatz, Lager) behalten ihr Wort.
+- Test: siedlung.mjs prüft «+n/min» auf der Brunnen-Karte.
