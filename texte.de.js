@@ -1180,18 +1180,20 @@ const TEXTE_DE = Object.freeze({
   "logikfixes.nachweis.titel": "Herkunftsnachweis",
   "logikfixes.nachweis.text": "Eine Prüfung zeigt, woher dein Rohstoff kommt. Das Lieferkettengesetz verlangt das für <b>jede</b> Quelle.",
   "logikfixes.herkunft-geprueft-von-rohstoffquellen": `<b>{p1}</b>: Herkunft geprüft · {p2} von {p3} Rohstoffquellen haben einen Nachweis.`,
-  "logikfixes.davon-investitionen-laufendes-geschaeft": `Gesamtgewinn seit Start {p0}</div>
-      <div class="zeile" style="margin-top:8px"><span>Davon Investitionen</span><b>{p1}</b></div>
-      <div class="zeile"><span>Laufendes Geschäft</span><b style="color:{p2}">{p3}</b></div>
-      <div class="ort">Investitionen sind dein Aufbau: Standorte, Ausbau, Leute, Verbesserungen. Sie zahlen sich über das laufende Geschäft zurück.</div>`,
-  "logikfixes.investiert-zaehlt-nicht": `nur laufendes Geschäft</div>
-      <div class="zeile" style="margin-top:8px"><span>Investiert (zählt nicht fürs Ziel)</span><b>{p2}</b></div>
-      <div class="zeile"><span>Gesamt mit Investitionen</span><b>{p3}</b></div>
-      <div class="ort">Auf «Einfach» zählt nur, was dein Geschäft jeden Monat einbringt. Bauen und Ausbauen bremsen dich beim Ziel nicht.</div>`,
+  /* Reiter Ziel, Gewinnkarte: nur Sätze, Gerüst in seiteZiel() (erzwelt-core.html) */
+  "logikfixes.ziel.gesamt-seit-start": "Gesamtgewinn seit Start {betrag}",
+  "logikfixes.ziel.davon-invest": "Davon Investitionen",
+  "logikfixes.ziel.laufend": "Laufendes Geschäft",
+  "logikfixes.ziel.invest-erklaerung": "Investitionen sind dein Aufbau: Standorte, Ausbau, Leute, Verbesserungen. Sie zahlen sich über das laufende Geschäft zurück.",
+  "logikfixes.ziel.nur-laufend": "nur laufendes Geschäft",
+  "logikfixes.ziel.investiert": "Investiert (zählt nicht fürs Ziel)",
+  "logikfixes.ziel.gesamt-mit": "Gesamt mit Investitionen",
+  "logikfixes.ziel.einfach-erklaerung": "Auf «Einfach» zählt nur, was dein Geschäft jeden Monat einbringt. Bauen und Ausbauen bremsen dich beim Ziel nicht.",
+  "logikfixes.ziel.nachweis-gesetz": "Das Lieferkettengesetz verlangt für jede Quelle einen Nachweis. {hilfe}",
+  "logikfixes.ziel.geprueft": "Geprüfte Rohstoffquellen",
+  "logikfixes.ziel.von": "{g} von {n}",
   "logikfixes.der-transparenzbericht-gilt-fuer": `Der Transparenzbericht gilt für alle deine Rohstoffquellen.`,
   "logikfixes.nachweis-holen-quelle-oeffnen": `Nachweis holen: Quelle öffnen → <b>«Herkunft prüfen lassen»</b> ({p1}). Oder im Reiter Wissen den <b>Transparenzbericht</b> finanzieren: gilt für alle.`,
-  "logikfixes.das-lieferkettengesetz-verlangt-fuer": `{p1}
-      <div class="notiz">Das Lieferkettengesetz verlangt für jede Quelle einen Nachweis. {p2}</div>`,
   "logikfixes.lieferkettengesetz-fuer-von-rohstoffquellen": `<b>Lieferkettengesetz</b>: Für {p1} von {p2} Rohstoffquellen fehlen Herkunftsnachweise. Busse: CHF 180'000.`,
   "logikfixes.lieferkettengesetz-deine-nachweise-sind": `<b>Lieferkettengesetz</b>: Deine Nachweise sind {p1}. Grosskunden bestellen 90 Tage lang 30 % mehr von deinen Produkten.`,
   "logikfixes.erdbeben-bei-taiwan-andere": "<b>Erdbeben bei Taiwan</b>: Andere Firmen können weniger Elektronik liefern. Die Nachfrage nach Smartphones und Konsolen steigt 70 Tage lang um 50 %.",
@@ -1379,17 +1381,15 @@ const TEXTE_DE = Object.freeze({
 
   /* ---------- ziel-positiv.js ---------- */
   "zielpositiv.chf": "CHF ",
-  "zielpositiv.gewinnziel-erreicht-fuer-die": `<div class="ziel-prognose gut"><b>Gewinnziel erreicht.</b> Für die Etappe brauchst du ausserdem einen Ruf von mindestens {p1}.</div>`,
-  "zielpositiv.bis-zum-ziel-fehlen": `<div class="ziel-prognose warn">Bis zum Ziel fehlen noch <b>{p1}</b>. Im Moment kostet der Betrieb mehr, als er bringt. Prüfe Engpässe und den Verkauf.</div>`,
-  "zielpositiv.bei-diesem-tempo-erreichst": `<div class="ziel-prognose gut">Bei diesem Tempo erreichst du das Ziel in etwa <b>{p1} {p2}</b>. Du hast noch {p3}.</div>`,
+  /* Reiter Ziel, Karte «Laufendes Geschäft»: nur Sätze, Gerüst in ziel-positiv.js */
+  "zielpositiv.karte.titel": "Laufendes Geschäft · pro Monat",
+  "zielpositiv.prognose.erreicht": "<b>Gewinnziel erreicht.</b> Für die Etappe brauchst du ausserdem einen Ruf von mindestens {ruf}.",
+  "zielpositiv.prognose.erster-monat": "Bis zum Ziel fehlen noch <b>{betrag}</b>. Nach dem ersten Monat siehst du hier, ob dein Tempo reicht.",
+  "zielpositiv.prognose.verlust": "Bis zum Ziel fehlen noch <b>{betrag}</b>. Im Moment kostet der Betrieb mehr, als er bringt. Prüfe Engpässe und den Verkauf.",
+  "zielpositiv.prognose.reicht": "Bei diesem Tempo erreichst du das Ziel in etwa <b>{n} {einheit}</b>. Du hast noch {rest}.",
+  "zielpositiv.prognose.reicht-nicht": "Bei diesem Tempo fehlen am Ende rund <b>{betrag}</b>. Mehr Gewinn bringt ein Ausbau der Kette oder ein zweites Produkt.",
   "zielpositiv.noch-offen-erste-monatsabrechnung": `<b class="ziel-held-zahl leer">Noch offen</b><span>Erste Monatsabrechnung an Tag {p1}</span>`,
   "zielpositiv.einnahmen-minus-loehne-und": `<b class="ziel-held-zahl {p1}">{p2}{p3}</b><span>Einnahmen minus Löhne und Betrieb</span>`,
-  "zielpositiv.laufendes-geschaeft-pro-monat": `<div class="karte ziel-held">
-      <small>Laufendes Geschäft · pro Monat</small>
-      {p1}
-      {p2}
-      {p3}
-    </div>`,
   "zielpositiv.etappengewinn-mit-investitionen": "<span>Etappengewinn <small class=\"ziel-klein\">mit Investitionen</small></span>",
 
   /* ---------- stil.js ---------- */
@@ -2663,7 +2663,6 @@ const TEXTE_DE = Object.freeze({
   "zielpositiv.monaten": "Monaten",
 
   /* ---------- logik-fixes.js ---------- */
-  "logikfixes.gepruefte-rohstoffquellen-von": `<div class="zeile"><span>Geprüfte Rohstoffquellen</span><b>{p1} von {p2}</b></div>`,
 
   /* ---------- pins-im-land.js ---------- */
   "pinsimland.volksrepublik-china": "Volksrepublik China",
@@ -2747,8 +2746,6 @@ const TEXTE_DE = Object.freeze({
   "notificationhi.noch-keine-meldungen-vorhanden": "Noch keine Meldungen vorhanden.",
 
   /* ---------- ziel-positiv.js ---------- */
-  "zielpositiv.bis-zum-ziel-fehlen-2": `<div class="ziel-prognose">Bis zum Ziel fehlen noch <b>{p1}</b>. Nach dem ersten Monat siehst du hier, ob dein Tempo reicht.</div>`,
-  "zielpositiv.bei-diesem-tempo-fehlen": `<div class="ziel-prognose">Bei diesem Tempo fehlen am Ende rund <b>{p1}</b>. Mehr Gewinn bringt ein Ausbau der Kette oder ein zweites Produkt.</div>`,
 
   /* ---------- logik-fixes.js ---------- */
   "logikfixes.nachweise-entscheiden-bei-lieferkettengesetzen": "<div class=\"notiz\">Nachweise entscheiden bei Lieferkettengesetzen. Dein Ruf ist davon getrennt und beeinflusst die Nachfrage.</div>",

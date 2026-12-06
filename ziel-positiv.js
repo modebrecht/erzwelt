@@ -30,13 +30,15 @@
     const ziel = zielGewinn(), gewinn = zielWert();
     const fehlt = ziel - gewinn;
     const restMonate = Math.max(0, Math.floor((etappenEnde() - S.tag + 1) / 30));
-    if (fehlt <= 0) return textVon("zielpositiv.gewinnziel-erreicht-fuer-die", {p1:(ZIEL_RUF)});
-    if (laufend === null) return textVon("zielpositiv.bis-zum-ziel-fehlen-2", {p1:(chf(fehlt))});
-    if (laufend <= 0) return textVon("zielpositiv.bis-zum-ziel-fehlen", {p1:(chf(fehlt))});
+    // Gerüst hier, Sätze in texte.de.js (zielpositiv.prognose.*)
+    const P = (k, w, art = "") => `<div class="ziel-prognose${art ? " " + art : ""}">${textVon("zielpositiv.prognose." + k, w)}</div>`;
+    if (fehlt <= 0) return P("erreicht", {ruf:ZIEL_RUF}, "gut");
+    if (laufend === null) return P("erster-monat", {betrag:chf(fehlt)});
+    if (laufend <= 0) return P("verlust", {betrag:chf(fehlt)}, "warn");
     const monate = Math.ceil(fehlt / laufend);
-    if (monate <= restMonate) return textVon("zielpositiv.bei-diesem-tempo-erreichst", {p1:(monate), p2:(monate === 1 ? textVon("monatsuebersicht.spMonat") : textVon("zielpositiv.monaten")), p3:(restMonate)});
+    if (monate <= restMonate) return P("reicht", {n:monate, einheit:monate === 1 ? textVon("monatsuebersicht.spMonat") : textVon("zielpositiv.monaten"), rest:restMonate}, "gut");
     const ende = Math.round(fehlt - laufend * restMonate);
-    return textVon("zielpositiv.bei-diesem-tempo-fehlen", {p1:(chf(ende))});
+    return P("reicht-nicht", {betrag:chf(ende)});
   }
 
   function heldKarte(){
@@ -50,7 +52,12 @@
     const zahl = laufend === null
       ? textVon("zielpositiv.noch-offen-erste-monatsabrechnung", {p1:(naechster)})
       : textVon("zielpositiv.einnahmen-minus-loehne-und", {p1:(laufend >= 0 ? "plus" : "minus"), p2:(plusMinus(laufend)), p3:(trend ? ` <i class="ziel-trend">${trend}</i>` : "")});
-    return textVon("zielpositiv.laufendes-geschaeft-pro-monat", {p1:(zahl), p2:(balken(v)), p3:(prognose(laufend))});
+    return `<div class="karte ziel-held">
+      <small>${textVon("zielpositiv.karte.titel")}</small>
+      ${zahl}
+      ${balken(v)}
+      ${prognose(laufend)}
+    </div>`;
   }
 
   /* Karte direkt unter Titel und Untertitel (module/seiten.js) */

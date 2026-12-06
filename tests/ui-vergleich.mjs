@@ -41,6 +41,7 @@ const FAELLE = [
   ['reiter-markt', 'firma-tipp', () => { seiteWechseln('markt'); }, '#seite'],
   ['reiter-ziel', 'firma-tipp', () => { seiteWechseln('ziel'); }, '#seite'],
   ['reiter-wissen', 'firma-tipp', () => { seiteWechseln('wissen'); }, '#seite'],
+  ['reiter-ziel-mittel', 'firma-tipp', () => { S.schwierigkeit = 'mittel'; seiteWechseln('ziel'); }, '#seite'],
   // Fenster der Orte (gekauft und noch nicht gekauft), ganz aufgezogen
   ['blatt-mine', 'firma-tipp', () => { blattFuellen('mine', 'katanga'); }, '#blatt'],
   ['blatt-mine-neu', 'firma-tipp', () => { blattFuellen('mine', 'obuasi'); }, '#blatt'],

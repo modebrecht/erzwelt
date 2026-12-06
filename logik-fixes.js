@@ -148,7 +148,8 @@
     const hilfe = perk
       ? textVon("logikfixes.der-transparenzbericht-gilt-fuer")
       : textVon("logikfixes.nachweis-holen-quelle-oeffnen", {p1:(chf(NACHWEIS_KOSTEN))});
-    return textVon("logikfixes.das-lieferkettengesetz-verlangt-fuer", {p1:(perk ? "" : textVon("logikfixes.gepruefte-rohstoffquellen-von", {p1:(g), p2:(n)})), p2:(hilfe)});
+    return `${perk ? "" : `<div class="zeile"><span>${textVon("logikfixes.ziel.geprueft")}</span><b>${textVon("logikfixes.ziel.von", {g, n})}</b></div>`}
+      <div class="notiz">${textVon("logikfixes.ziel.nachweis-gesetz", {hilfe})}</div>`;
   };
 
   const gesetz = EREIGNISSE.find(e => e.id === "lieferkettengesetz");

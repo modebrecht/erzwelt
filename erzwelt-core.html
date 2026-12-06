@@ -4464,9 +4464,17 @@ function seiteZiel(teile = {}){
   // Gerüst hier, Sätze in texte.de.js (kern.ziel.*): Texte ändern bricht kein Layout
   const T = (k, w) => textVon("kern.ziel." + k, w);
   const gewinnName = einfach ? `<span>${textVon("logikfixes.laufend-etappe")}</span>` : textVon("zielpositiv.etappengewinn-mit-investitionen");
+  // Die Zeile «Ziel … ·» davor ist offen und wird hier geschlossen
+  const Z = (k, w) => textVon("logikfixes.ziel." + k, w);
   const gewinnZusatz = einfach
-      ? textVon("logikfixes.investiert-zaehlt-nicht", {p2:(chf(-invest)), p3:(chf(gewinn))})
-      : textVon("logikfixes.davon-investitionen-laufendes-geschaeft", {p0:(chf(gesamtGewinn())), p1:(chf(-invest)), p2:(gewinn + invest >= 0 ? "var(--gruen)" : "var(--alarm)"), p3:(chf(gewinn + invest))});
+      ? `${Z("nur-laufend")}</div>
+      <div class="zeile" style="margin-top:8px"><span>${Z("investiert")}</span><b>${chf(-invest)}</b></div>
+      <div class="zeile"><span>${Z("gesamt-mit")}</span><b>${chf(gewinn)}</b></div>
+      <div class="ort">${Z("einfach-erklaerung")}</div>`
+      : `${Z("gesamt-seit-start", {betrag:chf(gesamtGewinn())})}</div>
+      <div class="zeile" style="margin-top:8px"><span>${Z("davon-invest")}</span><b>${chf(-invest)}</b></div>
+      <div class="zeile"><span>${Z("laufend")}</span><b style="color:${gewinn + invest >= 0 ? "var(--gruen)" : "var(--alarm)"}">${chf(gewinn + invest)}</b></div>
+      <div class="ort">${Z("invest-erklaerung")}</div>`;
   const verbesserungen = Object.keys(S.perks).length ? Object.keys(S.perks).map(id => { const e = PERK_INDEX[id]; return e
         ? `<div class="zeile"><span>${e.perk.titel}</span><b style="font-size:var(--f0);color:var(--grau)">${e.seg.titel}</b></div>` : ""; }).join("")
         : textVon("kern.noch-keine-verbesserung-finanziert");
