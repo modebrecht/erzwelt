@@ -23,3 +23,7 @@ A CHF 776'954, B CHF 1'719'973 – beide weit unter dem Ziel.
 - Viele Verbesserungen zeigen «Bringt dir jetzt kaum etwas» (Geologie, Chemie, Fabrik, Leute) – wer alles kauft, zahlt dafür, gewinnt aber trotzdem.
 - Hinweis «Zu viele Leute im Verkauf» stand im Lauf B von Tag 110 bis über Tag 250 (Autopilot reagiert nicht darauf).
 - UI: Eingeklappte Karte zeigte «Wissen ansehen» als breiten Balken → behoben (rechts in der Zeile).
+
+## Nachtrag: Einfach ohne Wissen (tools/autopilot, mit Nebel und Expeditionen)
+- Laufendes Geschäft CHF 2'598'154 bei Ziel CHF 1'000'000 – Ziel 2.6-fach erreicht, ohne eine Verbesserung.
+- Offen: Ziel Einfach höher (z. B. 1.5 Mio)? Und: Schwer hat ein tieferes Ziel (2 Mio) als Mittel (3 Mio) – Absicht?

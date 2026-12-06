@@ -301,3 +301,7 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - 1280×720: Karte mindestens 380 px breit (vorher ≈ 180 px, sehr hoch), gleiches Raster wie auf dem Handy: «Aufgabe 9/13», Titel und «Ziel zeigen» in einer Zeile.
 - Eingeklappt mit «Wissen ansehen»: Knopf rechts in der Zeile, kein «Mehr» mehr darüber (Handy und PC).
 - Erledigt-Zeile in der eingeklappten Karte: «Mehr» rutscht nach unten statt darüber.
+
+### 2026-12-06 – Werkzeuge: Autopilot und Rechentest
+- `tools/autopilot/lauf.mjs` (Firma und Dorf), `tests/e2e/rechnung.mjs` (7 s, in CI), Brückentest auf festem Spielstand.
+- Einfach ohne Wissen: CHF 2.6 Mio bei Ziel 1 Mio. Offen: Ziel Einfach anheben? Schwer-Ziel (2 Mio) tiefer als Mittel (3 Mio)?
