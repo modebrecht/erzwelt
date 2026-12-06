@@ -35,7 +35,6 @@
     @keyframes kassePlus{0%{opacity:0;transform:translateY(4px)}12%,78%{opacity:1;transform:none}100%{opacity:0}}
 
     /* 6. Beispiel-Lieferweg */
-    #didaktik-route-note{display:none!important}
       display:flex;align-items:center;gap:7px;padding:6px 11px 6px 8px;border-radius:13px;
       background:#0b3648ee;color:#fff;border:2px solid #ffffff2e;box-shadow:0 3px 0 #00000030;
       font-family:"Baloo 2",sans-serif;font-size:var(--f0);font-weight:800;line-height:1.15;text-align:left}

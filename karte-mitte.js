@@ -14,7 +14,7 @@
     .orbring.globus{background:radial-gradient(circle at 34% 28%,#bfe6f7 0%,#4fa3d1 45%,#1f6f9c 100%);box-shadow:0 6px 0 #154e6e,0 10px 22px #0007}
     .orbring.globus::before{border-color:#6fb8e055}
     #dock button.orb:active .orbring.globus{box-shadow:0 2px 0 #154e6e,0 4px 10px #0006}
-    .orbring.globus svg{width:46px!important}
+    #dock .orbring.globus svg{width:46px}
     #dock .dock-zahl{position:absolute;top:0;left:calc(50% + 6px);min-width:20px;height:20px;padding:0 5px;border-radius:99px;
       background:var(--gold);color:#4a3000;border:2px solid #0b3648;display:grid;place-items:center;
       font-size:11px;font-weight:800;font-family:"Baloo 2",sans-serif;line-height:1}

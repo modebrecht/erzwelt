@@ -164,22 +164,6 @@ function beispielKetteRechnen(){
       if(!best||score<best.score)best={mineId,raffId,fabId,mat,d1,d2,score,fabrik};}}
   return best;
 }
-let lieferwegZuletzt="";
-function lieferwegZeichnen(){
-  const stand=lieferwegStand()+"|"+aktiveSeite+"|"+(offenesBlatt?`${offenesBlatt.art}:${offenesBlatt.id}`:"-");
-  if(stand===lieferwegZuletzt)return;
-  lieferwegZuletzt=stand;
-  if(!document.querySelector("svg.weltkarte"))return;
-  let note=document.getElementById("didaktik-route-note");
-  if(!note){
-    note=document.createElement("div");note.id="didaktik-route-note";
-    note.style.cssText="position:absolute;left:10px;bottom:calc(var(--dockh) + 10px);z-index:12;max-width:min(310px,calc(100vw - 82px));background:#fffaf0ee;color:#241c14;border:1px solid #d9c9aa;border-radius:14px;padding:8px 10px;box-shadow:0 3px 12px #0002;font-size:var(--f0);font-weight:700;line-height:1.3;pointer-events:none";
-    document.getElementById("sicht")?.appendChild(note);
-  }
-  const r=beispielKette(),sichtbar=!!r&&aktiveSeite==="karte"&&!offenesBlatt;note.hidden=!sichtbar;if(!sichtbar)return;
-  const mine=MINEN.find(x=>x.id===r.mineId),raff=RAFF_ORTE.find(x=>x.id===r.raffId),km=(Math.round((r.d1+r.d2)/100)*100).toLocaleString("de-CH");
-  note.innerHTML=textVon("didacticshould.beispielweg-auf-der-karte", {p1:(mine.ort), p2:(raff.ort), p3:(LAND[r.fabrik.land].name), p4:(km)});
-}
-/* Vor jedem Zeichnen shouldMigration, danach Lieferweg (Reihenfolge: module/karte.js) */
-Object.assign((window.__erzweltKarteTeile ||= {}), {shouldVor:() => shouldMigration(), lieferweg:() => lieferwegZeichnen()});
+/* Vor jedem Zeichnen shouldMigration (Reihenfolge: module/karte.js) */
+Object.assign((window.__erzweltKarteTeile ||= {}), {shouldVor:() => shouldMigration()});
 shouldMigration();seitenStand="";blattStand="";zeichnen();

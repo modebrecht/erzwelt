@@ -883,7 +883,6 @@ const TEXTE_DE = Object.freeze({
   "didacticshould.vergleiche-kosten-und-wirkung": "Bei einer Rohstoffquelle verdoppelt die nächste Ausbaustufe die Förderung.",
   "didacticshould.monatsabschluss-loehne-betrieb": `Monatsabschluss: Löhne {p1}, Betrieb {p2}.`,
   "didacticshould.die-kasse-ist-im": "Die Kasse ist im Minus. Senke die Kosten oder verkaufe mehr, sonst ist die Firma bald zahlungsunfähig.",
-  "didacticshould.beispielweg-auf-der-karte": `<b>Beispielweg auf der Karte</b><br>{p1} → {p2} → {p3}<br><span style="font-weight:600;color:#6b5f50">Transportkosten und Lieferzeiten werden im Spiel nicht berechnet.</span>`,
 
   /* ---------- didactic-transport.js ---------- */
 

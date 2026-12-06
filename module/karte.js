@@ -13,7 +13,7 @@
    beim Laden schon gezeichnet wird, verhält sich alles wie mit den Hüllen.
 
      didaktikVor            didactic-ui.js
-     shouldVor, lieferweg   didactic-should.js
+     shouldVor              didactic-should.js
      transport              didactic-transport.js
      pinsStand, dockStand, hinweiseStand, ansicht   performance-pass.js
      prozessSzenen          transformation-animations.js
@@ -74,7 +74,6 @@
     T.didaktikVor?.();
     ersterBlick();   // Karte seit 1 s sichtbar: Pins ins Land und Landschaft
     kern.zeichnen();
-    T.lieferweg?.();
     T.transport?.();
     T.prozessSzenen?.();
     T.prozessDetails?.();
