@@ -127,7 +127,6 @@
     .eng-marke.gelb b{color:#a86a00}
     .eng-marke.rot{animation:engPuls 1.4s ease-in-out infinite}
     @keyframes engPuls{50%{transform:scale(1.18)}}
-    @media (prefers-reduced-motion:reduce){.eng-marke.rot{animation:none}}
     #hud .pille.kasse{position:relative}
     #hud .pille.kasse.eng-an{cursor:pointer;padding-right:16px}
     #dock button{position:relative}

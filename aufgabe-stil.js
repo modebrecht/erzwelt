@@ -52,7 +52,6 @@
       background:var(--gruen);color:#fff;font-family:"Baloo 2",sans-serif;font-weight:800;
       box-shadow:0 3px 0 #18734a;font-size:var(--f1)}
     #quest .wissen-quest-action:active{transform:translateY(2px);box-shadow:0 1px 0 #18734a}
-    @media(prefers-reduced-motion:reduce){#quest.wissen-bereit:not(.breit){animation:none}}
 
     /* ---------- aus objective-guide.js ---------- */
     #quest .objective-guide-action{

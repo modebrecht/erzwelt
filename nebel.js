@@ -516,7 +516,6 @@
     @keyframes nbSchaukeln{50%{transform:rotate(1.6deg) translateY(-.6px)}}
     @keyframes nbKielwasser{50%{opacity:.55}}
     @keyframes nbBug{50%{opacity:.45}}
-    @media(prefers-reduced-motion:reduce){.nb-schiff svg,.nb-kielwasser,.nb-bug{animation:none}.nb-schiff,.nb-schiff .nb-rumpf{transition:none}}
     .nb-route-plan{fill:none;stroke:#fffaf0;stroke-opacity:.55;stroke-width:2;stroke-dasharray:3 6;stroke-linecap:round}
     .nb-route-weg{fill:none;stroke:#f5b73d;stroke-width:3;stroke-linecap:round}
     .nb-ziele{display:grid;gap:6px;margin-top:8px}
@@ -530,7 +529,6 @@
     .nb-ziel > span{white-space:nowrap;overflow:hidden;text-overflow:clip}
     .nb-ziel.empfohlen:not(:disabled)::after,.expedition-chip.empfohlen::after{content:"";position:absolute;inset:-4px;border:3px solid #ffd23f;border-radius:inherit;pointer-events:none;animation:nbPuls 1.1s ease-in-out infinite}
     @keyframes nbPuls{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.04);opacity:.2}}
-    @media(prefers-reduced-motion:reduce){.nb-ziel.empfohlen::after,.expedition-chip.empfohlen::after{animation:none}}
     .nb-ziel b{font-family:"Baloo 2",sans-serif;font-size:var(--f2,16px)}
     .nb-ziel > span{font-weight:700;font-size:var(--f0,12.5px);color:#1d5a30}   /* nur «hat …», nicht die Zahl im Geld-Abzeichen */
     .nb-ziel small .abzeichen{vertical-align:-1px}

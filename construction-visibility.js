@@ -38,10 +38,6 @@
       font-family:"Baloo 2",sans-serif;white-space:nowrap;pointer-events:none;box-shadow:0 2px 4px #0003}
     #welt.weit .pin-status-hint{display:none}
     body[data-anim="1"] .pin.bau-status .pin-build-tool svg,body[data-anim="1"] .pin.neu-status .pin-build-tool svg{animation-duration:1.55s}
-    @media(prefers-reduced-motion:reduce){
-      .pin .pin-build-tool svg{animation:none!important}
-      .pin-status-ring .ring-fg{transition:none!important}
-    }
   `;
   document.head.appendChild(style);
 

@@ -49,12 +49,6 @@
     body[data-anim="1"] .prozessszene.aktiv .prozess-status i,
     body[data-anim="1"] .prozess-materialliste span.fehlt{animation:none!important}
 
-    @media(prefers-reduced-motion:reduce){
-      .prozessszene,.prozessszene.aktiv .prozess-meta-pfeil,.prozessszene.aktiv .prozess-status i,
-      .prozess-materialliste span.fehlt{
-        animation:none!important;transition:none!important
-      }
-    }
   `;
   document.head.appendChild(style);
 

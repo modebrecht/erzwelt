@@ -32,7 +32,6 @@
     .pin-arbeiter.steht{filter:grayscale(1);opacity:.75}
     .pin-arbeiter.steht .hacke-bild{animation:none;transform:rotate(-10deg)}
     body[data-anim="0"] .pin-arbeiter .hacke-bild{animation:none}
-    @media (prefers-reduced-motion:reduce){.pin-arbeiter .hacke-bild{animation:none}}
   `;
   document.head.appendChild(style);
 

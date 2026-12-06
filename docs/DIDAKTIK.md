@@ -333,3 +333,4 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 
 ### 2026-12-06 – Code: Vorrang-Markierungen, toter Code
 - Streik/Unfall-Markierung, Feinschliff, Leistung, Bau-Ring: !important 148 → 92. Tote Transport-Legende gelöscht. Aussehen unverändert (114 Vergleichsbilder, Lage-Prüfung der Erledigt-Zeile).
+- 6.12.2026 (D/C, Dorf): Zwei Dorf-Animationen liefen nie: das hackende Beil beim Holzfällen und das Pulsieren der vollen Reuse. Ihre Regeln standen in `@media (prefers-reduced-motion:no-preference)`, und `bewegung-immer.js` löscht solche Regeln. Jetzt ohne Bedingung; «Animationen: aus» stoppt sie weiterhin. Zur Laufzeit geprüft: Regeln vorher fehlend, jetzt aktiv.

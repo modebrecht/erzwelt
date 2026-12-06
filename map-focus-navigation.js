@@ -5,7 +5,7 @@
   const style=document.createElement("style");
   style.id="erzwelt-map-focus-navigation-style";
   style.textContent=`
-    #welt.map-focus-moving{transition:transform .58s cubic-bezier(.2,.82,.22,1)!important}
+    #welt.map-focus-moving{transition:transform .58s cubic-bezier(.2,.82,.22,1)}
     .map-focus-ring{position:absolute;inset:-10px;border-radius:50%;z-index:20;pointer-events:none;
       border:3px solid #fff3b0;box-shadow:0 0 0 2px #f5b73dcc,0 0 18px #f5b73d99;
       animation:mapFocusRing .92s cubic-bezier(.16,.9,.25,1) both}
@@ -21,11 +21,6 @@
       background:#0b364810;color:#315468;border:1px solid #0b364820;pointer-events:none}
     .quest-map-cue svg{width:16px;height:16px}
 
-    @media(prefers-reduced-motion:reduce){
-      #welt.map-focus-moving{transition:none!important}
-      .map-focus-ring,.map-focus-suggestion{animation:none!important}
-      .map-focus-ring{opacity:1!important}
-    }
   `;
   document.head.appendChild(style);
 

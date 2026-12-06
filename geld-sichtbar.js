@@ -65,7 +65,6 @@
     @keyframes geldPlus{0%{opacity:0;margin-top:6px}15%{opacity:1}70%{opacity:1}100%{opacity:0;margin-top:-34px}}
     #hud .pille.kasse.geld-rein{animation:kasseRein .7s ease-out}
     @keyframes kasseRein{0%{box-shadow:0 0 0 0 #2fbe7eaa}40%{box-shadow:0 0 0 6px #2fbe7e55;transform:scale(1.04)}100%{box-shadow:0 0 0 10px #2fbe7e00}}
-    @media(prefers-reduced-motion:reduce){#hud .pille.kasse.geld-rein{animation:none}}
   `;
   document.head.append(stil);
 

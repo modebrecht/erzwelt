@@ -145,16 +145,6 @@
     body[data-anim="1"] .pin.aktiv-status .pin-state-badge.status-aktiv::after{display:none}
     body[data-anim="1"] .pin.bau-status .knopf::before{animation:none;opacity:.28;transform:none}
 
-    @media(prefers-reduced-motion:reduce){
-      .pin.bau-status .pin-build-tool,.pin.neu-status .pin-build-tool,
-      .pin.bau-status .pin-build-tool svg,.pin.neu-status .pin-build-tool svg,
-      .pin.bau-status .pin-build-tool::before,.pin.neu-status .pin-build-tool::before,
-      .pin.bau-status .pin-build-tool::after,.pin.neu-status .pin-build-tool::after,
-      .pin.bau-status .pin-status-ring .ring-fg,.pin.bau-status .knopf::before,
-      .pin .pin-state-badge,.pin .pin-status-hint,.pin.aktiv-status .pin-state-badge.status-aktiv,
-      .pin.aktiv-status .pin-state-badge.status-aktiv::after,.pin.world-warn-status .pin-state-badge.status-warn,
-      .pin.neu-status .knopf{animation:none!important;transition:none!important}
-    }
   `;
   document.head.appendChild(style);
 

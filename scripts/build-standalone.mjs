@@ -194,13 +194,20 @@ for (const { group, file } of entries) {
   const grenze = JSON.parse(await readFile(grenzePfad, "utf8"));
   const zaehlen = text => (text.match(/!important/g) || []).length;
   let n = zaehlen(source) + zaehlen(texte);
-  const proDatei = [];
+  const proDatei = [], bewegungsRegeln = [];
+  // bewegung-immer.js löscht zur Laufzeit jede CSS-Regel mit «prefers-reduced-motion».
+  // Solche Blöcke wirken nie (auch «no-preference» nicht) – Bewegung nur über body[data-anim] steuern.
+  const bewegungMedia = /@media[^{]*prefers-reduced-motion/;
+  if (bewegungMedia.test(source)) bewegungsRegeln.push("erzwelt-core.html");
   for (const { file } of entries){
     if ((manifest.spaet || []).includes(file) || file.startsWith("vendor/")) continue;
-    const k = zaehlen(await readFile(path.join(root, file), "utf8"));
+    const inhalt = await readFile(path.join(root, file), "utf8");
+    const k = zaehlen(inhalt);
     if (k) proDatei.push(`${k} ${file}`);
     n += k;
+    if (file !== "bewegung-immer.js" && bewegungMedia.test(inhalt)) bewegungsRegeln.push(file);
   }
+  if (bewegungsRegeln.length) throw new Error(`@media (prefers-reduced-motion …) wirkt nie (bewegung-immer.js löscht es). Stattdessen body[data-anim="0"] verwenden:\n` + bewegungsRegeln.join("\n"));
   if (n > grenze.important){
     throw new Error(`${n} × !important, erlaubt sind höchstens ${grenze.important}. Regel ohne !important schreiben (Spezifität oder Reihenfolge).\n` +
       proDatei.sort((a, b) => parseInt(b) - parseInt(a)).slice(0, 8).join("\n"));

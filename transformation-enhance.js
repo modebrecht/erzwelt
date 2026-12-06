@@ -84,10 +84,6 @@
     body[data-anim="1"] .prozessszene.aktiv .fabrikmaschine::after{display:none}
     body[data-anim="1"] .prozess-materialliste span{font-size:9.5px}
 
-    @media (prefers-reduced-motion: reduce){
-      .prozessszene *,.prozessszene *::before,.prozessszene *::after{animation:none!important;transition:none!important}
-      .prozessszene.aktiv .materialblock,.prozessszene.aktiv .produktkarton,.prozessszene.aktiv .rezeptchips,.prozessszene.aktiv .rohbrocken{opacity:1!important;transform:none!important}
-    }
   `;
   document.head.appendChild(style);
 

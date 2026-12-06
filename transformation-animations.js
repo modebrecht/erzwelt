@@ -81,7 +81,6 @@
     .fabrikarm{transform-box:view-box;transform-origin:62px 43px}
     .fabrik-prozess.aktiv .fabrikarm{animation:armNick 1.6s ease-in-out infinite}
     @keyframes armNick{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(6deg)}}
-    @media(prefers-reduced-motion:reduce){.fabrik-prozess.aktiv .fabrikarm{animation:none}}
     .fabrik-prozess.aktiv .fabrikrad{animation:prozessDreh 2.1s linear infinite}
     .fabriklicht{opacity:.35}
     .fabrik-prozess.aktiv .fabriklicht{animation:fabrikBlink 1.1s steps(2,end) infinite}

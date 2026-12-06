@@ -185,15 +185,6 @@
     body[data-anim="1"] .pin.aktiv-status .knopf,
     body[data-anim="1"] .pin.aktiv-status .pin-state-badge.status-aktiv{animation:none}
 
-    @media(prefers-reduced-motion:reduce){
-      .pin.bau-status .knopf,.pin.bau-status .pin-build-tool,.pin.bau-status .pin-build-tool svg,
-      .pin.bau-status .pin-build-tool::before,.pin.bau-status .pin-build-tool::after,
-      .pin.bau-status .pin-status-ring .ring-fg,.pin.aktiv-status .knopf,
-      .pin.aktiv-status .pin-state-badge.status-aktiv,.pin.inaktiv-status .knopf,
-      .pin.world-warn-status .knopf,.premium-pin-fx::before,.premium-pin-fx::after,
-      .pin.premium-complete .knopf,.pin.neu-status .knopf{animation:none;transition:none}
-      .premium-pin-fx{display:none}
-    }
   `;
   document.head.appendChild(style);
 

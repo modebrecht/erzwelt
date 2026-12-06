@@ -58,10 +58,6 @@ const kabelQuerschnitt = (() => {
     @keyframes esZeichnen{to{stroke-dashoffset:0}}
     @keyframes esRein{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 
-    @media(prefers-reduced-motion:reduce){
-      .es-bild.es-ablauf *{animation:none!important;opacity:1!important}
-      .es-bild.es-ablauf .es-mantel{stroke-dashoffset:0}
-    }
     [data-anim="0"] .es-bild.es-ablauf *{animation:none!important;opacity:1!important}
     [data-anim="0"] .es-bild.es-ablauf .es-mantel{stroke-dashoffset:0}
   `;

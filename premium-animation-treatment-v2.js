@@ -37,7 +37,6 @@
     @keyframes premiumV2OutputGlint{0%,38%{opacity:0;transform:translateX(-55px) rotate(14deg)}48%{opacity:.82}67%{opacity:0;transform:translateX(58px) rotate(14deg)}100%{opacity:0}}
     .prozessszene.aktiv .prozesslinie{box-shadow:0 1px 0 #fff8,0 3px 6px #5b49311a}
     body[data-anim="1"] .pin.bau-status .pin-state-badge.status-bau::after,body[data-anim="1"] .prozess-reaktor::after,body[data-anim="1"] .fabrikmaschine::after,body[data-anim="1"] .raff-prozess.aktiv .prozess-reaktor svg,body[data-anim="1"] .fabrik-prozess.aktiv .fabrikmaschine svg,body[data-anim="1"] .materialblock::before,body[data-anim="1"] .produktkarton::after{animation:none!important}
-    @media(prefers-reduced-motion:reduce){.premium-v2-fx,.pin.bau-status .pin-state-badge.status-bau::after,.prozess-reaktor::after,.fabrikmaschine::after,.raff-prozess.aktiv .prozess-reaktor svg,.fabrik-prozess.aktiv .fabrikmaschine svg,.materialblock::before,.produktkarton::after{animation:none!important;transition:none!important}.premium-v2-fx{display:none!important}}
   `;
   document.head.appendChild(style);
   const last=new Map(),cleanup=new WeakMap();

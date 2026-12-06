@@ -469,7 +469,6 @@
     #welt > svg.weltkarte{position:relative}
     @keyframes karten-welle{0%,100%{opacity:0;transform:translate(-1.5px,.6px)}45%{opacity:.32;transform:translate(1.5px,-.6px)}60%{opacity:.32}}
     body[data-anim="0"] .karten-wellen .welle{animation:none}
-    @media (prefers-reduced-motion: reduce){.karten-wellen .welle{animation:none}}
     body[data-landschaft="0"] .karten-landschaft,body[data-landschaft="0"] .landschaft-kueste{display:none}
     body[data-landschaft="1"] .landschaft-voll{display:none}
     .karten-landschaft:not(.nah) .landschaft-zeichen,.karten-landschaft.nah .landschaft-bild{display:none}

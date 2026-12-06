@@ -91,10 +91,6 @@
     @media(max-width:560px){
       #toast-history-panel{right:10px;width:auto}
     }
-    @media(prefers-reduced-motion:reduce){
-      .toast,#toast-history-control,#toast-history-backdrop,#toast-history-panel{animation:none!important;transition:none!important}
-      .toast.toast-aus{filter:none!important}
-    }
   `;
   document.head.appendChild(style);
 

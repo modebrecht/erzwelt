@@ -68,9 +68,6 @@
 
     body[data-anim="1"] .mine-stop-fx,body[data-anim="1"] .mine-resume-fx{animation-duration:.9s}
     @media(max-width:520px){.mine-ursachen{grid-template-columns:1fr}}
-    @media(prefers-reduced-motion:reduce){
-      .mine-stop-fx,.mine-resume-fx{display:none;animation:none}
-    }
   `;
   document.head.appendChild(style);
 

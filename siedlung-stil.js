@@ -47,7 +47,6 @@
     .sd-rauch2{animation-delay:1.5s}
     @keyframes sdRauch{0%{opacity:0;transform:translate(0,0) scale(.6)}30%{opacity:.7}100%{opacity:0;transform:translate(2px,-9px) scale(1.4)}}
     body[data-anim="0"] .sd-bewohner,body[data-anim="0"] .sd-rauch1,body[data-anim="0"] .sd-rauch2{animation:none}
-    @media(prefers-reduced-motion:reduce){.sd-bewohner,.sd-rauch1,.sd-rauch2{animation:none}}
     .sd-feld{cursor:pointer}
     .sd-feld .sd-rand{fill:none;stroke:#00000026;stroke-width:1}
     .sd-feld.kann .sd-rand{stroke:#fff3c4;stroke-width:1.6;stroke-opacity:.75}
@@ -57,7 +56,6 @@
     .sd-flamme{transform-origin:0 4px;animation:sdFlamme 1.1s ease-in-out infinite}
     @keyframes sdFlamme{0%,100%{transform:scale(1,1)}40%{transform:scale(.92,1.08)}70%{transform:scale(1.05,.95)}}
     body[data-anim="0"] .sd-flamme,body[data-anim="0"] .sd-wild{animation:none}
-    @media(prefers-reduced-motion:reduce){.sd-flamme,.sd-wert.leer{animation:none}}
     .sd-panel{position:relative;background:var(--papier,#fffaf0);color:#192f36;border-radius:16px;padding:10px 12px;min-height:92px;box-shadow:0 4px 12px #0004}
     .sd-panel h3{margin:0 34px 6px 0;font-family:"Baloo 2",sans-serif;font-size:calc(16px*var(--fs,1)*var(--sk,1));line-height:1.2}
     .sd-panel p{margin:0 0 6px;font-weight:700;font-size:calc(14px*var(--fs,1)*var(--sk,1));line-height:1.35}
@@ -89,7 +87,7 @@
     .sd-reuse-marke text{font:900 9px system-ui,sans-serif;text-anchor:middle;fill:#1d5a30}
     .sd-reuse-marke.voll circle{fill:#2f9e5e;stroke:#fff}
     .sd-reuse-marke.voll text{fill:#fff}
-    @media (prefers-reduced-motion:no-preference){ .sd-reuse-marke.voll{animation:sdPuls 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center} }
+    .sd-reuse-marke.voll{animation:sdPuls 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
     .sd-einzug::before{content:"";z-index:-1;position:absolute;top:-6px;left:var(--pfeil,50%);width:8px;height:8px;background:#e8f7ee;border:2px solid #2f9e5e;border-right:0;border-bottom:0;transform:rotate(45deg)}
     @keyframes sdFreude{0%{transform:scale(1)}30%{transform:scale(1.18);background:#2f9e5fcc}100%{transform:scale(1)}}
     .sd-panel .sd-wachs-info{color:#1d5a30;font-weight:800}
@@ -142,7 +140,6 @@
     .sd-bau.sd-zeig:not(:disabled)::after{content:"";position:absolute;inset:-3px;border:3px solid #ffd23f;border-radius:inherit;pointer-events:none;
       animation:sd-bau-puls 1.1s ease-in-out infinite;animation-play-state:var(--bewegung,running)}
     @keyframes sd-bau-puls{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.07);opacity:.25}}
-    @media (prefers-reduced-motion:reduce){.sd-bau.sd-zeig::after{animation:none}}
     body[data-anim="0"] .sd-bau.sd-zeig::after{animation:none}
     @keyframes sd-knopf-puls{0%,100%{box-shadow:0 0 0 0 #ffd23fcc}50%{box-shadow:0 0 0 7px #ffd23f00}}
     .sd-zeiger-rand{animation:sd-zeig-rand 1.1s ease-in-out infinite;animation-play-state:var(--bewegung,running)}
@@ -235,9 +232,7 @@
     .sd-faell-axt{flex:none;width:30px;height:30px;overflow:visible}
     .sd-faell-axt use,.sd-leben use.sd-hack{transform-box:fill-box;transform-origin:8% 92%}
     @keyframes sd-hacken{0%{transform:rotate(0)}55%{transform:rotate(-28deg)}70%{transform:rotate(14deg)}80%{transform:rotate(0)}100%{transform:rotate(0)}}
-    @media (prefers-reduced-motion:no-preference){
-      .sd-faell-axt.hackt use,.sd-leben use.sd-hack{animation:sd-hacken .9s ease-in infinite}
-    }
+    .sd-faell-axt.hackt use,.sd-leben use.sd-hack{animation:sd-hacken .9s ease-in infinite}
     .sd-knopf .abzeichen{font-size:calc(13px*var(--fs,1)*var(--sk,1));margin:0 0 0 4px}
     .sd-knopf:disabled .abzeichen,.sd-bau:disabled .abzeichen{background:#b0786c;box-shadow:none}
     .sd-bau:disabled{opacity:.55}
@@ -513,13 +508,11 @@
     .sd-welle.zwei{animation-duration:4.2s;animation-delay:-1.6s}
     @keyframes sdWelle{from{opacity:.4}to{opacity:1}}
     body[data-anim="0"] .sd-brett,body[data-anim="0"] #siedlung{--bewegung:paused}
-    @media (prefers-reduced-motion:reduce){.sd-brett,#siedlung{--bewegung:paused}}
     .sd-vogel{pointer-events:none}
     .sd-brett::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity 1.2s;
       background:radial-gradient(circle at 20% 30%,#fff 0 1.3px,transparent 2px) 0 0/46px 52px,radial-gradient(circle at 70% 60%,#fff 0 1px,transparent 1.6px) 0 0/34px 38px,linear-gradient(#e4f3ff38,#f0f8ff4a)}
     .sd-brett.winter::after{opacity:1;animation:sdSchnee 9s linear infinite}
     @keyframes sdSchnee{to{background-position:20px 104px,-12px 76px,0 0}}
-    @media (prefers-reduced-motion:reduce){.sd-brett.winter::after,.sd-leute.freude{animation:none}}
     @keyframes sdZeit{from{opacity:0;transform:scale(.92);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
     .sd-startwahl{grid-column:1/-1;margin-top:4px}
     .sd-startwahl summary{cursor:pointer;font-weight:800;color:var(--grau,#6b6255);font-size:calc(13px*var(--fs,1)*var(--sk,1));padding:6px 2px;list-style-position:inside}

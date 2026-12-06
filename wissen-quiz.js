@@ -130,7 +130,6 @@
     .quiz-antwort.richtig,.quiz-antwort.richtig:disabled{opacity:1;background:#e3f6ec;border-color:#2fbe7e;box-shadow:0 3px 0 #2a9e6b;color:#155c3b}
     .quiz-antwort.wackeln{background:#fde8e6;border-color:#e0504a;box-shadow:0 3px 0 #b23a2f;color:#8a2a22;animation:quizWackeln .6s ease}
     @keyframes quizWackeln{0%,100%{transform:none}15%,55%{transform:translateX(-7px)}35%,75%{transform:translateX(7px)}}
-    @media (prefers-reduced-motion:reduce){.quiz-antwort.wackeln{animation:none}}
     body[data-anim="0"] .quiz-antwort.wackeln{animation:none}
     .ueberlage p.quiz-rueckmeldung{font-size:var(--f0);margin:10px 0 0;color:var(--grau)}
     .ueberlage p.quiz-rueckmeldung.falsch{color:#b23a2f;font-weight:800}

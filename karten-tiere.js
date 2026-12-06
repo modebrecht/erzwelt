@@ -84,7 +84,7 @@
     .tier-bonus .abzeichen{font-size:15px;padding:3px 10px 3px 4px;border:2px solid #b6f0cf;box-shadow:0 3px 8px #0005}
     @keyframes tier-bonus{from{opacity:1;margin-top:0}to{opacity:0;margin-top:-34px}}
     body[data-anim="0"] .karten-tier .tier-koerper,body[data-anim="0"] .tier-bonus{animation:none}
-    @media (prefers-reduced-motion: reduce){.karten-tier .tier-koerper,.tier-bonus{animation:none}}`;
+`;
   document.head.append(stil);
 
   // Grösse wie bei den Pins: wachsen beim Hineinzoomen langsam mit (höchstens doppelt)
