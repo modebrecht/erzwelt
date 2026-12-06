@@ -181,6 +181,12 @@ for (const { group, file } of entries) {
     `<script ${spaet ? 'type="text/plain" ' : ""}data-erzwelt-patch="${file}" data-erzwelt-group="${group}">\n${safeSource}\n<\/script>\n`
   );
 }
+// Jeder Textschlüssel nur einmal: sonst gewinnt still der spätere (6.12.2026: «transformation.material» doppelt)
+{
+  const schluessel = [...texte.matchAll(/^\s*"([a-z0-9.-]+)":/gm)].map(m => m[1]), gesehen = new Set(), doppelt = new Set();
+  for (const k of schluessel){ if (gesehen.has(k)) doppelt.add(k); gesehen.add(k); }
+  if (doppelt.size) throw new Error(`Textschlüssel doppelt in texte.de.js: ${[...doppelt].join(", ")}`);
+}
 // «!important» nur nach unten (Matty, 6.12.2026): neue Regeln sollen sich nicht mehr gegenseitig überstimmen.
 // Grenze in scripts/css-grenze.json; sinkt die Zahl, wird die Grenze hier gleich mitgesenkt.
 {

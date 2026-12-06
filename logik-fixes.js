@@ -119,7 +119,12 @@
     const ok = !!(perk || m.nachweis);
     const status = perk ? textVon("logikfixes.perk-bericht", {perk}) : m.nachweis ? textVon("logikfixes.geprueft") : textVon("logikfixes.fehlt");
     const genug = S.kasse >= NACHWEIS_KOSTEN;
-    return textVon("logikfixes.herkunftsnachweis-eine-pruefung-zeigt", {p1:(ok ? "sicher" : "offen"), p2:(ok ? "var(--gruen)" : "var(--warn)"), p3:(status), p4:(ok ? "" : `<button class="cta gruen" data-didaktik="nachweis" data-id="${id}" ${genug ? "" : "disabled"}>${IK.schild}${textVon(genug ? "logikfixes.herkunft-pruefen" : "logikfixes.zu-wenig-geld")} ${geldMarke(NACHWEIS_KOSTEN)}</button>`)});
+    return `<div class="karte nachweiskarte ${ok ? "sicher" : "offen"}">
+      <h3>${textVon("logikfixes.nachweis.titel")}</h3>
+      <div class="ort">${textVon("logikfixes.nachweis.text")}</div>
+      <div class="zeile"><span>${textVon("kern.sicherheit.status")}</span><b style="color:${ok ? "var(--gruen)" : "var(--warn)"}">${status}</b></div>
+      ${ok ? "" : `<button class="cta gruen" data-didaktik="nachweis" data-id="${id}" ${genug ? "" : "disabled"}>${IK.schild}${textVon(genug ? "logikfixes.herkunft-pruefen" : "logikfixes.zu-wenig-geld")} ${geldMarke(NACHWEIS_KOSTEN)}</button>`}
+    </div>`;
   }
 
   /* Rohstoffquelle: Nachweis-Karte vor der Zufriedenheit (Reihenfolge: module/blatt.js) */

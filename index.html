@@ -1587,26 +1587,16 @@ const TEXTE_DE = Object.freeze({
   "performancepas.memoized-map-ui-migrations": "Memoized map UI/migrations; rAF-batched pan/zoom; synchronous saves coalesced; fast-tick panels capped near 2 Hz; quiet-mode continuous effects reduced.",
 
   /* ---------- transformation-animations.js ---------- */
-  "transformation.rohstoff-raffination-material-rohstoff": `<div class="szene prozessszene raff-prozess" data-szene="prozess-raff-{p1}" data-prozess="raff" data-id="{p2}" style="--prozess-farbe:{farbe}">
-      <div class="prozess-kopf"><span>Rohstoff</span><b>Raffination</b><span>Material</span></div>
-      <div class="prozessbahn"><div class="prozesslinie"></div>
-        <div class="prozess-roh"><span class="rohbrocken"></span><span class="rohbrocken"></span><span class="rohbrocken"></span></div>
-        <div class="prozess-reaktor">{p3}<div class="prozess-abraum"><i></i><small>Abraum</small></div></div>
-        <div class="prozess-ausgang"><div class="materialblock"><svg class="barren" viewBox="0 0 52 30" aria-hidden="true"><path d="M8 1 H44 L51 11 H1Z" style="fill:var(--prozess-farbe)"/><path d="M8 1 H44 L51 11 H1Z" fill="#ffffff70"/><path d="M1 11 H51 V27 Q51 29 49 29 H3 Q1 29 1 27Z" style="fill:var(--prozess-farbe)"/><path d="M1 11 H51 V29 H1Z" fill="#0000001a"/><path d="M13 4 H32" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/></svg><span class="prozess-mat-sym">{p4}</span></div></div>
-      </div>
-      <div class="prozess-status"><i></i><span class="prozess-status-text">Rohstoff → Material</span></div>
-      <div class="schweber"></div>
-    </div>`,
-  "transformation.materialien-fertigung-produkt-materialien": `<div class="szene prozessszene fabrik-prozess {p1}" data-szene="prozess-fab-{p2}" data-prozess="fab" data-index="{p3}" data-product="{p4}">
-      <div class="prozess-kopf"><span>Materialien</span><b>Fertigung</b><span>Produkt</span></div>
-      <div class="prozessbahn"><div class="prozesslinie"></div>
-        <div class="rezeptchips {viele}">{p5}</div>
-        <div class="fabrikmaschine">{p6}</div>
-        <div class="prozess-ausgang"><div class="produktkarton {mitbild}" title="{p8}">{p7}</div></div>
-      </div>
-      <div class="prozess-status"><i></i><span class="prozess-status-text">Materialien → {p8}</span></div>
-      <div class="schweber"></div>
-    </div>`,
+  /* Ablauf-Szenen Raffinerie und Fabrik: nur Wörter, Gerüst in transformation-animations.js */
+  "transformation.szene.rohstoff": "Rohstoff",
+  "transformation.szene.raffination": "Raffination",
+  "transformation.szene.material": "Material",
+  "transformation.szene.abraum": "Abraum",
+  "transformation.szene.rohstoff-zu-material": "Rohstoff → Material",
+  "transformation.szene.materialien": "Materialien",
+  "transformation.szene.fertigung": "Fertigung",
+  "transformation.szene.produkt": "Produkt",
+  "transformation.szene.materialien-zu": "Materialien → {produkt}",
   "transformation.vorschau-rohstoff-material": "Vorschau: Rohstoff → Material",
   "transformation.kein-personal-zugewiesen": "Kein Personal zugewiesen",
   "transformation.kein-rohstoff-im-lager": "Kein Rohstoff im Lager",
@@ -1879,12 +1869,8 @@ const TEXTE_DE = Object.freeze({
   "logikfixes.nachfrage-2": "Nachfrage +10 %",
   "logikfixes.rufverluste": "Rufverluste −40 %",
   "logikfixes.geprueft": "geprüft",
-  "logikfixes.herkunftsnachweis-eine-pruefung-zeigt": `<div class="karte nachweiskarte {p1}">
-      <h3>Herkunftsnachweis</h3>
-      <div class="ort">Eine Prüfung zeigt, woher dein Rohstoff kommt. Das Lieferkettengesetz verlangt das für <b>jede</b> Quelle.</div>
-      <div class="zeile"><span>Status</span><b style="color:{p2}">{p3}</b></div>
-      {p4}
-    </div>`,
+  "logikfixes.nachweis.titel": "Herkunftsnachweis",
+  "logikfixes.nachweis.text": "Eine Prüfung zeigt, woher dein Rohstoff kommt. Das Lieferkettengesetz verlangt das für <b>jede</b> Quelle.",
   "logikfixes.herkunft-geprueft-von-rohstoffquellen": `<b>{p1}</b>: Herkunft geprüft · {p2} von {p3} Rohstoffquellen haben einen Nachweis.`,
   "logikfixes.davon-investitionen-laufendes-geschaeft": `Gesamtgewinn seit Start {p0}</div>
       <div class="zeile" style="margin-top:8px"><span>Davon Investitionen</span><b>{p1}</b></div>
@@ -2427,24 +2413,19 @@ const TEXTE_DE = Object.freeze({
   "kern.aufgabe": `Aufgabe {p1}/{p2}`,
   "kern.etappenabschluss": "Etappenabschluss",
   "kern.rohstoff": " Rohstoff",
-  "kern.ausbau-stufe-reihe-jede": `<div class="karte">
-    <div class="ausbaukopf"><h3>Ausbau</h3>
-      {p1}</div>
-    <div class="ort">Stufe {p2} · Reihe {p3} · {p4} ×{p5}</div>
-    <div class="ausbaureihe">{p6}</div>
-    <div class="zeile"><span>{p7}</span>
-      <b>{p8}</b></div>
-    {p9}
-    <div class="notiz">Jede Stufe +5 %, jede 10. Stufe verdoppelt.</div>
-  </div>`,
+  /* Karte Ausbau: nur Sätze, Gerüst in ausbauKarte() (erzwelt-core.html) */
+  "kern.ausbau.titel": "Ausbau",
+  "kern.ausbau.stand": "Stufe {stufe} · Reihe {reihe} · {was} ×{faktor}",
+  "kern.ausbau.regel": "Jede Stufe +5 %, jede 10. Stufe verdoppelt.",
+  "kern.ausbau.voll": "voll ausgebaut",
   "kern.rohstoffquelle": `<div class="titelzeile{gebKlasse}">{geb}{p1}
     <div><h2>{p2}</h2><div class="ort">{p3} · Rohstoffquelle</div></div></div>`,
-  "kern.sicherheit-sicherheitsmassnahmen-senken-das": `<div class="karte sicherheitskarte {p1}">
-      <h3>Sicherheit</h3>
-      <div class="ort">Senkt das Unfallrisiko. Der Lohn ändert daran nichts.</div>
-      <div class="zeile"><span>Status</span><b style="color:{p2}">{p3}</b></div>
-      {p4}
-    </div>`,
+  /* Karten Sicherheit und Herkunftsnachweis: nur Sätze, Gerüst im Code */
+  "kern.sicherheit.titel": "Sicherheit",
+  "kern.sicherheit.text": "Senkt das Unfallrisiko. Der Lohn ändert daran nichts.",
+  "kern.sicherheit.status": "Status",
+  "kern.sicherheit.knopf": "Sicherheit verbessern · {betrag}",
+  "kern.sicherheit.zu-wenig": "Zu wenig Geld · {betrag}",
   /* Fenster Rohstoffquelle: nur Sätze, das Gerüst steht in blattMine() (erzwelt-core.html) */
   "kern.mine.foerderung": "Förderung",
   "kern.mine.pro-tag": "{n} pro Tag",
@@ -7822,9 +7803,19 @@ function ausbauKarte(art, id, stufe, grundpreis, was){
       ${voll && frisch && i === inReihe-1 ? "frisch" : ""}">${letzte ? "×2" : voll ? "✓" : ""}</i>`;
   }).join("");
 
-  return textVon("kern.ausbau-stufe-reihe-jede", {p1:(reihen ? `<span class="ausbaumarke">×${Math.pow(2,reihen)}</span>` : ""), p2:(stufe), p3:(reihen+1), p4:(was), p5:(ausbauFaktor(stufe).toFixed(2)), p6:(kaesten), p7:(doppelt ? textVon("kern.naechste-stufe-verdoppelt") : textVon("kern.naechste-stufe")), p8:(stufe >= AUSBAU_MAX ? "voll ausgebaut" : "+" + Math.round((ausbauFaktor(stufe+1)/ausbauFaktor(stufe)-1)*100) + " %"), p9:(stufe >= AUSBAU_MAX ? "" : `<button class="cta ${doppelt?"gruen":""} ${geht&&doppelt?"puls":""}"
+  // Gerüst hier, Sätze in texte.de.js (kern.ausbau.*)
+  return `<div class="karte">
+    <div class="ausbaukopf"><h3>${textVon("kern.ausbau.titel")}</h3>
+      ${reihen ? `<span class="ausbaumarke">×${Math.pow(2,reihen)}</span>` : ""}</div>
+    <div class="ort">${textVon("kern.ausbau.stand", {stufe, reihe:reihen+1, was, faktor:ausbauFaktor(stufe).toFixed(2)})}</div>
+    <div class="ausbaureihe">${kaesten}</div>
+    <div class="zeile"><span>${doppelt ? textVon("kern.naechste-stufe-verdoppelt") : textVon("kern.naechste-stufe")}</span>
+      <b>${stufe >= AUSBAU_MAX ? textVon("kern.ausbau.voll") : "+" + Math.round((ausbauFaktor(stufe+1)/ausbauFaktor(stufe)-1)*100) + " %"}</b></div>
+    ${stufe >= AUSBAU_MAX ? "" : `<button class="cta ${doppelt?"gruen":""} ${geht&&doppelt?"puls":""}"
       data-tun="ausbau" data-art="${art}" data-id="${id}" ${geht?"":"disabled"}>
-      ${geht?IK.berg:""}${textVon(geht ? (doppelt ? "kern.verdoppeln-knopf" : "kern.ausbauen-knopf") : "logikfixes.zu-wenig-geld")} ${geldMarke(kosten)}</button>`)});
+      ${geht?IK.berg:""}${textVon(geht ? (doppelt ? "kern.verdoppeln-knopf" : "kern.ausbauen-knopf") : "logikfixes.zu-wenig-geld")} ${geldMarke(kosten)}</button>`}
+    <div class="notiz">${textVon("kern.ausbau.regel")}</div>
+  </div>`;
 }
 
 /* ---------- Blatt: Mine ---------- */
@@ -7864,7 +7855,12 @@ function blattMine(id, teile = {}){
   const leuteBild = ikonTeam(Math.max(1, Math.ceil(m.arbeiter / Math.max(1, def.plaetze/5))), 60, .34);
   const sicher = !!m.sicherheit;
   const sicherKosten = Math.max(20000, Math.round(SICHERHEIT_BASIS_KOSTEN * perkMult("sicherheit") / 1000) * 1000);
-  const sicherheitsKarte = tutorialLaeuft() ? "" : textVon("kern.sicherheit-sicherheitsmassnahmen-senken-das", {p1:(sicher?"sicher":"offen"), p2:(sicher?"var(--gruen)":"var(--warn)"), p3:(textVon(sicher?"kern.verbessert":"kern.nicht-verbessert")), p4:(sicher?"":`<button class="cta gruen" data-didaktik="sicherheit" data-id="${id}" ${S.kasse>=sicherKosten?"":"disabled"}>${IK.schild}${S.kasse>=sicherKosten?"Sicherheit verbessern · "+chf(sicherKosten):"Zu wenig Geld · "+chf(sicherKosten)}</button>`)});
+  const sicherheitsKarte = tutorialLaeuft() ? "" : `<div class="karte sicherheitskarte ${sicher?"sicher":"offen"}">
+      <h3>${textVon("kern.sicherheit.titel")}</h3>
+      <div class="ort">${textVon("kern.sicherheit.text")}</div>
+      <div class="zeile"><span>${textVon("kern.sicherheit.status")}</span><b style="color:${sicher?"var(--gruen)":"var(--warn)"}">${textVon(sicher?"kern.verbessert":"kern.nicht-verbessert")}</b></div>
+      ${sicher?"":`<button class="cta gruen" data-didaktik="sicherheit" data-id="${id}" ${S.kasse>=sicherKosten?"":"disabled"}>${IK.schild}${textVon(S.kasse>=sicherKosten?"kern.sicherheit.knopf":"kern.sicherheit.zu-wenig", {betrag:chf(sicherKosten)})}</button>`}
+    </div>`;
   const modellHinweis = "";
 
   return kopf + band + szeneMine(def, m)
@@ -10045,14 +10041,35 @@ lieferwegTransportZeichnen();
   (window.__erzweltBlattTeile ||= {}).szeneRaff=function(def,r){
     const first=(typeof bestesRaffMaterial==="function"&&bestesRaffMaterial(def))||(def.spezial||[])[0]||Object.keys(MATERIAL)[0];
     const mat=MATERIAL[first]||{};
-    return textVon("transformation.rohstoff-raffination-material-rohstoff", {p1:(esc(def.id)), p2:(esc(def.id)), p3:(reaktorSvg()), p4:(esc(mat.sym||"")), farbe:(esc(mat.farbe||"#5b8f7a"))});
+    const T=k=>textVon("transformation.szene."+k);   // Wörter in texte.de.js, Gerüst hier
+    return `<div class="szene prozessszene raff-prozess" data-szene="prozess-raff-${esc(def.id)}" data-prozess="raff" data-id="${esc(def.id)}" style="--prozess-farbe:${esc(mat.farbe||"#5b8f7a")}">
+      <div class="prozess-kopf"><span>${T("rohstoff")}</span><b>${T("raffination")}</b><span>${T("material")}</span></div>
+      <div class="prozessbahn"><div class="prozesslinie"></div>
+        <div class="prozess-roh"><span class="rohbrocken"></span><span class="rohbrocken"></span><span class="rohbrocken"></span></div>
+        <div class="prozess-reaktor">${reaktorSvg()}<div class="prozess-abraum"><i></i><small>${T("abraum")}</small></div></div>
+        <div class="prozess-ausgang"><div class="materialblock"><svg class="barren" viewBox="0 0 52 30" aria-hidden="true"><path d="M8 1 H44 L51 11 H1Z" style="fill:var(--prozess-farbe)"/><path d="M8 1 H44 L51 11 H1Z" fill="#ffffff70"/><path d="M1 11 H51 V27 Q51 29 49 29 H3 Q1 29 1 27Z" style="fill:var(--prozess-farbe)"/><path d="M1 11 H51 V29 H1Z" fill="#0000001a"/><path d="M13 4 H32" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/></svg><span class="prozess-mat-sym">${esc(mat.sym||"")}</span></div></div>
+      </div>
+      <div class="prozess-status"><i></i><span class="prozess-status-text">${T("rohstoff-zu-material")}</span></div>
+      <div class="schweber"></div>
+    </div>`;
   };
 
   (window.__erzweltBlattTeile ||= {}).szeneFabrik=function(f,def){   // module/blatt.js
     const idx=Math.max(0,S.fabriken.indexOf(f));
     const keys=Object.keys(def.rezept||{}); // alle Materialien zeigen – das Smartphone braucht 10
     const chips=keys.map(k=>`<span class="rezeptchip" style="--chip:${MATERIAL[k]?.farbe||"#8c8c8c"}">${esc(MATERIAL[k]?.sym||k)}</span>`).join("");
-    return textVon("transformation.materialien-fertigung-produkt-materialien", {p1:(f.restbau>0?"im-bau":""), p2:(idx), p3:(idx), p4:(esc(f.produkt)), p5:(chips), p6:(fabrikSvg()), p7:((typeof produktBild === "function" && produktBild(f.produkt)) || esc(def.name)), p8:(esc(def.name)), viele:(keys.length>4?"viele":""), mitbild:(typeof produktBild === "function" && produktBild(f.produkt) ? "mit-bild" : "")});
+    const T=k=>textVon("transformation.szene."+k);
+    const bild=(typeof produktBild === "function" && produktBild(f.produkt)) || "";
+    return `<div class="szene prozessszene fabrik-prozess ${f.restbau>0?"im-bau":""}" data-szene="prozess-fab-${idx}" data-prozess="fab" data-index="${idx}" data-product="${esc(f.produkt)}">
+      <div class="prozess-kopf"><span>${T("materialien")}</span><b>${T("fertigung")}</b><span>${T("produkt")}</span></div>
+      <div class="prozessbahn"><div class="prozesslinie"></div>
+        <div class="rezeptchips ${keys.length>4?"viele":""}">${chips}</div>
+        <div class="fabrikmaschine">${fabrikSvg()}</div>
+        <div class="prozess-ausgang"><div class="produktkarton ${bild ? "mit-bild" : ""}" title="${esc(def.name)}">${bild || esc(def.name)}</div></div>
+      </div>
+      <div class="prozess-status"><i></i><span class="prozess-status-text">${textVon("transformation.szene.materialien-zu", {produkt:esc(def.name)})}</span></div>
+      <div class="schweber"></div>
+    </div>`;
   };
 
   // Eigene Rohstoffquelle mit Personal liefert dieses Material laufend nach
@@ -12974,7 +12991,12 @@ function gespeicherteMeldungenMarkieren(eintraege){
     const ok = !!(perk || m.nachweis);
     const status = perk ? textVon("logikfixes.perk-bericht", {perk}) : m.nachweis ? textVon("logikfixes.geprueft") : textVon("logikfixes.fehlt");
     const genug = S.kasse >= NACHWEIS_KOSTEN;
-    return textVon("logikfixes.herkunftsnachweis-eine-pruefung-zeigt", {p1:(ok ? "sicher" : "offen"), p2:(ok ? "var(--gruen)" : "var(--warn)"), p3:(status), p4:(ok ? "" : `<button class="cta gruen" data-didaktik="nachweis" data-id="${id}" ${genug ? "" : "disabled"}>${IK.schild}${textVon(genug ? "logikfixes.herkunft-pruefen" : "logikfixes.zu-wenig-geld")} ${geldMarke(NACHWEIS_KOSTEN)}</button>`)});
+    return `<div class="karte nachweiskarte ${ok ? "sicher" : "offen"}">
+      <h3>${textVon("logikfixes.nachweis.titel")}</h3>
+      <div class="ort">${textVon("logikfixes.nachweis.text")}</div>
+      <div class="zeile"><span>${textVon("kern.sicherheit.status")}</span><b style="color:${ok ? "var(--gruen)" : "var(--warn)"}">${status}</b></div>
+      ${ok ? "" : `<button class="cta gruen" data-didaktik="nachweis" data-id="${id}" ${genug ? "" : "disabled"}>${IK.schild}${textVon(genug ? "logikfixes.herkunft-pruefen" : "logikfixes.zu-wenig-geld")} ${geldMarke(NACHWEIS_KOSTEN)}</button>`}
+    </div>`;
   }
 
   /* Rohstoffquelle: Nachweis-Karte vor der Zufriedenheit (Reihenfolge: module/blatt.js) */

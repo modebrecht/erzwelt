@@ -138,14 +138,35 @@
   (window.__erzweltBlattTeile ||= {}).szeneRaff=function(def,r){
     const first=(typeof bestesRaffMaterial==="function"&&bestesRaffMaterial(def))||(def.spezial||[])[0]||Object.keys(MATERIAL)[0];
     const mat=MATERIAL[first]||{};
-    return textVon("transformation.rohstoff-raffination-material-rohstoff", {p1:(esc(def.id)), p2:(esc(def.id)), p3:(reaktorSvg()), p4:(esc(mat.sym||"")), farbe:(esc(mat.farbe||"#5b8f7a"))});
+    const T=k=>textVon("transformation.szene."+k);   // Wörter in texte.de.js, Gerüst hier
+    return `<div class="szene prozessszene raff-prozess" data-szene="prozess-raff-${esc(def.id)}" data-prozess="raff" data-id="${esc(def.id)}" style="--prozess-farbe:${esc(mat.farbe||"#5b8f7a")}">
+      <div class="prozess-kopf"><span>${T("rohstoff")}</span><b>${T("raffination")}</b><span>${T("material")}</span></div>
+      <div class="prozessbahn"><div class="prozesslinie"></div>
+        <div class="prozess-roh"><span class="rohbrocken"></span><span class="rohbrocken"></span><span class="rohbrocken"></span></div>
+        <div class="prozess-reaktor">${reaktorSvg()}<div class="prozess-abraum"><i></i><small>${T("abraum")}</small></div></div>
+        <div class="prozess-ausgang"><div class="materialblock"><svg class="barren" viewBox="0 0 52 30" aria-hidden="true"><path d="M8 1 H44 L51 11 H1Z" style="fill:var(--prozess-farbe)"/><path d="M8 1 H44 L51 11 H1Z" fill="#ffffff70"/><path d="M1 11 H51 V27 Q51 29 49 29 H3 Q1 29 1 27Z" style="fill:var(--prozess-farbe)"/><path d="M1 11 H51 V29 H1Z" fill="#0000001a"/><path d="M13 4 H32" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/></svg><span class="prozess-mat-sym">${esc(mat.sym||"")}</span></div></div>
+      </div>
+      <div class="prozess-status"><i></i><span class="prozess-status-text">${T("rohstoff-zu-material")}</span></div>
+      <div class="schweber"></div>
+    </div>`;
   };
 
   (window.__erzweltBlattTeile ||= {}).szeneFabrik=function(f,def){   // module/blatt.js
     const idx=Math.max(0,S.fabriken.indexOf(f));
     const keys=Object.keys(def.rezept||{}); // alle Materialien zeigen – das Smartphone braucht 10
     const chips=keys.map(k=>`<span class="rezeptchip" style="--chip:${MATERIAL[k]?.farbe||"#8c8c8c"}">${esc(MATERIAL[k]?.sym||k)}</span>`).join("");
-    return textVon("transformation.materialien-fertigung-produkt-materialien", {p1:(f.restbau>0?"im-bau":""), p2:(idx), p3:(idx), p4:(esc(f.produkt)), p5:(chips), p6:(fabrikSvg()), p7:((typeof produktBild === "function" && produktBild(f.produkt)) || esc(def.name)), p8:(esc(def.name)), viele:(keys.length>4?"viele":""), mitbild:(typeof produktBild === "function" && produktBild(f.produkt) ? "mit-bild" : "")});
+    const T=k=>textVon("transformation.szene."+k);
+    const bild=(typeof produktBild === "function" && produktBild(f.produkt)) || "";
+    return `<div class="szene prozessszene fabrik-prozess ${f.restbau>0?"im-bau":""}" data-szene="prozess-fab-${idx}" data-prozess="fab" data-index="${idx}" data-product="${esc(f.produkt)}">
+      <div class="prozess-kopf"><span>${T("materialien")}</span><b>${T("fertigung")}</b><span>${T("produkt")}</span></div>
+      <div class="prozessbahn"><div class="prozesslinie"></div>
+        <div class="rezeptchips ${keys.length>4?"viele":""}">${chips}</div>
+        <div class="fabrikmaschine">${fabrikSvg()}</div>
+        <div class="prozess-ausgang"><div class="produktkarton ${bild ? "mit-bild" : ""}" title="${esc(def.name)}">${bild || esc(def.name)}</div></div>
+      </div>
+      <div class="prozess-status"><i></i><span class="prozess-status-text">${textVon("transformation.szene.materialien-zu", {produkt:esc(def.name)})}</span></div>
+      <div class="schweber"></div>
+    </div>`;
   };
 
   // Eigene Rohstoffquelle mit Personal liefert dieses Material laufend nach

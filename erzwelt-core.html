@@ -4127,9 +4127,19 @@ function ausbauKarte(art, id, stufe, grundpreis, was){
       ${voll && frisch && i === inReihe-1 ? "frisch" : ""}">${letzte ? "×2" : voll ? "✓" : ""}</i>`;
   }).join("");
 
-  return textVon("kern.ausbau-stufe-reihe-jede", {p1:(reihen ? `<span class="ausbaumarke">×${Math.pow(2,reihen)}</span>` : ""), p2:(stufe), p3:(reihen+1), p4:(was), p5:(ausbauFaktor(stufe).toFixed(2)), p6:(kaesten), p7:(doppelt ? textVon("kern.naechste-stufe-verdoppelt") : textVon("kern.naechste-stufe")), p8:(stufe >= AUSBAU_MAX ? "voll ausgebaut" : "+" + Math.round((ausbauFaktor(stufe+1)/ausbauFaktor(stufe)-1)*100) + " %"), p9:(stufe >= AUSBAU_MAX ? "" : `<button class="cta ${doppelt?"gruen":""} ${geht&&doppelt?"puls":""}"
+  // Gerüst hier, Sätze in texte.de.js (kern.ausbau.*)
+  return `<div class="karte">
+    <div class="ausbaukopf"><h3>${textVon("kern.ausbau.titel")}</h3>
+      ${reihen ? `<span class="ausbaumarke">×${Math.pow(2,reihen)}</span>` : ""}</div>
+    <div class="ort">${textVon("kern.ausbau.stand", {stufe, reihe:reihen+1, was, faktor:ausbauFaktor(stufe).toFixed(2)})}</div>
+    <div class="ausbaureihe">${kaesten}</div>
+    <div class="zeile"><span>${doppelt ? textVon("kern.naechste-stufe-verdoppelt") : textVon("kern.naechste-stufe")}</span>
+      <b>${stufe >= AUSBAU_MAX ? textVon("kern.ausbau.voll") : "+" + Math.round((ausbauFaktor(stufe+1)/ausbauFaktor(stufe)-1)*100) + " %"}</b></div>
+    ${stufe >= AUSBAU_MAX ? "" : `<button class="cta ${doppelt?"gruen":""} ${geht&&doppelt?"puls":""}"
       data-tun="ausbau" data-art="${art}" data-id="${id}" ${geht?"":"disabled"}>
-      ${geht?IK.berg:""}${textVon(geht ? (doppelt ? "kern.verdoppeln-knopf" : "kern.ausbauen-knopf") : "logikfixes.zu-wenig-geld")} ${geldMarke(kosten)}</button>`)});
+      ${geht?IK.berg:""}${textVon(geht ? (doppelt ? "kern.verdoppeln-knopf" : "kern.ausbauen-knopf") : "logikfixes.zu-wenig-geld")} ${geldMarke(kosten)}</button>`}
+    <div class="notiz">${textVon("kern.ausbau.regel")}</div>
+  </div>`;
 }
 
 /* ---------- Blatt: Mine ---------- */
@@ -4169,7 +4179,12 @@ function blattMine(id, teile = {}){
   const leuteBild = ikonTeam(Math.max(1, Math.ceil(m.arbeiter / Math.max(1, def.plaetze/5))), 60, .34);
   const sicher = !!m.sicherheit;
   const sicherKosten = Math.max(20000, Math.round(SICHERHEIT_BASIS_KOSTEN * perkMult("sicherheit") / 1000) * 1000);
-  const sicherheitsKarte = tutorialLaeuft() ? "" : textVon("kern.sicherheit-sicherheitsmassnahmen-senken-das", {p1:(sicher?"sicher":"offen"), p2:(sicher?"var(--gruen)":"var(--warn)"), p3:(textVon(sicher?"kern.verbessert":"kern.nicht-verbessert")), p4:(sicher?"":`<button class="cta gruen" data-didaktik="sicherheit" data-id="${id}" ${S.kasse>=sicherKosten?"":"disabled"}>${IK.schild}${S.kasse>=sicherKosten?"Sicherheit verbessern · "+chf(sicherKosten):"Zu wenig Geld · "+chf(sicherKosten)}</button>`)});
+  const sicherheitsKarte = tutorialLaeuft() ? "" : `<div class="karte sicherheitskarte ${sicher?"sicher":"offen"}">
+      <h3>${textVon("kern.sicherheit.titel")}</h3>
+      <div class="ort">${textVon("kern.sicherheit.text")}</div>
+      <div class="zeile"><span>${textVon("kern.sicherheit.status")}</span><b style="color:${sicher?"var(--gruen)":"var(--warn)"}">${textVon(sicher?"kern.verbessert":"kern.nicht-verbessert")}</b></div>
+      ${sicher?"":`<button class="cta gruen" data-didaktik="sicherheit" data-id="${id}" ${S.kasse>=sicherKosten?"":"disabled"}>${IK.schild}${textVon(S.kasse>=sicherKosten?"kern.sicherheit.knopf":"kern.sicherheit.zu-wenig", {betrag:chf(sicherKosten)})}</button>`}
+    </div>`;
   const modellHinweis = "";
 
   return kopf + band + szeneMine(def, m)

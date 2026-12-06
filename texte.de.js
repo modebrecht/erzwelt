@@ -892,26 +892,16 @@ const TEXTE_DE = Object.freeze({
   "performancepas.memoized-map-ui-migrations": "Memoized map UI/migrations; rAF-batched pan/zoom; synchronous saves coalesced; fast-tick panels capped near 2 Hz; quiet-mode continuous effects reduced.",
 
   /* ---------- transformation-animations.js ---------- */
-  "transformation.rohstoff-raffination-material-rohstoff": `<div class="szene prozessszene raff-prozess" data-szene="prozess-raff-{p1}" data-prozess="raff" data-id="{p2}" style="--prozess-farbe:{farbe}">
-      <div class="prozess-kopf"><span>Rohstoff</span><b>Raffination</b><span>Material</span></div>
-      <div class="prozessbahn"><div class="prozesslinie"></div>
-        <div class="prozess-roh"><span class="rohbrocken"></span><span class="rohbrocken"></span><span class="rohbrocken"></span></div>
-        <div class="prozess-reaktor">{p3}<div class="prozess-abraum"><i></i><small>Abraum</small></div></div>
-        <div class="prozess-ausgang"><div class="materialblock"><svg class="barren" viewBox="0 0 52 30" aria-hidden="true"><path d="M8 1 H44 L51 11 H1Z" style="fill:var(--prozess-farbe)"/><path d="M8 1 H44 L51 11 H1Z" fill="#ffffff70"/><path d="M1 11 H51 V27 Q51 29 49 29 H3 Q1 29 1 27Z" style="fill:var(--prozess-farbe)"/><path d="M1 11 H51 V29 H1Z" fill="#0000001a"/><path d="M13 4 H32" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/></svg><span class="prozess-mat-sym">{p4}</span></div></div>
-      </div>
-      <div class="prozess-status"><i></i><span class="prozess-status-text">Rohstoff → Material</span></div>
-      <div class="schweber"></div>
-    </div>`,
-  "transformation.materialien-fertigung-produkt-materialien": `<div class="szene prozessszene fabrik-prozess {p1}" data-szene="prozess-fab-{p2}" data-prozess="fab" data-index="{p3}" data-product="{p4}">
-      <div class="prozess-kopf"><span>Materialien</span><b>Fertigung</b><span>Produkt</span></div>
-      <div class="prozessbahn"><div class="prozesslinie"></div>
-        <div class="rezeptchips {viele}">{p5}</div>
-        <div class="fabrikmaschine">{p6}</div>
-        <div class="prozess-ausgang"><div class="produktkarton {mitbild}" title="{p8}">{p7}</div></div>
-      </div>
-      <div class="prozess-status"><i></i><span class="prozess-status-text">Materialien → {p8}</span></div>
-      <div class="schweber"></div>
-    </div>`,
+  /* Ablauf-Szenen Raffinerie und Fabrik: nur Wörter, Gerüst in transformation-animations.js */
+  "transformation.szene.rohstoff": "Rohstoff",
+  "transformation.szene.raffination": "Raffination",
+  "transformation.szene.material": "Material",
+  "transformation.szene.abraum": "Abraum",
+  "transformation.szene.rohstoff-zu-material": "Rohstoff → Material",
+  "transformation.szene.materialien": "Materialien",
+  "transformation.szene.fertigung": "Fertigung",
+  "transformation.szene.produkt": "Produkt",
+  "transformation.szene.materialien-zu": "Materialien → {produkt}",
   "transformation.vorschau-rohstoff-material": "Vorschau: Rohstoff → Material",
   "transformation.kein-personal-zugewiesen": "Kein Personal zugewiesen",
   "transformation.kein-rohstoff-im-lager": "Kein Rohstoff im Lager",
@@ -1184,12 +1174,8 @@ const TEXTE_DE = Object.freeze({
   "logikfixes.nachfrage-2": "Nachfrage +10 %",
   "logikfixes.rufverluste": "Rufverluste −40 %",
   "logikfixes.geprueft": "geprüft",
-  "logikfixes.herkunftsnachweis-eine-pruefung-zeigt": `<div class="karte nachweiskarte {p1}">
-      <h3>Herkunftsnachweis</h3>
-      <div class="ort">Eine Prüfung zeigt, woher dein Rohstoff kommt. Das Lieferkettengesetz verlangt das für <b>jede</b> Quelle.</div>
-      <div class="zeile"><span>Status</span><b style="color:{p2}">{p3}</b></div>
-      {p4}
-    </div>`,
+  "logikfixes.nachweis.titel": "Herkunftsnachweis",
+  "logikfixes.nachweis.text": "Eine Prüfung zeigt, woher dein Rohstoff kommt. Das Lieferkettengesetz verlangt das für <b>jede</b> Quelle.",
   "logikfixes.herkunft-geprueft-von-rohstoffquellen": `<b>{p1}</b>: Herkunft geprüft · {p2} von {p3} Rohstoffquellen haben einen Nachweis.`,
   "logikfixes.davon-investitionen-laufendes-geschaeft": `Gesamtgewinn seit Start {p0}</div>
       <div class="zeile" style="margin-top:8px"><span>Davon Investitionen</span><b>{p1}</b></div>
@@ -1732,24 +1718,19 @@ const TEXTE_DE = Object.freeze({
   "kern.aufgabe": `Aufgabe {p1}/{p2}`,
   "kern.etappenabschluss": "Etappenabschluss",
   "kern.rohstoff": " Rohstoff",
-  "kern.ausbau-stufe-reihe-jede": `<div class="karte">
-    <div class="ausbaukopf"><h3>Ausbau</h3>
-      {p1}</div>
-    <div class="ort">Stufe {p2} · Reihe {p3} · {p4} ×{p5}</div>
-    <div class="ausbaureihe">{p6}</div>
-    <div class="zeile"><span>{p7}</span>
-      <b>{p8}</b></div>
-    {p9}
-    <div class="notiz">Jede Stufe +5 %, jede 10. Stufe verdoppelt.</div>
-  </div>`,
+  /* Karte Ausbau: nur Sätze, Gerüst in ausbauKarte() (erzwelt-core.html) */
+  "kern.ausbau.titel": "Ausbau",
+  "kern.ausbau.stand": "Stufe {stufe} · Reihe {reihe} · {was} ×{faktor}",
+  "kern.ausbau.regel": "Jede Stufe +5 %, jede 10. Stufe verdoppelt.",
+  "kern.ausbau.voll": "voll ausgebaut",
   "kern.rohstoffquelle": `<div class="titelzeile{gebKlasse}">{geb}{p1}
     <div><h2>{p2}</h2><div class="ort">{p3} · Rohstoffquelle</div></div></div>`,
-  "kern.sicherheit-sicherheitsmassnahmen-senken-das": `<div class="karte sicherheitskarte {p1}">
-      <h3>Sicherheit</h3>
-      <div class="ort">Senkt das Unfallrisiko. Der Lohn ändert daran nichts.</div>
-      <div class="zeile"><span>Status</span><b style="color:{p2}">{p3}</b></div>
-      {p4}
-    </div>`,
+  /* Karten Sicherheit und Herkunftsnachweis: nur Sätze, Gerüst im Code */
+  "kern.sicherheit.titel": "Sicherheit",
+  "kern.sicherheit.text": "Senkt das Unfallrisiko. Der Lohn ändert daran nichts.",
+  "kern.sicherheit.status": "Status",
+  "kern.sicherheit.knopf": "Sicherheit verbessern · {betrag}",
+  "kern.sicherheit.zu-wenig": "Zu wenig Geld · {betrag}",
   /* Fenster Rohstoffquelle: nur Sätze, das Gerüst steht in blattMine() (erzwelt-core.html) */
   "kern.mine.foerderung": "Förderung",
   "kern.mine.pro-tag": "{n} pro Tag",
