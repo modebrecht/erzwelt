@@ -234,6 +234,13 @@
     .besetzung-kosten .kachel small{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;opacity:.75}
     .besetzung-kosten .kachel b{display:block;font-family:"Baloo 2",sans-serif;font-size:var(--f2);font-variant-numeric:tabular-nums;white-space:nowrap}
     .besetzung-kosten .kachel span{display:block;font-size:11px;font-weight:700;opacity:.8}
+    /* Lohn in einer Zeile statt Kasten mit drei Zeilen (Matty, 6.12.2026: stauchen) */
+    .besetzung-kosten{margin-top:6px}
+    /* Team: «−5 entlassen» nur zeigen, wenn es freie Leute gibt */
+    .cta[data-tun="entlassen"]:disabled{display:none}
+    .besetzung-kosten .kachel{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;padding:5px 10px}
+    .besetzung-kosten .kachel :is(small,b,span){display:inline}
+    .besetzung-kosten .kachel b{font-size:var(--f1)}
     .besetzung-kosten .monatlich{background:#e6f1f8;color:#1f4f6b}
     .besetzung-anwenden{position:absolute;top:70px;left:50%;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none}
   `;

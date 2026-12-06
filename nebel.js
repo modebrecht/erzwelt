@@ -520,16 +520,21 @@
     .nb-route-plan{fill:none;stroke:#fffaf0;stroke-opacity:.55;stroke-width:2;stroke-dasharray:3 6;stroke-linecap:round}
     .nb-route-weg{fill:none;stroke:#f5b73d;stroke-width:3;stroke-linecap:round}
     .nb-ziele{display:grid;gap:6px;margin-top:8px}
-    .nb-ziel{position:relative;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:baseline;text-align:left;padding:8px 10px;border-radius:12px;border:2px solid #e3d7bf;background:#fff;color:#192f36;font:inherit}
+    /* Eine Zeile pro Ziel: Name · was es hat · Tage und Preis rechts; «empfohlen» als Fähnchen am Rand (Matty, 6.12.2026: stauchen) */
+    .nb-ziel{position:relative;display:grid;grid-template-columns:auto 1fr auto;column-gap:8px;align-items:center;text-align:left;padding:8px 10px;border-radius:12px;border:2px solid #e3d7bf;background:#fff;color:#192f36;font:inherit}
     .nb-ziel.empfohlen{border:3px solid #f5b73d;background:#fff6dc}
-    .nb-ziel b em{font-style:normal;font-family:inherit;font-size:var(--f0,12px);font-weight:800;background:#f5b73d;color:#3d2a00;border-radius:999px;padding:1px 8px;margin-left:4px;vertical-align:2px}
+    .nb-ziel b em{position:absolute;top:-10px;left:10px;font-style:normal;font-family:inherit;font-size:11px;line-height:16px;font-weight:800;background:#f5b73d;color:#3d2a00;border-radius:999px;padding:0 8px}
+    .nb-ziel.empfohlen{margin-top:6px}
+    .nb-ziel{column-gap:6px;padding:7px 8px}
+    .nb-ziel > b{font-size:var(--f1,15px)!important;white-space:nowrap}
+    .nb-ziel > span{white-space:nowrap;overflow:hidden;text-overflow:clip}
     .nb-ziel.empfohlen:not(:disabled)::after,.expedition-chip.empfohlen::after{content:"";position:absolute;inset:-4px;border:3px solid #ffd23f;border-radius:inherit;pointer-events:none;animation:nbPuls 1.1s ease-in-out infinite}
     @keyframes nbPuls{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.04);opacity:.2}}
     @media(prefers-reduced-motion:reduce){.nb-ziel.empfohlen::after,.expedition-chip.empfohlen::after{animation:none}}
     .nb-ziel b{font-family:"Baloo 2",sans-serif;font-size:var(--f2,16px)}
     .nb-ziel > span{font-weight:700;font-size:var(--f0,12.5px);color:#1d5a30}   /* nur «hat …», nicht die Zahl im Geld-Abzeichen */
     .nb-ziel small .abzeichen{vertical-align:-1px}
-    .nb-ziel small{grid-column:1/-1;font-weight:700;font-size:var(--f0,12px);color:#7a6a55}
+    .nb-ziel small{font-weight:700;font-size:var(--f0,12px);color:#7a6a55;white-space:nowrap;text-align:right}
     .nb-ziel:disabled{opacity:.5}
     .nb-sicht{margin:6px 0;padding:7px 10px;border-radius:10px;background:#eef4f6;color:#294650;font-weight:600;font-size:var(--f0,13px);line-height:1.4}
     .nb-balken{height:8px;border-radius:99px;background:#00000014;margin-top:6px;overflow:hidden}

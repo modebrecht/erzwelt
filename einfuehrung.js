@@ -255,7 +255,7 @@
     const wohin = ziel ? `<button class="einfuehrung-hin" data-einfuehrung-hin="${ziel.art}:${ziel.id}">${textVon("einfuehrung.zu-ort", {ort:ortName(ziel.art, ziel.id)})}</button>` : "";
     const was = k ? textVon("einfuehrung.hier-noch-nicht-in", {p1:(ortName(k.art, k.id))})
                   : textVon("einfuehrung.hier-noch-nicht-folge");
-    return `<div class="notiz einfuehrung-sperre">${was}${wohin}</div>`;
+    return `<div class="notiz einfuehrung-sperre"><span>${was}</span>${wohin}</div>`;
   }
   function zielAusText(z){
     const m = /^pin:(mine|raff|fab):(.+)$/.exec(z || "");
@@ -351,7 +351,10 @@
   const style = document.createElement("style");
   style.id = "erzwelt-einfuehrung-style";
   style.textContent = `
-    #blattinhalt .einfuehrung-sperre{background:#fff4e0;border:1.5px solid #ecc06a;color:#6b4a0a}
+    #blattinhalt .einfuehrung-sperre{background:#fff4e0;border:1.5px solid #ecc06a;color:#6b4a0a;display:flex;align-items:center;gap:10px}
+    /* «Zu Dresden» rechts neben dem Satz; der graue Knopf «Noch nicht dran» darunter sagt dasselbe nochmals (Matty, 6.12.2026: stauchen) */
+    #blattinhalt .einfuehrung-sperre .einfuehrung-hin{width:auto;flex:none;margin:0 0 0 auto;padding:0 14px;white-space:nowrap}
+    #blattinhalt:has(.einfuehrung-sperre) .cta:disabled{display:none}
     #blattinhalt .einfuehrung-hin{display:flex;align-items:center;justify-content:center;width:100%;min-height:42px;margin-top:8px;
       border-radius:10px;border:1.5px solid #e5ba55;background:#fff7df;color:#704d0b;
       font-family:"Baloo 2",sans-serif;font-weight:800;font-size:var(--f1);box-shadow:0 2px 0 #d6a438;cursor:pointer}

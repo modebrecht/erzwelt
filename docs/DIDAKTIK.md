@@ -270,3 +270,12 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 ### 2026-12-06 – C: «Erledigt» verdeckt die Karte nicht mehr
 - Die grüne Zeile «Erledigt: …» kommt jetzt auch in die eingeklappte Aufgabenkarte (Karte und Menüs), statt als Kasten darüber zu liegen. Die Seite rückt nach, solange die Zeile steht.
 - Ist der Klapp-Knopf da, zeigt er nur den Pfeil; «Ziel zeigen» und «Wissen ansehen» stehen links davon.
+
+### 2026-12-06 – C/B: UI-Durchgang «alles stauchen»
+- Start-Karte (Expedition): ein Ziel pro Zeile (Name · Rohstoffe · Tage und Preis), «empfohlen» als Fähnchen am Rand. Text kürzer.
+- Gesperrter Ort im Tutorial: «Zu Dresden» rechts neben dem Satz; der graue Knopf «Noch nicht dran» fällt weg (sagte dasselbe).
+- Personal-Regler: Lohn als eine Zeile statt Kasten mit drei Zeilen (Rohstoffquelle, Raffinerie, Fabrik, Verkauf).
+- Team: Bild kleiner, Lohntext in einem Satz, «−5 entlassen» nur wenn es freie Leute gibt.
+- Wissen: Einleitung stimmte nicht mehr («20 % billiger»), jetzt ohne Zahl, weil der Rabatt je nach Schwierigkeit 70/50/30 % ist.
+- Kürzer: Fabrik produziert, Lager selbst verkaufen, Fabrik voll besetzen, Erfolg Ruf-Quest.
+- Offen: Markt hat Lohn doppelt (Zeile «Jeden Monat» und «Lohnkosten»); grosser grauer Knopf «Nichts zu verkaufen».

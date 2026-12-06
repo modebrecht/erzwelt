@@ -330,7 +330,7 @@ const TEXTE_DE = Object.freeze({
   /* ---------- Wissens-Quests (knowledge-quest-flow.js) ---------- */
   "kq.aufgabe-tutorial": "Schliesse zuerst das Tutorial ab.",
   "kq.aufgabe-markt": "Öffne den Markt und vergleiche: Wie viel stellt deine Fabrik her (Prod.), und wie viel wird gekauft (Nachfr.)?",
-  "kq.erfolg-ruf": "Gut verglichen: Der Ruf wirkt auf die Nachfrage. Nachweise zeigen, ob die Herkunft der Rohstoffe belegt ist. Das eine ersetzt das andere nicht.",
+  "kq.erfolg-ruf": "Gut verglichen: Der Ruf wirkt auf die Nachfrage. Nachweise zeigen, woher die Rohstoffe kommen. Das eine ersetzt das andere nicht.",
   "kq.aufgabe-modell": "Schliesse zuerst die vorherigen Wissens-Quests ab.",
   "kq.praxis-kette": "Schliesse das Tutorial ab und erlebe die ganze Lieferkette.",
   "kq.praxis-chemie": "Schliesse das Tutorial ab und erlebe die Raffination.",
@@ -928,7 +928,7 @@ const TEXTE_DE = Object.freeze({
   "tutorialenhanc.fertigung": "Fertigung",
   "tutorialenhanc.verkauf": "Verkauf",
   "tutorialenhanc.noch-entstehen-keine-ladekabel": `Noch entstehen keine Ladekabel. Es fehlt {p1}. Prüfe Rohstoffquellen und Raffinerie.`,
-  "tutorialenhanc.die-fabrik-kann-produzieren": "Die Fabrik kann produzieren. Schliesse das Fenster und lass die Zeit laufen, bis Ware im Lager liegt. Verkaufe sie danach im Markt.",
+  "tutorialenhanc.die-fabrik-kann-produzieren": "Die Fabrik produziert. Lass die Zeit laufen, bis Ware im Lager liegt. Dann verkaufe sie im Markt.",
   "tutorialenhanc.tutorial-abgeschlossen": "Tutorial abgeschlossen",
   "tutorialenhanc.schritt-abgeschlossen": "Schritt abgeschlossen",
   "tutorialenhanc.schritt-erledigt": "✓ Erledigt:",
@@ -1326,8 +1326,7 @@ const TEXTE_DE = Object.freeze({
   "belegschaftreg.frei-im-team": `{p1} frei im Team`,
   "belegschaftreg.mehr-neu-einstellen": "Mehr: neue Leute anstellen",
   "belegschaftreg.zu-wenig-geld-zum": "Kasse im Minus: niemand neu",
-  "belegschaftreg.danach-jeden-monat-lohn": `<div class="notiz monatskosten"><b>Danach jeden Monat Lohn:</b> je nach Land {p1} pro Person,
-      im Verkauf {p2}. Wer keine Aufgabe hat, kostet {p3}.</div>`,
+  "belegschaftreg.danach-jeden-monat-lohn": `<div class="notiz monatskosten"><b>Lohn pro Monat:</b> {p1} pro Person je nach Land, im Verkauf {p2}, ohne Aufgabe {p3}.</div>`,
   "belegschaftreg.von-personen": `{p1} von {p2} Personen`,
   "belegschaftreg.ziel-2": "Ziel ",
   "belegschaftreg.eingestellt-einmalig-danach-lohn": `<b>{p1} {p2}</b> eingestellt · ab jetzt Lohn jeden Monat.`,
@@ -1360,7 +1359,7 @@ const TEXTE_DE = Object.freeze({
   "einfuehrung.verkaufsteam-einsetzen": "Verkaufsteam einsetzen",
   "einfuehrung.im-markt-beim-verkaufsteam": `Im Markt beim Verkauf: Schieb den Regler auf {p1}. Jede Person verkauft {p2} Packs pro Tag.`,
   "einfuehrung.fabrik-voll": "Fabrik voll besetzen",
-  "einfuehrung.fabrik-voll-text": `Mit {a} Leuten macht die Fabrik {n} Stück, gekauft werden {gekauft}. Öffne {ort} und schieb den Regler auf {p}.`,
+  "einfuehrung.fabrik-voll-text": `Die Fabrik macht {n} Stück, gekauft werden {gekauft}. Öffne {ort} und schieb den Regler auf {p}.`,
   "einfuehrung.fabrik-voll-zusammenhang": "Die Produktion soll zur Nachfrage passen. Was niemand kauft, bringt kein Geld.",
   "einfuehrung.das-verkaufsteam-verkauft-jeden": "Das Verkaufsteam verkauft jeden Tag. Du musst nicht mehr selbst verkaufen.",
   "einfuehrung.hier-noch-nicht-in": `Hier noch nicht. In der Einführung ist jetzt <b>{p1}</b> dran.`,
@@ -1847,7 +1846,7 @@ const TEXTE_DE = Object.freeze({
   "kern.dein-team-lohnkosten-im": `<h1>Dein Team</h1><div class="unter">Personal einstellen und auf die Stationen verteilen</div>
 
     <div class="karte" style="text-align:center;background:linear-gradient(#fffdf6,#fdf3dd)">
-      <div style="display:flex;justify-content:center"><div style="width:min(300px,80%)">{p1}</div></div>
+      <div style="display:flex;justify-content:center"><div style="width:min(190px,55%)">{p1}</div></div>
       <h3 style="font-size:var(--f4);margin-top:6px">{titel}</h3>
       <div class="ort">Ohne Personal fördert keine Rohstoffquelle und läuft keine Fabrik</div>
       {anstellen}
@@ -1900,7 +1899,7 @@ const TEXTE_DE = Object.freeze({
       <div style="flex:1;min-width:0">
         <b style="font-family:'Baloo 2',sans-serif;font-size:var(--f3)">{p2} von {p3} Verbesserungen finanziert</b>
         <div class="leiste"><i style="width:{p4}%;background:var(--gold)"></i></div>
-        <small style="color:var(--grau);font-size:var(--f0)">Lesen ist gratis. In jedem Feld gibt es eine Frage. Wer sie richtig beantwortet, kann die Verbesserungen finanzieren. Beim ersten Versuch sind sie 20 % billiger.</small>
+        <small style="color:var(--grau);font-size:var(--f0)">Lesen ist gratis. Beantworte die Frage im Feld richtig, dann kannst du die Verbesserungen kaufen. Richtig beim ersten Versuch: billiger.</small>
       </div>
     </div>
     {p5}`,
@@ -2695,12 +2694,12 @@ const TEXTE_DE = Object.freeze({
   "nebel.oder": " oder ",
   "nebel.mission-art": "Gegenwart · Start in Europa",
   "nebel.mission-titel": "Europa hat wenig eigene Rohstoffe",
-  "nebel.mission-text": "Das Ladekabel braucht Kupfer, Aluminium und Zinn. Europa hat davon wenig, im Spiel nur Bauxit in Griechenland. Wohin schickst du dein Schiff?",
+  "nebel.mission-text": "Das Ladekabel braucht Kupfer, Aluminium und Zinn. In Europa gibt es davon nur Bauxit in Griechenland. Wohin fährt dein Schiff?",
   "nebel.mission-titel-mehr": "Es fehlen noch Rohstoffe",
   "nebel.mission-fehlt": "Für das Ladekabel fehlt dir noch: {liste}. Wohin fährt dein Schiff als Nächstes?",
   "nebel.ziel-empfohlen": "empfohlen",
-  "nebel.ziel-hat": "hat {liste}",
-  "nebel.ziel-reise": "{tage} Tage Fahrt · {kosten}",
+  "nebel.ziel-hat": "{liste}",
+  "nebel.ziel-reise": "{tage} Tage · {kosten}",
   "nebel.sicht.afrika": "1415 eroberte Portugal die Stadt Ceuta in Nordafrika. Danach segelten Portugiesen immer weiter der Küste Afrikas entlang. Für die Europäer war das eine «Entdeckung». Dort lebten aber längst Menschen in eigenen Reichen und Städten. Deine Firma erkundet heute Lagerstätten.",
   "nebel.sicht.suedamerika": "1492 kam Kolumbus in die Karibik. Für die Europäer war Amerika eine «neue Welt». Dort lebten aber Millionen Menschen, etwa im Inka-Reich. Deine Firma erkundet heute Lagerstätten.",
   "nebel.sicht.nordamerika": "Um das Jahr 1000 landeten Wikinger in Neufundland, ab 1492 kamen Europäer in grosser Zahl. Für sie war es eine «Entdeckung». Dort lebten aber längst viele Völker. Deine Firma erkundet heute Lagerstätten.",
@@ -2831,7 +2830,7 @@ const TEXTE_DE = Object.freeze({
   /* ---------- tutorial-enhance.js ---------- */
   "tutorialenhanc.noch-ist-keine-fertige": "Noch ist keine fertige Kabelfabrik vorhanden. Lass den Bau zuerst abschliessen.",
   "tutorialenhanc.noch-entstehen-keine-ladekabel-2": "Noch entstehen keine Ladekabel. Der Fabrik ist noch kein Personal zugewiesen.",
-  "tutorialenhanc.im-lager-liegen-ladekabel": `Im Lager liegen {p1} Ladekabel. Verkaufe einmal selbst im Markt und beobachte, wie aus Ware Geld wird.`,
+  "tutorialenhanc.im-lager-liegen-ladekabel": `Im Lager liegen {p1} Ladekabel. Verkaufe sie einmal selbst im Markt.`,
 
   /* ---------- abschluss-zertifikat.js ---------- */
   "abschlusszerti.noch-keine-produkte-hergestellt": "Noch keine Produkte hergestellt oder verkauft.",

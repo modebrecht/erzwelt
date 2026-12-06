@@ -1025,7 +1025,7 @@ const TEXTE_DE = Object.freeze({
   /* ---------- Wissens-Quests (knowledge-quest-flow.js) ---------- */
   "kq.aufgabe-tutorial": "Schliesse zuerst das Tutorial ab.",
   "kq.aufgabe-markt": "Öffne den Markt und vergleiche: Wie viel stellt deine Fabrik her (Prod.), und wie viel wird gekauft (Nachfr.)?",
-  "kq.erfolg-ruf": "Gut verglichen: Der Ruf wirkt auf die Nachfrage. Nachweise zeigen, ob die Herkunft der Rohstoffe belegt ist. Das eine ersetzt das andere nicht.",
+  "kq.erfolg-ruf": "Gut verglichen: Der Ruf wirkt auf die Nachfrage. Nachweise zeigen, woher die Rohstoffe kommen. Das eine ersetzt das andere nicht.",
   "kq.aufgabe-modell": "Schliesse zuerst die vorherigen Wissens-Quests ab.",
   "kq.praxis-kette": "Schliesse das Tutorial ab und erlebe die ganze Lieferkette.",
   "kq.praxis-chemie": "Schliesse das Tutorial ab und erlebe die Raffination.",
@@ -1623,7 +1623,7 @@ const TEXTE_DE = Object.freeze({
   "tutorialenhanc.fertigung": "Fertigung",
   "tutorialenhanc.verkauf": "Verkauf",
   "tutorialenhanc.noch-entstehen-keine-ladekabel": `Noch entstehen keine Ladekabel. Es fehlt {p1}. Prüfe Rohstoffquellen und Raffinerie.`,
-  "tutorialenhanc.die-fabrik-kann-produzieren": "Die Fabrik kann produzieren. Schliesse das Fenster und lass die Zeit laufen, bis Ware im Lager liegt. Verkaufe sie danach im Markt.",
+  "tutorialenhanc.die-fabrik-kann-produzieren": "Die Fabrik produziert. Lass die Zeit laufen, bis Ware im Lager liegt. Dann verkaufe sie im Markt.",
   "tutorialenhanc.tutorial-abgeschlossen": "Tutorial abgeschlossen",
   "tutorialenhanc.schritt-abgeschlossen": "Schritt abgeschlossen",
   "tutorialenhanc.schritt-erledigt": "✓ Erledigt:",
@@ -2021,8 +2021,7 @@ const TEXTE_DE = Object.freeze({
   "belegschaftreg.frei-im-team": `{p1} frei im Team`,
   "belegschaftreg.mehr-neu-einstellen": "Mehr: neue Leute anstellen",
   "belegschaftreg.zu-wenig-geld-zum": "Kasse im Minus: niemand neu",
-  "belegschaftreg.danach-jeden-monat-lohn": `<div class="notiz monatskosten"><b>Danach jeden Monat Lohn:</b> je nach Land {p1} pro Person,
-      im Verkauf {p2}. Wer keine Aufgabe hat, kostet {p3}.</div>`,
+  "belegschaftreg.danach-jeden-monat-lohn": `<div class="notiz monatskosten"><b>Lohn pro Monat:</b> {p1} pro Person je nach Land, im Verkauf {p2}, ohne Aufgabe {p3}.</div>`,
   "belegschaftreg.von-personen": `{p1} von {p2} Personen`,
   "belegschaftreg.ziel-2": "Ziel ",
   "belegschaftreg.eingestellt-einmalig-danach-lohn": `<b>{p1} {p2}</b> eingestellt · ab jetzt Lohn jeden Monat.`,
@@ -2055,7 +2054,7 @@ const TEXTE_DE = Object.freeze({
   "einfuehrung.verkaufsteam-einsetzen": "Verkaufsteam einsetzen",
   "einfuehrung.im-markt-beim-verkaufsteam": `Im Markt beim Verkauf: Schieb den Regler auf {p1}. Jede Person verkauft {p2} Packs pro Tag.`,
   "einfuehrung.fabrik-voll": "Fabrik voll besetzen",
-  "einfuehrung.fabrik-voll-text": `Mit {a} Leuten macht die Fabrik {n} Stück, gekauft werden {gekauft}. Öffne {ort} und schieb den Regler auf {p}.`,
+  "einfuehrung.fabrik-voll-text": `Die Fabrik macht {n} Stück, gekauft werden {gekauft}. Öffne {ort} und schieb den Regler auf {p}.`,
   "einfuehrung.fabrik-voll-zusammenhang": "Die Produktion soll zur Nachfrage passen. Was niemand kauft, bringt kein Geld.",
   "einfuehrung.das-verkaufsteam-verkauft-jeden": "Das Verkaufsteam verkauft jeden Tag. Du musst nicht mehr selbst verkaufen.",
   "einfuehrung.hier-noch-nicht-in": `Hier noch nicht. In der Einführung ist jetzt <b>{p1}</b> dran.`,
@@ -2542,7 +2541,7 @@ const TEXTE_DE = Object.freeze({
   "kern.dein-team-lohnkosten-im": `<h1>Dein Team</h1><div class="unter">Personal einstellen und auf die Stationen verteilen</div>
 
     <div class="karte" style="text-align:center;background:linear-gradient(#fffdf6,#fdf3dd)">
-      <div style="display:flex;justify-content:center"><div style="width:min(300px,80%)">{p1}</div></div>
+      <div style="display:flex;justify-content:center"><div style="width:min(190px,55%)">{p1}</div></div>
       <h3 style="font-size:var(--f4);margin-top:6px">{titel}</h3>
       <div class="ort">Ohne Personal fördert keine Rohstoffquelle und läuft keine Fabrik</div>
       {anstellen}
@@ -2595,7 +2594,7 @@ const TEXTE_DE = Object.freeze({
       <div style="flex:1;min-width:0">
         <b style="font-family:'Baloo 2',sans-serif;font-size:var(--f3)">{p2} von {p3} Verbesserungen finanziert</b>
         <div class="leiste"><i style="width:{p4}%;background:var(--gold)"></i></div>
-        <small style="color:var(--grau);font-size:var(--f0)">Lesen ist gratis. In jedem Feld gibt es eine Frage. Wer sie richtig beantwortet, kann die Verbesserungen finanzieren. Beim ersten Versuch sind sie 20 % billiger.</small>
+        <small style="color:var(--grau);font-size:var(--f0)">Lesen ist gratis. Beantworte die Frage im Feld richtig, dann kannst du die Verbesserungen kaufen. Richtig beim ersten Versuch: billiger.</small>
       </div>
     </div>
     {p5}`,
@@ -3390,12 +3389,12 @@ const TEXTE_DE = Object.freeze({
   "nebel.oder": " oder ",
   "nebel.mission-art": "Gegenwart · Start in Europa",
   "nebel.mission-titel": "Europa hat wenig eigene Rohstoffe",
-  "nebel.mission-text": "Das Ladekabel braucht Kupfer, Aluminium und Zinn. Europa hat davon wenig, im Spiel nur Bauxit in Griechenland. Wohin schickst du dein Schiff?",
+  "nebel.mission-text": "Das Ladekabel braucht Kupfer, Aluminium und Zinn. In Europa gibt es davon nur Bauxit in Griechenland. Wohin fährt dein Schiff?",
   "nebel.mission-titel-mehr": "Es fehlen noch Rohstoffe",
   "nebel.mission-fehlt": "Für das Ladekabel fehlt dir noch: {liste}. Wohin fährt dein Schiff als Nächstes?",
   "nebel.ziel-empfohlen": "empfohlen",
-  "nebel.ziel-hat": "hat {liste}",
-  "nebel.ziel-reise": "{tage} Tage Fahrt · {kosten}",
+  "nebel.ziel-hat": "{liste}",
+  "nebel.ziel-reise": "{tage} Tage · {kosten}",
   "nebel.sicht.afrika": "1415 eroberte Portugal die Stadt Ceuta in Nordafrika. Danach segelten Portugiesen immer weiter der Küste Afrikas entlang. Für die Europäer war das eine «Entdeckung». Dort lebten aber längst Menschen in eigenen Reichen und Städten. Deine Firma erkundet heute Lagerstätten.",
   "nebel.sicht.suedamerika": "1492 kam Kolumbus in die Karibik. Für die Europäer war Amerika eine «neue Welt». Dort lebten aber Millionen Menschen, etwa im Inka-Reich. Deine Firma erkundet heute Lagerstätten.",
   "nebel.sicht.nordamerika": "Um das Jahr 1000 landeten Wikinger in Neufundland, ab 1492 kamen Europäer in grosser Zahl. Für sie war es eine «Entdeckung». Dort lebten aber längst viele Völker. Deine Firma erkundet heute Lagerstätten.",
@@ -3526,7 +3525,7 @@ const TEXTE_DE = Object.freeze({
   /* ---------- tutorial-enhance.js ---------- */
   "tutorialenhanc.noch-ist-keine-fertige": "Noch ist keine fertige Kabelfabrik vorhanden. Lass den Bau zuerst abschliessen.",
   "tutorialenhanc.noch-entstehen-keine-ladekabel-2": "Noch entstehen keine Ladekabel. Der Fabrik ist noch kein Personal zugewiesen.",
-  "tutorialenhanc.im-lager-liegen-ladekabel": `Im Lager liegen {p1} Ladekabel. Verkaufe einmal selbst im Markt und beobachte, wie aus Ware Geld wird.`,
+  "tutorialenhanc.im-lager-liegen-ladekabel": `Im Lager liegen {p1} Ladekabel. Verkaufe sie einmal selbst im Markt.`,
 
   /* ---------- abschluss-zertifikat.js ---------- */
   "abschlusszerti.noch-keine-produkte-hergestellt": "Noch keine Produkte hergestellt oder verkauft.",
@@ -15442,6 +15441,13 @@ function gespeicherteMeldungenMarkieren(eintraege){
     .besetzung-kosten .kachel small{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;opacity:.75}
     .besetzung-kosten .kachel b{display:block;font-family:"Baloo 2",sans-serif;font-size:var(--f2);font-variant-numeric:tabular-nums;white-space:nowrap}
     .besetzung-kosten .kachel span{display:block;font-size:11px;font-weight:700;opacity:.8}
+    /* Lohn in einer Zeile statt Kasten mit drei Zeilen (Matty, 6.12.2026: stauchen) */
+    .besetzung-kosten{margin-top:6px}
+    /* Team: «−5 entlassen» nur zeigen, wenn es freie Leute gibt */
+    .cta[data-tun="entlassen"]:disabled{display:none}
+    .besetzung-kosten .kachel{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;padding:5px 10px}
+    .besetzung-kosten .kachel :is(small,b,span){display:inline}
+    .besetzung-kosten .kachel b{font-size:var(--f1)}
     .besetzung-kosten .monatlich{background:#e6f1f8;color:#1f4f6b}
     .besetzung-anwenden{position:absolute;top:70px;left:50%;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none}
   `;
@@ -15712,7 +15718,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
     const wohin = ziel ? `<button class="einfuehrung-hin" data-einfuehrung-hin="${ziel.art}:${ziel.id}">${textVon("einfuehrung.zu-ort", {ort:ortName(ziel.art, ziel.id)})}</button>` : "";
     const was = k ? textVon("einfuehrung.hier-noch-nicht-in", {p1:(ortName(k.art, k.id))})
                   : textVon("einfuehrung.hier-noch-nicht-folge");
-    return `<div class="notiz einfuehrung-sperre">${was}${wohin}</div>`;
+    return `<div class="notiz einfuehrung-sperre"><span>${was}</span>${wohin}</div>`;
   }
   function zielAusText(z){
     const m = /^pin:(mine|raff|fab):(.+)$/.exec(z || "");
@@ -15808,7 +15814,10 @@ function gespeicherteMeldungenMarkieren(eintraege){
   const style = document.createElement("style");
   style.id = "erzwelt-einfuehrung-style";
   style.textContent = `
-    #blattinhalt .einfuehrung-sperre{background:#fff4e0;border:1.5px solid #ecc06a;color:#6b4a0a}
+    #blattinhalt .einfuehrung-sperre{background:#fff4e0;border:1.5px solid #ecc06a;color:#6b4a0a;display:flex;align-items:center;gap:10px}
+    /* «Zu Dresden» rechts neben dem Satz; der graue Knopf «Noch nicht dran» darunter sagt dasselbe nochmals (Matty, 6.12.2026: stauchen) */
+    #blattinhalt .einfuehrung-sperre .einfuehrung-hin{width:auto;flex:none;margin:0 0 0 auto;padding:0 14px;white-space:nowrap}
+    #blattinhalt:has(.einfuehrung-sperre) .cta:disabled{display:none}
     #blattinhalt .einfuehrung-hin{display:flex;align-items:center;justify-content:center;width:100%;min-height:42px;margin-top:8px;
       border-radius:10px;border:1.5px solid #e5ba55;background:#fff7df;color:#704d0b;
       font-family:"Baloo 2",sans-serif;font-weight:800;font-size:var(--f1);box-shadow:0 2px 0 #d6a438;cursor:pointer}
@@ -28718,16 +28727,21 @@ function alteSpielstaendeUebernehmen(){
     .nb-route-plan{fill:none;stroke:#fffaf0;stroke-opacity:.55;stroke-width:2;stroke-dasharray:3 6;stroke-linecap:round}
     .nb-route-weg{fill:none;stroke:#f5b73d;stroke-width:3;stroke-linecap:round}
     .nb-ziele{display:grid;gap:6px;margin-top:8px}
-    .nb-ziel{position:relative;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:baseline;text-align:left;padding:8px 10px;border-radius:12px;border:2px solid #e3d7bf;background:#fff;color:#192f36;font:inherit}
+    /* Eine Zeile pro Ziel: Name · was es hat · Tage und Preis rechts; «empfohlen» als Fähnchen am Rand (Matty, 6.12.2026: stauchen) */
+    .nb-ziel{position:relative;display:grid;grid-template-columns:auto 1fr auto;column-gap:8px;align-items:center;text-align:left;padding:8px 10px;border-radius:12px;border:2px solid #e3d7bf;background:#fff;color:#192f36;font:inherit}
     .nb-ziel.empfohlen{border:3px solid #f5b73d;background:#fff6dc}
-    .nb-ziel b em{font-style:normal;font-family:inherit;font-size:var(--f0,12px);font-weight:800;background:#f5b73d;color:#3d2a00;border-radius:999px;padding:1px 8px;margin-left:4px;vertical-align:2px}
+    .nb-ziel b em{position:absolute;top:-10px;left:10px;font-style:normal;font-family:inherit;font-size:11px;line-height:16px;font-weight:800;background:#f5b73d;color:#3d2a00;border-radius:999px;padding:0 8px}
+    .nb-ziel.empfohlen{margin-top:6px}
+    .nb-ziel{column-gap:6px;padding:7px 8px}
+    .nb-ziel > b{font-size:var(--f1,15px)!important;white-space:nowrap}
+    .nb-ziel > span{white-space:nowrap;overflow:hidden;text-overflow:clip}
     .nb-ziel.empfohlen:not(:disabled)::after,.expedition-chip.empfohlen::after{content:"";position:absolute;inset:-4px;border:3px solid #ffd23f;border-radius:inherit;pointer-events:none;animation:nbPuls 1.1s ease-in-out infinite}
     @keyframes nbPuls{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.04);opacity:.2}}
     @media(prefers-reduced-motion:reduce){.nb-ziel.empfohlen::after,.expedition-chip.empfohlen::after{animation:none}}
     .nb-ziel b{font-family:"Baloo 2",sans-serif;font-size:var(--f2,16px)}
     .nb-ziel > span{font-weight:700;font-size:var(--f0,12.5px);color:#1d5a30}   /* nur «hat …», nicht die Zahl im Geld-Abzeichen */
     .nb-ziel small .abzeichen{vertical-align:-1px}
-    .nb-ziel small{grid-column:1/-1;font-weight:700;font-size:var(--f0,12px);color:#7a6a55}
+    .nb-ziel small{font-weight:700;font-size:var(--f0,12px);color:#7a6a55;white-space:nowrap;text-align:right}
     .nb-ziel:disabled{opacity:.5}
     .nb-sicht{margin:6px 0;padding:7px 10px;border-radius:10px;background:#eef4f6;color:#294650;font-weight:600;font-size:var(--f0,13px);line-height:1.4}
     .nb-balken{height:8px;border-radius:99px;background:#00000014;margin-top:6px;overflow:hidden}
