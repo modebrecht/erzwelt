@@ -62,6 +62,10 @@ const FAELLE = [
   ['toast-alarm', 'firma-tipp', () => { notiz('Streik in Katanga: Die Förderung steht still.', 'alarm'); toastsErneuern(); }, '#toasts'],
   // Filter der Karte (Ebenen), eine Ebene aus
   ['filter', 'firma-tipp', () => { document.body.classList.add('filter-offen'); document.querySelector('#ebenen [data-ebene="raff"]')?.click(); document.body.classList.add('filter-offen'); }, '#ebenen'],
+  // Stillstand einer Rohstoffquelle: Streik und Unfall (Karte und Fenster)
+  ['pin-streik', 'firma-tipp', () => { S.minen.katanga.stillBis = S.tag + 5; notiz('Streik in Katanga.', 'alarm'); zeichnen(); }, '#welt .pin[data-pin="mine"][data-id="katanga"]'],
+  ['pin-unfall', 'firma-tipp', () => { S.minen.katanga.stillBis = S.tag + 5; notiz('Unfall in Katanga.', 'alarm'); zeichnen(); }, '#welt .pin[data-pin="mine"][data-id="katanga"]'],
+  ['blatt-mine-streik', 'firma-tipp', () => { S.minen.katanga.stillBis = S.tag + 5; notiz('Streik in Katanga.', 'alarm'); zeichnen(); blattFuellen('mine', 'katanga'); }, '#blatt'],
   // Überlagen: Wissensfelder, Einstellungen, Meldungsverlauf
   ['lupe-geologie', 'firma-tipp', () => { lupeFuellen('geologie'); }, '#lupe'],
   ['lupe-fabrik', 'firma-tipp', () => { lupeFuellen('fabrik'); }, '#lupe'],
