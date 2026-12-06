@@ -33,6 +33,7 @@
     text = T.ohneEmoji(text);
     text = T.monatsBilanz(text);
     text = T.tutorialText(text);
+    if (text == null) return;   // steht schon in der Aufgabenkarte
     return kern.notiz.call(this, text, art);
   };
   toastsErneuern = function(){

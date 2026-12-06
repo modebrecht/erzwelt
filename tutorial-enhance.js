@@ -131,12 +131,12 @@
     zeit.className = "lernfeedback-zeit";
     zeit.setAttribute("aria-hidden", "true");
     // In der offenen Aufgabenkarte als grüne Zeile oben statt als Kasten darüber (Matty, 6.12.2026: «verschmelzen»,
-    // der Kasten verdeckte die Karte). Eingeklappte Karte oder Abschluss des Tutorials: wie bisher oben in der Mitte.
+    // der Kasten verdeckte die Karte). Eingeklappte Karte: wie bisher als Kasten.
     const karte = document.getElementById("quest");
-    const inKarte = !eintrag.finale && karte && !karte.hidden && karte.offsetParent && !karte.classList.contains("mini") && !karte.classList.contains("kompakt");
+    const inKarte = karte && !karte.hidden && karte.offsetParent && !karte.classList.contains("mini") && !karte.classList.contains("kompakt");
     if (inKarte){
       element.classList.add("in-aufgabe");
-      titel.textContent = textVon("tutorialenhanc.schritt-erledigt");
+      titel.textContent = eintrag.finale ? "✓ " + textVon("tutorialenhanc.tutorial-abgeschlossen") + ":" : textVon("tutorialenhanc.schritt-erledigt");
       element.append(titel, " ", eintrag.text, zeit);
       karte.prepend(element);
     } else {
@@ -158,7 +158,7 @@
   (window.__erzweltEinfuehrungTeile ||= {}).lernRueckmeldung=function(before,step){
     const after=S.tutorial;
     if(after>before){
-      if(after>=TUTORIAL.length)feedback(textVon("tutorialenhanc.rohstoffquelle-raffinerie-fabrik-verkauf"),true);
+      if(after>=TUTORIAL.length)feedback(textVon("tutorialenhanc.rohstoffquelle-raffinerie-fabrik-verkauf")+". "+textVon("tutorial.freigeschaltet"),true);
       else if(step?.zusammenhang)feedback(step.zusammenhang,false);
       window.__erzweltQuest?.tutorialNeu();if(typeof questZeichnen==="function")questZeichnen();
     }
@@ -168,8 +168,10 @@
     /* Meldungstext vor dem Anzeigen (Reihenfolge: module/meldungen.js).
        «Tutorial abgeschlossen» zeigt schon die grüne Rückmeldung; die Meldung nennt
        darum nur, was neu frei ist, statt die Überschrift zu wiederholen. */
+    // «Erledigt: …» und «Tutorial geschafft» stehen schon als grüne Zeile in der Aufgabenkarte: keine zweite Meldung unten
+    // (Matty, 6.12.2026: «Hinweise überlagern sich … welchen zuerst … plötzlich weg»)
     (window.__erzweltMeldungenTeile ||= {}).tutorialText=function(text){
-      if(typeof text==="string"&&text.startsWith(textVon("kern.tutorial-geschafft-alle-standorte").split(" – ")[0] + " –"))text=textVon("tutorial.freigeschaltet");
+      if(typeof text==="string"&&(text.startsWith(textVon("kern.erledigt"))||text===textVon("kern.tutorial-geschafft-alle-standorte")))return null;
       return text;
     };
   }

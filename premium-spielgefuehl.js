@@ -234,8 +234,12 @@
   (window.__erzweltRegelnTeile ||= {}).verkauft = verkauf => { if (verkauf?.erloes > 0) kasseZeigt(verkauf.erloes); };
 
   /* ---------- 6. Beispiel-Lieferweg als kleiner Knopf ---------- */
+  // Entfernt (Matty, 6.12.2026: «Lieferweg bringt genau nüt»): Er verdeckte die Karte unter der Aufgabe und sagte nur,
+  // was das Spiel nicht rechnet. Die Lieferlinien auf der Karte bleiben.
+  const LIEFERWEG_KNOPF = false;
   let lwKnopf = null;
   function lieferwegKnopf(){
+    if (!LIEFERWEG_KNOPF){ document.getElementById("lieferweg-knopf")?.remove(); return; }
     const r = typeof beispielKette === "function" ? (() => { try { return beispielKette(); } catch (e){ return null; } })() : null;
     const sichtbar = !!r && aktiveSeite === "karte" && !offenesBlatt;
     if (!lwKnopf){

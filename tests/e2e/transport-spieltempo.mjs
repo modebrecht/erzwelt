@@ -70,7 +70,7 @@ try {
   assert.equal(routes.pausiert, true);
   assert.equal(routes.smil, 0, 'keine SMIL-Bewegung mehr');
   assert.ok(routes.markenPausiert, 'Lieferpunkte stehen bei Pause');
-  assert.doesNotMatch(await page.locator('#lieferweg-knopf').textContent(), /LKW|Lastwagen/);
+  assert.equal(await page.locator('#lieferweg-knopf').count(), 0, 'kein Lieferweg-Knopf mehr (Matty 6.12.2026)');
 
   await page.locator('#einstauf').evaluate(btn => btn.click());
   assert.equal(await auswahl.inputValue(), 'punkt');
