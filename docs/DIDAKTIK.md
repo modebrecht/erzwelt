@@ -296,3 +296,8 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 ### 2026-12-06 – Code: Aufgabenkarte an einem Ort
 - `aufgabe-stil.js` enthält alle Stilregeln der Aufgabenkarte (vorher 8 Dateien). 31 Vorrang-Markierungen weg, Aussehen pixelgleich (tests/ui-vergleich.mjs).
 - Build lässt keine neuen `!important` mehr zu (222 → 194).
+
+### 2026-12-06 – C: Aufgabenkarte auf dem PC
+- 1280×720: Karte mindestens 380 px breit (vorher ≈ 180 px, sehr hoch), gleiches Raster wie auf dem Handy: «Aufgabe 9/13», Titel und «Ziel zeigen» in einer Zeile.
+- Eingeklappt mit «Wissen ansehen»: Knopf rechts in der Zeile, kein «Mehr» mehr darüber (Handy und PC).
+- Erledigt-Zeile in der eingeklappten Karte: «Mehr» rutscht nach unten statt darüber.

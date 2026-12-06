@@ -30,7 +30,7 @@ const FAELLE = [
   }],
   ['wissen-bereit-kompakt', 'firma-tipp', () => {
     seiteWechseln('markt');
-    const q = document.getElementById('quest'); q.className = 'tipp kompakt wissen-quest wissen-bereit';
+    const q = document.getElementById('quest'); q.querySelector('.objective-guide-action')?.remove(); q.classList.add('wissen-quest', 'wissen-bereit');
     document.getElementById('q-art').textContent = textVon('knowledgequest.wissen-freigeschaltet');
     document.getElementById('q-titel').textContent = 'Deine Lieferkette steht';
     const b = document.createElement('button'); b.className = 'wissen-quest-action'; b.textContent = textVon('knowledgequest.ansehen');

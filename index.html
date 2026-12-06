@@ -16303,7 +16303,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
       margin:0 0 7px;padding:5px 9px 7px;border-width:1.5px;border-radius:10px;box-shadow:none;text-align:left;font-size:var(--f0);line-height:1.35;
       animation:aufgabeFeedbackEin .22s ease-out both}
     #spiel #quest:is(.mini,.kompakt) > #tutorial-lernfeedback.in-aufgabe{display:block;margin:0 0 5px}
-    #spiel #quest.mini:has(> #tutorial-lernfeedback) > .klapp-knopf{top:auto;bottom:4px;transform:none}
+    #spiel #quest:is(.mini,.kompakt):has(> #tutorial-lernfeedback) > .klapp-knopf{top:auto;bottom:4px;transform:none}
     #quest #tutorial-lernfeedback.in-aufgabe b{display:inline;font-size:inherit;margin:0;line-height:inherit}
     #quest #tutorial-lernfeedback.in-aufgabe.feedback-aus{animation:aufgabeFeedbackAus 240ms ease-in both}
 
@@ -16365,7 +16365,12 @@ function gespeicherteMeldungenMarkieren(eintraege){
     #quest:not(.breit){top:calc(var(--hudh) - 1px)}
     #spiel #quest:not(.breit){right:var(--aufgabe-rechts);width:var(--aufgabe-breite)}
     #quest #q-titel,#quest #q-text{overflow-wrap:anywhere}
-    @media (max-width:819px){#spiel #quest:not(#_),#spiel #quest.breit:not(#_){left:10px;right:10px;width:auto}
+    /* Handy: Karte über die ganze Breite */
+    @media (max-width:819px){#spiel #quest:not(#_),#spiel #quest.breit:not(#_){left:10px;right:10px;width:auto}}
+    /* PC (auch Schul-PC 1280×720): mindestens 380 px breit, rechts bündig mit den Einstellungen.
+       Vorher nur so breit wie Pause bis Einstellungen (≈ 180 px) und dadurch sehr hoch (Matty, 6.12.2026). */
+    @media (min-width:820px){#spiel #quest:not(.breit){width:max(var(--aufgabe-breite), min(380px, 45vw))}}
+    /* Gleiches Raster auf Handy und PC: Kopf, Titel und Knopf in einer Zeile */
     /* «Ziel zeigen» oben rechts in der Zeile von «Aufgabe 9/13» und Titel, keine eigene Zeile (Matty, 6.12.2026: Knöpfe rechts) */
       /* Immer als Raster, auch ohne Knopf (z. B. bei offenem Fenster): sonst stand der Titel unter «Aufgabe 9/13» (Matty, 6.12.2026) */
       #spiel #quest:not(.mini):not(.kompakt){display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:8px;align-items:center}
@@ -16381,13 +16386,16 @@ function gespeicherteMeldungenMarkieren(eintraege){
     /* Mit Klapp-Knopf oben rechts: der zeigt nur den Pfeil, die Knöpfe stehen links davon */
       #spiel #quest.hat-klapp:not(.mini):not(.kompakt):is(:has(> .objective-guide-action),:has(> .wissen-quest-action)) > .klapp-knopf{font-size:0;gap:0;padding:0;width:34px;justify-content:center;top:10px}
     #spiel #quest.hat-klapp:not(.mini):not(.kompakt):not(#_) > :is(.objective-guide-action,.wissen-quest-action){margin-right:38px}
-    /* Eingeklappt mit «Wissen ansehen»: Knopf ebenfalls rechts in der Zeile statt als breiter Balken darunter */
-      #spiel #quest.kompakt.wissen-bereit:not(.mini):has(> .wissen-quest-action){display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:8px;align-items:center}
-    #spiel #quest.kompakt.wissen-bereit:not(.mini) > *{grid-column:1 / -1}
-    #spiel #quest.kompakt.wissen-bereit:not(.mini) > .kopf{grid-column:1;grid-row:1;float:none;margin:0}
-    #spiel #quest.kompakt.wissen-bereit:not(.mini) > #q-titel{grid-column:2;grid-row:1;margin:0}
-    #spiel #quest.kompakt.wissen-bereit:not(.mini):not(#_) > button.wissen-quest-action:not(#_){grid-column:3;grid-row:1;justify-self:end;width:auto;margin:0;
-      min-height:28px;height:28px;padding:0 11px;font-size:13px;border-radius:9px}
+    /* Eingeklappt (Menü oder Karte) mit «Wissen ansehen»: Kopf links, Knopf rechts in einer Zeile.
+       Der Klapp-Knopf entfällt dann, der grüne Knopf ist die Handlung (vorher lagen beide übereinander). */
+    #spiel #quest:is(.mini,.kompakt).wissen-bereit:has(> .wissen-quest-action){display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+      column-gap:8px;align-items:center;padding-right:10px}
+    #spiel #quest:is(.mini,.kompakt).wissen-bereit:has(> .wissen-quest-action) > *{grid-column:1 / -1}
+    #spiel #quest:is(.mini,.kompakt).wissen-bereit:has(> .wissen-quest-action) > .kopf{grid-column:1;grid-row:1;float:none;margin:0;padding-right:0}
+    #spiel #quest:is(.mini,.kompakt).wissen-bereit:has(> .wissen-quest-action) > #q-titel{grid-column:2;grid-row:1;margin:0;font-size:var(--f0);text-align:left}
+    #spiel #quest:is(.mini,.kompakt).wissen-bereit:has(> .wissen-quest-action) > .klapp-knopf{display:none}
+    #spiel #quest:is(.mini,.kompakt).wissen-bereit:has(> .wissen-quest-action) > button.wissen-quest-action:not(#_){display:block;grid-column:3;grid-row:1;
+      justify-self:end;width:auto;margin:0;min-height:28px;height:28px;padding:0 11px;font-size:13px;border-radius:9px}
     /* Schmale Handys: nur der Pfeil, damit der Titel Platz hat */
       @media (max-width:379px){
       #spiel #quest:not(.mini):not(.kompakt) > .objective-guide-action{padding:0;width:40px;gap:0}
@@ -16397,7 +16405,6 @@ function gespeicherteMeldungenMarkieren(eintraege){
       #spiel #quest:not(.mini):not(.kompakt):has(> .wissen-quest-action){display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:8px;align-items:center}
     #spiel #quest:not(.mini):not(.kompakt):not(#_) > .wissen-quest-action{grid-column:3;grid-row:1;justify-self:end;width:auto;margin:0;min-height:28px;height:28px;padding:0 11px;font-size:13px;border-radius:9px}
     #spiel #quest:not(.mini):not(.kompakt):has(> .wissen-quest-action) > .kopf + #q-titel{grid-column:1 / -1;grid-row:2;margin-top:3px}
-    }
     /* 4. Aufgabenkasten kürzer */
     #quest .phase-zeile{display:flex;align-items:center;gap:8px;margin:8px 0 0}
     #quest .phase-zeile[hidden]{display:none}
@@ -16468,7 +16475,6 @@ function gespeicherteMeldungenMarkieren(eintraege){
       min-height:32px;padding:3px 12px;font-size:var(--f0)}
       #quest.kompakt.wissen-bereit .quest-map-cue{display:none}
       #quest.kompakt.wissen-bereit::after{content:none}
-
     }
 
     /* ---------- aus stil.js ---------- */
