@@ -1,0 +1,60 @@
+# Code-Analyse, 6.12.2026
+
+Gesamtnote Code: **6 von 10**. Das Fundament ist solide: ein Build, eine Textdatei, Prüfungen und Tests. Was bremst, ist die Schichtung. Viele Dateien verändern dieselben Teile nacheinander.
+
+## Zahlen
+
+| | |
+|---|---|
+| Kern | `erzwelt-core.html` (388 KB) |
+| Patch-Dateien | 73 im Hauptordner + 8 in `module/`, Reihenfolge in `patches.json` (12 Gruppen) |
+| Grösste Dateien | `siedlung.js` 3'600 Zeilen, `dorf-3d.js` 3'100, `texte.de.js` 3'150 Schlüssel |
+| Gebaute Datei `index.html` | 4.3 MB roh, 1.6 MB gzip, wird bei jedem Commit mitgeschrieben (129 Mal) |
+| Eigene CSS-Blöcke | 55 Dateien mit eigenem `<style>` |
+| `!important` | 222 (am meisten: handy-layout 30, stop-safety-visual 28, notification-history 21) |
+| Aufgabenkarte `#quest` | wird in **15 Dateien** gestylt |
+| Handy-Media-Query (≤819 px) | 8 Mal verteilt |
+| Globale Andockstellen `window.__erzwelt…` | 73 |
+| Funktionen nach Definition neu zugewiesen | 44, davon 33 sauber über ein Modul (`docs/neuzuweisungen.md`) |
+| Texte mit HTML-Gerüst | 61 Vorlagen in `texte.de.js`, 48 Inline-Styles |
+| Tests | 21 E2E (Playwright), 7 Leistungsmessungen, CI auf `main` |
+| Audio | 19 Stücke × 2 Formate, werden einzeln geladen (nicht beim Start) |
+
+## Was gut ist
+- **Ein Build mit Wächtern:** Syntaxprüfung, keine deutschen Texte im Code, Bericht über Neuzuweisungen, Schriften eingebettet, eine Datei offline.
+- **Alle Texte an einem Ort:** `textVon`, 3'150 Schlüssel. Sprache und Inhalt lassen sich prüfen, ohne den Code zu lesen.
+- **Sicherheit:** Der Dorfname wird bereinigt und beim Anzeigen maskiert. Importierte Spielstände werden Feld für Feld geprüft.
+- **Leistung ist gemessen:** Schul-PC-Profil, Start bis Dorf 5.1 s (vorher 10.4 s).
+- **Umbau zu Modulen läuft:** Drei Viertel der Neuzuweisungen gehen schon über `module/` mit «Teile»-Andockstellen.
+
+## Was bremst (wichtigste zuerst)
+
+### 1. CSS-Kaskade (Ursache der wackelnden UI)
+Die Aufgabenkarte wird in 15 Dateien gestylt. Jede neue Regel muss die vorherigen mit höherer Spezifität (`#spiel #quest…:not(#_)`) oder `!important` schlagen. Heute gab es dadurch mehrere Folgefehler: Knopf verdeckt, Titel auf zwei Zeilen, Hinweis über der Karte.
+**Vorschlag:** pro Bauteil eine CSS-Datei (Aufgabenkarte, Blatt, Regler, Kopfleiste). Dazu `@layer` (Basis → Bauteil → Handy), Farben und Abstände als Variablen. Danach `!important` abbauen.
+
+### 2. Patch auf Patch
+Namen wie `interaction-focus-final-fix.js`, `premium-animation-treatment-v2.js` und `reduced-motion-final.js` zeigen, dass Korrekturen auf Korrekturen liegen. Die Reihenfolge in `patches.json` entscheidet, was gilt.
+**Vorschlag:** Patches eines Bereichs in das passende Modul zurückführen, dann die alte Datei löschen. 11 Funktionen werden noch ausserhalb von Modulen überschrieben.
+
+### 3. Texte enthalten Layout
+61 Textvorlagen enthalten `<div class="karte">…` und Inline-Styles. Wer das Layout ändert, muss die Textdatei ändern, und wer Texte kürzt, kann das Layout brechen.
+**Vorschlag:** Texte nur als Sätze mit Platzhaltern, das HTML-Gerüst im Code.
+
+### 4. Grosse Dateien mit allem drin
+`siedlung.js` enthält Regeln, Zeichnen, CSS, SVG und Händler in einer Datei. Fehler wie heute beim «eigenen Ufer» (Fels zählte als Ufer) sind schwer zu sehen.
+**Vorschlag:** Regeln (`WERTE`, `ertrag`, Brücken) von der Darstellung trennen.
+
+### 5. Tests
+Es gibt nur langsame E2E-Tests (Minuten). Zwei laufen ab und zu nicht durch (Dorf: Brücken, Dorf 3D). Für die Rechnung gibt es keine schnellen Tests, z. B. für Ertrag, Lohn, Rabatt und Etappenziel. Die Autopilot-Läufe für die Balance liegen nur in `/tmp` und gehen verloren.
+**Vorschlag:** Autopilot ins Repo (`tools/autopilot/`), schnelle Rechentests mit Node ohne Browser, die zwei unzuverlässigen Tests stabil machen.
+
+### 6. Gebaute Datei im Repo
+`index.html` (4.3 MB) wird bei jedem Commit mitgeschrieben. Das Repo wächst stark (`.git` 400 MB). Für Vercel nötig, solange dort nicht gebaut wird.
+
+## Reihenfolge, die ich empfehle
+1. Aufgabenkarte: alle `#quest`-Regeln in eine Datei mit `@layer` (behebt die meisten UI-Wackler).
+2. Autopilot ins Repo und schnelle Rechentests.
+3. HTML aus `texte.de.js` in den Code (zuerst die Reiter Team, Markt, Ziel).
+4. `siedlung.js` aufteilen: Regeln / Zeichnen / Stil.
+5. Restliche Patches in Module, alte Dateien löschen.
