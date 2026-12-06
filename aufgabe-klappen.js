@@ -83,25 +83,9 @@
   const stil = document.createElement("style");
   stil.id = "erzwelt-aufgabe-klappen-style";
   stil.textContent = `
-    #quest.tutorial-aktiv #q-punkte{display:none}
-    #quest.breit.kompakt{padding:7px 46px 8px 12px!important;cursor:pointer}
-    #quest.kompakt > :not(.kopf):not(#q-titel):not(.quest-map-cue, .klapp-knopf){display:none!important}
-    #quest.kompakt .kopf{font-size:11px}
-    #quest.kompakt #q-titel{font-size:var(--f1);margin:1px 0 0;white-space:normal;line-height:1.2}
-    #quest.kompakt .quest-map-cue{top:50%;transform:translateY(-50%)}
-    #quest.kompakt:not(.map-link)::after{content:"";position:absolute;right:16px;top:50%;width:9px;height:9px;
-      border:solid var(--grau);border-width:0 2.5px 2.5px 0;transform:translateY(-70%) rotate(45deg)}
-    #quest .tutorial-phase span{display:none}
+
     body.fensterauf #tutorial-lernfeedback{top:calc(env(safe-area-inset-top) + 4px);padding:6px 12px;font-size:var(--f0)}
-    #quest .klapp-knopf{position:absolute;top:6px;right:8px;display:inline-flex;align-items:center;gap:3px;min-height:30px;
-      padding:3px 8px 3px 10px;border:0;border-radius:99px;background:#efe4cb;color:#4d3b1c;font:800 var(--f0)/1 Nunito,sans-serif;cursor:pointer;z-index:2}
-    #quest .klapp-knopf[hidden]{display:none}
-    #quest .klapp-knopf::before{content:"";position:absolute;inset:-7px -4px}   /* Tippfläche 44 px, Aussehen bleibt */
-    #quest .klapp-knopf svg{width:14px;height:14px;transition:transform .15s}
-    #quest .klapp-knopf[aria-expanded="true"] svg{transform:rotate(180deg)}
-    #quest.hat-klapp .kopf{padding-right:84px}
-    #quest.hat-klapp.kompakt::after{content:none!important}
-    #quest.hat-klapp .quest-map-cue{display:none!important}
+
   `;
   document.head.appendChild(stil);
 

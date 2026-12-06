@@ -17,12 +17,9 @@
       animation:mapSuggestion .32s cubic-bezier(.18,1.15,.3,1) both;pointer-events:none}
     @keyframes mapSuggestion{0%{opacity:0;transform:translate(-50%,6px) scale(.88)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
 
-    #quest.map-link{cursor:pointer;padding-right:43px!important;transition:transform .18s ease,box-shadow .18s ease}
-    #quest.map-link:active{transform:scale(.992)}
     .quest-map-cue{position:absolute;right:10px;top:9px;width:27px;height:27px;border-radius:9px;display:grid;place-items:center;
       background:#0b364810;color:#315468;border:1px solid #0b364820;pointer-events:none}
     .quest-map-cue svg{width:16px;height:16px}
-    #quest.map-link:hover .quest-map-cue{background:#f5b73d24;color:#835b0b;border-color:#f5b73d55}
 
     @media(prefers-reduced-motion:reduce){
       #welt.map-focus-moving{transition:none!important}

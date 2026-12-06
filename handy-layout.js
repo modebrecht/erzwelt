@@ -93,62 +93,14 @@
       background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
     #ebenen button[aria-pressed="false"]{color:var(--grau)!important}
 
-    /* Abstand zwischen Bedienleiste und Aufgabe: 7px. */
-    #quest:not(.breit){top:calc(var(--hudh) - 1px)}
-    #spiel #quest:not(.breit){right:var(--aufgabe-rechts);width:var(--aufgabe-breite)}
-    #quest #q-titel,#quest #q-text{overflow-wrap:anywhere}
-
     /* Handy: Aufgabe über die ganze Breite – kurze Zeilen brauchten 4–5 Zeilen Höhe.
        Auf der Karte unter der Kopfleiste, in den Menüs ganz oben (Seite rückt um --questh nach unten). */
     @media (max-width:819px){
-      #spiel #quest:not(#_),#spiel #quest.breit:not(#_){left:10px;right:10px;width:auto}
+
       #lieferweg-knopf{top:calc(var(--hudh) - 1px + var(--aufgabeh,0px))!important}
-      /* «Ziel zeigen» oben rechts in der Zeile von «Aufgabe 9/13» und Titel, keine eigene Zeile (Matty, 6.12.2026: Knöpfe rechts) */
-      /* Immer als Raster, auch ohne Knopf (z. B. bei offenem Fenster): sonst stand der Titel unter «Aufgabe 9/13» (Matty, 6.12.2026) */
-      #spiel #quest:not(.mini):not(.kompakt){display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:8px;align-items:center}
-      #spiel #quest:not(.mini):not(.kompakt) > *{grid-column:1 / -1}
-      #spiel #quest:not(.mini):not(.kompakt) > .kopf{grid-column:1;grid-row:1;float:none;margin:0}
-      #spiel #quest:not(.mini):not(.kompakt) > .kopf + #q-titel{grid-column:2 / -1;grid-row:1;margin:0}
-      #spiel #quest:not(.mini):not(.kompakt) > .kopf + #q-titel{grid-column:2}
-      /* Karten-Symbol (bei offenem Fenster) ebenfalls rechts in der ersten Zeile statt über dem Text */
-      #spiel #quest:not(.mini):not(.kompakt):not(#_) > .quest-map-cue{position:static;grid-column:3;grid-row:1;justify-self:end;align-self:center;margin:0;transform:none}
-      #spiel #quest.map-link:not(.mini):not(.kompakt):not(#_){padding-right:12px!important}
-      #spiel #quest:not(.mini):not(.kompakt) > .phase-zeile{margin-top:7px}
-      #spiel #quest:not(.mini):not(.kompakt) > .objective-guide-action{grid-column:3;grid-row:1;justify-self:end;width:auto;margin:0!important;min-height:28px;height:28px;padding:0 10px;font-size:13px;border-radius:9px}
-      /* Mit Klapp-Knopf oben rechts: der zeigt nur den Pfeil, die Knöpfe stehen links davon */
-      #spiel #quest.hat-klapp:not(.mini):not(.kompakt):is(:has(> .objective-guide-action),:has(> .wissen-quest-action)) > .klapp-knopf{font-size:0;gap:0;padding:0;width:34px;justify-content:center;top:10px}
-      #spiel #quest.hat-klapp:not(.mini):not(.kompakt):not(#_) > :is(.objective-guide-action,.wissen-quest-action){margin-right:38px!important}
-      /* Eingeklappt mit «Wissen ansehen»: Knopf ebenfalls rechts in der Zeile statt als breiter Balken darunter */
-      #spiel #quest.kompakt.wissen-bereit:not(.mini):has(> .wissen-quest-action){display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;column-gap:8px;align-items:center}
-      #spiel #quest.kompakt.wissen-bereit:not(.mini) > *{grid-column:1 / -1}
-      #spiel #quest.kompakt.wissen-bereit:not(.mini) > .kopf{grid-column:1;grid-row:1;float:none;margin:0}
-      #spiel #quest.kompakt.wissen-bereit:not(.mini) > #q-titel{grid-column:2;grid-row:1;margin:0}
-      #spiel #quest.kompakt.wissen-bereit:not(.mini):not(#_) > button.wissen-quest-action:not(#_){grid-column:3;grid-row:1;justify-self:end;width:auto;margin:0;
-        min-height:28px;height:28px;padding:0 11px;font-size:13px;border-radius:9px}
-      /* Schmale Handys: nur der Pfeil, damit der Titel Platz hat */
-      @media (max-width:379px){
-        #spiel #quest:not(.mini):not(.kompakt) > .objective-guide-action{padding:0;width:40px;gap:0}
-        #spiel #quest:not(.mini):not(.kompakt) > .objective-guide-action > span{display:none}
-      }
-      /* «Wissen ansehen» ebenso oben rechts; der Titel der Wissens-Quest steht dann darunter über die ganze Breite */
-      #spiel #quest:not(.mini):not(.kompakt):has(> .wissen-quest-action){display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:8px;align-items:center}
-      #spiel #quest:not(.mini):not(.kompakt):not(#_) > .wissen-quest-action{grid-column:3;grid-row:1;justify-self:end;width:auto;margin:0;min-height:28px;height:28px;padding:0 11px;font-size:13px;border-radius:9px}
-      #spiel #quest:not(.mini):not(.kompakt):has(> .wissen-quest-action) > .kopf + #q-titel{grid-column:1 / -1;grid-row:2;margin-top:3px}
+
     }
 
-    /* 4. Aufgabenkasten kürzer */
-    #quest .phase-zeile{display:flex;align-items:center;gap:8px;margin:8px 0 0}
-    #quest .phase-zeile[hidden]{display:none}
-    #quest .phase-zeile .tutorial-phase-name{margin:0;text-align:left;white-space:nowrap;font-size:10.5px}
-    #quest .phase-zeile .tutorial-kette{flex:1;min-width:0;margin:0;gap:3px}
-    #quest .phase-zeile .tutorial-phase{height:7px;padding:0!important;border:0;border-radius:99px;box-shadow:none!important}
-    #quest .phase-zeile .tutorial-phase b,#quest .phase-zeile .tutorial-phase span{display:none}
-    #quest .phase-zeile .tutorial-phase.erledigt{background:var(--gruen)}
-    #quest .phase-zeile .tutorial-phase.aktiv{background:var(--gold)}
-    #quest .tutorial-zusammenhang{background:none;padding:0;margin-top:5px;border-radius:0}
-    #quest .objective-guide-action{margin-top:9px;padding-top:6px;padding-bottom:6px}
-    #quest:not(.kompakt):is(:has(.objective-guide-action),:has(.wissen-quest-action)) .quest-map-cue{display:none}
-    #quest.map-link:not(.kompakt):is(:has(.objective-guide-action),:has(.wissen-quest-action)){padding-right:12px!important}
   `;
   document.head.appendChild(style);
 

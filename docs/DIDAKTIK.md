@@ -292,3 +292,7 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - Code GW4XR (Gegenwart) startet jetzt wie nach dem Dorf: Europa offen, Rest unter Nebel, zuerst die Expedition. Vorher war die ganze Karte offen.
 - Tests, die etwas anderes prüfen, nehmen den Nebel nach dem Start weg; gameplay.mjs prüft, dass er da ist.
 - karten-gebaeude.mjs: Grössen ohne das Mitwachsen beim Zoomen gemessen (Pins wachsen seit heute beim Hineinzoomen).
+
+### 2026-12-06 – Code: Aufgabenkarte an einem Ort
+- `aufgabe-stil.js` enthält alle Stilregeln der Aufgabenkarte (vorher 8 Dateien). 31 Vorrang-Markierungen weg, Aussehen pixelgleich (tests/ui-vergleich.mjs).
+- Build lässt keine neuen `!important` mehr zu (222 → 194).

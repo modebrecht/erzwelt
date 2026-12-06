@@ -58,3 +58,8 @@ Es gibt nur langsame E2E-Tests (Minuten). Zwei laufen ab und zu nicht durch (Dor
 3. HTML aus `texte.de.js` in den Code (zuerst die Reiter Team, Markt, Ziel).
 4. `siedlung.js` aufteilen: Regeln / Zeichnen / Stil.
 5. Restliche Patches in Module, alte Dateien löschen.
+
+## Stand der Umsetzung
+- 6.12.2026: Build-Sperre `!important` (Grenze in `scripts/css-grenze.json`, sinkt automatisch). 222 → **194**.
+- 6.12.2026: Aufgabenkarte: alle `#quest`-Regeln aus 8 Dateien in `aufgabe-stil.js` (Reihenfolge wie vorher), dort 31 von 32 `!important` entfernt. Prüfung: `node tests/ui-vergleich.mjs <ordner>` (10 Zustände × 360/412/1280 px, Spielstände in `tests/zustaende/`) und `python3 tests/ui-vergleich.py <vorher> <nachher>`: alle 30 Bilder pixelgleich. Nur noch Regeln, die die Karte für andere Bereiche ausblenden (Dorf, Expedition, Zertifikat), stehen bei diesen Bereichen.
+- Aufgefallen: Auf 1280×720 ist die Aufgabenkarte nur etwa 150 px breit (zwischen Pause und Einstellungen) und dadurch sehr hoch.

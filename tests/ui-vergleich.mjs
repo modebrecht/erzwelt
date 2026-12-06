@@ -1,0 +1,64 @@
+// Bilder der Aufgabenkarte in vielen Zuständen, für Vorher-Nachher beim Aufräumen von CSS.
+// Aufruf: node tests/ui-vergleich.mjs <ordner>   (Server: python3 -m http.server 4173 im Repo)
+// Vergleich: python3 tests/ui-vergleich.py <ordner-a> <ordner-b>
+import { chromium } from 'playwright';
+import { readFile, mkdir } from 'node:fs/promises';
+
+const ordner = process.argv[2] || '/tmp/ui-vergleich';
+await mkdir(ordner, { recursive: true });
+const url = 'http://127.0.0.1:4173/index.html';
+const zustand = name => readFile(new URL(`./zustaende/${name}.json`, import.meta.url), 'utf8').then(JSON.parse);
+
+// Jeder Fall: Spielstand, dann Schritte im Spiel (vor dem Bild)
+const FAELLE = [
+  ['start', 'firma-start', () => {}],
+  ['aufgabe', 'firma-aufgabe9', () => {}],
+  ['aufgabe-fenster', 'firma-aufgabe9', () => { blattFuellen('fab', 'china'); }],
+  ['aufgabe-erledigt', 'firma-aufgabe9', () => { __erzweltErledigt('Mit Personal arbeitet die Raffinerie: Aus Rohstoff wird Material.'); }],
+  ['tipp', 'firma-tipp', () => {}],
+  ['tipp-markt', 'firma-tipp', () => { seiteWechseln('markt'); }],
+  ['tipp-eingeklappt', 'firma-tipp-eingeklappt', () => {}],
+  ['tipp-eingeklappt-erledigt', 'firma-tipp-eingeklappt', () => { seiteWechseln('team'); __erzweltErledigt('Anstellen kostet nichts extra.'); }],
+  ['wissen-bereit', 'firma-tipp', () => {
+    const q = document.getElementById('quest'); q.querySelector('.objective-guide-action')?.remove();
+    q.className = 'map-link tipp wissen-quest wissen-bereit';
+    document.getElementById('q-art').textContent = textVon('knowledgequest.wissen-freigeschaltet');
+    document.getElementById('q-titel').textContent = 'Rohstoffstandorte vergleichen';
+    document.getElementById('q-text').textContent = 'Du hast alle Hinweise gesammelt.';
+    const b = document.createElement('button'); b.className = 'wissen-quest-action'; b.textContent = textVon('knowledgequest.ansehen');
+    q.querySelector('#q-punkte').insertAdjacentElement('beforebegin', b);
+  }],
+  ['wissen-bereit-kompakt', 'firma-tipp', () => {
+    seiteWechseln('markt');
+    const q = document.getElementById('quest'); q.className = 'tipp kompakt wissen-quest wissen-bereit';
+    document.getElementById('q-art').textContent = textVon('knowledgequest.wissen-freigeschaltet');
+    document.getElementById('q-titel').textContent = 'Deine Lieferkette steht';
+    const b = document.createElement('button'); b.className = 'wissen-quest-action'; b.textContent = textVon('knowledgequest.ansehen');
+    q.querySelector('#q-punkte').insertAdjacentElement('beforebegin', b);
+  }],
+];
+const GROESSEN = [['h360', 360, 780, true], ['h412', 412, 915, true], ['pc', 1280, 720, false]];
+
+const browser = await chromium.launch();
+let n = 0;
+for (const [gname, w, h, handy] of GROESSEN){
+  const ctx = await browser.newContext({ viewport:{ width:w, height:h }, isMobile:handy, hasTouch:handy, reducedMotion:'reduce' });
+  const page = await ctx.newPage();
+  for (const [name, datei, schritt] of FAELLE){
+    const ls = await zustand(datei);
+    await page.goto(url);
+    await page.evaluate(ls => { localStorage.clear(); for (const [k, v] of Object.entries(ls)) localStorage.setItem(k, v); }, ls);
+    await page.reload();
+    await page.locator('#spielmenue-weiter').click();
+    await page.waitForFunction(() => typeof S !== 'undefined' && typeof tempoSetzen === 'function');
+    await page.evaluate(() => tempoSetzen(0));
+    await page.evaluate(schritt);
+    await page.waitForTimeout(500);
+    const ziel = name === 'start' ? '.expedition-karte:not([hidden])' : '#quest';
+    await page.locator(ziel).screenshot({ path:`${ordner}/${gname}-${name}.png`, animations:'disabled' });
+    n++;
+  }
+  await ctx.close();
+}
+await browser.close();
+console.log(`${n} Bilder in ${ordner}`);

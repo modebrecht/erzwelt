@@ -6,19 +6,6 @@
   const style=document.createElement("style");
   style.id="erzwelt-tutorial-enhance-style";
   style.textContent=`
-    #quest.tutorial-aktiv:not(.breit){width:min(64%,300px)}
-    #quest .tutorial-kette{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:8px 0 6px}
-    #quest .tutorial-phase{min-width:0;padding:4px 3px;border-radius:8px;background:#e8deca;color:#78684e;
-      text-align:center;font-size:9px;font-weight:800;line-height:1.1;border:1px solid transparent}
-    #quest .tutorial-phase b{display:block;font-family:"Baloo 2",sans-serif;font-size:11px;line-height:1}
-    #quest .tutorial-phase.erledigt{background:#e0f2e8;color:#276b4d}
-    #quest .tutorial-phase.aktiv{background:#fff0c9;color:#71500e;border-color:#edc766;box-shadow:0 0 0 2px #f5b73d20}
-    #quest .tutorial-phase-name{font-size:10px;color:var(--grau);font-weight:800;text-align:center;margin:-1px 0 5px}
-    #quest .tutorial-zusammenhang{margin-top:6px;padding:6px 8px;border-radius:9px;background:#eef6f3;color:#31594a;
-      font-size:10.5px;line-height:1.25;font-weight:700}
-    #quest .tutorial-zusammenhang b{display:inline;font-family:inherit;font-size:inherit;color:#1f6b4e;margin:0}
-    #quest:not(.breit) .tutorial-phase span{display:none}
-    #quest:not(.breit) .tutorial-phase{padding:4px 2px}
 
     #tutorial-lernfeedback{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 68px);z-index:90;
       width:min(92vw,480px);transform:translateX(-50%);pointer-events:none;padding:10px 13px;border-radius:14px;
@@ -27,13 +14,7 @@
       animation:tutorialFeedbackEin .22s ease-out both}
     #tutorial-lernfeedback b{font-family:"Baloo 2",sans-serif;color:#17613f}
     #tutorial-lernfeedback.feedback-aus{animation:tutorialFeedbackAus 240ms ease-in both}
-    #spiel #quest #tutorial-lernfeedback.in-aufgabe{position:relative;inset:auto!important;z-index:auto;width:auto;transform:none;float:none;
-      margin:0 0 7px;padding:5px 9px 7px;border-width:1.5px;border-radius:10px;box-shadow:none;text-align:left;font-size:var(--f0);line-height:1.35;
-      animation:aufgabeFeedbackEin .22s ease-out both}
-    #spiel #quest:is(.mini,.kompakt) > #tutorial-lernfeedback.in-aufgabe{display:block!important;margin:0 0 5px}
-    #spiel #quest.mini:has(> #tutorial-lernfeedback) > .klapp-knopf{top:auto!important;bottom:4px;transform:none!important}
-    #quest #tutorial-lernfeedback.in-aufgabe b{display:inline;font-size:inherit;margin:0;line-height:inherit}
-    #quest #tutorial-lernfeedback.in-aufgabe.feedback-aus{animation:aufgabeFeedbackAus 240ms ease-in both}
+
     @keyframes aufgabeFeedbackEin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
     @keyframes aufgabeFeedbackAus{to{opacity:0}}
     .lernfeedback-zeit{position:absolute;left:0;right:0;bottom:0;height:3px;

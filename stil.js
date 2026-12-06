@@ -154,22 +154,22 @@
     .cta.riesig:disabled{box-shadow:0 4px 0 #d6c9b0}
 
     /* Kleine Knöpfe: gleiche Form, Papier für Zweitaktionen */
-    #quest .objective-guide-action,#blattinhalt .einfuehrung-hin,.besetzung-schritt{
+    #blattinhalt .einfuehrung-hin,.besetzung-schritt{
       background:#fff;color:var(--tinte);border:0;border-radius:12px;
       box-shadow:inset 0 0 0 2px var(--linie),0 3px 0 var(--kante-papier)}
-    #quest .objective-guide-action:active,#blattinhalt .einfuehrung-hin:active,.besetzung-schritt:active{
+    #blattinhalt .einfuehrung-hin:active,.besetzung-schritt:active{
       box-shadow:inset 0 0 0 2px var(--linie),0 1px 0 var(--kante-papier)}
     .besetzung-schritt{border-radius:14px}
-    #quest .wissen-quest-action{border-radius:12px}
+
     .xzu,.seitenknopf{border-width:2px}
 
     /* Beschriftungen: normale Schreibweise statt gesperrter Grossbuchstaben */
-    .wert small,th,#quest .kopf,.besetzung-kosten .kachel small,.ziel-held > small,
+    .wert small,th,.besetzung-kosten .kachel small,.ziel-held > small,
     #ebenen .filter-titel,.dialog .art,.perkkarte .marke,.wert small.einheit{
       text-transform:none!important;letter-spacing:normal!important}
     .wert small,th,.besetzung-kosten .kachel small,.ziel-held > small{font-weight:700}
     .besetzung-kosten .kachel small,.ziel-held > small{font-size:var(--f0)}
-    #quest .kopf{font-weight:800}
+
   `;
   document.head.appendChild(style);
 
