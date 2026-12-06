@@ -87,10 +87,10 @@
     @media (prefers-reduced-motion: reduce){.karten-tier .tier-koerper,.tier-bonus{animation:none}}`;
   document.head.append(stil);
 
-  // Grösse wie bei den Pins: beim Zoomen nicht mitwachsen
+  // Grösse wie bei den Pins: wachsen beim Hineinzoomen langsam mit (höchstens doppelt)
   function groesse(){
     if (!tier) return;
-    const k = Math.max(0.62, Math.min(1, 0.45 + ansicht.z * 0.55));
+    const k = Math.max(0.62, Math.min(2, 0.45 + ansicht.z * 0.55));
     tier.el.style.transform = `translate(-50%,-100%) scale(${k / ansicht.z})`;
   }
   new MutationObserver(groesse).observe(welt, {attributes:true, attributeFilter:["style"]});
