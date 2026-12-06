@@ -121,7 +121,39 @@
     return null;
   };
 
+  /* «Sn 1 · fehlt» im Rezept der Fabrik: pulsiert, Antippen führt dorthin, wo es hängt (Matty, 6.12.2026):
+     keine eigene Quelle → günstigste freie Quelle; Quelle steht still oder hat zu wenig Personal → diese Quelle;
+     Rohstoff staut sich vor der Raffinerie → Raffinerie. Immer genau ein Ziel: die Stelle, die bremst. */
+  function zielFuerMaterial(k){
+    const mineId = materialMine(k);
+    if (!mineId){ const frei = freieQuelleFuer(k); return frei ? {art:"mine", id:frei} : null; }
+    const raffIds = Object.keys(S.raff || {});
+    if (S.minen[mineId].stillBis > S.tag || !raffIds.length) return {art:"mine", id:mineId};
+    if ((S.erz[k] || 0) > 150){
+      const rid = raffIds.find(id => S.raff[id].arbeiter < RAFF_ORTE.find(x => x.id === id).plaetze) || raffIds[0];
+      return {art:"raff", id:rid};
+    }
+    return {art:"mine", id:mineId};
+  }
+  const ROT = ".stueck span." + "fehlt";   // Rezept-Chip mit fehlendem Material (Kern: Fabrik-Karte)
+  const materialVon = chip => Object.keys(MATERIAL).find(k => chip.textContent.trim().startsWith(MATERIAL[k].sym + " "));
+  document.addEventListener("click", ev => {
+    const chip = ev.target.closest?.(ROT);
+    const k = chip && materialVon(chip);
+    if (!k) return;
+    const ziel = zielFuerMaterial(k);
+    if (!ziel) return;
+    ev.stopPropagation();
+    const kamera = window.__erzweltMapFocusNavigation?.kameraZu;
+    if (kamera) kamera(ziel.art, ziel.id); else engpassOeffnen({ziel});
+  });
+  const chipStil = document.createElement("style");
+  chipStil.textContent = `#blatt .stueck span.fehlt{cursor:pointer;animation:rotPuls 1.3s ease-in-out infinite}
+    @keyframes rotPuls{0%,100%{box-shadow:inset 0 0 0 1.5px #e39a93,0 0 0 0 #e0504a66}50%{box-shadow:inset 0 0 0 1.5px #e39a93,0 0 0 6px #e0504a00}}
+    body[data-anim="0"] #blatt .stueck span.fehlt{animation:none}`;
+  document.head.appendChild(chipStil);
+
   /* Engpass als Marke am Ort, Antippen öffnet eine Blase (engpass-marken.js) */
-  window.__erzweltEngpass = {engpass, oeffnen:engpassOeffnen};
+  window.__erzweltEngpass = {engpass, oeffnen:engpassOeffnen, zielFuerMaterial};
   window.__erzweltSekBKlarheit = {version:1, engpass};   // ältere Tests und Werkzeuge
 })();

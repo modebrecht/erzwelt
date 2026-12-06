@@ -61,6 +61,18 @@ try {
   assert.match(jetzt.fab1Voll, /kaufen schon alles.*Achtung.*weniger Leute in die Fabrik/, 'Fabrik macht schon mehr, als gekauft wird');
   assert.match(jetzt.markt1Voll, /Verkauf schafft schon alles|kaum etwas/, 'Verkauf reicht schon');
   assert.match(jetzt.ui, /^Bringt/, 'Zeile im Wissensfeld über dem Knopf');
+  // «Sn 1 · fehlt» antippen: führt zur Stelle, die bremst (keine Zinnquelle → günstigste freie Zinnquelle)
+  const fehltZiel = await page.evaluate(async () => { S.perks = {}; S.minen = {katanga:{arbeiter:20, stufe:1, zufriedenheit:60, stillBis:0, malus:1, malusBis:0, ausbau:0}};
+    S.mat = {kupfer:50, alu:50, zinn:0}; S.erz = {}; S.fabriken = [{produkt:'kabel', land:'deutschland', arbeiter:12, restbau:0}];
+    seiteWechseln('karte'); blattFuellen('fab', 'deutschland');
+    const chip = [...document.querySelectorAll('#blatt .stueck span.fehlt')].find(c => /^Sn /.test(c.textContent.trim()));
+    const puls = chip && getComputedStyle(chip).animationName;
+    const erwartet = window.__erzweltEngpass.zielFuerMaterial('zinn');
+    chip?.click(); await new Promise(r => setTimeout(r, 600));
+    return {puls, erwartet, offen:offenesBlatt}; });
+  assert.equal(fehltZiel.puls, 'rotPuls', 'fehlendes Material pulsiert');
+  assert.equal(fehltZiel.erwartet.art, 'mine');
+  assert.ok(fehltZiel.offen && JSON.stringify(fehltZiel.offen).includes(fehltZiel.erwartet.id), 'Blatt der Zinnquelle offen: ' + JSON.stringify(fehltZiel));
   assert.deepEqual(errors, []);
   console.log('PASS firma-hinweis');
 } finally { await browser.close(); }

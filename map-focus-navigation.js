@@ -230,5 +230,6 @@
   (window.__erzweltKarteTeile ||= {}).hinweiseOrtZiel=decorateQuest;
 
   decorateQuest();
-  window.__erzweltMapFocusNavigation={version:1,features:["quest-context-focus","suggested-purchase-location","smooth-camera-focus"]};
+  window.__erzweltMapFocusNavigation={version:1,features:["quest-context-focus","suggested-purchase-location","smooth-camera-focus"],
+    kameraZu:(art,id)=>cameraTo(target(art,id,!(art==="mine"?S.minen[id]:art==="raff"?S.raff[id]:true)),true)};
 })();
