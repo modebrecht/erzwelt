@@ -813,20 +813,29 @@ const TEXTE_DE = Object.freeze({
   /* ---------- didactic-ui.js ---------- */
   "didacticui.produkte-kopf": `<tr><th>{produkt}</th><th class="n">Prod.</th><th class="n">Nachfr.</th><th class="n">Lager</th><th class="n">CHF</th></tr>`,
   "didacticui.fabriken-stellen-her": `<div class="zeile"><span>Deine Fabriken stellen her</span><b>{n} Stück/Tag</b></div>`,
-  "didacticui.markt-verkauf-fertige-produkte": `<h1>Markt &amp; Verkauf</h1><div class="unter">Fertige Produkte müssen verkauft werden</div>
-    <div class="verkauf-kette-mini"><span>Produkt</span><b>→</b><span>Verkauf</span><b>→</b><span>Geld</span></div>
-    <div class="karte" style="background:linear-gradient(#fffdf6,#fdf3dd)">
-      <h3>Verkauf</h3><div class="ort">Im Lager liegen <b>{p1}</b> Stück</div>
-      <button class="cta riesig {p2}" data-tun="handverkauf" {p3}>{p4}{p5}</button>
-      <div class="notiz">Selbst verkaufen: einmal pro Tag. Das Verkaufsteam verkauft jeden Tag.</div>
-      <h3 style="margin-top:14px">Dein Verkaufsteam</h3><div class="ort">{p6} Personen frei · Lohn {p7} pro Person und Monat</div>
-      {crew}
-      <div class="zeile"><span>Verkaufskapazität</span><b>{p13} Stück/Tag</b></div><div class="zeile"><span>Lohnkosten</span><b>{p14}/Mt.</b></div>
-      {p15}
-    </div>
-    <div class="karte"><h3>Deine Produkte</h3><table>{kopf}{p16}</table>{weitere}<div class="notiz">Mehr produziert als gekauft wird? Dann füllt sich das Lager und der Preis sinkt.</div></div>
-    <div class="karte"><h3>Lager und Rohstoffquellen</h3><table><tr><th>Material</th><th>Quelle</th><th class="n">Bereit</th><th class="n">Rohstoff</th></tr>{p17}</table><div class="notiz">Die Quelle liefert Rohstoff, die Raffinerie macht Material daraus.</div></div>
-    {p18}`,
+  /* Reiter Markt: nur Sätze, das Gerüst steht in didactic-ui.js */
+  "didacticui.markt.kopf": "Markt &amp; Verkauf",
+  "didacticui.markt.unter": "Fertige Produkte müssen verkauft werden",
+  "didacticui.markt.kette-produkt": "Produkt",
+  "didacticui.markt.kette-verkauf": "Verkauf",
+  "didacticui.markt.kette-geld": "Geld",
+  "didacticui.markt.verkauf": "Verkauf",
+  "didacticui.markt.lager": "Im Lager liegen <b>{n}</b> Stück",
+  "didacticui.markt.selbst-hinweis": "Selbst verkaufen: einmal pro Tag. Das Verkaufsteam verkauft jeden Tag.",
+  "didacticui.markt.team": "Dein Verkaufsteam",
+  "didacticui.markt.team-info": "{frei} Personen frei · Lohn {lohn} pro Person und Monat",
+  "didacticui.markt.kapazitaet": "Verkaufskapazität",
+  "didacticui.markt.stueck-tag": "{n} Stück/Tag",
+  "didacticui.markt.lohnkosten": "Lohnkosten",
+  "didacticui.markt.pro-monat": "{betrag}/Mt.",
+  "didacticui.markt.produkte": "Deine Produkte",
+  "didacticui.markt.produkte-hinweis": "Mehr produziert als gekauft wird? Dann füllt sich das Lager und der Preis sinkt.",
+  "didacticui.markt.lager-titel": "Lager und Rohstoffquellen",
+  "didacticui.markt.spalte-material": "Material",
+  "didacticui.markt.spalte-quelle": "Quelle",
+  "didacticui.markt.spalte-bereit": "Bereit",
+  "didacticui.markt.spalte-rohstoff": "Rohstoff",
+  "didacticui.markt.lager-hinweis": "Die Quelle liefert Rohstoff, die Raffinerie macht Material daraus.",
 
   /* ---------- didactic-should.js ---------- */
   "didacticshould.rohstoff-raffinerie-fabrik-markt": "Rohstoff → Raffinerie → Fabrik → Markt, und wo diese Orte liegen.",
@@ -1843,56 +1852,35 @@ const TEXTE_DE = Object.freeze({
   "kern.raffinerie-2": "Raffinerie ",
   "kern.fabrik": "Fabrik ",
   "kern.ohne-einsatz": "Ohne Einsatz",
-  "kern.dein-team-lohnkosten-im": `<h1>Dein Team</h1><div class="unter">Personal einstellen und auf die Stationen verteilen</div>
-
-    <div class="karte" style="text-align:center;background:linear-gradient(#fffdf6,#fdf3dd)">
-      <div style="display:flex;justify-content:center"><div style="width:min(190px,55%)">{p1}</div></div>
-      <h3 style="font-size:var(--f4);margin-top:6px">{titel}</h3>
-      <div class="ort">Ohne Personal fördert keine Rohstoffquelle und läuft keine Fabrik</div>
-      {anstellen}
-      <button class="cta still" data-tun="entlassen" {p7}>−5 entlassen · nur freie Leute</button>
-    </div>
-
-    <div class="karte">
-      <div class="werte">
-        <div class="wert"><span class="wi">{p8}</span><span class="wt"><small>Angestellt</small><b>{p9}</b></span></div>
-        <div class="wert"><span class="wi">{p10}</span><span class="wt"><small>Ohne Aufgabe</small><b style="color:{p11}">{p12}</b></span></div>
-        <div class="wert"><span class="wi">{p13}</span><span class="wt"><small>Löhne pro Monat</small><b>{p14}</b></span></div>
-        <div class="wert"><span class="wi">{p15}</span><span class="wt"><small>Ø je Spieltag</small><b>{p16}</b></span></div>
-      </div>
-      <div class="notiz">Leute ohne Aufgabe kosten trotzdem {p17} pro Person und Monat.</div>
-    </div>
-
-    <div class="karte" id="team-einsaetze"><h3>Wer arbeitet wo?</h3>
-      {p18}
-      <div class="zeile"><span>Personalkosten pro Monat</span><b id="team-personalkosten">{p19}</b></div>
-      <div class="zeile"><span>Betriebskosten pro Monat</span><b id="team-betriebskosten">{p20}</b></div>
-      <div class="notiz">Laufende Kosten zählen jeden Tag. Abgerechnet wird alle 30 Spieltage.</div>
-      <div class="zeile team-ausgaben-summe"><strong>Gesamtausgaben pro Monat</strong><b id="team-gesamtausgaben">{p21}</b></div>
-    </div>
-    {p22}`,
-  "kern.ziel-etappe-alle-tage": `<h1>Ziel · Etappe {p1}</h1><div class="unter">Alle {p2} Tage Abrechnung, danach geht es weiter</div>{held}
-    <div class="karte" style="background:linear-gradient(#fffdf6,#fdf3dd)">
-      <div class="zeile"><span>Schwierigkeit</span><b>{p3} {p4}</b></div>
-      <div class="ort">{p5}{p6}</div>
-      <div class="zeile" style="margin-top:10px"><span>Nächste Abrechnung</span><b>Tag {p7} · noch {p8} Tage</b></div>
-    </div>
-    <div class="karte">
-      <div class="zeile">{gewinnName}<b>{p9}</b></div>
-      <div class="leiste"><i style="width:{p10}%;background:var(--gold)"></i></div>
-      <div class="ort">Ziel {p11} · {gewinnZusatz}
-      <div class="zeile" style="margin-top:12px"><span>Ruf</span><b style="color:{p13}">{p14}</b></div>
-      <div class="leiste"><i style="width:{p15}%;background:var(--gruen)"></i></div>
-      <div class="ort">Ziel {p16} · Tiefer Ruf = weniger Nachfrage</div>
-    </div>
-    <div class="karte"><h3>Finanzierte Verbesserungen</h3>
-      {p18}</div>
-    <div class="karte"><h3>Lieferkettennachweise</h3>
-      <div class="zeile"><span>Status</span><b style="color:{p19}">{p20}</b></div>
-      {nachweis}</div>
-    <div class="karte meldungen-karte"><h3>Meldungen</h3>
-      {p21}</div>
-    {zertifikat}<button class="cta still" data-tun="reset">Neue Runde starten</button>`,
+  /* Reiter Team: nur Sätze, das Gerüst steht in seiteTeam() (erzwelt-core.html) */
+  "kern.team.kopf": "Dein Team",
+  "kern.team.unter": "Personal einstellen und auf die Stationen verteilen",
+  "kern.team.ohne-personal": "Ohne Personal fördert keine Rohstoffquelle und läuft keine Fabrik",
+  "kern.team.entlassen": "−5 entlassen · nur freie Leute",
+  "kern.team.angestellt": "Angestellt",
+  "kern.team.ohne-aufgabe": "Ohne Aufgabe",
+  "kern.team.loehne": "Löhne pro Monat",
+  "kern.team.je-tag": "Ø je Spieltag",
+  "kern.team.ohne-aufgabe-kosten": "Leute ohne Aufgabe kosten trotzdem {lohn} pro Person und Monat.",
+  "kern.team.wer-wo": "Wer arbeitet wo?",
+  "kern.team.personalkosten": "Personalkosten pro Monat",
+  "kern.team.betriebskosten": "Betriebskosten pro Monat",
+  "kern.team.laufend": "Laufende Kosten zählen jeden Tag. Abgerechnet wird alle 30 Spieltage.",
+  "kern.team.gesamt": "Gesamtausgaben pro Monat",
+  /* Reiter Ziel: nur Sätze, das Gerüst steht in seiteZiel() (erzwelt-core.html) */
+  "kern.ziel.kopf": "Ziel · Etappe {etappe}",
+  "kern.ziel.unter": "Alle {tage} Tage Abrechnung, danach geht es weiter",
+  "kern.ziel.schwierigkeit": "Schwierigkeit",
+  "kern.ziel.naechste": "Nächste Abrechnung",
+  "kern.ziel.naechste-wann": "Tag {tag} · noch {rest} Tage",
+  "kern.ziel.ziel": "Ziel {betrag}",
+  "kern.ziel.ruf": "Ruf",
+  "kern.ziel.ruf-ziel": "Ziel {ruf} · Tiefer Ruf = weniger Nachfrage",
+  "kern.ziel.verbesserungen": "Finanzierte Verbesserungen",
+  "kern.ziel.nachweise": "Lieferkettennachweise",
+  "kern.ziel.status": "Status",
+  "kern.ziel.meldungen": "Meldungen",
+  "kern.ziel.neue-runde": "Neue Runde starten",
   "kern.wissen-kopf": `<h1>Wissen</h1><div class="unter">{pause} Die Zeit steht, solange du hier liest.</div>`,
   "kern.wissen-felder": `<div class="karte" style="display:flex;align-items:center;gap:14px">
       <div style="width:52px;flex:none;color:var(--gold)">{p1}</div>
@@ -2730,7 +2718,6 @@ const TEXTE_DE = Object.freeze({
   "kern.ort-leute-lohn-pro": `<table><thead><tr><th scope="col">Ort</th><th scope="col" class="n">Leute</th><th scope="col" class="n">Lohn pro Monat</th></tr></thead><tbody>
         {p1}</tbody></table>`,
   "kern.auf-mittel-freigeschaltet": " · auf Mittel freigeschaltet",
-  "kern.noch-nichts-gefoerdert": `<p style="color:var(--grau)">Noch nichts gefördert.</p>`,
   "kern.zuerst-finanzieren": `<div class="notiz">Zuerst «{p1}» finanzieren.</div>`,
   "kern.noch-gesperrt": "Noch gesperrt",
   "kern.schriftgroesse": "Schriftgrösse",

@@ -24,7 +24,26 @@
   }).join("");
   const eff = S.globalMod.filter(m => m.bis > S.tag);
 
-  return textVon("didacticui.markt-verkauf-fertige-produkte", {weitere, kopf:kopfzeile, p1:(lager), p2:((!heuteSchon&&handStueck>0)?"puls":""), p3:((heuteSchon||handStueck<=0)?"disabled":""), p4:(IK.muenze), p5:(handStueck<=0?textVon("didacticui.nichts-zu-verkaufen"):heuteSchon?textVon("didacticui.heute-schon-verkauft"):textVon("didacticui.selbst-verkaufen")+handStueck+textVon("abschlusszerti.stueck")), p6:(frei), p7:(chf(VERKAUF_LOHN)), crew:(besetzung("vcrew", null, S.verkaeufer||0, VERKAUF_PLAETZE)), p8:((S.verkaeufer||0)<=0?"disabled":""), p9:((S.verkaeufer||0)<=0?"disabled":""), p10:(S.verkaeufer||0), p11:((frei<=0||(S.verkaeufer||0)>=VERKAUF_PLAETZE)?"disabled":""), p12:((frei<=0||(S.verkaeufer||0)>=VERKAUF_PLAETZE)?"disabled":""), p13:(kraft), p14:(chf((S.verkaeufer||0)*VERKAUF_LOHN)), p15:(textVon("didacticui.fabriken-stellen-her", {n:fabrikProduktion()})), p16:(prod), p17:(roh), p18:(eff.length?textVon("didacticui.aktuelle-einfluesse", {p1:(eff.map(m=>`<div class="zeile"><span>${textVon(m.art==="dollar"?"didacticui.dollar-fertigwaren":"didacticui.durchsatz-im-hafen")}</span><b>${textVon("didacticui.einfluss-wert", {prozent:Math.round(m.wert*100), tage:m.bis-S.tag})}</b></div>`).join(""))}):"")});
+  // Gerüst hier, Sätze in texte.de.js (didacticui.markt.*): Texte ändern bricht kein Layout
+  const T = (k, w) => textVon("didacticui.markt." + k, w);
+  const v = S.verkaeufer || 0;
+  const knopfText = handStueck <= 0 ? textVon("didacticui.nichts-zu-verkaufen") : heuteSchon ? textVon("didacticui.heute-schon-verkauft")
+    : textVon("didacticui.selbst-verkaufen") + handStueck + textVon("abschlusszerti.stueck");
+  const einfluesse = eff.length ? textVon("didacticui.aktuelle-einfluesse", {p1:(eff.map(m=>`<div class="zeile"><span>${textVon(m.art==="dollar"?"didacticui.dollar-fertigwaren":"didacticui.durchsatz-im-hafen")}</span><b>${textVon("didacticui.einfluss-wert", {prozent:Math.round(m.wert*100), tage:m.bis-S.tag})}</b></div>`).join(""))}) : "";
+  return `<h1>${T("kopf")}</h1><div class="unter">${T("unter")}</div>
+    <div class="verkauf-kette-mini"><span>${T("kette-produkt")}</span><b>→</b><span>${T("kette-verkauf")}</span><b>→</b><span>${T("kette-geld")}</span></div>
+    <div class="karte" style="background:linear-gradient(#fffdf6,#fdf3dd)">
+      <h3>${T("verkauf")}</h3><div class="ort">${T("lager", {n:lager})}</div>
+      <button class="cta riesig ${(!heuteSchon&&handStueck>0)?"puls":""}" data-tun="handverkauf" ${(heuteSchon||handStueck<=0)?"disabled":""}>${IK.muenze}${knopfText}</button>
+      <div class="notiz">${T("selbst-hinweis")}</div>
+      <h3 style="margin-top:14px">${T("team")}</h3><div class="ort">${T("team-info", {frei, lohn:chf(VERKAUF_LOHN)})}</div>
+      ${besetzung("vcrew", null, v, VERKAUF_PLAETZE)}
+      <div class="zeile"><span>${T("kapazitaet")}</span><b>${T("stueck-tag", {n:kraft})}</b></div><div class="zeile"><span>${T("lohnkosten")}</span><b>${T("pro-monat", {betrag:chf(v * VERKAUF_LOHN)})}</b></div>
+      ${textVon("didacticui.fabriken-stellen-her", {n:fabrikProduktion()})}
+    </div>
+    <div class="karte"><h3>${T("produkte")}</h3><table>${kopfzeile}${prod}</table>${weitere}<div class="notiz">${T("produkte-hinweis")}</div></div>
+    <div class="karte"><h3>${T("lager-titel")}</h3><table><tr><th>${T("spalte-material")}</th><th>${T("spalte-quelle")}</th><th class="n">${T("spalte-bereit")}</th><th class="n">${T("spalte-rohstoff")}</th></tr>${roh}</table><div class="notiz">${T("lager-hinweis")}</div></div>
+    ${einfluesse}`;
 };
 
 /* Vor jedem Zeichnen (Reihenfolge: module/karte.js) */

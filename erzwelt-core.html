@@ -4306,9 +4306,39 @@ function seiteTeam(teile = {}){
   const anstellen = teile.anstellen || (regler("anstell", textVon("kern.wie-viele"), textVon("kern.anstellen-kostet-nur-lohn"),
                5, 50, 5, anstellMenge, anstellMenge + textVon("kern.personen")) + textVon("kern.anstellen-knopf", {puls:(geht?"puls":""), aus:(geht?"":"disabled"), ikon:(IK.person), text:(menge <= 0 ? textVon("kern.im-tutorial-genuegen") + TUTORIAL_MAX_LEUTE + textVon("kern.leute")
           : geht ? textVon("kern.personen-einstellen", {n:menge}) : textVon("kern.zu-wenig-geld-anstellen"))}) + (teile.nachAnstellen || ""));
-  return textVon("kern.dein-team-lohnkosten-im", {p1:(ikonTeam(5, 96, .62)), titel:(teile.titel || textVon("kern.team-titel")), anstellen:(anstellen), p7:(frei<5?"disabled":""), p8:(IK.person), p9:(S.arbeiterGesamt), p10:(IK.hacke), p11:(frei>10?"var(--warn)":"inherit"), p12:(frei), p13:(IK.muenze), p14:(chf(lohn)), p15:(IK.kalender), p16:(chf(lohn/30)), p17:(chf(LOHN_OHNE_EINSATZ * lohnFaktor)), p18:(rows.length ? textVon("kern.ort-leute-lohn-pro", {p1:(rows.map(r=>`<tr><td><span class="flz">${r[0]?flagge(r[0]):`<span style="width:1.7em;display:inline-block">${IK.muenze}</span>`}<span>${r[1]}</span></span></td>
+  const T = (k, w) => textVon("kern.team." + k, w);
+  const einsaetze = rows.length ? textVon("kern.ort-leute-lohn-pro", {p1:(rows.map(r=>`<tr><td><span class="flz">${r[0]?flagge(r[0]):`<span style="width:1.7em;display:inline-block">${IK.muenze}</span>`}<span>${r[1]}</span></span></td>
           <td class="n">${r[2]}</td><td class="n">${chf(r[2] * r[3] * lohnFaktor)}</td></tr>`).join(""))})
-      : textVon("kern.noch-niemand-angestellt")), p19:(chf(lohn)), p20:(chf(betrieb)), p21:(chf(lohn + betrieb)), p22:("")});
+      : textVon("kern.noch-niemand-angestellt");
+  // Gerüst hier, Sätze in texte.de.js (kern.team.*): Texte ändern bricht kein Layout
+  return `<h1>${T("kopf")}</h1><div class="unter">${T("unter")}</div>
+
+    <div class="karte" style="text-align:center;background:linear-gradient(#fffdf6,#fdf3dd)">
+      <div style="display:flex;justify-content:center"><div style="width:min(190px,55%)">${ikonTeam(5, 96, .62)}</div></div>
+      <h3 style="font-size:var(--f4);margin-top:6px">${teile.titel || textVon("kern.team-titel")}</h3>
+      <div class="ort">${T("ohne-personal")}</div>
+      ${anstellen}
+      <button class="cta still" data-tun="entlassen" ${frei<5?"disabled":""}>${T("entlassen")}</button>
+    </div>
+
+    <div class="karte">
+      <div class="werte">
+        <div class="wert"><span class="wi">${IK.person}</span><span class="wt"><small>${T("angestellt")}</small><b>${S.arbeiterGesamt}</b></span></div>
+        <div class="wert"><span class="wi">${IK.hacke}</span><span class="wt"><small>${T("ohne-aufgabe")}</small><b style="color:${frei>10?"var(--warn)":"inherit"}">${frei}</b></span></div>
+        <div class="wert"><span class="wi">${IK.muenze}</span><span class="wt"><small>${T("loehne")}</small><b>${chf(lohn)}</b></span></div>
+        <div class="wert"><span class="wi">${IK.kalender}</span><span class="wt"><small>${T("je-tag")}</small><b>${chf(lohn/30)}</b></span></div>
+      </div>
+      <div class="notiz">${T("ohne-aufgabe-kosten", {lohn:chf(LOHN_OHNE_EINSATZ * lohnFaktor)})}</div>
+    </div>
+
+    <div class="karte" id="team-einsaetze"><h3>${T("wer-wo")}</h3>
+      ${einsaetze}
+      <div class="zeile"><span>${T("personalkosten")}</span><b id="team-personalkosten">${chf(lohn)}</b></div>
+      <div class="zeile"><span>${T("betriebskosten")}</span><b id="team-betriebskosten">${chf(betrieb)}</b></div>
+      <div class="notiz">${T("laufend")}</div>
+      <div class="zeile team-ausgaben-summe"><strong>${T("gesamt")}</strong><b id="team-gesamtausgaben">${chf(lohn + betrieb)}</b></div>
+    </div>
+    `;
 }
 
 /* teile: held (ziel-positiv.js), nachweis (logik-fixes.js), zertifikat (abschluss-zertifikat.js), von module/seiten.js */
@@ -4316,18 +4346,40 @@ function seiteZiel(teile = {}){
   const gewinn = etappenGewinn(), ruf = Math.round(S.ruf), info = schwierigkeitInfo();
   const ziel = zielGewinn(), wert = zielWert(), invest = etappenInvestitionen(), einfach = ohneInvestitionen();
   const rest = Math.max(0, etappenEnde() - S.tag + 1);
-  return textVon("kern.ziel-etappe-alle-tage", {p1:(S.etappe||1), p2:(ZIEL_TAGE), p3:(info.icon), p4:(info.name), p5:(verkaufsEffektText()), p6:(S.schwierigkeit==="schwer"?textVon("kern.auf-mittel-freigeschaltet"):""), p7:(etappenEnde()+1), p8:(rest), p9:(chf(einfach ? wert : gewinn)), p10:(klemm(wert/ziel*100,0,100)), p11:(chf(ziel)),
-    gewinnName:(einfach ? `<span>${textVon("logikfixes.laufend-etappe")}</span>` : textVon("zielpositiv.etappengewinn-mit-investitionen")),
-    gewinnZusatz:(einfach
+  // Gerüst hier, Sätze in texte.de.js (kern.ziel.*): Texte ändern bricht kein Layout
+  const T = (k, w) => textVon("kern.ziel." + k, w);
+  const gewinnName = einfach ? `<span>${textVon("logikfixes.laufend-etappe")}</span>` : textVon("zielpositiv.etappengewinn-mit-investitionen");
+  const gewinnZusatz = einfach
       ? textVon("logikfixes.investiert-zaehlt-nicht", {p2:(chf(-invest)), p3:(chf(gewinn))})
-      : textVon("logikfixes.davon-investitionen-laufendes-geschaeft", {p0:(chf(gesamtGewinn())), p1:(chf(-invest)), p2:(gewinn + invest >= 0 ? "var(--gruen)" : "var(--alarm)"), p3:(chf(gewinn + invest))})),
-    held:(teile.held || ""), nachweis:(teile.nachweis || textVon("logikfixes.nachweise-entscheiden-bei-lieferkettengesetzen")), zertifikat:(teile.zertifikat || ""), p13:(ruf<40?"var(--alarm)":ruf<60?"var(--warn)":"var(--gruen)"), p14:(ruf), p15:(klemm(ruf/ZIEL_RUF*100,0,100)), p16:(ZIEL_RUF), p17:(Object.keys(MATERIAL).filter(k=>(S.mat[k]||0)>.5||(S.erz[k]||0)>.5).map(k=>
-        `<div class="zeile"><span><i class="punkt" style="background:${MATERIAL[k].farbe}"></i> ${MATERIAL[k].name}</span>
-         <b>${Math.round(S.mat[k]||0)}${(S.erz[k]||0)>.5?` <small style="color:var(--grau);font-weight:600">+ ${Math.round(S.erz[k])} Rohstoff</small>`:""}</b></div>`).join("")
-        || textVon("kern.noch-nichts-gefoerdert")), p18:(Object.keys(S.perks).length ? Object.keys(S.perks).map(id => { const e = PERK_INDEX[id]; return e
+      : textVon("logikfixes.davon-investitionen-laufendes-geschaeft", {p0:(chf(gesamtGewinn())), p1:(chf(-invest)), p2:(gewinn + invest >= 0 ? "var(--gruen)" : "var(--alarm)"), p3:(chf(gewinn + invest))});
+  const verbesserungen = Object.keys(S.perks).length ? Object.keys(S.perks).map(id => { const e = PERK_INDEX[id]; return e
         ? `<div class="zeile"><span>${e.perk.titel}</span><b style="font-size:var(--f0);color:var(--grau)">${e.seg.titel}</b></div>` : ""; }).join("")
-        : textVon("kern.noch-keine-verbesserung-finanziert")), p19:(nachweisStatus().stufe?"var(--gruen)":"var(--warn)"), p20:(nachweisStatus().text), p21:(S.log.slice(0,14).map(e=>`<div class="zeile"><span style="font-size:var(--f0)">${e.text}</span><b style="font-size:var(--f0);color:var(--grau)">T${e.tag}</b></div>`).join("")
-        || textVon("kern.noch-nichts-passiert"))});
+        : textVon("kern.noch-keine-verbesserung-finanziert");
+  const meldungen = S.log.slice(0,14).map(e=>`<div class="zeile"><span style="font-size:var(--f0)">${e.text}</span><b style="font-size:var(--f0);color:var(--grau)">T${e.tag}</b></div>`).join("")
+        || textVon("kern.noch-nichts-passiert");
+  const nachweis = nachweisStatus();
+  return `<h1>${T("kopf", {etappe:S.etappe||1})}</h1><div class="unter">${T("unter", {tage:ZIEL_TAGE})}</div>${teile.held || ""}
+    <div class="karte" style="background:linear-gradient(#fffdf6,#fdf3dd)">
+      <div class="zeile"><span>${T("schwierigkeit")}</span><b>${info.icon} ${info.name}</b></div>
+      <div class="ort">${verkaufsEffektText()}${S.schwierigkeit==="schwer"?textVon("kern.auf-mittel-freigeschaltet"):""}</div>
+      <div class="zeile" style="margin-top:10px"><span>${T("naechste")}</span><b>${T("naechste-wann", {tag:etappenEnde()+1, rest})}</b></div>
+    </div>
+    <div class="karte">
+      <div class="zeile">${gewinnName}<b>${chf(einfach ? wert : gewinn)}</b></div>
+      <div class="leiste"><i style="width:${klemm(wert/ziel*100,0,100)}%;background:var(--gold)"></i></div>
+      <div class="ort">${T("ziel", {betrag:chf(ziel)})} · ${gewinnZusatz}
+      <div class="zeile" style="margin-top:12px"><span>${T("ruf")}</span><b style="color:${ruf<40?"var(--alarm)":ruf<60?"var(--warn)":"var(--gruen)"}">${ruf}</b></div>
+      <div class="leiste"><i style="width:${klemm(ruf/ZIEL_RUF*100,0,100)}%;background:var(--gruen)"></i></div>
+      <div class="ort">${T("ruf-ziel", {ruf:ZIEL_RUF})}</div>
+    </div>
+    <div class="karte"><h3>${T("verbesserungen")}</h3>
+      ${verbesserungen}</div>
+    <div class="karte"><h3>${T("nachweise")}</h3>
+      <div class="zeile"><span>${T("status")}</span><b style="color:${nachweis.stufe?"var(--gruen)":"var(--warn)"}">${nachweis.text}</b></div>
+      ${teile.nachweis || textVon("logikfixes.nachweise-entscheiden-bei-lieferkettengesetzen")}</div>
+    <div class="karte meldungen-karte"><h3>${T("meldungen")}</h3>
+      ${meldungen}</div>
+    ${teile.zertifikat || ""}<button class="cta still" data-tun="reset">${T("neue-runde")}</button>`;
 }
 
 /* ---------- Wissen: Übersicht der Segmente ---------- */

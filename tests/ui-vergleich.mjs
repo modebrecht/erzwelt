@@ -36,6 +36,10 @@ const FAELLE = [
     const b = document.createElement('button'); b.className = 'wissen-quest-action'; b.textContent = textVon('knowledgequest.ansehen');
     q.querySelector('#q-punkte').insertAdjacentElement('beforebegin', b);
   }],
+  // Reiter als Ganzes (Seite ohne Scrollen aufgezogen)
+  ['reiter-team', 'firma-tipp', () => { seiteWechseln('team'); }, '#seite'],
+  ['reiter-markt', 'firma-tipp', () => { seiteWechseln('markt'); }, '#seite'],
+  ['reiter-ziel', 'firma-tipp', () => { seiteWechseln('ziel'); }, '#seite'],
 ];
 const GROESSEN = [['h360', 360, 780, true], ['h412', 412, 915, true], ['pc', 1280, 720, false]];
 
@@ -44,7 +48,7 @@ let n = 0;
 for (const [gname, w, h, handy] of GROESSEN){
   const ctx = await browser.newContext({ viewport:{ width:w, height:h }, isMobile:handy, hasTouch:handy, reducedMotion:'reduce' });
   const page = await ctx.newPage();
-  for (const [name, datei, schritt] of FAELLE){
+  for (const [name, datei, schritt, sel] of FAELLE){
     const ls = await zustand(datei);
     await page.goto(url);
     await page.evaluate(ls => { localStorage.clear(); for (const [k, v] of Object.entries(ls)) localStorage.setItem(k, v); }, ls);
@@ -54,7 +58,9 @@ for (const [gname, w, h, handy] of GROESSEN){
     await page.evaluate(() => tempoSetzen(0));
     await page.evaluate(schritt);
     await page.waitForTimeout(500);
-    const ziel = name === 'start' ? '.expedition-karte:not([hidden])' : '#quest';
+    const ziel = sel || (name === 'start' ? '.expedition-karte:not([hidden])' : '#quest');
+    if (sel === '#seite') await page.evaluate(() => { const s = document.getElementById('seite'); Object.assign(s.style, {height:'auto', maxHeight:'none', overflow:'visible', bottom:'auto'});
+      document.querySelectorAll('#seite *').forEach(e => { if (getComputedStyle(e).overflowY === 'auto') e.style.overflow = 'visible'; }); });
     await page.locator(ziel).screenshot({ path:`${ordner}/${gname}-${name}.png`, animations:'disabled' });
     n++;
   }

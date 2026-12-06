@@ -1508,20 +1508,29 @@ const TEXTE_DE = Object.freeze({
   /* ---------- didactic-ui.js ---------- */
   "didacticui.produkte-kopf": `<tr><th>{produkt}</th><th class="n">Prod.</th><th class="n">Nachfr.</th><th class="n">Lager</th><th class="n">CHF</th></tr>`,
   "didacticui.fabriken-stellen-her": `<div class="zeile"><span>Deine Fabriken stellen her</span><b>{n} Stück/Tag</b></div>`,
-  "didacticui.markt-verkauf-fertige-produkte": `<h1>Markt &amp; Verkauf</h1><div class="unter">Fertige Produkte müssen verkauft werden</div>
-    <div class="verkauf-kette-mini"><span>Produkt</span><b>→</b><span>Verkauf</span><b>→</b><span>Geld</span></div>
-    <div class="karte" style="background:linear-gradient(#fffdf6,#fdf3dd)">
-      <h3>Verkauf</h3><div class="ort">Im Lager liegen <b>{p1}</b> Stück</div>
-      <button class="cta riesig {p2}" data-tun="handverkauf" {p3}>{p4}{p5}</button>
-      <div class="notiz">Selbst verkaufen: einmal pro Tag. Das Verkaufsteam verkauft jeden Tag.</div>
-      <h3 style="margin-top:14px">Dein Verkaufsteam</h3><div class="ort">{p6} Personen frei · Lohn {p7} pro Person und Monat</div>
-      {crew}
-      <div class="zeile"><span>Verkaufskapazität</span><b>{p13} Stück/Tag</b></div><div class="zeile"><span>Lohnkosten</span><b>{p14}/Mt.</b></div>
-      {p15}
-    </div>
-    <div class="karte"><h3>Deine Produkte</h3><table>{kopf}{p16}</table>{weitere}<div class="notiz">Mehr produziert als gekauft wird? Dann füllt sich das Lager und der Preis sinkt.</div></div>
-    <div class="karte"><h3>Lager und Rohstoffquellen</h3><table><tr><th>Material</th><th>Quelle</th><th class="n">Bereit</th><th class="n">Rohstoff</th></tr>{p17}</table><div class="notiz">Die Quelle liefert Rohstoff, die Raffinerie macht Material daraus.</div></div>
-    {p18}`,
+  /* Reiter Markt: nur Sätze, das Gerüst steht in didactic-ui.js */
+  "didacticui.markt.kopf": "Markt &amp; Verkauf",
+  "didacticui.markt.unter": "Fertige Produkte müssen verkauft werden",
+  "didacticui.markt.kette-produkt": "Produkt",
+  "didacticui.markt.kette-verkauf": "Verkauf",
+  "didacticui.markt.kette-geld": "Geld",
+  "didacticui.markt.verkauf": "Verkauf",
+  "didacticui.markt.lager": "Im Lager liegen <b>{n}</b> Stück",
+  "didacticui.markt.selbst-hinweis": "Selbst verkaufen: einmal pro Tag. Das Verkaufsteam verkauft jeden Tag.",
+  "didacticui.markt.team": "Dein Verkaufsteam",
+  "didacticui.markt.team-info": "{frei} Personen frei · Lohn {lohn} pro Person und Monat",
+  "didacticui.markt.kapazitaet": "Verkaufskapazität",
+  "didacticui.markt.stueck-tag": "{n} Stück/Tag",
+  "didacticui.markt.lohnkosten": "Lohnkosten",
+  "didacticui.markt.pro-monat": "{betrag}/Mt.",
+  "didacticui.markt.produkte": "Deine Produkte",
+  "didacticui.markt.produkte-hinweis": "Mehr produziert als gekauft wird? Dann füllt sich das Lager und der Preis sinkt.",
+  "didacticui.markt.lager-titel": "Lager und Rohstoffquellen",
+  "didacticui.markt.spalte-material": "Material",
+  "didacticui.markt.spalte-quelle": "Quelle",
+  "didacticui.markt.spalte-bereit": "Bereit",
+  "didacticui.markt.spalte-rohstoff": "Rohstoff",
+  "didacticui.markt.lager-hinweis": "Die Quelle liefert Rohstoff, die Raffinerie macht Material daraus.",
 
   /* ---------- didactic-should.js ---------- */
   "didacticshould.rohstoff-raffinerie-fabrik-markt": "Rohstoff → Raffinerie → Fabrik → Markt, und wo diese Orte liegen.",
@@ -2538,56 +2547,35 @@ const TEXTE_DE = Object.freeze({
   "kern.raffinerie-2": "Raffinerie ",
   "kern.fabrik": "Fabrik ",
   "kern.ohne-einsatz": "Ohne Einsatz",
-  "kern.dein-team-lohnkosten-im": `<h1>Dein Team</h1><div class="unter">Personal einstellen und auf die Stationen verteilen</div>
-
-    <div class="karte" style="text-align:center;background:linear-gradient(#fffdf6,#fdf3dd)">
-      <div style="display:flex;justify-content:center"><div style="width:min(190px,55%)">{p1}</div></div>
-      <h3 style="font-size:var(--f4);margin-top:6px">{titel}</h3>
-      <div class="ort">Ohne Personal fördert keine Rohstoffquelle und läuft keine Fabrik</div>
-      {anstellen}
-      <button class="cta still" data-tun="entlassen" {p7}>−5 entlassen · nur freie Leute</button>
-    </div>
-
-    <div class="karte">
-      <div class="werte">
-        <div class="wert"><span class="wi">{p8}</span><span class="wt"><small>Angestellt</small><b>{p9}</b></span></div>
-        <div class="wert"><span class="wi">{p10}</span><span class="wt"><small>Ohne Aufgabe</small><b style="color:{p11}">{p12}</b></span></div>
-        <div class="wert"><span class="wi">{p13}</span><span class="wt"><small>Löhne pro Monat</small><b>{p14}</b></span></div>
-        <div class="wert"><span class="wi">{p15}</span><span class="wt"><small>Ø je Spieltag</small><b>{p16}</b></span></div>
-      </div>
-      <div class="notiz">Leute ohne Aufgabe kosten trotzdem {p17} pro Person und Monat.</div>
-    </div>
-
-    <div class="karte" id="team-einsaetze"><h3>Wer arbeitet wo?</h3>
-      {p18}
-      <div class="zeile"><span>Personalkosten pro Monat</span><b id="team-personalkosten">{p19}</b></div>
-      <div class="zeile"><span>Betriebskosten pro Monat</span><b id="team-betriebskosten">{p20}</b></div>
-      <div class="notiz">Laufende Kosten zählen jeden Tag. Abgerechnet wird alle 30 Spieltage.</div>
-      <div class="zeile team-ausgaben-summe"><strong>Gesamtausgaben pro Monat</strong><b id="team-gesamtausgaben">{p21}</b></div>
-    </div>
-    {p22}`,
-  "kern.ziel-etappe-alle-tage": `<h1>Ziel · Etappe {p1}</h1><div class="unter">Alle {p2} Tage Abrechnung, danach geht es weiter</div>{held}
-    <div class="karte" style="background:linear-gradient(#fffdf6,#fdf3dd)">
-      <div class="zeile"><span>Schwierigkeit</span><b>{p3} {p4}</b></div>
-      <div class="ort">{p5}{p6}</div>
-      <div class="zeile" style="margin-top:10px"><span>Nächste Abrechnung</span><b>Tag {p7} · noch {p8} Tage</b></div>
-    </div>
-    <div class="karte">
-      <div class="zeile">{gewinnName}<b>{p9}</b></div>
-      <div class="leiste"><i style="width:{p10}%;background:var(--gold)"></i></div>
-      <div class="ort">Ziel {p11} · {gewinnZusatz}
-      <div class="zeile" style="margin-top:12px"><span>Ruf</span><b style="color:{p13}">{p14}</b></div>
-      <div class="leiste"><i style="width:{p15}%;background:var(--gruen)"></i></div>
-      <div class="ort">Ziel {p16} · Tiefer Ruf = weniger Nachfrage</div>
-    </div>
-    <div class="karte"><h3>Finanzierte Verbesserungen</h3>
-      {p18}</div>
-    <div class="karte"><h3>Lieferkettennachweise</h3>
-      <div class="zeile"><span>Status</span><b style="color:{p19}">{p20}</b></div>
-      {nachweis}</div>
-    <div class="karte meldungen-karte"><h3>Meldungen</h3>
-      {p21}</div>
-    {zertifikat}<button class="cta still" data-tun="reset">Neue Runde starten</button>`,
+  /* Reiter Team: nur Sätze, das Gerüst steht in seiteTeam() (erzwelt-core.html) */
+  "kern.team.kopf": "Dein Team",
+  "kern.team.unter": "Personal einstellen und auf die Stationen verteilen",
+  "kern.team.ohne-personal": "Ohne Personal fördert keine Rohstoffquelle und läuft keine Fabrik",
+  "kern.team.entlassen": "−5 entlassen · nur freie Leute",
+  "kern.team.angestellt": "Angestellt",
+  "kern.team.ohne-aufgabe": "Ohne Aufgabe",
+  "kern.team.loehne": "Löhne pro Monat",
+  "kern.team.je-tag": "Ø je Spieltag",
+  "kern.team.ohne-aufgabe-kosten": "Leute ohne Aufgabe kosten trotzdem {lohn} pro Person und Monat.",
+  "kern.team.wer-wo": "Wer arbeitet wo?",
+  "kern.team.personalkosten": "Personalkosten pro Monat",
+  "kern.team.betriebskosten": "Betriebskosten pro Monat",
+  "kern.team.laufend": "Laufende Kosten zählen jeden Tag. Abgerechnet wird alle 30 Spieltage.",
+  "kern.team.gesamt": "Gesamtausgaben pro Monat",
+  /* Reiter Ziel: nur Sätze, das Gerüst steht in seiteZiel() (erzwelt-core.html) */
+  "kern.ziel.kopf": "Ziel · Etappe {etappe}",
+  "kern.ziel.unter": "Alle {tage} Tage Abrechnung, danach geht es weiter",
+  "kern.ziel.schwierigkeit": "Schwierigkeit",
+  "kern.ziel.naechste": "Nächste Abrechnung",
+  "kern.ziel.naechste-wann": "Tag {tag} · noch {rest} Tage",
+  "kern.ziel.ziel": "Ziel {betrag}",
+  "kern.ziel.ruf": "Ruf",
+  "kern.ziel.ruf-ziel": "Ziel {ruf} · Tiefer Ruf = weniger Nachfrage",
+  "kern.ziel.verbesserungen": "Finanzierte Verbesserungen",
+  "kern.ziel.nachweise": "Lieferkettennachweise",
+  "kern.ziel.status": "Status",
+  "kern.ziel.meldungen": "Meldungen",
+  "kern.ziel.neue-runde": "Neue Runde starten",
   "kern.wissen-kopf": `<h1>Wissen</h1><div class="unter">{pause} Die Zeit steht, solange du hier liest.</div>`,
   "kern.wissen-felder": `<div class="karte" style="display:flex;align-items:center;gap:14px">
       <div style="width:52px;flex:none;color:var(--gold)">{p1}</div>
@@ -3425,7 +3413,6 @@ const TEXTE_DE = Object.freeze({
   "kern.ort-leute-lohn-pro": `<table><thead><tr><th scope="col">Ort</th><th scope="col" class="n">Leute</th><th scope="col" class="n">Lohn pro Monat</th></tr></thead><tbody>
         {p1}</tbody></table>`,
   "kern.auf-mittel-freigeschaltet": " · auf Mittel freigeschaltet",
-  "kern.noch-nichts-gefoerdert": `<p style="color:var(--grau)">Noch nichts gefördert.</p>`,
   "kern.zuerst-finanzieren": `<div class="notiz">Zuerst «{p1}» finanzieren.</div>`,
   "kern.noch-gesperrt": "Noch gesperrt",
   "kern.schriftgroesse": "Schriftgrösse",
@@ -8073,9 +8060,39 @@ function seiteTeam(teile = {}){
   const anstellen = teile.anstellen || (regler("anstell", textVon("kern.wie-viele"), textVon("kern.anstellen-kostet-nur-lohn"),
                5, 50, 5, anstellMenge, anstellMenge + textVon("kern.personen")) + textVon("kern.anstellen-knopf", {puls:(geht?"puls":""), aus:(geht?"":"disabled"), ikon:(IK.person), text:(menge <= 0 ? textVon("kern.im-tutorial-genuegen") + TUTORIAL_MAX_LEUTE + textVon("kern.leute")
           : geht ? textVon("kern.personen-einstellen", {n:menge}) : textVon("kern.zu-wenig-geld-anstellen"))}) + (teile.nachAnstellen || ""));
-  return textVon("kern.dein-team-lohnkosten-im", {p1:(ikonTeam(5, 96, .62)), titel:(teile.titel || textVon("kern.team-titel")), anstellen:(anstellen), p7:(frei<5?"disabled":""), p8:(IK.person), p9:(S.arbeiterGesamt), p10:(IK.hacke), p11:(frei>10?"var(--warn)":"inherit"), p12:(frei), p13:(IK.muenze), p14:(chf(lohn)), p15:(IK.kalender), p16:(chf(lohn/30)), p17:(chf(LOHN_OHNE_EINSATZ * lohnFaktor)), p18:(rows.length ? textVon("kern.ort-leute-lohn-pro", {p1:(rows.map(r=>`<tr><td><span class="flz">${r[0]?flagge(r[0]):`<span style="width:1.7em;display:inline-block">${IK.muenze}</span>`}<span>${r[1]}</span></span></td>
+  const T = (k, w) => textVon("kern.team." + k, w);
+  const einsaetze = rows.length ? textVon("kern.ort-leute-lohn-pro", {p1:(rows.map(r=>`<tr><td><span class="flz">${r[0]?flagge(r[0]):`<span style="width:1.7em;display:inline-block">${IK.muenze}</span>`}<span>${r[1]}</span></span></td>
           <td class="n">${r[2]}</td><td class="n">${chf(r[2] * r[3] * lohnFaktor)}</td></tr>`).join(""))})
-      : textVon("kern.noch-niemand-angestellt")), p19:(chf(lohn)), p20:(chf(betrieb)), p21:(chf(lohn + betrieb)), p22:("")});
+      : textVon("kern.noch-niemand-angestellt");
+  // Gerüst hier, Sätze in texte.de.js (kern.team.*): Texte ändern bricht kein Layout
+  return `<h1>${T("kopf")}</h1><div class="unter">${T("unter")}</div>
+
+    <div class="karte" style="text-align:center;background:linear-gradient(#fffdf6,#fdf3dd)">
+      <div style="display:flex;justify-content:center"><div style="width:min(190px,55%)">${ikonTeam(5, 96, .62)}</div></div>
+      <h3 style="font-size:var(--f4);margin-top:6px">${teile.titel || textVon("kern.team-titel")}</h3>
+      <div class="ort">${T("ohne-personal")}</div>
+      ${anstellen}
+      <button class="cta still" data-tun="entlassen" ${frei<5?"disabled":""}>${T("entlassen")}</button>
+    </div>
+
+    <div class="karte">
+      <div class="werte">
+        <div class="wert"><span class="wi">${IK.person}</span><span class="wt"><small>${T("angestellt")}</small><b>${S.arbeiterGesamt}</b></span></div>
+        <div class="wert"><span class="wi">${IK.hacke}</span><span class="wt"><small>${T("ohne-aufgabe")}</small><b style="color:${frei>10?"var(--warn)":"inherit"}">${frei}</b></span></div>
+        <div class="wert"><span class="wi">${IK.muenze}</span><span class="wt"><small>${T("loehne")}</small><b>${chf(lohn)}</b></span></div>
+        <div class="wert"><span class="wi">${IK.kalender}</span><span class="wt"><small>${T("je-tag")}</small><b>${chf(lohn/30)}</b></span></div>
+      </div>
+      <div class="notiz">${T("ohne-aufgabe-kosten", {lohn:chf(LOHN_OHNE_EINSATZ * lohnFaktor)})}</div>
+    </div>
+
+    <div class="karte" id="team-einsaetze"><h3>${T("wer-wo")}</h3>
+      ${einsaetze}
+      <div class="zeile"><span>${T("personalkosten")}</span><b id="team-personalkosten">${chf(lohn)}</b></div>
+      <div class="zeile"><span>${T("betriebskosten")}</span><b id="team-betriebskosten">${chf(betrieb)}</b></div>
+      <div class="notiz">${T("laufend")}</div>
+      <div class="zeile team-ausgaben-summe"><strong>${T("gesamt")}</strong><b id="team-gesamtausgaben">${chf(lohn + betrieb)}</b></div>
+    </div>
+    `;
 }
 
 /* teile: held (ziel-positiv.js), nachweis (logik-fixes.js), zertifikat (abschluss-zertifikat.js), von module/seiten.js */
@@ -8083,18 +8100,40 @@ function seiteZiel(teile = {}){
   const gewinn = etappenGewinn(), ruf = Math.round(S.ruf), info = schwierigkeitInfo();
   const ziel = zielGewinn(), wert = zielWert(), invest = etappenInvestitionen(), einfach = ohneInvestitionen();
   const rest = Math.max(0, etappenEnde() - S.tag + 1);
-  return textVon("kern.ziel-etappe-alle-tage", {p1:(S.etappe||1), p2:(ZIEL_TAGE), p3:(info.icon), p4:(info.name), p5:(verkaufsEffektText()), p6:(S.schwierigkeit==="schwer"?textVon("kern.auf-mittel-freigeschaltet"):""), p7:(etappenEnde()+1), p8:(rest), p9:(chf(einfach ? wert : gewinn)), p10:(klemm(wert/ziel*100,0,100)), p11:(chf(ziel)),
-    gewinnName:(einfach ? `<span>${textVon("logikfixes.laufend-etappe")}</span>` : textVon("zielpositiv.etappengewinn-mit-investitionen")),
-    gewinnZusatz:(einfach
+  // Gerüst hier, Sätze in texte.de.js (kern.ziel.*): Texte ändern bricht kein Layout
+  const T = (k, w) => textVon("kern.ziel." + k, w);
+  const gewinnName = einfach ? `<span>${textVon("logikfixes.laufend-etappe")}</span>` : textVon("zielpositiv.etappengewinn-mit-investitionen");
+  const gewinnZusatz = einfach
       ? textVon("logikfixes.investiert-zaehlt-nicht", {p2:(chf(-invest)), p3:(chf(gewinn))})
-      : textVon("logikfixes.davon-investitionen-laufendes-geschaeft", {p0:(chf(gesamtGewinn())), p1:(chf(-invest)), p2:(gewinn + invest >= 0 ? "var(--gruen)" : "var(--alarm)"), p3:(chf(gewinn + invest))})),
-    held:(teile.held || ""), nachweis:(teile.nachweis || textVon("logikfixes.nachweise-entscheiden-bei-lieferkettengesetzen")), zertifikat:(teile.zertifikat || ""), p13:(ruf<40?"var(--alarm)":ruf<60?"var(--warn)":"var(--gruen)"), p14:(ruf), p15:(klemm(ruf/ZIEL_RUF*100,0,100)), p16:(ZIEL_RUF), p17:(Object.keys(MATERIAL).filter(k=>(S.mat[k]||0)>.5||(S.erz[k]||0)>.5).map(k=>
-        `<div class="zeile"><span><i class="punkt" style="background:${MATERIAL[k].farbe}"></i> ${MATERIAL[k].name}</span>
-         <b>${Math.round(S.mat[k]||0)}${(S.erz[k]||0)>.5?` <small style="color:var(--grau);font-weight:600">+ ${Math.round(S.erz[k])} Rohstoff</small>`:""}</b></div>`).join("")
-        || textVon("kern.noch-nichts-gefoerdert")), p18:(Object.keys(S.perks).length ? Object.keys(S.perks).map(id => { const e = PERK_INDEX[id]; return e
+      : textVon("logikfixes.davon-investitionen-laufendes-geschaeft", {p0:(chf(gesamtGewinn())), p1:(chf(-invest)), p2:(gewinn + invest >= 0 ? "var(--gruen)" : "var(--alarm)"), p3:(chf(gewinn + invest))});
+  const verbesserungen = Object.keys(S.perks).length ? Object.keys(S.perks).map(id => { const e = PERK_INDEX[id]; return e
         ? `<div class="zeile"><span>${e.perk.titel}</span><b style="font-size:var(--f0);color:var(--grau)">${e.seg.titel}</b></div>` : ""; }).join("")
-        : textVon("kern.noch-keine-verbesserung-finanziert")), p19:(nachweisStatus().stufe?"var(--gruen)":"var(--warn)"), p20:(nachweisStatus().text), p21:(S.log.slice(0,14).map(e=>`<div class="zeile"><span style="font-size:var(--f0)">${e.text}</span><b style="font-size:var(--f0);color:var(--grau)">T${e.tag}</b></div>`).join("")
-        || textVon("kern.noch-nichts-passiert"))});
+        : textVon("kern.noch-keine-verbesserung-finanziert");
+  const meldungen = S.log.slice(0,14).map(e=>`<div class="zeile"><span style="font-size:var(--f0)">${e.text}</span><b style="font-size:var(--f0);color:var(--grau)">T${e.tag}</b></div>`).join("")
+        || textVon("kern.noch-nichts-passiert");
+  const nachweis = nachweisStatus();
+  return `<h1>${T("kopf", {etappe:S.etappe||1})}</h1><div class="unter">${T("unter", {tage:ZIEL_TAGE})}</div>${teile.held || ""}
+    <div class="karte" style="background:linear-gradient(#fffdf6,#fdf3dd)">
+      <div class="zeile"><span>${T("schwierigkeit")}</span><b>${info.icon} ${info.name}</b></div>
+      <div class="ort">${verkaufsEffektText()}${S.schwierigkeit==="schwer"?textVon("kern.auf-mittel-freigeschaltet"):""}</div>
+      <div class="zeile" style="margin-top:10px"><span>${T("naechste")}</span><b>${T("naechste-wann", {tag:etappenEnde()+1, rest})}</b></div>
+    </div>
+    <div class="karte">
+      <div class="zeile">${gewinnName}<b>${chf(einfach ? wert : gewinn)}</b></div>
+      <div class="leiste"><i style="width:${klemm(wert/ziel*100,0,100)}%;background:var(--gold)"></i></div>
+      <div class="ort">${T("ziel", {betrag:chf(ziel)})} · ${gewinnZusatz}
+      <div class="zeile" style="margin-top:12px"><span>${T("ruf")}</span><b style="color:${ruf<40?"var(--alarm)":ruf<60?"var(--warn)":"var(--gruen)"}">${ruf}</b></div>
+      <div class="leiste"><i style="width:${klemm(ruf/ZIEL_RUF*100,0,100)}%;background:var(--gruen)"></i></div>
+      <div class="ort">${T("ruf-ziel", {ruf:ZIEL_RUF})}</div>
+    </div>
+    <div class="karte"><h3>${T("verbesserungen")}</h3>
+      ${verbesserungen}</div>
+    <div class="karte"><h3>${T("nachweise")}</h3>
+      <div class="zeile"><span>${T("status")}</span><b style="color:${nachweis.stufe?"var(--gruen)":"var(--warn)"}">${nachweis.text}</b></div>
+      ${teile.nachweis || textVon("logikfixes.nachweise-entscheiden-bei-lieferkettengesetzen")}</div>
+    <div class="karte meldungen-karte"><h3>${T("meldungen")}</h3>
+      ${meldungen}</div>
+    ${teile.zertifikat || ""}<button class="cta still" data-tun="reset">${T("neue-runde")}</button>`;
 }
 
 /* ---------- Wissen: Übersicht der Segmente ---------- */
@@ -9289,7 +9328,26 @@ if (gesetzEv){
   }).join("");
   const eff = S.globalMod.filter(m => m.bis > S.tag);
 
-  return textVon("didacticui.markt-verkauf-fertige-produkte", {weitere, kopf:kopfzeile, p1:(lager), p2:((!heuteSchon&&handStueck>0)?"puls":""), p3:((heuteSchon||handStueck<=0)?"disabled":""), p4:(IK.muenze), p5:(handStueck<=0?textVon("didacticui.nichts-zu-verkaufen"):heuteSchon?textVon("didacticui.heute-schon-verkauft"):textVon("didacticui.selbst-verkaufen")+handStueck+textVon("abschlusszerti.stueck")), p6:(frei), p7:(chf(VERKAUF_LOHN)), crew:(besetzung("vcrew", null, S.verkaeufer||0, VERKAUF_PLAETZE)), p8:((S.verkaeufer||0)<=0?"disabled":""), p9:((S.verkaeufer||0)<=0?"disabled":""), p10:(S.verkaeufer||0), p11:((frei<=0||(S.verkaeufer||0)>=VERKAUF_PLAETZE)?"disabled":""), p12:((frei<=0||(S.verkaeufer||0)>=VERKAUF_PLAETZE)?"disabled":""), p13:(kraft), p14:(chf((S.verkaeufer||0)*VERKAUF_LOHN)), p15:(textVon("didacticui.fabriken-stellen-her", {n:fabrikProduktion()})), p16:(prod), p17:(roh), p18:(eff.length?textVon("didacticui.aktuelle-einfluesse", {p1:(eff.map(m=>`<div class="zeile"><span>${textVon(m.art==="dollar"?"didacticui.dollar-fertigwaren":"didacticui.durchsatz-im-hafen")}</span><b>${textVon("didacticui.einfluss-wert", {prozent:Math.round(m.wert*100), tage:m.bis-S.tag})}</b></div>`).join(""))}):"")});
+  // Gerüst hier, Sätze in texte.de.js (didacticui.markt.*): Texte ändern bricht kein Layout
+  const T = (k, w) => textVon("didacticui.markt." + k, w);
+  const v = S.verkaeufer || 0;
+  const knopfText = handStueck <= 0 ? textVon("didacticui.nichts-zu-verkaufen") : heuteSchon ? textVon("didacticui.heute-schon-verkauft")
+    : textVon("didacticui.selbst-verkaufen") + handStueck + textVon("abschlusszerti.stueck");
+  const einfluesse = eff.length ? textVon("didacticui.aktuelle-einfluesse", {p1:(eff.map(m=>`<div class="zeile"><span>${textVon(m.art==="dollar"?"didacticui.dollar-fertigwaren":"didacticui.durchsatz-im-hafen")}</span><b>${textVon("didacticui.einfluss-wert", {prozent:Math.round(m.wert*100), tage:m.bis-S.tag})}</b></div>`).join(""))}) : "";
+  return `<h1>${T("kopf")}</h1><div class="unter">${T("unter")}</div>
+    <div class="verkauf-kette-mini"><span>${T("kette-produkt")}</span><b>→</b><span>${T("kette-verkauf")}</span><b>→</b><span>${T("kette-geld")}</span></div>
+    <div class="karte" style="background:linear-gradient(#fffdf6,#fdf3dd)">
+      <h3>${T("verkauf")}</h3><div class="ort">${T("lager", {n:lager})}</div>
+      <button class="cta riesig ${(!heuteSchon&&handStueck>0)?"puls":""}" data-tun="handverkauf" ${(heuteSchon||handStueck<=0)?"disabled":""}>${IK.muenze}${knopfText}</button>
+      <div class="notiz">${T("selbst-hinweis")}</div>
+      <h3 style="margin-top:14px">${T("team")}</h3><div class="ort">${T("team-info", {frei, lohn:chf(VERKAUF_LOHN)})}</div>
+      ${besetzung("vcrew", null, v, VERKAUF_PLAETZE)}
+      <div class="zeile"><span>${T("kapazitaet")}</span><b>${T("stueck-tag", {n:kraft})}</b></div><div class="zeile"><span>${T("lohnkosten")}</span><b>${T("pro-monat", {betrag:chf(v * VERKAUF_LOHN)})}</b></div>
+      ${textVon("didacticui.fabriken-stellen-her", {n:fabrikProduktion()})}
+    </div>
+    <div class="karte"><h3>${T("produkte")}</h3><table>${kopfzeile}${prod}</table>${weitere}<div class="notiz">${T("produkte-hinweis")}</div></div>
+    <div class="karte"><h3>${T("lager-titel")}</h3><table><tr><th>${T("spalte-material")}</th><th>${T("spalte-quelle")}</th><th class="n">${T("spalte-bereit")}</th><th class="n">${T("spalte-rohstoff")}</th></tr>${roh}</table><div class="notiz">${T("lager-hinweis")}</div></div>
+    ${einfluesse}`;
 };
 
 /* Vor jedem Zeichnen (Reihenfolge: module/karte.js) */
