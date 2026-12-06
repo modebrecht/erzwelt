@@ -231,7 +231,10 @@
       q.collected[def.id]=true;
       for(const field of def.fields) q.fields[field]=true;
       S.kasse+=BELOHNUNG;
-      notiz(textVon("knowledgequest.belohnung-erhalten",{betrag:chf(BELOHNUNG),nr:QUESTS.indexOf(def)+1,von:QUESTS.length}),"gut");
+      // In der Aufgabenkarte als grüne Zeile, nicht als zweite Meldung unten (Matty, 6.12.2026: «Hinweise überlagern sich»)
+      const nr=QUESTS.indexOf(def)+1;
+      if(window.__erzweltErledigt)window.__erzweltErledigt(textVon("knowledgequest.belohnung-zeile",{betrag:chf(BELOHNUNG),nr,von:QUESTS.length}));
+      else notiz(textVon("knowledgequest.belohnung-erhalten",{betrag:chf(BELOHNUNG),nr,von:QUESTS.length}),"gut");
       if(typeof speichern==="function") speichern();
       seiteWechseln("wissen");
       setTimeout(()=>{ if(typeof lupeFuellen==="function") lupeFuellen(def.seg); },0);

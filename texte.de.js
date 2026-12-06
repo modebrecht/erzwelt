@@ -1066,6 +1066,7 @@ const TEXTE_DE = Object.freeze({
   "knowledgequest.erledigt-weiter": "Erledigt. Tippe «Wissen ansehen» und hol dir {betrag}.",
   "knowledgequest.belohnung": "Belohnung: {betrag}",
   "knowledgequest.belohnung-erhalten": "Wissens-Quest {nr}/{von} geschafft · Belohnung <b>+{betrag}</b>.",
+  "knowledgequest.belohnung-zeile": "Wissens-Quest {nr}/{von}. Belohnung +{betrag}.",
 
   /* ---------- objective-guide.js ---------- */
   "objectiveguide.ziel-zeigen": `{p1}<span>Ziel zeigen</span>`,

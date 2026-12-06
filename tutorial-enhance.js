@@ -176,6 +176,8 @@
     };
   }
 
+  // Auch andere Teile (Wissens-Quests) melden «Erledigt» als Zeile in der Aufgabenkarte statt als zweite Meldung unten
+  window.__erzweltErledigt=text=>feedback(text,false);
   window.__erzweltTutorialEnhance={version:4,steps:TUTORIAL.length,phases:PHASEN.map(p=>p.id),
     mobileToastStack:true,eventDrivenToastLayout:true, dauerAnwenden, feedbackZuruecksetzen};
 })();

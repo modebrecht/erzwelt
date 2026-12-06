@@ -1761,6 +1761,7 @@ const TEXTE_DE = Object.freeze({
   "knowledgequest.erledigt-weiter": "Erledigt. Tippe «Wissen ansehen» und hol dir {betrag}.",
   "knowledgequest.belohnung": "Belohnung: {betrag}",
   "knowledgequest.belohnung-erhalten": "Wissens-Quest {nr}/{von} geschafft · Belohnung <b>+{betrag}</b>.",
+  "knowledgequest.belohnung-zeile": "Wissens-Quest {nr}/{von}. Belohnung +{betrag}.",
 
   /* ---------- objective-guide.js ---------- */
   "objectiveguide.ziel-zeigen": `{p1}<span>Ziel zeigen</span>`,
@@ -10392,6 +10393,8 @@ lieferwegTransportZeichnen();
     };
   }
 
+  // Auch andere Teile (Wissens-Quests) melden «Erledigt» als Zeile in der Aufgabenkarte statt als zweite Meldung unten
+  window.__erzweltErledigt=text=>feedback(text,false);
   window.__erzweltTutorialEnhance={version:4,steps:TUTORIAL.length,phases:PHASEN.map(p=>p.id),
     mobileToastStack:true,eventDrivenToastLayout:true, dauerAnwenden, feedbackZuruecksetzen};
 })();
@@ -12372,7 +12375,10 @@ function gespeicherteMeldungenMarkieren(eintraege){
       q.collected[def.id]=true;
       for(const field of def.fields) q.fields[field]=true;
       S.kasse+=BELOHNUNG;
-      notiz(textVon("knowledgequest.belohnung-erhalten",{betrag:chf(BELOHNUNG),nr:QUESTS.indexOf(def)+1,von:QUESTS.length}),"gut");
+      // In der Aufgabenkarte als grüne Zeile, nicht als zweite Meldung unten (Matty, 6.12.2026: «Hinweise überlagern sich»)
+      const nr=QUESTS.indexOf(def)+1;
+      if(window.__erzweltErledigt)window.__erzweltErledigt(textVon("knowledgequest.belohnung-zeile",{betrag:chf(BELOHNUNG),nr,von:QUESTS.length}));
+      else notiz(textVon("knowledgequest.belohnung-erhalten",{betrag:chf(BELOHNUNG),nr,von:QUESTS.length}),"gut");
       if(typeof speichern==="function") speichern();
       seiteWechseln("wissen");
       setTimeout(()=>{ if(typeof lupeFuellen==="function") lupeFuellen(def.seg); },0);
