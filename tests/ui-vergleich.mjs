@@ -49,6 +49,12 @@ const FAELLE = [
   ['blatt-raff-neu', 'firma-tipp', () => { blattFuellen('raff', 'r_china'); }, '#blatt'],
   ['blatt-fab', 'firma-tipp', () => { blattFuellen('fab', 'deutschland'); }, '#blatt'],
   ['blatt-fab-neu', 'firma-tipp', () => { blattFuellen('fab', 'mexiko'); }, '#blatt'],
+  // Dorf (Bronzezeit): Leiste unten mit Bauliste, Gebäude, Wald
+  ['dorf-bauliste', 'dorf-bronze', () => { const A = __erzweltSiedlung, z = S.siedlung; A.tun('abwaehlen');
+    A.feldTippen([...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i])); }, '#siedlung .sd-panel'],
+  ['dorf-haus', 'dorf-bronze', () => { const A = __erzweltSiedlung, z = S.siedlung; A.tun('abwaehlen');
+    A.feldTippen(+Object.keys(z.geb).find(k => z.geb[k] === 'brunnen') || +Object.keys(z.geb)[1]); }, '#siedlung .sd-panel'],
+  ['dorf-kopf', 'dorf-bronze', () => {}, '#siedlung .sd-kopf'],
   // Überlagen: Wissensfelder, Einstellungen, Meldungsverlauf
   ['lupe-geologie', 'firma-tipp', () => { lupeFuellen('geologie'); }, '#lupe'],
   ['lupe-fabrik', 'firma-tipp', () => { lupeFuellen('fabrik'); }, '#lupe'],
@@ -70,7 +76,8 @@ for (const [gname, w, h, handy] of GROESSEN){
     await page.reload();
     await page.locator('#spielmenue-weiter').click();
     await page.waitForFunction(() => typeof S !== 'undefined' && typeof tempoSetzen === 'function');
-    await page.evaluate(() => tempoSetzen(0));
+    if (datei.startsWith('dorf')) await page.waitForFunction(() => document.querySelector('#siedlung:not([hidden]) .sd-kopf') && window.__erzweltSiedlung?.laeuft?.());
+    await page.evaluate(datei => { tempoSetzen(0); if (datei.startsWith('dorf')) Object.defineProperty(document, 'visibilityState', {configurable:true, get:() => 'hidden'}); }, datei);
     await page.evaluate(schritt);
     await page.waitForTimeout(500);
     const ziel = sel || (name === 'start' ? '.expedition-karte:not([hidden])' : '#quest');

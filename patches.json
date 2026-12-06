@@ -78,7 +78,7 @@
     },
     {
       "name": "save-slots",
-      "files": ["spielstaende-daten.js", "spielstaende.js", "karte-mitte.js", "karten-gebaeude.js", "blatt-ordnung.js", "module/blatt.js", "module/einfuehrung.js", "module/wissen.js", "module/meldungen.js", "monatsuebersicht.js", "wissen-quiz.js", "perk-jetzt.js", "geschichte.js", "siedlung.js", "vendor/three.min.js", "dorf-3d.js", "nebel.js", "geld-sichtbar.js", "engpass-marken.js"]
+      "files": ["spielstaende-daten.js", "spielstaende.js", "karte-mitte.js", "karten-gebaeude.js", "blatt-ordnung.js", "module/blatt.js", "module/einfuehrung.js", "module/wissen.js", "module/meldungen.js", "monatsuebersicht.js", "wissen-quiz.js", "perk-jetzt.js", "geschichte.js", "siedlung-bilder.js", "siedlung.js", "siedlung-stil.js", "vendor/three.min.js", "dorf-3d.js", "nebel.js", "geld-sichtbar.js", "engpass-marken.js"]
     }
   ]
 }
