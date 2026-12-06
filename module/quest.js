@@ -143,6 +143,9 @@
     if (jetzt > wissenBisher) T.wissenFeiern();
     wissenBisher = jetzt;
     T.kuerzel(document.getElementById("q-text"));
+    // Sicherheitsnetz: Die Karte zeigt Klartext. HTML (z. B. ein Geld-Abzeichen) erschien sonst als Code (Matty, 6.12.2026)
+    for (const id of ["q-titel", "q-text"]){ const e = document.getElementById(id);
+      if (e && /<[a-z][^>]*>/i.test(e.textContent)){ const d = document.createElement("div"); d.innerHTML = e.textContent; e.textContent = d.textContent; } }
     const art = document.getElementById("q-art");
     if (art && art.textContent === textVon("knowledgequest.wissen-freigeschaltet")) art.textContent = textVon("quest.neues-wissen");
     return out;

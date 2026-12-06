@@ -320,6 +320,8 @@ for (const key of ['tutorial','difficulty']) {
 if (JSON.stringify(beforeReload.knowledge) !== JSON.stringify(afterReload.knowledge)) throw new Error('Knowledge quest state did not survive reload');
 if (Object.keys(beforeReload.minen).length !== Object.keys(afterReload.minen).length) throw new Error('Mine state did not survive reload');
 await checkpoint('reload-ok');
+// Aufgabenkarte zeigt Klartext: kein HTML-Code (Belohnungs-Abzeichen erschien als <span …>, Matty 6.12.2026)
+if (/[<>]/.test(await page.locator('#q-text').textContent())) throw new Error('HTML-Code in der Aufgabenkarte: ' + await page.locator('#q-text').textContent());
 
 // Knowledge 3: post-tutorial manual market experience. Remove sellers, make stock, sell.
 await closeLupe();

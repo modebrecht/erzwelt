@@ -159,7 +159,7 @@
     if(!def) return null;
     const belohnung=chf(BELOHNUNG);
     if(questFertig(def)) return [def.titel,textVon("knowledgequest.erledigt-weiter",{betrag:belohnung})+" "+def.erfolg];
-    return [def.titel,aufgabeText(def)+" "+textVon("knowledgequest.belohnung",{betrag:geldMarke(BELOHNUNG,"gewinn")})];
+    return [def.titel,aufgabeText(def)+" "+textVon("knowledgequest.belohnung",{betrag:"+"+chf(BELOHNUNG)})];   // Klartext: die Karte setzt textContent (Abzeichen erschien als HTML-Code, Matty 6.12.2026)
   };
 
   function syncWissenHinweis(){
