@@ -410,7 +410,7 @@ const TEXTE_DE = Object.freeze({
   "quiz.modell.a4": "Nein, das sind vereinfachte Spielwerte.",
   /* ---------- Geschichte (geschichte.js) ---------- */
   "geschichte.titel": "Geschichte der Rohstoffe",
-  "geschichte.unter": "Zwölf Kapitel, von Ötzi bis heute, eines nach dem anderen. Ein neues Kapitel kostet {preis}. Richtig beim ersten Versuch gibt {betrag} für deine Firma.",
+  "geschichte.unter": "Zwölf Kapitel, von Ötzi bis heute, eines nach dem anderen. Richtig beim ersten Versuch gibt {betrag} für deine Firma.",
   "geschichte.stand": "{n} von {gesamt} Kapiteln gelesen",
   "geschichte.offen": "Belohnung {betrag}",
   "geschichte.gelesen": "Gelesen",

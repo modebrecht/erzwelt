@@ -472,11 +472,11 @@ await page.locator('[data-sd-tun="gegenwart"]').click();
 await page.waitForTimeout(800);
 assert.equal(await page.evaluate(() => [document.getElementById('bilder-intro').open, META.bilderIntroGesehen]).then(x => x.join()), 'false,true');
 assert.deepEqual(await page.evaluate(k => [S.siedlung.hort, S.siedlung.barren, S.kasse - k >= 19000], kasseVor), [4, 0, true]);
-// Kapitel der Reihe nach: Gold ist offen (Eisen gelöst) und kostet CHF, Goldküste noch gesperrt
+// Kapitel der Reihe nach: Gold ist offen (Eisen gelöst) und gratis (Matty 6.12.2026), Goldküste noch gesperrt
 const kap = await page.evaluate(() => { const G = __erzweltGeschichte, k = S.kasse;
   const r = {gold:G.erreichbar('gold'), preis:G.preis('gold'), kueste:G.erreichbar('goldkueste')};
   G.kaufen('gold'); r.bezahlt = G.bezahlt('gold'); r.diff = Math.round(k - S.kasse); document.querySelector('#lupe .xzu')?.click(); return r; });
-assert.deepEqual(kap, {gold:true, preis:{chf:5000}, kueste:false, bezahlt:true, diff:5000}, 'Einfach: Kapitel CHF 5000');
+assert.deepEqual(kap, {gold:true, preis:null, kueste:false, bezahlt:true, diff:0}, 'Kapitel in der Gegenwart gratis');
 // Zeit steht, solange die Expeditions-Karte auf die erste Wahl wartet; mit dem Schiff läuft sie
 await page.waitForFunction(() => document.getElementById('siedlung').hidden && !document.querySelector('.expedition-karte')?.hidden && tempo === 0);
 assert.equal(await page.evaluate(() => S.siedlung.fertig), true);

@@ -10,8 +10,9 @@
      Verkaufserlös – zählt darum nicht fürs Etappenziel).
    - Falsch: alle vier wackeln rot, nochmals versuchen, ohne Belohnung.
    Reihenfolge (Matty, 29.11.2026): Ein Kapitel öffnet sich erst, wenn das vorherige richtig
-   beantwortet ist, und kostet etwas – in der Siedlung Barren (Bronze 1, Eisen 2; Ötzi gratis),
-   in der Gegenwart CHF (PREISE je Stufe). Bereits angefangene Kapitel bleiben offen (alte Spielstände).
+   beantwortet ist. In der Siedlung kostet es Barren (Bronze 1, Eisen 2; Ötzi gratis). In der Gegenwart
+   ist es gratis (Matty, 6.12.2026: «Warum kostet Quiz-Zeug? Dann sagt man: Nein, mach ich nicht»;
+   vorher CHF je Stufe). Bereits angefangene Kapitel bleiben offen (alte Spielstände).
    Stand in S.geschichte[kapitel]: 0 = falsch versucht, 1 = sofort richtig,
    2 = richtig nach Fehlversuch. Texte: texte.de.js (geschichte.*), die Fakten
    wurden im November 2026 geprüft.
@@ -19,9 +20,6 @@
 (function(){
   const VERSION = 1;
   const BELOHNUNG = 15000;
-  // Preis für ein neues Kapitel in der Gegenwart, je Stufe (Belohnung bleibt gleich)
-  const PREISE = {einfach:5000, mittel:10000, schwer:15000};
-  const preisCHF = () => PREISE[S && S.schwierigkeit] || PREISE.mittel;
   const BARREN = {bronze:1, eisen:2};
   const KAPITEL = ["oetzi", "bronze", "eisen", "gold", "goldkueste", "potosi", "kongo", "selten", "chile", "konflikt", "lithium", "schweiz"];
   const RICHTIG = {oetzi:2, bronze:3, eisen:1, gold:4, goldkueste:2, potosi:2, kongo:3, selten:1, chile:3, konflikt:4, lithium:2, schweiz:1};
@@ -46,7 +44,7 @@
     // Eisenzeit: der Schmied erzählt die Geschichte des Eisens gratis (Barren braucht man dort nicht mehr)
     if (id === "eisen" && S.siedlung && S.siedlung.epoche >= 3 && SD()?.laeuft?.()) return null;
     if (SD()?.laeuft?.() && BARREN[id]) return {barren:BARREN[id]};
-    return {chf:preisCHF()};
+    return null;   // Gegenwart: gratis
   }
   const bezahlt = id => stand(id) !== undefined || !!(S.geschichteFrei || {})[id] || !preis(id);
   const preisText = p => p.barren ? t("preis-barren", {n:p.barren}) : geldMarke(p.chf);
@@ -233,7 +231,7 @@
     }).join("");
     return `<section class="karte gs-bereich" aria-labelledby="gs-titel">
       <h3 id="gs-titel">${t("titel")}</h3>
-      <div class="unter">${t("unter", {betrag:betrag(), preis:chf(preisCHF())})}</div>
+      <div class="unter">${t("unter", {betrag:betrag()})}</div>
       <div class="gs-liste">${window.__erzweltSeitenTeile?.geschichteVorne?.() || ""}${zeilen}</div>
       <small class="gs-stand">${t("stand", {n:gelesen, gesamt:KAPITEL.length})}</small>
     </section>`;
