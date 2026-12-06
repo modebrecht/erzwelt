@@ -55,6 +55,8 @@ const FAELLE = [
   ['dorf-haus', 'dorf-bronze', () => { const A = __erzweltSiedlung, z = S.siedlung; A.tun('abwaehlen');
     A.feldTippen(+Object.keys(z.geb).find(k => z.geb[k] === 'brunnen') || +Object.keys(z.geb)[1]); }, '#siedlung .sd-panel'],
   ['dorf-kopf', 'dorf-bronze', () => {}, '#siedlung .sd-kopf'],
+  ['dorf-zeitsprung-eisen', 'dorf-bronze', () => { __erzweltSiedlung.zeitsprungKarte('eisenzeit'); }, '#siedlung .sd-zeitsprung'],
+  ['dorf-zeitsprung-heute', 'dorf-bronze', () => { __erzweltSiedlung.zeitsprungKarte('gegenwart'); }, '#siedlung .sd-zeitsprung'],
   // Überlagen: Wissensfelder, Einstellungen, Meldungsverlauf
   ['lupe-geologie', 'firma-tipp', () => { lupeFuellen('geologie'); }, '#lupe'],
   ['lupe-fabrik', 'firma-tipp', () => { lupeFuellen('fabrik'); }, '#lupe'],
