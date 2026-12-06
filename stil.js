@@ -139,7 +139,6 @@
     svg.stil-stufe{display:inline-block;width:28px;height:28px;flex:none}
     .zeile b svg.stil-stufe{width:24px;height:24px;vertical-align:-6px;margin-right:4px}
     .wahl.schwierigkeit .schwierigkeitsicon svg.stil-stufe{width:38px;height:38px}
-    #lieferweg-knopf .lw-ikon{display:grid;place-items:center;font-size:20px}
 
     /* Grosse Knöpfe: Gold = tun, Papier = zweitrangig */
     .cta{border-radius:18px}

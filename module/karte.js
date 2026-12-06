@@ -25,7 +25,7 @@
      hinweiseOrtZiel        map-focus-navigation.js
      materialliste, dockHinweis, ansichtFokus   karte-hilfen.js
      filterPunkt            handy-layout.js
-     pinsMitRohstoff, lieferfluss, lieferwegKnopf   premium-spielgefuehl.js
+     pinsMitRohstoff, lieferfluss   premium-spielgefuehl.js
      einfuehrungMigrieren, zielPin   einfuehrung.js
      dock, arbeiter         karte-mitte.js
      gebaeude               karten-gebaeude.js
@@ -86,7 +86,6 @@
     T.materialliste?.();
     T.dockHinweis?.();
     T.lieferfluss?.();
-    T.lieferwegKnopf?.();
     T.arbeiter?.();
     T.nebel?.();
     T.engpassMarken?.();

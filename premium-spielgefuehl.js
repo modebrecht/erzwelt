@@ -36,18 +36,10 @@
 
     /* 6. Beispiel-Lieferweg */
     #didaktik-route-note{display:none!important}
-    #lieferweg-knopf{position:absolute;left:10px;top:calc(var(--hudh) - 1px);z-index:26;max-width:calc(100% - 20px);
       display:flex;align-items:center;gap:7px;padding:6px 11px 6px 8px;border-radius:13px;
       background:#0b3648ee;color:#fff;border:2px solid #ffffff2e;box-shadow:0 3px 0 #00000030;
       font-family:"Baloo 2",sans-serif;font-size:var(--f0);font-weight:800;line-height:1.15;text-align:left}
-    #lieferweg-knopf[hidden]{display:none}
-    #lieferweg-knopf .lw-ikon svg{width:20px;height:20px}
-    #lieferweg-knopf small{display:block;font-weight:700;opacity:.75}
-    #lieferweg-knopf .lw-mehr{display:none;font-family:system-ui,sans-serif;font-weight:600;font-size:var(--f0);
       opacity:.85;margin-top:4px;max-width:270px}
-    #lieferweg-knopf.offen{z-index:47;box-shadow:0 10px 26px #0006}
-    #lieferweg-knopf.offen .lw-mehr{display:block}
-    body.fensterauf #lieferweg-knopf{display:none}
 
     /* 4. Monatsbilanz */
     .toast .mb-kopf{display:block}
@@ -233,43 +225,9 @@
   /* Nach jedem Verkauf (module/regeln.js) */
   (window.__erzweltRegelnTeile ||= {}).verkauft = verkauf => { if (verkauf?.erloes > 0) kasseZeigt(verkauf.erloes); };
 
-  /* ---------- 6. Beispiel-Lieferweg als kleiner Knopf ---------- */
-  // Entfernt (Matty, 6.12.2026: «Lieferweg bringt genau nüt»): Er verdeckte die Karte unter der Aufgabe und sagte nur,
-  // was das Spiel nicht rechnet. Die Lieferlinien auf der Karte bleiben.
-  const LIEFERWEG_KNOPF = false;
-  let lwKnopf = null;
-  function lieferwegKnopf(){
-    if (!LIEFERWEG_KNOPF){ document.getElementById("lieferweg-knopf")?.remove(); return; }
-    const r = typeof beispielKette === "function" ? (() => { try { return beispielKette(); } catch (e){ return null; } })() : null;
-    const sichtbar = !!r && aktiveSeite === "karte" && !offenesBlatt;
-    if (!lwKnopf){
-      lwKnopf = document.createElement("button");
-      lwKnopf.type = "button";
-      lwKnopf.id = "lieferweg-knopf";
-      lwKnopf.setAttribute("aria-expanded", "false");
-      lwKnopf.addEventListener("click", ev => {
-        ev.stopPropagation();
-        const offen = lwKnopf.classList.toggle("offen");
-        lwKnopf.setAttribute("aria-expanded", String(offen));
-      });
-      document.addEventListener("click", ev => {
-        if (lwKnopf.classList.contains("offen") && !ev.target.closest("#lieferweg-knopf")){
-          lwKnopf.classList.remove("offen"); lwKnopf.setAttribute("aria-expanded", "false");
-        }
-      });
-      (document.getElementById("sicht") || document.body).appendChild(lwKnopf);
-    }
-    lwKnopf.hidden = !sichtbar;
-    if (!sichtbar){ lwKnopf.classList.remove("offen"); return; }
-    const mine = MINEN.find(x => x.id === r.mineId), raff = RAFF_ORTE.find(x => x.id === r.raffId);
-    const km = Math.round(((r.d1 || 0) + (r.d2 || 0)) / 100) * 100;
-    const inhalt = textVon("premiumspielge.lieferweg-km", {p1:(IK.karte), p2:(km.toLocaleString("de-CH"))})
-      + `<span class="lw-mehr">${mine?.ort || ""} → ${raff?.ort || ""} → ${LAND[r.fabrik.land]?.name || ""}. `
-      + textVon("premiumspielge.nur-zur-orientierung-transportkosten");
-    if (lwKnopf.dataset.inhalt !== inhalt){ lwKnopf.innerHTML = inhalt; lwKnopf.dataset.inhalt = inhalt; }
-  }
-  /* Nach jedem Zeichnen (module/karte.js) */
-  karteTeile.lieferwegKnopf = lieferwegKnopf;
+  /* ---------- 6. Beispiel-Lieferweg als kleiner Knopf: entfernt ----------
+     Matty, 6.12.2026: «Lieferweg bringt genau nüt». Er verdeckte die Karte unter der Aufgabe und sagte nur,
+     was das Spiel nicht rechnet. Die Lieferlinien auf der Karte bleiben. Code und Stil gelöscht (Aufräumen 6.12.2026). */
 
   if (typeof pinsZeichnen === "function"){ try { pinsMitRohstoff(); } catch (e){} }
   lieferflussZeichnen();

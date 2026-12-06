@@ -1998,7 +1998,6 @@ const TEXTE_DE = Object.freeze({
   "premiumspielge.einnahmen-loehne-und-betrieb": ` <span class="mb-zeile">Einnahmen <span class="mb-plus">{p1}</span> · Löhne und Betrieb <span class="mb-minus">{p2}</span></span>`,
   "premiumspielge.dazu-investiert": ` <span class="mb-klein">Dazu investiert: <span class="mb-zahl">{p1}</span></span>`,
   "premiumspielge.monat-grund": ` <span class="mb-klein mb-grund">Grund: {titel}</span>`,
-  "premiumspielge.lieferweg-km": `<span class="lw-ikon" aria-hidden="true">{p1}</span><span>Lieferweg`,
 
   /* ---------- kurztexte.js ---------- */
   "kurztexte.ein-niedriger-ruf-senkt": "Ein niedriger Ruf senkt die Nachfrage nach allen deinen Produkten",
@@ -3429,7 +3428,6 @@ const TEXTE_DE = Object.freeze({
   "didacticcomple.ein-bike-akku-braucht": "Ein E-Bike-Akku braucht unter anderem Lithium, Nickel, Kobalt, Kupfer und Aluminium.",
 
   /* ---------- premium-spielgefuehl.js ---------- */
-  "premiumspielge.nur-zur-orientierung-transportkosten": `Nur zur Orientierung: Transportkosten und Lieferzeiten rechnet das Spiel nicht.</span></span>`,
 
   /* ---------- notification-history.js ---------- */
   "notificationhi.noch-keine-meldungen-vorhanden": "Noch keine Meldungen vorhanden.",
@@ -8816,7 +8814,7 @@ window.addEventListener("load", masseMessen);
      hinweiseOrtZiel        map-focus-navigation.js
      materialliste, dockHinweis, ansichtFokus   karte-hilfen.js
      filterPunkt            handy-layout.js
-     pinsMitRohstoff, lieferfluss, lieferwegKnopf   premium-spielgefuehl.js
+     pinsMitRohstoff, lieferfluss   premium-spielgefuehl.js
      einfuehrungMigrieren, zielPin   einfuehrung.js
      dock, arbeiter         karte-mitte.js
      gebaeude               karten-gebaeude.js
@@ -8877,7 +8875,6 @@ window.addEventListener("load", masseMessen);
     T.materialliste?.();
     T.dockHinweis?.();
     T.lieferfluss?.();
-    T.lieferwegKnopf?.();
     T.arbeiter?.();
     T.nebel?.();
     T.engpassMarken?.();
@@ -11321,7 +11318,7 @@ lieferwegTransportZeichnen();
     #toast-history-control:disabled{opacity:.42;cursor:default}
     body.fensterauf #toast-history-control{opacity:0;pointer-events:none}
 
-    #toasts{top:calc(var(--hudh) + 39px);width:min(48%,330px);gap:7px}
+    #toasts{gap:7px}   /* Lage und Breite: handy-layout.js (links unten) */
     /* #toasts davor: schlägt die Grundform im Kern (.toast, .toast.gut …) ohne Vorrang-Markierung */
     #toasts .toast{
       position:relative;isolation:isolate;overflow:hidden;
@@ -11392,8 +11389,6 @@ lieferwegTransportZeichnen();
     .toast-history-message{font-size:var(--f1);font-weight:700;line-height:1.38;user-select:text;-webkit-user-select:text}
 
     @media(max-width:560px){
-      #toasts{width:min(72%,310px)}
-      body:has(#quest:not([hidden])) #toasts{width:min(45%,300px)}
       #toast-history-panel{right:10px;width:auto}
     }
     @media(prefers-reduced-motion:reduce){
@@ -13761,8 +13756,8 @@ function gespeicherteMeldungenMarkieren(eintraege){
     }
 
     /* 2. Meldungen links unten */
-    html body #toasts#toasts#toasts{top:auto!important;bottom:calc(var(--dockh) + 12px)!important;left:0!important;
-      width:min(calc(100% - 66px),430px)!important}
+    html body #toasts#toasts#toasts{top:auto;bottom:calc(var(--dockh) + 12px);left:0;
+      width:min(calc(100% - 66px),430px)}
 
     /* 3. Filter-Knopf und Ebenen-Auswahl */
     #zoom #filterknopf{position:relative;display:grid;place-items:center}
@@ -13791,13 +13786,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
       background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
     #ebenen button[aria-pressed="false"]{color:var(--grau)!important}
 
-    /* Handy: Aufgabe über die ganze Breite – kurze Zeilen brauchten 4–5 Zeilen Höhe.
-       Auf der Karte unter der Kopfleiste, in den Menüs ganz oben (Seite rückt um --questh nach unten). */
-    @media (max-width:819px){
-
-      #lieferweg-knopf{top:calc(var(--hudh) - 1px + var(--aufgabeh,0px))!important}
-
-    }
+    /* Aufgabenkarte: aufgabe-stil.js */
 
   `;
   document.head.appendChild(style);
@@ -14993,18 +14982,10 @@ function gespeicherteMeldungenMarkieren(eintraege){
 
     /* 6. Beispiel-Lieferweg */
     #didaktik-route-note{display:none!important}
-    #lieferweg-knopf{position:absolute;left:10px;top:calc(var(--hudh) - 1px);z-index:26;max-width:calc(100% - 20px);
       display:flex;align-items:center;gap:7px;padding:6px 11px 6px 8px;border-radius:13px;
       background:#0b3648ee;color:#fff;border:2px solid #ffffff2e;box-shadow:0 3px 0 #00000030;
       font-family:"Baloo 2",sans-serif;font-size:var(--f0);font-weight:800;line-height:1.15;text-align:left}
-    #lieferweg-knopf[hidden]{display:none}
-    #lieferweg-knopf .lw-ikon svg{width:20px;height:20px}
-    #lieferweg-knopf small{display:block;font-weight:700;opacity:.75}
-    #lieferweg-knopf .lw-mehr{display:none;font-family:system-ui,sans-serif;font-weight:600;font-size:var(--f0);
       opacity:.85;margin-top:4px;max-width:270px}
-    #lieferweg-knopf.offen{z-index:47;box-shadow:0 10px 26px #0006}
-    #lieferweg-knopf.offen .lw-mehr{display:block}
-    body.fensterauf #lieferweg-knopf{display:none}
 
     /* 4. Monatsbilanz */
     .toast .mb-kopf{display:block}
@@ -15190,43 +15171,9 @@ function gespeicherteMeldungenMarkieren(eintraege){
   /* Nach jedem Verkauf (module/regeln.js) */
   (window.__erzweltRegelnTeile ||= {}).verkauft = verkauf => { if (verkauf?.erloes > 0) kasseZeigt(verkauf.erloes); };
 
-  /* ---------- 6. Beispiel-Lieferweg als kleiner Knopf ---------- */
-  // Entfernt (Matty, 6.12.2026: «Lieferweg bringt genau nüt»): Er verdeckte die Karte unter der Aufgabe und sagte nur,
-  // was das Spiel nicht rechnet. Die Lieferlinien auf der Karte bleiben.
-  const LIEFERWEG_KNOPF = false;
-  let lwKnopf = null;
-  function lieferwegKnopf(){
-    if (!LIEFERWEG_KNOPF){ document.getElementById("lieferweg-knopf")?.remove(); return; }
-    const r = typeof beispielKette === "function" ? (() => { try { return beispielKette(); } catch (e){ return null; } })() : null;
-    const sichtbar = !!r && aktiveSeite === "karte" && !offenesBlatt;
-    if (!lwKnopf){
-      lwKnopf = document.createElement("button");
-      lwKnopf.type = "button";
-      lwKnopf.id = "lieferweg-knopf";
-      lwKnopf.setAttribute("aria-expanded", "false");
-      lwKnopf.addEventListener("click", ev => {
-        ev.stopPropagation();
-        const offen = lwKnopf.classList.toggle("offen");
-        lwKnopf.setAttribute("aria-expanded", String(offen));
-      });
-      document.addEventListener("click", ev => {
-        if (lwKnopf.classList.contains("offen") && !ev.target.closest("#lieferweg-knopf")){
-          lwKnopf.classList.remove("offen"); lwKnopf.setAttribute("aria-expanded", "false");
-        }
-      });
-      (document.getElementById("sicht") || document.body).appendChild(lwKnopf);
-    }
-    lwKnopf.hidden = !sichtbar;
-    if (!sichtbar){ lwKnopf.classList.remove("offen"); return; }
-    const mine = MINEN.find(x => x.id === r.mineId), raff = RAFF_ORTE.find(x => x.id === r.raffId);
-    const km = Math.round(((r.d1 || 0) + (r.d2 || 0)) / 100) * 100;
-    const inhalt = textVon("premiumspielge.lieferweg-km", {p1:(IK.karte), p2:(km.toLocaleString("de-CH"))})
-      + `<span class="lw-mehr">${mine?.ort || ""} → ${raff?.ort || ""} → ${LAND[r.fabrik.land]?.name || ""}. `
-      + textVon("premiumspielge.nur-zur-orientierung-transportkosten");
-    if (lwKnopf.dataset.inhalt !== inhalt){ lwKnopf.innerHTML = inhalt; lwKnopf.dataset.inhalt = inhalt; }
-  }
-  /* Nach jedem Zeichnen (module/karte.js) */
-  karteTeile.lieferwegKnopf = lieferwegKnopf;
+  /* ---------- 6. Beispiel-Lieferweg als kleiner Knopf: entfernt ----------
+     Matty, 6.12.2026: «Lieferweg bringt genau nüt». Er verdeckte die Karte unter der Aufgabe und sagte nur,
+     was das Spiel nicht rechnet. Die Lieferlinien auf der Karte bleiben. Code und Stil gelöscht (Aufräumen 6.12.2026). */
 
   if (typeof pinsZeichnen === "function"){ try { pinsMitRohstoff(); } catch (e){} }
   lieferflussZeichnen();
@@ -16407,7 +16354,6 @@ function gespeicherteMeldungenMarkieren(eintraege){
     svg.stil-stufe{display:inline-block;width:28px;height:28px;flex:none}
     .zeile b svg.stil-stufe{width:24px;height:24px;vertical-align:-6px;margin-right:4px}
     .wahl.schwierigkeit .schwierigkeitsicon svg.stil-stufe{width:38px;height:38px}
-    #lieferweg-knopf .lw-ikon{display:grid;place-items:center;font-size:20px}
 
     /* Grosse Knöpfe: Gold = tun, Papier = zweitrangig */
     .cta{border-radius:18px}

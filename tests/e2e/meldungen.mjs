@@ -20,6 +20,11 @@ try {
     assert.equal(ein.anim, 'toastPremiumIn', `${breite}: Einblend-Animation`);
     assert.ok(ein.opacity > .9, `${breite}: sichtbar nach dem Einblenden`);
     assert.equal(ein.rand, '4px', `${breite}: Rand links`);
+    // Lage: links unten über der Leiste, so breit wie Platz bis zum Zoom (handy-layout.js)
+    const lage = await page.evaluate(() => { const r = document.getElementById('toasts').getBoundingClientRect(); return {links:Math.round(r.left), breite:Math.round(r.width), soll:Math.min(innerWidth - 66, 430), unten:innerHeight - r.bottom}; });
+    assert.equal(lage.links, 0, `${breite}: Meldungen am linken Rand`);
+    assert.ok(Math.abs(lage.breite - lage.soll) <= 1, `${breite}: Breite ${lage.breite} statt ${lage.soll}`);
+    assert.ok(lage.unten > 40, `${breite}: über der Leiste unten (${lage.unten} px Abstand)`);
     await page.evaluate(() => document.querySelector('#toasts .toast').classList.add('toast-aus'));
     await page.waitForTimeout(900);
     const aus = await page.evaluate(() => +getComputedStyle(document.querySelector('#toasts .toast')).opacity);

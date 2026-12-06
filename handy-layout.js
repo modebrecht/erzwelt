@@ -63,8 +63,8 @@
     }
 
     /* 2. Meldungen links unten */
-    html body #toasts#toasts#toasts{top:auto!important;bottom:calc(var(--dockh) + 12px)!important;left:0!important;
-      width:min(calc(100% - 66px),430px)!important}
+    html body #toasts#toasts#toasts{top:auto;bottom:calc(var(--dockh) + 12px);left:0;
+      width:min(calc(100% - 66px),430px)}
 
     /* 3. Filter-Knopf und Ebenen-Auswahl */
     #zoom #filterknopf{position:relative;display:grid;place-items:center}
@@ -93,13 +93,7 @@
       background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
     #ebenen button[aria-pressed="false"]{color:var(--grau)!important}
 
-    /* Handy: Aufgabe über die ganze Breite – kurze Zeilen brauchten 4–5 Zeilen Höhe.
-       Auf der Karte unter der Kopfleiste, in den Menüs ganz oben (Seite rückt um --questh nach unten). */
-    @media (max-width:819px){
-
-      #lieferweg-knopf{top:calc(var(--hudh) - 1px + var(--aufgabeh,0px))!important}
-
-    }
+    /* Aufgabenkarte: aufgabe-stil.js */
 
   `;
   document.head.appendChild(style);

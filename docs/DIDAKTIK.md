@@ -324,3 +324,6 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 
 ### 2026-12-06 – Code: siedlung.js weiter aufgeteilt
 - Händler, Zeitreise und Import-Prüfung in eigene Dateien (siedlung-haendler.js, siedlung-zeitreise.js, siedlung-pruefen.js). Verhalten und Aussehen unverändert (Tests, Vergleichsbilder).
+
+### 2026-12-06 – Code: Meldungen und toter Code
+- Toasts ohne überflüssige Vorrang-Markierungen; Lieferweg-Knopf-Code und -Stil gelöscht (Knopf war schon aus). !important 194 → 173. Neuer Test meldungen.mjs (Ein-/Ausblenden, Lage).

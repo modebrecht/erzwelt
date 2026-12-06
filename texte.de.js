@@ -1303,7 +1303,6 @@ const TEXTE_DE = Object.freeze({
   "premiumspielge.einnahmen-loehne-und-betrieb": ` <span class="mb-zeile">Einnahmen <span class="mb-plus">{p1}</span> · Löhne und Betrieb <span class="mb-minus">{p2}</span></span>`,
   "premiumspielge.dazu-investiert": ` <span class="mb-klein">Dazu investiert: <span class="mb-zahl">{p1}</span></span>`,
   "premiumspielge.monat-grund": ` <span class="mb-klein mb-grund">Grund: {titel}</span>`,
-  "premiumspielge.lieferweg-km": `<span class="lw-ikon" aria-hidden="true">{p1}</span><span>Lieferweg`,
 
   /* ---------- kurztexte.js ---------- */
   "kurztexte.ein-niedriger-ruf-senkt": "Ein niedriger Ruf senkt die Nachfrage nach allen deinen Produkten",
@@ -2734,7 +2733,6 @@ const TEXTE_DE = Object.freeze({
   "didacticcomple.ein-bike-akku-braucht": "Ein E-Bike-Akku braucht unter anderem Lithium, Nickel, Kobalt, Kupfer und Aluminium.",
 
   /* ---------- premium-spielgefuehl.js ---------- */
-  "premiumspielge.nur-zur-orientierung-transportkosten": `Nur zur Orientierung: Transportkosten und Lieferzeiten rechnet das Spiel nicht.</span></span>`,
 
   /* ---------- notification-history.js ---------- */
   "notificationhi.noch-keine-meldungen-vorhanden": "Noch keine Meldungen vorhanden.",

@@ -18,7 +18,7 @@
     #toast-history-control:disabled{opacity:.42;cursor:default}
     body.fensterauf #toast-history-control{opacity:0;pointer-events:none}
 
-    #toasts{top:calc(var(--hudh) + 39px);width:min(48%,330px);gap:7px}
+    #toasts{gap:7px}   /* Lage und Breite: handy-layout.js (links unten) */
     /* #toasts davor: schlägt die Grundform im Kern (.toast, .toast.gut …) ohne Vorrang-Markierung */
     #toasts .toast{
       position:relative;isolation:isolate;overflow:hidden;
@@ -89,8 +89,6 @@
     .toast-history-message{font-size:var(--f1);font-weight:700;line-height:1.38;user-select:text;-webkit-user-select:text}
 
     @media(max-width:560px){
-      #toasts{width:min(72%,310px)}
-      body:has(#quest:not([hidden])) #toasts{width:min(45%,300px)}
       #toast-history-panel{right:10px;width:auto}
     }
     @media(prefers-reduced-motion:reduce){
