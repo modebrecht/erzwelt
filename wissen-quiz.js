@@ -5,7 +5,7 @@
    Jedes Wissensfeld: zuerst die Theorie, darunter eine Frage mit vier
    Antworten (eine richtig). Erst nach der richtigen Antwort lassen sich die
    Verbesserungen dieses Feldes finanzieren.
-   - Richtig beim ersten Versuch: 20 % Rabatt auf alle Verbesserungen im Feld.
+   - Richtig beim ersten Versuch: Rabatt auf alle Verbesserungen im Feld: Einfach 70 %, Mittel 50 %, Schwer 30 % (Matty, 6.12.2026; vorher 20 %).
    - Falsch: alle vier Antworten wackeln rot, man kann es nochmals versuchen,
      der Rabatt ist dann aber weg.
    Stand in S.wissenQuiz[feld]: 0 = falsch versucht, 1 = sofort richtig,
@@ -15,7 +15,8 @@
    ============================================================ */
 (function(){
   const VERSION = 1;
-  const RABATT = 0.2;
+  const RABATT = () => ({einfach:0.7, schwer:0.3})[S.schwierigkeit] ?? 0.5;   // Mittel 50 %
+  const prozent = () => Math.round(RABATT() * 100);
   const RICHTIG = {kette:2, geologie:3, leute:1, chemie:4, fabrik:2, markt:3, ruf:1, modell:4};
   const t = (k, w) => textVon("quiz." + k, w);
   const stand = segId => (S.wissenQuiz || {})[segId];
@@ -24,14 +25,14 @@
   perkFrei = segId => !RICHTIG[segId] || stand(segId) >= 1;
   perkKosten = perk => {
     const e = PERK_INDEX[perk.id];
-    return e && stand(e.seg.id) === 1 ? Math.round(perk.kosten * (1 - RABATT) / 100) * 100 : perk.kosten;
+    return e && stand(e.seg.id) === 1 ? Math.round(perk.kosten * (1 - RABATT()) / 100) * 100 : perk.kosten;
   };
 
-  /* Übersicht im Reiter Wissen: Marke pro Feld (Frage offen / ✓ −20 % / ✓ Frage) */
+  /* Übersicht im Reiter Wissen: Marke pro Feld (Frage offen / ✓ −70 % / ✓ Frage) */
   (window.__erzweltSeitenTeile ||= {}).segMarke = segId => {
     if (!RICHTIG[segId] || tutorialLaeuft()) return "";
     const s = stand(segId);
-    return s === 1 ? `<span class="quiz-marke ok">${t("markeRabatt")}</span>`
+    return s === 1 ? `<span class="quiz-marke ok">${t("markeRabatt", {p:prozent()})}</span>`
       : s === 2 ? `<span class="quiz-marke ok">${t("markeOk")}</span>`
       : `<span class="quiz-marke">${t("markeOffen")}</span>`;
   };
@@ -43,7 +44,7 @@
       return `<button type="button" class="quiz-antwort${richtig ? " richtig" : ""}" data-quiz="${segId}" data-nr="${nr}"
         ${geloest ? "disabled" : ""} aria-pressed="${richtig}">${t(segId + ".a" + nr)}</button>`;
     }).join("");
-    const rueckmeldung = s === 1 ? t("sofort") : s === 2 ? t("spaeter") : s === 0 ? t("falsch") : t("einleitung");
+    const rueckmeldung = s === 1 ? t("sofort", {p:prozent()}) : s === 2 ? t("spaeter") : s === 0 ? t("falsch") : t("einleitung", {p:prozent()});
     return `<section class="karte quiz-karte${geloest ? " geloest" : ""}" aria-labelledby="quiz-frage-${segId}">
       <h3>${t("titel")}</h3>
       <p class="quiz-frage" id="quiz-frage-${segId}">${t(segId + ".frage")}</p>
@@ -88,7 +89,7 @@
     else inhalt.insertAdjacentHTML("beforeend", html);
     // Rabatt am Knopf zeigen
     const knopf = inhalt.querySelector("[data-tun='perk']");
-    if (knopf && stand(segId) === 1 && !knopf.disabled) knopf.insertAdjacentHTML("beforeend", ` <span class="quiz-rabatt">${t("rabatt")}</span>`);
+    if (knopf && stand(segId) === 1 && !knopf.disabled) knopf.insertAdjacentHTML("beforeend", ` <span class="quiz-rabatt">${t("rabatt", {p:prozent()})}</span>`);
   };
 
   document.addEventListener("click", e => {

@@ -306,6 +306,16 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
   assert.deepEqual(handel.plan, ['plan', 60]); assert.deepEqual(handel.zug, ['zug', 120]);
   assert.equal(handel.gekauft.bw, 60); assert.ok(handel.preisOk, 'Planwagen: bezahlt seinen Preis: ' + JSON.stringify(handel));
   assert.equal(handel.schritt, 'dampf');
+  // Wenig Geld: Der Händler bringt weniger statt gar nichts; ohne Baumwolle verkauft das Kontor auch den Rest Garn (Testlauf 6.12.2026: 1 Fr, 7 Garn, 0 Baumwolle)
+  const knapp = await ir.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung;
+    z.haendler = {uhr:0, weg:0, da:false}; z.franken = 40; z.garn = 0;
+    for (let k = 0; k < 300 && !z.haendler.da; k++){ z.baumwolle = 5; z.garn = 0; z.nahrung = 99; z.wasser = 99; z.holz = 99; z.kohle = 99; z.jahr = 95; A.schritt(1); }
+    const h = {...z.haendler, fr:z.franken}; A.tun('haendler-nein');
+    z.baumwolle = 0; z.garn = 7; z.franken = 0; z.nahrung = 99; z.holz = 99; z.kohle = 99;
+    for (let k = 0; k < 12; k++) A.schritt(1);
+    return {da:h.da, n:h.n, preis:h.preis, fr:h.fr, rest:{garn:Math.floor(z.garn), fr:Math.round(z.franken)}}; });
+  assert.ok(knapp.da && knapp.n >= 10 && knapp.n < 120 && knapp.n % 10 === 0 && knapp.preis <= knapp.fr, 'kleinere Lieferung, bezahlbar: ' + JSON.stringify(knapp));
+  assert.deepEqual(knapp.rest, {garn:0, fr:21}, 'Rest-Garn verkauft');
   // Dampfmaschine: läuft mit Kohle (Kontor + Bahn liefern), auch im Winter
   assert.equal((await ir.evaluate(() => window.__bauTest('dampf'))).gebaut, true);
   const dampf = await ir.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.jahr = 95; z.kohle = 0; z.franken = 200; z.garn = 0; z.baumwolle = 20;

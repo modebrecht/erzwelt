@@ -1030,12 +1030,12 @@ const TEXTE_DE = Object.freeze({
   "didacticui.weitere-produkte": "Weitere Produkte ({n}): Nachfrage und Preis vergleichen",
   /* ---------- Wissens-Quiz (wissen-quiz.js) ---------- */
   "quiz.titel": "Kurze Frage",
-  "quiz.einleitung": "Beantworte die Frage richtig, dann kannst du die Verbesserungen in diesem Feld finanzieren. Richtig beim ersten Versuch: 20 % Rabatt.",
+  "quiz.einleitung": "Beantworte die Frage richtig, dann kannst du die Verbesserungen in diesem Feld finanzieren. Richtig beim ersten Versuch: {p} % Rabatt.",
   "quiz.falsch": "Leider falsch. Lies den Text oben nochmals und versuch es erneut. Den Rabatt gibt es jetzt nicht mehr.",
-  "quiz.sofort": "Richtig beim ersten Versuch. Die Verbesserungen in diesem Feld kosten 20 % weniger.",
+  "quiz.sofort": "Richtig beim ersten Versuch. Die Verbesserungen in diesem Feld kosten {p} % weniger.",
   "quiz.spaeter": "Richtig. Die Verbesserungen in diesem Feld sind jetzt freigeschaltet.",
   "quiz.zuerst": "Zuerst die Frage oben beantworten",
-  "quiz.rabatt": "−20 %",
+  "quiz.rabatt": "−{p} %",
   "quest.mehr": "Mehr",
   "quest.weniger": "Weniger",
   "quest.mehr-lang": "Aufgabe aufklappen",
@@ -1043,7 +1043,7 @@ const TEXTE_DE = Object.freeze({
   "quiz.markeOffen": "Frage offen",
   "quiz.klappZeigen": "Zeigen",
   "quiz.klappAus": "Ausblenden",
-  "quiz.markeRabatt": "✓ −20 %",
+  "quiz.markeRabatt": "✓ −{p} %",
   "quiz.markeOk": "✓ Frage",
   "quiz.kette.frage": "In Bisie arbeitet niemand mehr. Was passiert mit deinen Ladekabeln?",
   "quiz.kette.a1": "Die Fabrik kauft das fehlende Zinn einfach zu.",
@@ -5345,7 +5345,7 @@ function notiz(text, art){
    mult = multiplikativ (1.10 = +10 %), plus = additiv.
    Beide stapeln sich über alle gekauften Perks.                */
 /* Preis und Freigabe einer Verbesserung. Fassung mit Wissens-Quiz
-   (Freigabe nach richtiger Antwort, 20 % Rabatt beim ersten Versuch): wissen-quiz.js */
+   (Freigabe nach richtiger Antwort, Rabatt beim ersten Versuch: Einfach 70 %, Mittel 50 %, Schwer 30 %): wissen-quiz.js */
 function perkKosten(perk){ return perk.kosten; }   // Platzhalter: Fassung in wissen-quiz.js
 function perkFrei(segId){ return true; }   // Platzhalter: Fassung in wissen-quiz.js
 function perkMult(art){
@@ -20544,7 +20544,7 @@ function alteSpielstaendeUebernehmen(){
    Jedes Wissensfeld: zuerst die Theorie, darunter eine Frage mit vier
    Antworten (eine richtig). Erst nach der richtigen Antwort lassen sich die
    Verbesserungen dieses Feldes finanzieren.
-   - Richtig beim ersten Versuch: 20 % Rabatt auf alle Verbesserungen im Feld.
+   - Richtig beim ersten Versuch: Rabatt auf alle Verbesserungen im Feld: Einfach 70 %, Mittel 50 %, Schwer 30 % (Matty, 6.12.2026; vorher 20 %).
    - Falsch: alle vier Antworten wackeln rot, man kann es nochmals versuchen,
      der Rabatt ist dann aber weg.
    Stand in S.wissenQuiz[feld]: 0 = falsch versucht, 1 = sofort richtig,
@@ -20554,7 +20554,8 @@ function alteSpielstaendeUebernehmen(){
    ============================================================ */
 (function(){
   const VERSION = 1;
-  const RABATT = 0.2;
+  const RABATT = () => ({einfach:0.7, schwer:0.3})[S.schwierigkeit] ?? 0.5;   // Mittel 50 %
+  const prozent = () => Math.round(RABATT() * 100);
   const RICHTIG = {kette:2, geologie:3, leute:1, chemie:4, fabrik:2, markt:3, ruf:1, modell:4};
   const t = (k, w) => textVon("quiz." + k, w);
   const stand = segId => (S.wissenQuiz || {})[segId];
@@ -20563,14 +20564,14 @@ function alteSpielstaendeUebernehmen(){
   perkFrei = segId => !RICHTIG[segId] || stand(segId) >= 1;
   perkKosten = perk => {
     const e = PERK_INDEX[perk.id];
-    return e && stand(e.seg.id) === 1 ? Math.round(perk.kosten * (1 - RABATT) / 100) * 100 : perk.kosten;
+    return e && stand(e.seg.id) === 1 ? Math.round(perk.kosten * (1 - RABATT()) / 100) * 100 : perk.kosten;
   };
 
-  /* Übersicht im Reiter Wissen: Marke pro Feld (Frage offen / ✓ −20 % / ✓ Frage) */
+  /* Übersicht im Reiter Wissen: Marke pro Feld (Frage offen / ✓ −70 % / ✓ Frage) */
   (window.__erzweltSeitenTeile ||= {}).segMarke = segId => {
     if (!RICHTIG[segId] || tutorialLaeuft()) return "";
     const s = stand(segId);
-    return s === 1 ? `<span class="quiz-marke ok">${t("markeRabatt")}</span>`
+    return s === 1 ? `<span class="quiz-marke ok">${t("markeRabatt", {p:prozent()})}</span>`
       : s === 2 ? `<span class="quiz-marke ok">${t("markeOk")}</span>`
       : `<span class="quiz-marke">${t("markeOffen")}</span>`;
   };
@@ -20582,7 +20583,7 @@ function alteSpielstaendeUebernehmen(){
       return `<button type="button" class="quiz-antwort${richtig ? " richtig" : ""}" data-quiz="${segId}" data-nr="${nr}"
         ${geloest ? "disabled" : ""} aria-pressed="${richtig}">${t(segId + ".a" + nr)}</button>`;
     }).join("");
-    const rueckmeldung = s === 1 ? t("sofort") : s === 2 ? t("spaeter") : s === 0 ? t("falsch") : t("einleitung");
+    const rueckmeldung = s === 1 ? t("sofort", {p:prozent()}) : s === 2 ? t("spaeter") : s === 0 ? t("falsch") : t("einleitung", {p:prozent()});
     return `<section class="karte quiz-karte${geloest ? " geloest" : ""}" aria-labelledby="quiz-frage-${segId}">
       <h3>${t("titel")}</h3>
       <p class="quiz-frage" id="quiz-frage-${segId}">${t(segId + ".frage")}</p>
@@ -20627,7 +20628,7 @@ function alteSpielstaendeUebernehmen(){
     else inhalt.insertAdjacentHTML("beforeend", html);
     // Rabatt am Knopf zeigen
     const knopf = inhalt.querySelector("[data-tun='perk']");
-    if (knopf && stand(segId) === 1 && !knopf.disabled) knopf.insertAdjacentHTML("beforeend", ` <span class="quiz-rabatt">${t("rabatt")}</span>`);
+    if (knopf && stand(segId) === 1 && !knopf.disabled) knopf.insertAdjacentHTML("beforeend", ` <span class="quiz-rabatt">${t("rabatt", {p:prozent()})}</span>`);
   };
 
   document.addEventListener("click", e => {
@@ -23206,9 +23207,16 @@ function alteSpielstaendeUebernehmen(){
     return !(z.epoche >= 3 && z.zinn >= WERTE.zinnSpaet);
   }
   function haendlerAngebot(){
-    const z = Z(), n = haendlerMenge(), basis = z.epoche >= 4 ? WERTE.baumwollPreis : WERTE.handelNahrung;
+    const z = Z(), basis = z.epoche >= 4 ? WERTE.baumwollPreis : WERTE.handelNahrung;
+    let n = haendlerMenge();
     const faktor = zufallZw(...WERTE.preisSpanne) + (z.epoche < 4 && istWinter() ? .2 : 0);   // im Winter ist Nahrung knapp und mehr wert
-    const preis = Math.max(1, Math.round(n * basis * faktor));
+    let preis = Math.max(1, Math.round(n * basis * faktor));
+    // Industrie: Reicht das Geld nicht für die ganze Lieferung, bringt er weniger (in Zehnern, mindestens 10). Sonst Sackgasse:
+    // ohne Baumwolle kein Garn, ohne Garn kein Geld (Testlauf Einfach 6.12.2026: 1 Fr, 7 Garn, 0 Baumwolle)
+    if (z.epoche >= 4 && (z.franken || 0) < preis){
+      n = Math.max(10, Math.floor((z.franken || 0) / (basis * faktor) / 10) * 10);
+      preis = Math.max(1, Math.round(n * basis * faktor));
+    }
     const min = Math.max(1, Math.round(preis * zufallZw(...WERTE.minSpanne)));
     const her = z.epoche >= 4 ? 0 : Math.floor(Math.random() * 3);
     return {preis, min, n, geduld:3, gebot:Math.max(1, Math.round(preis * .7)), her, rede:""};
@@ -23321,12 +23329,16 @@ function alteSpielstaendeUebernehmen(){
     kontorUhr += dt * (anzahl("bahnhof") ? 2 : 1);
     if (kontorUhr < WERTE.kontorS) return;
     kontorUhr = Math.min(kontorUhr - WERTE.kontorS, WERTE.kontorS);
-    if ((z.garn || 0) >= WERTE.garnVerkauf){ const n = Math.floor(z.garn); z.garn -= n; frankenDazu(n * WERTE.garnPreis); }
-    const kauf = (k, r) => { if ((z.franken || 0) < k.fr) return; z.franken -= k.fr; z[r] = Math.min(WERTE.max, (z[r] || 0) + k.n); };
-    if (anzahl("bahnhof") && anzahl("dampf") && (z.kohle || 0) < 10) kauf(WERTE.kontorKohle, "kohle");
+    // Garn ab 10 verkaufen. Ist keine Baumwolle mehr da, auch den Rest: sonst fehlt das Geld für die nächste Lieferung
+    const keineBw = (z.baumwolle || 0) < 1;
+    if ((z.garn || 0) >= WERTE.garnVerkauf || (keineBw && (z.garn || 0) >= 1)){ const n = Math.floor(z.garn); z.garn -= n; frankenDazu(n * WERTE.garnPreis); }
+    // Wenig Baumwolle: für Kohle und Holz nur ausgeben, was über dem Preis von 10 Baumwolle liegt (Nahrung geht vor)
+    const reserve = (z.baumwolle || 0) < 10 ? Math.ceil(10 * WERTE.baumwollPreis * WERTE.preisSpanne[1]) : 0;
+    const kauf = (k, r, rest = 0) => { if ((z.franken || 0) - k.fr < rest) return; z.franken -= k.fr; z[r] = Math.min(WERTE.max, (z[r] || 0) + k.n); };
+    if (anzahl("bahnhof") && anzahl("dampf") && (z.kohle || 0) < 10) kauf(WERTE.kontorKohle, "kohle", reserve);
     if (z.nahrung < 20) kauf(WERTE.kontorNahrung, "nahrung");
     // Holz war im 19. Jh. knapp (Wälder übernutzt): das Kontor kauft Brennholz von weiter her
-    if (z.holz < 20) kauf(WERTE.kontorHolz, "holz");
+    if (z.holz < 20) kauf(WERTE.kontorHolz, "holz", reserve);
   }
   // Kupfererz (Berg) und Bohnerz (Eisenzeit): Nachwachsender Wald darf den Weg dorthin nicht wieder zumachen
   const erzErreicht = err => [...Array(N).keys()].some(i => typ(i) === "e" && nachbarn(i).some(j => err.has(j)))

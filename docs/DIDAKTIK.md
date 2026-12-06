@@ -240,3 +240,8 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - Ganzer Lauf Dorf → Firma auf Einfach, danach Firma mehrmals mit Wissen ignorieren/halb/voll. Bericht: [TESTLAUF-2026-12-06.md](TESTLAUF-2026-12-06.md).
 - Behoben: Brücke führte den Bach entlang zu Wald am eigenen Ufer (2 Stellen: «neues Land» und «am Ufer»), Händler-Knöpfe verrutschten nach seiner Antwort, Firma-Hinweise «Rohstoffbestand hoch», «Neues Produkt» (jetzt auch Einfach) und «Warenbestand hoch» (weniger Fabrik statt mehr Verkauf).
 - Offen (Entscheid): Baumwoll-Sackgasse in der Industrie; Wissen-Verbesserungen lohnen sich nicht und lösen Überproduktion aus; verschwundene Bronze-Brücken nicht nachgestellt.
+
+### 2026-12-06 · Entscheide nach dem Testlauf
+- Industrie (Matty: «kleinere Mengen»): Reicht das Geld nicht, bringt der Händler weniger Baumwolle (Zehner, mind. 10). Ohne Baumwolle verkauft das Kontor auch den Rest Garn (unter 10). Bei wenig Baumwolle hält das Kontor beim Kauf von Kohle und Holz den Preis von 10 Baumwolle zurück; Nahrung geht vor. Test in siedlung-modi.mjs.
+- Wissen-Quiz (Matty): Richtig beim ersten Versuch gibt Rabatt auf die Verbesserungen im Feld: Einfach 70 %, Mittel 50 %, Schwer 30 % (vorher 20 %). Test in firma-hinweis.mjs.
+- Noch offen: Produktions-Verbesserungen lösen Überproduktion aus, wenn die Nachfrage begrenzt (Hinweis erklärt es jetzt). Vorschlag bleibt: Wirkung «jetzt» am Knopf zeigen.

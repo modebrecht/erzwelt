@@ -2051,9 +2051,16 @@
     return !(z.epoche >= 3 && z.zinn >= WERTE.zinnSpaet);
   }
   function haendlerAngebot(){
-    const z = Z(), n = haendlerMenge(), basis = z.epoche >= 4 ? WERTE.baumwollPreis : WERTE.handelNahrung;
+    const z = Z(), basis = z.epoche >= 4 ? WERTE.baumwollPreis : WERTE.handelNahrung;
+    let n = haendlerMenge();
     const faktor = zufallZw(...WERTE.preisSpanne) + (z.epoche < 4 && istWinter() ? .2 : 0);   // im Winter ist Nahrung knapp und mehr wert
-    const preis = Math.max(1, Math.round(n * basis * faktor));
+    let preis = Math.max(1, Math.round(n * basis * faktor));
+    // Industrie: Reicht das Geld nicht für die ganze Lieferung, bringt er weniger (in Zehnern, mindestens 10). Sonst Sackgasse:
+    // ohne Baumwolle kein Garn, ohne Garn kein Geld (Testlauf Einfach 6.12.2026: 1 Fr, 7 Garn, 0 Baumwolle)
+    if (z.epoche >= 4 && (z.franken || 0) < preis){
+      n = Math.max(10, Math.floor((z.franken || 0) / (basis * faktor) / 10) * 10);
+      preis = Math.max(1, Math.round(n * basis * faktor));
+    }
     const min = Math.max(1, Math.round(preis * zufallZw(...WERTE.minSpanne)));
     const her = z.epoche >= 4 ? 0 : Math.floor(Math.random() * 3);
     return {preis, min, n, geduld:3, gebot:Math.max(1, Math.round(preis * .7)), her, rede:""};
@@ -2166,12 +2173,16 @@
     kontorUhr += dt * (anzahl("bahnhof") ? 2 : 1);
     if (kontorUhr < WERTE.kontorS) return;
     kontorUhr = Math.min(kontorUhr - WERTE.kontorS, WERTE.kontorS);
-    if ((z.garn || 0) >= WERTE.garnVerkauf){ const n = Math.floor(z.garn); z.garn -= n; frankenDazu(n * WERTE.garnPreis); }
-    const kauf = (k, r) => { if ((z.franken || 0) < k.fr) return; z.franken -= k.fr; z[r] = Math.min(WERTE.max, (z[r] || 0) + k.n); };
-    if (anzahl("bahnhof") && anzahl("dampf") && (z.kohle || 0) < 10) kauf(WERTE.kontorKohle, "kohle");
+    // Garn ab 10 verkaufen. Ist keine Baumwolle mehr da, auch den Rest: sonst fehlt das Geld für die nächste Lieferung
+    const keineBw = (z.baumwolle || 0) < 1;
+    if ((z.garn || 0) >= WERTE.garnVerkauf || (keineBw && (z.garn || 0) >= 1)){ const n = Math.floor(z.garn); z.garn -= n; frankenDazu(n * WERTE.garnPreis); }
+    // Wenig Baumwolle: für Kohle und Holz nur ausgeben, was über dem Preis von 10 Baumwolle liegt (Nahrung geht vor)
+    const reserve = (z.baumwolle || 0) < 10 ? Math.ceil(10 * WERTE.baumwollPreis * WERTE.preisSpanne[1]) : 0;
+    const kauf = (k, r, rest = 0) => { if ((z.franken || 0) - k.fr < rest) return; z.franken -= k.fr; z[r] = Math.min(WERTE.max, (z[r] || 0) + k.n); };
+    if (anzahl("bahnhof") && anzahl("dampf") && (z.kohle || 0) < 10) kauf(WERTE.kontorKohle, "kohle", reserve);
     if (z.nahrung < 20) kauf(WERTE.kontorNahrung, "nahrung");
     // Holz war im 19. Jh. knapp (Wälder übernutzt): das Kontor kauft Brennholz von weiter her
-    if (z.holz < 20) kauf(WERTE.kontorHolz, "holz");
+    if (z.holz < 20) kauf(WERTE.kontorHolz, "holz", reserve);
   }
   // Kupfererz (Berg) und Bohnerz (Eisenzeit): Nachwachsender Wald darf den Weg dorthin nicht wieder zumachen
   const erzErreicht = err => [...Array(N).keys()].some(i => typ(i) === "e" && nachbarn(i).some(j => err.has(j)))

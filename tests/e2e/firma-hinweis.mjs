@@ -38,6 +38,13 @@ try {
   assert.match(ware[1], /nur etwa 39 Stück.*macht 43.*weniger Leute in die Fabrik/);
   const wenigVerkauf = await page.evaluate(() => { S.verkaeufer = 1; return window.__erzweltWissenTeile.hinweis()[1]; });
   assert.match(wenigVerkauf, /mehr Leute in den Verkauf/, 'Zu wenig Verkauf: mehr Verkaufspersonal');
+  // Quiz beim ersten Versuch richtig: Rabatt Einfach 70 %, Mittel 50 %, Schwer 30 % (Matty, 6.12.2026)
+  const rabatt = await page.evaluate(() => { S.wissenQuiz = {kette:1}; const p = PERK_INDEX.kette1.perk, voll = p.kosten, r = {};
+    for (const st of ['einfach', 'mittel', 'schwer']){ S.schwierigkeit = st; r[st] = perkKosten(p) / voll; }
+    S.schwierigkeit = 'einfach'; S.tutorial = TUTORIAL.length; seiteWechseln('wissen'); lupeFuellen('kette');
+    return {r, text:document.querySelector('#lupeinhalt')?.textContent || ''}; });
+  assert.deepEqual(rabatt.r, {einfach:0.3, mittel:0.5, schwer:0.7});
+  assert.match(rabatt.text, /70 %/, 'Rabatt im Feld angeschrieben: ' + rabatt.text.slice(0, 300));
   assert.deepEqual(errors, []);
   console.log('PASS firma-hinweis');
 } finally { await browser.close(); }
