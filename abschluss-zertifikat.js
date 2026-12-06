@@ -191,7 +191,21 @@
 
   function certificateCard(){
     const r=report();
-    return textVon("abschlusszerti.produkte-verkaeufe-und-deine", {p1:(r.abschluss?textVon("abschlusszerti.dein-pdf-abschluss"):textVon("abschlusszerti.dein-leistungsnachweis")), p2:(money(r.bilanz,true)), p3:(number(r.hergestellt)), p4:(number(r.verkauft)), p5:(number(r.lager)), p6:(escape(zeitraum(r))), p7:(r.vollstaendig?"":textVon("abschlusszerti.fruehere-fehlen")), p8:(escape(r.name)), p9:(r.abschluss?textVon("abschlusszerti.pdf-abschluss-herunterladen"):textVon("abschlusszerti.pdf-zwischenstand-herunterladen")), p10:(r.abschluss ? textVon("abschlusszerti.zurueck-zum-abschluss") : "")});
+    const K=k=>textVon("abschlusszerti.karte."+k);   // Sätze in texte.de.js, Gerüst hier
+    return `<section class="karte zertifikat-karte" aria-labelledby="zertifikat-titel">
+      <h2 id="zertifikat-titel">${r.abschluss?textVon("abschlusszerti.dein-pdf-abschluss"):textVon("abschlusszerti.dein-leistungsnachweis")}</h2>
+      <p>${K("text")}</p>
+      <div class="zertifikat-summe"><b>${money(r.bilanz,true)}</b><span>${K("summe")}</span></div>
+      <p class="ort">${textVon("abschlusszerti.karte.zahlen", {hergestellt:number(r.hergestellt), verkauft:number(r.verkauft), lager:number(r.lager)})}</p>
+      <p class="ort">${escape(zeitraum(r))}${r.vollstaendig?"":textVon("abschlusszerti.fruehere-fehlen")}</p>
+      <form id="erzwelt-zertifikat-form">
+        <label for="zertifikat-name">${K("vorname")}</label>
+        <input id="zertifikat-name" name="vorname" autocomplete="given-name" maxlength="120" required value="${escape(r.name)}" placeholder="${K("platzhalter")}">
+        <button type="submit" class="cta gruen">${r.abschluss?textVon("abschlusszerti.pdf-abschluss-herunterladen"):textVon("abschlusszerti.pdf-zwischenstand-herunterladen")}</button>
+        <p id="zertifikat-status" role="status" aria-live="polite"></p>
+      </form>
+      ${r.abschluss ? textVon("abschlusszerti.zurueck-zum-abschluss") : ""}
+    </section>`;
   }
   /* Ziel-Reiter: Zertifikat-Karte vor «Neue Runde» (Reihenfolge: module/seiten.js) */
   const seitenTeile=(window.__erzweltSeitenTeile ||= {});

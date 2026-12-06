@@ -1507,7 +1507,7 @@ const TEXTE_DE = Object.freeze({
   "didacticevents.lieferkettengesetz-deine-nachweise-sind": `<b>Lieferkettengesetz</b>: Deine Nachweise sind {p1}. Grosskunden bestellen 90 Tage lang mehr Mainboards.`,
   /* ---------- didactic-ui.js ---------- */
   "didacticui.produkte-kopf": `<tr><th>{produkt}</th><th class="n">Prod.</th><th class="n">Nachfr.</th><th class="n">Lager</th><th class="n">CHF</th></tr>`,
-  "didacticui.fabriken-stellen-her": `<div class="zeile"><span>Deine Fabriken stellen her</span><b>{n} Stück/Tag</b></div>`,
+  "didacticui.markt.fabriken": "Deine Fabriken stellen her",
   /* Reiter Markt: nur Sätze, das Gerüst steht in didactic-ui.js */
   "didacticui.markt.kopf": "Markt &amp; Verkauf",
   "didacticui.markt.unter": "Fertige Produkte müssen verkauft werden",
@@ -1825,20 +1825,12 @@ const TEXTE_DE = Object.freeze({
   "abschlusszerti.wissen-angesehen-bereiche-verbesserungen": `Wissen angesehen: {p1}/{p2} Bereiche · {p3} Verbesserungen finanziert`,
   "abschlusszerti.hoechster-produkterloes-mit-verkauften": `Höchster Produkterlös: {p1} mit {p2} verkauften Stück für insgesamt {p3}.`,
   "abschlusszerti.erzwelt-rohstoffe-lieferketten-lernsimulation": "Erzwelt · Rohstoffe & Lieferketten · Lernsimulation",
-  "abschlusszerti.produkte-verkaeufe-und-deine": `<section class="karte zertifikat-karte" aria-labelledby="zertifikat-titel">
-      <h2 id="zertifikat-titel">{p1}</h2>
-      <p>Produkte, Verkäufe und deine Finanzbilanz als PDF für die Abgabe.</p>
-      <div class="zertifikat-summe"><b>{p2}</b><span>Gewinn / Verlust seit Spielstart</span></div>
-      <p class="ort">{p3} hergestellt · {p4} verkauft · {p5} im Lager</p>
-      <p class="ort">{p6}{p7}</p>
-      <form id="erzwelt-zertifikat-form">
-        <label for="zertifikat-name">Vorname</label>
-        <input id="zertifikat-name" name="vorname" autocomplete="given-name" maxlength="120" required value="{p8}" placeholder="Dein Vorname">
-        <button type="submit" class="cta gruen">{p9}</button>
-        <p id="zertifikat-status" role="status" aria-live="polite"></p>
-      </form>
-      {p10}
-    </section>`,
+  /* Zertifikat-Karte im Reiter Ziel: nur Sätze, Gerüst in abschluss-zertifikat.js */
+  "abschlusszerti.karte.text": "Produkte, Verkäufe und deine Finanzbilanz als PDF für die Abgabe.",
+  "abschlusszerti.karte.summe": "Gewinn / Verlust seit Spielstart",
+  "abschlusszerti.karte.zahlen": "{hergestellt} hergestellt · {verkauft} verkauft · {lager} im Lager",
+  "abschlusszerti.karte.vorname": "Vorname",
+  "abschlusszerti.karte.platzhalter": "Dein Vorname",
   "abschlusszerti.pdf-abschluss-erstellen-produkte": "<b>PDF-Abschluss erstellen</b><small>Produkte, Verkäufe und Schlussbilanz für die Abgabe</small>",
   "abschlusszerti.pdf-wird-erstellt": "PDF wird erstellt …",
   "abschlusszerti.erzwelt-pdf": "Erzwelt PDF:",
@@ -1916,7 +1908,8 @@ const TEXTE_DE = Object.freeze({
   "sekbklarheit.verkauf-bringt-weniger-ziel": `Verkauf bringt 30&nbsp;% weniger<br>Ziel: {p1}`,
   "sekbklarheit.erst-mittel-schaffen": "🔒 Erst Mittel schaffen",
   "sekbklarheit.schwierigkeit-gewaehlt": `{p1} Schwierigkeit <b>{p2}</b> gewählt · {p3}.`,
-  "sekbklarheit.spezialisierung-diese-rohstoffe-verarbeitet": `<div class="karte"><h3>Spezialisierung</h3><div class="ort">{p1}</div><div class="notiz">Diese Rohstoffe verarbeitet die Raffinerie <b>25 % schneller</b>. Alle anderen Rohstoffe verarbeitet sie normal.</div></div>`,
+  "sekbklarheit.spezial.titel": "Spezialisierung",
+  "sekbklarheit.spezial.text": "Diese Rohstoffe verarbeitet die Raffinerie <b>25 % schneller</b>. Alle anderen Rohstoffe verarbeitet sie normal.",
   "sekbklarheit.sichere-dafuer-eine-eigene": "Sichere dafür eine eigene Rohstoffquelle oder setze dort mehr Personal ein.",
   "sekbklarheit.da-pro-stueck": `{p1}: <b>{p2}</b> da · {p3} pro Stück`,
   "sekbklarheit.fehlt-fuer": `{p1} fehlt für {p2}`,
@@ -2421,8 +2414,9 @@ const TEXTE_DE = Object.freeze({
   "kern.ausbau.stand": "Stufe {stufe} · Reihe {reihe} · {was} ×{faktor}",
   "kern.ausbau.regel": "Jede Stufe +5 %, jede 10. Stufe verdoppelt.",
   "kern.ausbau.voll": "voll ausgebaut",
-  "kern.rohstoffquelle": `<div class="titelzeile{gebKlasse}">{geb}{p1}
-    <div><h2>{p2}</h2><div class="ort">{p3} · Rohstoffquelle</div></div></div>`,
+  /* Kopf der Fenster: nur Wörter, Gerüst in ortKopf() (erzwelt-core.html) */
+  "kern.kopf.rohstoffquelle": "{land} · Rohstoffquelle",
+  "kern.kopf.raffinerie": "{land} · Raffinerie",
   /* Karten Sicherheit und Herkunftsnachweis: nur Sätze, Gerüst im Code */
   "kern.sicherheit.titel": "Sicherheit",
   "kern.sicherheit.text": "Senkt das Unfallrisiko. Der Lohn ändert daran nichts.",
@@ -2444,8 +2438,6 @@ const TEXTE_DE = Object.freeze({
   "kern.mine.zufriedenheit": "Zufriedenheit",
   "kern.mine.angespannt": "angespannt",
   "kern.mine.gut": "gut",
-  "kern.raffinerie": `<div class="titelzeile{gebKlasse}">{geb}{p1}
-    <div><h2>{p2}</h2><div class="ort">{p3} · Raffinerie</div></div></div>`,
   /* Fenster Raffinerie und Rohstoffquelle (vor dem Kauf, danach): nur Sätze, Gerüst in blattRaff()/blattMine() */
   "kern.raff.verarbeitet-bis": "Verarbeitet bis zu",
   "kern.raff.rohstoff-voll": "Rohstoff pro Tag, voll besetzt",
@@ -2507,7 +2499,8 @@ const TEXTE_DE = Object.freeze({
   "kern.ziel.status": "Status",
   "kern.ziel.meldungen": "Meldungen",
   "kern.ziel.neue-runde": "Neue Runde starten",
-  "kern.wissen-kopf": `<h1>Wissen</h1><div class="unter">{pause} Die Zeit steht, solange du hier liest.</div>`,
+  "kern.wissen.titel": "Wissen",
+  "kern.wissen.zeit-steht": "Die Zeit steht, solange du hier liest.",
   /* Reiter Wissen, Kopfkarte: nur Sätze, das Gerüst steht in wissenFelder() (erzwelt-core.html) */
   "kern.wissen.finanziert": "{hat} von {gesamt} Verbesserungen finanziert",
   "kern.wissen.erklaerung": "Lesen ist gratis. Beantworte die Frage im Feld richtig, dann kannst du die Verbesserungen kaufen. Richtig beim ersten Versuch: billiger.",
@@ -3307,8 +3300,9 @@ const TEXTE_DE = Object.freeze({
   "kern.anstellen-knopf": `<button class="cta riesig {puls}" data-tun="anstellen" {aus}>
         {ikon}{text}</button>`,
   "kern.personen": " Personen",
-  "kern.ort-leute-lohn-pro": `<table><thead><tr><th scope="col">Ort</th><th scope="col" class="n">Leute</th><th scope="col" class="n">Lohn pro Monat</th></tr></thead><tbody>
-        {p1}</tbody></table>`,
+  "kern.team.spalte-ort": "Ort",
+  "kern.team.spalte-leute": "Leute",
+  "kern.team.spalte-lohn": "Lohn pro Monat",
   "kern.auf-mittel-freigeschaltet": " · auf Mittel freigeschaltet",
   "kern.noch-gesperrt": "Noch gesperrt",
   "kern.schriftgroesse": "Schriftgrösse",
@@ -7795,7 +7789,7 @@ function ausbauKarte(art, id, stufe, grundpreis, was){
 function blattMine(id, teile = {}){
   const def = MINEN.find(x=>x.id===id), m = S.minen[id];
   const mat = MATERIAL[def.mat], land = LAND[def.land];
-  const kopf = textVon("kern.rohstoffquelle", {gebKlasse:(teile.geb ? " mit-geb" : ""), geb:(teile.geb || ""), p1:(flagge(def.land,"gross")), p2:(def.ort), p3:(land.name)});
+  const kopf = ortKopf(teile, def, textVon("kern.kopf.rohstoffquelle", {land:land.name}));
   const band = `<div class="erzband" style="background:${mat.farbe}"><span class="kugel">${mat.sym}</span>${rohstoffDerMine(def)} → ${mat.name}</div>`;
 
   if (!m){
@@ -7881,6 +7875,12 @@ function blattMine(id, teile = {}){
     ${modellHinweis}`; })();
 }
 
+/* Kopf der Fenster Rohstoffquelle und Raffinerie: Gebäude, Flagge, Ort, Unterzeile */
+function ortKopf(teile, def, unter){
+  return `<div class="titelzeile${teile.geb ? " mit-geb" : ""}">${teile.geb || ""}${flagge(def.land,"gross")}
+    <div><h2>${def.ort}</h2><div class="ort">${unter}</div></div></div>`;
+}
+
 /* Kachel mit Symbol, Titel, Wert und Einheit (Fenster der Orte) */
 function wertKachel(ikon, titel, wert, einheit = ""){
   return `<div class="wert"><span class="wi">${ikon}</span><span class="wt"><small>${titel}</small><b>${wert}</b>${einheit ? `<small class="einheit">${einheit}</small>` : ""}</span></div>`;
@@ -7889,9 +7889,9 @@ function wertKachel(ikon, titel, wert, einheit = ""){
 /* ---------- Blatt: Raffinerie ---------- */
 function blattRaff(id, teile = {}){
   const def = RAFF_ORTE.find(x=>x.id===id), r = S.raff[id], land = LAND[def.land];
-  const kopf = textVon("kern.raffinerie", {gebKlasse:(teile.geb ? " mit-geb" : ""), geb:(teile.geb || ""), p1:(flagge(def.land,"gross")), p2:(def.ort), p3:(land.name)});
+  const kopf = ortKopf(teile, def, textVon("kern.kopf.raffinerie", {land:land.name}));
   const spezial = (def.spezial||[]).map(k=>MATERIAL[k]?.name).filter(Boolean);
-  const spezialKarte = tutorialLaeuft() ? "" : textVon("sekbklarheit.spezialisierung-diese-rohstoffe-verarbeitet", {p1:(spezial.join(" · ")||textVon("kern.keine-spezialisierung"))});
+  const spezialKarte = tutorialLaeuft() ? "" : `<div class="karte"><h3>${textVon("sekbklarheit.spezial.titel")}</h3><div class="ort">${spezial.join(" · ")||textVon("kern.keine-spezialisierung")}</div><div class="notiz">${textVon("sekbklarheit.spezial.text")}</div></div>`;
   if (!r){
     const zu = gesperrt("raff") || !!teile.sperre;
     const geht = S.kasse >= def.bau && !zu;
@@ -8069,8 +8069,9 @@ function seiteTeam(teile = {}){
                5, 50, 5, anstellMenge, anstellMenge + textVon("kern.personen")) + textVon("kern.anstellen-knopf", {puls:(geht?"puls":""), aus:(geht?"":"disabled"), ikon:(IK.person), text:(menge <= 0 ? textVon("kern.im-tutorial-genuegen") + TUTORIAL_MAX_LEUTE + textVon("kern.leute")
           : geht ? textVon("kern.personen-einstellen", {n:menge}) : textVon("kern.zu-wenig-geld-anstellen"))}) + (teile.nachAnstellen || ""));
   const T = (k, w) => textVon("kern.team." + k, w);
-  const einsaetze = rows.length ? textVon("kern.ort-leute-lohn-pro", {p1:(rows.map(r=>`<tr><td><span class="flz">${r[0]?flagge(r[0]):`<span style="width:1.7em;display:inline-block">${IK.muenze}</span>`}<span>${r[1]}</span></span></td>
-          <td class="n">${r[2]}</td><td class="n">${chf(r[2] * r[3] * lohnFaktor)}</td></tr>`).join(""))})
+  const einsaetze = rows.length ? `<table><thead><tr><th scope="col">${T("spalte-ort")}</th><th scope="col" class="n">${T("spalte-leute")}</th><th scope="col" class="n">${T("spalte-lohn")}</th></tr></thead><tbody>
+        ${rows.map(r=>`<tr><td><span class="flz">${r[0]?flagge(r[0]):`<span style="width:1.7em;display:inline-block">${IK.muenze}</span>`}<span>${r[1]}</span></span></td>
+          <td class="n">${r[2]}</td><td class="n">${chf(r[2] * r[3] * lohnFaktor)}</td></tr>`).join("")}</tbody></table>`
       : textVon("kern.noch-niemand-angestellt");
   // Gerüst hier, Sätze in texte.de.js (kern.team.*): Texte ändern bricht kein Layout
   return `<h1>${T("kopf")}</h1><div class="unter">${T("unter")}</div>
@@ -8155,7 +8156,7 @@ function seiteZiel(teile = {}){
 /* ---------- Wissen: Übersicht der Segmente ---------- */
 /* Wissen: Kopf und Felder getrennt, damit module/seiten.js Reiter (Geschichte, Tiere,
    Forschung) dazwischen setzen kann. teile.pause: Symbol, teile.segMarke(segId): Marke am Feld */
-function wissenKopf(teile = {}){ return textVon("kern.wissen-kopf", {pause:(teile.pause || "⏸")}); }
+function wissenKopf(teile = {}){ return `<h1>${textVon("kern.wissen.titel")}</h1><div class="unter">${teile.pause || "⏸"} ${textVon("kern.wissen.zeit-steht")}</div>`; }
 function wissenFelder(teile = {}){
   const karten = WISSEN.map(seg => {
     const n = perksGekauft(seg), naechst = naechsterPerk(seg);
@@ -9417,7 +9418,7 @@ if (gesetzEv){
       <h3 style="margin-top:14px">${T("team")}</h3><div class="ort">${T("team-info", {frei, lohn:chf(VERKAUF_LOHN)})}</div>
       ${besetzung("vcrew", null, v, VERKAUF_PLAETZE)}
       <div class="zeile"><span>${T("kapazitaet")}</span><b>${T("stueck-tag", {n:kraft})}</b></div><div class="zeile"><span>${T("lohnkosten")}</span><b>${T("pro-monat", {betrag:chf(v * VERKAUF_LOHN)})}</b></div>
-      ${textVon("didacticui.fabriken-stellen-her", {n:fabrikProduktion()})}
+      <div class="zeile"><span>${T("fabriken")}</span><b>${T("stueck-tag", {n:fabrikProduktion()})}</b></div>
     </div>
     <div class="karte"><h3>${T("produkte")}</h3><table>${kopfzeile}${prod}</table>${weitere}<div class="notiz">${T("produkte-hinweis")}</div></div>
     <div class="karte"><h3>${T("lager-titel")}</h3><table><tr><th>${T("spalte-material")}</th><th>${T("spalte-quelle")}</th><th class="n">${T("spalte-bereit")}</th><th class="n">${T("spalte-rohstoff")}</th></tr>${roh}</table><div class="notiz">${T("lager-hinweis")}</div></div>
@@ -12826,7 +12827,21 @@ function gespeicherteMeldungenMarkieren(eintraege){
 
   function certificateCard(){
     const r=report();
-    return textVon("abschlusszerti.produkte-verkaeufe-und-deine", {p1:(r.abschluss?textVon("abschlusszerti.dein-pdf-abschluss"):textVon("abschlusszerti.dein-leistungsnachweis")), p2:(money(r.bilanz,true)), p3:(number(r.hergestellt)), p4:(number(r.verkauft)), p5:(number(r.lager)), p6:(escape(zeitraum(r))), p7:(r.vollstaendig?"":textVon("abschlusszerti.fruehere-fehlen")), p8:(escape(r.name)), p9:(r.abschluss?textVon("abschlusszerti.pdf-abschluss-herunterladen"):textVon("abschlusszerti.pdf-zwischenstand-herunterladen")), p10:(r.abschluss ? textVon("abschlusszerti.zurueck-zum-abschluss") : "")});
+    const K=k=>textVon("abschlusszerti.karte."+k);   // Sätze in texte.de.js, Gerüst hier
+    return `<section class="karte zertifikat-karte" aria-labelledby="zertifikat-titel">
+      <h2 id="zertifikat-titel">${r.abschluss?textVon("abschlusszerti.dein-pdf-abschluss"):textVon("abschlusszerti.dein-leistungsnachweis")}</h2>
+      <p>${K("text")}</p>
+      <div class="zertifikat-summe"><b>${money(r.bilanz,true)}</b><span>${K("summe")}</span></div>
+      <p class="ort">${textVon("abschlusszerti.karte.zahlen", {hergestellt:number(r.hergestellt), verkauft:number(r.verkauft), lager:number(r.lager)})}</p>
+      <p class="ort">${escape(zeitraum(r))}${r.vollstaendig?"":textVon("abschlusszerti.fruehere-fehlen")}</p>
+      <form id="erzwelt-zertifikat-form">
+        <label for="zertifikat-name">${K("vorname")}</label>
+        <input id="zertifikat-name" name="vorname" autocomplete="given-name" maxlength="120" required value="${escape(r.name)}" placeholder="${K("platzhalter")}">
+        <button type="submit" class="cta gruen">${r.abschluss?textVon("abschlusszerti.pdf-abschluss-herunterladen"):textVon("abschlusszerti.pdf-zwischenstand-herunterladen")}</button>
+        <p id="zertifikat-status" role="status" aria-live="polite"></p>
+      </form>
+      ${r.abschluss ? textVon("abschlusszerti.zurueck-zum-abschluss") : ""}
+    </section>`;
   }
   /* Ziel-Reiter: Zertifikat-Karte vor «Neue Runde» (Reihenfolge: module/seiten.js) */
   const seitenTeile=(window.__erzweltSeitenTeile ||= {});

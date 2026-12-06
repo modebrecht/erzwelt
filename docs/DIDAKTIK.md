@@ -314,3 +314,6 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 
 ### 2026-12-06 – Code: Fenster der Orte
 - Rohstoffquelle, Raffinerie, Fabrikstandort: Sätze in texte.de.js (kern.mine.*, kern.raff.*, kern.ort.*, kern.fab.*), HTML im Code. Aussehen unverändert.
+
+### 2026-12-06 – Code: weitere Vorlagen
+- Wissensfeld, Einstellungen, Meldungsverlauf, Ziel-Karten, Zertifikat-Karte, Fensterköpfe: Sätze in texte.de.js, HTML im Code. Aussehen unverändert (78 Vergleichsbilder).

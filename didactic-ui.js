@@ -39,7 +39,7 @@
       <h3 style="margin-top:14px">${T("team")}</h3><div class="ort">${T("team-info", {frei, lohn:chf(VERKAUF_LOHN)})}</div>
       ${besetzung("vcrew", null, v, VERKAUF_PLAETZE)}
       <div class="zeile"><span>${T("kapazitaet")}</span><b>${T("stueck-tag", {n:kraft})}</b></div><div class="zeile"><span>${T("lohnkosten")}</span><b>${T("pro-monat", {betrag:chf(v * VERKAUF_LOHN)})}</b></div>
-      ${textVon("didacticui.fabriken-stellen-her", {n:fabrikProduktion()})}
+      <div class="zeile"><span>${T("fabriken")}</span><b>${T("stueck-tag", {n:fabrikProduktion()})}</b></div>
     </div>
     <div class="karte"><h3>${T("produkte")}</h3><table>${kopfzeile}${prod}</table>${weitere}<div class="notiz">${T("produkte-hinweis")}</div></div>
     <div class="karte"><h3>${T("lager-titel")}</h3><table><tr><th>${T("spalte-material")}</th><th>${T("spalte-quelle")}</th><th class="n">${T("spalte-bereit")}</th><th class="n">${T("spalte-rohstoff")}</th></tr>${roh}</table><div class="notiz">${T("lager-hinweis")}</div></div>

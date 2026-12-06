@@ -812,7 +812,7 @@ const TEXTE_DE = Object.freeze({
   "didacticevents.lieferkettengesetz-deine-nachweise-sind": `<b>Lieferkettengesetz</b>: Deine Nachweise sind {p1}. Grosskunden bestellen 90 Tage lang mehr Mainboards.`,
   /* ---------- didactic-ui.js ---------- */
   "didacticui.produkte-kopf": `<tr><th>{produkt}</th><th class="n">Prod.</th><th class="n">Nachfr.</th><th class="n">Lager</th><th class="n">CHF</th></tr>`,
-  "didacticui.fabriken-stellen-her": `<div class="zeile"><span>Deine Fabriken stellen her</span><b>{n} Stück/Tag</b></div>`,
+  "didacticui.markt.fabriken": "Deine Fabriken stellen her",
   /* Reiter Markt: nur Sätze, das Gerüst steht in didactic-ui.js */
   "didacticui.markt.kopf": "Markt &amp; Verkauf",
   "didacticui.markt.unter": "Fertige Produkte müssen verkauft werden",
@@ -1130,20 +1130,12 @@ const TEXTE_DE = Object.freeze({
   "abschlusszerti.wissen-angesehen-bereiche-verbesserungen": `Wissen angesehen: {p1}/{p2} Bereiche · {p3} Verbesserungen finanziert`,
   "abschlusszerti.hoechster-produkterloes-mit-verkauften": `Höchster Produkterlös: {p1} mit {p2} verkauften Stück für insgesamt {p3}.`,
   "abschlusszerti.erzwelt-rohstoffe-lieferketten-lernsimulation": "Erzwelt · Rohstoffe & Lieferketten · Lernsimulation",
-  "abschlusszerti.produkte-verkaeufe-und-deine": `<section class="karte zertifikat-karte" aria-labelledby="zertifikat-titel">
-      <h2 id="zertifikat-titel">{p1}</h2>
-      <p>Produkte, Verkäufe und deine Finanzbilanz als PDF für die Abgabe.</p>
-      <div class="zertifikat-summe"><b>{p2}</b><span>Gewinn / Verlust seit Spielstart</span></div>
-      <p class="ort">{p3} hergestellt · {p4} verkauft · {p5} im Lager</p>
-      <p class="ort">{p6}{p7}</p>
-      <form id="erzwelt-zertifikat-form">
-        <label for="zertifikat-name">Vorname</label>
-        <input id="zertifikat-name" name="vorname" autocomplete="given-name" maxlength="120" required value="{p8}" placeholder="Dein Vorname">
-        <button type="submit" class="cta gruen">{p9}</button>
-        <p id="zertifikat-status" role="status" aria-live="polite"></p>
-      </form>
-      {p10}
-    </section>`,
+  /* Zertifikat-Karte im Reiter Ziel: nur Sätze, Gerüst in abschluss-zertifikat.js */
+  "abschlusszerti.karte.text": "Produkte, Verkäufe und deine Finanzbilanz als PDF für die Abgabe.",
+  "abschlusszerti.karte.summe": "Gewinn / Verlust seit Spielstart",
+  "abschlusszerti.karte.zahlen": "{hergestellt} hergestellt · {verkauft} verkauft · {lager} im Lager",
+  "abschlusszerti.karte.vorname": "Vorname",
+  "abschlusszerti.karte.platzhalter": "Dein Vorname",
   "abschlusszerti.pdf-abschluss-erstellen-produkte": "<b>PDF-Abschluss erstellen</b><small>Produkte, Verkäufe und Schlussbilanz für die Abgabe</small>",
   "abschlusszerti.pdf-wird-erstellt": "PDF wird erstellt …",
   "abschlusszerti.erzwelt-pdf": "Erzwelt PDF:",
@@ -1221,7 +1213,8 @@ const TEXTE_DE = Object.freeze({
   "sekbklarheit.verkauf-bringt-weniger-ziel": `Verkauf bringt 30&nbsp;% weniger<br>Ziel: {p1}`,
   "sekbklarheit.erst-mittel-schaffen": "🔒 Erst Mittel schaffen",
   "sekbklarheit.schwierigkeit-gewaehlt": `{p1} Schwierigkeit <b>{p2}</b> gewählt · {p3}.`,
-  "sekbklarheit.spezialisierung-diese-rohstoffe-verarbeitet": `<div class="karte"><h3>Spezialisierung</h3><div class="ort">{p1}</div><div class="notiz">Diese Rohstoffe verarbeitet die Raffinerie <b>25 % schneller</b>. Alle anderen Rohstoffe verarbeitet sie normal.</div></div>`,
+  "sekbklarheit.spezial.titel": "Spezialisierung",
+  "sekbklarheit.spezial.text": "Diese Rohstoffe verarbeitet die Raffinerie <b>25 % schneller</b>. Alle anderen Rohstoffe verarbeitet sie normal.",
   "sekbklarheit.sichere-dafuer-eine-eigene": "Sichere dafür eine eigene Rohstoffquelle oder setze dort mehr Personal ein.",
   "sekbklarheit.da-pro-stueck": `{p1}: <b>{p2}</b> da · {p3} pro Stück`,
   "sekbklarheit.fehlt-fuer": `{p1} fehlt für {p2}`,
@@ -1726,8 +1719,9 @@ const TEXTE_DE = Object.freeze({
   "kern.ausbau.stand": "Stufe {stufe} · Reihe {reihe} · {was} ×{faktor}",
   "kern.ausbau.regel": "Jede Stufe +5 %, jede 10. Stufe verdoppelt.",
   "kern.ausbau.voll": "voll ausgebaut",
-  "kern.rohstoffquelle": `<div class="titelzeile{gebKlasse}">{geb}{p1}
-    <div><h2>{p2}</h2><div class="ort">{p3} · Rohstoffquelle</div></div></div>`,
+  /* Kopf der Fenster: nur Wörter, Gerüst in ortKopf() (erzwelt-core.html) */
+  "kern.kopf.rohstoffquelle": "{land} · Rohstoffquelle",
+  "kern.kopf.raffinerie": "{land} · Raffinerie",
   /* Karten Sicherheit und Herkunftsnachweis: nur Sätze, Gerüst im Code */
   "kern.sicherheit.titel": "Sicherheit",
   "kern.sicherheit.text": "Senkt das Unfallrisiko. Der Lohn ändert daran nichts.",
@@ -1749,8 +1743,6 @@ const TEXTE_DE = Object.freeze({
   "kern.mine.zufriedenheit": "Zufriedenheit",
   "kern.mine.angespannt": "angespannt",
   "kern.mine.gut": "gut",
-  "kern.raffinerie": `<div class="titelzeile{gebKlasse}">{geb}{p1}
-    <div><h2>{p2}</h2><div class="ort">{p3} · Raffinerie</div></div></div>`,
   /* Fenster Raffinerie und Rohstoffquelle (vor dem Kauf, danach): nur Sätze, Gerüst in blattRaff()/blattMine() */
   "kern.raff.verarbeitet-bis": "Verarbeitet bis zu",
   "kern.raff.rohstoff-voll": "Rohstoff pro Tag, voll besetzt",
@@ -1812,7 +1804,8 @@ const TEXTE_DE = Object.freeze({
   "kern.ziel.status": "Status",
   "kern.ziel.meldungen": "Meldungen",
   "kern.ziel.neue-runde": "Neue Runde starten",
-  "kern.wissen-kopf": `<h1>Wissen</h1><div class="unter">{pause} Die Zeit steht, solange du hier liest.</div>`,
+  "kern.wissen.titel": "Wissen",
+  "kern.wissen.zeit-steht": "Die Zeit steht, solange du hier liest.",
   /* Reiter Wissen, Kopfkarte: nur Sätze, das Gerüst steht in wissenFelder() (erzwelt-core.html) */
   "kern.wissen.finanziert": "{hat} von {gesamt} Verbesserungen finanziert",
   "kern.wissen.erklaerung": "Lesen ist gratis. Beantworte die Frage im Feld richtig, dann kannst du die Verbesserungen kaufen. Richtig beim ersten Versuch: billiger.",
@@ -2612,8 +2605,9 @@ const TEXTE_DE = Object.freeze({
   "kern.anstellen-knopf": `<button class="cta riesig {puls}" data-tun="anstellen" {aus}>
         {ikon}{text}</button>`,
   "kern.personen": " Personen",
-  "kern.ort-leute-lohn-pro": `<table><thead><tr><th scope="col">Ort</th><th scope="col" class="n">Leute</th><th scope="col" class="n">Lohn pro Monat</th></tr></thead><tbody>
-        {p1}</tbody></table>`,
+  "kern.team.spalte-ort": "Ort",
+  "kern.team.spalte-leute": "Leute",
+  "kern.team.spalte-lohn": "Lohn pro Monat",
   "kern.auf-mittel-freigeschaltet": " · auf Mittel freigeschaltet",
   "kern.noch-gesperrt": "Noch gesperrt",
   "kern.schriftgroesse": "Schriftgrösse",
