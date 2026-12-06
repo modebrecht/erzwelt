@@ -2920,6 +2920,7 @@
       if (d > .02){ m.position.x += dx / d * sch; m.position.z += dz / d * sch; m.rotation.y = Math.atan2(dx, dz); gehend = true; } }
     else gehend = !laufen(m, zx, zz, dt, .85);
     if (H.geht && !gehend){ welt.remove(m); if (H.blase) welt.remove(H.blase); haendler3 = null; return; }
+    H.amStand = !gehend && !H.geht && !!h?.da;
     if (!gehend && !H.geht && h?.da){ const p = pos(H.stand); m.rotation.y = Math.atan2(p.x - m.position.x, p.z - m.position.z) + (h.art === "fuss" ? 0 : Math.PI / 2); }
     // Höhe: Boden unter dem Händler (Boot: Wasser)
     const unter = feldBeiPunkt(m.position.x, m.position.z), y0 = (hoehe[START()] || .34) + .01;
@@ -3106,7 +3107,7 @@
     feldAn:(x, z) => feldBeiPunkt(x, z),
     // Test: Brücke (Drehung, Endfelder) und wo die Leute gerade stehen (x, y, z, Feld)
     messenAus:() => { mess.fertig = true; },   // Test: Grafikstufe nicht mehr messen (lange Messreihen im Software-Renderer)
-    bruecke:i => brueckeAchse(i, A().zustand3d()), haendlerPos:() => haendler3 ? {x:haendler3.m.position.x, z:haendler3.m.position.z, ziel:haendler3.ziel, start:haendler3.start, geht:haendler3.geht, feld:feldBeiPunkt(haendler3.m.position.x, haendler3.m.position.z), punkte:haendler3.m.userData.weg?.punkte} : null, leutePos:() => leute.map(m => [m.position.x, m.position.y, m.position.z, feldBeiPunkt(m.position.x, m.position.z), m.userData.rolle, m.userData.phase]),
+    bruecke:i => brueckeAchse(i, A().zustand3d()), haendlerAmStand:() => !!haendler3?.amStand, haendlerPos:() => haendler3 ? {x:haendler3.m.position.x, z:haendler3.m.position.z, ziel:haendler3.ziel, start:haendler3.start, geht:haendler3.geht, feld:feldBeiPunkt(haendler3.m.position.x, haendler3.m.position.z), punkte:haendler3.m.userData.weg?.punkte} : null, leutePos:() => leute.map(m => [m.position.x, m.position.y, m.position.z, feldBeiPunkt(m.position.x, m.position.z), m.userData.rolle, m.userData.phase]),
     feldPos:i => { const p = pos(i); return [p.x, p.z, hoehe[i]]; },
     weg:(von, nach) => { const p = pos(von), q = pos(nach), w = feldWeg(p.x, p.z, q.x, q.z); return w && w.map(([x, z]) => feldBeiPunkt(x, z)); },
     // Steht schon jemand am Baum? null = keine Figuren (2D, ruhig, Tab weg) → die Spiellogik nimmt die Wegzeit

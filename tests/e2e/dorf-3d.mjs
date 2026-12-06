@@ -129,6 +129,15 @@ await bronze.evaluate(() => { S.siedlung.epoche = 4; });
 await bronze.waitForFunction(() => __erzweltDorf3d.info().leuteEp === 4, null, {timeout:8000});
 await bronze.evaluate(() => { S.siedlung.epoche = 2; });
 await bronze.waitForFunction(() => __erzweltDorf3d.info().leuteEp === 2, null, {timeout:8000});
+// Händler in 3D: läuft vom Rand zum Stand; die Meldung kommt erst, wenn er dort steht (Matty, 6.12.2026)
+const hd = await bronze.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.leute = Math.max(z.leute, 20);
+  const i = [...A.erreicht()].filter(k => z.typ[k] === 'l' && !z.geb[k]).sort((a, b) => A.abstand(a, A.START) - A.abstand(b, A.START))[0];
+  z.geb[i] = 'handel'; A.tun('abwaehlen');
+  for (let k = 0; k < 400 && !z.haendler?.da; k++){ z.nahrung = 99; z.wasser = 99; A.schritt(1); }
+  return {da:!!z.haendler?.da, amStand:__erzweltDorf3d.haendlerAmStand(), letzte:A.meldeLog().split(' | ').pop()}; });
+assert.ok(hd.da && !hd.amStand && !/angekommen/i.test(hd.letzte), 'unterwegs noch keine Meldung: ' + JSON.stringify(hd));
+await bronze.waitForFunction(() => __erzweltDorf3d.haendlerAmStand() || __erzweltSiedlung.meldeLog().includes('angekommen'), null, {timeout:40000});
+await bronze.waitForFunction(() => /angekommen/i.test(__erzweltSiedlung.meldeLog().split(' | ').pop()), null, {timeout:3000});
 // Gekauftes Werkzeug: die Leute tragen das neue Beil (siedlung.axt)
 await bronze.evaluate(() => { S.siedlung.axt = 3; });
 await bronze.waitForFunction(() => __erzweltDorf3d.info().leuteAxt === 3, null, {timeout:8000});

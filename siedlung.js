@@ -2076,7 +2076,7 @@
       h.weg -= dt;
       if (h.weg <= 0){
         h.weg = 0; Object.assign(h, haendlerAngebot(), {da:true}); haendlerNeuBis = performance.now() + 6000;
-        if (!h.erst){ h.erst = true; melden(t(z.epoche >= 4 ? "haendler.erst-4" : "haendler.erst"), "gut"); } else stillMelden(t("haendler.da", {titel:t("haendler.art." + haendlerArt())}), "");
+        haendlerAnkunft = {erst:!h.erst, seit:performance.now()}; h.erst = true;   // gemeldet in haendlerBewegen, sobald er am Stand steht
         window.__erzweltErfolgFeier?.verkaufTon?.();
         gezeichnet = ""; panelStand = ""; aufgabeStand = "";
       }
@@ -2162,9 +2162,19 @@
         ${[0, 1, 2].map(k => `<use href="#sd-hd-wolke" class="sd-hd-wolke${k < h.geduld ? "" : " aus"}" x="${-23 + k * 16}" y="-26" width="14" height="10"/>`).join("")}</g>` : "";
     return `<g class="sd-haendler-marke${h.da ? " da" : ""}" style="${haendlerOrt()}" pointer-events="none"><use href="#sd-hd-${art}" x="-15" y="-15" width="30" height="30"/>${blase}</g>`;
   }
+  // Meldung «angekommen» erst, wenn er am Stand steht: In 3D läuft er noch ein paar Felder (Matty, 6.12.2026).
+  // Spätestens nach 20 s melden (falls 3D ihn nicht hinbringt).
+  let haendlerAnkunft = null;
   function haendlerBewegen(){
-    const h = Z()?.haendler, m = h && h.weg > 0 && ebene.querySelector(".sd-haendler-marke");
+    const z = Z(), h = z?.haendler, m = h && h.weg > 0 && ebene.querySelector(".sd-haendler-marke");
     if (m) m.setAttribute("style", haendlerOrt());
+    if (!haendlerAnkunft) return;
+    if (!h?.da){ haendlerAnkunft = null; return; }
+    const mit3d = document.getElementById("siedlung")?.classList.contains("mit-3d"), d3 = window.__erzweltDorf3d;
+    if (mit3d && d3?.haendlerAmStand && !d3.haendlerAmStand() && performance.now() - haendlerAnkunft.seit < 20000) return;
+    if (haendlerAnkunft.erst) melden(t(z.epoche >= 4 ? "haendler.erst-4" : "haendler.erst"), "gut");
+    else stillMelden(t("haendler.da", {titel:t("haendler.art." + haendlerArt())}), "");
+    haendlerAnkunft = null;
   }
   // Kontor (Industrialisierung): verkauft Garn, kauft Kohle (mit Bahnhof und Dampfmaschine), Nahrung und Holz; Baumwolle bringt der Händler
   let kontorUhr = 0;
