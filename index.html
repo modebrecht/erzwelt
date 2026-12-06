@@ -22996,7 +22996,7 @@ function alteSpielstaendeUebernehmen(){
       ton("bauen");
       // Noch kein Ufer erreicht: das nächste Wasserfeld auf dem kürzesten Weg gleich auswählen (Knopf «Brücke bauen»)
       const err2 = erreicht(), weiter = nachbarn(auswahl).filter(j => brueckebar(j, err2)).sort((a, b) => brueckeRest(a, err2) - brueckeRest(b, err2))[0];
-      const amUfer = nachbarn(auswahl).some(j => typ(j) !== "b" && !erreichtVorher.has(j));   // Land, das vorher nicht erreicht war
+      const amUfer = nachbarn(auswahl).some(j => neuesLand(j, erreichtVorher));   // Land drüben (nicht Wald am eigenen Ufer)
       if (!amUfer && weiter !== undefined){
         melden(t("bruecke-weiter"), "gut"); auswahl = weiter;
       } else { melden(t("bruecke-gebaut"), "gut"); auswahl = -1; }

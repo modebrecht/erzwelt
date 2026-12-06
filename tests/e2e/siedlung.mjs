@@ -324,6 +324,16 @@ const schraeg = await page.evaluate(f => { const A = __erzweltSiedlung, z = S.si
   Object.assign(z, JSON.parse(snap)); A.tun('abwaehlen');
   return {drueben, bruecken}; }, BIRKENHOF);
 assert.ok(schraeg.drueben, 'Brücke ab Feld 127 erreicht das andere Ufer');
+// Zweite Lage (Birkenhof, Eisenzeit): Bach drei Felder breit ab Feld 115, Wald am eigenen Ufer daneben. Früher hiess es nach der ersten Brücke «Jetzt kommst du über den Bach»
+const EISENZEIT = {"v": 1, "aktiv": true, "fertig": false, "epoche": 3, "seed": 849674413, "typ": "fffffffffffffffffdfffffwwwggwbbwwwwgdwwwwbwwwwwwddfffbfffwffgwdwfbfflleegwwwdwbwllwwwddwwdbwlwwwhwdwhbbdgdwwddwwdbbblwdwdbbwwhbblwddbbddwwbblwwwddwdwwblllwdwdhgdbllllwwwwwddblllldwdwwdwbllldwd", "geb": {"70": "mine", "140": "speicher", "151": "brunnen", "152": "jaeger", "153": "huette", "162": "huette", "163": "feuer", "164": "lager", "165": "ofen", "174": "handel", "175": "holzfaeller", "176": "feld", "177": "feld", "186": "huette", "187": "brunnen", "188": "brunnen"}, "arbeit": {}, "liste": [], "holz": 79.59642000000089, "wasser": 48.94154479999976, "nahrung": 18.394404687840318, "leute": 33, "jahr": 1793.2525000000007, "wachsen": 0, "axt": 3, "zeit": 2016.2525000000016, "gefaellt": 111, "maxLeute": 33, "erz": 25.38327999999995, "eisenerz": 0, "kupfer": 180.315600000001, "zinn": 4, "bronze": 50, "bronzeGesamt": 100, "handel": 0, "upg": {"bogen": true, "wagen": true, "boot": true}, "barren": 0, "barrenGesamt": 1, "eingeladen": 0, "name": "Birkenhof", "erkundet": [], "kunde": null, "nuss": {}, "haendler": {"uhr": 0, "weg": 0, "da": false, "erst": true}, "nachbar": 159, "reuse": {"162": 8, "186": 8}, "namen": ["Arnold", "Kreszentia", "Gundula", "Kunibert", "Alois", "Kunigunde", "Ludmilla", "Bertold", "Walther", "Fridolin", "Isidor", "Siegfried", "Elfriede", "Hedwig", "Annelore", "Eusebius", "Hildebrand", "Rochus", "Elsbeth", "Kunhild", "Hermine", "Gisela", "Kasimir", "Volkmar", "Ottilie", "Waltraud", "Margarete", "Gertrud", "Agathe", "Rosalinde"], "winterOk": true, "infoGesehen": ["jaeger", "handel"], "neu": ["stall", "raeucher", "steg"], "neuZeit": 539.0069000000008, "fragen": {"1": [true, true, true], "2": [true, true, true]}, "kohle": 0, "eisen": 0, "eisenGesamt": 0, "bohnerz": [169, 74, 145]};
+const drei = await page.evaluate(f => { const A = __erzweltSiedlung, z = S.siedlung, snap = JSON.stringify(z);
+  Object.assign(z, JSON.parse(JSON.stringify(f))); z.holz = 900;
+  A.tun('abwaehlen'); A.feldTippen(115); let n = 0;
+  for (; n < 5 && document.querySelector('#siedlung [data-sd-tun="bruecke"]'); n++){ A.tun('bruecke'); if (A.zustand3d().auswahl < 0){ n++; break; } }
+  const log = A.meldeLog(); Object.assign(z, JSON.parse(snap)); A.tun('abwaehlen');
+  return {n, log}; }, EISENZEIT);
+assert.equal(drei.n, 3, 'drei Brücken nacheinander bis ans andere Ufer');
+assert.match(drei.log, /fehlt noch ein Stück.*fehlt noch ein Stück.*Jetzt kommst du über den Bach/);
 // Verbesserungen: Jäger → Pfeil und Bogen (+50 %, Vorschau vorher → nachher), dann Jagdhund stellt Wild von allein
 await page.evaluate(() => { const z = S.siedlung; z.holz = 300; z.nahrung = 100;
   __erzweltSiedlung.feldTippen(+Object.keys(z.geb).find(i => z.geb[i] === 'jaeger')); });
