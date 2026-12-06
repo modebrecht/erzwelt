@@ -10,6 +10,7 @@
    - Auf Markt, Team und Ziel ist «Wissen freigeschaltet» eine schmale
      Zeile mit «Ansehen» (aufgabe-klappen.js: questGehoertZuSeite).
    - Meldungen werden einzeln am Kartenrand gezeigt.
+   - Handy: «Aufgabe 3/13» und Titel stehen in einer Zeile.
    ============================================================ */
 (function(){
   const VERSION = 1;
@@ -34,6 +35,10 @@
       #quest.kompakt .kopf{white-space:normal;letter-spacing:0}
       #quest.kompakt .kopf #q-art{overflow:visible;text-overflow:clip;line-height:1.2}
       #quest b#q-titel{margin:3px 0 1px}
+      /* «Aufgabe 3/13» und Titel in einer Zeile: spart eine Zeile Höhe (Matty, 6.12.2026) */
+      #quest .kopf{float:left;margin:0 8px 0 0}
+      #quest b#q-titel{min-height:18px;line-height:18px}
+      #quest #q-text{clear:left}
       #quest.kompakt #q-titel{font-size:var(--f0);white-space:normal}
 
       /* Tutorial auf der Karte */

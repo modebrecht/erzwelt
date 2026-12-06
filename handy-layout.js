@@ -104,10 +104,13 @@
       #spiel #quest:not(#_),#spiel #quest.breit:not(#_){left:10px;right:10px;width:auto}
       #lieferweg-knopf{top:calc(var(--hudh) - 1px + var(--aufgabeh,0px))!important}
       /* «Ziel zeigen» rechts neben dem Fortschritt statt in einer eigenen Zeile */
-      #spiel #quest:not(.mini):not(.kompakt):has(> .phase-zeile:not([hidden]) + .objective-guide-action){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center}
+      #spiel #quest:not(.mini):not(.kompakt):has(> .phase-zeile:not([hidden]) + .objective-guide-action){display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;align-items:center}
       #spiel #quest:not(.mini):not(.kompakt) > *{grid-column:1 / -1}
-      #spiel #quest:not(.mini):not(.kompakt) > .phase-zeile{grid-column:1;margin-top:8px}
-      #spiel #quest:not(.mini):not(.kompakt) > .objective-guide-action{grid-column:2;width:auto;margin-top:8px!important;padding-left:14px;padding-right:14px}
+      /* «Aufgabe 3/13» und Titel in einer Zeile (Matty, 6.12.2026: vertikal sparen) */
+      #spiel #quest:not(.mini):not(.kompakt) > .kopf{grid-column:1}
+      #spiel #quest:not(.mini):not(.kompakt) > .kopf + #q-titel{grid-column:2 / -1;margin:0}
+      #spiel #quest:not(.mini):not(.kompakt) > .phase-zeile{grid-column:1 / 3;margin-top:8px}
+      #spiel #quest:not(.mini):not(.kompakt) > .objective-guide-action{grid-column:3;width:auto;margin-top:8px!important;padding-left:14px;padding-right:14px}
     }
 
     /* 4. Aufgabenkasten kürzer */
