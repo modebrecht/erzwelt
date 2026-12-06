@@ -886,7 +886,6 @@ const TEXTE_DE = Object.freeze({
   "didacticshould.beispielweg-auf-der-karte": `<b>Beispielweg auf der Karte</b><br>{p1} → {p2} → {p3}<br><span style="font-weight:600;color:#6b5f50">Transportkosten und Lieferzeiten werden im Spiel nicht berechnet.</span>`,
 
   /* ---------- didactic-transport.js ---------- */
-  "didactictransp.beispiel-lieferweg-rohstoffquelle-raffinerie": "<b>Beispiel-Lieferweg</b><br>Rohstoffquelle → Raffinerie → Fabrik",
 
   /* ---------- performance-pass.js ---------- */
   "performancepas.memoized-map-ui-migrations": "Memoized map UI/migrations; rAF-batched pan/zoom; synchronous saves coalesced; fast-tick panels capped near 2 Hz; quiet-mode continuous effects reduced.",

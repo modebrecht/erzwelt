@@ -5,11 +5,8 @@ const RESSOURCEN_ANIMATIONSFAKTOR = 2.5;
 const transportBewegungReduziert = matchMedia("(prefers-reduced-motion: reduce)");
 let transportRouteCache = "";
 
-const transportMobileStyle = document.createElement("style");
-// Die Legende unten rechts lag am PC über dem Zoom-Knopf «−». Der Knopf «Lieferweg» oben links
-// (premium-spielgefuehl.js) zeigt dasselbe, darum bleibt die Legende überall aus (4.12.2026).
-transportMobileStyle.textContent = `#didaktik-transport-legende{display:none!important}`;
-document.head.append(transportMobileStyle);
+// Die Legende «Beispiel-Lieferweg» war seit 4.12.2026 immer ausgeblendet (lag über dem Zoom-Knopf);
+// am 6.12.2026 samt Code gelöscht. Die Lieferlinien auf der Karte erklären den Weg.
 
 function svgEl(tag, attrs){
   const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
@@ -112,17 +109,6 @@ function beispielLinieZeichnen(el, von, nach, farbe, punktfarbe, dauer, reduzier
   if (!reduziert) liefersymbolZeichnen(el, pfad, dauer, punktfarbe);
 }
 
-function ensureTransportLegend(sichtbar){
-  let legend = document.getElementById("didaktik-transport-legende");
-  if (!legend){
-    legend = document.createElement("div");
-    legend.id = "didaktik-transport-legende";
-    legend.style.cssText = "position:absolute;right:10px;bottom:calc(var(--dockh) + 10px);z-index:12;background:#0b3648e8;color:white;border:1px solid #ffffff30;border-radius:13px;padding:7px 9px;font-size:var(--f0);font-weight:800;line-height:1.25;pointer-events:none";
-    legend.innerHTML = textVon("didactictransp.beispiel-lieferweg-rohstoffquelle-raffinerie");
-    document.getElementById("sicht")?.append(legend);
-  }
-  legend.hidden = !sichtbar;
-}
 
 /* Eigene, dünne SVG-Ebene für Lieferlinien und -punkte über der Weltkarte.
    Vorher lagen die ~60 animierten Punkte in der Weltkarte selbst: jeder Schritt machte die
@@ -156,7 +142,6 @@ function lieferwegTransportZeichnen(){
   if (!svg) return;
   const route = beispielKette();
   const sichtbar = !!route && aktiveSeite === "karte" && !offenesBlatt && !tutorialLaeuft();
-  ensureTransportLegend(sichtbar);
   const vorhanden = svg.querySelector("#didaktik-transport");
   if (!sichtbar){
     vorhanden?.remove(); lieferMarkenAufraeumen();
