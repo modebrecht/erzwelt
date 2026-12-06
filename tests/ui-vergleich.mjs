@@ -41,6 +41,13 @@ const FAELLE = [
   ['reiter-markt', 'firma-tipp', () => { seiteWechseln('markt'); }, '#seite'],
   ['reiter-ziel', 'firma-tipp', () => { seiteWechseln('ziel'); }, '#seite'],
   ['reiter-wissen', 'firma-tipp', () => { seiteWechseln('wissen'); }, '#seite'],
+  // Fenster der Orte (gekauft und noch nicht gekauft), ganz aufgezogen
+  ['blatt-mine', 'firma-tipp', () => { blattFuellen('mine', 'katanga'); }, '#blatt'],
+  ['blatt-mine-neu', 'firma-tipp', () => { blattFuellen('mine', 'obuasi'); }, '#blatt'],
+  ['blatt-raff', 'firma-tipp', () => { blattFuellen('raff', 'r_pori'); }, '#blatt'],
+  ['blatt-raff-neu', 'firma-tipp', () => { blattFuellen('raff', 'r_china'); }, '#blatt'],
+  ['blatt-fab', 'firma-tipp', () => { blattFuellen('fab', 'deutschland'); }, '#blatt'],
+  ['blatt-fab-neu', 'firma-tipp', () => { blattFuellen('fab', 'mexiko'); }, '#blatt'],
 ];
 const GROESSEN = [['h360', 360, 780, true], ['h412', 412, 915, true], ['pc', 1280, 720, false]];
 
@@ -60,6 +67,9 @@ for (const [gname, w, h, handy] of GROESSEN){
     await page.evaluate(schritt);
     await page.waitForTimeout(500);
     const ziel = sel || (name === 'start' ? '.expedition-karte:not([hidden])' : '#quest');
+    if (sel === '#blatt') await page.evaluate(() => { const b = document.getElementById('blatt');
+      Object.assign(b.style, {maxHeight:'none', height:'auto', overflow:'visible', transition:'none', transform:'none', top:'0', bottom:'auto', position:'absolute'});
+      document.querySelectorAll('#blatt *').forEach(e => { const o = getComputedStyle(e).overflowY; if (o === 'auto' || o === 'scroll'){ e.style.overflow = 'visible'; e.style.maxHeight = 'none'; } }); });
     if (sel === '#seite') await page.evaluate(() => { const s = document.getElementById('seite'); Object.assign(s.style, {height:'auto', maxHeight:'none', overflow:'visible', bottom:'auto'});
       document.querySelectorAll('#seite *').forEach(e => { if (getComputedStyle(e).overflowY === 'auto') e.style.overflow = 'visible'; }); });
     await page.locator(ziel).screenshot({ path:`${ordner}/${gname}-${name}.png`, animations:'disabled' });

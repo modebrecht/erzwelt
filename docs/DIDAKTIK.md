@@ -311,3 +311,6 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 
 ### 2026-12-06 – Code: Reiter-Vorlagen
 - Team, Markt, Ziel, Wissen-Kopf: Sätze in texte.de.js, HTML im Code. Wer Texte kürzt, kann das Layout nicht mehr brechen. Aussehen unverändert (Vergleichsbilder).
+
+### 2026-12-06 – Code: Fenster der Orte
+- Rohstoffquelle, Raffinerie, Fabrikstandort: Sätze in texte.de.js (kern.mine.*, kern.raff.*, kern.ort.*, kern.fab.*), HTML im Code. Aussehen unverändert.

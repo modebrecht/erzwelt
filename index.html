@@ -2439,110 +2439,57 @@ const TEXTE_DE = Object.freeze({
   </div>`,
   "kern.rohstoffquelle": `<div class="titelzeile{gebKlasse}">{geb}{p1}
     <div><h2>{p2}</h2><div class="ort">{p3} · Rohstoffquelle</div></div></div>`,
-  "kern.ergiebigkeit-rohstoff-plaetze-ueblicher": `<div class="werte">
-        <div class="wert"><span class="wi">{p1}</span><span class="wt"><small>Förderung pro Person</small><b>≈ {p2} pro Tag</b></span></div>
-        <div class="wert"><span class="wi">{p3}</span><span class="wt"><small>Arbeitsplätze</small><b>{p4}</b></span></div>
-        <div class="wert"><span class="wi">{p5}</span><span class="wt"><small>Üblicher Lohn</small><b>{p6}</b><small class="einheit">pro Person und Monat</small></span></div>
-        <div class="wert"><span class="wi">{p7}</span><span class="wt"><small>Wofür</small><b style="font-size:var(--f0)">{p8}</b></span></div>
-      </div>
-      <div class="notiz">{p9}</div>
-      <p class="bewilligung">{p15}</p>
-      <button class="cta {p10}" data-tun="mine-auf" data-id="{p11}" {p12}>
-        {p13}{p14}</button>`,
   "kern.sicherheit-sicherheitsmassnahmen-senken-das": `<div class="karte sicherheitskarte {p1}">
       <h3>Sicherheit</h3>
       <div class="ort">Senkt das Unfallrisiko. Der Lohn ändert daran nichts.</div>
       <div class="zeile"><span>Status</span><b style="color:{p2}">{p3}</b></div>
       {p4}
     </div>`,
-  "kern.foerderung-tag-lohnkosten-belegschaft": `<div class="werte">
-      <div class="wert"><span class="wi">{p1}</span><span class="wt"><small>Förderung</small><b>{p2} pro Tag</b></span></div>
-      <div class="wert"><span class="wi">{p3}</span><span class="wt"><small>Lohnkosten</small><b>{p4}</b><small class="einheit">pro Monat</small></span></div>
-    </div>
-
-    <div class="karte">
-      <h3>Belegschaft</h3>
-      <div class="ort">{p5} von {p6} Plätzen · {p7} Personen frei im Team</div>
-      <div style="display:flex;justify-content:center">{p8}</div>
-      {crew}
-    </div>
-
-    {p20}
-
-    <div class="karte">
-      <h3>Lohnstufe</h3>
-      <div class="ort">Der Lohn beeinflusst die Zufriedenheit</div>
-      <div class="segment">{p21}</div>
-      <div class="zeile"><span>{p22}</span><b>{p23} pro Person und Monat</b></div>
-      <div class="zeile"><span>Zielwert Zufriedenheit</span><b>{p24} %</b></div>
-    </div>
-
-    {p25}
-
-    {nachweis}<div class="karte zufriedenheitskarte">
-      <h3>Zufriedenheit</h3>
-      <div style="display:flex;align-items:center;gap:14px">
-        <div style="width:64px;flex:none">{p26}</div>
-        <div style="flex:1;min-width:0">
-          <div class="leiste"><i style="width:{p27}%;background:{p28}"></i></div>
-          <div class="zeile" style="padding-top:4px"><span>{p29}</span><b>{p30} %</b></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="notiz">{p31}</div>
-    {p32}`,
+  /* Fenster Rohstoffquelle: nur Sätze, das Gerüst steht in blattMine() (erzwelt-core.html) */
+  "kern.mine.foerderung": "Förderung",
+  "kern.mine.pro-tag": "{n} pro Tag",
+  "kern.mine.lohnkosten": "Lohnkosten",
+  "kern.mine.pro-monat": "pro Monat",
+  "kern.mine.belegschaft": "Belegschaft",
+  "kern.mine.plaetze": "{a} von {p} Plätzen · {frei} Personen frei im Team",
+  "kern.mine.lohnstufe": "Lohnstufe",
+  "kern.mine.lohn-zufrieden": "Der Lohn beeinflusst die Zufriedenheit",
+  "kern.mine.pro-person": "{betrag} pro Person und Monat",
+  "kern.mine.zielwert": "Zielwert Zufriedenheit",
+  "kern.mine.prozent": "{n} %",
+  "kern.mine.zufriedenheit": "Zufriedenheit",
+  "kern.mine.angespannt": "angespannt",
+  "kern.mine.gut": "gut",
   "kern.raffinerie": `<div class="titelzeile{gebKlasse}">{geb}{p1}
     <div><h2>{p2}</h2><div class="ort">{p3} · Raffinerie</div></div></div>`,
-  "kern.kapazitaet-tag-plaetze-lohn": `<div class="werte">
-        <div class="wert"><span class="wi">{p1}</span><span class="wt"><small>Verarbeitet bis zu</small><b>{p2}</b><small class="einheit">Rohstoff pro Tag, voll besetzt</small></span></div>
-        <div class="wert"><span class="wi">{p3}</span><span class="wt"><small>Arbeitsplätze</small><b>{p4}</b></span></div>
-        <div class="wert"><span class="wi">{p5}</span><span class="wt"><small>Lohn</small><b>{p6}</b><small class="einheit">pro Person und Monat</small></span></div>
-        <div class="wert"><span class="wi">{p7}</span><span class="wt"><small>Betriebskosten</small><b>{p8}</b><small class="einheit">pro Monat</small></span></div>
-      </div>
-      {p9}
-      <div class="notiz">{p10}</div>
-      <button class="cta {p11}" data-tun="raff-bau" data-id="{p12}" {p13}>
-        {p14}{p15}</button>`,
-  "kern.durchsatz-tag-rohstoff-im": `
-    <div class="werte">
-      <div class="wert"><span class="wi">{p1}</span><span class="wt"><small>Verarbeitet</small><b>{p2}</b><small class="einheit">Rohstoff pro Tag</small></span></div>
-      <div class="wert"><span class="wi">{p3}</span><span class="wt"><small>Rohstoff im Lager</small><b>{p4}</b></span></div>
-    </div>
-    <div class="karte">
-      <h3>Belegschaft</h3>
-      <div class="ort">{p6} Personen frei im Team</div>
-      {crew}
-    </div>
-    {p5}
-    {p18}
-    <div class="notiz">Aus 1 Einheit Rohstoff wird je nach Material unterschiedlich viel nutzbares Material. Der Rest ist Abraum: Gestein und Abfall.</div>
-    <div class="notiz blau">{p19}</div>`,
-  "kern.fabrikstandort-lohn-monat": `<div class="titelzeile{gebKlasse}">{geb}{p1}
-    <div><h2>{p2}</h2><div class="ort">{p3}Fabrikstandort · Lohn {p4} pro Person und Monat</div></div></div>
-    {p5}`,
-  "kern.im-bau-noch-tage": `<div class="karte"><h3>{p1}</h3>
-      {p3}
-      <div class="bau-zeile"><span class="bau-hammer" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="14.2" y="11" width="3.6" height="19" rx="1.6" fill="#a8743f"/><rect x="6" y="4" width="20" height="9" rx="2.5" fill="#6d7884"/><rect x="6" y="4" width="6" height="9" rx="2" fill="#56606b"/></svg></span><b>Im Bau, noch {p2}</b></div>
-      <div class="leiste bau-leiste"><i style="width:{p4}%;background:var(--gold)"></i></div></div>`,
-  "kern.verkauf-nachfrage-tag-vereinfachtes": `<div class="karte"><h3>{p1}</h3>
-      <div class="ort">Verkauf {p2} · Nachfrage {p3}/Tag</div>
-      {p4}
-      <div class="ort" style="margin-top:7px">Rezept: Material pro Stück</div>
-      <div class="stueck">{p5}</div>
-      {crew}
-      <div class="zeile"><span>Produktion heute</span><b class="{zuwenig}">{p16} Stück</b></div>
-      <div class="zeile"><span>Gekauft pro Tag</span><b>etwa {gekauft} Stück</b></div>
-      <div class="zeile"><span>Lager</span><b>{p17} Stück</b></div>
-      {p18}</div>`,
-  "kern.verkaufspreis-bauzeit-tage-plaetze": `<div class="karte"><div class="pw-kopf">{bild}<div><h3>{p1}</h3>
-      <div class="ort">Verkaufspreis {p2} · Bauzeit {p3} Tage · {p4} Plätze</div></div></div>
-      <div class="ort" style="margin-top:7px">Rezept: Material pro Stück</div>
-      <div class="stueck">{p5}</div>
-      <div class="notiz">{p6}</div>
-      {expedition}
-      <button class="cta gruen" data-tun="fab-bau" data-p="{p7}" data-l="{p8}" {p9}>
-        {p10}{p11}</button></div>`,
+  /* Fenster Raffinerie und Rohstoffquelle (vor dem Kauf, danach): nur Sätze, Gerüst in blattRaff()/blattMine() */
+  "kern.raff.verarbeitet-bis": "Verarbeitet bis zu",
+  "kern.raff.rohstoff-voll": "Rohstoff pro Tag, voll besetzt",
+  "kern.raff.verarbeitet": "Verarbeitet",
+  "kern.raff.rohstoff-pro-tag": "Rohstoff pro Tag",
+  "kern.raff.rohstoff-lager": "Rohstoff im Lager",
+  "kern.raff.abraum": "Aus 1 Einheit Rohstoff wird je nach Material unterschiedlich viel nutzbares Material. Der Rest ist Abraum: Gestein und Abfall.",
+  "kern.ort.arbeitsplaetze": "Arbeitsplätze",
+  "kern.ort.lohn": "Lohn",
+  "kern.ort.ueblicher-lohn": "Üblicher Lohn",
+  "kern.ort.pro-person-monat": "pro Person und Monat",
+  "kern.ort.betriebskosten": "Betriebskosten",
+  "kern.ort.pro-monat": "pro Monat",
+  "kern.ort.frei-im-team": "{n} Personen frei im Team",
+  "kern.mine.pro-person-tag": "Förderung pro Person",
+  "kern.mine.ungefaehr-pro-tag": "≈ {n} pro Tag",
+  "kern.mine.wofuer": "Wofür",
+  /* Fenster Fabrikstandort: nur Sätze, Gerüst in blattFab() (erzwelt-core.html) */
+  "kern.fab.katalog-info": "Verkaufspreis {preis} · Bauzeit {tage} Tage · {plaetze} Plätze",
+  "kern.fab.rezept": "Rezept: Material pro Stück",
+  "kern.fab.linie-info": "Verkauf {preis} · Nachfrage {n}/Tag",
+  "kern.fab.produktion-heute": "Produktion heute",
+  "kern.fab.stueck": "{n} Stück",
+  "kern.fab.gekauft": "Gekauft pro Tag",
+  "kern.fab.etwa-stueck": "etwa {n} Stück",
+  "kern.fab.lager": "Lager",
+  "kern.fab.standort": "{land}Fabrikstandort · Lohn {lohn} pro Person und Monat",
+  "kern.fab.im-bau": "Im Bau, noch {rest}",
   "kern.rohstoffquelle-2": "Rohstoffquelle ",
   "kern.raffinerie-2": "Raffinerie ",
   "kern.fabrik": "Fabrik ",
@@ -7896,7 +7843,16 @@ function blattMine(id, teile = {}){
       + (zu ? teile.sperre || `<div class="notiz">${START_MATERIALIEN.includes(def.mat)
             ? textVon("kern.tutorial-mine-schon-da", {p1:(mat.name)})
             : textVon("kern.tutorial-minen-zuerst")}</div>` : "")
-      + textVon("kern.ergiebigkeit-rohstoff-plaetze-ueblicher", {p1:(IK.berg), p2:(def.ergiebigkeit >= 10 ? String(Math.round(def.ergiebigkeit)) : (Math.round(def.ergiebigkeit * 10) / 10).toLocaleString("de-CH")), p3:(IK.person), p4:(def.plaetze), p5:(IK.muenze), p6:(chf(land.lohn)), p7:(IK.gluehbirne), p8:(mat.wofuer), p9:(def.info), p10:(geht?"puls":""), p11:(id), p12:(geht?"":"disabled"), p13:(geht?IK.hacke:""), p14:(zu ? SPERRTEXT : geht ? textVon("kern.rohstoffquelle-eroeffnen") + chf(def.erschliessung) : textVon("didacticshould.zu-wenig-geld") + chf(def.erschliessung)), p15:textVon("kern.bewilligung")});
+      + `<div class="werte">
+        ${wertKachel(IK.berg, textVon("kern.mine.pro-person-tag"), textVon("kern.mine.ungefaehr-pro-tag", {n:def.ergiebigkeit >= 10 ? String(Math.round(def.ergiebigkeit)) : (Math.round(def.ergiebigkeit * 10) / 10).toLocaleString("de-CH")}))}
+        ${wertKachel(IK.person, textVon("kern.ort.arbeitsplaetze"), def.plaetze)}
+        ${wertKachel(IK.muenze, textVon("kern.ort.ueblicher-lohn"), chf(land.lohn), textVon("kern.ort.pro-person-monat"))}
+        <div class="wert"><span class="wi">${IK.gluehbirne}</span><span class="wt"><small>${textVon("kern.mine.wofuer")}</small><b style="font-size:var(--f0)">${mat.wofuer}</b></span></div>
+      </div>
+      <div class="notiz">${def.info}</div>
+      <p class="bewilligung">${textVon("kern.bewilligung")}</p>
+      <button class="cta ${geht?"puls":""}" data-tun="mine-auf" data-id="${id}" ${geht?"":"disabled"}>
+        ${geht?IK.hacke:""}${zu ? SPERRTEXT : geht ? textVon("kern.rohstoffquelle-eroeffnen") + chf(def.erschliessung) : textVon("didacticshould.zu-wenig-geld") + chf(def.erschliessung)}</button>`;
   }
 
   const st = LOHNSTUFE[m.stufe], zuf = Math.round(m.zufriedenheit);
@@ -7913,9 +7869,54 @@ function blattMine(id, teile = {}){
 
   return kopf + band + szeneMine(def, m)
     + (still ? textVon("kern.die-rohstoffquelle-steht-still", {p1:(m.stillBis-S.tag<900?textVon("kern.noch-tage", {n:m.stillBis-S.tag}):"")}) : "")
-    + textVon("kern.foerderung-tag-lohnkosten-belegschaft", {nachweis:(teile.nachweis || ""), p1:(IK.berg), p2:(Math.round(ertrag)), p3:(IK.muenze), p4:(chf(m.arbeiter*land.lohn*st.faktor)), p5:(m.arbeiter), p6:(def.plaetze), p7:(freieArbeiter()), p8:(m.arbeiter?`<div style="width:min(190px,60%)">${leuteBild}</div>`:""), crew:(besetzung("crew", {id}, m.arbeiter, def.plaetze)), p9:(id), p10:(m.arbeiter<=0?"disabled":""), p11:(id), p12:(m.arbeiter<=0?"disabled":""), p13:(m.arbeiter), p14:(def.plaetze), p15:(id), p16:((freieArbeiter()<=0||m.arbeiter>=def.plaetze)?"disabled":""), p17:(id), p18:((freieArbeiter()<=0||m.arbeiter>=def.plaetze)?"disabled":""), p19:((m.arbeiter/def.plaetze*100).toFixed(0)), p20:(tutorialLaeuft() ? "" : ausbauKarte("mine", id, m.ausbau, def.erschliessung, textVon("sekbklarheit.foerderung"))), p21:(LOHNSTUFE.map((s,i)=>
+    + (() => {
+      // Gerüst hier, Sätze in texte.de.js (kern.mine.*)
+      const T = (k, w) => textVon("kern.mine." + k, w);
+      const lohnKnoepfe = LOHNSTUFE.map((s,i)=>
         `<button data-tun="lohn" data-id="${id}" data-stufe="${i}" aria-pressed="${i===m.stufe}">
-           ${ikonLohn(i, i===m.stufe)}${s.label}</button>`).join("")), p22:(st.name), p23:(chf(land.lohn*st.faktor)), p24:(Math.round(st.ziel - (land.risiko-1)*8 + perkPlus("zufrieden"))), p25:(sicherheitsKarte), p26:(ikonZufrieden(zuf)), p27:(zuf), p28:(farbe), p29:(zuf<32?textVon("kern.streik-ist-wahrscheinlich"):zuf<60?"angespannt":"gut"), p30:(zuf), p31:(def.info), p32:(modellHinweis)});
+           ${ikonLohn(i, i===m.stufe)}${s.label}</button>`).join("");
+      return `<div class="werte">
+      <div class="wert"><span class="wi">${IK.berg}</span><span class="wt"><small>${T("foerderung")}</small><b>${T("pro-tag", {n:Math.round(ertrag)})}</b></span></div>
+      <div class="wert"><span class="wi">${IK.muenze}</span><span class="wt"><small>${T("lohnkosten")}</small><b>${chf(m.arbeiter*land.lohn*st.faktor)}</b><small class="einheit">${T("pro-monat")}</small></span></div>
+    </div>
+
+    <div class="karte">
+      <h3>${T("belegschaft")}</h3>
+      <div class="ort">${T("plaetze", {a:m.arbeiter, p:def.plaetze, frei:freieArbeiter()})}</div>
+      <div style="display:flex;justify-content:center">${m.arbeiter?`<div style="width:min(190px,60%)">${leuteBild}</div>`:""}</div>
+      ${besetzung("crew", {id}, m.arbeiter, def.plaetze)}
+    </div>
+
+    ${tutorialLaeuft() ? "" : ausbauKarte("mine", id, m.ausbau, def.erschliessung, textVon("sekbklarheit.foerderung"))}
+
+    <div class="karte">
+      <h3>${T("lohnstufe")}</h3>
+      <div class="ort">${T("lohn-zufrieden")}</div>
+      <div class="segment">${lohnKnoepfe}</div>
+      <div class="zeile"><span>${st.name}</span><b>${T("pro-person", {betrag:chf(land.lohn*st.faktor)})}</b></div>
+      <div class="zeile"><span>${T("zielwert")}</span><b>${T("prozent", {n:Math.round(st.ziel - (land.risiko-1)*8 + perkPlus("zufrieden"))})}</b></div>
+    </div>
+
+    ${sicherheitsKarte}
+
+    ${teile.nachweis || ""}<div class="karte zufriedenheitskarte">
+      <h3>${T("zufriedenheit")}</h3>
+      <div style="display:flex;align-items:center;gap:14px">
+        <div style="width:64px;flex:none">${ikonZufrieden(zuf)}</div>
+        <div style="flex:1;min-width:0">
+          <div class="leiste"><i style="width:${zuf}%;background:${farbe}"></i></div>
+          <div class="zeile" style="padding-top:4px"><span>${zuf<32?textVon("kern.streik-ist-wahrscheinlich"):zuf<60?T("angespannt"):T("gut")}</span><b>${T("prozent", {n:zuf})}</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="notiz">${def.info}</div>
+    ${modellHinweis}`; })();
+}
+
+/* Kachel mit Symbol, Titel, Wert und Einheit (Fenster der Orte) */
+function wertKachel(ikon, titel, wert, einheit = ""){
+  return `<div class="wert"><span class="wi">${ikon}</span><span class="wt"><small>${titel}</small><b>${wert}</b>${einheit ? `<small class="einheit">${einheit}</small>` : ""}</span></div>`;
 }
 
 /* ---------- Blatt: Raffinerie ---------- */
@@ -7929,26 +7930,65 @@ function blattRaff(id, teile = {}){
     const geht = S.kasse >= def.bau && !zu;
     return kopf + szeneRaff(def, null)
       + (zu ? teile.sperre || textVon("kern.im-tutorial-baust-du") : "")
-      + textVon("kern.kapazitaet-tag-plaetze-lohn", {p1:(IK.kolben), p2:(def.kapazitaet), p3:(IK.person), p4:(def.plaetze), p5:(IK.muenze), p6:(chf(land.lohn)), p7:(IK.kalender), p8:(chf(9000)), p9:(spezialKarte), p10:(def.info), p11:(geht?"puls":""), p12:(id), p13:(geht?"":"disabled"), p14:(geht?IK.kolben:""), p15:(zu ? SPERRTEXT : geht ? textVon("kern.raffinerie-bauen") + chf(def.bau) : textVon("didacticshould.zu-wenig-geld") + chf(def.bau))});
+      + `<div class="werte">
+        ${wertKachel(IK.kolben, textVon("kern.raff.verarbeitet-bis"), def.kapazitaet, textVon("kern.raff.rohstoff-voll"))}
+        ${wertKachel(IK.person, textVon("kern.ort.arbeitsplaetze"), def.plaetze)}
+        ${wertKachel(IK.muenze, textVon("kern.ort.lohn"), chf(land.lohn), textVon("kern.ort.pro-person-monat"))}
+        ${wertKachel(IK.kalender, textVon("kern.ort.betriebskosten"), chf(9000), textVon("kern.ort.pro-monat"))}
+      </div>
+      ${spezialKarte}
+      <div class="notiz">${def.info}</div>
+      <button class="cta ${geht?"puls":""}" data-tun="raff-bau" data-id="${id}" ${geht?"":"disabled"}>
+        ${geht?IK.kolben:""}${zu ? SPERRTEXT : geht ? textVon("kern.raffinerie-bauen") + chf(def.bau) : textVon("didacticshould.zu-wenig-geld") + chf(def.bau)}</button>`;
   }
   const erzda = Object.values(S.erz).reduce((a,b)=>a+b,0);
-  return kopf + szeneRaff(def, r) + textVon("kern.durchsatz-tag-rohstoff-im", {p1:(IK.kolben), p2:(Math.round(def.kapazitaet*ausbauFaktor(r.ausbau)*(r.arbeiter/def.plaetze)*globalWert("hafen")*perkMult("durchsatz"))), p3:(IK.berg), p4:(Math.round(erzda)), p5:(spezialKarte), p6:(freieArbeiter()), crew:(besetzung("rcrew", {id}, r.arbeiter, def.plaetze)), p7:(id), p8:(r.arbeiter<=0?"disabled":""), p9:(id), p10:(r.arbeiter<=0?"disabled":""), p11:(r.arbeiter), p12:(def.plaetze), p13:(id), p14:((freieArbeiter()<=0||r.arbeiter>=def.plaetze)?"disabled":""), p15:(id), p16:((freieArbeiter()<=0||r.arbeiter>=def.plaetze)?"disabled":""), p17:((r.arbeiter/def.plaetze*100).toFixed(0)), p18:(tutorialLaeuft() ? "" : ausbauKarte("raff", id, r.ausbau, def.bau, textVon("kern.durchsatz"))), p19:(def.info)});
+  return kopf + szeneRaff(def, r) + `
+    <div class="werte">
+      ${wertKachel(IK.kolben, textVon("kern.raff.verarbeitet"), Math.round(def.kapazitaet*ausbauFaktor(r.ausbau)*(r.arbeiter/def.plaetze)*globalWert("hafen")*perkMult("durchsatz")), textVon("kern.raff.rohstoff-pro-tag"))}
+      ${wertKachel(IK.berg, textVon("kern.raff.rohstoff-lager"), Math.round(erzda))}
+    </div>
+    <div class="karte">
+      <h3>${textVon("kern.mine.belegschaft")}</h3>
+      <div class="ort">${textVon("kern.ort.frei-im-team", {n:freieArbeiter()})}</div>
+      ${besetzung("rcrew", {id}, r.arbeiter, def.plaetze)}
+    </div>
+    ${spezialKarte}
+    ${tutorialLaeuft() ? "" : ausbauKarte("raff", id, r.ausbau, def.bau, textVon("kern.durchsatz"))}
+    <div class="notiz">${textVon("kern.raff.abraum")}</div>
+    <div class="notiz blau">${def.info}</div>`;
 }
 
 /* ---------- Blatt: Fabrikstandort ---------- */
 function blattFab(land, teile = {}){
   const meine = S.fabriken.map((f,i)=>({f,i})).filter(o => o.f.land === land);
   const { name, lohn, fabrik, fabrikInfo } = LAND[land];
-  const kopf = textVon("kern.fabrikstandort-lohn-monat", {gebKlasse:(teile.geb ? " mit-geb" : ""), geb:(teile.geb || ""), p1:(flagge(land,"gross")), p2:(fabrik || name), p3:(fabrik ? name + " · " : ""), p4:(chf(lohn)), p5:(fabrikInfo ? `<div class="notiz blau">${fabrikInfo}</div>` : "")});
+  const F = (k, w) => textVon("kern.fab." + k, w);   // Sätze in texte.de.js, Gerüst hier
+  const kopf = `<div class="titelzeile${teile.geb ? " mit-geb" : ""}">${teile.geb || ""}${flagge(land,"gross")}
+    <div><h2>${fabrik || name}</h2><div class="ort">${F("standort", {land:fabrik ? name + " · " : "", lohn:chf(lohn)})}</div></div></div>
+    ${fabrikInfo ? `<div class="notiz blau">${fabrikInfo}</div>` : ""}`;
 
   const laufend = meine.map(({f,i}) => {
     const def = PRODUKT[f.produkt];
-    if (f.restbau > 0) return textVon("kern.im-bau-noch-tage", {p1:(def.name), p2:(f.restbau + " " + textVon(f.restbau === 1 ? "einfuehrung.tag" : "einfuehrung.tage")), p3:(szeneFabrik(f, def)), p4:((100-f.restbau/def.bauzeit*100).toFixed(0))});
+    if (f.restbau > 0) return `<div class="karte"><h3>${def.name}</h3>
+      ${szeneFabrik(f, def)}
+      <div class="bau-zeile"><span class="bau-hammer" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="14.2" y="11" width="3.6" height="19" rx="1.6" fill="#a8743f"/><rect x="6" y="4" width="20" height="9" rx="2.5" fill="#6d7884"/><rect x="6" y="4" width="6" height="9" rx="2" fill="#56606b"/></svg></span><b>${F("im-bau", {rest:f.restbau + " " + textVon(f.restbau === 1 ? "einfuehrung.tag" : "einfuehrung.tage")})}</b></div>
+      <div class="leiste bau-leiste"><i style="width:${(100-f.restbau/def.bauzeit*100).toFixed(0)}%;background:var(--gold)"></i></div></div>`;
     let stueck = Math.floor(f.arbeiter * def.proArbeiter * perkMult("fabrik"));
     for (const k in def.rezept) stueck = Math.min(stueck, Math.floor((S.mat[k]||0)/def.rezept[k]));
     const fehlt = Object.keys(def.rezept).filter(k => (S.mat[k]||0) < def.rezept[k]);
-    return textVon("kern.verkauf-nachfrage-tag-vereinfachtes", {p1:(def.name), p2:(chf(warenPreis(f.produkt))), p3:(Math.round(nachfrage(f.produkt))), p4:(szeneFabrik(f, def)), p5:(Object.keys(def.rezept).map(k =>
-        `<span class="${fehlt.includes(k)?"fehlt":""}" style="background:${MATERIAL[k].farbe}">${MATERIAL[k].sym} ${def.rezept[k]}</span>`).join("")), crew:(besetzung("fcrew", {i}, f.arbeiter, fabPlaetze(f))), p6:(i), p7:(f.arbeiter<=0?"disabled":""), p8:(i), p9:(f.arbeiter<=0?"disabled":""), p10:(f.arbeiter), p11:(fabPlaetze(f)), p12:(i), p13:((freieArbeiter()<=0||f.arbeiter>=fabPlaetze(f))?"disabled":""), p14:(i), p15:((freieArbeiter()<=0||f.arbeiter>=fabPlaetze(f))?"disabled":""), p16:(stueck), zuwenig:(stueck < Math.round(nachfrage(f.produkt)) * 0.85 ? "zu-wenig" : ""), gekauft:(Math.round(nachfrage(f.produkt))), p17:(S.ware[f.produkt]||0), p18:((tutorialLaeuft() ? "" : fabAusbauZeile(f, i)) + (fehlt.length ? textVon("kern.es-fehlt-zukaufen-geht", {p1:(fehlt.map(k=>MATERIAL[k].name).join(", ")), p2:(((e) => e && e.fab === land ? e.text : textVon("sekbklarheit.sichere-dafuer-eine-eigene"))(window.__erzweltEngpass?.engpass?.()))}) : ""))});
+    const nf = Math.round(nachfrage(f.produkt)), knapp = new Set(fehlt);
+    const fehltHinweis = fehlt.length ? textVon("kern.es-fehlt-zukaufen-geht", {p1:(fehlt.map(k=>MATERIAL[k].name).join(", ")), p2:(((e) => e && e.fab === land ? e.text : textVon("sekbklarheit.sichere-dafuer-eine-eigene"))(window.__erzweltEngpass?.engpass?.()))}) : "";
+    return `<div class="karte"><h3>${def.name}</h3>
+      <div class="ort">${F("linie-info", {preis:chf(warenPreis(f.produkt)), n:nf})}</div>
+      ${szeneFabrik(f, def)}
+      <div class="ort" style="margin-top:7px">${F("rezept")}</div>
+      <div class="stueck">${Object.keys(def.rezept).map(k =>
+        `<span class="${knapp.has(k)?"fehlt":""}" style="background:${MATERIAL[k].farbe}">${MATERIAL[k].sym} ${def.rezept[k]}</span>`).join("")}</div>
+      ${besetzung("fcrew", {i}, f.arbeiter, fabPlaetze(f))}
+      <div class="zeile"><span>${F("produktion-heute")}</span><b class="${stueck < nf * 0.85 ? "zu-wenig" : ""}">${F("stueck", {n:stueck})}</b></div>
+      <div class="zeile"><span>${F("gekauft")}</span><b>${F("etwa-stueck", {n:nf})}</b></div>
+      <div class="zeile"><span>${F("lager")}</span><b>${F("stueck", {n:S.ware[f.produkt]||0})}</b></div>
+      ${(tutorialLaeuft() ? "" : fabAusbauZeile(f, i)) + fehltHinweis}</div>`;
   }).join("");
 
   const zu = gesperrt("fab") || !!teile.sperre;
@@ -7959,8 +7999,15 @@ function blattFab(land, teile = {}){
   const neu = auswahl.map(p => {
     const def = PRODUKT[p], schon = fabLaeuftSchon(p, land), geht = S.kasse >= def.kosten && !zu && !schon;
     const tage = Math.max(3, Math.round(def.bauzeit * bauzeitF));
-    return textVon("kern.verkaufspreis-bauzeit-tage-plaetze", {expedition:(teile.expedition?.(p) || ""), bild:(typeof produktBild === "function" ? produktBild(p, "pb-mittel") : ""), p1:(def.name), p2:(chf(Math.round(def.preis * verkaufsMultiplikator()))), p3:(tage), p4:(def.plaetze), p5:(Object.keys(def.rezept).map(k =>
-        `<span style="background:${MATERIAL[k].farbe}">${MATERIAL[k].sym} ${def.rezept[k]}</span>`).join("")), p6:(def.info), p7:(p), p8:(land), p9:(geht?"":"disabled"), p10:(geht?IK.fabrik:""), p11:(zu ? SPERRTEXT : schon ? textVon("kern.fab-laeuft-schon") : geht ? textVon("kern.hier-bauen") + chf(def.kosten) : textVon("didacticshould.zu-wenig-geld") + chf(def.kosten))});
+    return `<div class="karte"><div class="pw-kopf">${typeof produktBild === "function" ? produktBild(p, "pb-mittel") : ""}<div><h3>${def.name}</h3>
+      <div class="ort">${F("katalog-info", {preis:chf(Math.round(def.preis * verkaufsMultiplikator())), tage, plaetze:def.plaetze})}</div></div></div>
+      <div class="ort" style="margin-top:7px">${F("rezept")}</div>
+      <div class="stueck">${Object.keys(def.rezept).map(k =>
+        `<span style="background:${MATERIAL[k].farbe}">${MATERIAL[k].sym} ${def.rezept[k]}</span>`).join("")}</div>
+      <div class="notiz">${def.info}</div>
+      ${teile.expedition?.(p) || ""}
+      <button class="cta gruen" data-tun="fab-bau" data-p="${p}" data-l="${land}" ${geht?"":"disabled"}>
+        ${geht?IK.fabrik:""}${zu ? SPERRTEXT : schon ? textVon("kern.fab-laeuft-schon") : geht ? textVon("kern.hier-bauen") + chf(def.kosten) : textVon("didacticshould.zu-wenig-geld") + chf(def.kosten)}</button></div>`;
   }).join("");
 
   // Läuft hier schon eine Produktlinie, ist der Katalog zugeklappt (sonst 7 Produkte unter den eigenen Linien)

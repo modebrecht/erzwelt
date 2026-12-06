@@ -1744,110 +1744,57 @@ const TEXTE_DE = Object.freeze({
   </div>`,
   "kern.rohstoffquelle": `<div class="titelzeile{gebKlasse}">{geb}{p1}
     <div><h2>{p2}</h2><div class="ort">{p3} · Rohstoffquelle</div></div></div>`,
-  "kern.ergiebigkeit-rohstoff-plaetze-ueblicher": `<div class="werte">
-        <div class="wert"><span class="wi">{p1}</span><span class="wt"><small>Förderung pro Person</small><b>≈ {p2} pro Tag</b></span></div>
-        <div class="wert"><span class="wi">{p3}</span><span class="wt"><small>Arbeitsplätze</small><b>{p4}</b></span></div>
-        <div class="wert"><span class="wi">{p5}</span><span class="wt"><small>Üblicher Lohn</small><b>{p6}</b><small class="einheit">pro Person und Monat</small></span></div>
-        <div class="wert"><span class="wi">{p7}</span><span class="wt"><small>Wofür</small><b style="font-size:var(--f0)">{p8}</b></span></div>
-      </div>
-      <div class="notiz">{p9}</div>
-      <p class="bewilligung">{p15}</p>
-      <button class="cta {p10}" data-tun="mine-auf" data-id="{p11}" {p12}>
-        {p13}{p14}</button>`,
   "kern.sicherheit-sicherheitsmassnahmen-senken-das": `<div class="karte sicherheitskarte {p1}">
       <h3>Sicherheit</h3>
       <div class="ort">Senkt das Unfallrisiko. Der Lohn ändert daran nichts.</div>
       <div class="zeile"><span>Status</span><b style="color:{p2}">{p3}</b></div>
       {p4}
     </div>`,
-  "kern.foerderung-tag-lohnkosten-belegschaft": `<div class="werte">
-      <div class="wert"><span class="wi">{p1}</span><span class="wt"><small>Förderung</small><b>{p2} pro Tag</b></span></div>
-      <div class="wert"><span class="wi">{p3}</span><span class="wt"><small>Lohnkosten</small><b>{p4}</b><small class="einheit">pro Monat</small></span></div>
-    </div>
-
-    <div class="karte">
-      <h3>Belegschaft</h3>
-      <div class="ort">{p5} von {p6} Plätzen · {p7} Personen frei im Team</div>
-      <div style="display:flex;justify-content:center">{p8}</div>
-      {crew}
-    </div>
-
-    {p20}
-
-    <div class="karte">
-      <h3>Lohnstufe</h3>
-      <div class="ort">Der Lohn beeinflusst die Zufriedenheit</div>
-      <div class="segment">{p21}</div>
-      <div class="zeile"><span>{p22}</span><b>{p23} pro Person und Monat</b></div>
-      <div class="zeile"><span>Zielwert Zufriedenheit</span><b>{p24} %</b></div>
-    </div>
-
-    {p25}
-
-    {nachweis}<div class="karte zufriedenheitskarte">
-      <h3>Zufriedenheit</h3>
-      <div style="display:flex;align-items:center;gap:14px">
-        <div style="width:64px;flex:none">{p26}</div>
-        <div style="flex:1;min-width:0">
-          <div class="leiste"><i style="width:{p27}%;background:{p28}"></i></div>
-          <div class="zeile" style="padding-top:4px"><span>{p29}</span><b>{p30} %</b></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="notiz">{p31}</div>
-    {p32}`,
+  /* Fenster Rohstoffquelle: nur Sätze, das Gerüst steht in blattMine() (erzwelt-core.html) */
+  "kern.mine.foerderung": "Förderung",
+  "kern.mine.pro-tag": "{n} pro Tag",
+  "kern.mine.lohnkosten": "Lohnkosten",
+  "kern.mine.pro-monat": "pro Monat",
+  "kern.mine.belegschaft": "Belegschaft",
+  "kern.mine.plaetze": "{a} von {p} Plätzen · {frei} Personen frei im Team",
+  "kern.mine.lohnstufe": "Lohnstufe",
+  "kern.mine.lohn-zufrieden": "Der Lohn beeinflusst die Zufriedenheit",
+  "kern.mine.pro-person": "{betrag} pro Person und Monat",
+  "kern.mine.zielwert": "Zielwert Zufriedenheit",
+  "kern.mine.prozent": "{n} %",
+  "kern.mine.zufriedenheit": "Zufriedenheit",
+  "kern.mine.angespannt": "angespannt",
+  "kern.mine.gut": "gut",
   "kern.raffinerie": `<div class="titelzeile{gebKlasse}">{geb}{p1}
     <div><h2>{p2}</h2><div class="ort">{p3} · Raffinerie</div></div></div>`,
-  "kern.kapazitaet-tag-plaetze-lohn": `<div class="werte">
-        <div class="wert"><span class="wi">{p1}</span><span class="wt"><small>Verarbeitet bis zu</small><b>{p2}</b><small class="einheit">Rohstoff pro Tag, voll besetzt</small></span></div>
-        <div class="wert"><span class="wi">{p3}</span><span class="wt"><small>Arbeitsplätze</small><b>{p4}</b></span></div>
-        <div class="wert"><span class="wi">{p5}</span><span class="wt"><small>Lohn</small><b>{p6}</b><small class="einheit">pro Person und Monat</small></span></div>
-        <div class="wert"><span class="wi">{p7}</span><span class="wt"><small>Betriebskosten</small><b>{p8}</b><small class="einheit">pro Monat</small></span></div>
-      </div>
-      {p9}
-      <div class="notiz">{p10}</div>
-      <button class="cta {p11}" data-tun="raff-bau" data-id="{p12}" {p13}>
-        {p14}{p15}</button>`,
-  "kern.durchsatz-tag-rohstoff-im": `
-    <div class="werte">
-      <div class="wert"><span class="wi">{p1}</span><span class="wt"><small>Verarbeitet</small><b>{p2}</b><small class="einheit">Rohstoff pro Tag</small></span></div>
-      <div class="wert"><span class="wi">{p3}</span><span class="wt"><small>Rohstoff im Lager</small><b>{p4}</b></span></div>
-    </div>
-    <div class="karte">
-      <h3>Belegschaft</h3>
-      <div class="ort">{p6} Personen frei im Team</div>
-      {crew}
-    </div>
-    {p5}
-    {p18}
-    <div class="notiz">Aus 1 Einheit Rohstoff wird je nach Material unterschiedlich viel nutzbares Material. Der Rest ist Abraum: Gestein und Abfall.</div>
-    <div class="notiz blau">{p19}</div>`,
-  "kern.fabrikstandort-lohn-monat": `<div class="titelzeile{gebKlasse}">{geb}{p1}
-    <div><h2>{p2}</h2><div class="ort">{p3}Fabrikstandort · Lohn {p4} pro Person und Monat</div></div></div>
-    {p5}`,
-  "kern.im-bau-noch-tage": `<div class="karte"><h3>{p1}</h3>
-      {p3}
-      <div class="bau-zeile"><span class="bau-hammer" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="14.2" y="11" width="3.6" height="19" rx="1.6" fill="#a8743f"/><rect x="6" y="4" width="20" height="9" rx="2.5" fill="#6d7884"/><rect x="6" y="4" width="6" height="9" rx="2" fill="#56606b"/></svg></span><b>Im Bau, noch {p2}</b></div>
-      <div class="leiste bau-leiste"><i style="width:{p4}%;background:var(--gold)"></i></div></div>`,
-  "kern.verkauf-nachfrage-tag-vereinfachtes": `<div class="karte"><h3>{p1}</h3>
-      <div class="ort">Verkauf {p2} · Nachfrage {p3}/Tag</div>
-      {p4}
-      <div class="ort" style="margin-top:7px">Rezept: Material pro Stück</div>
-      <div class="stueck">{p5}</div>
-      {crew}
-      <div class="zeile"><span>Produktion heute</span><b class="{zuwenig}">{p16} Stück</b></div>
-      <div class="zeile"><span>Gekauft pro Tag</span><b>etwa {gekauft} Stück</b></div>
-      <div class="zeile"><span>Lager</span><b>{p17} Stück</b></div>
-      {p18}</div>`,
-  "kern.verkaufspreis-bauzeit-tage-plaetze": `<div class="karte"><div class="pw-kopf">{bild}<div><h3>{p1}</h3>
-      <div class="ort">Verkaufspreis {p2} · Bauzeit {p3} Tage · {p4} Plätze</div></div></div>
-      <div class="ort" style="margin-top:7px">Rezept: Material pro Stück</div>
-      <div class="stueck">{p5}</div>
-      <div class="notiz">{p6}</div>
-      {expedition}
-      <button class="cta gruen" data-tun="fab-bau" data-p="{p7}" data-l="{p8}" {p9}>
-        {p10}{p11}</button></div>`,
+  /* Fenster Raffinerie und Rohstoffquelle (vor dem Kauf, danach): nur Sätze, Gerüst in blattRaff()/blattMine() */
+  "kern.raff.verarbeitet-bis": "Verarbeitet bis zu",
+  "kern.raff.rohstoff-voll": "Rohstoff pro Tag, voll besetzt",
+  "kern.raff.verarbeitet": "Verarbeitet",
+  "kern.raff.rohstoff-pro-tag": "Rohstoff pro Tag",
+  "kern.raff.rohstoff-lager": "Rohstoff im Lager",
+  "kern.raff.abraum": "Aus 1 Einheit Rohstoff wird je nach Material unterschiedlich viel nutzbares Material. Der Rest ist Abraum: Gestein und Abfall.",
+  "kern.ort.arbeitsplaetze": "Arbeitsplätze",
+  "kern.ort.lohn": "Lohn",
+  "kern.ort.ueblicher-lohn": "Üblicher Lohn",
+  "kern.ort.pro-person-monat": "pro Person und Monat",
+  "kern.ort.betriebskosten": "Betriebskosten",
+  "kern.ort.pro-monat": "pro Monat",
+  "kern.ort.frei-im-team": "{n} Personen frei im Team",
+  "kern.mine.pro-person-tag": "Förderung pro Person",
+  "kern.mine.ungefaehr-pro-tag": "≈ {n} pro Tag",
+  "kern.mine.wofuer": "Wofür",
+  /* Fenster Fabrikstandort: nur Sätze, Gerüst in blattFab() (erzwelt-core.html) */
+  "kern.fab.katalog-info": "Verkaufspreis {preis} · Bauzeit {tage} Tage · {plaetze} Plätze",
+  "kern.fab.rezept": "Rezept: Material pro Stück",
+  "kern.fab.linie-info": "Verkauf {preis} · Nachfrage {n}/Tag",
+  "kern.fab.produktion-heute": "Produktion heute",
+  "kern.fab.stueck": "{n} Stück",
+  "kern.fab.gekauft": "Gekauft pro Tag",
+  "kern.fab.etwa-stueck": "etwa {n} Stück",
+  "kern.fab.lager": "Lager",
+  "kern.fab.standort": "{land}Fabrikstandort · Lohn {lohn} pro Person und Monat",
+  "kern.fab.im-bau": "Im Bau, noch {rest}",
   "kern.rohstoffquelle-2": "Rohstoffquelle ",
   "kern.raffinerie-2": "Raffinerie ",
   "kern.fabrik": "Fabrik ",
