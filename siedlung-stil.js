@@ -354,7 +354,7 @@
     .sd-leiste > *{flex:none}
     .sd-jahreszeit{display:flex;align-items:center;gap:4px;padding:3px 9px 3px 5px;border-radius:999px;background:#0b231bcc;color:#fff;font-size:calc(12px*var(--fs,1)*var(--sk,1));font-weight:700;pointer-events:none}
     .sd-jahreszeit[hidden]{display:none}
-    .sd-meldung[hidden]{display:none!important}
+    .sd-meldung[hidden],.sd-meldung.gut[hidden]{display:none}
     .sd-jahreszeit svg{width:18px;height:18px}
     .sd-jahreszeit span{opacity:.8;font-variant-numeric:tabular-nums}
     /* Kompaktes HUD: oben eine schlanke Leiste, unten eine Bauleiste – möglichst viel Karte */
@@ -392,7 +392,7 @@
     .sd-aufgabe .sd-grund{display:block;margin-top:3px;color:#a4471f;font-weight:800;font-size:calc(12.5px*var(--fs,1)*var(--sk,1))}
     .sd-aufgabe .sd-knopf{margin:6px 0 0 0;min-height:36px;padding:6px 14px;font-size:calc(13.5px*var(--fs,1)*var(--sk,1))}
     .sd-ort{flex:0 1 auto;min-width:0;display:block;line-height:22px;padding:2px 10px;border-radius:999px;background:#0b231bcc;color:#fff;font-size:calc(11.5px*var(--fs,1)*var(--sk,1));font-weight:700;pointer-events:none;white-space:nowrap}
-    .sd-ort:empty{display:none!important}
+    .sd-ort:empty{display:none}
     @media (max-width:380px){ .sd-ort-zeit{display:none} }
     .sd-plus{position:fixed;z-index:9000;display:flex;align-items:center;gap:3px;padding:3px 9px 3px 5px;border-radius:999px;background:#fffaf0;color:#1d5a30;
       font-family:"Baloo 2",sans-serif;font-weight:800;font-size:calc(15px*var(--fs,1)*var(--sk,1));box-shadow:0 3px 10px #0005;pointer-events:none;white-space:nowrap}
@@ -432,7 +432,7 @@
     .sd-bau > .abzeichen{grid-area:preis;margin-top:2px;background:#fde4df;color:#9b2a20;box-shadow:none;border:1.5px solid #e9a79f;
       font-size:calc(12.5px*var(--fs,1)*var(--sk,1));font-weight:900;padding:1px 7px 1px 2px}
     .sd-bau > .abzeichen svg{width:15px;height:15px}
-    .sd-bau.sd-zeig{border-color:var(--zf,#e3d7bf)!important;border-width:2.5px!important;box-shadow:0 0 0 3px #f5b73d}
+    .sd-bau.sd-zeig{border-color:var(--zf,#e3d7bf);border-width:2.5px;box-shadow:0 0 0 3px #f5b73d}
     .sd-meldung{padding:7px 10px;border-radius:11px;font-size:calc(13.5px*var(--fs,1)*var(--sk,1))}
     /* Nie zu viel Text über der Karte: Aufgabe, Meldung und Panel haben eine Höchsthöhe und scrollen sonst */
     .sd-aufgabe{max-height:min(30vh,230px);overflow-y:auto;padding-bottom:0;border-bottom:6px solid transparent;overscroll-behavior:contain;scrollbar-width:thin}
