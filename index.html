@@ -11322,13 +11322,14 @@ lieferwegTransportZeichnen();
     body.fensterauf #toast-history-control{opacity:0;pointer-events:none}
 
     #toasts{top:calc(var(--hudh) + 39px);width:min(48%,330px);gap:7px}
-    .toast{
+    /* #toasts davor: schlägt die Grundform im Kern (.toast, .toast.gut …) ohne Vorrang-Markierung */
+    #toasts .toast{
       position:relative;isolation:isolate;overflow:hidden;
-      background:transparent!important;color:#fff!important;border-radius:0 15px 15px 0!important;
-      padding:10px 13px 10px 31px!important;border-left-width:4px!important;
-      box-shadow:none!important;text-shadow:0 1px 2px #000b;
-      animation:toastPremiumIn .44s cubic-bezier(.18,1.05,.3,1) both!important;
-      transition:opacity .72s ease,transform .72s cubic-bezier(.2,.8,.3,1),filter .72s ease!important;
+      background:transparent;color:#fff;border-radius:0 15px 15px 0;
+      padding:10px 13px 10px 31px;border-left-width:4px;
+      box-shadow:none;text-shadow:0 1px 2px #000b;
+      animation:toastPremiumIn .44s cubic-bezier(.18,1.05,.3,1) both;
+      transition:opacity .72s ease,transform .72s cubic-bezier(.2,.8,.3,1),filter .72s ease;
       transform-origin:left center
     }
     .toast::before{
@@ -11346,7 +11347,8 @@ lieferwegTransportZeichnen();
       background:linear-gradient(180deg,#ffffff10,transparent 38%,#00000016);
       box-shadow:inset 0 1px #ffffff1f,inset -1px 0 #ffffff15,0 5px 14px #0003
     }
-    .toast.toast-aus{opacity:0!important;transform:translateX(-16px) scale(.985)!important;filter:blur(.35px)}
+    /* Vorrang nötig: die Einblend-Animation (fill «both») hält Deckkraft und Lage sonst fest, der Toast bliebe stehen */
+    #toasts .toast.toast-aus{opacity:0!important;transform:translateX(-16px) scale(.985)!important;filter:blur(.35px)}
     @keyframes toastPremiumIn{
       0%{opacity:0;transform:translateX(-18px) scale(.975);filter:blur(1px)}
       62%{opacity:1;transform:translateX(2px) scale(1.008);filter:blur(0)}
