@@ -57,6 +57,9 @@ const FAELLE = [
   ['dorf-kopf', 'dorf-bronze', () => {}, '#siedlung .sd-kopf'],
   ['dorf-zeitsprung-eisen', 'dorf-bronze', () => { __erzweltSiedlung.zeitsprungKarte('eisenzeit'); }, '#siedlung .sd-zeitsprung'],
   ['dorf-zeitsprung-heute', 'dorf-bronze', () => { __erzweltSiedlung.zeitsprungKarte('gegenwart'); }, '#siedlung .sd-zeitsprung'],
+  // Meldungen (Toasts) oben links
+  ['toast-gut', 'firma-tipp', () => { notiz('Raffinerie Pori gebaut. Jetzt Personal zuweisen.', 'gut'); toastsErneuern(); }, '#toasts'],
+  ['toast-alarm', 'firma-tipp', () => { notiz('Streik in Katanga: Die Förderung steht still.', 'alarm'); toastsErneuern(); }, '#toasts'],
   // Überlagen: Wissensfelder, Einstellungen, Meldungsverlauf
   ['lupe-geologie', 'firma-tipp', () => { lupeFuellen('geologie'); }, '#lupe'],
   ['lupe-fabrik', 'firma-tipp', () => { lupeFuellen('fabrik'); }, '#lupe'],

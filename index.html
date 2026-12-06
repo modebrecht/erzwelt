@@ -11321,7 +11321,7 @@ lieferwegTransportZeichnen();
     #toast-history-control:disabled{opacity:.42;cursor:default}
     body.fensterauf #toast-history-control{opacity:0;pointer-events:none}
 
-    #toasts{top:calc(var(--hudh) + 39px)!important;width:min(48%,330px)!important;gap:7px!important}
+    #toasts{top:calc(var(--hudh) + 39px);width:min(48%,330px);gap:7px}
     .toast{
       position:relative;isolation:isolate;overflow:hidden;
       background:transparent!important;color:#fff!important;border-radius:0 15px 15px 0!important;
@@ -11352,9 +11352,9 @@ lieferwegTransportZeichnen();
       62%{opacity:1;transform:translateX(2px) scale(1.008);filter:blur(0)}
       100%{opacity:1;transform:translateX(0) scale(1);filter:blur(0)}
     }
-    .toast.gut{border-left-color:var(--gruen)!important}
-    .toast.warn{border-left-color:var(--warn)!important}
-    .toast.alarm{border-left-color:var(--alarm)!important}
+    .toast.gut{border-left-color:var(--gruen)}
+    .toast.warn{border-left-color:var(--warn)}
+    .toast.alarm{border-left-color:var(--alarm)}
 
     #toast-history-backdrop{position:fixed;inset:0;z-index:88;background:#061b28a8;opacity:0;pointer-events:none;
       transition:opacity .22s ease}
@@ -11390,8 +11390,8 @@ lieferwegTransportZeichnen();
     .toast-history-message{font-size:var(--f1);font-weight:700;line-height:1.38;user-select:text;-webkit-user-select:text}
 
     @media(max-width:560px){
-      #toasts{width:min(72%,310px)!important}
-      body:has(#quest:not([hidden])) #toasts{width:min(45%,300px)!important}
+      #toasts{width:min(72%,310px)}
+      body:has(#quest:not([hidden])) #toasts{width:min(45%,300px)}
       #toast-history-panel{right:10px;width:auto}
     }
     @media(prefers-reduced-motion:reduce){
