@@ -330,3 +330,6 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 
 ### 2026-12-06 – Code: Vorrang-Markierungen
 - Kartenfilter und Dorf-Stil aufgeräumt: !important 173 → 148 (heute insgesamt 222 → 148). Aussehen unverändert.
+
+### 2026-12-06 – Code: Vorrang-Markierungen, toter Code
+- Streik/Unfall-Markierung, Feinschliff, Leistung, Bau-Ring: !important 148 → 92. Tote Transport-Legende gelöscht. Aussehen unverändert (114 Vergleichsbilder, Lage-Prüfung der Erledigt-Zeile).

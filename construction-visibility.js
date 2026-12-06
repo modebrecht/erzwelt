@@ -7,7 +7,8 @@
   style.id="erzwelt-construction-visibility-style";
   style.textContent=`
     .pin .knopf{overflow:visible}
-    .pin-status-ring{position:absolute!important;inset:-8px auto auto -8px;width:58px!important;height:58px!important;
+    .pin .pin-status-ring{position:absolute;inset:-8px auto auto -8px;width:58px;height:58px;   /* .pin davor: schlägt «.knopf svg» (21 px) */
+     
       overflow:visible;pointer-events:none;z-index:-1;transform:rotate(-90deg)}
     .pin-status-ring .ring-bg{fill:none;stroke:#ffffff38;stroke-width:4}
     .pin-status-ring .ring-fg{fill:none;stroke:var(--pin-status,#f5b73d);stroke-width:4;stroke-linecap:round;
@@ -23,7 +24,7 @@
     .pin-state-badge.status-aktiv{left:-9px;top:-7px;min-width:13px;width:13px;height:13px;padding:0;background:#2fbe7e;border-width:2px;color:transparent}
     .pin-build-tool{position:absolute;right:-12px;bottom:-9px;z-index:6;width:25px;height:25px;border-radius:50%;
       display:grid;place-items:center;background:#fff8e8;border:2px solid #f5b73d;box-shadow:0 2px 5px #0004;color:#7a5208;pointer-events:none}
-    .pin-build-tool svg{width:15px!important;height:15px!important;transform-origin:70% 75%}
+    .pin .pin-build-tool svg{width:15px;height:15px;transform-origin:70% 75%}
     .pin.bau-status .pin-build-tool svg,.pin.neu-status .pin-build-tool svg{animation:pinHammer 1.12s ease-in-out infinite}
     @keyframes pinHammer{0%,100%{transform:rotate(-20deg)}45%{transform:rotate(18deg)}62%{transform:rotate(10deg)}}
     .pin.bau-status .knopf{box-shadow:0 0 0 3px #f5b73d30,0 3px 5px rgba(0,0,0,.32)}

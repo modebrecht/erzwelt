@@ -66,6 +66,7 @@ const FAELLE = [
   ['pin-streik', 'firma-tipp', () => { S.minen.katanga.stillBis = S.tag + 5; notiz('Streik in Katanga.', 'alarm'); zeichnen(); }, '#welt .pin[data-pin="mine"][data-id="katanga"]'],
   ['pin-unfall', 'firma-tipp', () => { S.minen.katanga.stillBis = S.tag + 5; notiz('Unfall in Katanga.', 'alarm'); zeichnen(); }, '#welt .pin[data-pin="mine"][data-id="katanga"]'],
   ['blatt-mine-streik', 'firma-tipp', () => { S.minen.katanga.stillBis = S.tag + 5; notiz('Streik in Katanga.', 'alarm'); zeichnen(); blattFuellen('mine', 'katanga'); }, '#blatt'],
+  ['pin-bau', 'firma-tipp', () => { S.fabriken[0].restbau = 5; zeichnen(); }, '#welt .pin[data-pin="fab"][data-id="deutschland"]'],
   // Überlagen: Wissensfelder, Einstellungen, Meldungsverlauf
   ['lupe-geologie', 'firma-tipp', () => { lupeFuellen('geologie'); }, '#lupe'],
   ['lupe-fabrik', 'firma-tipp', () => { lupeFuellen('fabrik'); }, '#lupe'],

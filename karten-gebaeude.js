@@ -40,7 +40,7 @@
     #welt .pin.geb .knopf > svg{display:none}
     #welt .pin.geb .knopf > .sym{position:absolute;left:-7px;bottom:-3px;min-width:23px;height:23px;padding:0 3px;
       border-radius:99px;background:var(--mat,#b5703c);color:#fff;border:2px solid #fff;display:grid;place-items:center;
-      font-size:11px!important;line-height:1;box-shadow:0 1px 3px #0006}
+      font-size:11px;line-height:1;box-shadow:0 1px 3px #0006}
     #welt .pin.geb .bez{margin-top:2px}
     #welt .pin.geb .staub{top:-2px}
     /* Pin-Animationen vergrössern den Knopf (Wink bis 122 %); beim Gebäude bleibt die Grösse, der Zustand wird zum Schein */
