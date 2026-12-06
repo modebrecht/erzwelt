@@ -114,7 +114,7 @@
       #spiel #quest:not(.mini):not(.kompakt):not(#_) > .quest-map-cue{position:static;grid-column:3;grid-row:1;justify-self:end;align-self:center;margin:0;transform:none}
       #spiel #quest.map-link:not(.mini):not(.kompakt):not(#_){padding-right:12px!important}
       #spiel #quest:not(.mini):not(.kompakt) > .phase-zeile{margin-top:7px}
-      #spiel #quest:not(.mini):not(.kompakt) > .objective-guide-action{grid-column:3;grid-row:1;justify-self:end;width:auto;margin:0!important;min-height:34px;padding:3px 11px}
+      #spiel #quest:not(.mini):not(.kompakt) > .objective-guide-action{grid-column:3;grid-row:1;justify-self:end;width:auto;margin:0!important;min-height:28px;height:28px;padding:0 10px;font-size:13px;border-radius:9px}
       /* Mit Klapp-Knopf oben rechts: der zeigt nur den Pfeil, die Knöpfe stehen links davon */
       #spiel #quest.hat-klapp:not(.mini):not(.kompakt):is(:has(> .objective-guide-action),:has(> .wissen-quest-action)) > .klapp-knopf{font-size:0;gap:0;padding:0;width:34px;justify-content:center;top:10px}
       #spiel #quest.hat-klapp:not(.mini):not(.kompakt):not(#_) > :is(.objective-guide-action,.wissen-quest-action){margin-right:38px!important}
@@ -125,7 +125,7 @@
       }
       /* «Wissen ansehen» ebenso oben rechts; der Titel der Wissens-Quest steht dann darunter über die ganze Breite */
       #spiel #quest:not(.mini):not(.kompakt):has(> .wissen-quest-action){display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:8px;align-items:center}
-      #spiel #quest:not(.mini):not(.kompakt):not(#_) > .wissen-quest-action{grid-column:3;grid-row:1;justify-self:end;width:auto;margin:0;min-height:34px;padding:3px 12px}
+      #spiel #quest:not(.mini):not(.kompakt):not(#_) > .wissen-quest-action{grid-column:3;grid-row:1;justify-self:end;width:auto;margin:0;min-height:28px;height:28px;padding:0 11px;font-size:13px;border-radius:9px}
       #spiel #quest:not(.mini):not(.kompakt):has(> .wissen-quest-action) > .kopf + #q-titel{grid-column:1 / -1;grid-row:2;margin-top:3px}
     }
 
