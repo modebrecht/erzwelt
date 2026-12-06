@@ -253,3 +253,4 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - Mine/Raffinerie/Fabrik: Änderungen als Zahlen («Förderung +65 pro Tag», «Lohn +CHF 1'300 pro Monat») statt Prozent. Fabrik im Bau: Hammer und Text am Balken. Fehlendes Material im Rezept pulsiert, Antippen führt zur bremsenden Stelle.
 - Karte: Lieferweg-Knopf entfernt; nach Zwei-Finger-Zoom kein Sprung mehr an den Rand; Pins wachsen beim Hineinzoomen mit; Madagaskar gehört zu Afrika (Nebel). Kabelbild: Aluminium nicht mehr abgeschnitten.
 - Arbeiter standen still: Einstellung «Animationen: aus» (gewollt).
+- 3D-Lauf Einfach + Firma ohne/halb/alle Quiz: [TESTLAUF-2026-12-06-3D.md](TESTLAUF-2026-12-06-3D.md). Brücken-Hänger in der Eisenzeit (Fels als eigenes Ufer) behoben. Mit den neuen Wissen-Regeln: ohne Quiz 2,15 Mio, halb 3,37 Mio, alles 3,43 Mio laufendes Geschäft.
