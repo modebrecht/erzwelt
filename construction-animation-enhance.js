@@ -12,7 +12,7 @@
       animation:bauToolRecoil 1.72s cubic-bezier(.22,.8,.3,1) infinite;
     }
     .pin.bau-status .pin-build-tool svg,.pin.neu-status .pin-build-tool svg{
-      animation:bauHammerPremium 1.72s cubic-bezier(.2,.8,.25,1) infinite!important;
+      animation:bauHammerPremium 1.72s cubic-bezier(.2,.8,.25,1) infinite;
       transform-origin:72% 78%;will-change:transform;
     }
     @keyframes bauHammerPremium{
@@ -141,7 +141,7 @@
     body[data-anim="1"] .pin.bau-status .pin-build-tool::before,
     body[data-anim="1"] .pin.neu-status .pin-build-tool::before,
     body[data-anim="1"] .pin.bau-status .pin-build-tool::after,
-    body[data-anim="1"] .pin.neu-status .pin-build-tool::after{animation-duration:2.35s!important}
+    body[data-anim="1"] .pin.neu-status .pin-build-tool::after{animation-duration:2.35s}
     body[data-anim="1"] .pin.aktiv-status .pin-state-badge.status-aktiv::after{display:none}
     body[data-anim="1"] .pin.bau-status .knopf::before{animation:none;opacity:.28;transform:none}
 

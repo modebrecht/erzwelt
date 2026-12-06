@@ -25,8 +25,6 @@
     .pin-build-tool{position:absolute;right:-12px;bottom:-9px;z-index:6;width:25px;height:25px;border-radius:50%;
       display:grid;place-items:center;background:#fff8e8;border:2px solid #f5b73d;box-shadow:0 2px 5px #0004;color:#7a5208;pointer-events:none}
     .pin .pin-build-tool svg{width:15px;height:15px;transform-origin:70% 75%}
-    .pin.bau-status .pin-build-tool svg,.pin.neu-status .pin-build-tool svg{animation:pinHammer 1.12s ease-in-out infinite}
-    @keyframes pinHammer{0%,100%{transform:rotate(-20deg)}45%{transform:rotate(18deg)}62%{transform:rotate(10deg)}}
     .pin.bau-status .knopf{box-shadow:0 0 0 3px #f5b73d30,0 3px 5px rgba(0,0,0,.32)}
     .pin.bau-status .bez{background:#795713}
     .pin.inaktiv-status .knopf{filter:saturate(.62);opacity:.9}
@@ -37,7 +35,6 @@
       padding:1px 6px;border-radius:999px;background:#0b3648e8;color:#fff;font-size:12px;font-weight:800;
       font-family:"Baloo 2",sans-serif;white-space:nowrap;pointer-events:none;box-shadow:0 2px 4px #0003}
     #welt.weit .pin-status-hint{display:none}
-    body[data-anim="1"] .pin.bau-status .pin-build-tool svg,body[data-anim="1"] .pin.neu-status .pin-build-tool svg{animation-duration:1.55s}
   `;
   document.head.appendChild(style);
 

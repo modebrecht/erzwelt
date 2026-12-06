@@ -10545,8 +10545,6 @@ lieferwegTransportZeichnen();
     .pin-build-tool{position:absolute;right:-12px;bottom:-9px;z-index:6;width:25px;height:25px;border-radius:50%;
       display:grid;place-items:center;background:#fff8e8;border:2px solid #f5b73d;box-shadow:0 2px 5px #0004;color:#7a5208;pointer-events:none}
     .pin .pin-build-tool svg{width:15px;height:15px;transform-origin:70% 75%}
-    .pin.bau-status .pin-build-tool svg,.pin.neu-status .pin-build-tool svg{animation:pinHammer 1.12s ease-in-out infinite}
-    @keyframes pinHammer{0%,100%{transform:rotate(-20deg)}45%{transform:rotate(18deg)}62%{transform:rotate(10deg)}}
     .pin.bau-status .knopf{box-shadow:0 0 0 3px #f5b73d30,0 3px 5px rgba(0,0,0,.32)}
     .pin.bau-status .bez{background:#795713}
     .pin.inaktiv-status .knopf{filter:saturate(.62);opacity:.9}
@@ -10557,7 +10555,6 @@ lieferwegTransportZeichnen();
       padding:1px 6px;border-radius:999px;background:#0b3648e8;color:#fff;font-size:12px;font-weight:800;
       font-family:"Baloo 2",sans-serif;white-space:nowrap;pointer-events:none;box-shadow:0 2px 4px #0003}
     #welt.weit .pin-status-hint{display:none}
-    body[data-anim="1"] .pin.bau-status .pin-build-tool svg,body[data-anim="1"] .pin.neu-status .pin-build-tool svg{animation-duration:1.55s}
   `;
   document.head.appendChild(style);
 
@@ -10730,7 +10727,7 @@ lieferwegTransportZeichnen();
       animation:bauToolRecoil 1.72s cubic-bezier(.22,.8,.3,1) infinite;
     }
     .pin.bau-status .pin-build-tool svg,.pin.neu-status .pin-build-tool svg{
-      animation:bauHammerPremium 1.72s cubic-bezier(.2,.8,.25,1) infinite!important;
+      animation:bauHammerPremium 1.72s cubic-bezier(.2,.8,.25,1) infinite;
       transform-origin:72% 78%;will-change:transform;
     }
     @keyframes bauHammerPremium{
@@ -10859,7 +10856,7 @@ lieferwegTransportZeichnen();
     body[data-anim="1"] .pin.bau-status .pin-build-tool::before,
     body[data-anim="1"] .pin.neu-status .pin-build-tool::before,
     body[data-anim="1"] .pin.bau-status .pin-build-tool::after,
-    body[data-anim="1"] .pin.neu-status .pin-build-tool::after{animation-duration:2.35s!important}
+    body[data-anim="1"] .pin.neu-status .pin-build-tool::after{animation-duration:2.35s}
     body[data-anim="1"] .pin.aktiv-status .pin-state-badge.status-aktiv::after{display:none}
     body[data-anim="1"] .pin.bau-status .knopf::before{animation:none;opacity:.28;transform:none}
 
@@ -10898,10 +10895,10 @@ lieferwegTransportZeichnen();
       58%{transform:translateY(-.6px) scale(1.015)}
     }
     .pin.bau-status .pin-build-tool{
-      animation:premiumToolBody 2.2s cubic-bezier(.18,.82,.25,1) infinite!important;
+      animation:premiumToolBody 2.2s cubic-bezier(.18,.82,.25,1) infinite;
     }
     .pin.bau-status .pin-build-tool svg{
-      animation:premiumHammer 2.2s cubic-bezier(.18,.82,.25,1) infinite!important;
+      animation:premiumHammer 2.2s cubic-bezier(.18,.82,.25,1) infinite;
     }
     @keyframes premiumToolBody{
       0%,35%,67%,100%{transform:translate(0,0) scale(1)}
@@ -10924,10 +10921,10 @@ lieferwegTransportZeichnen();
         radial-gradient(circle at 66% 66%,#fff0a4 0 1.15px,transparent 1.55px),
         radial-gradient(circle at 86% 40%,#d9971a 0 1px,transparent 1.35px);
       filter:drop-shadow(0 0 2px #f5b73d66);
-      animation:premiumImpactSpark 2.2s ease-out infinite!important;
+      animation:premiumImpactSpark 2.2s ease-out infinite;
     }
     .pin.bau-status .pin-build-tool::after{
-      animation:premiumImpactDust 2.2s ease-out infinite!important;
+      animation:premiumImpactDust 2.2s ease-out infinite;
     }
     @keyframes premiumImpactSpark{
       0%,48%{opacity:0;transform:scale(.2) rotate(-10deg)}
@@ -11058,7 +11055,7 @@ lieferwegTransportZeichnen();
     body[data-anim="1"] .pin.bau-status .pin-build-tool,
     body[data-anim="1"] .pin.bau-status .pin-build-tool svg,
     body[data-anim="1"] .pin.bau-status .pin-build-tool::before,
-    body[data-anim="1"] .pin.bau-status .pin-build-tool::after{animation-duration:3s!important}
+    body[data-anim="1"] .pin.bau-status .pin-build-tool::after{animation-duration:3s}
     body[data-anim="1"] .pin.bau-status .pin-status-ring .ring-fg,
     body[data-anim="1"] .pin.aktiv-status .knopf,
     body[data-anim="1"] .pin.aktiv-status .pin-state-badge.status-aktiv{animation:none}

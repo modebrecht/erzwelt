@@ -20,10 +20,10 @@
       58%{transform:translateY(-.6px) scale(1.015)}
     }
     .pin.bau-status .pin-build-tool{
-      animation:premiumToolBody 2.2s cubic-bezier(.18,.82,.25,1) infinite!important;
+      animation:premiumToolBody 2.2s cubic-bezier(.18,.82,.25,1) infinite;
     }
     .pin.bau-status .pin-build-tool svg{
-      animation:premiumHammer 2.2s cubic-bezier(.18,.82,.25,1) infinite!important;
+      animation:premiumHammer 2.2s cubic-bezier(.18,.82,.25,1) infinite;
     }
     @keyframes premiumToolBody{
       0%,35%,67%,100%{transform:translate(0,0) scale(1)}
@@ -46,10 +46,10 @@
         radial-gradient(circle at 66% 66%,#fff0a4 0 1.15px,transparent 1.55px),
         radial-gradient(circle at 86% 40%,#d9971a 0 1px,transparent 1.35px);
       filter:drop-shadow(0 0 2px #f5b73d66);
-      animation:premiumImpactSpark 2.2s ease-out infinite!important;
+      animation:premiumImpactSpark 2.2s ease-out infinite;
     }
     .pin.bau-status .pin-build-tool::after{
-      animation:premiumImpactDust 2.2s ease-out infinite!important;
+      animation:premiumImpactDust 2.2s ease-out infinite;
     }
     @keyframes premiumImpactSpark{
       0%,48%{opacity:0;transform:scale(.2) rotate(-10deg)}
@@ -180,7 +180,7 @@
     body[data-anim="1"] .pin.bau-status .pin-build-tool,
     body[data-anim="1"] .pin.bau-status .pin-build-tool svg,
     body[data-anim="1"] .pin.bau-status .pin-build-tool::before,
-    body[data-anim="1"] .pin.bau-status .pin-build-tool::after{animation-duration:3s!important}
+    body[data-anim="1"] .pin.bau-status .pin-build-tool::after{animation-duration:3s}
     body[data-anim="1"] .pin.bau-status .pin-status-ring .ring-fg,
     body[data-anim="1"] .pin.aktiv-status .knopf,
     body[data-anim="1"] .pin.aktiv-status .pin-state-badge.status-aktiv{animation:none}
