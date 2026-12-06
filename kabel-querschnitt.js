@@ -8,7 +8,8 @@ const kabelQuerschnitt = (() => {
     const d = (eigen.length ? eigen : alle).sort((a, b) => a.erschliessung - b.erschliessung)[0];
     return d ? `${d.ort}, ${LAND[d.land].name}` : "";
   };
-  // lage: {left|right: %, top: %}; «rechts» = Symbol rechts, Text rechtsbündig
+  // lage: {left|right: %, top|bottom: %}; «rechts» = Symbol rechts, Text rechtsbündig.
+  // Aluminium unten verankert: bei grosser Schrift lief der Text unten aus dem Bild (Matty, 6.12.2026)
   const chip = (k, wofuer, lage, rechts) => {
     const m = MATERIAL[k];
     const pos = Object.entries(lage).map(([a, v]) => `${a}:${v}%`).join(";");
@@ -30,7 +31,7 @@ const kabelQuerschnitt = (() => {
     <rect x="304" y="69" width="15" height="14" rx="3" fill="#d6dee7" stroke="#6f8296" stroke-width="2"/>
     <circle class="es-loet" cx="262" cy="76" r="6.5" fill="${MATERIAL[SN].farbe}" stroke="#fff" stroke-width="2"/>
     <path class="es-zeiger z1" d="M168 103 152 46" stroke="#ffffff88" stroke-width="1.6" stroke-dasharray="3 3" fill="none"/>
-    <path class="es-zeiger z2" d="M46 182 50 200" stroke="#ffffff88" stroke-width="1.6" stroke-dasharray="3 3" fill="none"/>
+    <path class="es-zeiger z2" d="M46 182 48 192" stroke="#ffffff88" stroke-width="1.6" stroke-dasharray="3 3" fill="none"/>
     <path class="es-zeiger z3" d="M262 83 266 138" stroke="#ffffff88" stroke-width="1.6" stroke-dasharray="3 3" fill="none"/>
   </svg>`;
 
@@ -69,7 +70,7 @@ const kabelQuerschnitt = (() => {
   return () => `<div class="es-bild es-ablauf">
     ${BILD}
     ${chip(CU, textVon("kabelquer.kupfer"), {left:36, top:4})}
-    ${chip(AL, textVon("kabelquer.alu"), {left:4, top:79})}
+    ${chip(AL, textVon("kabelquer.alu"), {left:4, bottom:3})}
     ${chip(SN, textVon("kabelquer.zinn"), {right:5, top:52}, true)}
   </div>`;
 })();

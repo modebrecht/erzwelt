@@ -1423,8 +1423,10 @@ const TEXTE_DE = Object.freeze({
   "blattordnung.zufriedenheit": "Zufriedenheit",
   "blattordnung.kosten-fuer-deine-belegschaft": "Kosten für deine Belegschaft · Förderung, sobald sich die Zufriedenheit eingependelt hat.",
   "blattordnung.ausbau": "Ausbau",
-  "blattordnung.foerderung": `Förderung {p1}`,
-  "blattordnung.lohnkosten": `Lohnkosten {p1}`,
+  "blattordnung.foerderung": `Förderung {p1} pro Tag`,
+  "blattordnung.verarbeitung": `Verarbeitung {p1} pro Tag`,
+  "blattordnung.herstellung": `Herstellung {p1} Stück pro Tag`,
+  "blattordnung.lohnkosten": `Lohn {p1} pro Monat`,
 
   /* ---------- erzwelt-core.html ---------- */
   "kern.kupfer": "Kupfer",
@@ -1813,9 +1815,9 @@ const TEXTE_DE = Object.freeze({
     <div><h2>{p2}</h2><div class="ort">{p3}Fabrikstandort · Lohn {p4} pro Person und Monat</div></div></div>
     {p5}`,
   "kern.im-bau-noch-tage": `<div class="karte"><h3>{p1}</h3>
-      <div class="ort">Im Bau, noch {p2} Tage</div>
       {p3}
-      <div class="leiste"><i style="width:{p4}%;background:var(--gold)"></i></div></div>`,
+      <div class="bau-zeile"><span class="bau-hammer" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="14.2" y="11" width="3.6" height="19" rx="1.6" fill="#a8743f"/><rect x="6" y="4" width="20" height="9" rx="2.5" fill="#6d7884"/><rect x="6" y="4" width="6" height="9" rx="2" fill="#56606b"/></svg></span><b>Im Bau, noch {p2}</b></div>
+      <div class="leiste bau-leiste"><i style="width:{p4}%;background:var(--gold)"></i></div></div>`,
   "kern.verkauf-nachfrage-tag-vereinfachtes": `<div class="karte"><h3>{p1}</h3>
       <div class="ort">Verkauf {p2} · Nachfrage {p3}/Tag</div>
       {p4}

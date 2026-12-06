@@ -7,8 +7,10 @@
      aktuelle Belegschaft und die Förderung pro Tag, sobald sich die
      Zufriedenheit eingependelt hat.
    - Ändert sich Lohn, Belegschaft oder Ausbau, steigen kurz rote/grüne
-     Prozent-Zeichen auf (z. B. «Lohnkosten +45 %», «Förderung −23 %») und
-     verschwinden nach 6 Sekunden.
+     Zeichen mit echten Zahlen auf (z. B. «Förderung +12 pro Tag», «Lohn +CHF 1'900
+     pro Monat») und verschwinden nach 6 Sekunden. Auch bei Raffinerie
+     («Verarbeitung») und Fabrik («Herstellung»). Früher Prozent: damit konnten
+     Schüler nichts anfangen (Matty, 6.12.2026).
    - Die doppelten Überschriften «Lohn → Zufriedenheit → Streik» und
      «Sicherheit → Unfallrisiko» entfallen (stehen in den Karten selbst).
    Nur Darstellung, keine Spiellogik. */
@@ -72,10 +74,11 @@
   /* ---------- Delta-Anzeige ---------- */
   let letzter = null;
   const kostenVon = id => { const m = S.minen[id], def = MINEN.find(x => x.id === id); return m.arbeiter * LAND[def.land].lohn * LOHNSTUFE[m.stufe].faktor; };
-  function prozent(vor, nach){
-    if (!vor) return nach ? "neu" : "";
-    const p = Math.round((nach - vor) / vor * 100);
-    return p ? (p > 0 ? "+" : "−") + Math.abs(p) + " %" : "";
+  // Änderung als Zahl mit Vorzeichen: Menge pro Tag (eine Stelle unter 10) oder CHF pro Monat
+  function plusMinus(d, geld){
+    const a = Math.abs(d), v = d > 0 ? "+" : "−";
+    if (geld) return v + chf(Math.round(a / 10) * 10);
+    return v + (a < 10 ? (Math.round(a * 10) / 10).toLocaleString("de-CH") : Math.round(a).toLocaleString("de-CH"));
   }
   function chip(text, gut, x, y){
     let ebene = document.getElementById("delta-ebene");
@@ -87,28 +90,43 @@
     ebene.appendChild(c);
     setTimeout(() => c.remove(), 6100);
   }
-  function deltaPruefen(id){
-    const m = S.minen[id];
-    const jetzt = {id, stufe:m.stufe, arbeiter:m.arbeiter, ausbau:m.ausbau || 0, kosten:kostenVon(id), foerd:foerderung(id, m.stufe)};
+  // Stand eines Blatts: was es pro Tag liefert und was das Personal pro Monat kostet
+  function stand(art, id){
+    if (art === "mine"){ const m = S.minen[id];
+      return {schluessel:[m.stufe, m.arbeiter, m.ausbau || 0].join(), menge:foerderung(id, m.stufe), lohn:kostenVon(id), wort:"foerderung"}; }
+    if (art === "raff"){ const r = S.raff[id], d = RAFF_ORTE.find(x => x.id === id);
+      return {schluessel:[r.arbeiter, r.ausbau || 0].join(), wort:"verarbeitung",
+        menge:d.kapazitaet * ausbauFaktor(r.ausbau) * (r.arbeiter / d.plaetze) * globalWert("hafen") * perkMult("durchsatz"),
+        lohn:r.arbeiter * LAND[d.land].lohn}; }
+    const fab = S.fabriken.filter(f => f.land === id);
+    return {schluessel:fab.map(f => [f.produkt, f.arbeiter, f.ausbau || 0, f.restbau > 0].join(":")).join(), wort:"herstellung",
+      menge:fab.reduce((a, f) => a + (f.restbau > 0 ? 0 : Math.floor(f.arbeiter * PRODUKT[f.produkt].proArbeiter * perkMult("fabrik"))), 0),
+      lohn:fab.reduce((a, f) => a + f.arbeiter * LAND[f.land].lohn, 0)};
+  }
+  function deltaPruefen(art, id){
+    const jetzt = {art, id, ...stand(art, id)};
     const vor = letzter;
     letzter = jetzt;
-    if (!vor || vor.id !== id) return;
-    if (vor.stufe === jetzt.stufe && vor.arbeiter === jetzt.arbeiter && vor.ausbau === jetzt.ausbau) return;
+    if (!vor || vor.art !== art || vor.id !== id || vor.schluessel === jetzt.schluessel) return;
     const inhalt = document.getElementById("blattinhalt");
-    const ziel = vor.stufe !== jetzt.stufe ? karte(inhalt, textVon("blattordnung.lohnstufe"))
-      : vor.arbeiter !== jetzt.arbeiter ? karte(inhalt, textVon("blattordnung.belegschaft")) : karte(inhalt, textVon("blattordnung.ausbau"));
+    // Sichtbarer Regler (Fabrik: mehrere Linien, der erste im DOM kann weit unten liegen)
+    const regler = [...inhalt.querySelectorAll('input[type="range"]')].map(e => e.closest(".karte") || e)
+      .find(k => { const b = k.getBoundingClientRect(); return b.bottom > 60 && b.top < innerHeight - 60; });
+    const ziel = art !== "mine" ? regler : vor.schluessel.split(",")[0] !== jetzt.schluessel.split(",")[0] ? karte(inhalt, textVon("blattordnung.lohnstufe"))
+      : regler || karte(inhalt, textVon("blattordnung.belegschaft"));
     const blatt = document.getElementById("blatt").getBoundingClientRect();
     const r = (ziel || inhalt).getBoundingClientRect();
     const x = Math.min(r.right, blatt.right) - 12;
-    let y = Math.max(r.top, blatt.top + 40) + 10;
-    const dk = prozent(vor.kosten, jetzt.kosten), df = prozent(vor.foerd, jetzt.foerd);
-    if (df){ chip(textVon("blattordnung.foerderung", {p1:(df)}), jetzt.foerd >= vor.foerd, x, y); y += 30; }
-    if (dk) chip(textVon("blattordnung.lohnkosten", {p1:(dk)}), jetzt.kosten <= vor.kosten, x, y);
+    let y = Math.min(Math.max(r.top, blatt.top + 40), innerHeight - 110) + 10;
+    const dm = jetzt.menge - vor.menge, dl = jetzt.lohn - vor.lohn;
+    if (Math.abs(dm) >= 0.05){ chip(textVon("blattordnung." + jetzt.wort, {p1:plusMinus(dm)}), dm > 0, x, y); y += 30; }
+    if (Math.abs(dl) >= 5) chip(textVon("blattordnung.lohnkosten", {p1:plusMinus(dl, true)}), dl < 0, x, y);
   }
 
   /* Nach jedem Füllen (module/blatt.js) */
   (window.__erzweltBlattTeile ||= {}).ordnen = function(art, id){
-    if (art === "mine" && S.minen[id]){ ordnen(id); deltaPruefen(id); }
+    if (art === "mine" && S.minen[id]){ ordnen(id); deltaPruefen(art, id); }
+    else if ((art === "raff" && S.raff[id]) || (art === "fab" && S.fabriken.some(f => f.land === id))) deltaPruefen(art, id);
     else letzter = null;
   };
   window.__erzweltBlattOrdnung = {version:VERSION};
