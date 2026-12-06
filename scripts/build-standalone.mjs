@@ -181,6 +181,30 @@ for (const { group, file } of entries) {
     `<script ${spaet ? 'type="text/plain" ' : ""}data-erzwelt-patch="${file}" data-erzwelt-group="${group}">\n${safeSource}\n<\/script>\n`
   );
 }
+// «!important» nur nach unten (Matty, 6.12.2026): neue Regeln sollen sich nicht mehr gegenseitig überstimmen.
+// Grenze in scripts/css-grenze.json; sinkt die Zahl, wird die Grenze hier gleich mitgesenkt.
+{
+  const grenzePfad = path.join(root, "scripts/css-grenze.json");
+  const grenze = JSON.parse(await readFile(grenzePfad, "utf8"));
+  const zaehlen = text => (text.match(/!important/g) || []).length;
+  let n = zaehlen(source) + zaehlen(texte);
+  const proDatei = [];
+  for (const { file } of entries){
+    if ((manifest.spaet || []).includes(file) || file.startsWith("vendor/")) continue;
+    const k = zaehlen(await readFile(path.join(root, file), "utf8"));
+    if (k) proDatei.push(`${k} ${file}`);
+    n += k;
+  }
+  if (n > grenze.important){
+    throw new Error(`${n} × !important, erlaubt sind höchstens ${grenze.important}. Regel ohne !important schreiben (Spezifität oder Reihenfolge).\n` +
+      proDatei.sort((a, b) => parseInt(b) - parseInt(a)).slice(0, 8).join("\n"));
+  }
+  if (n < grenze.important){
+    grenze.important = n;
+    await writeFile(grenzePfad, JSON.stringify(grenze, null, 2) + "\n", "utf8");
+    console.log(`!important: ${n} – Grenze gesenkt.`);
+  }
+}
 if (fehlendeTexte.length) throw new Error(`${fehlendeTexte.length} Textschlüssel fehlen in texte.de.js:\n` + fehlendeTexte.join("\n"));
 if (texteImCode.length) throw new Error(`${texteImCode.length} sichtbare Texte im Code – nach texte.de.js verschieben (python3 scripts/texte_migration.py <datei>):\n` + texteImCode.join("\n"));
 
