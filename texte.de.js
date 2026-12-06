@@ -811,7 +811,10 @@ const TEXTE_DE = Object.freeze({
   "didacticevents.lieferkettengesetz-die-geforderten-herkunftsnachweise": "<b>Lieferkettengesetz</b>: Die geforderten Herkunftsnachweise fehlen. Busse: CHF 180'000.",
   "didacticevents.lieferkettengesetz-deine-nachweise-sind": `<b>Lieferkettengesetz</b>: Deine Nachweise sind {p1}. Grosskunden bestellen 90 Tage lang mehr Mainboards.`,
   /* ---------- didactic-ui.js ---------- */
-  "didacticui.produkte-kopf": `<tr><th>{produkt}</th><th class="n">Prod.</th><th class="n">Nachfr.</th><th class="n">Lager</th><th class="n">CHF</th></tr>`,
+  "didacticui.spalte-chf": "CHF",
+  "didacticui.spalte-lager": "Lager",
+  "didacticui.spalte-nachfr": "Nachfr.",
+  "didacticui.spalte-prod": "Prod.",
   "didacticui.markt.fabriken": "Deine Fabriken stellen her",
   /* Reiter Markt: nur Sätze, das Gerüst steht in didactic-ui.js */
   "didacticui.markt.kopf": "Markt &amp; Verkauf",
@@ -908,12 +911,13 @@ const TEXTE_DE = Object.freeze({
   "transformation.mindestens-ein-material-fehlt": "Mindestens ein Material fehlt",
 
   /* ---------- transformation-enhance.js ---------- */
-  "transformation.im-rohstofflager": `<b>{p1}</b><small>{p2} im Rohstofflager</small>`,
-  "transformation.im-materiallager": `<b>{p1}</b><small>{p2} im Materiallager</small>`,
+  "transformation.im-rohstofflager": "{p2} im Rohstofflager",
+  "transformation.im-materiallager": "{p2} im Materiallager",
   "transformation.wird-zu-raffiniert": `{p1} wird zu {p2} raffiniert`,
   "transformation.raffination-pausiert-zu": `Raffination pausiert: {p1} zu {p2}`,
-  "transformation.material": `<b>{p1}</b><small>{p2} Material{p3}</small>`,
-  "transformation.stueck-im-lager": `<b>{p1}</b><small>{p2} Stück im Lager</small>`,
+  "transformation.material": "{p2} Materialien",
+  "transformation.material-eins": "1 Material",
+  "transformation.stueck-im-lager": "{p2} Stück im Lager",
   "transformation.fehlt": "Fehlt: ",
   "transformation.produktion-laeuft": `Produktion läuft · {p1}`,
   "transformation.werden-zu-verarbeitet": `{p1} werden zu {p2} verarbeitet`,
@@ -975,7 +979,8 @@ const TEXTE_DE = Object.freeze({
   "stopsafetyvisu.foerderung-gestoppt": "Förderung gestoppt",
   "stopsafetyvisu.sicherheit": "Sicherheit",
   "stopsafetyvisu.getrennte-zusammenhaenge": "Was hängt womit zusammen?",
-  "stopsafetyvisu.lohn-zufriedenheit-streik-lohn": "<div class=\"mine-ursache lohn\"><b>Lohn → Zufriedenheit → Streik</b></div><div class=\"mine-ursache sicherheit\"><b>Sicherheit → Unfallrisiko</b></div>",
+  "stopsafetyvisu.lohn-zufriedenheit-streik-lohn": "Lohn → Zufriedenheit → Streik",
+  "stopsafetyvisu.sicherheit-unfallrisiko": "Sicherheit → Unfallrisiko",
 
   /* ---------- map-focus-navigation.js ---------- */
   "mapfocusnaviga.vorschlag": "Vorschlag",
@@ -1134,7 +1139,8 @@ const TEXTE_DE = Object.freeze({
   "abschlusszerti.karte.zahlen": "{hergestellt} hergestellt · {verkauft} verkauft · {lager} im Lager",
   "abschlusszerti.karte.vorname": "Vorname",
   "abschlusszerti.karte.platzhalter": "Dein Vorname",
-  "abschlusszerti.pdf-abschluss-erstellen-produkte": "<b>PDF-Abschluss erstellen</b><small>Produkte, Verkäufe und Schlussbilanz für die Abgabe</small>",
+  "abschlusszerti.pdf-abschluss-erstellen-produkte": "PDF-Abschluss erstellen",
+  "abschlusszerti.pdf-abschluss-unter": "Produkte, Verkäufe und Schlussbilanz für die Abgabe",
   "abschlusszerti.pdf-wird-erstellt": "PDF wird erstellt …",
   "abschlusszerti.erzwelt-pdf": "Erzwelt PDF:",
 
@@ -1235,7 +1241,7 @@ const TEXTE_DE = Object.freeze({
   "sekbklarheit.fabrik": "Fabrik",
   "sekbklarheit.saison-ereignisse-und-dein": "Saison, Ereignisse und dein Ruf verändern, wie viel gekauft wird.",
   "sekbklarheit.preis": "Preis",
-  "sekbklarheit.so-haengt-es-zusammen": `<h3>So hängt es zusammen</h3><table>{p1}</table>`,
+  "sekbklarheit.so-haengt-es-zusammen": "So hängt es zusammen",
   "sekbklarheit.die-zeit-steht-solange": "❚❚ Die Zeit steht, solange du dich entscheidest.",
   "sekbklarheit.xmidymax-slice": "xMidYMax slice",
 
@@ -1304,7 +1310,7 @@ const TEXTE_DE = Object.freeze({
 
   /* ---------- kurztexte.js ---------- */
   "kurztexte.ein-niedriger-ruf-senkt": "Ein niedriger Ruf senkt die Nachfrage nach allen deinen Produkten",
-  "kurztexte.weitere-rohstoffe-noch-keine": `<td colspan="4" style="color:var(--grau);font-weight:700">+ {p1} weitere Rohstoffe: noch keine Quelle</td>`,
+  "kurztexte.weitere-rohstoffe-noch-keine": "+ {p1} weitere Rohstoffe: noch keine Quelle",
 
   /* ---------- belegschaft-regler.js ---------- */
   "belegschaftreg.aus-dem-team": `{p1} aus dem Team`,
@@ -1379,7 +1385,8 @@ const TEXTE_DE = Object.freeze({
   "zielpositiv.noch-offen-erste-monatsabrechnung": "Erste Monatsabrechnung an Tag {p1}",
   "zielpositiv.noch-offen": "Noch offen",
   "zielpositiv.einnahmen-minus-loehne-und": "Einnahmen minus Löhne und Betrieb",
-  "zielpositiv.etappengewinn-mit-investitionen": "<span>Etappengewinn <small class=\"ziel-klein\">mit Investitionen</small></span>",
+  "zielpositiv.etappengewinn-mit-investitionen": "Etappengewinn",
+  "zielpositiv.mit-investitionen": "mit Investitionen",
 
   /* ---------- stil.js ---------- */
 
@@ -2625,7 +2632,7 @@ const TEXTE_DE = Object.freeze({
   "abschlusszerti.dein-leistungsnachweis": "Dein Leistungsnachweis",
   "abschlusszerti.pdf-abschluss-herunterladen": "PDF-Abschluss herunterladen",
   "abschlusszerti.pdf-zwischenstand-herunterladen": "PDF-Zwischenstand herunterladen",
-  "abschlusszerti.zurueck-zum-abschluss": "<button type=\"button\" class=\"cta still\" data-tun=\"abschluss\" aria-haspopup=\"dialog\">Zurück zum Abschluss</button>",
+  "abschlusszerti.zurueck-zum-abschluss": "Zurück zum Abschluss",
 
   /* ---------- didactic-should.js ---------- */
   "didacticshould.voraussetzung-erfuellt-die-verbesserung": "✓ Voraussetzung erfüllt. Die Verbesserung kann jetzt finanziert werden.",
@@ -2733,7 +2740,7 @@ const TEXTE_DE = Object.freeze({
   /* ---------- ziel-positiv.js ---------- */
 
   /* ---------- logik-fixes.js ---------- */
-  "logikfixes.nachweise-entscheiden-bei-lieferkettengesetzen": "<div class=\"notiz\">Nachweise entscheiden bei Lieferkettengesetzen. Dein Ruf ist davon getrennt und beeinflusst die Nachfrage.</div>",
+  "logikfixes.nachweise-entscheiden-bei-lieferkettengesetzen": "Nachweise entscheiden bei Lieferkettengesetzen. Dein Ruf ist davon getrennt und beeinflusst die Nachfrage.",
 
   /* ---------- erzwelt-core.html ---------- */
   "kern.neue-bohrtechnik-erreicht-tiefere": "Neue Bohrtechnik erreicht tiefere, reichere Schichten.",
@@ -2798,7 +2805,8 @@ const TEXTE_DE = Object.freeze({
   "belegschaftreg.weniger": "Eine Person weniger",
   "belegschaftreg.mehr": "Eine Person mehr",
   "belegschaftreg.personen": "Personen",
-  "blattordnung.lohn-vorschau": "<span>{kosten}/Mt.</span><span>≈ {menge} pro Tag</span>",
+  "blattordnung.lohn-vorschau": "{kosten}/Mt.",
+  "blattordnung.lohn-vorschau-menge": "≈ {menge} pro Tag",
   "belegschaftreg.personal": "Personal",
   "belegschaftreg.wert-von-max": "{wert} von {max} Personen",
   "zeit.tage": "{n} Tage",

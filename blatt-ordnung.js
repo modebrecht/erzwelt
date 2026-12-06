@@ -58,7 +58,7 @@
     for (const b of lohn.querySelectorAll('.segment button[data-tun="lohn"]')){
       const st = +b.dataset.stufe;
       const kosten = Math.round(m.arbeiter * LAND[def.land].lohn * LOHNSTUFE[st].faktor);
-      const html = textVon("blattordnung.lohn-vorschau", {kosten:chf(kosten), menge:Math.round(foerderung(id, st))});
+      const html = `<span>${textVon("blattordnung.lohn-vorschau", {kosten:chf(kosten)})}</span><span>${textVon("blattordnung.lohn-vorschau-menge", {menge:Math.round(foerderung(id, st))})}</span>`;
       let v = b.querySelector(".lohn-vorschau");
       if (!v){ v = document.createElement("small"); v.className = "lohn-vorschau"; b.appendChild(v); }
       if (v.innerHTML !== html) v.innerHTML = html;

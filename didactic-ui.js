@@ -14,7 +14,7 @@
     return `<tr><td>${typeof produktBild === "function" ? produktBild(p, "pb-klein") : ""}${PRODUKT[p].name}</td><td class="n${hat && prod < nf * .85 ? " zu-wenig" : ""}">${hat ? prod : "–"}</td><td class="n">${nf}</td><td class="n">${S.ware[p]||0}</td><td class="n">${Math.round(warenPreis(p))}</td></tr>`; };
   const eigen = Object.keys(PRODUKT).filter(p => (S.ware[p]||0) > 0 || (S.fabriken||[]).some(f => f.produkt === p));
   const andere = Object.keys(PRODUKT).filter(p => !eigen.includes(p));
-  const kopfzeile = textVon("didacticui.produkte-kopf", {produkt:textVon("didacticui.spalte-produkt")});
+  const kopfzeile = `<tr><th>${textVon("didacticui.spalte-produkt")}</th>${["prod", "nachfr", "lager", "chf"].map(s => `<th class="n">${textVon("didacticui.spalte-" + s)}</th>`).join("")}</tr>`;
   const prod = eigen.length ? eigen.map(zeile).join("") : `<tr><td colspan="5" class="leer-zeile">${textVon("didacticui.noch-keine-fabrik")}</td></tr>`;
   const weitere = andere.length ? `<details class="weitere-produkte"><summary>${textVon("didacticui.weitere-produkte", {n:andere.length})}</summary><table>${kopfzeile}${andere.map(zeile).join("")}</table></details>` : "";
   const roh = Object.keys(MATERIAL).map(k => {

@@ -204,7 +204,7 @@
         <button type="submit" class="cta gruen">${r.abschluss?textVon("abschlusszerti.pdf-abschluss-herunterladen"):textVon("abschlusszerti.pdf-zwischenstand-herunterladen")}</button>
         <p id="zertifikat-status" role="status" aria-live="polite"></p>
       </form>
-      ${r.abschluss ? textVon("abschlusszerti.zurueck-zum-abschluss") : ""}
+      ${r.abschluss ? `<button type="button" class="cta still" data-tun="abschluss" aria-haspopup="dialog">${textVon("abschlusszerti.zurueck-zum-abschluss")}</button>` : ""}
     </section>`;
   }
   /* Ziel-Reiter: Zertifikat-Karte vor «Neue Runde» (Reihenfolge: module/seiten.js) */
@@ -217,7 +217,7 @@
     if(!S.ende)return;
     const button=document.createElement("button");
     button.type="button";button.className="wahl";button.dataset.certificateOpen="1";
-    button.innerHTML=textVon("abschlusszerti.pdf-abschluss-erstellen-produkte");
+    button.innerHTML=`<b>${textVon("abschlusszerti.pdf-abschluss-erstellen-produkte")}</b><small>${textVon("abschlusszerti.pdf-abschluss-unter")}</small>`;
     document.getElementById("d-wahlen").prepend(button);
   };
   const style=document.createElement("style");

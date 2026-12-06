@@ -146,8 +146,8 @@
     const meta=ensureMeta(scene),raw=mat.rohstoff||textVon("didacticmodel.rohstoff");
     const ein=meta.querySelector(".prozess-meta-ein"),aus=meta.querySelector(".prozess-meta-aus");
     const rawLager=Math.max(0,Math.round(S.erz[k]||0)),matLager=Math.max(0,Math.round(S.mat[k]||0));
-    setHtml(ein,textVon("transformation.im-rohstofflager", {p1:(esc(raw)), p2:(rawLager)}),`${raw}|${rawLager}`);
-    setHtml(aus,textVon("transformation.im-materiallager", {p1:(esc(mat.name)), p2:(matLager)}),`${mat.name}|${matLager}`);
+    setHtml(ein,`<b>${esc(raw)}</b><small>${textVon("transformation.im-rohstofflager", {p2:(rawLager)})}</small>`,`${raw}|${rawLager}`);
+    setHtml(aus,`<b>${esc(mat.name)}</b><small>${textVon("transformation.im-materiallager", {p2:(matLager)})}</small>`,`${mat.name}|${matLager}`);
     const active=!!r&&r.arbeiter>0&&((S.erz[k]||0)>.5||liefertNach(k));
     scene.classList.toggle("wartet",!!r&&!active);
     scene.setAttribute("aria-label",active?textVon("transformation.wird-zu-raffiniert", {p1:(raw), p2:(mat.name)}):textVon("transformation.raffination-pausiert-zu", {p1:(raw), p2:(mat.name)}));
@@ -168,8 +168,8 @@
     const meta=ensureMeta(scene),keys=Object.keys(def.rezept||{});
     const ein=meta.querySelector(".prozess-meta-ein"),aus=meta.querySelector(".prozess-meta-aus");
     const names=keys.map(k=>MATERIAL[k]?.name||k),warehouse=Math.max(0,Math.round(S.ware[f.produkt]||0));
-    setHtml(ein,textVon("transformation.material", {p1:(esc(names.join(" + "))), p2:(keys.length), p3:(keys.length===1?"":"ien")}),names.join("|"));
-    setHtml(aus,textVon("transformation.stueck-im-lager", {p1:(esc(def.name)), p2:(warehouse)}),`f|${def.name}|${warehouse}`);
+    setHtml(ein,`<b>${esc(names.join(" + "))}</b><small>${keys.length===1 ? textVon("transformation.material-eins") : textVon("transformation.material", {p2:(keys.length)})}</small>`,names.join("|"));
+    setHtml(aus,`<b>${esc(def.name)}</b><small>${textVon("transformation.stueck-im-lager", {p2:(warehouse)})}</small>`,`f|${def.name}|${warehouse}`);
 
     const list=ensureMaterialList(scene);
     const chips=keys.map(k=>{

@@ -26,7 +26,7 @@
         const merken = document.querySelector("#lupeinhalt .karte.zum-merken > h3");
         const karte = document.createElement("div");
         karte.className = "karte modell-regeln";
-        karte.innerHTML = textVon("sekbklarheit.so-haengt-es-zusammen", {p1:(REGELN.map(([a, t]) => `<tr><td><b>${a}</b></td><td>${t}</td></tr>`).join(""))});
+        karte.innerHTML = `<h3>${textVon("sekbklarheit.so-haengt-es-zusammen")}</h3><table>${REGELN.map(([a, t]) => `<tr><td><b>${a}</b></td><td>${t}</td></tr>`).join("")}</table>`;
         if (merken) merken.closest(".karte").before(karte);
         else document.getElementById("lupeinhalt")?.appendChild(karte);
       }

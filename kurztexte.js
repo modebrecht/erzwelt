@@ -18,7 +18,7 @@
     }
     if (ohne){
       const tr = document.createElement("tr");
-      tr.innerHTML = textVon("kurztexte.weitere-rohstoffe-noch-keine", {p1:(ohne)});
+      tr.innerHTML = `<td colspan="4" style="color:var(--grau);font-weight:700">${textVon("kurztexte.weitere-rohstoffe-noch-keine", {p1:(ohne)})}</td>`;
       tabelle.appendChild(tr);
     }
     tabelle.dataset.kurz = "1";

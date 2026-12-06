@@ -197,7 +197,7 @@
       relations=document.createElement("div");
       relations.className="mine-ursachen";
       relations.setAttribute("aria-label",textVon("stopsafetyvisu.getrennte-zusammenhaenge"));
-      relations.innerHTML=textVon("stopsafetyvisu.lohn-zufriedenheit-streik-lohn");
+      relations.innerHTML=`<div class="mine-ursache lohn"><b>${textVon("stopsafetyvisu.lohn-zufriedenheit-streik-lohn")}</b></div><div class="mine-ursache sicherheit"><b>${textVon("stopsafetyvisu.sicherheit-unfallrisiko")}</b></div>`;
       if(satisfaction)satisfaction.before(relations);else root.appendChild(relations);
     }
 

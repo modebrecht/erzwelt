@@ -1504,7 +1504,10 @@ const TEXTE_DE = Object.freeze({
   "didacticevents.lieferkettengesetz-die-geforderten-herkunftsnachweise": "<b>Lieferkettengesetz</b>: Die geforderten Herkunftsnachweise fehlen. Busse: CHF 180'000.",
   "didacticevents.lieferkettengesetz-deine-nachweise-sind": `<b>Lieferkettengesetz</b>: Deine Nachweise sind {p1}. Grosskunden bestellen 90 Tage lang mehr Mainboards.`,
   /* ---------- didactic-ui.js ---------- */
-  "didacticui.produkte-kopf": `<tr><th>{produkt}</th><th class="n">Prod.</th><th class="n">Nachfr.</th><th class="n">Lager</th><th class="n">CHF</th></tr>`,
+  "didacticui.spalte-chf": "CHF",
+  "didacticui.spalte-lager": "Lager",
+  "didacticui.spalte-nachfr": "Nachfr.",
+  "didacticui.spalte-prod": "Prod.",
   "didacticui.markt.fabriken": "Deine Fabriken stellen her",
   /* Reiter Markt: nur Sätze, das Gerüst steht in didactic-ui.js */
   "didacticui.markt.kopf": "Markt &amp; Verkauf",
@@ -1601,12 +1604,13 @@ const TEXTE_DE = Object.freeze({
   "transformation.mindestens-ein-material-fehlt": "Mindestens ein Material fehlt",
 
   /* ---------- transformation-enhance.js ---------- */
-  "transformation.im-rohstofflager": `<b>{p1}</b><small>{p2} im Rohstofflager</small>`,
-  "transformation.im-materiallager": `<b>{p1}</b><small>{p2} im Materiallager</small>`,
+  "transformation.im-rohstofflager": "{p2} im Rohstofflager",
+  "transformation.im-materiallager": "{p2} im Materiallager",
   "transformation.wird-zu-raffiniert": `{p1} wird zu {p2} raffiniert`,
   "transformation.raffination-pausiert-zu": `Raffination pausiert: {p1} zu {p2}`,
-  "transformation.material": `<b>{p1}</b><small>{p2} Material{p3}</small>`,
-  "transformation.stueck-im-lager": `<b>{p1}</b><small>{p2} Stück im Lager</small>`,
+  "transformation.material": "{p2} Materialien",
+  "transformation.material-eins": "1 Material",
+  "transformation.stueck-im-lager": "{p2} Stück im Lager",
   "transformation.fehlt": "Fehlt: ",
   "transformation.produktion-laeuft": `Produktion läuft · {p1}`,
   "transformation.werden-zu-verarbeitet": `{p1} werden zu {p2} verarbeitet`,
@@ -1668,7 +1672,8 @@ const TEXTE_DE = Object.freeze({
   "stopsafetyvisu.foerderung-gestoppt": "Förderung gestoppt",
   "stopsafetyvisu.sicherheit": "Sicherheit",
   "stopsafetyvisu.getrennte-zusammenhaenge": "Was hängt womit zusammen?",
-  "stopsafetyvisu.lohn-zufriedenheit-streik-lohn": "<div class=\"mine-ursache lohn\"><b>Lohn → Zufriedenheit → Streik</b></div><div class=\"mine-ursache sicherheit\"><b>Sicherheit → Unfallrisiko</b></div>",
+  "stopsafetyvisu.lohn-zufriedenheit-streik-lohn": "Lohn → Zufriedenheit → Streik",
+  "stopsafetyvisu.sicherheit-unfallrisiko": "Sicherheit → Unfallrisiko",
 
   /* ---------- map-focus-navigation.js ---------- */
   "mapfocusnaviga.vorschlag": "Vorschlag",
@@ -1827,7 +1832,8 @@ const TEXTE_DE = Object.freeze({
   "abschlusszerti.karte.zahlen": "{hergestellt} hergestellt · {verkauft} verkauft · {lager} im Lager",
   "abschlusszerti.karte.vorname": "Vorname",
   "abschlusszerti.karte.platzhalter": "Dein Vorname",
-  "abschlusszerti.pdf-abschluss-erstellen-produkte": "<b>PDF-Abschluss erstellen</b><small>Produkte, Verkäufe und Schlussbilanz für die Abgabe</small>",
+  "abschlusszerti.pdf-abschluss-erstellen-produkte": "PDF-Abschluss erstellen",
+  "abschlusszerti.pdf-abschluss-unter": "Produkte, Verkäufe und Schlussbilanz für die Abgabe",
   "abschlusszerti.pdf-wird-erstellt": "PDF wird erstellt …",
   "abschlusszerti.erzwelt-pdf": "Erzwelt PDF:",
 
@@ -1928,7 +1934,7 @@ const TEXTE_DE = Object.freeze({
   "sekbklarheit.fabrik": "Fabrik",
   "sekbklarheit.saison-ereignisse-und-dein": "Saison, Ereignisse und dein Ruf verändern, wie viel gekauft wird.",
   "sekbklarheit.preis": "Preis",
-  "sekbklarheit.so-haengt-es-zusammen": `<h3>So hängt es zusammen</h3><table>{p1}</table>`,
+  "sekbklarheit.so-haengt-es-zusammen": "So hängt es zusammen",
   "sekbklarheit.die-zeit-steht-solange": "❚❚ Die Zeit steht, solange du dich entscheidest.",
   "sekbklarheit.xmidymax-slice": "xMidYMax slice",
 
@@ -1997,7 +2003,7 @@ const TEXTE_DE = Object.freeze({
 
   /* ---------- kurztexte.js ---------- */
   "kurztexte.ein-niedriger-ruf-senkt": "Ein niedriger Ruf senkt die Nachfrage nach allen deinen Produkten",
-  "kurztexte.weitere-rohstoffe-noch-keine": `<td colspan="4" style="color:var(--grau);font-weight:700">+ {p1} weitere Rohstoffe: noch keine Quelle</td>`,
+  "kurztexte.weitere-rohstoffe-noch-keine": "+ {p1} weitere Rohstoffe: noch keine Quelle",
 
   /* ---------- belegschaft-regler.js ---------- */
   "belegschaftreg.aus-dem-team": `{p1} aus dem Team`,
@@ -2072,7 +2078,8 @@ const TEXTE_DE = Object.freeze({
   "zielpositiv.noch-offen-erste-monatsabrechnung": "Erste Monatsabrechnung an Tag {p1}",
   "zielpositiv.noch-offen": "Noch offen",
   "zielpositiv.einnahmen-minus-loehne-und": "Einnahmen minus Löhne und Betrieb",
-  "zielpositiv.etappengewinn-mit-investitionen": "<span>Etappengewinn <small class=\"ziel-klein\">mit Investitionen</small></span>",
+  "zielpositiv.etappengewinn-mit-investitionen": "Etappengewinn",
+  "zielpositiv.mit-investitionen": "mit Investitionen",
 
   /* ---------- stil.js ---------- */
 
@@ -3318,7 +3325,7 @@ const TEXTE_DE = Object.freeze({
   "abschlusszerti.dein-leistungsnachweis": "Dein Leistungsnachweis",
   "abschlusszerti.pdf-abschluss-herunterladen": "PDF-Abschluss herunterladen",
   "abschlusszerti.pdf-zwischenstand-herunterladen": "PDF-Zwischenstand herunterladen",
-  "abschlusszerti.zurueck-zum-abschluss": "<button type=\"button\" class=\"cta still\" data-tun=\"abschluss\" aria-haspopup=\"dialog\">Zurück zum Abschluss</button>",
+  "abschlusszerti.zurueck-zum-abschluss": "Zurück zum Abschluss",
 
   /* ---------- didactic-should.js ---------- */
   "didacticshould.voraussetzung-erfuellt-die-verbesserung": "✓ Voraussetzung erfüllt. Die Verbesserung kann jetzt finanziert werden.",
@@ -3426,7 +3433,7 @@ const TEXTE_DE = Object.freeze({
   /* ---------- ziel-positiv.js ---------- */
 
   /* ---------- logik-fixes.js ---------- */
-  "logikfixes.nachweise-entscheiden-bei-lieferkettengesetzen": "<div class=\"notiz\">Nachweise entscheiden bei Lieferkettengesetzen. Dein Ruf ist davon getrennt und beeinflusst die Nachfrage.</div>",
+  "logikfixes.nachweise-entscheiden-bei-lieferkettengesetzen": "Nachweise entscheiden bei Lieferkettengesetzen. Dein Ruf ist davon getrennt und beeinflusst die Nachfrage.",
 
   /* ---------- erzwelt-core.html ---------- */
   "kern.neue-bohrtechnik-erreicht-tiefere": "Neue Bohrtechnik erreicht tiefere, reichere Schichten.",
@@ -3491,7 +3498,8 @@ const TEXTE_DE = Object.freeze({
   "belegschaftreg.weniger": "Eine Person weniger",
   "belegschaftreg.mehr": "Eine Person mehr",
   "belegschaftreg.personen": "Personen",
-  "blattordnung.lohn-vorschau": "<span>{kosten}/Mt.</span><span>≈ {menge} pro Tag</span>",
+  "blattordnung.lohn-vorschau": "{kosten}/Mt.",
+  "blattordnung.lohn-vorschau-menge": "≈ {menge} pro Tag",
   "belegschaftreg.personal": "Personal",
   "belegschaftreg.wert-von-max": "{wert} von {max} Personen",
   "zeit.tage": "{n} Tage",
@@ -8103,7 +8111,7 @@ function seiteZiel(teile = {}){
   const rest = Math.max(0, etappenEnde() - S.tag + 1);
   // Gerüst hier, Sätze in texte.de.js (kern.ziel.*): Texte ändern bricht kein Layout
   const T = (k, w) => textVon("kern.ziel." + k, w);
-  const gewinnName = einfach ? `<span>${textVon("logikfixes.laufend-etappe")}</span>` : textVon("zielpositiv.etappengewinn-mit-investitionen");
+  const gewinnName = einfach ? `<span>${textVon("logikfixes.laufend-etappe")}</span>` : `<span>${textVon("zielpositiv.etappengewinn-mit-investitionen")} <small class="ziel-klein">${textVon("zielpositiv.mit-investitionen")}</small></span>`;
   // Die Zeile «Ziel … ·» davor ist offen und wird hier geschlossen
   const Z = (k, w) => textVon("logikfixes.ziel." + k, w);
   const gewinnZusatz = einfach
@@ -8139,7 +8147,7 @@ function seiteZiel(teile = {}){
       ${verbesserungen}</div>
     <div class="karte"><h3>${T("nachweise")}</h3>
       <div class="zeile"><span>${T("status")}</span><b style="color:${nachweis.stufe?"var(--gruen)":"var(--warn)"}">${nachweis.text}</b></div>
-      ${teile.nachweis || textVon("logikfixes.nachweise-entscheiden-bei-lieferkettengesetzen")}</div>
+      ${teile.nachweis || `<div class="notiz">${textVon("logikfixes.nachweise-entscheiden-bei-lieferkettengesetzen")}</div>`}</div>
     <div class="karte meldungen-karte"><h3>${T("meldungen")}</h3>
       ${meldungen}</div>
     ${teile.zertifikat || ""}<button class="cta still" data-tun="reset">${T("neue-runde")}</button>`;
@@ -9383,7 +9391,7 @@ if (gesetzEv){
     return `<tr><td>${typeof produktBild === "function" ? produktBild(p, "pb-klein") : ""}${PRODUKT[p].name}</td><td class="n${hat && prod < nf * .85 ? " zu-wenig" : ""}">${hat ? prod : "–"}</td><td class="n">${nf}</td><td class="n">${S.ware[p]||0}</td><td class="n">${Math.round(warenPreis(p))}</td></tr>`; };
   const eigen = Object.keys(PRODUKT).filter(p => (S.ware[p]||0) > 0 || (S.fabriken||[]).some(f => f.produkt === p));
   const andere = Object.keys(PRODUKT).filter(p => !eigen.includes(p));
-  const kopfzeile = textVon("didacticui.produkte-kopf", {produkt:textVon("didacticui.spalte-produkt")});
+  const kopfzeile = `<tr><th>${textVon("didacticui.spalte-produkt")}</th>${["prod", "nachfr", "lager", "chf"].map(s => `<th class="n">${textVon("didacticui.spalte-" + s)}</th>`).join("")}</tr>`;
   const prod = eigen.length ? eigen.map(zeile).join("") : `<tr><td colspan="5" class="leer-zeile">${textVon("didacticui.noch-keine-fabrik")}</td></tr>`;
   const weitere = andere.length ? `<details class="weitere-produkte"><summary>${textVon("didacticui.weitere-produkte", {n:andere.length})}</summary><table>${kopfzeile}${andere.map(zeile).join("")}</table></details>` : "";
   const roh = Object.keys(MATERIAL).map(k => {
@@ -10262,8 +10270,8 @@ lieferwegTransportZeichnen();
     const meta=ensureMeta(scene),raw=mat.rohstoff||textVon("didacticmodel.rohstoff");
     const ein=meta.querySelector(".prozess-meta-ein"),aus=meta.querySelector(".prozess-meta-aus");
     const rawLager=Math.max(0,Math.round(S.erz[k]||0)),matLager=Math.max(0,Math.round(S.mat[k]||0));
-    setHtml(ein,textVon("transformation.im-rohstofflager", {p1:(esc(raw)), p2:(rawLager)}),`${raw}|${rawLager}`);
-    setHtml(aus,textVon("transformation.im-materiallager", {p1:(esc(mat.name)), p2:(matLager)}),`${mat.name}|${matLager}`);
+    setHtml(ein,`<b>${esc(raw)}</b><small>${textVon("transformation.im-rohstofflager", {p2:(rawLager)})}</small>`,`${raw}|${rawLager}`);
+    setHtml(aus,`<b>${esc(mat.name)}</b><small>${textVon("transformation.im-materiallager", {p2:(matLager)})}</small>`,`${mat.name}|${matLager}`);
     const active=!!r&&r.arbeiter>0&&((S.erz[k]||0)>.5||liefertNach(k));
     scene.classList.toggle("wartet",!!r&&!active);
     scene.setAttribute("aria-label",active?textVon("transformation.wird-zu-raffiniert", {p1:(raw), p2:(mat.name)}):textVon("transformation.raffination-pausiert-zu", {p1:(raw), p2:(mat.name)}));
@@ -10284,8 +10292,8 @@ lieferwegTransportZeichnen();
     const meta=ensureMeta(scene),keys=Object.keys(def.rezept||{});
     const ein=meta.querySelector(".prozess-meta-ein"),aus=meta.querySelector(".prozess-meta-aus");
     const names=keys.map(k=>MATERIAL[k]?.name||k),warehouse=Math.max(0,Math.round(S.ware[f.produkt]||0));
-    setHtml(ein,textVon("transformation.material", {p1:(esc(names.join(" + "))), p2:(keys.length), p3:(keys.length===1?"":"ien")}),names.join("|"));
-    setHtml(aus,textVon("transformation.stueck-im-lager", {p1:(esc(def.name)), p2:(warehouse)}),`f|${def.name}|${warehouse}`);
+    setHtml(ein,`<b>${esc(names.join(" + "))}</b><small>${keys.length===1 ? textVon("transformation.material-eins") : textVon("transformation.material", {p2:(keys.length)})}</small>`,names.join("|"));
+    setHtml(aus,`<b>${esc(def.name)}</b><small>${textVon("transformation.stueck-im-lager", {p2:(warehouse)})}</small>`,`f|${def.name}|${warehouse}`);
 
     const list=ensureMaterialList(scene);
     const chips=keys.map(k=>{
@@ -11636,7 +11644,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
       relations=document.createElement("div");
       relations.className="mine-ursachen";
       relations.setAttribute("aria-label",textVon("stopsafetyvisu.getrennte-zusammenhaenge"));
-      relations.innerHTML=textVon("stopsafetyvisu.lohn-zufriedenheit-streik-lohn");
+      relations.innerHTML=`<div class="mine-ursache lohn"><b>${textVon("stopsafetyvisu.lohn-zufriedenheit-streik-lohn")}</b></div><div class="mine-ursache sicherheit"><b>${textVon("stopsafetyvisu.sicherheit-unfallrisiko")}</b></div>`;
       if(satisfaction)satisfaction.before(relations);else root.appendChild(relations);
     }
 
@@ -12738,7 +12746,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
         <button type="submit" class="cta gruen">${r.abschluss?textVon("abschlusszerti.pdf-abschluss-herunterladen"):textVon("abschlusszerti.pdf-zwischenstand-herunterladen")}</button>
         <p id="zertifikat-status" role="status" aria-live="polite"></p>
       </form>
-      ${r.abschluss ? textVon("abschlusszerti.zurueck-zum-abschluss") : ""}
+      ${r.abschluss ? `<button type="button" class="cta still" data-tun="abschluss" aria-haspopup="dialog">${textVon("abschlusszerti.zurueck-zum-abschluss")}</button>` : ""}
     </section>`;
   }
   /* Ziel-Reiter: Zertifikat-Karte vor «Neue Runde» (Reihenfolge: module/seiten.js) */
@@ -12751,7 +12759,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
     if(!S.ende)return;
     const button=document.createElement("button");
     button.type="button";button.className="wahl";button.dataset.certificateOpen="1";
-    button.innerHTML=textVon("abschlusszerti.pdf-abschluss-erstellen-produkte");
+    button.innerHTML=`<b>${textVon("abschlusszerti.pdf-abschluss-erstellen-produkte")}</b><small>${textVon("abschlusszerti.pdf-abschluss-unter")}</small>`;
     document.getElementById("d-wahlen").prepend(button);
   };
   const style=document.createElement("style");
@@ -13468,7 +13476,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
         const merken = document.querySelector("#lupeinhalt .karte.zum-merken > h3");
         const karte = document.createElement("div");
         karte.className = "karte modell-regeln";
-        karte.innerHTML = textVon("sekbklarheit.so-haengt-es-zusammen", {p1:(REGELN.map(([a, t]) => `<tr><td><b>${a}</b></td><td>${t}</td></tr>`).join(""))});
+        karte.innerHTML = `<h3>${textVon("sekbklarheit.so-haengt-es-zusammen")}</h3><table>${REGELN.map(([a, t]) => `<tr><td><b>${a}</b></td><td>${t}</td></tr>`).join("")}</table>`;
         if (merken) merken.closest(".karte").before(karte);
         else document.getElementById("lupeinhalt")?.appendChild(karte);
       }
@@ -15105,7 +15113,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
     }
     if (ohne){
       const tr = document.createElement("tr");
-      tr.innerHTML = textVon("kurztexte.weitere-rohstoffe-noch-keine", {p1:(ohne)});
+      tr.innerHTML = `<td colspan="4" style="color:var(--grau);font-weight:700">${textVon("kurztexte.weitere-rohstoffe-noch-keine", {p1:(ohne)})}</td>`;
       tabelle.appendChild(tr);
     }
     tabelle.dataset.kurz = "1";
@@ -20340,7 +20348,7 @@ function alteSpielstaendeUebernehmen(){
     for (const b of lohn.querySelectorAll('.segment button[data-tun="lohn"]')){
       const st = +b.dataset.stufe;
       const kosten = Math.round(m.arbeiter * LAND[def.land].lohn * LOHNSTUFE[st].faktor);
-      const html = textVon("blattordnung.lohn-vorschau", {kosten:chf(kosten), menge:Math.round(foerderung(id, st))});
+      const html = `<span>${textVon("blattordnung.lohn-vorschau", {kosten:chf(kosten)})}</span><span>${textVon("blattordnung.lohn-vorschau-menge", {menge:Math.round(foerderung(id, st))})}</span>`;
       let v = b.querySelector(".lohn-vorschau");
       if (!v){ v = document.createElement("small"); v.className = "lohn-vorschau"; b.appendChild(v); }
       if (v.innerHTML !== html) v.innerHTML = html;

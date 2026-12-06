@@ -4471,7 +4471,7 @@ function seiteZiel(teile = {}){
   const rest = Math.max(0, etappenEnde() - S.tag + 1);
   // Gerüst hier, Sätze in texte.de.js (kern.ziel.*): Texte ändern bricht kein Layout
   const T = (k, w) => textVon("kern.ziel." + k, w);
-  const gewinnName = einfach ? `<span>${textVon("logikfixes.laufend-etappe")}</span>` : textVon("zielpositiv.etappengewinn-mit-investitionen");
+  const gewinnName = einfach ? `<span>${textVon("logikfixes.laufend-etappe")}</span>` : `<span>${textVon("zielpositiv.etappengewinn-mit-investitionen")} <small class="ziel-klein">${textVon("zielpositiv.mit-investitionen")}</small></span>`;
   // Die Zeile «Ziel … ·» davor ist offen und wird hier geschlossen
   const Z = (k, w) => textVon("logikfixes.ziel." + k, w);
   const gewinnZusatz = einfach
@@ -4507,7 +4507,7 @@ function seiteZiel(teile = {}){
       ${verbesserungen}</div>
     <div class="karte"><h3>${T("nachweise")}</h3>
       <div class="zeile"><span>${T("status")}</span><b style="color:${nachweis.stufe?"var(--gruen)":"var(--warn)"}">${nachweis.text}</b></div>
-      ${teile.nachweis || textVon("logikfixes.nachweise-entscheiden-bei-lieferkettengesetzen")}</div>
+      ${teile.nachweis || `<div class="notiz">${textVon("logikfixes.nachweise-entscheiden-bei-lieferkettengesetzen")}</div>`}</div>
     <div class="karte meldungen-karte"><h3>${T("meldungen")}</h3>
       ${meldungen}</div>
     ${teile.zertifikat || ""}<button class="cta still" data-tun="reset">${T("neue-runde")}</button>`;
