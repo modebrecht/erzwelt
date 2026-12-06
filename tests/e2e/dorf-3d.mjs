@@ -103,7 +103,8 @@ await bronze.waitForFunction(() => __erzweltDorf3d.info().aktiv && __erzweltDorf
 // Leute gehen wirklich über die Brücke: Holz jenseits des Bachs fällen → auf den Brettern (Höhe, Mitte), nie durchs Wasser
 await bronze.evaluate(() => __erzweltDorf3d.messenAus());
 { const f = await bronze.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung, err = A.erreicht();
-    for (const w of [...Array(A.N).keys()].filter(i => z.typ[i] === 'b' && !z.geb[i])){
+    // nächster Bach zuerst: liegt die Brücke weit weg, war die Figur in 30 s manchmal noch nicht dort (Test schlug ab und zu fehl)
+    for (const w of [...Array(A.N).keys()].filter(i => z.typ[i] === 'b' && !z.geb[i]).sort((a, b) => A.abstand(a, A.START) - A.abstand(b, A.START))){
       const da = A.nachbarn(w).find(j => err.has(j)); if (da === undefined) continue;
       const dort = A.nachbarn(w).find(j => !err.has(j) && z.typ[j] !== 'b' && !z.geb[j] && !A.nachbarn(j).some(k => err.has(k) && k !== w));
       if (dort === undefined) continue;

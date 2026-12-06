@@ -317,3 +317,7 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 
 ### 2026-12-06 – Code: weitere Vorlagen
 - Wissensfeld, Einstellungen, Meldungsverlauf, Ziel-Karten, Zertifikat-Karte, Fensterköpfe: Sätze in texte.de.js, HTML im Code. Aussehen unverändert (78 Vergleichsbilder).
+
+### 2026-12-06 – Code: siedlung.js aufgeteilt (Anfang)
+- Stil → siedlung-stil.js, Bilder (Felder, Symbole, Zeitsprung-Karten) → siedlung-bilder.js. siedlung.js 3'614 → 2'608 Zeilen. Aussehen unverändert (93 Vergleichsbilder, jetzt auch Dorf).
+- dorf-3d.mjs: Brückentest nimmt den nächsten Bach (3 von 3 grün).
