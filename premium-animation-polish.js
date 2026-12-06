@@ -47,7 +47,7 @@
     /* Quiet mode: retain hierarchy, remove secondary continuous polish. */
     body[data-anim="1"] .prozessszene.aktiv .prozess-meta-pfeil,
     body[data-anim="1"] .prozessszene.aktiv .prozess-status i,
-    body[data-anim="1"] .prozess-materialliste span.fehlt{animation:none!important}
+    body[data-anim="1"] .prozess-materialliste span.fehlt{animation:none}
 
   `;
   document.head.appendChild(style);

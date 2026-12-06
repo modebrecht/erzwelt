@@ -582,7 +582,6 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
 code{background:var(--papier2);padding:2px 7px;border-radius:7px;font-size:var(--f0)}
 #seite p,.ueberlage p{font-size:var(--f1);font-weight:600;line-height:1.55;margin-bottom:11px}
 #seite h2{font-size:var(--f4);margin:20px 0 8px}
-body[data-anim="0"] *{animation:none!important}
 @media (min-width:820px){
   #hud{padding-left:18px;padding-right:18px}
   #blatt{left:50%;transform:translate(-50%,calc(100% + var(--dockh) + 44px));width:470px}
@@ -11136,7 +11135,7 @@ lieferwegTransportZeichnen();
     /* Quiet mode: retain hierarchy, remove secondary continuous polish. */
     body[data-anim="1"] .prozessszene.aktiv .prozess-meta-pfeil,
     body[data-anim="1"] .prozessszene.aktiv .prozess-status i,
-    body[data-anim="1"] .prozess-materialliste span.fehlt{animation:none!important}
+    body[data-anim="1"] .prozess-materialliste span.fehlt{animation:none}
 
   `;
   document.head.appendChild(style);
@@ -19131,7 +19130,7 @@ const kabelQuerschnitt = (() => {
     @keyframes esZeichnen{to{stroke-dashoffset:0}}
     @keyframes esRein{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 
-    [data-anim="0"] .es-bild.es-ablauf *{animation:none!important;opacity:1!important}
+    [data-anim="0"] .es-bild.es-ablauf *{animation:none;opacity:1}
     [data-anim="0"] .es-bild.es-ablauf .es-mantel{stroke-dashoffset:0}
   `;
   document.head.appendChild(style);
