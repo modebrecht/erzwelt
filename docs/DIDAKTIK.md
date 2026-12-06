@@ -235,3 +235,8 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - Der Pfeil sitzt beim Händler über Sprechblase und Wolken, sonst wäre er verdeckt. Ist der Händler weg, verschwindet der Pfeil.
 - Test haendler.mjs prüft Pfeil da/weg.
 - Ankunft: Die ersten 6 Sekunden nach der Ankunft ist der Pfeil grösser, hüpft schneller und der Rand blinkt rascher (2D und 3D). Danach normaler Pfeil, bis man mit ihm handelt.
+
+### 2026-12-06 · Testlauf Einfach (Nacht) · Brücke, Händler, Wissen
+- Ganzer Lauf Dorf → Firma auf Einfach, danach Firma mehrmals mit Wissen ignorieren/halb/voll. Bericht: [TESTLAUF-2026-12-06.md](TESTLAUF-2026-12-06.md).
+- Behoben: Brücke führte den Bach entlang zu Wald am eigenen Ufer (2 Stellen: «neues Land» und «am Ufer»), Händler-Knöpfe verrutschten nach seiner Antwort, Firma-Hinweise «Rohstoffbestand hoch», «Neues Produkt» (jetzt auch Einfach) und «Warenbestand hoch» (weniger Fabrik statt mehr Verkauf).
+- Offen (Entscheid): Baumwoll-Sackgasse in der Industrie; Wissen-Verbesserungen lohnen sich nicht und lösen Überproduktion aus; verschwundene Bronze-Brücken nicht nachgestellt.
