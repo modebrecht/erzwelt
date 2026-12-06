@@ -68,7 +68,7 @@
       stroke-width:4.8;
       filter:drop-shadow(0 0 2px #f5b73d55);
       transition:stroke-dasharray .62s cubic-bezier(.16,.84,.26,1),opacity .25s ease;
-      animation:premiumRingGlow 3.2s ease-in-out infinite!important;
+      animation:premiumRingGlow 3.2s ease-in-out infinite;
     }
     @keyframes premiumRingGlow{0%,100%{opacity:.82}50%{opacity:1}}
 
@@ -98,14 +98,14 @@
     }
     .pin.aktiv-status .pin-state-badge.status-aktiv{
       box-shadow:0 0 0 2px #fff,0 2px 5px #0003,0 0 7px #2fbe7e55;
-      animation:premiumActiveDot 3.4s ease-in-out infinite!important;
+      animation:premiumActiveDot 3.4s ease-in-out infinite;
     }
     @keyframes premiumActiveDot{0%,100%{transform:scale(.94);opacity:.9}50%{transform:scale(1.08);opacity:1}}
 
     /* inactive = visually settled, not disabled-looking */
     .pin.inaktiv-status .knopf{
-      filter:saturate(.72) brightness(.96)!important;
-      opacity:.94!important;
+      filter:saturate(.72) brightness(.96);
+      opacity:.94;
       animation:premiumInactiveSettle .44s cubic-bezier(.2,1.15,.35,1) both;
     }
     @keyframes premiumInactiveSettle{
@@ -115,7 +115,7 @@
 
     /* warning: deliberate heartbeat rather than frantic pulsing */
     .pin.world-warn-status .knopf{
-      animation:premiumWarningBeat 2.35s ease-in-out infinite!important;
+      animation:premiumWarningBeat 2.35s ease-in-out infinite;
     }
     @keyframes premiumWarningBeat{
       0%,100%{transform:scale(1)}
@@ -145,7 +145,7 @@
       24%{opacity:1;transform:scale(1)}
       100%{opacity:0;transform:scale(1.35)}
     }
-    .pin.premium-complete .knopf{animation:premiumCompleteSettle .72s cubic-bezier(.16,1.3,.3,1) both!important}
+    .pin.premium-complete .knopf{animation:premiumCompleteSettle .72s cubic-bezier(.16,1.3,.3,1) both}
     @keyframes premiumCompleteSettle{
       0%{transform:scale(.96)}
       42%{transform:scale(1.13)}
@@ -165,9 +165,9 @@
 
     /* freshly opened instant-build locations: staged materialisation */
     .pin.neu-status .knopf{
-      animation:premiumNewSite .82s cubic-bezier(.16,1.32,.3,1) both!important;
+      animation:premiumNewSite .82s cubic-bezier(.16,1.32,.3,1) both;
     }
-    .pin.neu-status .pin-build-tool{animation-duration:2.15s!important}
+    .pin.neu-status .pin-build-tool{animation-duration:2.15s}
     @keyframes premiumNewSite{
       0%{opacity:.2;transform:translateY(8px) scale(.7)}
       52%{opacity:1;transform:translateY(-2px) scale(1.09)}
@@ -183,7 +183,7 @@
     body[data-anim="1"] .pin.bau-status .pin-build-tool::after{animation-duration:3s!important}
     body[data-anim="1"] .pin.bau-status .pin-status-ring .ring-fg,
     body[data-anim="1"] .pin.aktiv-status .knopf,
-    body[data-anim="1"] .pin.aktiv-status .pin-state-badge.status-aktiv{animation:none!important}
+    body[data-anim="1"] .pin.aktiv-status .pin-state-badge.status-aktiv{animation:none}
 
     @media(prefers-reduced-motion:reduce){
       .pin.bau-status .knopf,.pin.bau-status .pin-build-tool,.pin.bau-status .pin-build-tool svg,
@@ -191,8 +191,8 @@
       .pin.bau-status .pin-status-ring .ring-fg,.pin.aktiv-status .knopf,
       .pin.aktiv-status .pin-state-badge.status-aktiv,.pin.inaktiv-status .knopf,
       .pin.world-warn-status .knopf,.premium-pin-fx::before,.premium-pin-fx::after,
-      .pin.premium-complete .knopf,.pin.neu-status .knopf{animation:none!important;transition:none!important}
-      .premium-pin-fx{display:none!important}
+      .pin.premium-complete .knopf,.pin.neu-status .knopf{animation:none;transition:none}
+      .premium-pin-fx{display:none}
     }
   `;
   document.head.appendChild(style);
