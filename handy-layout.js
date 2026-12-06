@@ -40,7 +40,7 @@
       min-width:24px;height:26px;padding:0 9px;border-radius:999px;display:grid;place-items:center;
       background:#ffffff20;font:800 var(--f1)/1 "Baloo 2",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
     #hud.hud-zeile #h-kasse{white-space:nowrap}
-    #hud.hud-zeile .pille.kasse .kasse-plus{top:calc(50% - .5em)!important;font-size:var(--f1)}
+    #hud.hud-zeile .pille.kasse .kasse-plus{top:calc(50% - .5em);font-size:var(--f1)}
     @media (max-width:540px){
       #hud{gap:4px;padding-left:max(6px,env(safe-area-inset-left));padding-right:max(6px,env(safe-area-inset-right))}
       #hud .hudwerte{gap:4px}
@@ -85,7 +85,8 @@
       text-transform:uppercase;letter-spacing:.05em}
     #ebenen button{background:#fff8ea;color:var(--tinte);border:2px solid #eadfc8;
       border-radius:12px;padding:8px 12px 8px 10px;font-size:var(--f1);
-      justify-content:flex-start;min-width:190px;opacity:1!important}
+      justify-content:flex-start;min-width:190px}
+    #ebenen button,#ebenen button[aria-pressed="false"]{opacity:1}   /* im Filterfenster alle Knöpfe gleich kräftig */
     #ebenen button i{width:14px;height:14px;border-radius:4px}
     #ebenen button::after{content:"";margin-left:auto;width:20px;height:20px;border-radius:6px;flex:none;
       border:2px solid #cdbf9f;background:#fff center/14px no-repeat}

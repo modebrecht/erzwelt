@@ -165,7 +165,7 @@
     /* Beschriftungen: normale Schreibweise statt gesperrter Grossbuchstaben */
     .wert small,th,.besetzung-kosten .kachel small,.ziel-held > small,
     #ebenen .filter-titel,.dialog .art,.perkkarte .marke,.wert small.einheit{
-      text-transform:none!important;letter-spacing:normal!important}
+      text-transform:none;letter-spacing:normal}
     .wert small,th,.besetzung-kosten .kachel small,.ziel-held > small{font-weight:700}
     .besetzung-kosten .kachel small,.ziel-held > small{font-size:var(--f0)}
 
