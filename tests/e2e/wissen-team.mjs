@@ -24,7 +24,7 @@ try {
     S.wissenQuestFlow.collected.basis = true;
     zeichnen();
   });
-  assert.match(await page.locator('#q-text').innerText(), /Eröffne eine eigene Rohstoffquelle/);
+  assert.match(await page.locator('#q-text').innerText(), /Eröffne zuerst eine eigene Rohstoffquelle/);
   assert.equal(await guide.count(), 0);
 
   const erwartet = await page.evaluate(() => {

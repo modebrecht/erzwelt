@@ -246,3 +246,10 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - Wissen-Quiz (Matty): Richtig beim ersten Versuch gibt Rabatt auf die Verbesserungen im Feld: Einfach 70 %, Mittel 50 %, Schwer 30 % (vorher 20 %). Test in firma-hinweis.mjs.
 - Noch offen: Produktions-Verbesserungen lösen Überproduktion aus, wenn die Nachfrage begrenzt (Hinweis erklärt es jetzt). Vorschlag bleibt: Wirkung «jetzt» am Knopf zeigen.
 - Wissen (Matty «Yyy»): Jede Verbesserung zeigt über dem Knopf, was sie jetzt bringt: «Bringt dir jetzt etwa +CHF X pro Monat. Nach etwa N Monaten hast du das Geld wieder.» (mit Quiz-Rabatt gerechnet) oder warum nicht («Die Leute kaufen schon alles», «Deinen Fabriken fehlt kein Material», «Dein Verkauf schafft schon alles»). Mehr Produktion über die Nachfrage: Zusatz «Achtung … weniger Leute in die Fabrik, sonst sinkt der Preis». Modul perk-jetzt.js, Test in firma-hinweis.mjs.
+
+### 2026-12-06 · Rückmeldungen Matty am Handy (früh)
+- Kapitel in der Firma gratis (Belohnung bleibt). Quiz-Rabatt Einfach 70 / Mittel 50 / Schwer 30 %. Verbesserungen zeigen, was sie jetzt bringen (perk-jetzt.js).
+- Aufgabenkarte: «Aufgabe 3/13» und Titel in einer Zeile; «Erledigt» als grüne Zeile in der Karte statt Kasten darüber, keine zweite Meldung unten (auch «Tutorial geschafft»); Belohnung als Klartext (vorher roher HTML-Code); Texte gekürzt (Hinweise, Engpass, Tutorial, Wissens-Quests).
+- Mine/Raffinerie/Fabrik: Änderungen als Zahlen («Förderung +65 pro Tag», «Lohn +CHF 1'300 pro Monat») statt Prozent. Fabrik im Bau: Hammer und Text am Balken. Fehlendes Material im Rezept pulsiert, Antippen führt zur bremsenden Stelle.
+- Karte: Lieferweg-Knopf entfernt; nach Zwei-Finger-Zoom kein Sprung mehr an den Rand; Pins wachsen beim Hineinzoomen mit; Madagaskar gehört zu Afrika (Nebel). Kabelbild: Aluminium nicht mehr abgeschnitten.
+- Arbeiter standen still: Einstellung «Animationen: aus» (gewollt).

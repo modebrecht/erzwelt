@@ -35,7 +35,7 @@ try {
   const ware = await page.evaluate(() => { window.fabrikProduktion = () => 43; window.nachfrage = () => 39; S.erz = {kupfer:0, alu:0, zinn:0};
     S.ware = {kabel:1100}; S.verkaeufer = 8; return window.__erzweltWissenTeile.hinweis(); });
   assert.equal(ware[0], 'Warenbestand ist hoch');
-  assert.match(ware[1], /nur etwa 39 Stück.*macht 43.*weniger Leute in die Fabrik/);
+  assert.match(ware[1], /nur 39 Stück.*macht 43.*weniger Leute in die Fabrik/);
   const wenigVerkauf = await page.evaluate(() => { S.verkaeufer = 1; return window.__erzweltWissenTeile.hinweis()[1]; });
   assert.match(wenigVerkauf, /mehr Leute in den Verkauf/, 'Zu wenig Verkauf: mehr Verkaufspersonal');
   // Quiz beim ersten Versuch richtig: Rabatt Einfach 70 %, Mittel 50 %, Schwer 30 % (Matty, 6.12.2026)
