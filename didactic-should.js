@@ -92,7 +92,10 @@ function neuesProduktHinweis(){
   const aktiveRaff=Object.keys(S.raff).filter(id=>S.raff[id].arbeiter>0);
   if(!aktiveRaff.length)return[textVon("didacticshould.die-verarbeitung-steht-still"),textVon("didacticshould.du-hast-eine-raffinerie")];
   const kapa=aktiveRaff.reduce((a,id)=>{const d=RAFF_ORTE.find(x=>x.id===id);return a+d.kapazitaet*ausbauFaktor(S.raff[id].ausbau)*(S.raff[id].arbeiter/d.plaetze);},0);
-  if(Object.keys(S.erz).filter(k=>(S.mat[k]||0)<MAT_LAGER_VOLL).reduce((a,k)=>a+(+S.erz[k]||0),0)>kapa*5)return[textVon("didacticshould.rohstoffbestand-ist-hoch"),textVon("didacticshould.vergleiche-foerderung-und-raffineriedurchsatz")];
+  // Nur wenn mehr Material auch mehr verkauft: Macht jede Fabrik schon so viel, wie gekauft wird, hilft eine grössere Raffinerie nicht
+  // (Testlauf Einfach 6.12.2026: der Hinweis stand bis Tag 720 und verdeckte «Wachsen mit einem neuen Produkt»)
+  const mehrHilft=!S.fabriken.length||S.fabriken.some(f=>f.restbau===0&&f.arbeiter>0&&fabrikProduktion(f.produkt)<nachfrage(f.produkt)*0.85);
+  if(mehrHilft&&Object.keys(S.erz).filter(k=>(S.mat[k]||0)<MAT_LAGER_VOLL).reduce((a,k)=>a+(+S.erz[k]||0),0)>kapa*5)return[textVon("didacticshould.rohstoffbestand-ist-hoch"),textVon("didacticshould.vergleiche-foerderung-und-raffineriedurchsatz")];
   if(!S.fabriken.length)return[textVon("didacticshould.noch-keine-fabrik-vorhanden"),textVon("didacticshould.welche-produkte-passen-zu")];
   const leer=S.fabriken.find(f=>f.restbau===0&&f.arbeiter===0);
   if(leer)return[textVon("didacticshould.eine-fabrik-steht-still"),textVon("didacticshould.die-anlage-ist-fertig")];
@@ -105,9 +108,10 @@ function neuesProduktHinweis(){
   if(warenLager()>verkaufsKraft()*12&&verkaufsKraft()>0)return[textVon("didacticshould.warenbestand-ist-hoch"),textVon("didacticshould.mehr-verkauf")];
   if(freieArbeiter()>15)return[freieArbeiter()+textVon("didacticshould.personen-ohne-aufgabe"),textVon("didacticshould.pruefe-ob-du-dieses")];
   if(S.ruf<55)return[textVon("didacticshould.ein-niedriger-ruf-senkt"),textVon("didacticshould.pruefe-meldungen-und-fruehere")];
-  // Mittel/Schwer: Das Ziel braucht ein zweites Produkt. Dieser Hinweis kommt darum vor «Verbesserung möglich»
+  // Das Ziel braucht ein zweites Produkt. Dieser Hinweis kommt darum vor «Verbesserung möglich»
   // (Kontrolllauf Mittel, 5.12.2026: mit dem Ladekabel allein nur +15–40k pro Monat, Ziel 3 Mio)
-  if(S.schwierigkeit!=="einfach"){const w=neuesProduktHinweis();if(w)return w;}
+  // Einfach auch (Testlauf 6.12.2026: mit einem Produkt 397k–574k in 720 Tagen, Ziel 1 Mio)
+  {const w=neuesProduktHinweis();if(w)return w;}
   const praxisOffen=WISSEN.filter(seg=>{const p=naechsterPerk(seg);return p&&wissenPraxis(seg.id,seg.perks.indexOf(p)).ok;});
   if(praxisOffen.length)return[textVon("didacticshould.voraussetzung-fuer-eine-verbesserung"),textVon("didacticshould.im-reiter-wissen-findest")];
   const nahe=minen.find(id=>ausbauVerdoppelt(S.minen[id].ausbau||0));
