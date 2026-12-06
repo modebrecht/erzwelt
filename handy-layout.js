@@ -73,25 +73,25 @@
     #filterknopf .filter-punkt{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;
       background:var(--gold);border:2px solid #0b3648}
     #filterknopf .filter-punkt[hidden]{display:none}
-    #ebenen{left:auto!important;right:62px;bottom:calc(var(--dockh) + 12px);max-width:none!important;
-      flex-direction:column;flex-wrap:nowrap!important;gap:4px!important;padding:10px;border-radius:16px;
+    #ebenen{left:auto;right:62px;bottom:calc(var(--dockh) + 12px);max-width:none;
+      flex-direction:column;flex-wrap:nowrap;gap:4px;padding:10px;border-radius:16px;
       background:var(--papier);box-shadow:0 10px 28px #0006;z-index:45;
       opacity:0;pointer-events:none;transform:translateX(8px) scale(.97);transform-origin:right bottom;
       transition:opacity .16s ease,transform .18s ease}
     body.filter-offen #ebenen{opacity:1;pointer-events:auto;transform:none}
     body.filter-offen #toasts{opacity:0;pointer-events:none}
-    body.fensterauf #ebenen{opacity:0!important;pointer-events:none!important}
+    body.fensterauf #ebenen{opacity:0;pointer-events:none}
     #ebenen .filter-titel{margin:0 2px 4px;font-size:var(--f0);font-weight:800;color:var(--grau);
       text-transform:uppercase;letter-spacing:.05em}
-    #ebenen button{background:#fff8ea!important;color:var(--tinte)!important;border:2px solid #eadfc8!important;
-      border-radius:12px!important;padding:8px 12px 8px 10px!important;font-size:var(--f1)!important;
+    #ebenen button{background:#fff8ea;color:var(--tinte);border:2px solid #eadfc8;
+      border-radius:12px;padding:8px 12px 8px 10px;font-size:var(--f1);
       justify-content:flex-start;min-width:190px;opacity:1!important}
-    #ebenen button i{width:14px!important;height:14px!important;border-radius:4px!important}
+    #ebenen button i{width:14px;height:14px;border-radius:4px}
     #ebenen button::after{content:"";margin-left:auto;width:20px;height:20px;border-radius:6px;flex:none;
       border:2px solid #cdbf9f;background:#fff center/14px no-repeat}
     #ebenen button[aria-pressed="true"]::after{border-color:#2f8a5f;background-color:#3aa56f;
       background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
-    #ebenen button[aria-pressed="false"]{color:var(--grau)!important}
+    #ebenen button[aria-pressed="false"]{color:var(--grau)}
 
     /* Aufgabenkarte: aufgabe-stil.js */
 
