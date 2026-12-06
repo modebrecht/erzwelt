@@ -279,3 +279,7 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - Wissen: Einleitung stimmte nicht mehr («20 % billiger»), jetzt ohne Zahl, weil der Rabatt je nach Schwierigkeit 70/50/30 % ist.
 - Kürzer: Fabrik produziert, Lager selbst verkaufen, Fabrik voll besetzen, Erfolg Ruf-Quest.
 - Offen: Markt hat Lohn doppelt (Zeile «Jeden Monat» und «Lohnkosten»); grosser grauer Knopf «Nichts zu verkaufen».
+
+### 2026-12-06 – C: Markt und Aufgabenkarte
+- Markt: Lohn nur noch als «Lohnkosten» (Kasten «Jeden Monat» weg, erscheint nur beim Ziehen als Änderung). «Nichts zu verkaufen» / «Heute schon verkauft» als schmale graue Zeile.
+- Aufgabenkarte auf dem Handy immer «Aufgabe 9/13 Titel» in einer Zeile, auch bei offenem Fenster; das Karten-Symbol steht rechts in dieser Zeile statt über dem Text.

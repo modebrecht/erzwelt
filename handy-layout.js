@@ -104,11 +104,15 @@
       #spiel #quest:not(#_),#spiel #quest.breit:not(#_){left:10px;right:10px;width:auto}
       #lieferweg-knopf{top:calc(var(--hudh) - 1px + var(--aufgabeh,0px))!important}
       /* «Ziel zeigen» oben rechts in der Zeile von «Aufgabe 9/13» und Titel, keine eigene Zeile (Matty, 6.12.2026: Knöpfe rechts) */
-      #spiel #quest:not(.mini):not(.kompakt):has(> .objective-guide-action){display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:8px;align-items:center}
+      /* Immer als Raster, auch ohne Knopf (z. B. bei offenem Fenster): sonst stand der Titel unter «Aufgabe 9/13» (Matty, 6.12.2026) */
+      #spiel #quest:not(.mini):not(.kompakt){display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:8px;align-items:center}
       #spiel #quest:not(.mini):not(.kompakt) > *{grid-column:1 / -1}
       #spiel #quest:not(.mini):not(.kompakt) > .kopf{grid-column:1;grid-row:1;float:none;margin:0}
       #spiel #quest:not(.mini):not(.kompakt) > .kopf + #q-titel{grid-column:2 / -1;grid-row:1;margin:0}
-      #spiel #quest:not(.mini):not(.kompakt):has(> .objective-guide-action) > .kopf + #q-titel{grid-column:2}
+      #spiel #quest:not(.mini):not(.kompakt) > .kopf + #q-titel{grid-column:2}
+      /* Karten-Symbol (bei offenem Fenster) ebenfalls rechts in der ersten Zeile statt über dem Text */
+      #spiel #quest:not(.mini):not(.kompakt):not(#_) > .quest-map-cue{position:static;grid-column:3;grid-row:1;justify-self:end;align-self:center;margin:0;transform:none}
+      #spiel #quest.map-link:not(.mini):not(.kompakt):not(#_){padding-right:12px!important}
       #spiel #quest:not(.mini):not(.kompakt) > .phase-zeile{margin-top:7px}
       #spiel #quest:not(.mini):not(.kompakt) > .objective-guide-action{grid-column:3;grid-row:1;justify-self:end;width:auto;margin:0!important;min-height:34px;padding:3px 11px}
       /* Mit Klapp-Knopf oben rechts: der zeigt nur den Pfeil, die Knöpfe stehen links davon */

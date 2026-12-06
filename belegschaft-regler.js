@@ -44,7 +44,7 @@
   const kannEinstellen = () => S.kasse > 0 ? 100000 : 0;
 
   /* Kachel: was es jeden Monat an Lohn kostet */
-  function kostenHtml(v, wert, frei, lohn){
+  function kostenHtml(v, wert, frei, lohn, art){
     const d = v - wert;
     if (d > 0){
       const neu = Math.max(0, d - frei), ausTeam = d - neu;
@@ -52,6 +52,8 @@
       return textVon("belegschaftreg.einmalig-jeden-monat-lohn", {p1:(chf(d * lohn)), p2:(wer)});
     }
     if (d < 0) return textVon("belegschaftreg.einmalig-chf-zurueck-ins", {p1:(-d), p2:(chf(-d * lohn)), p3:(chf(200))});
+    // Markt: Lohn pro Person steht schon über dem Regler, «Lohnkosten» darunter: in Ruhe keine dritte Angabe (Matty, 6.12.2026)
+    if (art === "vcrew") return "";
     return textVon("belegschaftreg.einmalig-pro-neue-person", {p1:(chf(wert * lohn)), p2:(chf(lohn))});
   }
 
@@ -89,7 +91,7 @@
         ${zielMarke}
       </div>
       <div class="besetzung-skala"><span>0</span><span>${hinweis}</span><span>${max}</span></div>
-      <div class="besetzung-kosten">${kostenHtml(wert, wert, frei, lohn)}</div>
+      <div class="besetzung-kosten">${kostenHtml(wert, wert, frei, lohn, tun)}</div>
       <button class="besetzung-anwenden" data-tun="${tun}" ${ref} data-n="0" tabindex="-1" aria-hidden="true"></button>
     </div>`;
   }
@@ -119,7 +121,7 @@
     const b = box.querySelector(".zahl b");
     if (b) b.textContent = v;
     const k = box.querySelector(".besetzung-kosten");
-    if (k) k.innerHTML = kostenHtml(v, +box.dataset.wert, +box.dataset.frei, +box.dataset.lohn);
+    if (k) k.innerHTML = kostenHtml(v, +box.dataset.wert, +box.dataset.frei, +box.dataset.lohn, box.dataset.art);
     const z = box.querySelector(".besetzung-ziel");
     if (z){
       const ziel = Math.round(+z.style.getPropertyValue("--z") * max);
@@ -236,6 +238,10 @@
     .besetzung-kosten .kachel span{display:block;font-size:11px;font-weight:700;opacity:.8}
     /* Lohn in einer Zeile statt Kasten mit drei Zeilen (Matty, 6.12.2026: stauchen) */
     .besetzung-kosten{margin-top:6px}
+    .besetzung-kosten:empty{display:none}
+    /* Markt: «Nichts zu verkaufen» / «Heute schon verkauft» als schmale graue Zeile statt grossem Knopf */
+    .cta.riesig[data-tun="handverkauf"]:disabled{min-height:0;padding:6px 10px;font-size:var(--f1);box-shadow:none;margin-top:6px}
+    .cta.riesig[data-tun="handverkauf"]:disabled svg{width:16px;height:16px}
     /* Team: «−5 entlassen» nur zeigen, wenn es freie Leute gibt */
     .cta[data-tun="entlassen"]:disabled{display:none}
     .besetzung-kosten .kachel{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;padding:5px 10px}
