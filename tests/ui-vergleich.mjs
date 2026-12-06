@@ -48,6 +48,12 @@ const FAELLE = [
   ['blatt-raff-neu', 'firma-tipp', () => { blattFuellen('raff', 'r_china'); }, '#blatt'],
   ['blatt-fab', 'firma-tipp', () => { blattFuellen('fab', 'deutschland'); }, '#blatt'],
   ['blatt-fab-neu', 'firma-tipp', () => { blattFuellen('fab', 'mexiko'); }, '#blatt'],
+  // Überlagen: Wissensfelder, Einstellungen, Meldungsverlauf
+  ['lupe-geologie', 'firma-tipp', () => { lupeFuellen('geologie'); }, '#lupe'],
+  ['lupe-fabrik', 'firma-tipp', () => { lupeFuellen('fabrik'); }, '#lupe'],
+  ['lupe-leute', 'firma-tipp', () => { lupeFuellen('leute'); }, '#lupe'],
+  ['einstellungen', 'firma-tipp', () => { einstFuellen(); }, '#einst'],
+  ['verlauf', 'firma-tipp', () => { document.getElementById('toast-history-control')?.click(); }, '#toast-history-panel'],
 ];
 const GROESSEN = [['h360', 360, 780, true], ['h412', 412, 915, true], ['pc', 1280, 720, false]];
 
@@ -67,9 +73,9 @@ for (const [gname, w, h, handy] of GROESSEN){
     await page.evaluate(schritt);
     await page.waitForTimeout(500);
     const ziel = sel || (name === 'start' ? '.expedition-karte:not([hidden])' : '#quest');
-    if (sel === '#blatt') await page.evaluate(() => { const b = document.getElementById('blatt');
+    if (['#blatt', '#lupe', '#einst', '#toast-history-panel'].includes(sel)) await page.evaluate(sel => { const b = document.querySelector(sel);
       Object.assign(b.style, {maxHeight:'none', height:'auto', overflow:'visible', transition:'none', transform:'none', top:'0', bottom:'auto', position:'absolute'});
-      document.querySelectorAll('#blatt *').forEach(e => { const o = getComputedStyle(e).overflowY; if (o === 'auto' || o === 'scroll'){ e.style.overflow = 'visible'; e.style.maxHeight = 'none'; } }); });
+      b.querySelectorAll('*').forEach(e => { const o = getComputedStyle(e).overflowY; if (o === 'auto' || o === 'scroll'){ e.style.overflow = 'visible'; e.style.maxHeight = 'none'; } }); }, sel);
     if (sel === '#seite') await page.evaluate(() => { const s = document.getElementById('seite'); Object.assign(s.style, {height:'auto', maxHeight:'none', overflow:'visible', bottom:'auto'});
       document.querySelectorAll('#seite *').forEach(e => { if (getComputedStyle(e).overflowY === 'auto') e.style.overflow = 'visible'; }); });
     await page.locator(ziel).screenshot({ path:`${ordner}/${gname}-${name}.png`, animations:'disabled' });

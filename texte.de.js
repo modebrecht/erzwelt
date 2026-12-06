@@ -945,7 +945,10 @@ const TEXTE_DE = Object.freeze({
 
   /* ---------- notification-history.js ---------- */
   "notificationhi.verlauf": `{p1}<span class="toast-history-label">Verlauf</span><span class="toast-history-count">0</span>`,
-  "notificationhi.meldungsverlauf-vergangene-meldungen": `<div class="toast-history-head"><span class="hist-icon">{p1}</span><div><h2 id="toast-history-title">Meldungsverlauf</h2><small id="toast-history-subtitle">Vergangene Meldungen</small></div><button id="toast-history-close" type="button" aria-label="Verlauf schliessen">×</button></div><div id="toast-history-list"></div>`,
+  /* Meldungsverlauf: nur Wörter, Gerüst in notification-history.js */
+  "notificationhi.verlauf.titel": "Meldungsverlauf",
+  "notificationhi.verlauf.unter": "Vergangene Meldungen",
+  "notificationhi.verlauf.schliessen": "Verlauf schliessen",
   "notificationhi.meldungsverlauf-oeffnen-meldungen": `Meldungsverlauf öffnen, {p1} Meldungen`,
   "notificationhi.meldungsverlauf-noch-keine-meldungen": "Meldungsverlauf, noch keine Meldungen",
   "notificationhi.vergangene-meldung": "1 vergangene Meldung",
@@ -1813,27 +1816,7 @@ const TEXTE_DE = Object.freeze({
   /* Reiter Wissen, Kopfkarte: nur Sätze, das Gerüst steht in wissenFelder() (erzwelt-core.html) */
   "kern.wissen.finanziert": "{hat} von {gesamt} Verbesserungen finanziert",
   "kern.wissen.erklaerung": "Lesen ist gratis. Beantworte die Frage im Feld richtig, dann kannst du die Verbesserungen kaufen. Richtig beim ersten Versuch: billiger.",
-  "kern.finanziert": `<div class="perkkarte fertig"><span class="marke">Finanziert</span>
-      <h3>{p1}</h3><p>{p2}</p>
-      <div class="wirkung">{p3}</div></div>`,
-  "kern.anwendung": `<div class="perkkarte">
-      <span class="marke">Anwendung</span>
-      <h3>{p1}</h3><p>{p2}</p>
-      <div class="wirkung">{p3}</div>
-      {p4}
-      <button class="cta {p5}" data-tun="perk" data-p="{p6}" {p7}>
-        {p8}{p9}</button>
-    </div>`,
-  "kern.vollstaendig-alle-verbesserungen-finanziert": `<div class="perkkarte fertig"><span class="marke">Vollständig</span>
-        <h3>Alle Verbesserungen finanziert</h3><p>Du hast alle Verbesserungen aus «{p1}» finanziert.</p></div>`,
-  "kern.formeln": `<div class="karte"><h3>Formeln</h3><table>{p1}</table></div>`,
   "kern.ausbeute-zeile": "Ausbeute {p1} %",
-  "kern.woher-die-rohstoffe-kommen": `<div class="karte"><h3>Woher die Rohstoffe kommen</h3>
-    <table><tr><th>Rohstoff → Material</th><th>Wichtige Förderländer</th></tr>
-    {p1}</table>
-    <div class="notiz blau"><b>Ausbeute</b> = wie viel Prozent des Rohstoffs nach der Raffinerie als Material übrig bleiben. Alle Werte sind vereinfachte Spielwerte.</div></div>`,
-  "kern.was-in-einem-geraet-2": `<div class="karte"><h3>Was in einem Gerät steckt</h3>
-    <div class="notiz blau"><b>Vereinfachte Rezepte:</b> Materialeinheiten pro verkaufter Einheit, bei Packs für den ganzen Pack. Keine Stücklisten echter Geräte.</div>{p1}<div class="notiz">{p2}</div></div>`,
   "kern.rezept-legende": "<b>Abkürzungen:</b> {p1}",
   "kern.neue-produktlinie": "Neue Produktlinie",
   "kern.fab-ausbau-stufe": "Ausbau der Linie",
@@ -1848,46 +1831,38 @@ const TEXTE_DE = Object.freeze({
   "kern.perk-zahl": "{n}/{gesamt} Verbesserungen",
   "kern.naechste-verbesserung": "Nächste Verbesserung: {titel} {preis}",
   "kern.alle-verbesserungen": "Alle Verbesserungen finanziert",
-  "kern.monatsloehne-im-vergleich-spielmodell": `<div class="karte"><h3>Monatslöhne im Vergleich</h3>
-    <table><tr><th>Land</th><th class="n">Üblicher Lohn pro Person und Monat</th></tr>{p1}</table>
-    <div class="notiz"><b>Spielmodell:</b> Diese Lohnwerte sind vereinfachte Spielwerte und keine aktuelle Statistik.</div></div>`,
-  "kern.zum-merken": `
-    <div class="titelzeile" style="padding-right:52px">
-      <span class="sicon" style="background:{p1}22;color:{p2};width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:none">{p3}</span>
-      <div><h2>{p4}</h2><div class="ort">{p5}</div></div></div>
-    {p6}
-    {p7}{p8}{p9}{p10}
-    <div class="karte zum-merken"><h3>Zum Merken</h3>
-      {p11}</div>
-    {p12}{p13}`,
+  /* Wissensfeld (Lupe): nur Sätze, Gerüst in lupeFuellen() (erzwelt-core.html) */
+  "kern.lupe.zum-merken": "Zum Merken",
+  "kern.lupe.finanziert": "Finanziert",
+  "kern.lupe.anwendung": "Anwendung",
+  "kern.lupe.vollstaendig": "Vollständig",
+  "kern.lupe.alle-titel": "Alle Verbesserungen finanziert",
+  "kern.lupe.alle-text": "Du hast alle Verbesserungen aus «{feld}» finanziert.",
+  "kern.lupe.zuerst": "Zuerst «{titel}» finanzieren.",
+  "kern.lupe.formeln": "Formeln",
+  "kern.lupe.woher-titel": "Woher die Rohstoffe kommen",
+  "kern.lupe.woher-spalte-1": "Rohstoff → Material",
+  "kern.lupe.woher-spalte-2": "Wichtige Förderländer",
+  "kern.lupe.woher-notiz": "<b>Ausbeute</b> = wie viel Prozent des Rohstoffs nach der Raffinerie als Material übrig bleiben. Alle Werte sind vereinfachte Spielwerte.",
+  "kern.lupe.geraet-titel": "Was in einem Gerät steckt",
+  "kern.lupe.geraet-notiz": "<b>Vereinfachte Rezepte:</b> Materialeinheiten pro verkaufter Einheit, bei Packs für den ganzen Pack. Keine Stücklisten echter Geräte.",
+  "kern.lupe.loehne-titel": "Monatslöhne im Vergleich",
+  "kern.lupe.loehne-spalte-1": "Land",
+  "kern.lupe.loehne-spalte-2": "Üblicher Lohn pro Person und Monat",
+  "kern.lupe.loehne-notiz": "<b>Spielmodell:</b> Diese Lohnwerte sind vereinfachte Spielwerte und keine aktuelle Statistik.",
   "kern.meldungstakt-hilfe": "Bei Meldungen läuft die Zeit halb so schnell, damit du sie lesen kannst. «Bei vielen Meldungen»: erst ab dem zweiten Tag mit Meldung in Folge.",
   "kern.gleich-lassen": "Normal",
   "kern.bei-folgen": "Bei vielen Meldungen",
   "kern.jeder-meldungstag": "Bei jeder Meldung",
-  "kern.einstellungen-alles-wird-sofort": `
-    <h2>Einstellungen</h2>
-    <div class="unter">Alles wird sofort übernommen und gespeichert.</div>
-    {p1}
-    {p2}
-    {p3}
-    <div class="reglerzeile">
-      <div class="kopf lieferanzeige-auswahl">
-        <label for="lieferanzeige"><b>Liefersymbole</b></label>
-        <select id="lieferanzeige">{p4}</select>
-      </div>
-    </div>
-    {p5}
-    {p6}
-    {p7}
-    <button type="button" class="cta still" data-tun="intro-wiederholung">Intro erneut ansehen</button>
-    <div class="karte" style="margin-top:18px">
-      <h3>Fortschritt</h3>
-      <div class="zeile"><span>Spielstand</span><b id="aktiver-spielstand"></b></div>
-      <div class="notiz">{p8}</div>
-      <p id="spielstand-fehler" class="notiz" role="alert" hidden></p>
-      <button class="cta" data-spielstand="menue">Speichern &amp; zum Hauptmenü</button>
-      <button class="cta still" data-spielstand="export">Spielstand exportieren</button>
-    </div>`,
+  /* Einstellungen: nur Sätze, Gerüst in einstFuellen() (erzwelt-core.html) */
+  "kern.einst.titel": "Einstellungen",
+  "kern.einst.unter": "Alles wird sofort übernommen und gespeichert.",
+  "kern.einst.liefersymbole": "Liefersymbole",
+  "kern.einst.intro": "Intro erneut ansehen",
+  "kern.einst.fortschritt": "Fortschritt",
+  "kern.einst.spielstand": "Spielstand",
+  "kern.einst.speichern-menue": "Speichern &amp; zum Hauptmenü",
+  "kern.einst.exportieren": "Spielstand exportieren",
   "kern.ereignis": "Ereignis",
   "kern.rohstoffquelle-eroeffnet-jetzt-personal": `Rohstoffquelle <b>{p1}</b> eröffnet. Jetzt Personal zuweisen.`,
   "kern.lohnstufe-in-auf-erhoeht": `Lohnstufe in <b>{p1}</b> auf «{p2}» erhöht.`,
@@ -2640,7 +2615,6 @@ const TEXTE_DE = Object.freeze({
   "kern.ort-leute-lohn-pro": `<table><thead><tr><th scope="col">Ort</th><th scope="col" class="n">Leute</th><th scope="col" class="n">Lohn pro Monat</th></tr></thead><tbody>
         {p1}</tbody></table>`,
   "kern.auf-mittel-freigeschaltet": " · auf Mittel freigeschaltet",
-  "kern.zuerst-finanzieren": `<div class="notiz">Zuerst «{p1}» finanzieren.</div>`,
   "kern.noch-gesperrt": "Noch gesperrt",
   "kern.schriftgroesse": "Schriftgrösse",
   "kern.verschiebt-die-groesse-aller": "Verschiebt die Grösse aller Texte. Die kleinste Schrift im Spiel wächst mit.",

@@ -134,7 +134,7 @@
       panel.setAttribute("role","dialog");
       panel.setAttribute("aria-modal","true");
       panel.setAttribute("aria-labelledby","toast-history-title");
-      panel.innerHTML=textVon("notificationhi.meldungsverlauf-vergangene-meldungen", {p1:(clockSvg)});
+      panel.innerHTML=`<div class="toast-history-head"><span class="hist-icon">${clockSvg}</span><div><h2 id="toast-history-title">${textVon("notificationhi.verlauf.titel")}</h2><small id="toast-history-subtitle">${textVon("notificationhi.verlauf.unter")}</small></div><button id="toast-history-close" type="button" aria-label="${textVon("notificationhi.verlauf.schliessen")}">×</button></div><div id="toast-history-list"></div>`;
       document.body.appendChild(panel);
       panel.querySelector("#toast-history-close")?.addEventListener("click",closeHistory);
     }

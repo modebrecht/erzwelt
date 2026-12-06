@@ -4538,34 +4538,58 @@ function lupeFuellen(segId){
   const gesperrtDurch = idx > 0 && !S.perks[seg.perks[idx-1].id] ? seg.perks[idx-1] : null;
   const geht = naechst && !gesperrtDurch && S.kasse >= naechst.kosten;
 
-  const erforscht = seg.perks.filter(p => S.perks[p.id]).map(p =>
-    textVon("kern.finanziert", {p1:(p.titel), p2:(p.text), p3:(p.wirkung.map(w=>`<span>${w}</span>`).join(""))})).join("");
+  // Gerüst hier, Sätze in texte.de.js (kern.lupe.*)
+  const L = (k, w) => textVon("kern.lupe." + k, w);
+  const erforscht = seg.perks.filter(p => S.perks[p.id]).map(p => `<div class="perkkarte fertig"><span class="marke">${L("finanziert")}</span>
+      <h3>${p.titel}</h3><p>${p.text}</p>
+      <div class="wirkung">${p.wirkung.map(w=>`<span>${w}</span>`).join("")}</div></div>`).join("");
 
-  const angebot = naechst ? textVon("kern.anwendung", {p1:(naechst.titel), p2:(naechst.text), p3:(naechst.wirkung.map(w=>`<span>${w}</span>`).join("")), p4:(gesperrtDurch ? textVon("kern.zuerst-finanzieren", {p1:(gesperrtDurch.titel)}) : ""), p5:(geht?"puls":""), p6:(naechst.id), p7:(geht?"":"disabled"), p8:(geht?IK.gluehbirne:""), p9:(gesperrtDurch ? textVon("kern.noch-gesperrt") : geht ? textVon("didacticshould.verbesserung-finanzieren") + chf(perkKosten(naechst)) : textVon("didacticshould.zu-wenig-geld") + chf(perkKosten(naechst)))})
-    : textVon("kern.vollstaendig-alle-verbesserungen-finanziert", {p1:(seg.titel)});
+  const angebot = naechst ? `<div class="perkkarte">
+      <span class="marke">${L("anwendung")}</span>
+      <h3>${naechst.titel}</h3><p>${naechst.text}</p>
+      <div class="wirkung">${naechst.wirkung.map(w=>`<span>${w}</span>`).join("")}</div>
+      ${gesperrtDurch ? `<div class="notiz">${L("zuerst", {titel:gesperrtDurch.titel})}</div>` : ""}
+      <button class="cta ${geht?"puls":""}" data-tun="perk" data-p="${naechst.id}" ${geht?"":"disabled"}>
+        ${geht?IK.gluehbirne:""}${gesperrtDurch ? textVon("kern.noch-gesperrt") : geht ? textVon("didacticshould.verbesserung-finanzieren") + chf(perkKosten(naechst)) : textVon("didacticshould.zu-wenig-geld") + chf(perkKosten(naechst))}</button>
+    </div>`
+    : `<div class="perkkarte fertig"><span class="marke">${L("vollstaendig")}</span>
+        <h3>${L("alle-titel")}</h3><p>${L("alle-text", {feld:seg.titel})}</p></div>`;
 
-  const formeln = seg.formeln ? textVon("kern.formeln", {p1:(seg.formeln.map(f=>`<tr><td>${f[0]}</td><td><code>${f[1]}</code></td></tr>`).join(""))}) : "";
+  const formeln = seg.formeln ? `<div class="karte"><h3>${L("formeln")}</h3><table>${seg.formeln.map(f=>`<tr><td>${f[0]}</td><td><code>${f[1]}</code></td></tr>`).join("")}</table></div>` : "";
 
-  const materialTabelle = seg.id === "geologie" ? textVon("kern.woher-die-rohstoffe-kommen", {p1:(Object.keys(MATERIAL).map(k => {
+  const materialTabelle = seg.id === "geologie" ? `<div class="karte"><h3>${L("woher-titel")}</h3>
+    <table><tr><th>${L("woher-spalte-1")}</th><th>${L("woher-spalte-2")}</th></tr>
+    ${Object.keys(MATERIAL).map(k => {
       const laender = [...new Set(MINEN.filter(m=>m.mat===k).map(m=>m.land))];
       const quellen = [...new Set(MINEN.filter(m=>m.mat===k).map(m=>rohstoffDerMine(m)))];
       return `<tr><td><i class="punkt" style="background:${MATERIAL[k].farbe}"></i> <b>${quellen.join(" / ")} → ${MATERIAL[k].name}</b><br>
         <small style="color:var(--grau);font-weight:600">${MATERIAL[k].wofuer}</small><br>
         <small style="font-weight:800">${textVon("kern.ausbeute-zeile", {p1:(MATERIAL[k].ausbeute*100).toFixed(0)})}</small></td>
         <td>${laender.map(l=>`<span class="flz" style="margin-right:6px">${flagge(l,"mini")}<span style="font-size:var(--f0)">${LAND[l].name}</span></span>`).join("")}</td></tr>`;
-    }).join(""))}) : "";
+    }).join("")}</table>
+    <div class="notiz blau">${L("woher-notiz")}</div></div>` : "";
 
-  const rezepte = seg.id === "fabrik" ? textVon("kern.was-in-einem-geraet-2", {p1:(Object.keys(PRODUKT).map(p=>`<div style="margin-bottom:10px"><b>${PRODUKT[p].name}</b>
+  const rezepte = seg.id === "fabrik" ? `<div class="karte"><h3>${L("geraet-titel")}</h3>
+    <div class="notiz blau">${L("geraet-notiz")}</div>${Object.keys(PRODUKT).map(p=>`<div style="margin-bottom:10px"><b>${PRODUKT[p].name}</b>
       <div class="stueck">${Object.keys(PRODUKT[p].rezept).map(k=>
-        `<span style="background:${MATERIAL[k].farbe}">${MATERIAL[k].sym} ${PRODUKT[p].rezept[k]}</span>`).join("")}</div></div>`).join("")),
-      p2:(textVon("kern.rezept-legende", {p1:[...new Set(Object.values(PRODUKT).flatMap(p => Object.keys(p.rezept)))]
-        .map(k => `${MATERIAL[k].sym} = ${MATERIAL[k].name}`).join(" · ")}))}) : "";
+        `<span style="background:${MATERIAL[k].farbe}">${MATERIAL[k].sym} ${PRODUKT[p].rezept[k]}</span>`).join("")}</div></div>`).join("")}<div class="notiz">${textVon("kern.rezept-legende", {p1:[...new Set(Object.values(PRODUKT).flatMap(p => Object.keys(p.rezept)))]
+        .map(k => `${MATERIAL[k].sym} = ${MATERIAL[k].name}`).join(" · ")})}</div></div>` : "";
 
-  const loehne = seg.id === "leute" ? textVon("kern.monatsloehne-im-vergleich-spielmodell", {p1:(Object.keys(LAND).sort((a,b)=>LAND[a].lohn-LAND[b].lohn).map(l =>
+  const loehne = seg.id === "leute" ? `<div class="karte"><h3>${L("loehne-titel")}</h3>
+    <table><tr><th>${L("loehne-spalte-1")}</th><th class="n">${L("loehne-spalte-2")}</th></tr>${Object.keys(LAND).sort((a,b)=>LAND[a].lohn-LAND[b].lohn).map(l =>
       `<tr><td><span class="flz">${flagge(l)}<span>${LAND[l].name}</span></span></td>
-        <td class="n">${chf(LAND[l].lohn)}</td></tr>`).join(""))}) : "";
+        <td class="n">${chf(LAND[l].lohn)}</td></tr>`).join("")}</table>
+    <div class="notiz">${L("loehne-notiz")}</div></div>` : "";
 
-  $("#lupeinhalt").innerHTML = textVon("kern.zum-merken", {p1:(seg.farbe), p2:(seg.farbe), p3:(IK[seg.ikon]||IK.wissen), p4:(seg.titel), p5:(seg.kurz), p6:(seg.text.map(t=>`<p>${t}</p>`).join("")), p7:(materialTabelle), p8:(loehne), p9:(rezepte), p10:(formeln), p11:(seg.fakten.map((f,i)=>`<div class="fakt"><span class="nr">${i+1}</span><span>${f}</span></div>`).join("")), p12:(erforscht), p13:(angebot)});
+  $("#lupeinhalt").innerHTML = `
+    <div class="titelzeile" style="padding-right:52px">
+      <span class="sicon" style="background:${seg.farbe}22;color:${seg.farbe};width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:none">${IK[seg.ikon]||IK.wissen}</span>
+      <div><h2>${seg.titel}</h2><div class="ort">${seg.kurz}</div></div></div>
+    ${seg.text.map(t=>`<p>${t}</p>`).join("")}
+    ${materialTabelle}${loehne}${rezepte}${formeln}
+    <div class="karte zum-merken"><h3>${L("zum-merken")}</h3>
+      ${seg.fakten.map((f,i)=>`<div class="fakt"><span class="nr">${i+1}</span><span>${f}</span></div>`).join("")}</div>
+    ${erforscht}${angebot}`;
   einzug($("#lupeinhalt"));
   $("#lupe").hidden = false;
   fensterKlasse();
@@ -4587,16 +4611,41 @@ function meldungsdauerAnzeige(prozent = OPT.meldungsdauer){
   return sekunden(meldungBasis(false)) + " / " + sekunden(meldungBasis(true)) + " s";
 }
 function einstFuellen(){
-  $("#einstinhalt").innerHTML = textVon("kern.einstellungen-alles-wird-sofort", {p1:(regler("schrift", textVon("kern.schriftgroesse"), textVon("kern.verschiebt-die-groesse-aller"),
-             90, 175, 5, OPT.schrift, OPT.schrift + " %")), p2:(regler("tempo", textVon("kern.spieltempo"), textVon("kern.bei-und-dauert-ein"),
-             50, 250, 10, OPT.tempo, OPT.tempo + " %")), p3:(regler("anim", textVon("kern.animationen"), textVon("kern.aus-alles-steht-still"),
-             0, 2, 1, OPT.anim, ANIM_NAME[OPT.anim])), p4:(Object.entries(LIEFERANZEIGEN).map(([art, label]) =>
-          `<option value="${art}"${OPT.lieferanzeige === art ? " selected" : ""}>${label}</option>`).join("")), p5:(regler("meldungsdauer", textVon("kern.meldungsdauer"), textVon("kern.lesezeit-fuer-kurze-und"),
-             50, 200, 25, OPT.meldungsdauer, meldungsdauerAnzeige())), p6:(regler("lernfeedbackdauer", textVon("kern.dauer-fuer-schrittfeedback"), textVon("kern.lesezeit-fuer-schritt-abgeschlossen"),
-             50, 200, 25, OPT.lernfeedbackdauer, meldungsdauerAnzeige(OPT.lernfeedbackdauer))), p7:(regler("meldungstakt", textVon("kern.tempo-bei-meldungen"), textVon("kern.meldungstakt-hilfe"),
-             0, 2, 1, OPT.meldungstakt, MELDUNGSTAKT_NAME[OPT.meldungstakt])), p8:(SPEICHER.echt
+  // Gerüst hier, Sätze in texte.de.js (kern.einst.*)
+  const E = k => textVon("kern.einst." + k);
+  $("#einstinhalt").innerHTML = `
+    <h2>${E("titel")}</h2>
+    <div class="unter">${E("unter")}</div>
+    ${regler("schrift", textVon("kern.schriftgroesse"), textVon("kern.verschiebt-die-groesse-aller"),
+             90, 175, 5, OPT.schrift, OPT.schrift + " %")}
+    ${regler("tempo", textVon("kern.spieltempo"), textVon("kern.bei-und-dauert-ein"),
+             50, 250, 10, OPT.tempo, OPT.tempo + " %")}
+    ${regler("anim", textVon("kern.animationen"), textVon("kern.aus-alles-steht-still"),
+             0, 2, 1, OPT.anim, ANIM_NAME[OPT.anim])}
+    <div class="reglerzeile">
+      <div class="kopf lieferanzeige-auswahl">
+        <label for="lieferanzeige"><b>${E("liefersymbole")}</b></label>
+        <select id="lieferanzeige">${Object.entries(LIEFERANZEIGEN).map(([art, label]) =>
+          `<option value="${art}"${OPT.lieferanzeige === art ? " selected" : ""}>${label}</option>`).join("")}</select>
+      </div>
+    </div>
+    ${regler("meldungsdauer", textVon("kern.meldungsdauer"), textVon("kern.lesezeit-fuer-kurze-und"),
+             50, 200, 25, OPT.meldungsdauer, meldungsdauerAnzeige())}
+    ${regler("lernfeedbackdauer", textVon("kern.dauer-fuer-schrittfeedback"), textVon("kern.lesezeit-fuer-schritt-abgeschlossen"),
+             50, 200, 25, OPT.lernfeedbackdauer, meldungsdauerAnzeige(OPT.lernfeedbackdauer))}
+    ${regler("meldungstakt", textVon("kern.tempo-bei-meldungen"), textVon("kern.meldungstakt-hilfe"),
+             0, 2, 1, OPT.meldungstakt, MELDUNGSTAKT_NAME[OPT.meldungstakt])}
+    <button type="button" class="cta still" data-tun="intro-wiederholung">${E("intro")}</button>
+    <div class="karte" style="margin-top:18px">
+      <h3>${E("fortschritt")}</h3>
+      <div class="zeile"><span>${E("spielstand")}</span><b id="aktiver-spielstand"></b></div>
+      <div class="notiz">${SPEICHER.echt
         ? textVon("kern.dein-fortschritt-wird-automatisch")
-        : textVon("kern.der-browserspeicher-ist-nicht"))});
+        : textVon("kern.der-browserspeicher-ist-nicht")}</div>
+      <p id="spielstand-fehler" class="notiz" role="alert" hidden></p>
+      <button class="cta" data-spielstand="menue">${E("speichern-menue")}</button>
+      <button class="cta still" data-spielstand="export">${E("exportieren")}</button>
+    </div>`;
   $("#einst").hidden = false;
   fensterKlasse();
 }
