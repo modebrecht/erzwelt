@@ -118,6 +118,13 @@
       /* Mit Klapp-Knopf oben rechts: der zeigt nur den Pfeil, die Knöpfe stehen links davon */
       #spiel #quest.hat-klapp:not(.mini):not(.kompakt):is(:has(> .objective-guide-action),:has(> .wissen-quest-action)) > .klapp-knopf{font-size:0;gap:0;padding:0;width:34px;justify-content:center;top:10px}
       #spiel #quest.hat-klapp:not(.mini):not(.kompakt):not(#_) > :is(.objective-guide-action,.wissen-quest-action){margin-right:38px!important}
+      /* Eingeklappt mit «Wissen ansehen»: Knopf ebenfalls rechts in der Zeile statt als breiter Balken darunter */
+      #spiel #quest.kompakt.wissen-bereit:not(.mini):has(> .wissen-quest-action){display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;column-gap:8px;align-items:center}
+      #spiel #quest.kompakt.wissen-bereit:not(.mini) > *{grid-column:1 / -1}
+      #spiel #quest.kompakt.wissen-bereit:not(.mini) > .kopf{grid-column:1;grid-row:1;float:none;margin:0}
+      #spiel #quest.kompakt.wissen-bereit:not(.mini) > #q-titel{grid-column:2;grid-row:1;margin:0}
+      #spiel #quest.kompakt.wissen-bereit:not(.mini):not(#_) > button.wissen-quest-action:not(#_){grid-column:3;grid-row:1;justify-self:end;width:auto;margin:0;
+        min-height:28px;height:28px;padding:0 11px;font-size:13px;border-radius:9px}
       /* Schmale Handys: nur der Pfeil, damit der Titel Platz hat */
       @media (max-width:379px){
         #spiel #quest:not(.mini):not(.kompakt) > .objective-guide-action{padding:0;width:40px;gap:0}
