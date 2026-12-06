@@ -16181,25 +16181,25 @@ function gespeicherteMeldungenMarkieren(eintraege){
   style.textContent = `
     /* 1. Betrag ersetzt das Wort «Kasse», solange er sichtbar ist */
     .pille.kasse > div:has(.kasse-plus) > small{visibility:hidden}
-    .pille.kasse .kasse-plus{background:none!important;padding:0!important;top:1px!important}
+    .pille.kasse .kasse-plus{background:none;padding:0;top:1px}
 
     /* 2. Rückmeldung auf der Karte unterhalb der normalen Meldungen */
-    body:not(.fensterauf) #tutorial-lernfeedback{top:auto!important;bottom:calc(var(--dockh) + 12px)}
+    body:not(.fensterauf) #tutorial-lernfeedback{top:auto;bottom:calc(var(--dockh) + 12px)}
     /* Liegt links unten schon eine Meldung (z. B. Ereignis), nicht darüber legen (Durchspielen 4.12.2026):
        breit rechts daneben, schmal oben unter der Kopfzeile */
     @media (min-width:900px){
       body:not(.fensterauf):has(#toasts .toast) #tutorial-lernfeedback{left:calc(min(430px, 100% - 66px) + 22px + min(92vw,480px)/2)}
     }
     @media (max-width:899.98px){
-      body:not(.fensterauf):has(#toasts .toast) #tutorial-lernfeedback{bottom:auto!important;top:calc(var(--hudh, 56px) + 8px)!important}
+      body:not(.fensterauf):has(#toasts .toast) #tutorial-lernfeedback{bottom:auto;top:calc(var(--hudh, 56px) + 8px)}
     }
 
     /* 3. Produktname nicht abschneiden */
     .produktkarton{width:auto!important;min-width:48px;padding:3px 7px!important;font-size:9.5px!important;white-space:nowrap}
-    .prozess-meta-seite b{white-space:normal!important;overflow-wrap:break-word;line-height:1.2}
+    .prozess-meta-seite b{white-space:normal;overflow-wrap:break-word;line-height:1.2}
 
     /* 4. Fehlendes Material deutlich, aber lesbar */
-    .stueck span.fehlt{opacity:1!important;text-decoration:none!important;background:#fae4e1!important;color:#9a342f!important;
+    .stueck span.fehlt{opacity:1;text-decoration:none;background:#fae4e1;color:#9a342f;
       box-shadow:inset 0 0 0 1.5px #e39a93}
     .stueck span.fehlt::after{content:var(--text-fehlt);font-weight:700;font-size:.85em}
   `;
@@ -16406,8 +16406,8 @@ function gespeicherteMeldungenMarkieren(eintraege){
    Spezifität oder Vorrang-Markierung; daher kamen verdeckte Knöpfe und umbrechende
    Titel (Matty, 6.12.2026). Reihenfolge hier = alte Ladereihenfolge.
    Neue Regeln für die Aufgabenkarte gehören in diese Datei, ohne Vorrang-Markierung.
-   Einzige Ausnahme: «inset» der Erledigt-Zeile, weil feinschliff.js den schwebenden
-   Kasten mit Vorrang nach oben oder unten setzt.
+   (Die Ausnahme «inset» der Erledigt-Zeile ist seit 6.12.2026 weg: feinschliff.js setzt
+   den schwebenden Kasten jetzt ohne Vorrang.)
    Grundform der Karte: erzwelt-core.html. Prüfen: node tests/ui-vergleich.mjs.
    ============================================================ */
 (function(){
@@ -16428,7 +16428,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
     #quest .tutorial-zusammenhang b{display:inline;font-family:inherit;font-size:inherit;color:#1f6b4e;margin:0}
     #quest:not(.breit) .tutorial-phase span{display:none}
     #quest:not(.breit) .tutorial-phase{padding:4px 2px}
-    #spiel #quest #tutorial-lernfeedback.in-aufgabe{position:relative;inset:auto!important;z-index:auto;width:auto;transform:none;float:none;
+    #spiel #quest #tutorial-lernfeedback.in-aufgabe{position:relative;inset:auto;z-index:auto;width:auto;transform:none;float:none;
       margin:0 0 7px;padding:5px 9px 7px;border-width:1.5px;border-radius:10px;box-shadow:none;text-align:left;font-size:var(--f0);line-height:1.35;
       animation:aufgabeFeedbackEin .22s ease-out both}
     #spiel #quest:is(.mini,.kompakt) > #tutorial-lernfeedback.in-aufgabe{display:block;margin:0 0 5px}

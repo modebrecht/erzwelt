@@ -8,8 +8,8 @@
    Spezifität oder Vorrang-Markierung; daher kamen verdeckte Knöpfe und umbrechende
    Titel (Matty, 6.12.2026). Reihenfolge hier = alte Ladereihenfolge.
    Neue Regeln für die Aufgabenkarte gehören in diese Datei, ohne Vorrang-Markierung.
-   Einzige Ausnahme: «inset» der Erledigt-Zeile, weil feinschliff.js den schwebenden
-   Kasten mit Vorrang nach oben oder unten setzt.
+   (Die Ausnahme «inset» der Erledigt-Zeile ist seit 6.12.2026 weg: feinschliff.js setzt
+   den schwebenden Kasten jetzt ohne Vorrang.)
    Grundform der Karte: erzwelt-core.html. Prüfen: node tests/ui-vergleich.mjs.
    ============================================================ */
 (function(){
@@ -30,7 +30,7 @@
     #quest .tutorial-zusammenhang b{display:inline;font-family:inherit;font-size:inherit;color:#1f6b4e;margin:0}
     #quest:not(.breit) .tutorial-phase span{display:none}
     #quest:not(.breit) .tutorial-phase{padding:4px 2px}
-    #spiel #quest #tutorial-lernfeedback.in-aufgabe{position:relative;inset:auto!important;z-index:auto;width:auto;transform:none;float:none;
+    #spiel #quest #tutorial-lernfeedback.in-aufgabe{position:relative;inset:auto;z-index:auto;width:auto;transform:none;float:none;
       margin:0 0 7px;padding:5px 9px 7px;border-width:1.5px;border-radius:10px;box-shadow:none;text-align:left;font-size:var(--f0);line-height:1.35;
       animation:aufgabeFeedbackEin .22s ease-out both}
     #spiel #quest:is(.mini,.kompakt) > #tutorial-lernfeedback.in-aufgabe{display:block;margin:0 0 5px}
