@@ -4400,7 +4400,16 @@ function wissenFelder(teile = {}){
       <span class="spfeil">${IK.pfeil}</span></button>`;
   }).join("");
   const gesamt = WISSEN.reduce((a,s)=>a+s.perks.length, 0), hat = Object.keys(S.perks).length;
-  return textVon("kern.wissen-felder", {p1:(IK.gluehbirne), p2:(hat), p3:(gesamt), p4:((hat/gesamt*100).toFixed(0)), p5:(karten)});
+  // Gerüst hier, Sätze in texte.de.js (kern.wissen.*)
+  return `<div class="karte" style="display:flex;align-items:center;gap:14px">
+      <div style="width:52px;flex:none;color:var(--gold)">${IK.gluehbirne}</div>
+      <div style="flex:1;min-width:0">
+        <b style="font-family:'Baloo 2',sans-serif;font-size:var(--f3)">${textVon("kern.wissen.finanziert", {hat, gesamt})}</b>
+        <div class="leiste"><i style="width:${(hat/gesamt*100).toFixed(0)}%;background:var(--gold)"></i></div>
+        <small style="color:var(--grau);font-size:var(--f0)">${textVon("kern.wissen.erklaerung")}</small>
+      </div>
+    </div>
+    ${karten}`;
 }
 function seiteWissen(teile = {}){ return wissenKopf(teile) + wissenFelder(teile); }
 

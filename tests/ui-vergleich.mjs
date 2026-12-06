@@ -40,6 +40,7 @@ const FAELLE = [
   ['reiter-team', 'firma-tipp', () => { seiteWechseln('team'); }, '#seite'],
   ['reiter-markt', 'firma-tipp', () => { seiteWechseln('markt'); }, '#seite'],
   ['reiter-ziel', 'firma-tipp', () => { seiteWechseln('ziel'); }, '#seite'],
+  ['reiter-wissen', 'firma-tipp', () => { seiteWechseln('wissen'); }, '#seite'],
 ];
 const GROESSEN = [['h360', 360, 780, true], ['h412', 412, 915, true], ['pc', 1280, 720, false]];
 

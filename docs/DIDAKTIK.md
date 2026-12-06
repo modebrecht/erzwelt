@@ -308,3 +308,6 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 
 ### 2026-12-06 – D: Etappenziel Einfach 1.5 Mio
 - Entscheid Matty: Einfach CHF 1.5 Mio statt 1 Mio (ohne Wissen erreichte der Autopilot 2.6 Mio). Mittel 3 Mio, Schwer 2 Mio bleiben (Schwer: Entscheid 5.12., weniger Verkaufserlös).
+
+### 2026-12-06 – Code: Reiter-Vorlagen
+- Team, Markt, Ziel, Wissen-Kopf: Sätze in texte.de.js, HTML im Code. Wer Texte kürzt, kann das Layout nicht mehr brechen. Aussehen unverändert (Vergleichsbilder).

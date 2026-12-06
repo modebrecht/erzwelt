@@ -1882,15 +1882,9 @@ const TEXTE_DE = Object.freeze({
   "kern.ziel.meldungen": "Meldungen",
   "kern.ziel.neue-runde": "Neue Runde starten",
   "kern.wissen-kopf": `<h1>Wissen</h1><div class="unter">{pause} Die Zeit steht, solange du hier liest.</div>`,
-  "kern.wissen-felder": `<div class="karte" style="display:flex;align-items:center;gap:14px">
-      <div style="width:52px;flex:none;color:var(--gold)">{p1}</div>
-      <div style="flex:1;min-width:0">
-        <b style="font-family:'Baloo 2',sans-serif;font-size:var(--f3)">{p2} von {p3} Verbesserungen finanziert</b>
-        <div class="leiste"><i style="width:{p4}%;background:var(--gold)"></i></div>
-        <small style="color:var(--grau);font-size:var(--f0)">Lesen ist gratis. Beantworte die Frage im Feld richtig, dann kannst du die Verbesserungen kaufen. Richtig beim ersten Versuch: billiger.</small>
-      </div>
-    </div>
-    {p5}`,
+  /* Reiter Wissen, Kopfkarte: nur Sätze, das Gerüst steht in wissenFelder() (erzwelt-core.html) */
+  "kern.wissen.finanziert": "{hat} von {gesamt} Verbesserungen finanziert",
+  "kern.wissen.erklaerung": "Lesen ist gratis. Beantworte die Frage im Feld richtig, dann kannst du die Verbesserungen kaufen. Richtig beim ersten Versuch: billiger.",
   "kern.finanziert": `<div class="perkkarte fertig"><span class="marke">Finanziert</span>
       <h3>{p1}</h3><p>{p2}</p>
       <div class="wirkung">{p3}</div></div>`,
