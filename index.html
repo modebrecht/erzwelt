@@ -15058,7 +15058,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
   /* Meldungstext vor dem Anzeigen (Reihenfolge: module/meldungen.js) */
   const meldungenTeile = (window.__erzweltMeldungenTeile ||= {});
   meldungenTeile.monatsBilanz = function(text){
-    if (typeof text === "string" && text.startsWith("Monatsabschluss:")){
+    if (typeof text === "string" && new RegExp("^" + textMuster("didacticshould.monatsabschluss-loehne-betrieb").source).test(text)){   // erkennt die Meldung am Satz in texte.de.js
       try { text = monatsBilanz(text); } catch (e){ /* Originaltext behalten */ }
     }
     return text;
