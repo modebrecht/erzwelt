@@ -1487,12 +1487,14 @@
   function ringNeu(){
     if (!beilTex){
       const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d");
-      // Beil: Stiel diagonal, Klinge als Keil mit gebogener Schneide (nicht wie ein Hammer)
-      x.lineCap = "round"; x.lineJoin = "round"; x.strokeStyle = "#2a1a08"; x.lineWidth = 10; x.beginPath(); x.moveTo(14, 56); x.lineTo(40, 12); x.stroke();
-      x.strokeStyle = "#d9a96a"; x.lineWidth = 5; x.beginPath(); x.moveTo(14, 56); x.lineTo(40, 12); x.stroke();
-      x.beginPath(); x.moveTo(33, 13); x.lineTo(44, 6); x.quadraticCurveTo(62, 14, 56, 36); x.lineTo(42, 26); x.closePath();
-      x.lineWidth = 4.5; x.strokeStyle = "#2a1a08"; x.stroke(); x.fillStyle = "#e5ecef"; x.fill();
-      x.strokeStyle = "#ffffff"; x.lineWidth = 2; x.beginPath(); x.moveTo(47, 10); x.quadraticCurveTo(59, 17, 55, 31); x.stroke();
+      // Beil: Stiel diagonal durch den Kopf, Klinge als Keil quer zum Stiel, zur Schneide hin breiter (wie 🪓).
+      // Vorher sah die Klinge wie ein Pilz aus (Matty, 6.12.2026: «das ist keine Axt»)
+      x.translate(-5, 1); x.lineCap = "round"; x.lineJoin = "round";
+      x.strokeStyle = "#2a1a08"; x.lineWidth = 10; x.beginPath(); x.moveTo(13, 57); x.lineTo(41, 9); x.stroke();
+      x.strokeStyle = "#d9a96a"; x.lineWidth = 5; x.beginPath(); x.moveTo(13, 57); x.lineTo(41, 9); x.stroke();
+      x.beginPath(); x.moveTo(41, 13); x.lineTo(53, 6); x.quadraticCurveTo(64, 20, 55, 36); x.lineTo(36, 22); x.closePath();
+      x.lineWidth = 4.5; x.strokeStyle = "#2a1a08"; x.stroke(); x.fillStyle = "#cfd8dc"; x.fill();
+      x.strokeStyle = "#ffffff"; x.lineWidth = 2.2; x.beginPath(); x.moveTo(55, 11); x.quadraticCurveTo(61, 21, 55, 31); x.stroke();
       beilTex = new THREE.CanvasTexture(c); beilTex.encoding = THREE.sRGBEncoding;
     }
     const g = new THREE.Group();
