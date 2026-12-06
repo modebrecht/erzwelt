@@ -1989,10 +1989,10 @@ const TEXTE_DE = Object.freeze({
   "premiumspielge.besser-als-im-vormonat": "besser als im Vormonat",
   "premiumspielge.schlechter-als-im-vormonat": "schlechter als im Vormonat",
   "premiumspielge.gleich-wie-im-vormonat": "gleich wie im Vormonat",
-  "premiumspielge.monat-laufendes-geschaeft": `<span class="mb-kopf"><b>Monat {p1} · Laufendes Geschäft <span class="{p2}">{p3}</span></b>`,
-  "premiumspielge.einnahmen-loehne-und-betrieb": ` <span class="mb-zeile">Einnahmen <span class="mb-plus">{p1}</span> · Löhne und Betrieb <span class="mb-minus">{p2}</span></span>`,
-  "premiumspielge.dazu-investiert": ` <span class="mb-klein">Dazu investiert: <span class="mb-zahl">{p1}</span></span>`,
-  "premiumspielge.monat-grund": ` <span class="mb-klein mb-grund">Grund: {titel}</span>`,
+  "premiumspielge.monat-laufendes-geschaeft": "Monat {p1} · Laufendes Geschäft {p3}",
+  "premiumspielge.einnahmen-loehne-und-betrieb": "Einnahmen {p1} · Löhne und Betrieb {p2}",
+  "premiumspielge.dazu-investiert": "Dazu investiert: {p1}",
+  "premiumspielge.monat-grund": "Grund: {titel}",
 
   /* ---------- kurztexte.js ---------- */
   "kurztexte.ein-niedriger-ruf-senkt": "Ein niedriger Ruf senkt die Nachfrage nach allen deinen Produkten",
@@ -2000,15 +2000,16 @@ const TEXTE_DE = Object.freeze({
 
   /* ---------- belegschaft-regler.js ---------- */
   "belegschaftreg.aus-dem-team": `{p1} aus dem Team`,
-  "belegschaftreg.einmalig-jeden-monat-lohn": `<div class="kachel monatlich"><small>Jeden Monat</small><b>+ {p1}</b><span>Lohn · {p2}</span></div>`,
-  "belegschaftreg.einmalig-chf-zurueck-ins": `<div class="kachel monatlich"><small>Jeden Monat</small><b>− {p2}</b><span>Lohn · {p1} zurück ins Team, dort ohne Aufgabe je {p3}</span></div>`,
-  "belegschaftreg.einmalig-pro-neue-person": `<div class="kachel monatlich"><small>Jeden Monat</small><b>{p1}</b><span>Lohn hier · {p2} pro Person</span></div>`,
-  "belegschaftreg.ziel": `<span class="besetzung-ziel {p1}" style="--z:{p2}"><i></i><b>{p3}Ziel {p4}</b></span>`,
+  "belegschaftreg.einmalig-jeden-monat-lohn": "Lohn · {p1}",
+  "belegschaftreg.jeden-monat": "Jeden Monat",
+  "belegschaftreg.einmalig-chf-zurueck-ins": "Lohn · {p1} zurück ins Team, dort ohne Aufgabe je {p3}",
+  "belegschaftreg.einmalig-pro-neue-person": "Lohn hier · {p2} pro Person",
+  "belegschaftreg.ziel": "Ziel {p4}",
   "belegschaftreg.im-verkauf": "im Verkauf",
   "belegschaftreg.frei-im-team": `{p1} frei im Team`,
   "belegschaftreg.mehr-neu-einstellen": "Mehr: neue Leute anstellen",
   "belegschaftreg.zu-wenig-geld-zum": "Kasse im Minus: niemand neu",
-  "belegschaftreg.danach-jeden-monat-lohn": `<div class="notiz monatskosten"><b>Lohn pro Monat:</b> {p1} pro Person je nach Land, im Verkauf {p2}, ohne Aufgabe {p3}.</div>`,
+  "belegschaftreg.danach-jeden-monat-lohn": "<b>Lohn pro Monat:</b> {p1} pro Person je nach Land, im Verkauf {p2}, ohne Aufgabe {p3}.",
   "belegschaftreg.von-personen": `{p1} von {p2} Personen`,
   "belegschaftreg.ziel-2": "Ziel ",
   "belegschaftreg.eingestellt-einmalig-danach-lohn": `<b>{p1} {p2}</b> eingestellt · ab jetzt Lohn jeden Monat.`,
@@ -15035,10 +15036,10 @@ function gespeicherteMeldungenMarkieren(eintraege){
     while (buch.length > 240) buch.shift();
     const monat = Math.max(1, Math.round((S.tag - 1) / 30));
     const betrag = v => `<span class="mb-zahl">${(v >= 0 ? "+" : "−") + chf(Math.abs(Math.round(v)))}</span>`;
-    return textVon("premiumspielge.monat-laufendes-geschaeft", {p1:(monat), p2:(laufend >= 0 ? "mb-plus" : "mb-minus"), p3:(betrag(laufend))})
+    return `<span class="mb-kopf"><b>${textVon("premiumspielge.monat-laufendes-geschaeft", {p1:(monat), p3:(`<span class="${laufend >= 0 ? "mb-plus" : "mb-minus"}">${betrag(laufend)}</span>`)})}</b>`
       + (trend ? ` <span class="mb-trend ${besser ? "mb-plus" : "mb-minus"}" title="${trendTitel}">${trend}</span>` : "") + `</span>`
-      + textVon("premiumspielge.einnahmen-loehne-und-betrieb", {p1:(betrag(ein)), p2:(betrag(-(lohn + betrieb)))})
-      + (investiert >= 1 ? textVon("premiumspielge.dazu-investiert", {p1:(chf(Math.round(investiert)))}) : "")
+      + ` <span class="mb-zeile">${textVon("premiumspielge.einnahmen-loehne-und-betrieb", {p1:(`<span class="mb-plus">${betrag(ein)}</span>`), p2:(`<span class="mb-minus">${betrag(-(lohn + betrieb))}</span>`)})}</span>`
+      + (investiert >= 1 ? ` <span class="mb-klein">${textVon("premiumspielge.dazu-investiert", {p1:(`<span class="mb-zahl">${chf(Math.round(investiert))}</span>`)})}</span>` : "")
       + monatsGrund(laufend);
   }
   /* Monat im Minus: Grund dazuschreiben und die Engpass-Blase öffnen (Durchspielen 4.12.2026: Kasse sank
@@ -15048,7 +15049,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
     const eng = window.__erzweltEngpass?.engpass?.();
     if (!eng) return "";
     setTimeout(() => window.__erzweltEngpassMarken?.zeigen?.("eng", true), 0);
-    return textVon("premiumspielge.monat-grund", {titel:eng.titel});
+    return ` <span class="mb-klein mb-grund">${textVon("premiumspielge.monat-grund", {titel:eng.titel})}</span>`;
   }
   /* Meldungstext vor dem Anzeigen (Reihenfolge: module/meldungen.js) */
   const meldungenTeile = (window.__erzweltMeldungenTeile ||= {});
@@ -15183,12 +15184,15 @@ function gespeicherteMeldungenMarkieren(eintraege){
     if (d > 0){
       const neu = Math.max(0, d - frei), ausTeam = d - neu;
       const wer = [ausTeam ? textVon("belegschaftreg.aus-dem-team", {p1:(ausTeam)}) : "", neu ? textVon("belegschaftreg.neu-eingestellt", {n:neu}) : ""].filter(Boolean).join(" · ");
-      return textVon("belegschaftreg.einmalig-jeden-monat-lohn", {p1:(chf(d * lohn)), p2:(wer)});
+      return monatsKachel(`+ ${chf(d * lohn)}`, textVon("belegschaftreg.einmalig-jeden-monat-lohn", {p1:(wer)}));
     }
-    if (d < 0) return textVon("belegschaftreg.einmalig-chf-zurueck-ins", {p1:(-d), p2:(chf(-d * lohn)), p3:(chf(200))});
+    if (d < 0) return monatsKachel(`− ${chf(-d * lohn)}`, textVon("belegschaftreg.einmalig-chf-zurueck-ins", {p1:(-d), p3:(chf(200))}));
     // Markt: Lohn pro Person steht schon über dem Regler, «Lohnkosten» darunter: in Ruhe keine dritte Angabe (Matty, 6.12.2026)
     if (art === "vcrew") return "";
-    return textVon("belegschaftreg.einmalig-pro-neue-person", {p1:(chf(wert * lohn)), p2:(chf(lohn))});
+    return monatsKachel(chf(wert * lohn), textVon("belegschaftreg.einmalig-pro-neue-person", {p2:(chf(lohn))}));
+  }
+  function monatsKachel(betrag, text){
+    return `<div class="kachel monatlich"><small>${textVon("belegschaftreg.jeden-monat")}</small><b>${betrag}</b><span>${text}</span></div>`;
   }
 
   /* Regler für eine Station; der Kern setzt ihn in die Vorlage ({crew}) */
@@ -15209,7 +15213,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
     }
     const ausTeam = Math.min(max, wert + frei);
     const ziel = zielFuer(tun, r);
-    const zielMarke = ziel && ziel <= max ? textVon("belegschaftreg.ziel", {p1:(wert >= ziel ? "ok" : ""), p2:((ziel / max).toFixed(4)), p3:(wert >= ziel ? "✓ " : ""), p4:(ziel)}) : "";
+    const zielMarke = ziel && ziel <= max ? `<span class="besetzung-ziel ${wert >= ziel ? "ok" : ""}" style="--z:${(ziel / max).toFixed(4)}"><i></i><b>${wert >= ziel ? "✓ " : ""}${textVon("belegschaftreg.ziel", {p4:(ziel)})}</b></span>` : "";
     const unten = tun === "vcrew" ? textVon("belegschaftreg.im-verkauf") : textVon("belegschaftreg.von-plaetze", {n:plaetze});
     const hinweis = frei > 0 ? textVon("belegschaftreg.frei-im-team", {p1:(frei)}) : erreichbar > wert ? textVon("belegschaftreg.mehr-neu-einstellen") : S.kasse <= 0 && wert < max ? textVon("belegschaftreg.zu-wenig-geld-zum") : "";
     return `<div class="besetzung" data-art="${tun}" ${ref} data-wert="${wert}" data-max="${max}" data-erreichbar="${erreichbar}" data-frei="${frei}" data-lohn="${lohn}">
@@ -15239,7 +15243,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
   };
   /* Unter dem Knopf «Anstellen» (module/seiten.js) */
   (window.__erzweltSeitenTeile ||= {}).teamKosten = () =>
-    textVon("belegschaftreg.danach-jeden-monat-lohn", {p1:(lohnSpanne()), p2:(chf(VERKAUF_LOHN)), p3:(chf(200))});
+    `<div class="notiz monatskosten">${textVon("belegschaftreg.danach-jeden-monat-lohn", {p1:(lohnSpanne()), p2:(chf(VERKAUF_LOHN)), p3:(chf(200))})}</div>`;
 
   /* ---------- Bedienung ---------- */
   let gezogen = null;          // Regler, der gerade gezogen wird

@@ -49,12 +49,15 @@
     if (d > 0){
       const neu = Math.max(0, d - frei), ausTeam = d - neu;
       const wer = [ausTeam ? textVon("belegschaftreg.aus-dem-team", {p1:(ausTeam)}) : "", neu ? textVon("belegschaftreg.neu-eingestellt", {n:neu}) : ""].filter(Boolean).join(" · ");
-      return textVon("belegschaftreg.einmalig-jeden-monat-lohn", {p1:(chf(d * lohn)), p2:(wer)});
+      return monatsKachel(`+ ${chf(d * lohn)}`, textVon("belegschaftreg.einmalig-jeden-monat-lohn", {p1:(wer)}));
     }
-    if (d < 0) return textVon("belegschaftreg.einmalig-chf-zurueck-ins", {p1:(-d), p2:(chf(-d * lohn)), p3:(chf(200))});
+    if (d < 0) return monatsKachel(`− ${chf(-d * lohn)}`, textVon("belegschaftreg.einmalig-chf-zurueck-ins", {p1:(-d), p3:(chf(200))}));
     // Markt: Lohn pro Person steht schon über dem Regler, «Lohnkosten» darunter: in Ruhe keine dritte Angabe (Matty, 6.12.2026)
     if (art === "vcrew") return "";
-    return textVon("belegschaftreg.einmalig-pro-neue-person", {p1:(chf(wert * lohn)), p2:(chf(lohn))});
+    return monatsKachel(chf(wert * lohn), textVon("belegschaftreg.einmalig-pro-neue-person", {p2:(chf(lohn))}));
+  }
+  function monatsKachel(betrag, text){
+    return `<div class="kachel monatlich"><small>${textVon("belegschaftreg.jeden-monat")}</small><b>${betrag}</b><span>${text}</span></div>`;
   }
 
   /* Regler für eine Station; der Kern setzt ihn in die Vorlage ({crew}) */
@@ -75,7 +78,7 @@
     }
     const ausTeam = Math.min(max, wert + frei);
     const ziel = zielFuer(tun, r);
-    const zielMarke = ziel && ziel <= max ? textVon("belegschaftreg.ziel", {p1:(wert >= ziel ? "ok" : ""), p2:((ziel / max).toFixed(4)), p3:(wert >= ziel ? "✓ " : ""), p4:(ziel)}) : "";
+    const zielMarke = ziel && ziel <= max ? `<span class="besetzung-ziel ${wert >= ziel ? "ok" : ""}" style="--z:${(ziel / max).toFixed(4)}"><i></i><b>${wert >= ziel ? "✓ " : ""}${textVon("belegschaftreg.ziel", {p4:(ziel)})}</b></span>` : "";
     const unten = tun === "vcrew" ? textVon("belegschaftreg.im-verkauf") : textVon("belegschaftreg.von-plaetze", {n:plaetze});
     const hinweis = frei > 0 ? textVon("belegschaftreg.frei-im-team", {p1:(frei)}) : erreichbar > wert ? textVon("belegschaftreg.mehr-neu-einstellen") : S.kasse <= 0 && wert < max ? textVon("belegschaftreg.zu-wenig-geld-zum") : "";
     return `<div class="besetzung" data-art="${tun}" ${ref} data-wert="${wert}" data-max="${max}" data-erreichbar="${erreichbar}" data-frei="${frei}" data-lohn="${lohn}">
@@ -105,7 +108,7 @@
   };
   /* Unter dem Knopf «Anstellen» (module/seiten.js) */
   (window.__erzweltSeitenTeile ||= {}).teamKosten = () =>
-    textVon("belegschaftreg.danach-jeden-monat-lohn", {p1:(lohnSpanne()), p2:(chf(VERKAUF_LOHN)), p3:(chf(200))});
+    `<div class="notiz monatskosten">${textVon("belegschaftreg.danach-jeden-monat-lohn", {p1:(lohnSpanne()), p2:(chf(VERKAUF_LOHN)), p3:(chf(200))})}</div>`;
 
   /* ---------- Bedienung ---------- */
   let gezogen = null;          // Regler, der gerade gezogen wird

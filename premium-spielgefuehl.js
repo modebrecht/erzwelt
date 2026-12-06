@@ -184,10 +184,10 @@
     while (buch.length > 240) buch.shift();
     const monat = Math.max(1, Math.round((S.tag - 1) / 30));
     const betrag = v => `<span class="mb-zahl">${(v >= 0 ? "+" : "−") + chf(Math.abs(Math.round(v)))}</span>`;
-    return textVon("premiumspielge.monat-laufendes-geschaeft", {p1:(monat), p2:(laufend >= 0 ? "mb-plus" : "mb-minus"), p3:(betrag(laufend))})
+    return `<span class="mb-kopf"><b>${textVon("premiumspielge.monat-laufendes-geschaeft", {p1:(monat), p3:(`<span class="${laufend >= 0 ? "mb-plus" : "mb-minus"}">${betrag(laufend)}</span>`)})}</b>`
       + (trend ? ` <span class="mb-trend ${besser ? "mb-plus" : "mb-minus"}" title="${trendTitel}">${trend}</span>` : "") + `</span>`
-      + textVon("premiumspielge.einnahmen-loehne-und-betrieb", {p1:(betrag(ein)), p2:(betrag(-(lohn + betrieb)))})
-      + (investiert >= 1 ? textVon("premiumspielge.dazu-investiert", {p1:(chf(Math.round(investiert)))}) : "")
+      + ` <span class="mb-zeile">${textVon("premiumspielge.einnahmen-loehne-und-betrieb", {p1:(`<span class="mb-plus">${betrag(ein)}</span>`), p2:(`<span class="mb-minus">${betrag(-(lohn + betrieb))}</span>`)})}</span>`
+      + (investiert >= 1 ? ` <span class="mb-klein">${textVon("premiumspielge.dazu-investiert", {p1:(`<span class="mb-zahl">${chf(Math.round(investiert))}</span>`)})}</span>` : "")
       + monatsGrund(laufend);
   }
   /* Monat im Minus: Grund dazuschreiben und die Engpass-Blase öffnen (Durchspielen 4.12.2026: Kasse sank
@@ -197,7 +197,7 @@
     const eng = window.__erzweltEngpass?.engpass?.();
     if (!eng) return "";
     setTimeout(() => window.__erzweltEngpassMarken?.zeigen?.("eng", true), 0);
-    return textVon("premiumspielge.monat-grund", {titel:eng.titel});
+    return ` <span class="mb-klein mb-grund">${textVon("premiumspielge.monat-grund", {titel:eng.titel})}</span>`;
   }
   /* Meldungstext vor dem Anzeigen (Reihenfolge: module/meldungen.js) */
   const meldungenTeile = (window.__erzweltMeldungenTeile ||= {});
