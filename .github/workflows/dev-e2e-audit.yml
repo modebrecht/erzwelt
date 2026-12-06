@@ -49,6 +49,9 @@ jobs:
       - name: Run mobile probe
         run: node tests/e2e/probe.mjs
 
+      - name: Run calculation check (fast)
+        run: node tests/e2e/rechnung.mjs
+
       - name: Run full gameplay E2E
         run: node tests/e2e/gameplay.mjs
 
