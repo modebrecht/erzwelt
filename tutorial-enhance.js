@@ -27,6 +27,13 @@
       animation:tutorialFeedbackEin .22s ease-out both}
     #tutorial-lernfeedback b{font-family:"Baloo 2",sans-serif;color:#17613f}
     #tutorial-lernfeedback.feedback-aus{animation:tutorialFeedbackAus 240ms ease-in both}
+    #spiel #quest #tutorial-lernfeedback.in-aufgabe{position:relative;inset:auto!important;z-index:auto;width:auto;transform:none;float:none;
+      margin:0 0 7px;padding:5px 9px 7px;border-width:1.5px;border-radius:10px;box-shadow:none;text-align:left;font-size:var(--f0);line-height:1.35;
+      animation:aufgabeFeedbackEin .22s ease-out both}
+    #quest #tutorial-lernfeedback.in-aufgabe b{display:inline;font-size:inherit;margin:0;line-height:inherit}
+    #quest #tutorial-lernfeedback.in-aufgabe.feedback-aus{animation:aufgabeFeedbackAus 240ms ease-in both}
+    @keyframes aufgabeFeedbackEin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+    @keyframes aufgabeFeedbackAus{to{opacity:0}}
     .lernfeedback-zeit{position:absolute;left:0;right:0;bottom:0;height:3px;
       transform-origin:left;background:linear-gradient(90deg,#2fbe7e,#8ce6b5,#f5b73d)}
     @keyframes tutorialFeedbackEin{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translateX(-50%)}}
@@ -123,8 +130,19 @@
     const zeit = document.createElement("span");
     zeit.className = "lernfeedback-zeit";
     zeit.setAttribute("aria-hidden", "true");
-    element.append(titel, document.createElement("br"), eintrag.text, zeit);
-    document.body.append(element);
+    // In der offenen Aufgabenkarte als grüne Zeile oben statt als Kasten darüber (Matty, 6.12.2026: «verschmelzen»,
+    // der Kasten verdeckte die Karte). Eingeklappte Karte oder Abschluss des Tutorials: wie bisher oben in der Mitte.
+    const karte = document.getElementById("quest");
+    const inKarte = !eintrag.finale && karte && !karte.hidden && karte.offsetParent && !karte.classList.contains("mini") && !karte.classList.contains("kompakt");
+    if (inKarte){
+      element.classList.add("in-aufgabe");
+      titel.textContent = textVon("tutorialenhanc.schritt-erledigt");
+      element.append(titel, " ", eintrag.text, zeit);
+      karte.prepend(element);
+    } else {
+      element.append(titel, document.createElement("br"), eintrag.text, zeit);
+      document.body.append(element);
+    }
     const basis = meldungBasis(eintrag.finale || eintrag.text.length > 105);
     feedbackAktuell = {element, zeit, basis, seit:performance.now(), spiel:eintrag.spiel};
     dauerAnwenden();

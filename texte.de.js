@@ -931,6 +931,7 @@ const TEXTE_DE = Object.freeze({
   "tutorialenhanc.die-fabrik-kann-produzieren": "Die Fabrik kann produzieren. Schliesse das Fenster und lass die Zeit laufen, bis Ware im Lager liegt. Verkaufe sie danach im Markt.",
   "tutorialenhanc.tutorial-abgeschlossen": "Tutorial abgeschlossen",
   "tutorialenhanc.schritt-abgeschlossen": "Schritt abgeschlossen",
+  "tutorialenhanc.schritt-erledigt": "✓ Erledigt:",
   "tutorialenhanc.rohstoffquelle-raffinerie-fabrik-verkauf": "Rohstoffquelle → Raffinerie → Fabrik → Verkauf → Geld",
 
   /* ---------- construction-visibility.js ---------- */
@@ -1334,7 +1335,7 @@ const TEXTE_DE = Object.freeze({
   "einfuehrung.personal-nach": `Personal nach {p1}`,
   "einfuehrung.oeffne-und-schieb-den": `Öffne {p1} und schieb den Regler auf {p2}. Die Leute werden dabei eingestellt.`,
   "einfuehrung.oeffne-und-schieb-den-2": `Öffne {p1} und schieb den Regler auf {p2} Personen.{p3}`,
-  "einfuehrung.ohne-personal-wird-kein": `Ohne Personal wird kein {p1} gefördert.`,
+  "einfuehrung.ohne-personal-wird-kein": `Mit Personal fördert die Rohstoffquelle {p1}.`,
   "einfuehrung.bauxit-wird-spaeter-zu": "Bauxit wird später zu Aluminium.",
   "einfuehrung.zinnerz-wird-spaeter-zu": "Zinnerz wird später zu Zinn. Jetzt hast du alle drei Rohstoffe.",
   "einfuehrung.zinnerz-enthaelt-wenig-zinn": "Zinnerz enthält wenig Zinn. Darum braucht es hier mehr Leute als in Boké.",
@@ -2838,7 +2839,7 @@ const TEXTE_DE = Object.freeze({
 
   /* ---------- einfuehrung.js ---------- */
   "einfuehrung.das-ladekabel-braucht-kupfer": "Das Ladekabel braucht Kupfer, Aluminium und Zinn. Jede Rohstoffquelle liefert einen Rohstoff.",
-  "einfuehrung.ohne-personal-steht-die": "Ohne Personal steht die Raffinerie still.",
+  "einfuehrung.ohne-personal-steht-die": "Mit Personal arbeitet die Raffinerie: Aus Rohstoff wird Material.",
 
   /* ---------- produktentdeckungen.js ---------- */
   "produktentdeck.beim-bike-wandelt-der": "Beim E-Bike wandelt der Motor Strom aus dem Akku in Bewegung um.",
