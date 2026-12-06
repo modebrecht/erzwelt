@@ -117,7 +117,7 @@ function neuesProduktHinweis(){
   if(S.ruf<55)return[textVon("didacticshould.ein-niedriger-ruf-senkt"),textVon("didacticshould.pruefe-meldungen-und-fruehere")];
   // Das Ziel braucht ein zweites Produkt. Dieser Hinweis kommt darum vor «Verbesserung möglich»
   // (Kontrolllauf Mittel, 5.12.2026: mit dem Ladekabel allein nur +15–40k pro Monat, Ziel 3 Mio)
-  // Einfach auch (Testlauf 6.12.2026: mit einem Produkt 397k–574k in 720 Tagen, Ziel 1 Mio)
+  // Einfach auch (Testlauf 6.12.2026: mit einem Produkt 397k–574k in 720 Tagen, damals Ziel 1 Mio)
   {const w=neuesProduktHinweis();if(w)return w;}
   const praxisOffen=WISSEN.filter(seg=>{const p=naechsterPerk(seg);return p&&wissenPraxis(seg.id,seg.perks.indexOf(p)).ok;});
   if(praxisOffen.length)return[textVon("didacticshould.voraussetzung-fuer-eine-verbesserung"),textVon("didacticshould.im-reiter-wissen-findest")];

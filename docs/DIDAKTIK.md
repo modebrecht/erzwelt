@@ -305,3 +305,6 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 ### 2026-12-06 – Werkzeuge: Autopilot und Rechentest
 - `tools/autopilot/lauf.mjs` (Firma und Dorf), `tests/e2e/rechnung.mjs` (7 s, in CI), Brückentest auf festem Spielstand.
 - Einfach ohne Wissen: CHF 2.6 Mio bei Ziel 1 Mio. Offen: Ziel Einfach anheben? Schwer-Ziel (2 Mio) tiefer als Mittel (3 Mio)?
+
+### 2026-12-06 – D: Etappenziel Einfach 1.5 Mio
+- Entscheid Matty: Einfach CHF 1.5 Mio statt 1 Mio (ohne Wissen erreichte der Autopilot 2.6 Mio). Mittel 3 Mio, Schwer 2 Mio bleiben (Schwer: Entscheid 5.12., weniger Verkaufserlös).

@@ -5302,7 +5302,7 @@ function besetzung(tun, ref, wert, max){ return ""; }   // Platzhalter: Fassung 
 
 /* ---------- Etappenziel (früher logik-fixes.js) ----------
    Einfach: nur laufendes Geschäft zählt; Mittel/Schwer: mit Investitionen. */
-const ZIEL_NACH_STUFE = {einfach:1000000, mittel:3000000, schwer:2000000};
+const ZIEL_NACH_STUFE = {einfach:1500000, mittel:3000000, schwer:2000000};   // Einfach 1.5 Mio seit 6.12.2026 (Testlauf ohne Wissen: 2.6 Mio bei Ziel 1 Mio)
 const zielGewinn = () => ZIEL_NACH_STUFE[S && S.schwierigkeit] ?? ZIEL_GEWINN;
 const INVEST_START_TEAM = 10;   // ältere Spielstände; neue Runden: S.startTeam = 0 (einfuehrung.js)
 
@@ -9443,7 +9443,7 @@ function neuesProduktHinweis(){
   if(S.ruf<55)return[textVon("didacticshould.ein-niedriger-ruf-senkt"),textVon("didacticshould.pruefe-meldungen-und-fruehere")];
   // Das Ziel braucht ein zweites Produkt. Dieser Hinweis kommt darum vor «Verbesserung möglich»
   // (Kontrolllauf Mittel, 5.12.2026: mit dem Ladekabel allein nur +15–40k pro Monat, Ziel 3 Mio)
-  // Einfach auch (Testlauf 6.12.2026: mit einem Produkt 397k–574k in 720 Tagen, Ziel 1 Mio)
+  // Einfach auch (Testlauf 6.12.2026: mit einem Produkt 397k–574k in 720 Tagen, damals Ziel 1 Mio)
   {const w=neuesProduktHinweis();if(w)return w;}
   const praxisOffen=WISSEN.filter(seg=>{const p=naechsterPerk(seg);return p&&wissenPraxis(seg.id,seg.perks.indexOf(p)).ok;});
   if(praxisOffen.length)return[textVon("didacticshould.voraussetzung-fuer-eine-verbesserung"),textVon("didacticshould.im-reiter-wissen-findest")];
@@ -12749,7 +12749,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
 /* ============================================================
    LOGIK-FIXES (Sek B)
 
-   1. Etappenziel passend zur Schwierigkeit: Einfach CHF 1 Mio (nur laufendes Geschäft),
+   1. Etappenziel passend zur Schwierigkeit: Einfach CHF 1.5 Mio (nur laufendes Geschäft),
       Mittel CHF 3 Mio, Schwer CHF 2 Mio (weniger Erlös). Investitionen werden im
       Ziel-Reiter getrennt ausgewiesen, damit das Minus nach dem Bau
       nachvollziehbar ist.
@@ -12768,7 +12768,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
      Mittel/Schwer verlangen deshalb ein zweites Produkt, aber kein
      perfektes Timing mit hohen Schulden. */
   // Einfach zählt nur das laufende Geschäft; die Tutorial-Kette allein bringt
-  // rund CHF 50'000 pro Monat – 1 Mio verlangt 2 Jahre Durchhalten und etwas Ausbau.
+  // rund CHF 50'000 pro Monat – 1.5 Mio verlangen ein zweites Produkt oder deutlich mehr Ausbau (6.12.2026).
   /* Ziel pro Schwierigkeit, Investitionen und zielWert stehen jetzt im Kern (erzwelt-core.html). */
 
   /* Vor jeder neuen Etappe (module/regeln.js) */

@@ -2,7 +2,7 @@
 /* ============================================================
    LOGIK-FIXES (Sek B)
 
-   1. Etappenziel passend zur Schwierigkeit: Einfach CHF 1 Mio (nur laufendes Geschäft),
+   1. Etappenziel passend zur Schwierigkeit: Einfach CHF 1.5 Mio (nur laufendes Geschäft),
       Mittel CHF 3 Mio, Schwer CHF 2 Mio (weniger Erlös). Investitionen werden im
       Ziel-Reiter getrennt ausgewiesen, damit das Minus nach dem Bau
       nachvollziehbar ist.
@@ -21,7 +21,7 @@
      Mittel/Schwer verlangen deshalb ein zweites Produkt, aber kein
      perfektes Timing mit hohen Schulden. */
   // Einfach zählt nur das laufende Geschäft; die Tutorial-Kette allein bringt
-  // rund CHF 50'000 pro Monat – 1 Mio verlangt 2 Jahre Durchhalten und etwas Ausbau.
+  // rund CHF 50'000 pro Monat – 1.5 Mio verlangen ein zweites Produkt oder deutlich mehr Ausbau (6.12.2026).
   /* Ziel pro Schwierigkeit, Investitionen und zielWert stehen jetzt im Kern (erzwelt-core.html). */
 
   /* Vor jeder neuen Etappe (module/regeln.js) */

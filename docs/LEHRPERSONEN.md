@@ -24,7 +24,7 @@ Zwischen den Zeiten erklären kurze Geschichtskapitel (Ötzi, Bronze, Eisen …)
 | 4 Gegenwart | Firma mit Startkapital; Schiff zu einem Kontinent schicken, Minen und Fabrik aufbauen, Ladekabel verkaufen | ab 1 Lektion, offen |
 
 Jede Epoche passt in etwa eine halbe Lektion; mit den Codes kann jede Lektion bei einer anderen Zeit beginnen. Die Gegenwart ist offen und eignet sich für
-weitere Lektionen (Etappenziel Einfach CHF 1 Mio., Mittel/Schwer CHF 3 Mio.).
+weitere Lektionen (Etappenziel Einfach CHF 1.5 Mio., Mittel CHF 3 Mio., Schwer CHF 2 Mio.).
 
 ## Schwierigkeit
 - **Einfach** (für Sek B empfohlen): mehr Vorrat, langsamerer Verbrauch, milder Winter, tieferes Ziel.
