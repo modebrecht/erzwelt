@@ -28878,7 +28878,7 @@ window.__erzweltSiedlungPruefen = function(k){
     #welt > svg.nebelebene{position:absolute;left:0;top:0;width:1000px;height:560px;pointer-events:none;overflow:visible}
     #welt > canvas.nebelwolken{position:absolute;left:0;top:0;width:1000px;height:560px;pointer-events:none;transition:opacity 1.6s ease-in}
     #welt > canvas.nebelwolken.weg{opacity:0}
-    #welt .pin.im-nebel{display:none!important}
+    #welt .pin.im-nebel{display:none}
     /* --nb-s (Massstab der Knöpfe) vererbt sich nicht: sonst musste der Browser bei jedem Zoomschritt alle Formen
        der Karte neu durchgehen (Schul-PC ≈ 40 ms pro Schritt). Nur die direkten Kinder holen sich den Wert. */
     @property --nb-s{syntax:"<number>";inherits:false;initial-value:1}
@@ -28922,11 +28922,11 @@ window.__erzweltSiedlungPruefen = function(k){
     .nb-ziel b em{position:absolute;top:-10px;left:10px;font-style:normal;font-family:inherit;font-size:11px;line-height:16px;font-weight:800;background:#f5b73d;color:#3d2a00;border-radius:999px;padding:0 8px}
     .nb-ziel.empfohlen{margin-top:6px}
     .nb-ziel{column-gap:6px;padding:7px 8px}
-    .nb-ziel > b{font-size:var(--f1,15px)!important;white-space:nowrap}
     .nb-ziel > span{white-space:nowrap;overflow:hidden;text-overflow:clip}
     .nb-ziel.empfohlen:not(:disabled)::after,.expedition-chip.empfohlen::after{content:"";position:absolute;inset:-4px;border:3px solid #ffd23f;border-radius:inherit;pointer-events:none;animation:nbPuls 1.1s ease-in-out infinite}
     @keyframes nbPuls{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.04);opacity:.2}}
     .nb-ziel b{font-family:"Baloo 2",sans-serif;font-size:var(--f2,16px)}
+    .nb-ziel > b{font-size:var(--f1,15px);white-space:nowrap}   /* nach «.nb-ziel b»: gleiche Spezifität, spätere Regel gewinnt */
     .nb-ziel > span{font-weight:700;font-size:var(--f0,12.5px);color:#1d5a30}   /* nur «hat …», nicht die Zahl im Geld-Abzeichen */
     .nb-ziel small .abzeichen{vertical-align:-1px}
     .nb-ziel small{font-weight:700;font-size:var(--f0,12px);color:#7a6a55;white-space:nowrap;text-align:right}
