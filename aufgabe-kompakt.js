@@ -40,9 +40,8 @@
       #spiel #quest.tipp:not(.mini):not(.kompakt) > *{grid-column:1 / -1}
       #spiel #quest.tipp:not(.mini):not(.kompakt) > .kopf{grid-column:1!important;grid-row:1;float:none;margin:0}
       #spiel #quest.tipp:not(.mini):not(.kompakt) > #q-titel{grid-column:2!important;grid-row:1;margin:0;white-space:normal}
-      #spiel #quest.tipp:not(.mini):not(.kompakt) > .objective-guide-action{grid-column:3!important;grid-row:1!important;justify-self:end;margin:0;
-        font-size:0;gap:0;width:44px;height:40px;min-height:0;padding:0;display:grid;place-items:center}
-      #spiel #quest.tipp:not(.mini):not(.kompakt) > .objective-guide-action svg{width:18px;height:18px}
+      #spiel #quest.tipp:not(.mini):not(.kompakt) > .objective-guide-action{grid-column:3!important;grid-row:1!important;justify-self:end;margin:0!important;
+        width:auto;min-height:34px;padding:3px 11px}
       #spiel #quest.tipp:not(.mini):not(.kompakt) > #q-text{margin-top:3px}
       /* Wissens-Quest: Kopf «Wissens-Quest 2/6» ist lang, der Titel steht darum darunter über die ganze Breite */
       #spiel #quest.tipp.wissen-quest:not(.mini):not(.kompakt) > #q-titel{grid-column:1 / -1!important;grid-row:2;margin-top:2px}

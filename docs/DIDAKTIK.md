@@ -260,3 +260,9 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - Farbe des Zeitalters als Rahmen statt Streifen oben; Aufgaben-Hinweis als gelber Ring aussen.
 - Rate kommt aus `ertrag()` für genau dieses Feld (Bach, Wald, Werkzeug zählen mit). Gebäude ohne Ertrag (Wohnplatz, Lager) behalten ihr Wort.
 - Test: siedlung.mjs prüft «+n/min» auf der Brunnen-Karte.
+
+### 2026-12-06 – C: Knöpfe der Aufgabenkarte rechts oben
+- «Ziel zeigen» steht auf dem Handy in der Zeile von «Aufgabe 9/13» und Titel, ganz rechts. Keine eigene Zeile mehr; der Fortschritt ist nur noch der dünne Balken.
+- Tipp: gleicher Knopf mit Text statt nur Pfeil. «Wissen ansehen» ebenfalls oben rechts, Titel der Wissens-Quest darunter.
+- Unter 380 px Breite nur der Pfeil, damit der Titel nicht umbricht (gameplay.mjs prüft 320 px).
+- Bauliste: Karten 94 px breit, die grüne Rate hat links und rechts Abstand zum Rand.

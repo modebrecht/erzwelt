@@ -3475,11 +3475,12 @@
     .sd-bau > .sd-neu{top:3px;right:3px;width:9px;height:9px;padding:0;border-radius:50%;font-size:0;box-shadow:0 0 0 2px #fff}
     /* Bauliste lesbar (Matty, 6.12.2026: «verschlimmbessert»): Bild gross oben, darunter Name, was es bringt, Preis zuunterst.
        Farbe des Zeitalters als Rahmen statt als Streifen; der Pfeil der Aufgabe als gelber Ring aussen */
-    .sd-bau,.sd-bauen.viele .sd-bau{flex:0 0 78px;width:78px;grid-template-columns:1fr;grid-template-areas:"bild" "name" "wozu" "preis";
+    .sd-bau,.sd-bauen.viele .sd-bau{flex:0 0 94px;width:94px;grid-template-columns:1fr;grid-template-areas:"bild" "name" "wozu" "preis";
       justify-items:center;row-gap:2px;padding:5px 3px 6px;border:2.5px solid var(--zf,#e3d7bf)}
     .sd-bau::before{content:none}
     .sd-bau > svg,.sd-bauen.viele .sd-bau > svg{width:36px;height:36px}
-    .sd-bau > .sd-rate .abzeichen{font-size:calc(11px*var(--fs,1)*var(--sk,1));padding:0 5px 0 1px}
+    .sd-bau > .sd-rate{max-width:calc(100% - 10px);display:flex;justify-content:center}
+    .sd-bau > .sd-rate .abzeichen{font-size:calc(11px*var(--fs,1)*var(--sk,1));padding:0 5px 0 1px;white-space:nowrap}
     .sd-bau > .sd-rate .abzeichen svg{width:13px;height:13px}
     .sd-bau > .abzeichen{grid-area:preis;margin-top:2px;background:#fde4df;color:#9b2a20;box-shadow:none;border:1.5px solid #e9a79f;
       font-size:calc(12.5px*var(--fs,1)*var(--sk,1));font-weight:900;padding:1px 7px 1px 2px}
