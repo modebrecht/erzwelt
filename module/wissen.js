@@ -15,6 +15,7 @@
      lupeUebersichtZu      monatsuebersicht.js  Fenster wieder als Wissensfeld
      lupeGeschichteZu      geschichte.js    Fenster wieder als Wissensfeld
      quiz                  wissen-quiz.js   lange Tabellen zuklappen, Frage einfügen
+     perkJetzt             perk-jetzt.js    was die Verbesserung jetzt bringt
      expeditionSchritt     nebel.js         fehlender Rohstoff: Expedition
    ============================================================ */
 (function(){
@@ -30,6 +31,7 @@
     T.modellRegeln?.(segId);
     T.lupeEinfuehrung();
     T.quiz?.(segId);
+    T.perkJetzt?.(segId);
   };
 
   /* Reihenfolge: Expedition → Engpass (ohne Wissens-Quest) → Wissens-Quest → allgemeiner Hinweis */

@@ -45,6 +45,22 @@ try {
     return {r, text:document.querySelector('#lupeinhalt')?.textContent || ''}; });
   assert.deepEqual(rabatt.r, {einfach:0.3, mittel:0.5, schwer:0.7});
   assert.match(rabatt.text, /70 %/, 'Rabatt im Feld angeschrieben: ' + rabatt.text.slice(0, 300));
+  // Was bringt die Verbesserung jetzt? (Matty 6.12.2026) Fabrik macht 38, gekauft 39, Verkauf schafft 40
+  const jetzt = await page.evaluate(() => { S.perks = {}; S.wissenQuiz = {}; S.verkaeufer = 8; S.ware = {kabel:0}; S.ruf = 70;
+    S.fabriken = [{produkt:'kabel', land:'deutschland', arbeiter:12, restbau:0}];
+    window.nachfrage = () => 39; const kap = Math.floor(12 * PRODUKT.kabel.proArbeiter);
+    const w = id => __erzweltPerkJetzt.wirkungJetzt(PERK_INDEX[id].perk).text;
+    const r = {kap, fab1:w('fab1'), markt2:w('markt2'), mod1:w('mod1'), leute1:w('leute1'), geo1:w('geo1')};
+    S.fabriken[0].arbeiter = 16; r.fab1Voll = w('fab1'); r.markt1Voll = w('markt1'); S.fabriken[0].arbeiter = 12;
+    seiteWechseln('wissen'); lupeFuellen('markt'); r.ui = document.querySelector('#lupeinhalt .perk-jetzt')?.textContent || '';
+    return r; });
+  assert.match(jetzt.markt2, /^Bringt dir jetzt etwa \+CHF.*pro Monat\. Nach etwa \d+ Monaten/, 'Preis +8 %: ' + JSON.stringify(jetzt));
+  assert.match(jetzt.mod1, /^Bringt dir jetzt etwa \+CHF/, 'Betriebskosten −15 %');
+  assert.equal(jetzt.leute1, 'Bringt kein Geld direkt.', 'Sicherheitsprogramm: Wirkung steht darüber');
+  assert.match(jetzt.geo1, /fehlt kein Material/, 'Förderung ohne Materialmangel');
+  assert.match(jetzt.fab1Voll, /kaufen schon alles.*Achtung.*weniger Leute in die Fabrik/, 'Fabrik macht schon mehr, als gekauft wird');
+  assert.match(jetzt.markt1Voll, /Verkauf schafft schon alles|kaum etwas/, 'Verkauf reicht schon');
+  assert.match(jetzt.ui, /^Bringt/, 'Zeile im Wissensfeld über dem Knopf');
   assert.deepEqual(errors, []);
   console.log('PASS firma-hinweis');
 } finally { await browser.close(); }
