@@ -283,3 +283,7 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 ### 2026-12-06 – C: Markt und Aufgabenkarte
 - Markt: Lohn nur noch als «Lohnkosten» (Kasten «Jeden Monat» weg, erscheint nur beim Ziehen als Änderung). «Nichts zu verkaufen» / «Heute schon verkauft» als schmale graue Zeile.
 - Aufgabenkarte auf dem Handy immer «Aufgabe 9/13 Titel» in einer Zeile, auch bei offenem Fenster; das Karten-Symbol steht rechts in dieser Zeile statt über dem Text.
+
+### 2026-12-06 – D/F: Zwei Durchläufe Mittel
+- Siehe TESTLAUF-2026-12-06-MITTEL.md. Ohne Wissen CHF 2.87 Mio (Ziel 3 Mio verfehlt), mit allem CHF 4.58 Mio (erreicht).
+- Offen: Start per Code GW4XR hat keinen Nebel (keine Expeditionen).
