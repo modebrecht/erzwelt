@@ -2122,16 +2122,17 @@
     const z = Z(), h = z.haendler, ware = haendlerWare(), zahl = haendlerZahl(), hab = Math.floor(z[zahl] || 0);
     const her = ware === "zinn" ? t("haendler.her." + h.her) : t("haendler.her.baumwolle");
     const wolken = [0, 1, 2].map(k => `<svg class="sd-hd-wolke${k < h.geduld ? "" : " aus"}" viewBox="0 0 24 16" aria-hidden="true"><use href="#sd-hd-wolke" width="24" height="16"/></svg>`).join("");
+    // Seine Antwort steht unter den Knöpfen, damit beim nächsten Tippen nichts verrutscht
     return `<div class="sd-handel-box">
       <div class="sd-hd-kopf"><b>${t("haendler.art." + haendlerArt())}</b><span class="sd-hd-geduld" role="img" aria-label="${t("haendler.geduld", {n:h.geduld})}">${wolken}</span></div>
       <p class="sd-hd-rede">${t("haendler.angebot", {n:h.n, ware:t("haendler.ware." + ware), her, preis:h.preis, zahl:t("haendler.zahl." + zahl)})}</p>
-      ${h.rede ? `<p class="sd-hd-antwort">${t(h.rede)}</p>` : ""}
       <button type="button" class="sd-knopf" data-sd-tun="haendler-ja" ${hab >= h.preis ? "" : "disabled"}>${t("haendler.ja")} ${tausch({[zahl]:h.preis}, {[ware]:h.n})}</button>
       <div class="sd-hd-gegen"><small>${t("haendler.gegen")}</small>
         <button type="button" class="sd-knopf zweit sd-hd-pm" data-sd-tun="haendler-minus" aria-label="${t("haendler.weniger")}" ${h.gebot <= 1 ? "disabled" : ""}>−</button>
         <b>${h.gebot} ${t("haendler.zahl." + zahl)}</b>
         <button type="button" class="sd-knopf zweit sd-hd-pm" data-sd-tun="haendler-plus" aria-label="${t("haendler.mehr")}" ${h.gebot >= h.preis - 1 ? "disabled" : ""}>+</button>
         <button type="button" class="sd-knopf" data-sd-tun="haendler-bieten" ${h.gebot <= hab && h.gebot < h.preis ? "" : "disabled"}>${t("haendler.bieten")}</button></div>
+      ${h.rede ? `<p class="sd-hd-antwort">${t(h.rede)}</p>` : ""}
       ${hab < h.gebot ? `<p class="sd-warn">${t("haendler.zu-wenig-vorrat", {zahl:t("haendler.zahl." + zahl)})}</p>` : ""}
       <button type="button" class="sd-knopf zweit" data-sd-tun="haendler-nein">${t("haendler.nein")}</button>
       <small class="sd-hd-info">${t("haendler.info")}</small></div>`;
