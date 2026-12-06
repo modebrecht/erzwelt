@@ -310,7 +310,11 @@
   (window.__erzweltSeitenTeile ||= {}).teamEinfuehrung = function(){
     if (!tutorialLaeuft()) return null;
     const liste = bedarfListe().map(b => `<span>${b.name} <b>${b.ist}/${b.soll}</b></span>`).join("");
-    return {titel:textVon("einfuehrung.team-titel"), anstellen:textVon("einfuehrung.eingestellt-wird-an-der", {p1:(liste)})};
+    return {titel:textVon("einfuehrung.team-titel"), anstellen:`<div class="einfuehrung-bedarf">
+        <b>${textVon("einfuehrung.eingestellt-wird-an-der")}</b>
+        <small>${textVon("einfuehrung.eingestellt-wird-an-der-erklaerung")}</small>
+        <div class="bedarf-liste">${liste}</div>
+      </div>`};
   };
 
 

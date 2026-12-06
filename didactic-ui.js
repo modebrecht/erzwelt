@@ -29,7 +29,7 @@
   const v = S.verkaeufer || 0;
   const knopfText = handStueck <= 0 ? textVon("didacticui.nichts-zu-verkaufen") : heuteSchon ? textVon("didacticui.heute-schon-verkauft")
     : textVon("didacticui.selbst-verkaufen") + handStueck + textVon("abschlusszerti.stueck");
-  const einfluesse = eff.length ? textVon("didacticui.aktuelle-einfluesse", {p1:(eff.map(m=>`<div class="zeile"><span>${textVon(m.art==="dollar"?"didacticui.dollar-fertigwaren":"didacticui.durchsatz-im-hafen")}</span><b>${textVon("didacticui.einfluss-wert", {prozent:Math.round(m.wert*100), tage:m.bis-S.tag})}</b></div>`).join(""))}) : "";
+  const einfluesse = eff.length ? `<div class="karte"><h3>${textVon("didacticui.aktuelle-einfluesse")}</h3>${eff.map(m=>`<div class="zeile"><span>${textVon(m.art==="dollar"?"didacticui.dollar-fertigwaren":"didacticui.durchsatz-im-hafen")}</span><b>${textVon("didacticui.einfluss-wert", {prozent:Math.round(m.wert*100), tage:m.bis-S.tag})}</b></div>`).join("")}</div>` : "";
   return `<h1>${T("kopf")}</h1><div class="unter">${T("unter")}</div>
     <div class="verkauf-kette-mini"><span>${T("kette-produkt")}</span><b>→</b><span>${T("kette-verkauf")}</span><b>→</b><span>${T("kette-geld")}</span></div>
     <div class="karte" style="background:linear-gradient(#fffdf6,#fdf3dd)">

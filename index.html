@@ -581,6 +581,7 @@ th{font-size:var(--f0);text-transform:uppercase;letter-spacing:.04em;color:var(-
 td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
 code{background:var(--papier2);padding:2px 7px;border-radius:7px;font-size:var(--f0)}
 #seite p,.ueberlage p{font-size:var(--f1);font-weight:600;line-height:1.55;margin-bottom:11px}
+.leise{color:var(--grau)}
 #seite h2{font-size:var(--f4);margin:20px 0 8px}
 @media (min-width:820px){
   #hud{padding-left:18px;padding-right:18px}
@@ -2049,11 +2050,8 @@ const TEXTE_DE = Object.freeze({
   "einfuehrung.hier-noch-nicht-folge": "Hier noch nicht. Folge Schritt für Schritt der Aufgabe. Danach sind alle Orte offen.",
   "einfuehrung.team-titel": "Dein Personal in der Einführung",
   "einfuehrung.zu-ort": "Zu {ort}",
-  "einfuehrung.eingestellt-wird-an-der": `<div class="einfuehrung-bedarf">
-        <b>Eingestellt wird an der Station</b>
-        <small>Öffne eine Rohstoffquelle, Raffinerie oder Fabrik und schieb dort den Regler. Fehlende Leute werden dabei eingestellt. Du siehst, was das jeden Monat an Lohn kostet.</small>
-        <div class="bedarf-liste">{p1}</div>
-      </div>`,
+  "einfuehrung.eingestellt-wird-an-der": "Eingestellt wird an der Station",
+  "einfuehrung.eingestellt-wird-an-der-erklaerung": "Öffne eine Rohstoffquelle, Raffinerie oder Fabrik und schieb dort den Regler. Fehlende Leute werden dabei eingestellt. Du siehst, was das jeden Monat an Lohn kostet.",
   "einfuehrung.erst-nach-der-einfuehrung": "Erst nach der Einführung",
 
   /* ---------- quest.js ---------- */
@@ -3287,13 +3285,10 @@ const TEXTE_DE = Object.freeze({
   "kern.keine-spezialisierung": "keine Spezialisierung",
   "kern.raffinerie-bauen": "Raffinerie bauen · ",
   "kern.durchsatz": "Durchsatz",
-  "kern.es-fehlt-zukaufen-geht": `<div class="notiz rot">Es fehlt: {p1}.
-        Zukaufen geht nicht. {p2}</div>`,
+  "kern.es-fehlt-zukaufen-geht": "Es fehlt: {p1}.\n        Zukaufen geht nicht. {p2}",
   "kern.hier-bauen": "Hier bauen · ",
   "kern.wie-viele": "Wie viele?",
   "kern.team-titel": "Stelle mehr Personen ein",
-  "kern.anstellen-knopf": `<button class="cta riesig {puls}" data-tun="anstellen" {aus}>
-        {ikon}{text}</button>`,
   "kern.personen": " Personen",
   "kern.team.spalte-ort": "Ort",
   "kern.team.spalte-leute": "Leute",
@@ -3337,7 +3332,7 @@ const TEXTE_DE = Object.freeze({
   "didacticui.nichts-zu-verkaufen": "Nichts zu verkaufen",
   "didacticui.heute-schon-verkauft": "Heute schon verkauft",
   "didacticui.selbst-verkaufen": "Selbst verkaufen · ",
-  "didacticui.aktuelle-einfluesse": `<div class="karte"><h3>Aktuelle Einflüsse</h3>{p1}</div>`,
+  "didacticui.aktuelle-einfluesse": "Aktuelle Einflüsse",
 
   /* ---------- stop-safety-visual.js ---------- */
   "stopsafetyvisu.sicherheitsmassnahmen-verbessert": "Sicherheitsmassnahmen verbessert",
@@ -3367,9 +3362,9 @@ const TEXTE_DE = Object.freeze({
   "kern.ohne-leute-steht-sie": "Ohne Leute steht sie still und dein Erz stapelt sich.",
   "kern.tippe-einen-fabrik-pin": "Tippe einen Fabrik-Pin an. Im Tutorial baust du nur das Ladekabel.",
   "kern.sobald-sie-fertig-gebaut": "Sobald sie fertig gebaut ist, kannst du Leute einteilen. Dann entstehen Kabel.",
-  "kern.im-tutorial-baust-du": `<div class="notiz">Im Tutorial baust du zuerst nur <b>eine</b> Raffinerie.</div>`,
-  "kern.im-tutorial-baust-du-2": `<div class="notiz">Im Tutorial baust du zuerst nur <b>eine</b> Fabrik. Danach stehen alle Produkte offen.</div>`,
-  "kern.noch-keine-verbesserung-finanziert": `<p style="color:var(--grau)">Noch keine. Im Reiter Wissen siehst du, was dafür fehlt.</p>`,
+  "kern.im-tutorial-baust-du": "Im Tutorial baust du zuerst nur <b>eine</b> Raffinerie.",
+  "kern.im-tutorial-baust-du-2": "Im Tutorial baust du zuerst nur <b>eine</b> Fabrik. Danach stehen alle Produkte offen.",
+  "kern.noch-keine-verbesserung-finanziert": "Noch keine. Im Reiter Wissen siehst du, was dafür fehlt.",
   "kern.aus-alles-steht-still": "Aus = alles steht still. Verspielt = mehr Funken und Bewegung.",
   "kern.dein-fortschritt-wird-automatisch": "Dein Fortschritt wird automatisch in diesem Speicherplatz gesichert.",
   "kern.auf-stufe-ausgebaut": `<b>{p1}</b> auf Stufe {p2} ausgebaut.`,
@@ -3437,9 +3432,9 @@ const TEXTE_DE = Object.freeze({
   "kern.neue-bohrtechnik-erreicht-tiefere": "Neue Bohrtechnik erreicht tiefere, reichere Schichten.",
   "kern.baugruppen-kommen-vormontiert-an": "Baugruppen kommen vormontiert an. Neue Werke stehen viel schneller.",
   "kern.schichten-passen-zur-auslastung": "Schichten passen zur Auslastung. Weniger Leerlauf, tiefere Lohnsumme.",
-  "kern.die-rohstoffquelle-steht-still": `<div class="notiz rot"><b>Die Rohstoffquelle steht still.</b>{p1}</div>`,
-  "kern.noch-niemand-angestellt": `<p style="color:var(--grau)">Noch niemand angestellt.</p>`,
-  "kern.noch-nichts-passiert": `<p style="color:var(--grau)">Noch nichts passiert.</p>`,
+  "kern.die-rohstoffquelle-steht-still": "Die Rohstoffquelle steht still.",
+  "kern.noch-niemand-angestellt": "Noch niemand angestellt.",
+  "kern.noch-nichts-passiert": "Noch nichts passiert.",
 
   /* ---------- didactic-model.js ---------- */
   "didacticmodel.ruf-beeinflusst-nachfrage-nachweise": "Ruf beeinflusst Nachfrage. Nachweise belegen deine Lieferkette.",
@@ -7825,7 +7820,7 @@ function blattMine(id, teile = {}){
   const modellHinweis = "";
 
   return kopf + band + szeneMine(def, m)
-    + (still ? textVon("kern.die-rohstoffquelle-steht-still", {p1:(m.stillBis-S.tag<900?textVon("kern.noch-tage", {n:m.stillBis-S.tag}):"")}) : "")
+    + (still ? `<div class="notiz rot"><b>${textVon("kern.die-rohstoffquelle-steht-still")}</b>${m.stillBis-S.tag<900?textVon("kern.noch-tage", {n:m.stillBis-S.tag}):""}</div>` : "")
     + (() => {
       // Gerüst hier, Sätze in texte.de.js (kern.mine.*)
       const T = (k, w) => textVon("kern.mine." + k, w);
@@ -7892,7 +7887,7 @@ function blattRaff(id, teile = {}){
     const zu = gesperrt("raff") || !!teile.sperre;
     const geht = S.kasse >= def.bau && !zu;
     return kopf + szeneRaff(def, null)
-      + (zu ? teile.sperre || textVon("kern.im-tutorial-baust-du") : "")
+      + (zu ? teile.sperre || `<div class="notiz">${textVon("kern.im-tutorial-baust-du")}</div>` : "")
       + `<div class="werte">
         ${wertKachel(IK.kolben, textVon("kern.raff.verarbeitet-bis"), def.kapazitaet, textVon("kern.raff.rohstoff-voll"))}
         ${wertKachel(IK.person, textVon("kern.ort.arbeitsplaetze"), def.plaetze)}
@@ -7940,7 +7935,7 @@ function blattFab(land, teile = {}){
     for (const k in def.rezept) stueck = Math.min(stueck, Math.floor((S.mat[k]||0)/def.rezept[k]));
     const fehlt = Object.keys(def.rezept).filter(k => (S.mat[k]||0) < def.rezept[k]);
     const nf = Math.round(nachfrage(f.produkt)), knapp = new Set(fehlt);
-    const fehltHinweis = fehlt.length ? textVon("kern.es-fehlt-zukaufen-geht", {p1:(fehlt.map(k=>MATERIAL[k].name).join(", ")), p2:(((e) => e && e.fab === land ? e.text : textVon("sekbklarheit.sichere-dafuer-eine-eigene"))(window.__erzweltEngpass?.engpass?.()))}) : "";
+    const fehltHinweis = fehlt.length ? `<div class="notiz rot">${textVon("kern.es-fehlt-zukaufen-geht", {p1:(fehlt.map(k=>MATERIAL[k].name).join(", ")), p2:(((e) => e && e.fab === land ? e.text : textVon("sekbklarheit.sichere-dafuer-eine-eigene"))(window.__erzweltEngpass?.engpass?.()))})}</div>` : "";
     return `<div class="karte"><h3>${def.name}</h3>
       <div class="ort">${F("linie-info", {preis:chf(warenPreis(f.produkt)), n:nf})}</div>
       ${szeneFabrik(f, def)}
@@ -7978,7 +7973,7 @@ function blattFab(land, teile = {}){
   const katalog = !auswahl.length ? "" : hatLinie
     ? `<details class="neue-linie" data-land="${land}"${neueLinieOffen.has(land) ? " open" : ""}><summary><h3>${textVon("kern.neue-produktlinie-n", {n:auswahl.length})}</h3><span class="klapp-hinweis">${textVon(neueLinieOffen.has(land) ? "quiz.klappAus" : "quiz.klappZeigen")}</span></summary>${neu}</details>`
     : `<h3 style="margin:18px 0 8px">${textVon(tutorialLaeuft() ? "kern.dein-erstes-produkt" : "kern.neue-produktlinie")}</h3>` + neu;
-  return kopf + laufend + (zu ? teile.sperre || textVon("kern.im-tutorial-baust-du-2") : "")
+  return kopf + laufend + (zu ? teile.sperre || `<div class="notiz">${textVon("kern.im-tutorial-baust-du-2")}</div>` : "")
     + katalog;
 }
 
@@ -8062,13 +8057,14 @@ function seiteTeam(teile = {}){
   /* teile.anstellen: Block der Einführung statt Regler und Knopf (einfuehrung.js),
      teile.nachAnstellen: Monatslohn unter dem Knopf (belegschaft-regler.js); von module/seiten.js */
   const anstellen = teile.anstellen || (regler("anstell", textVon("kern.wie-viele"), textVon("kern.anstellen-kostet-nur-lohn"),
-               5, 50, 5, anstellMenge, anstellMenge + textVon("kern.personen")) + textVon("kern.anstellen-knopf", {puls:(geht?"puls":""), aus:(geht?"":"disabled"), ikon:(IK.person), text:(menge <= 0 ? textVon("kern.im-tutorial-genuegen") + TUTORIAL_MAX_LEUTE + textVon("kern.leute")
-          : geht ? textVon("kern.personen-einstellen", {n:menge}) : textVon("kern.zu-wenig-geld-anstellen"))}) + (teile.nachAnstellen || ""));
+               5, 50, 5, anstellMenge, anstellMenge + textVon("kern.personen")) + `<button class="cta riesig ${geht?"puls":""}" data-tun="anstellen" ${geht?"":"disabled"}>
+        ${IK.person}${(menge <= 0 ? textVon("kern.im-tutorial-genuegen") + TUTORIAL_MAX_LEUTE + textVon("kern.leute")
+          : geht ? textVon("kern.personen-einstellen", {n:menge}) : textVon("kern.zu-wenig-geld-anstellen"))}</button>` + (teile.nachAnstellen || ""));
   const T = (k, w) => textVon("kern.team." + k, w);
   const einsaetze = rows.length ? `<table><thead><tr><th scope="col">${T("spalte-ort")}</th><th scope="col" class="n">${T("spalte-leute")}</th><th scope="col" class="n">${T("spalte-lohn")}</th></tr></thead><tbody>
         ${rows.map(r=>`<tr><td><span class="flz">${r[0]?flagge(r[0]):`<span style="width:1.7em;display:inline-block">${IK.muenze}</span>`}<span>${r[1]}</span></span></td>
           <td class="n">${r[2]}</td><td class="n">${chf(r[2] * r[3] * lohnFaktor)}</td></tr>`).join("")}</tbody></table>`
-      : textVon("kern.noch-niemand-angestellt");
+      : `<p class="leise">${textVon("kern.noch-niemand-angestellt")}</p>`;
   // Gerüst hier, Sätze in texte.de.js (kern.team.*): Texte ändern bricht kein Layout
   return `<h1>${T("kopf")}</h1><div class="unter">${T("unter")}</div>
 
@@ -8121,9 +8117,9 @@ function seiteZiel(teile = {}){
       <div class="ort">${Z("invest-erklaerung")}</div>`;
   const verbesserungen = Object.keys(S.perks).length ? Object.keys(S.perks).map(id => { const e = PERK_INDEX[id]; return e
         ? `<div class="zeile"><span>${e.perk.titel}</span><b style="font-size:var(--f0);color:var(--grau)">${e.seg.titel}</b></div>` : ""; }).join("")
-        : textVon("kern.noch-keine-verbesserung-finanziert");
+        : `<p class="leise">${textVon("kern.noch-keine-verbesserung-finanziert")}</p>`;
   const meldungen = S.log.slice(0,14).map(e=>`<div class="zeile"><span style="font-size:var(--f0)">${e.text}</span><b style="font-size:var(--f0);color:var(--grau)">T${e.tag}</b></div>`).join("")
-        || textVon("kern.noch-nichts-passiert");
+        || `<p class="leise">${textVon("kern.noch-nichts-passiert")}</p>`;
   const nachweis = nachweisStatus();
   return `<h1>${T("kopf", {etappe:S.etappe||1})}</h1><div class="unter">${T("unter", {tage:ZIEL_TAGE})}</div>${teile.held || ""}
     <div class="karte" style="background:linear-gradient(#fffdf6,#fdf3dd)">
@@ -9402,7 +9398,7 @@ if (gesetzEv){
   const v = S.verkaeufer || 0;
   const knopfText = handStueck <= 0 ? textVon("didacticui.nichts-zu-verkaufen") : heuteSchon ? textVon("didacticui.heute-schon-verkauft")
     : textVon("didacticui.selbst-verkaufen") + handStueck + textVon("abschlusszerti.stueck");
-  const einfluesse = eff.length ? textVon("didacticui.aktuelle-einfluesse", {p1:(eff.map(m=>`<div class="zeile"><span>${textVon(m.art==="dollar"?"didacticui.dollar-fertigwaren":"didacticui.durchsatz-im-hafen")}</span><b>${textVon("didacticui.einfluss-wert", {prozent:Math.round(m.wert*100), tage:m.bis-S.tag})}</b></div>`).join(""))}) : "";
+  const einfluesse = eff.length ? `<div class="karte"><h3>${textVon("didacticui.aktuelle-einfluesse")}</h3>${eff.map(m=>`<div class="zeile"><span>${textVon(m.art==="dollar"?"didacticui.dollar-fertigwaren":"didacticui.durchsatz-im-hafen")}</span><b>${textVon("didacticui.einfluss-wert", {prozent:Math.round(m.wert*100), tage:m.bis-S.tag})}</b></div>`).join("")}</div>` : "";
   return `<h1>${T("kopf")}</h1><div class="unter">${T("unter")}</div>
     <div class="verkauf-kette-mini"><span>${T("kette-produkt")}</span><b>→</b><span>${T("kette-verkauf")}</span><b>→</b><span>${T("kette-geld")}</span></div>
     <div class="karte" style="background:linear-gradient(#fffdf6,#fdf3dd)">
@@ -15710,7 +15706,11 @@ function gespeicherteMeldungenMarkieren(eintraege){
   (window.__erzweltSeitenTeile ||= {}).teamEinfuehrung = function(){
     if (!tutorialLaeuft()) return null;
     const liste = bedarfListe().map(b => `<span>${b.name} <b>${b.ist}/${b.soll}</b></span>`).join("");
-    return {titel:textVon("einfuehrung.team-titel"), anstellen:textVon("einfuehrung.eingestellt-wird-an-der", {p1:(liste)})};
+    return {titel:textVon("einfuehrung.team-titel"), anstellen:`<div class="einfuehrung-bedarf">
+        <b>${textVon("einfuehrung.eingestellt-wird-an-der")}</b>
+        <small>${textVon("einfuehrung.eingestellt-wird-an-der-erklaerung")}</small>
+        <div class="bedarf-liste">${liste}</div>
+      </div>`};
   };
 
 

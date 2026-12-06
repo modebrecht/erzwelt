@@ -573,6 +573,7 @@ th{font-size:var(--f0);text-transform:uppercase;letter-spacing:.04em;color:var(-
 td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
 code{background:var(--papier2);padding:2px 7px;border-radius:7px;font-size:var(--f0)}
 #seite p,.ueberlage p{font-size:var(--f1);font-weight:600;line-height:1.55;margin-bottom:11px}
+.leise{color:var(--grau)}
 #seite h2{font-size:var(--f4);margin:20px 0 8px}
 @media (min-width:820px){
   #hud{padding-left:18px;padding-right:18px}
@@ -4187,7 +4188,7 @@ function blattMine(id, teile = {}){
   const modellHinweis = "";
 
   return kopf + band + szeneMine(def, m)
-    + (still ? textVon("kern.die-rohstoffquelle-steht-still", {p1:(m.stillBis-S.tag<900?textVon("kern.noch-tage", {n:m.stillBis-S.tag}):"")}) : "")
+    + (still ? `<div class="notiz rot"><b>${textVon("kern.die-rohstoffquelle-steht-still")}</b>${m.stillBis-S.tag<900?textVon("kern.noch-tage", {n:m.stillBis-S.tag}):""}</div>` : "")
     + (() => {
       // Gerüst hier, Sätze in texte.de.js (kern.mine.*)
       const T = (k, w) => textVon("kern.mine." + k, w);
@@ -4254,7 +4255,7 @@ function blattRaff(id, teile = {}){
     const zu = gesperrt("raff") || !!teile.sperre;
     const geht = S.kasse >= def.bau && !zu;
     return kopf + szeneRaff(def, null)
-      + (zu ? teile.sperre || textVon("kern.im-tutorial-baust-du") : "")
+      + (zu ? teile.sperre || `<div class="notiz">${textVon("kern.im-tutorial-baust-du")}</div>` : "")
       + `<div class="werte">
         ${wertKachel(IK.kolben, textVon("kern.raff.verarbeitet-bis"), def.kapazitaet, textVon("kern.raff.rohstoff-voll"))}
         ${wertKachel(IK.person, textVon("kern.ort.arbeitsplaetze"), def.plaetze)}
@@ -4302,7 +4303,7 @@ function blattFab(land, teile = {}){
     for (const k in def.rezept) stueck = Math.min(stueck, Math.floor((S.mat[k]||0)/def.rezept[k]));
     const fehlt = Object.keys(def.rezept).filter(k => (S.mat[k]||0) < def.rezept[k]);
     const nf = Math.round(nachfrage(f.produkt)), knapp = new Set(fehlt);
-    const fehltHinweis = fehlt.length ? textVon("kern.es-fehlt-zukaufen-geht", {p1:(fehlt.map(k=>MATERIAL[k].name).join(", ")), p2:(((e) => e && e.fab === land ? e.text : textVon("sekbklarheit.sichere-dafuer-eine-eigene"))(window.__erzweltEngpass?.engpass?.()))}) : "";
+    const fehltHinweis = fehlt.length ? `<div class="notiz rot">${textVon("kern.es-fehlt-zukaufen-geht", {p1:(fehlt.map(k=>MATERIAL[k].name).join(", ")), p2:(((e) => e && e.fab === land ? e.text : textVon("sekbklarheit.sichere-dafuer-eine-eigene"))(window.__erzweltEngpass?.engpass?.()))})}</div>` : "";
     return `<div class="karte"><h3>${def.name}</h3>
       <div class="ort">${F("linie-info", {preis:chf(warenPreis(f.produkt)), n:nf})}</div>
       ${szeneFabrik(f, def)}
@@ -4340,7 +4341,7 @@ function blattFab(land, teile = {}){
   const katalog = !auswahl.length ? "" : hatLinie
     ? `<details class="neue-linie" data-land="${land}"${neueLinieOffen.has(land) ? " open" : ""}><summary><h3>${textVon("kern.neue-produktlinie-n", {n:auswahl.length})}</h3><span class="klapp-hinweis">${textVon(neueLinieOffen.has(land) ? "quiz.klappAus" : "quiz.klappZeigen")}</span></summary>${neu}</details>`
     : `<h3 style="margin:18px 0 8px">${textVon(tutorialLaeuft() ? "kern.dein-erstes-produkt" : "kern.neue-produktlinie")}</h3>` + neu;
-  return kopf + laufend + (zu ? teile.sperre || textVon("kern.im-tutorial-baust-du-2") : "")
+  return kopf + laufend + (zu ? teile.sperre || `<div class="notiz">${textVon("kern.im-tutorial-baust-du-2")}</div>` : "")
     + katalog;
 }
 
@@ -4424,13 +4425,14 @@ function seiteTeam(teile = {}){
   /* teile.anstellen: Block der Einführung statt Regler und Knopf (einfuehrung.js),
      teile.nachAnstellen: Monatslohn unter dem Knopf (belegschaft-regler.js); von module/seiten.js */
   const anstellen = teile.anstellen || (regler("anstell", textVon("kern.wie-viele"), textVon("kern.anstellen-kostet-nur-lohn"),
-               5, 50, 5, anstellMenge, anstellMenge + textVon("kern.personen")) + textVon("kern.anstellen-knopf", {puls:(geht?"puls":""), aus:(geht?"":"disabled"), ikon:(IK.person), text:(menge <= 0 ? textVon("kern.im-tutorial-genuegen") + TUTORIAL_MAX_LEUTE + textVon("kern.leute")
-          : geht ? textVon("kern.personen-einstellen", {n:menge}) : textVon("kern.zu-wenig-geld-anstellen"))}) + (teile.nachAnstellen || ""));
+               5, 50, 5, anstellMenge, anstellMenge + textVon("kern.personen")) + `<button class="cta riesig ${geht?"puls":""}" data-tun="anstellen" ${geht?"":"disabled"}>
+        ${IK.person}${(menge <= 0 ? textVon("kern.im-tutorial-genuegen") + TUTORIAL_MAX_LEUTE + textVon("kern.leute")
+          : geht ? textVon("kern.personen-einstellen", {n:menge}) : textVon("kern.zu-wenig-geld-anstellen"))}</button>` + (teile.nachAnstellen || ""));
   const T = (k, w) => textVon("kern.team." + k, w);
   const einsaetze = rows.length ? `<table><thead><tr><th scope="col">${T("spalte-ort")}</th><th scope="col" class="n">${T("spalte-leute")}</th><th scope="col" class="n">${T("spalte-lohn")}</th></tr></thead><tbody>
         ${rows.map(r=>`<tr><td><span class="flz">${r[0]?flagge(r[0]):`<span style="width:1.7em;display:inline-block">${IK.muenze}</span>`}<span>${r[1]}</span></span></td>
           <td class="n">${r[2]}</td><td class="n">${chf(r[2] * r[3] * lohnFaktor)}</td></tr>`).join("")}</tbody></table>`
-      : textVon("kern.noch-niemand-angestellt");
+      : `<p class="leise">${textVon("kern.noch-niemand-angestellt")}</p>`;
   // Gerüst hier, Sätze in texte.de.js (kern.team.*): Texte ändern bricht kein Layout
   return `<h1>${T("kopf")}</h1><div class="unter">${T("unter")}</div>
 
@@ -4483,9 +4485,9 @@ function seiteZiel(teile = {}){
       <div class="ort">${Z("invest-erklaerung")}</div>`;
   const verbesserungen = Object.keys(S.perks).length ? Object.keys(S.perks).map(id => { const e = PERK_INDEX[id]; return e
         ? `<div class="zeile"><span>${e.perk.titel}</span><b style="font-size:var(--f0);color:var(--grau)">${e.seg.titel}</b></div>` : ""; }).join("")
-        : textVon("kern.noch-keine-verbesserung-finanziert");
+        : `<p class="leise">${textVon("kern.noch-keine-verbesserung-finanziert")}</p>`;
   const meldungen = S.log.slice(0,14).map(e=>`<div class="zeile"><span style="font-size:var(--f0)">${e.text}</span><b style="font-size:var(--f0);color:var(--grau)">T${e.tag}</b></div>`).join("")
-        || textVon("kern.noch-nichts-passiert");
+        || `<p class="leise">${textVon("kern.noch-nichts-passiert")}</p>`;
   const nachweis = nachweisStatus();
   return `<h1>${T("kopf", {etappe:S.etappe||1})}</h1><div class="unter">${T("unter", {tage:ZIEL_TAGE})}</div>${teile.held || ""}
     <div class="karte" style="background:linear-gradient(#fffdf6,#fdf3dd)">

@@ -1357,11 +1357,8 @@ const TEXTE_DE = Object.freeze({
   "einfuehrung.hier-noch-nicht-folge": "Hier noch nicht. Folge Schritt für Schritt der Aufgabe. Danach sind alle Orte offen.",
   "einfuehrung.team-titel": "Dein Personal in der Einführung",
   "einfuehrung.zu-ort": "Zu {ort}",
-  "einfuehrung.eingestellt-wird-an-der": `<div class="einfuehrung-bedarf">
-        <b>Eingestellt wird an der Station</b>
-        <small>Öffne eine Rohstoffquelle, Raffinerie oder Fabrik und schieb dort den Regler. Fehlende Leute werden dabei eingestellt. Du siehst, was das jeden Monat an Lohn kostet.</small>
-        <div class="bedarf-liste">{p1}</div>
-      </div>`,
+  "einfuehrung.eingestellt-wird-an-der": "Eingestellt wird an der Station",
+  "einfuehrung.eingestellt-wird-an-der-erklaerung": "Öffne eine Rohstoffquelle, Raffinerie oder Fabrik und schieb dort den Regler. Fehlende Leute werden dabei eingestellt. Du siehst, was das jeden Monat an Lohn kostet.",
   "einfuehrung.erst-nach-der-einfuehrung": "Erst nach der Einführung",
 
   /* ---------- quest.js ---------- */
@@ -2595,13 +2592,10 @@ const TEXTE_DE = Object.freeze({
   "kern.keine-spezialisierung": "keine Spezialisierung",
   "kern.raffinerie-bauen": "Raffinerie bauen · ",
   "kern.durchsatz": "Durchsatz",
-  "kern.es-fehlt-zukaufen-geht": `<div class="notiz rot">Es fehlt: {p1}.
-        Zukaufen geht nicht. {p2}</div>`,
+  "kern.es-fehlt-zukaufen-geht": "Es fehlt: {p1}.\n        Zukaufen geht nicht. {p2}",
   "kern.hier-bauen": "Hier bauen · ",
   "kern.wie-viele": "Wie viele?",
   "kern.team-titel": "Stelle mehr Personen ein",
-  "kern.anstellen-knopf": `<button class="cta riesig {puls}" data-tun="anstellen" {aus}>
-        {ikon}{text}</button>`,
   "kern.personen": " Personen",
   "kern.team.spalte-ort": "Ort",
   "kern.team.spalte-leute": "Leute",
@@ -2645,7 +2639,7 @@ const TEXTE_DE = Object.freeze({
   "didacticui.nichts-zu-verkaufen": "Nichts zu verkaufen",
   "didacticui.heute-schon-verkauft": "Heute schon verkauft",
   "didacticui.selbst-verkaufen": "Selbst verkaufen · ",
-  "didacticui.aktuelle-einfluesse": `<div class="karte"><h3>Aktuelle Einflüsse</h3>{p1}</div>`,
+  "didacticui.aktuelle-einfluesse": "Aktuelle Einflüsse",
 
   /* ---------- stop-safety-visual.js ---------- */
   "stopsafetyvisu.sicherheitsmassnahmen-verbessert": "Sicherheitsmassnahmen verbessert",
@@ -2675,9 +2669,9 @@ const TEXTE_DE = Object.freeze({
   "kern.ohne-leute-steht-sie": "Ohne Leute steht sie still und dein Erz stapelt sich.",
   "kern.tippe-einen-fabrik-pin": "Tippe einen Fabrik-Pin an. Im Tutorial baust du nur das Ladekabel.",
   "kern.sobald-sie-fertig-gebaut": "Sobald sie fertig gebaut ist, kannst du Leute einteilen. Dann entstehen Kabel.",
-  "kern.im-tutorial-baust-du": `<div class="notiz">Im Tutorial baust du zuerst nur <b>eine</b> Raffinerie.</div>`,
-  "kern.im-tutorial-baust-du-2": `<div class="notiz">Im Tutorial baust du zuerst nur <b>eine</b> Fabrik. Danach stehen alle Produkte offen.</div>`,
-  "kern.noch-keine-verbesserung-finanziert": `<p style="color:var(--grau)">Noch keine. Im Reiter Wissen siehst du, was dafür fehlt.</p>`,
+  "kern.im-tutorial-baust-du": "Im Tutorial baust du zuerst nur <b>eine</b> Raffinerie.",
+  "kern.im-tutorial-baust-du-2": "Im Tutorial baust du zuerst nur <b>eine</b> Fabrik. Danach stehen alle Produkte offen.",
+  "kern.noch-keine-verbesserung-finanziert": "Noch keine. Im Reiter Wissen siehst du, was dafür fehlt.",
   "kern.aus-alles-steht-still": "Aus = alles steht still. Verspielt = mehr Funken und Bewegung.",
   "kern.dein-fortschritt-wird-automatisch": "Dein Fortschritt wird automatisch in diesem Speicherplatz gesichert.",
   "kern.auf-stufe-ausgebaut": `<b>{p1}</b> auf Stufe {p2} ausgebaut.`,
@@ -2745,9 +2739,9 @@ const TEXTE_DE = Object.freeze({
   "kern.neue-bohrtechnik-erreicht-tiefere": "Neue Bohrtechnik erreicht tiefere, reichere Schichten.",
   "kern.baugruppen-kommen-vormontiert-an": "Baugruppen kommen vormontiert an. Neue Werke stehen viel schneller.",
   "kern.schichten-passen-zur-auslastung": "Schichten passen zur Auslastung. Weniger Leerlauf, tiefere Lohnsumme.",
-  "kern.die-rohstoffquelle-steht-still": `<div class="notiz rot"><b>Die Rohstoffquelle steht still.</b>{p1}</div>`,
-  "kern.noch-niemand-angestellt": `<p style="color:var(--grau)">Noch niemand angestellt.</p>`,
-  "kern.noch-nichts-passiert": `<p style="color:var(--grau)">Noch nichts passiert.</p>`,
+  "kern.die-rohstoffquelle-steht-still": "Die Rohstoffquelle steht still.",
+  "kern.noch-niemand-angestellt": "Noch niemand angestellt.",
+  "kern.noch-nichts-passiert": "Noch nichts passiert.",
 
   /* ---------- didactic-model.js ---------- */
   "didacticmodel.ruf-beeinflusst-nachfrage-nachweise": "Ruf beeinflusst Nachfrage. Nachweise belegen deine Lieferkette.",
