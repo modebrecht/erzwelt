@@ -35,6 +35,24 @@
       #quest.kompakt .kopf{white-space:normal;letter-spacing:0}
       #quest.kompakt .kopf #q-art{overflow:visible;text-overflow:clip;line-height:1.2}
       #quest b#q-titel{margin:3px 0 1px}
+      /* Tipp nach dem Tutorial: Kopf, Titel und Pfeil-Knopf in einer Zeile, Text darunter (Matty, 6.12.2026: platzsparend) */
+      #spiel #quest.tipp:not(.mini):not(.kompakt){display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;column-gap:8px;align-items:center}
+      #spiel #quest.tipp:not(.mini):not(.kompakt) > *{grid-column:1 / -1}
+      #spiel #quest.tipp:not(.mini):not(.kompakt) > .kopf{grid-column:1!important;grid-row:1;float:none;margin:0}
+      #spiel #quest.tipp:not(.mini):not(.kompakt) > #q-titel{grid-column:2!important;grid-row:1;margin:0;white-space:normal}
+      #spiel #quest.tipp:not(.mini):not(.kompakt) > .objective-guide-action{grid-column:3!important;grid-row:1!important;justify-self:end;margin:0;
+        font-size:0;gap:0;width:44px;height:40px;min-height:0;padding:0;display:grid;place-items:center}
+      #spiel #quest.tipp:not(.mini):not(.kompakt) > .objective-guide-action svg{width:18px;height:18px}
+      #spiel #quest.tipp:not(.mini):not(.kompakt) > #q-text{margin-top:3px}
+      /* Wissens-Quest: Kopf «Wissens-Quest 2/6» ist lang, der Titel steht darum darunter über die ganze Breite */
+      #spiel #quest.tipp.wissen-quest:not(.mini):not(.kompakt) > #q-titel{grid-column:1 / -1!important;grid-row:2;margin-top:2px}
+      #quest.tipp > .fortschritt{display:none}
+      /* Mit Klapp-Knopf: der zeigt nur den Pfeil, «Ziel zeigen» steht links davon (sonst lag er darüber) */
+      #quest.tipp.hat-klapp:not(.mini):not(.kompakt) .klapp-knopf{font-size:0;gap:0;padding:0;width:34px;justify-content:center;top:10px}
+      #spiel #quest.tipp.hat-klapp:not(.mini):not(.kompakt) > .objective-guide-action{margin-right:38px}
+      #spiel #quest.tipp.hat-klapp:not(.mini):not(.kompakt) > .kopf{padding-right:0}
+      #quest .tipp-weiter{margin:-6px 0 -6px 6px;width:38px;height:32px;border-radius:9px;border:1.5px solid #d9c9a3;background:#fff;
+        font:900 18px/1 var(--fs,inherit);color:#5a4a33;display:inline-grid;place-items:center;padding:0 0 2px;cursor:pointer}
       /* «Aufgabe 3/13» und Titel in einer Zeile: spart eine Zeile Höhe (Matty, 6.12.2026) */
       #quest .kopf{float:left;margin:0 8px 0 0}
       #quest b#q-titel{min-height:18px;line-height:18px}

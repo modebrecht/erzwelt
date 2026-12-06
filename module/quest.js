@@ -44,15 +44,25 @@
     const w = t ? null : naechsterSchritt();
     const stand = JSON.stringify([
       aktiveSeite, !!offenesBlatt,
-      t ? [S.tutorial, t.id, t.titel, t.text] : w
+      t ? [S.tutorial, t.id, t.titel, t.text] : w, t ? 0 : (window.__erzweltWissenTeile?.tippListe || []).map(x => x[0])
     ]);
     if (stand === kernStand) return;
     kernStand = stand;
     const out = kernQuest();
-    if (!tutorialLaeuft()){
-      const q = document.getElementById("quest");
-      if (q && !q.hidden){ const art = document.getElementById("q-art"); if (art) art.textContent = textVon("notificationhi.hinweis"); }
-    }
+    const q = document.getElementById("quest");
+    q?.classList.toggle("tipp", !t && !!w);
+    if (!tutorialLaeuft() && q && !q.hidden && w){
+      // «Tipp» bzw. «Tipp 1/2 ›» (module/wissen.js hält den gezeigten Tipp fest)
+      const W = window.__erzweltWissenTeile || {}, art = document.getElementById("q-art"), liste = W.tippListe || [], nr = liste.findIndex(x => x[0] === w[0]) + 1;
+      if (art) art.textContent = liste.length > 1 ? textVon("quest.tipp-nr", {nr, von:liste.length}) : textVon("quest.tipp");
+      let weiter = q.querySelector(".tipp-weiter");
+      if (liste.length > 1 && !weiter){
+        weiter = document.createElement("button"); weiter.type = "button"; weiter.className = "tipp-weiter";
+        weiter.setAttribute("aria-label", textVon("quest.naechster-tipp")); weiter.textContent = "›";
+        weiter.addEventListener("click", e => { e.stopPropagation(); window.__erzweltWissenTeile?.tippWeiter?.(); });
+        q.querySelector(".kopf")?.appendChild(weiter);
+      } else if (liste.length < 2) weiter?.remove();
+    } else q?.querySelector(".tipp-weiter")?.remove();
     return out;
   }
 

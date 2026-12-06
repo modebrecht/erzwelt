@@ -954,6 +954,9 @@ const TEXTE_DE = Object.freeze({
   "notificationhi.tag": `Tag {p1}`,
   "notificationhi.warnung": "Warnung",
   "notificationhi.hinweis": "Hinweis",
+  "quest.tipp": "Tipp",
+  "quest.tipp-nr": "Tipp {nr}/{von}",
+  "quest.naechster-tipp": "Nächster Tipp",
   "notificationhi.erfolg": "Erfolg",
   "notificationhi.meldung": "Meldung",
 

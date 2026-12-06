@@ -1649,6 +1649,9 @@ const TEXTE_DE = Object.freeze({
   "notificationhi.tag": `Tag {p1}`,
   "notificationhi.warnung": "Warnung",
   "notificationhi.hinweis": "Hinweis",
+  "quest.tipp": "Tipp",
+  "quest.tipp-nr": "Tipp {nr}/{von}",
+  "quest.naechster-tipp": "Nächster Tipp",
   "notificationhi.erfolg": "Erfolg",
   "notificationhi.meldung": "Meldung",
 
@@ -15846,6 +15849,24 @@ function gespeicherteMeldungenMarkieren(eintraege){
       #quest.kompakt .kopf{white-space:normal;letter-spacing:0}
       #quest.kompakt .kopf #q-art{overflow:visible;text-overflow:clip;line-height:1.2}
       #quest b#q-titel{margin:3px 0 1px}
+      /* Tipp nach dem Tutorial: Kopf, Titel und Pfeil-Knopf in einer Zeile, Text darunter (Matty, 6.12.2026: platzsparend) */
+      #spiel #quest.tipp:not(.mini):not(.kompakt){display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;column-gap:8px;align-items:center}
+      #spiel #quest.tipp:not(.mini):not(.kompakt) > *{grid-column:1 / -1}
+      #spiel #quest.tipp:not(.mini):not(.kompakt) > .kopf{grid-column:1!important;grid-row:1;float:none;margin:0}
+      #spiel #quest.tipp:not(.mini):not(.kompakt) > #q-titel{grid-column:2!important;grid-row:1;margin:0;white-space:normal}
+      #spiel #quest.tipp:not(.mini):not(.kompakt) > .objective-guide-action{grid-column:3!important;grid-row:1!important;justify-self:end;margin:0;
+        font-size:0;gap:0;width:44px;height:40px;min-height:0;padding:0;display:grid;place-items:center}
+      #spiel #quest.tipp:not(.mini):not(.kompakt) > .objective-guide-action svg{width:18px;height:18px}
+      #spiel #quest.tipp:not(.mini):not(.kompakt) > #q-text{margin-top:3px}
+      /* Wissens-Quest: Kopf «Wissens-Quest 2/6» ist lang, der Titel steht darum darunter über die ganze Breite */
+      #spiel #quest.tipp.wissen-quest:not(.mini):not(.kompakt) > #q-titel{grid-column:1 / -1!important;grid-row:2;margin-top:2px}
+      #quest.tipp > .fortschritt{display:none}
+      /* Mit Klapp-Knopf: der zeigt nur den Pfeil, «Ziel zeigen» steht links davon (sonst lag er darüber) */
+      #quest.tipp.hat-klapp:not(.mini):not(.kompakt) .klapp-knopf{font-size:0;gap:0;padding:0;width:34px;justify-content:center;top:10px}
+      #spiel #quest.tipp.hat-klapp:not(.mini):not(.kompakt) > .objective-guide-action{margin-right:38px}
+      #spiel #quest.tipp.hat-klapp:not(.mini):not(.kompakt) > .kopf{padding-right:0}
+      #quest .tipp-weiter{margin:-6px 0 -6px 6px;width:38px;height:32px;border-radius:9px;border:1.5px solid #d9c9a3;background:#fff;
+        font:900 18px/1 var(--fs,inherit);color:#5a4a33;display:inline-grid;place-items:center;padding:0 0 2px;cursor:pointer}
       /* «Aufgabe 3/13» und Titel in einer Zeile: spart eine Zeile Höhe (Matty, 6.12.2026) */
       #quest .kopf{float:left;margin:0 8px 0 0}
       #quest b#q-titel{min-height:18px;line-height:18px}
@@ -15926,15 +15947,25 @@ function gespeicherteMeldungenMarkieren(eintraege){
     const w = t ? null : naechsterSchritt();
     const stand = JSON.stringify([
       aktiveSeite, !!offenesBlatt,
-      t ? [S.tutorial, t.id, t.titel, t.text] : w
+      t ? [S.tutorial, t.id, t.titel, t.text] : w, t ? 0 : (window.__erzweltWissenTeile?.tippListe || []).map(x => x[0])
     ]);
     if (stand === kernStand) return;
     kernStand = stand;
     const out = kernQuest();
-    if (!tutorialLaeuft()){
-      const q = document.getElementById("quest");
-      if (q && !q.hidden){ const art = document.getElementById("q-art"); if (art) art.textContent = textVon("notificationhi.hinweis"); }
-    }
+    const q = document.getElementById("quest");
+    q?.classList.toggle("tipp", !t && !!w);
+    if (!tutorialLaeuft() && q && !q.hidden && w){
+      // «Tipp» bzw. «Tipp 1/2 ›» (module/wissen.js hält den gezeigten Tipp fest)
+      const W = window.__erzweltWissenTeile || {}, art = document.getElementById("q-art"), liste = W.tippListe || [], nr = liste.findIndex(x => x[0] === w[0]) + 1;
+      if (art) art.textContent = liste.length > 1 ? textVon("quest.tipp-nr", {nr, von:liste.length}) : textVon("quest.tipp");
+      let weiter = q.querySelector(".tipp-weiter");
+      if (liste.length > 1 && !weiter){
+        weiter = document.createElement("button"); weiter.type = "button"; weiter.className = "tipp-weiter";
+        weiter.setAttribute("aria-label", textVon("quest.naechster-tipp")); weiter.textContent = "›";
+        weiter.addEventListener("click", e => { e.stopPropagation(); window.__erzweltWissenTeile?.tippWeiter?.(); });
+        q.querySelector(".kopf")?.appendChild(weiter);
+      } else if (liste.length < 2) weiter?.remove();
+    } else q?.querySelector(".tipp-weiter")?.remove();
     return out;
   }
 
@@ -20410,9 +20441,34 @@ function alteSpielstaendeUebernehmen(){
     T.perkJetzt?.(segId);
   };
 
-  /* Reihenfolge: Expedition → Engpass (ohne Wissens-Quest) → Wissens-Quest → allgemeiner Hinweis */
+  /* Tipps nach dem Tutorial. Reihenfolge: Expedition → Engpass (ohne Wissens-Quest) → Wissens-Quest → allgemeiner Hinweis.
+     Der gezeigte Tipp bleibt stehen, solange er gilt (gleicher Titel), auch wenn ein anderer wichtiger wird: Vorher
+     sprang die Karte von Tipp zu Tipp (Matty, 6.12.2026: «der zweite überlagert den ersten … ein Mess»).
+     Gelten mehrere, zeigt die Karte «Tipp 1/2 ›» zum Weiterblättern. */
+  let gewaehlt = null;
+  T.tippListe = [];
   naechsterSchritt = function(){
-    return T.expeditionSchritt?.() || T.engpassSchritt() || T.questSchritt() || T.hinweis();
+    const liste = [];
+    // Allgemeiner Hinweis nur ohne Engpass und ohne Wissens-Quest: sonst zweimal dasselbe («Zinn fehlt …» und
+    // «Produktion stockt: Zinn») oder ein Tipp neben dem Auftrag
+    const ex = T.expeditionSchritt?.(), qu = T.questSchritt(), eng = T.engpassSchritt();
+    for (const w of [ex, qu, eng, eng || qu ? null : T.hinweis()])
+      if (w && !liste.some(x => x[0] === w[0])) liste.push(w);
+    const vorher = (T.tippListe || []).map(x => x[0]);
+    T.tippListe = liste;
+    if (!liste.length){ gewaehlt = null; return null; }
+    // Eine neue Expedition oder Wissens-Quest (vom Spieler ausgelöst) kommt sofort nach vorn
+    const neu = [ex, qu].find(w => w && !vorher.includes(w[0]));
+    if (neu) gewaehlt = neu[0];
+    const w = liste.find(x => x[0] === gewaehlt) || liste[0];
+    gewaehlt = w[0];
+    return w;
+  };
+  T.tippWeiter = function(){
+    const l = T.tippListe; if (l.length < 2) return;
+    const i = l.findIndex(x => x[0] === gewaehlt);
+    gewaehlt = l[(i + 1) % l.length][0];
+    questZeichnen();
   };
 
   window.__erzweltWissen = {version:1};
