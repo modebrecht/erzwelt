@@ -115,6 +115,8 @@ await page.locator('.sd-code-einloesen').click();
 const mittel = page.getByRole('button', { name: /Mittel/ }).filter({ visible: true });
 await mittel.first().click();
 if (await page.locator('#bilder-intro').isVisible()) await page.locator('#bilder-intro .intro-sprung').evaluate(b => b.click());   // Rohstoff-Intro beim Start in der Gegenwart
+if (JSON.stringify(await page.evaluate(() => S.nebel?.offen)) !== '["europa"]') throw new Error('Start per Code: Europa offen, Rest unter Nebel ' + JSON.stringify(await page.evaluate(() => [S.nebel, S.tag, S.schwierigkeit])));
+await page.evaluate(() => { delete S.nebel; window.__erzweltNebel?.zeichnen(); });   // ohne Nebel: dieser Test prüft etwas anderes (Code-Start hat seit 6.12.2026 Nebel)
 await page.waitForFunction(() => S.schwierigkeit === 'mittel', null, { timeout: 5000 });
 await checkpoint('difficulty-selected');
 

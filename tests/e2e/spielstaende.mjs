@@ -33,6 +33,7 @@ async function newGame(page, id, difficulty){
   await page.locator('.sd-code input').fill('GW4XR');   // Code statt direkter Wahl
   await page.locator('.sd-code-einloesen').click();
   await act(page.locator('#d-wahlen'), new RegExp('^' + difficulty));
+  await page.evaluate(() => { delete S.nebel; window.__erzweltNebel?.zeichnen(); });   // ohne Nebel: dieser Test prüft etwas anderes (Code-Start hat seit 6.12.2026 Nebel)
   // Start in der Gegenwart: erst jetzt das Rohstoff-Intro
   if (await page.locator('#bilder-intro').isVisible()) await page.locator('#bilder-intro .intro-sprung').evaluate(b => b.click());
   await page.evaluate(() => tempoSetzen(0));

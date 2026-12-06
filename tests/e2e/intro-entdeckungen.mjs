@@ -35,12 +35,14 @@ async function zurFirma(page){
   await page.locator('.sd-code input').fill('GW4XR');   // Code statt direkter Wahl
   await page.locator('.sd-code-einloesen').click();
   await click(choice(page), /^Mittel/);
+  await page.evaluate(() => { delete S.nebel; window.__erzweltNebel?.zeichnen(); });   // ohne Nebel: dieser Test prüft etwas anderes (Code-Start hat seit 6.12.2026 Nebel)
 }
 async function chooseDifficulty(page){
   await page.locator('.sd-startwahl').evaluate(d => { d.open = true; });
   await page.locator('.sd-code input').fill('GW4XR');   // Code statt direkter Wahl
   await page.locator('.sd-code-einloesen').click();
   await click(choice(page), /^Mittel/);
+  await page.evaluate(() => { delete S.nebel; window.__erzweltNebel?.zeichnen(); });   // ohne Nebel: dieser Test prüft etwas anderes (Code-Start hat seit 6.12.2026 Nebel)
   await page.evaluate(() => tempoSetzen(0));
 }
 async function checkImage(page, nummer){

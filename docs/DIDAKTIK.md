@@ -287,3 +287,8 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 ### 2026-12-06 – D/F: Zwei Durchläufe Mittel
 - Siehe TESTLAUF-2026-12-06-MITTEL.md. Ohne Wissen CHF 2.87 Mio (Ziel 3 Mio verfehlt), mit allem CHF 4.58 Mio (erreicht).
 - Offen: Start per Code GW4XR hat keinen Nebel (keine Expeditionen).
+
+### 2026-12-06 – D: Start per Code mit Nebel
+- Code GW4XR (Gegenwart) startet jetzt wie nach dem Dorf: Europa offen, Rest unter Nebel, zuerst die Expedition. Vorher war die ganze Karte offen.
+- Tests, die etwas anderes prüfen, nehmen den Nebel nach dem Start weg; gameplay.mjs prüft, dass er da ist.
+- karten-gebaeude.mjs: Grössen ohne das Mitwachsen beim Zoomen gemessen (Pins wachsen seit heute beim Hineinzoomen).

@@ -13,6 +13,7 @@ try {
   await page.locator('.sd-code-einloesen').click();
   await page.locator('#d-wahlen').getByRole('button', {name:/^Einfach/}).click();
   if (await page.locator('#bilder-intro').isVisible()) await page.locator('#bilder-intro .intro-sprung').evaluate(b => b.click());
+  await page.evaluate(() => { delete S.nebel; window.__erzweltNebel?.zeichnen(); });   // ohne Nebel: dieser Test prüft etwas anderes (Code-Start hat seit 6.12.2026 Nebel)
   const r = await page.evaluate(async () => { const bild = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); tempoSetzen(0); document.querySelector('.expedition-karte')?.setAttribute('hidden', ''); document.body.classList.remove('expedition-auf');
     const sicht = document.getElementById('sicht'), ev = (typ, id, x, y) => sicht.dispatchEvent(new PointerEvent(typ, {pointerId:id, clientX:x, clientY:y, bubbles:true, pointerType:'touch', isPrimary:id === 1}));
     ansicht.z = 1.5; ansichtAnwenden();

@@ -15,6 +15,7 @@ try {
   await page.locator('.sd-code-einloesen').click();
   await page.locator('#d-wahlen').getByRole('button', {name:/^Mittel/}).click();
   if (await page.locator('#bilder-intro').isVisible()) await page.locator('#bilder-intro .intro-sprung').evaluate(b => b.click());
+  await page.evaluate(() => { delete S.nebel; window.__erzweltNebel?.zeichnen(); });   // ohne Nebel: dieser Test prüft etwas anderes (Code-Start hat seit 6.12.2026 Nebel)
   await page.evaluate(() => tempoSetzen(0));
   // vorher: keine Gebäude
   assert.equal(await page.locator('#welt .pin.geb').count(), 0);
@@ -37,11 +38,11 @@ try {
   // Streik bleibt sichtbar, Rohstoff-Kürzel bleibt am Gebäude
   assert.ok(await page.locator(`#welt .pin.geb.alarm[data-id="${ids.cu}"]`).count());
   assert.equal((await page.locator(`#welt .pin[data-id="${ids.cu}"] .sym`).textContent()).trim(), 'Cu');
-  // nah herangezoomt: höchstens 55 px; offene Orte ohne Gebäude
+  // nah herangezoomt: Gebäude wachsen mit, höchstens doppelt so gross (seit 6.12.2026); offene Orte ohne Gebäude
   await page.evaluate(id => { zeigeAuf(id, 3); ansichtAnwenden(); }, ids.au);
   await page.waitForTimeout(700);
   const groesse = await page.evaluate(() => Math.max(...[...document.querySelectorAll('#welt .pin.geb img.geb3d')].flatMap(i => { const r = i.getBoundingClientRect(); return [r.width, r.height]; })));
-  assert.ok(groesse > 40 && groesse <= 55.5, 'Gebäude ' + groesse + ' px');
+  assert.ok(groesse > 80 && groesse <= 111, 'Gebäude ' + groesse + ' px');
   assert.ok(await page.locator('#welt .pin.zu').count() > 0);
   // Ziel-Wink am Gebäude: Schein statt Vergrössern
   await page.evaluate(() => document.querySelector('#welt .pin.geb[data-pin="fab"]').classList.add('wink'));
@@ -52,7 +53,9 @@ try {
   assert.equal(schein.anim, 'gebSchein'); assert.ok(schein.gleich, 'Schein: gleiches Bild'); assert.ok(schein.lage < 0.5, 'Schein deckt das Gebäude: ' + schein.lage);
   assert.equal(await page.locator('#welt .pin.zu img.geb3d').count(), 0);
   // Ausbau sichtbar: Stufe 0 klein (46 px), ab Ausbau 10 Stufe 1, Fabrik mit 10 Grundplätzen Stufe 2 (55 px)
-  const masse = sel => page.locator(sel).evaluate(i => ({st:i.dataset.stufe, max:Math.max(i.getBoundingClientRect().width, i.getBoundingClientRect().height), src:i.src.length}));
+  // Grösse ohne das Mitwachsen beim Zoomen (pinGroesse im Kern: Faktor 0.45 + 0.55·Zoom, 0.62 bis 2)
+  const masse = sel => page.locator(sel).evaluate(i => { const k = Math.max(0.62, Math.min(2, 0.45 + ansicht.z * 0.55));
+    return {st:i.dataset.stufe, max:Math.max(i.getBoundingClientRect().width, i.getBoundingClientRect().height) / k, src:i.src.length}; });
   const vorher = await masse(`#welt .pin[data-id="${ids.au}"] img.geb3d`);
   assert.equal(vorher.st, '0'); assert.ok(vorher.max <= 46.5, 'Stufe 0 ' + vorher.max);
   await page.evaluate(([au]) => { S.minen[au].ausbau = 12; S.fabriken[0].ausbau = 9; zeichnen(); }, [ids.au]);

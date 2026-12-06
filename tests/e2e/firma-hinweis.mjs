@@ -16,6 +16,7 @@ try {
   await page.locator('.sd-code-einloesen').click();
   await page.locator('#d-wahlen').getByRole('button', {name:/^Einfach/}).click();
   if (await page.locator('#bilder-intro').isVisible()) await page.locator('#bilder-intro .intro-sprung').evaluate(b => b.click());
+  await page.evaluate(() => { delete S.nebel; window.__erzweltNebel?.zeichnen(); });   // ohne Nebel: dieser Test prüft etwas anderes (Code-Start hat seit 6.12.2026 Nebel)
   await page.evaluate(() => tempoSetzen(0));
   const hinweis = prodHeute => page.evaluate(n => {
     Object.assign(S, {schwierigkeit:'einfach', tag:200, kasse:900000, ruf:70});
