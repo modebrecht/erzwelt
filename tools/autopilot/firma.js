@@ -36,6 +36,8 @@ window.__fa = {
         const id = art === "fab" ? S.fabriken[crew.ref].land : crew.ref;
         if (!offenesBlatt || offenesBlatt.id !== id) this.pin(art, id);
         this.regler(crew.n); this.zu(); return this.notiz("Tutorial: " + t.id + " → " + crew.n); }
+      if (/^expedition:/.test(z || "")){ if (S.nebel?.unterwegs){ if (tempo === 0) tempoSetzen(4); return "warten"; }
+        const chip = document.querySelector(`.expedition-chip[data-region="${z.split(":")[1]}"]`); if (chip){ chip.click(); return this.notiz("Tutorial: Expedition " + z.split(":")[1]); } return "warten"; }
       if (z === "dock:markt" || t.id === "verkauf"){ if (aktiveSeite !== "markt") seiteWechseln("markt");
         const hv = document.querySelector('[data-tun="handverkauf"]:not([disabled])'); if (hv){ hv.click(); this.zu(); return this.notiz("selbst verkauft"); }
         this.zu(); if (tempo === 0) tempoSetzen(4); return "warten"; }

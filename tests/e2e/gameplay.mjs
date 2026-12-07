@@ -194,7 +194,7 @@ const setSlider = async (scope, value) => {
   await page.waitForTimeout(150);
 };
 const steps = await page.evaluate(() => TUTORIAL.map(t => t.id));
-const expectedSteps = ['kupfer-auf','kupfer-crew','alu-auf','alu-crew','zinn-auf','zinn-crew','raff','raffcrew','fab','fab-crew','verkauf','fab-voll','verkaeufer'];
+const expectedSteps = ['kupfer-auf','kupfer-crew','alu-auf','alu-crew','zinn-auf','zinn-crew','raff-suchen','raff','raffcrew','fab','fab-crew','verkauf','fab-voll','verkaeufer'];
 if (JSON.stringify(steps) !== JSON.stringify(expectedSteps)) throw new Error(`Unexpected tutorial steps ${JSON.stringify(steps)}`);
 
 // 1: copper source. A new round starts without staff; a different source must not be buyable.

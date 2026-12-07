@@ -160,7 +160,8 @@
       if (offenRegion(n)) continue;
       const [x, y] = punkt(...REGIONEN[n].mitte), u = S.nebel.unterwegs;
       const b = document.createElement("button");
-      b.type = "button"; b.className = "expedition-chip" + (u && u.region === n ? " unterwegs" : n === empfohlen() ? " empfohlen" : "");
+      const aufgabe = typeof hinweisZiel === "function" && hinweisZiel() === "expedition:" + n;   // Einführung zeigt hierhin
+      b.type = "button"; b.className = "expedition-chip" + (u && u.region === n ? " unterwegs" : n === empfohlen() || aufgabe ? " empfohlen" : "");
       b.style.left = x.toFixed(1) + "px"; b.style.top = y.toFixed(1) + "px";
       b.dataset.region = n;
       b.innerHTML = u && u.region === n

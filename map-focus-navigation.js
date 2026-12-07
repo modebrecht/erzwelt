@@ -148,6 +148,8 @@
   function questAction(){
     const wissen = window.__erzweltKnowledgeQuestFlow;
     if (wissen?.active()) return wissen.ziel();
+    const ex = /^expedition:([a-z]+)$/.exec(typeof hinweisZiel === "function" ? hinweisZiel() || "" : "");
+    if (ex && !S.nebel?.unterwegs) return {type:"expedition", region:ex[1]};   // Einführung: Schiff in eine Region schicken
     // Nennt der Hinweis einen Reiter («Im Reiter Wissen …»), führt «Ziel zeigen» dorthin
     const reiter=norm(document.getElementById("quest")?.textContent).match(textWoerter("mapfocus.reiter"));
     if(reiter&&!tutorialLaeuft())return {type:"dock",seite:reiter[1]};
@@ -186,6 +188,7 @@
   function perform(action){
     if(!action)return false;
     if(action.type==="map"&&action.target){cameraTo(action.target, action.oeffnen, action.steuerung);return true;}
+    if(action.type==="expedition"){window.__erzweltNebel?.fragen?.(action.region);return true;}
     if(action.type==="dock"&&action.seite){
       const button = document.querySelector(`#dock button[data-seite="${esc(action.seite)}"]`);
       if(button) button.click();

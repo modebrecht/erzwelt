@@ -2091,6 +2091,10 @@ const TEXTE_DE = Object.freeze({
   "einfuehrung.bauxit-wird-spaeter-zu": "Bauxit wird später zu Aluminium.",
   "einfuehrung.zinnerz-wird-spaeter-zu": "Zinnerz wird später zu Zinn. Jetzt hast du alle drei Rohstoffe.",
   "einfuehrung.zinnerz-enthaelt-wenig-zinn": "Zinnerz enthält wenig Zinn. Darum braucht es hier mehr Leute als in Boké.",
+  "einfuehrung.raffinerie-suchen": "Raffinerie in Asien suchen",
+  "einfuehrung.raffinerie-suchen-text": "Die günstigste Raffinerie steht in {ort} ({land}): Bau {bau}, Lohn {lohn} pro Person und Monat. In {ort2} wären es {bau2} und {lohn2}. Schick zuerst ein Schiff nach {region} ({kosten}).",
+  "einfuehrung.raffinerie-suchen-unterwegs": "Das Schiff ist unterwegs nach {region}. Noch {tage} Tage, dann kannst du die Raffinerie bauen.",
+  "einfuehrung.raffinerie-suchen-zusammenhang": "Viele Rohstoffe werden in China verarbeitet. Dort stehen grosse Raffinerien, und die Löhne sind tiefer als in Europa.",
   "einfuehrung.raffinerie-bauen": "Raffinerie bauen",
   "einfuehrung.rohstoff-laesst-sich-nicht": `Rohstoff lässt sich nicht direkt verbauen. Tippe auf {p1} und baue die Raffinerie.`,
   "einfuehrung.rohstoff-raffinerie-material": "Rohstoff → Raffinerie → Material",
@@ -11883,6 +11887,8 @@ function gespeicherteMeldungenMarkieren(eintraege){
   function questAction(){
     const wissen = window.__erzweltKnowledgeQuestFlow;
     if (wissen?.active()) return wissen.ziel();
+    const ex = /^expedition:([a-z]+)$/.exec(typeof hinweisZiel === "function" ? hinweisZiel() || "" : "");
+    if (ex && !S.nebel?.unterwegs) return {type:"expedition", region:ex[1]};   // Einführung: Schiff in eine Region schicken
     // Nennt der Hinweis einen Reiter («Im Reiter Wissen …»), führt «Ziel zeigen» dorthin
     const reiter=norm(document.getElementById("quest")?.textContent).match(textWoerter("mapfocus.reiter"));
     if(reiter&&!tutorialLaeuft())return {type:"dock",seite:reiter[1]};
@@ -11921,6 +11927,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
   function perform(action){
     if(!action)return false;
     if(action.type==="map"&&action.target){cameraTo(action.target, action.oeffnen, action.steuerung);return true;}
+    if(action.type==="expedition"){window.__erzweltNebel?.fragen?.(action.region);return true;}
     if(action.type==="dock"&&action.seite){
       const button = document.querySelector(`#dock button[data-seite="${esc(action.seite)}"]`);
       if(button) button.click();
@@ -15498,7 +15505,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
    - Spielstände aus älteren Fassungen werden übernommen (S.einfuehrung).
    ============================================================ */
 (function(){
-  const VERSION = 4;                         // Marke im Spielstand: S.einfuehrung (4: Schritt «Fabrik voll besetzen»)
+  const VERSION = 5;   // 5: Schritt «Raffinerie in Asien suchen» vor der Raffinerie (Matty, 7.12.2026)                         // Marke im Spielstand: S.einfuehrung (4: Schritt «Fabrik voll besetzen»)
   const ALTE_LAENGE = 11;
 
   /* ---------- Orte ---------- */
@@ -15509,6 +15516,16 @@ function gespeicherteMeldungenMarkieren(eintraege){
   const guenstigsteMine = k => { const l = MINEN.filter(d => d.mat === k).sort((a, b) => a.erschliessung - b.erschliessung); return l.find(d => sichtbar("mine", d.id)) || l[0]; };
   const quelle = k => materialMine(k) || guenstigsteMine(k).id;
   const raffId = () => { if (Object.keys(S.raff)[0]) return Object.keys(S.raff)[0]; const l = [...RAFF_ORTE].sort((a, b) => a.bau - b.bau); return (l.find(r => sichtbar("raff", r.id)) || l[0]).id; };
+  /* Unter Nebel: Steht die günstigste Raffinerie in einer unerkundeten Region? Dann zuerst dorthin
+     (7.12.2026: sonst schlug die Einführung Pori vor – Bau 390'000, Lohn 3'900 statt 180'000 und 950 in China;
+     auf Mittel frass der Lohn den ganzen Gewinn). Gibt die Region zurück oder null. */
+  const guenstigsteRaff = () => [...RAFF_ORTE].sort((a, b) => a.bau - b.bau)[0];
+  const raffRegionFehlt = () => {
+    const N = window.__erzweltNebel;
+    if (!N || !S.nebel || Object.keys(S.raff).length) return null;
+    const r = guenstigsteRaff();
+    return sichtbar("raff", r.id) ? null : N.regionVonOrt(r.id);
+  };
   const fabLand = () => {
     const eigene = S.fabriken.find(f => f.produkt === START_PRODUKT);
     if (eigene) return eigene.land;
@@ -15628,6 +15645,17 @@ function gespeicherteMeldungenMarkieren(eintraege){
     ...quellenSchritte(AL, "berg", textVon("einfuehrung.bauxit-wird-spaeter-zu")),
     ...quellenSchritte(SN, "berg", textVon("einfuehrung.zinnerz-wird-spaeter-zu"),
       textVon("einfuehrung.zinnerz-enthaelt-wenig-zinn")),
+    { id:"raff-suchen", ikon:"schiff", titel:textVon("einfuehrung.raffinerie-suchen"),
+      get text(){
+        const n = raffRegionFehlt() || "asien", u = S.nebel?.unterwegs, g = guenstigsteRaff(), eu = raffDef(raffId());
+        if (u && u.region === n) return textVon("einfuehrung.raffinerie-suchen-unterwegs", {region:textVon("nebel.region." + n), tage:u.rest});
+        return textVon("einfuehrung.raffinerie-suchen-text", {ort:fett(ortName("raff", g.id)), land:LAND[g.land].name, bau:chf(g.bau), lohn:chf(LAND[g.land].lohn),
+          ort2:ortName("raff", eu.id), bau2:chf(eu.bau), lohn2:chf(LAND[eu.land].lohn), region:textVon("nebel.region." + n),
+          kosten:chf(window.__erzweltNebel?.reiseKosten?.(n) ?? 0)});
+      },
+      zusammenhang:textVon("einfuehrung.raffinerie-suchen-zusammenhang"),
+      ziel: () => "expedition:" + (raffRegionFehlt() || "asien"),
+      fertig: () => !raffRegionFehlt() },
     { id:"raff", ikon:"kolben", titel:textVon("einfuehrung.raffinerie-bauen"),
       get text(){ return textVon("einfuehrung.rohstoff-laesst-sich-nicht", {p1:(fett(ortName("raff", raffId())))}); },
       zusammenhang:textVon("einfuehrung.rohstoff-raffinerie-material"),
@@ -15694,7 +15722,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
   regeln.neuerZustand = z => { z.arbeiterGesamt = 0; z.startTeam = 0; };
 
   /* ---------- Spielstände übernehmen ---------- */
-  const LAENGE_FRUEHER = {undefined: ALTE_LAENGE, 2: 13, 3: 12};
+  const LAENGE_FRUEHER = {undefined: ALTE_LAENGE, 2: 13, 3: 12, 4: 13};
   function migrieren(){
     if (!S || S.einfuehrung === VERSION) return;
     S.startTeam ??= 10;                                   // ältere Spielstände starteten mit zehn Personen
@@ -28697,7 +28725,8 @@ window.__erzweltSiedlungPruefen = function(k){
       if (offenRegion(n)) continue;
       const [x, y] = punkt(...REGIONEN[n].mitte), u = S.nebel.unterwegs;
       const b = document.createElement("button");
-      b.type = "button"; b.className = "expedition-chip" + (u && u.region === n ? " unterwegs" : n === empfohlen() ? " empfohlen" : "");
+      const aufgabe = typeof hinweisZiel === "function" && hinweisZiel() === "expedition:" + n;   // Einführung zeigt hierhin
+      b.type = "button"; b.className = "expedition-chip" + (u && u.region === n ? " unterwegs" : n === empfohlen() || aufgabe ? " empfohlen" : "");
       b.style.left = x.toFixed(1) + "px"; b.style.top = y.toFixed(1) + "px";
       b.dataset.region = n;
       b.innerHTML = u && u.region === n

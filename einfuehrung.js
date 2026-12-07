@@ -25,7 +25,7 @@
    - Spielstände aus älteren Fassungen werden übernommen (S.einfuehrung).
    ============================================================ */
 (function(){
-  const VERSION = 4;                         // Marke im Spielstand: S.einfuehrung (4: Schritt «Fabrik voll besetzen»)
+  const VERSION = 5;   // 5: Schritt «Raffinerie in Asien suchen» vor der Raffinerie (Matty, 7.12.2026)                         // Marke im Spielstand: S.einfuehrung (4: Schritt «Fabrik voll besetzen»)
   const ALTE_LAENGE = 11;
 
   /* ---------- Orte ---------- */
@@ -36,6 +36,16 @@
   const guenstigsteMine = k => { const l = MINEN.filter(d => d.mat === k).sort((a, b) => a.erschliessung - b.erschliessung); return l.find(d => sichtbar("mine", d.id)) || l[0]; };
   const quelle = k => materialMine(k) || guenstigsteMine(k).id;
   const raffId = () => { if (Object.keys(S.raff)[0]) return Object.keys(S.raff)[0]; const l = [...RAFF_ORTE].sort((a, b) => a.bau - b.bau); return (l.find(r => sichtbar("raff", r.id)) || l[0]).id; };
+  /* Unter Nebel: Steht die günstigste Raffinerie in einer unerkundeten Region? Dann zuerst dorthin
+     (7.12.2026: sonst schlug die Einführung Pori vor – Bau 390'000, Lohn 3'900 statt 180'000 und 950 in China;
+     auf Mittel frass der Lohn den ganzen Gewinn). Gibt die Region zurück oder null. */
+  const guenstigsteRaff = () => [...RAFF_ORTE].sort((a, b) => a.bau - b.bau)[0];
+  const raffRegionFehlt = () => {
+    const N = window.__erzweltNebel;
+    if (!N || !S.nebel || Object.keys(S.raff).length) return null;
+    const r = guenstigsteRaff();
+    return sichtbar("raff", r.id) ? null : N.regionVonOrt(r.id);
+  };
   const fabLand = () => {
     const eigene = S.fabriken.find(f => f.produkt === START_PRODUKT);
     if (eigene) return eigene.land;
@@ -155,6 +165,17 @@
     ...quellenSchritte(AL, "berg", textVon("einfuehrung.bauxit-wird-spaeter-zu")),
     ...quellenSchritte(SN, "berg", textVon("einfuehrung.zinnerz-wird-spaeter-zu"),
       textVon("einfuehrung.zinnerz-enthaelt-wenig-zinn")),
+    { id:"raff-suchen", ikon:"schiff", titel:textVon("einfuehrung.raffinerie-suchen"),
+      get text(){
+        const n = raffRegionFehlt() || "asien", u = S.nebel?.unterwegs, g = guenstigsteRaff(), eu = raffDef(raffId());
+        if (u && u.region === n) return textVon("einfuehrung.raffinerie-suchen-unterwegs", {region:textVon("nebel.region." + n), tage:u.rest});
+        return textVon("einfuehrung.raffinerie-suchen-text", {ort:fett(ortName("raff", g.id)), land:LAND[g.land].name, bau:chf(g.bau), lohn:chf(LAND[g.land].lohn),
+          ort2:ortName("raff", eu.id), bau2:chf(eu.bau), lohn2:chf(LAND[eu.land].lohn), region:textVon("nebel.region." + n),
+          kosten:chf(window.__erzweltNebel?.reiseKosten?.(n) ?? 0)});
+      },
+      zusammenhang:textVon("einfuehrung.raffinerie-suchen-zusammenhang"),
+      ziel: () => "expedition:" + (raffRegionFehlt() || "asien"),
+      fertig: () => !raffRegionFehlt() },
     { id:"raff", ikon:"kolben", titel:textVon("einfuehrung.raffinerie-bauen"),
       get text(){ return textVon("einfuehrung.rohstoff-laesst-sich-nicht", {p1:(fett(ortName("raff", raffId())))}); },
       zusammenhang:textVon("einfuehrung.rohstoff-raffinerie-material"),
@@ -221,7 +242,7 @@
   regeln.neuerZustand = z => { z.arbeiterGesamt = 0; z.startTeam = 0; };
 
   /* ---------- Spielstände übernehmen ---------- */
-  const LAENGE_FRUEHER = {undefined: ALTE_LAENGE, 2: 13, 3: 12};
+  const LAENGE_FRUEHER = {undefined: ALTE_LAENGE, 2: 13, 3: 12, 4: 13};
   function migrieren(){
     if (!S || S.einfuehrung === VERSION) return;
     S.startTeam ??= 10;                                   // ältere Spielstände starteten mit zehn Personen

@@ -48,3 +48,9 @@ A CHF 776'954, B CHF 1'719'973 – beide weit unter dem Ziel.
 - Startgeld allein hilft wenig. Mit Asien offen stimmt die Balance wieder (2.65 Mio ≈ 2.87 Mio vor dem Nebel).
 - Nebenbefund: «volles Wissen» liegt unter «ohne Wissen» – Verbesserungen kosten auf Mittel mehr, als sie in einer Etappe bringen (vgl. «Bringt dir jetzt kaum etwas»). Die 4.58 Mio vor dem Nebel kamen mit Produktentwicklung (Modus `max`).
 - Entscheid offen: Wie kommt man mit Nebel zur Raffinerie in China? (Vorschlag an Matty)
+
+### Umgesetzt (Matty: «Einführung: Asien erkunden»)
+- Neuer Schritt in der Einführung vor der Raffinerie: «Raffinerie in Asien suchen». Steht die günstigste Raffinerie unter Nebel, zeigt die Aufgabe dorthin, vergleicht Bau und Lohn mit Europa (Guangzhou CHF 180'000 / 950 vs. Pori 390'000 / 3'900) und schickt ein Schiff los. «Ziel zeigen» öffnet die Expedition, der Asien-Chip blinkt. Danach schlägt sie die Raffinerie in China vor; die Kabelfabrik folgt dorthin.
+- Ohne Nebel (oder wenn schon eine Raffinerie steht) wird der Schritt übersprungen. Einführung Version 5; alte Spielstände (13 Schritte) werden übernommen.
+- Autopilot nach der Änderung, Mittel, ohne Zusatzgeld: **ohne Wissen +1.68 Mio** (vorher −1.08), **volles Wissen +2.16 Mio** (vorher −1.40). Ziel 3 Mio noch nicht erreicht.
+- Test `tests/e2e/einfuehrung-asien.mjs` (CI).
