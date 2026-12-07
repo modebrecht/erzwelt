@@ -115,3 +115,18 @@ Rohdaten: `/tmp/ap/einfach-*.json` (nicht im Repo). Neu messen:
 - Langsam: alle Epochen jetzt im Zielband 12–16 Min. Effizient: alle Epochen gleichmässig 9–10 Min.
 - Firma langsam schwankt stark (3.84 / 1.76 Mio). Im zweiten Lauf: erstes Produkt Tag 127, Motor Tag 290, ab Tag 450
   verkauft der Markt nicht mehr alles (mehr als 39 Kabel pro Tag kauft niemand). Vor einem Entscheid zum Ziel mehr Läufe.
+
+### Firma langsam, Streuung (8.12.2026, 6 Läufe, Start wie nach dem Dorf)
+| Lauf | Ergebnis | erstes Kabel | Hinweis 2. Produkt | Motorfabrik | Einnahmen |
+|---|---|---|---|---|---|
+| 1 | 1.76 Mio | Tag 127 | Tag 247 | Tag 290 | 5.9 Mio |
+| 2 | 2.58 Mio | Tag 125 | Tag 250 | Tag 272 | 6.2 Mio |
+| 3 | 2.87 Mio | Tag 128 | Tag 262 | Tag 288 | 7.0 Mio |
+| 4 | 3.59 Mio | Tag 124 | Tag 286 | Tag 318 | 7.6 Mio |
+| 5 | 3.84 Mio | Tag 122 | Tag 244 | Tag 280 | 8.1 Mio |
+| 6 | 4.02 Mio | Tag 123 | Tag 281 | Tag 304 | 8.1 Mio |
+- Median ≈ 3.2 Mio; 3 von 6 erreichen das Ziel 3 Mio, alle über 1.5 Mio. Effizient: 5.37 / 7.11 Mio.
+- Der Ablauf ist in allen Läufen fast gleich (erstes Produkt Tag ~125, Motor Tag 270–320). Die Streuung kommt vom
+  Ausbau gegen Ende (Raffinerie und Katanga voll) und von Zufallsereignissen.
+- Idee Matty (8.12.): Medaillen statt eines Ziels. Vorschlag nach diesen Daten auf Einfach: Bronze ab 1.5 Mio,
+  Silber ab 3 Mio, Gold ab 5 Mio (langsam: Bronze/Silber, effizient: Gold). Entscheid offen.
