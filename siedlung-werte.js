@@ -95,11 +95,14 @@
     // essen: Faktor nur für Wasser und Nahrung der Leute (4.12.2026: im Durchspielen klebte Nahrung in jeder Epoche bei 0).
     // Gerechnet mit Sommer/Winter und Eimer, ohne Jäger/Stall/Fisch: Anteil der Leute, die nur für Essen und Wasser arbeiten,
     // Ep1–Ep4 ≈ Einfach 31/30/17/17 %, Mittel 46/41/29/25 %, Schwer 46/44/34/31 % (vorher Mittel 46/44/34/31, Schwer 62/56/40/39).
-    // Matty: Schon Einfach ist anspruchsvoll, Mittel/Schwer nicht viel schwerer. Schwer bleibt schwerer über Winter, Vorrat, Verderb, Wald.
+    // Matty: Schon Einfach ist anspruchsvoll, Mittel/Schwer nicht viel schwerer.
     einfach:{start:25, verbrauch:.7, essen:.75, wachsenS:14, winter:1.5, vorrat:40, verderb:.5, einladen:15, kunde:{n:5, s:3, felder:4}, bruecke:20, wald:3},
     mittel:{start:15, verbrauch:1, essen:.8, wachsenS:18, winter:2, vorrat:30, verderb:1, einladen:20, kunde:{n:10, s:5, felder:3}, bruecke:30, wald:2},
-    schwer:{start:10, verbrauch:1.25, essen:.8, wachsenS:22, winter:3, vorrat:20, verderb:1.5, einladen:25, kunde:{n:15, s:8, felder:3}, bruecke:40, wald:1}
+    // Schwer = Mittel, nur Bauwerke kosten 10 % mehr Holz (Matty, 7.12.2026: einfacher zu pflegen und zu testen).
+    // bauHolz wirkt auf WERTE.kosten (siedlung.js), die Brücke steht hier direkt: 30 × 1.1 = 33.
+    schwer:null
   };
+  STUFEN.schwer = {...STUFEN.mittel, kunde:{...STUFEN.mittel.kunde}, bauHolz:1.1, bruecke:Math.ceil(STUFEN.mittel.bruecke * 1.1)};
 
   window.__erzweltSiedlungWerte = {TYPEN, GEBAEUDE, MIT_PERSON, ALTE_WERKE, WERTE, DORFNAMEN, NAMEN_W, NAMEN_M, UPG, TAUSCH, STUFEN};
 })();

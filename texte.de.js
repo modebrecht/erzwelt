@@ -1264,7 +1264,7 @@ const TEXTE_DE = Object.freeze({
   "sekbklarheit.neue-runde": "Neues Spiel",
   "sekbklarheit.dorf-einfach": "Feuer braucht wenig Holz<br>Milde Winter",
   "sekbklarheit.dorf-mittel": "Feuer braucht mehr Holz<br>Kalte Winter",
-  "sekbklarheit.dorf-schwer": "Feuer braucht viel Holz<br>Harte Winter",
+  "sekbklarheit.dorf-schwer": "Wie Mittel<br>Bauen braucht 10 % mehr Holz",
   "sekbklarheit.waehle-die-schwierigkeit": "Wähle die Schwierigkeit",
   "sekbklarheit.die-schwierigkeit-bestimmt-wie": `Sie bestimmt, wie viel Holz das Feuer braucht, wie hart die Winter sind und wie schnell Essen verdirbt. Später gilt sie auch in deiner Firma. Für das erste Spiel passt <b>Einfach</b>.`,
   "sekbklarheit.einfach": "Einfach",

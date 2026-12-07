@@ -1957,7 +1957,7 @@ const TEXTE_DE = Object.freeze({
   "sekbklarheit.neue-runde": "Neues Spiel",
   "sekbklarheit.dorf-einfach": "Feuer braucht wenig Holz<br>Milde Winter",
   "sekbklarheit.dorf-mittel": "Feuer braucht mehr Holz<br>Kalte Winter",
-  "sekbklarheit.dorf-schwer": "Feuer braucht viel Holz<br>Harte Winter",
+  "sekbklarheit.dorf-schwer": "Wie Mittel<br>Bauen braucht 10 % mehr Holz",
   "sekbklarheit.waehle-die-schwierigkeit": "Wähle die Schwierigkeit",
   "sekbklarheit.die-schwierigkeit-bestimmt-wie": `Sie bestimmt, wie viel Holz das Feuer braucht, wie hart die Winter sind und wie schnell Essen verdirbt. Später gilt sie auch in deiner Firma. Für das erste Spiel passt <b>Einfach</b>.`,
   "sekbklarheit.einfach": "Einfach",
@@ -21801,11 +21801,14 @@ function alteSpielstaendeUebernehmen(){
     // essen: Faktor nur für Wasser und Nahrung der Leute (4.12.2026: im Durchspielen klebte Nahrung in jeder Epoche bei 0).
     // Gerechnet mit Sommer/Winter und Eimer, ohne Jäger/Stall/Fisch: Anteil der Leute, die nur für Essen und Wasser arbeiten,
     // Ep1–Ep4 ≈ Einfach 31/30/17/17 %, Mittel 46/41/29/25 %, Schwer 46/44/34/31 % (vorher Mittel 46/44/34/31, Schwer 62/56/40/39).
-    // Matty: Schon Einfach ist anspruchsvoll, Mittel/Schwer nicht viel schwerer. Schwer bleibt schwerer über Winter, Vorrat, Verderb, Wald.
+    // Matty: Schon Einfach ist anspruchsvoll, Mittel/Schwer nicht viel schwerer.
     einfach:{start:25, verbrauch:.7, essen:.75, wachsenS:14, winter:1.5, vorrat:40, verderb:.5, einladen:15, kunde:{n:5, s:3, felder:4}, bruecke:20, wald:3},
     mittel:{start:15, verbrauch:1, essen:.8, wachsenS:18, winter:2, vorrat:30, verderb:1, einladen:20, kunde:{n:10, s:5, felder:3}, bruecke:30, wald:2},
-    schwer:{start:10, verbrauch:1.25, essen:.8, wachsenS:22, winter:3, vorrat:20, verderb:1.5, einladen:25, kunde:{n:15, s:8, felder:3}, bruecke:40, wald:1}
+    // Schwer = Mittel, nur Bauwerke kosten 10 % mehr Holz (Matty, 7.12.2026: einfacher zu pflegen und zu testen).
+    // bauHolz wirkt auf WERTE.kosten (siedlung.js), die Brücke steht hier direkt: 30 × 1.1 = 33.
+    schwer:null
   };
+  STUFEN.schwer = {...STUFEN.mittel, kunde:{...STUFEN.mittel.kunde}, bauHolz:1.1, bruecke:Math.ceil(STUFEN.mittel.bruecke * 1.1)};
 
   window.__erzweltSiedlungWerte = {TYPEN, GEBAEUDE, MIT_PERSON, ALTE_WERKE, WERTE, DORFNAMEN, NAMEN_W, NAMEN_M, UPG, TAUSCH, STUFEN};
 })();
@@ -22664,6 +22667,12 @@ window.__erzweltSiedlungPruefen = function(k){
   const nameSauber = x => String(x || "").replace(/[^\p{L}\p{N} '\-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 20);
   const esc = x => String(x).replace(/[&<>"']/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"}[c]));
   const stufe = () => STUFEN[typeof S !== "undefined" && S && S.schwierigkeit] || STUFEN.mittel;
+  // Schwer: Bauwerke kosten mehr Holz (STUFEN.schwer.bauHolz, 7.12.2026). An einer Stelle, damit Bauliste, Hinweise,
+  // Abbauen und Prüfen gleich rechnen: WERTE.kosten liefert den Preis der aktuellen Stufe (aufgerundet).
+  if (!WERTE.kostenBasis){
+    WERTE.kostenBasis = WERTE.kosten;
+    WERTE.kosten = new Proxy(WERTE.kostenBasis, {get:(o, k) => typeof o[k] === "number" ? Math.ceil(o[k] * (stufe().bauHolz || 1)) : o[k]});
+  }
   // Was die Leute pro Sekunde trinken bzw. essen
   const essenProS = art => WERTE.verbrauch[art] * stufe().verbrauch * (stufe().essen || 1) * Z().leute;
   const t = (k, w) => textVon("siedlung." + k, w);

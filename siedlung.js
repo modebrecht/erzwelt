@@ -30,6 +30,12 @@
   const nameSauber = x => String(x || "").replace(/[^\p{L}\p{N} '\-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 20);
   const esc = x => String(x).replace(/[&<>"']/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"}[c]));
   const stufe = () => STUFEN[typeof S !== "undefined" && S && S.schwierigkeit] || STUFEN.mittel;
+  // Schwer: Bauwerke kosten mehr Holz (STUFEN.schwer.bauHolz, 7.12.2026). An einer Stelle, damit Bauliste, Hinweise,
+  // Abbauen und Prüfen gleich rechnen: WERTE.kosten liefert den Preis der aktuellen Stufe (aufgerundet).
+  if (!WERTE.kostenBasis){
+    WERTE.kostenBasis = WERTE.kosten;
+    WERTE.kosten = new Proxy(WERTE.kostenBasis, {get:(o, k) => typeof o[k] === "number" ? Math.ceil(o[k] * (stufe().bauHolz || 1)) : o[k]});
+  }
   // Was die Leute pro Sekunde trinken bzw. essen
   const essenProS = art => WERTE.verbrauch[art] * stufe().verbrauch * (stufe().essen || 1) * Z().leute;
   const t = (k, w) => textVon("siedlung." + k, w);
