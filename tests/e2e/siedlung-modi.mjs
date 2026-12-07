@@ -208,8 +208,9 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
   const nurAufErz = await ez.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.holz = 100; const f = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i] && !z.bohnerz.includes(i));
     A.feldTippen(f); const r = !!document.querySelector('.sd-bau[data-wert="grube"]'); A.tun('abwaehlen'); return r; });
   assert.equal(nurAufErz, false, 'Erzgrube nur auf Bohnerz');
+  // 30 Versuche: auf der zufälligen Karte kann vor dem Bohnerz mehr Wald stehen (7.12.2026: selten kein Erz)
   await ez.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung;
-    for (let k = 0; k < 10 && A.aktuellerSchritt() === 'grube'; k++){ z.holz = 100; const f = A.zeiger().felder[0]; if (f === undefined){ A.schritt(1); continue; }
+    for (let k = 0; k < 30 && A.aktuellerSchritt() === 'grube'; k++){ z.holz = 100; const f = A.zeiger().felder[0]; if (f === undefined){ A.schritt(1); continue; }
       A.tun('abwaehlen'); A.feldTippen(f); if ('wd'.includes(z.typ[f])){ if (!z.liste.includes(f)) A.tun('faellen', f); z.arbeit[f] = 999; A.schritt(12); } else A.tun('bauen', 'grube'); }
     A.tun('abwaehlen'); });
   schritte.push(await merke());
@@ -223,9 +224,9 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
   // 6 Eisen: Grube → Erz, Köhler → Kohle (2 Holz : 1), Rennofen → Eisen (1 Erz + 2 Kohle)
   const kette = await ez.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.leute = 30; const holz0 = z.holz;
     for (let k = 0; k < 600 && A.aktuellerSchritt() === 'eisen'; k++){ z.holz = Math.max(z.holz, 60); z.nahrung = 99; z.wasser = 99; A.schritt(1); }
-    return {eisen:Math.floor(z.eisenGesamt), chips:[...document.querySelectorAll('.sd-metall .sd-wert')].filter(e => !e.hidden).map(e => e.className.split(' ').pop())}; });
+    return {eisen:Math.floor(z.eisenGesamt), schritt:A.aktuellerSchritt(), werke:Object.values(z.geb).filter(g => ['grube', 'koehler', 'rennofen'].includes(g)), chips:[...document.querySelectorAll('.sd-metall .sd-wert')].filter(e => !e.hidden).map(e => e.className.split(' ').pop())}; });
   assert.ok(kette.eisen >= 8, 'Eisen entsteht aus Erz und Kohle (Ziel 8): ' + JSON.stringify(kette));
-  assert.deepEqual(kette.chips, ['sd-eisenerz', 'sd-kohle', 'sd-eisen']);
+  assert.deepEqual(kette.chips, ['sd-eisenerz', 'sd-kohle', 'sd-eisen'], JSON.stringify(kette));
   schritte.push(await merke());
   // 7–9 Schmiede, Eisenaxt (5 Eisen), Niederwald (Verbesserung der Köhlerei)
   await ez.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.holz = 150; let f = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); if (f === undefined){ f = [...Array(A.N).keys()].find(i => 'wdg'.includes(z.typ[i]) && !z.bohnerz.includes(i) && A.nachbarn(i).some(j => A.erreicht().has(j))); const t = [...z.typ]; t[f] = 'l'; z.typ = t.join(''); } A.feldTippen(f); A.tun('bauen', 'schmiede'); A.tun('abwaehlen'); });

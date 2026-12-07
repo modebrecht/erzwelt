@@ -521,6 +521,9 @@
         return k; }
       for (const j of nachbarn(i)){
         if ("feh".includes(typ(j))) continue;   // Fels und Haselsträucher bleiben stehen
+        // Erster Schritt ins Wasser nur, wo eine Brücke erlaubt ist – sonst zeigt der Pfeil auf einen Bach ohne
+        // Brücken-Knopf (7.12.2026: Eisenzeit hing bei «Mach einen Weg zum Bohnerz», 1 von 15 Zufallskarten)
+        if (typ(j) === "b" && err.has(i) && !brueckebar(j, err)) continue;
         // (das erste Feld nach dem Erreichten ist immer sichtbar; dahinter darf der Weg durch den Nebel gehen)
         const c = kosten.get(i) + (typ(j) === "b" ? 3 : "wd".includes(typ(j)) ? 2 : 1);
         if (!kosten.has(j) || c < kosten.get(j)){ kosten.set(j, c); von.set(j, i); q.push(j); }

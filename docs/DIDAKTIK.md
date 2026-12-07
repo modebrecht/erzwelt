@@ -345,3 +345,9 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - «Getauscht: +15 Nahrung.» → «Barren getauscht» + grünes Abzeichen (Ähre +15). Gleich bei Nüssen, Jagd, Jagdhund, Abbauen (Holz zurück), Garn (Franken), Reuse (nur Verlauf). Auch im Verlauf. Sätze ohne Zahl in texte.de.js.
 - Beobachtet: `siedlung-modi.mjs` scheitert selten bei «Eisen entsteht aus Erz und Kohle» (1 von 4 Läufen, auch ohne Änderung). Offen: Test robuster machen.
 - Entscheid offen: Orte, die selbst übereinander liegen (Fresnillo/Fabrik Mexiko, Jiangxi/China, Gatumba/Bisie). Probe mit Mindestabstand 44 statt 34: Paare unter 30 px 14 → 1, aber 26 von 38 Orten verschoben, einige weit (Fabrik Vietnam, Jiangxi, Gatumba aus Ruanda hinaus). Nicht übernommen.
+
+### 2026-12-07 – D: Sackgasse «Weg zum Bohnerz» (Eisenzeit)
+- Gefunden über den unzuverlässigen Test: 15 Starts mit Code EZ5HT (Zufallskarte). Einmal zeigte der Pfeil auf einen Bach ohne Brücken-Knopf – Spielende wären dort hängen geblieben. Grund: Der Wegweiser rechnete jedes Wasserfeld als «Brücke möglich», die Brücke ist aber nur erlaubt, wenn drüben neues Land liegt.
+- Behoben in `wegZumErz`: erster Schritt ins Wasser nur, wo eine Brücke baubar ist. Danach 25 neue Zufallskarten: alle kommen bis zur Erzgrube.
+- Test `siedlung-modi.mjs`: mehr Versuche beim Grubenbau, Fehlermeldung nennt jetzt Schritt und Werke.
+- Noch offen: Einmal blieb der Pfeil auf einem Wald, dessen Fällen nicht fertig wurde (nur im Test mit gesetzter Arbeit gesehen, nicht nachgestellt).
