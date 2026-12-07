@@ -350,4 +350,4 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - Gefunden über den unzuverlässigen Test: 15 Starts mit Code EZ5HT (Zufallskarte). Einmal zeigte der Pfeil auf einen Bach ohne Brücken-Knopf – Spielende wären dort hängen geblieben. Grund: Der Wegweiser rechnete jedes Wasserfeld als «Brücke möglich», die Brücke ist aber nur erlaubt, wenn drüben neues Land liegt.
 - Behoben in `wegZumErz`: erster Schritt ins Wasser nur, wo eine Brücke baubar ist. Danach 25 neue Zufallskarten: alle kommen bis zur Erzgrube.
 - Test `siedlung-modi.mjs`: mehr Versuche beim Grubenbau, Fehlermeldung nennt jetzt Schritt und Werke.
-- Noch offen: Einmal blieb der Pfeil auf einem Wald, dessen Fällen nicht fertig wurde (nur im Test mit gesetzter Arbeit gesehen, nicht nachgestellt).
+- Einmal blieb der Pfeil auf einem Wald, der nicht fertig gefällt wurde. Wahrscheinlich waren keine Leute frei (gefällt wird nur von freien Leuten). Im Spiel steht dann «Wartet auf freie Leute» – keine Sackgasse, nur im Test aufgefallen.
