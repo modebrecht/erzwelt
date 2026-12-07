@@ -70,3 +70,24 @@ effizienter Schüler, damit wir vergleichen können.»
 
 Rohdaten: `/tmp/ap/einfach-*.json` (nicht im Repo). Neu messen:
 `node tools/autopilot/lauf.mjs --teil alles --stufe einfach --schueler langsam --minuten 112`.
+
+## Umgesetzt (Matty, 7.12.2026 abends)
+- **Erster Engpass:** grosse Karte (Dialog, Spiel steht). Sie erklärt, was ein Engpass ist, und zeigt das fehlende
+  Material mit seinem Zeichen auf der Karte (z. B. Sn). Die Kette Quelle → Raffinerie → Fabrik → Markt markiert die
+  Stelle, die bremst, mit Ort und «Hier hängt es». Darunter steht, wie man es löst. Knöpfe: «Ziel zeigen» (fährt hin
+  und öffnet den Ort) und «Später».
+- **Ab dem zweiten Engpass:** nur ein rotes «!» über den Karten-Knöpfen rechts (pulsiert, wenn neu). Antippen öffnet
+  die grosse Karte wieder (ohne Grund-Erklärung). Die rote Marke am Ort öffnet sie ebenfalls.
+- **Neuer Engpass bei 4×:** Spiel schaltet auf 1× (derselbe Engpass höchstens alle 60 Tage).
+- **4× erst nach dem ersten Produkt:** Knopf grau, Antippen erklärt warum.
+- Neues Feld im Spielstand: `engpassKarte`. Test `tests/e2e/engpass-karte.mjs` (CI).
+  Angepasst: `geldhelfer`, `gameplay`, `intro-entdeckungen`, `transport-spieltempo`.
+- Autopilot mit Schülertyp drückt nach einer Bremse erst wieder 4×, wenn er auf den Engpass reagiert hat.
+
+### Nachmessung Firma (je ein Lauf, gleiche Annahmen wie oben)
+| | vorher | nachher |
+|---|---|---|
+| langsam | 0.06 Mio, 17 Min. | **3.84 Mio – erreicht**, 22 Min. |
+| effizient | 3.88 Mio, 26 Min. | **7.11 Mio**, 28 Min. |
+- Langsam: kein Minus mehr, Einnahmen 8.1 statt 3.7 Mio. Die Bremse kostet ~5 Minuten echte Zeit.
+- Effizient fast doppelt so viel wie das Ziel. Ob das Ziel auf Einfach so bleibt: erst nach weiteren Läufen entscheiden.

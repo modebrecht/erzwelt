@@ -61,7 +61,8 @@ Der Build prüft: deutsche Texte im Code, doppelte Textschlüssel, HTML-Bauteile
    Code-Start nie im Minus. Details: `docs/TESTLAUF-2026-12-06-MITTEL.md`, Abschnitt «Dorf → Firma auf Mittel».
 2. ~~Asien-Schritt nach dem Dorf prüfen~~ erledigt: kommt auch nach dem Dorf (`tests/e2e/dorf-firma-asien.mjs`, CI).
 3. **Einfach mit Schülertypen** (7.12. abends, Matty: Einfach zuerst): `docs/TESTLAUF-2026-12-07-EINFACH-SCHUELERTYPEN.md`.
-   Langsames Kind verfehlt die Firma (0.06 Mio), effizientes erreicht 3.88 Mio. Entscheide offen (4× bremsen, Ziel).
+   Langsames Kind verfehlte die Firma (0.06 Mio). Umgesetzt: Engpass-Karte, Symbol, Bremse auf 1×, 4× erst nach dem
+   ersten Produkt → langsam 3.84 Mio, effizient 7.11 Mio (je ein Lauf). Offen: Ziel Einfach, Dorf-Punkte (Eisenzeit, Hunger).
    Autopilot: `--schueler langsam|effizient`, `--teil alles`. Mittel/Schwer im Dorf noch nie gemessen.
 4. **Autopilot klüger machen:** kauft Verbesserungen auch bei Verlust (Schwer ging so einmal pleite), nutzt
    Produktentwicklung nur mit `--wissen max`. Für Balance-Aussagen sollte «voll» wie ein guter Spieler spielen.
