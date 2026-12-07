@@ -91,3 +91,27 @@ Rohdaten: `/tmp/ap/einfach-*.json` (nicht im Repo). Neu messen:
 | effizient | 3.88 Mio, 26 Min. | **7.11 Mio**, 28 Min. |
 - Langsam: kein Minus mehr, Einnahmen 8.1 statt 3.7 Mio. Die Bremse kostet ~5 Minuten echte Zeit.
 - Effizient fast doppelt so viel wie das Ziel. Ob das Ziel auf Einfach so bleibt: erst nach weiteren Läufen entscheiden.
+
+## Dorf umgesetzt (Matty: A, B, C, 7.12.2026 abends)
+- **A:** Neue Aufgabe «Pflugschar aus Eisen» (4 Eisen) nach der Eisenaxt; Eisen-Ziel 12 statt 8. Die Pflugschar geht
+  auch ohne Hakenpflug (der braucht das Rind vom Nachbardorf): `naechstesUpg` zeigt zuerst eine Verbesserung, die geht.
+- **B:** Eisenzeit-Ziel 45 statt 35 Leute (es braucht 2 statt 1 neues Pfostenhaus). Damit es in der Industrie stimmt:
+  Ziel 80 statt 75 (aus 5 Pfostenhäusern werden 78 Plätze, also wie vorher genau ein neues Arbeiterhaus).
+  Code-Start Industrie (FB6RK) mit einem Haus mehr, Aufwand dort wie vorher (2 neue Häuser).
+- **C:** Gelb bei Nahrung und Wasser, sobald der Vorrat beim jetzigen Verbrauch in weniger als 45 s leer wäre
+  (`WERTE.warnS`), nicht erst unter 10. Vorher warnte Gelb bei 75 Leuten nur noch 2–3 s vorher.
+- Autopilot (Dorf) reagiert jetzt auf die gelbe Marke (vorher erst bei fast leer). Test `tests/e2e/dorf-warnung.mjs` (CI).
+
+### Nachmessung ganzes Spiel (je ein Lauf)
+| Epoche | langsam vorher → nachher | effizient vorher → nachher |
+|---|---|---|
+| Steinzeit | 16.7 → 15.7 Min. | 10.4 → 8.7 Min. |
+| Bronzezeit | 14.6 → 13.5 Min. | 10.3 → 9.8 Min. |
+| Eisenzeit | 15.2 → 14.8 Min. | **5.9 → 9.6 Min.** |
+| Industrialisierung | **19.2 → 12.3 Min.** | 12.2 → 9.9 Min. |
+| Dorf gesamt | 65.7 → 56.3 Min. | 38.8 → 38.0 Min. |
+| Hunger (Nahrung 0) | viele Minuten → 0.5 Min. | fast nie → nie |
+| Firma Einfach | 1.76 Mio – verfehlt (Einzellauf vorher 3.84) | 5.37 Mio (Einzellauf vorher 7.11) |
+- Langsam: alle Epochen jetzt im Zielband 12–16 Min. Effizient: alle Epochen gleichmässig 9–10 Min.
+- Firma langsam schwankt stark (3.84 / 1.76 Mio). Im zweiten Lauf: erstes Produkt Tag 127, Motor Tag 290, ab Tag 450
+  verkauft der Markt nicht mehr alles (mehr als 39 Kabel pro Tag kauft niemand). Vor einem Entscheid zum Ziel mehr Läufe.
