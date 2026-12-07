@@ -4,7 +4,10 @@
 //   node tools/autopilot/lauf.mjs --teil dorf  --stufe einfach --bis "S.siedlung?.epoche >= 2"
 //
 // Optionen
-//   --teil firma|dorf        Firma: Start per Code GW4XR in der Gegenwart. Dorf: Start in der Steinzeit.
+//   --teil firma|dorf|alles  Firma: Start per Code GW4XR in der Gegenwart. Dorf: Start in der Steinzeit.
+//                            alles: Steinzeit bis Ende der ersten Firma-Etappe in einem Lauf
+//   --schueler langsam|effizient  spielt in Menschen-Tempo: Denkzeit nach jeder Handlung, Lesezeit für neue
+//                            Texte, langsamere Reaktion auf Notlagen, manchmal falsche Antworten (siehe SCHUELER)
 //   --stufe einfach|mittel|schwer
 //   --wissen ignore|halb|voll|max   (nur Firma) ignore = nichts lesen; halb = halbe Quizfragen, 6 Kapitel;
 //                            voll = alles, Verbesserungen nur wenn sie sich in 12 Monaten lohnen;
@@ -23,11 +26,22 @@ import { chromium } from 'playwright';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 
 const arg = (name, std) => { const i = process.argv.indexOf('--' + name); return i > 0 ? process.argv[i + 1] : std; };
-const teil = arg('teil', 'firma'), stufe = arg('stufe', 'einfach'), wissen = arg('wissen', 'voll');
+const teil = arg('teil', 'firma'), stufe = arg('stufe', 'einfach');
+/* Schülertypen (7.12.2026, Annahmen – nicht gemessen):
+   langsam   = liest langsam (90 Wörter/Min.), braucht ~8 s pro Handlung, merkt Notlagen spät, fällt Holz erst
+               bei knappem Vorrat, beantwortet 35 % der Zeitsprung-Fragen zuerst falsch, öffnet kein Wissen
+   effizient = liest zügig (180 Wörter/Min.), ~3 s pro Handlung, reagiert schnell, 10 % Fehler, löst das Wissen-Quiz */
+const SCHUELER = {
+  langsam:   { denk:8, wpm:90,  leseMax:30, falsch:0.35, notfallMs:50000, holzAnteil:0.25, engpassMs:25000, wissen:'ignore' },
+  effizient: { denk:3, wpm:180, leseMax:15, falsch:0.10, notfallMs:20000, holzAnteil:0.6,  engpassMs:8000,  wissen:'voll' },
+};
+const schueler = arg('schueler', ''), P = SCHUELER[schueler] || null;
+if (schueler && !P) throw new Error('--schueler langsam|effizient');
+const wissen = arg('wissen', P?.wissen || 'voll');
 const breite = +arg('breite', 1280), hoehe = +arg('hoehe', 720), minuten = +arg('minuten', 40);
-const aus = arg('aus', `/tmp/autopilot-${teil}-${stufe}${teil === 'firma' ? '-' + wissen : ''}.json`);
+const aus = arg('aus', `/tmp/autopilot-${teil}-${stufe}${teil !== 'dorf' ? '-' + wissen : ''}${schueler ? '-' + schueler : ''}.json`);
 const bilder = arg('bilder', ''), zustand = arg('zustand', '');
-const bis = arg('bis', teil === 'firma' ? 'S.ende' : '!!S.siedlung?.fertig');
+const bis = arg('bis', teil === 'dorf' ? '!!S.siedlung?.fertig' : 'S.ende');
 const url = arg('url', 'http://127.0.0.1:4173/index.html');
 const hier = new URL('./', import.meta.url);
 const skript = name => readFile(new URL(name, hier), 'utf8');
@@ -56,10 +70,10 @@ if (zustand){
   if (teil === 'firma'){ await page.locator('.sd-code input').fill('GW4XR'); await page.locator('.sd-code-einloesen').click(); }
   await page.locator('#d-wahlen').getByRole('button', { name:new RegExp('^' + stufe[0].toUpperCase() + stufe.slice(1)) }).click();
   if (await page.locator('#bilder-intro').isVisible()) await page.locator('#bilder-intro .intro-sprung').evaluate(b => b.click());
-  if (teil === 'dorf') await page.locator('[data-sd-tun="name-los"]').click();
+  if (teil !== 'firma') await page.locator('[data-sd-tun="name-los"]').click();
 }
-await page.evaluate(([a, b, c, m]) => { new Function(a)(); new Function(b)(); new Function(c)(); window.__faModus = m; },
-  [await skript('hilfe.js'), await skript(teil === 'firma' ? 'firma.js' : 'dorf.js'), teil === 'firma' ? await skript('wissen.js') : '', wissen]);
+const skripte = [await skript('hilfe.js'), ...(teil !== 'firma' ? [await skript('dorf.js')] : []), ...(teil !== 'dorf' ? [await skript('firma.js'), await skript('wissen.js')] : [])];
+await page.evaluate(([l, m, p]) => { for (const s of l) new Function(s)(); window.__faModus = m; window.__schueler = p; }, [skripte, wissen, P]);
 // --startgeld <CHF>: so viel zusätzlich in die Kasse (Balance-Probe für den Code-Start)
 const startgeld = +arg('startgeld', 0);
 if (startgeld && !zustand) await page.evaluate(n => { S.kasse += n; speichern(); }, startgeld);
@@ -90,32 +104,72 @@ if (hinweise) await page.evaluate(() => {
 
 const start = Date.now(); let naechstesBild = 0, schritte = 0, letzte = '';
 const ablauf = [];
+/* Messung für Schülertypen: Zeitleiste (alle 30 s), Zeitpunkte der Epochen, Dauer jeder Aufgabe, Lese- und Denkzeit */
+const minJetzt = () => Math.round((Date.now() - start) / 6000) / 10;
+const zeitleiste = [], epochen = [], aufgaben = [], gelesen = new Set();
+let naechsteProbe = 0, naechsterZwischenstand = 5 * 60000, lesezeit = 0, denkzeit = 0, aufgabeJetzt = null;
+const lage = () => page.evaluate(() => {
+  const z = S.siedlung, dorf = !!(z && !z.fertig), sicht = el => !!el && el.offsetParent !== null;
+  const roh = (document.querySelector(dorf ? '#siedlung .sd-aufgabe' : '#quest')?.innerText || '').replace(/\s+/g, ' ').trim();
+  const texte = [...document.querySelectorAll('#siedlung .sd-aufgabe, #siedlung .sd-meldung, #siedlung .sd-zeitsprung, #siedlung .sd-winterkarte, #schleier #d-titel, #schleier #d-text, #quest, #lupe .gs-text, #lupe .quiz-karte')]
+    .filter(sicht).map(e => e.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  return { dorf, ep:z?.epoche ?? null, fertig:!!z?.fertig, jahr:Math.round(z?.jahr || 0), leute:z?.leute, holz:Math.round(z?.holz || 0), wasser:Math.round(z?.wasser || 0),
+    nahrung:Math.round(z?.nahrung || 0), tag:S.tag, kasse:Math.round(S.kasse), ende:!!S.ende, aufgabe:roh.replace(/[\d'.,:%]+/g, '#').slice(0, 70), aufgabeText:roh.slice(0, 140), texte };
+});
+const wortZahl = t => t.split(/\s+/).filter(w => /[a-zäöü]/i.test(w)).length;
+async function zwischenstand(fertig){ if (!P && !fertig) return; await writeFile(aus.replace(/\.json$/, '-zwischen.json'), JSON.stringify({ schueler, teil, stufe, minuten:minJetzt(), epochen, aufgaben, zeitleiste, lesezeit:Math.round(lesezeit), denkzeit:Math.round(denkzeit), ablauf:ablauf.slice(-80) }, null, 1)); }
+let vorher = null;
 while (Date.now() - start < minuten * 60000){
-  const r = await page.evaluate(t => { try { return String((t === 'firma' ? __fa : __auto).schritt() ?? ''); } catch (e) { return 'FEHLER ' + e.message; } }, teil);
+  const r = await page.evaluate(t => { try { const a = t === 'firma' ? __fa : t === 'dorf' ? __auto : (S.siedlung && !S.siedlung.fertig ? __auto : __fa); return String(a.schritt() ?? ''); } catch (e) { return 'FEHLER ' + e.message; } }, teil);
   schritte++;
   if (process.env.ROH) console.log(await page.evaluate(() => S.tag), r);
-  if (r && !/^(warten|zu|wissen zu|pe reiter)$/.test(r) && r !== letzte){ ablauf.push(r); letzte = r; if (process.env.LAUT) console.log(r); }
+  if (r && !/^(warten|zu|wissen zu|pe reiter)$/.test(r) && r !== letzte){ ablauf.push(`[${minJetzt()}] ${r}`); letzte = r; if (process.env.LAUT) console.log(r); }
   if (r.startsWith('ENDE')) break;
   if (await page.evaluate(b => { try { return !!eval(b); } catch { return false; } }, bis)) break;
+  const l = await lage();
+  // Epochen und Teil wechseln
+  const wo = l.dorf ? 'Dorf Epoche ' + l.ep : (l.fertig || teil === 'firma') ? 'Firma' : '';
+  if (wo && wo !== vorher){ epochen.push({ was:wo, min:minJetzt(), jahr:l.jahr, tag:l.tag }); vorher = wo; }
+  // Wie lange stand jede Aufgabe an?
+  if (l.aufgabe && l.aufgabe !== aufgabeJetzt?.key){
+    if (aufgabeJetzt) aufgaben.push({ wo:aufgabeJetzt.wo, aufgabe:aufgabeJetzt.text, s:Math.round((Date.now() - aufgabeJetzt.t) / 1000) });
+    aufgabeJetzt = { key:l.aufgabe, text:l.aufgabeText, wo, t:Date.now() };
+  }
+  if (Date.now() - start >= naechsteProbe){ naechsteProbe += 30000; const { texte, aufgabe, ...rest } = l; zeitleiste.push({ min:minJetzt(), ...rest }); }
+  if (Date.now() - start >= naechsterZwischenstand){ naechsterZwischenstand += 5 * 60000; await zwischenstand(); }
   if (bilder && Date.now() - start > naechstesBild){ naechstesBild += 5 * 60000; await page.screenshot({ path:`${bilder}/${teil}-${Math.round((Date.now() - start) / 60000)}min.png` }); }
+  if (P){
+    // Neue Texte lesen (Zahlen zählen nicht als neu), dann nach jeder Handlung kurz überlegen
+    let woerter = 0;
+    for (const t of l.texte){ const k = t.replace(/[\d'.,:%]+/g, '#'); if (!gelesen.has(k)){ gelesen.add(k); woerter += wortZahl(t); } }
+    const lesen = Math.min(P.leseMax, woerter / P.wpm * 60);
+    const denken = r && !/^(warten|zu|wissen zu|pe reiter|kein Dorf)$/.test(r) ? P.denk * (0.7 + Math.random() * 0.6) : 0;
+    lesezeit += lesen; denkzeit += denken;
+    if (lesen + denken > 0){ await warte((lesen + denken) * 1000); continue; }
+  }
   await warte(/^(warten|zu|)$/.test(r) ? 1500 : 300);
 }
+if (aufgabeJetzt) aufgaben.push({ wo:aufgabeJetzt.wo, aufgabe:aufgabeJetzt.text, s:Math.round((Date.now() - aufgabeJetzt.t) / 1000), offen:true });
 const ergebnis = await page.evaluate(teil => {
   const dialog = document.querySelector('#schleier:not([hidden])')?.innerText.replace(/\s+/g, ' ').slice(0, 500) || '';
-  if (teil === 'dorf'){ const z = S.siedlung || {}; return { epoche:z.epoche, fertig:!!z.fertig, leute:z.leute, jahr:Math.round(z.jahr || 0), status:__sp.status(), log:__auto.log }; }
-  return { tag:S.tag, kasse:Math.round(S.kasse), ruf:Math.round(S.ruf), ende:!!S.ende, dialog,
+  const z = S.siedlung || {};
+  const dorf = { epoche:z.epoche, fertig:!!z.fertig, leute:z.leute, jahr:Math.round(z.jahr || 0), hort:z.hort || 0, fragenFalsch:window.__auto?.fehler || 0, status:__sp.status(), log:window.__auto?.log || [] };
+  if (teil === 'dorf') return dorf;
+  return { dorf:teil === 'alles' ? dorf : undefined, tag:S.tag, kasse:Math.round(S.kasse), ruf:Math.round(S.ruf), ende:!!S.ende, dialog,
     verbesserungen:Object.keys(S.perks).filter(k => S.perks[k]), fabriken:S.fabriken.map(f => `${f.produkt}@${f.land}:${f.arbeiter}`),
     geld:(() => { const b = S.monatsBuch || []; const sum = k => Math.round(b.reduce((s, z) => s + (z[k] || 0), 0));
       return { einnahmen:sum('ein'), loehneBetrieb:sum('betrieb'), ausgabenGesamt:sum('aus'), investiert:sum('aus') - sum('betrieb'), monate:b.length }; })(),
     minen:Object.keys(S.minen), raffinerien:Object.keys(S.raff), forschung:S.produktForschung || null, quiz:S.wissenQuiz || null,
     log:__fa.log, wissenLog:window.__faW?.log || [] };
 }, teil);
-Object.assign(ergebnis, { teil, stufe, wissen:teil === 'firma' ? wissen : undefined, minuten:Math.round((Date.now() - start) / 6000) / 10, schritte, fehler, ablauf:ablauf.slice(-300) });
+Object.assign(ergebnis, { teil, stufe, wissen:teil !== 'dorf' ? wissen : undefined, schueler:schueler || undefined, minuten:minJetzt(), schritte, fehler,
+  epochen, aufgaben, zeitleiste, lesezeit:Math.round(lesezeit), denkzeit:Math.round(denkzeit), ablauf:ablauf.slice(-300) });
+await zwischenstand(true);
 await writeFile(aus, JSON.stringify(ergebnis, null, 1));
 if (hinweise) await writeFile(hinweise, JSON.stringify(await page.evaluate(() => window.__hw)));
 await page.screenshot({ path:aus.replace(/\.json$/, '.png') });
 await browser.close();
-console.log(teil === 'firma'
+console.log((teil === 'alles' ? `Dorf: Epoche ${ergebnis.dorf.epoche}, fertig ${ergebnis.dorf.fertig} · ${epochen.map(e => e.was + ' ab ' + e.min + ' Min.').join(' · ')}\n` : '') + (teil !== 'dorf'
   ? `Firma ${stufe}/${wissen}: Tag ${ergebnis.tag}, Kasse ${ergebnis.kasse}, Ruf ${ergebnis.ruf}, ${ergebnis.verbesserungen.length} Verbesserungen, ${ergebnis.fabriken.length} Fabriken${fehler.length ? ', ' + fehler.length + ' Fehler' : ''} → ${aus}`
-  : `Dorf ${stufe}: Epoche ${ergebnis.epoche}, ${ergebnis.leute} Leute, fertig ${ergebnis.fertig}${fehler.length ? ', ' + fehler.length + ' Fehler' : ''} → ${aus}`);
+  : `Dorf ${stufe}: Epoche ${ergebnis.epoche}, ${ergebnis.leute} Leute, fertig ${ergebnis.fertig}${fehler.length ? ', ' + fehler.length + ' Fehler' : ''} → ${aus}`));
 if (/^\s*(Etappe \d · 720 Tage\s*)?Etappenziel/.test(ergebnis.dialog || '')) console.log(ergebnis.dialog.slice(0, 200));

@@ -60,7 +60,9 @@ Der Build prüft: deutsche Texte im Code, doppelte Textschlüssel, HTML-Bauteile
    Dorf-Läufen in eine Minus-Falle (−1.2 bis −1.9 Mio), mit vollem Wissen 3.6–3.8 Mio. Mit den 300'000 vom
    Code-Start nie im Minus. Details: `docs/TESTLAUF-2026-12-06-MITTEL.md`, Abschnitt «Dorf → Firma auf Mittel».
 2. ~~Asien-Schritt nach dem Dorf prüfen~~ erledigt: kommt auch nach dem Dorf (`tests/e2e/dorf-firma-asien.mjs`, CI).
-3. **Dorf-Balance nach «Schwer = Mittel + 10 % Holz»** mit `--teil dorf` auf allen Stufen messen (noch nie gemacht).
+3. **Einfach mit Schülertypen** (7.12. abends, Matty: Einfach zuerst): `docs/TESTLAUF-2026-12-07-EINFACH-SCHUELERTYPEN.md`.
+   Langsames Kind verfehlt die Firma (0.06 Mio), effizientes erreicht 3.88 Mio. Entscheide offen (4× bremsen, Ziel).
+   Autopilot: `--schueler langsam|effizient`, `--teil alles`. Mittel/Schwer im Dorf noch nie gemessen.
 4. **Autopilot klüger machen:** kauft Verbesserungen auch bei Verlust (Schwer ging so einmal pleite), nutzt
    Produktentwicklung nur mit `--wissen max`. Für Balance-Aussagen sollte «voll» wie ein guter Spieler spielen.
    Dazu die **Minus-Falle**: Bei Kasse ≤ 0 lässt sich niemand einstellen; der Hinweis «Nimm Leute aus X weg»

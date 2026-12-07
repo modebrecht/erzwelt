@@ -1,5 +1,6 @@
 /* Autopilot für das Dorf: eine Aktion pro Aufruf, wie eine aufmerksame Schülerin. */
 /* Folgt Aufgabe und Zeigern, reagiert auf rote Engpass-Marken, beantwortet Fragen (meist richtig). */
+/* Schülertyp (lauf.mjs --schueler): window.__schueler = {falsch, notfallMs, holzAnteil}; ohne: wie bisher. */
 window.__auto = {
   log: [],
   notiz(t){ this.log.push(`[${S.siedlung?.epoche}|${Math.round(S.siedlung?.jahr || 0)}s] ${t}`); return t; },
@@ -25,7 +26,14 @@ window.__auto = {
     const weiter = document.querySelector('#siedlung [data-sd-tun="frage-weiter"]');
     if (weiter){ weiter.click(); return "frage weiter"; }
     const antw = [...document.querySelectorAll('#siedlung [data-sd-tun="antwort"]:not([disabled])')];
-    if (antw.length){ const b = antw.find(b => b.dataset.wert === "a") || antw[0]; this.notiz("Frage: " + document.querySelector('#siedlung .sd-frage, #siedlung [class*=frage] h2')?.textContent?.slice(0, 60)); b.click(); return "antwort"; }
+    if (antw.length){ const P = window.__schueler || {}, frageText = document.querySelector('#siedlung .sd-zeitsprung')?.innerText?.slice(0, 80) || "";
+      this.falschGegeben ||= new Set();
+      const falsch = antw.filter(b => b.dataset.wert !== "a");
+      // Schülertyp: beim ersten Versuch manchmal daneben (danach liest das Kind den Hinweis und trifft)
+      if (P.falsch && falsch.length && !this.falschGegeben.has(frageText) && Math.random() < P.falsch){ this.falschGegeben.add(frageText); this.fehler = (this.fehler || 0) + 1;
+        falsch[Math.floor(Math.random() * falsch.length)].click(); return this.notiz("Frage falsch beantwortet"); }
+      this.falschGegeben.add(frageText);
+      const b = antw.find(b => b.dataset.wert === "a") || antw[0]; this.notiz("Frage: " + document.querySelector('#siedlung .sd-frage, #siedlung [class*=frage] h2')?.textContent?.slice(0, 60)); b.click(); return "antwort"; }
     /* Kapitel offen: richtige Antwort (wie nach dem Lesen) */
     const gs = document.querySelector('#lupe:not([hidden]) [data-gs-antwort]:not([disabled])');
     if (gs){ const id = gs.dataset.gsAntwort, r = __erzweltGeschichte.richtig[id];
@@ -43,7 +51,8 @@ window.__auto = {
     if (k){ const t = k.textContent.trim().slice(0, 40); k.click(); return this.notiz("Aufgabe-Knopf: " + t); }
     /* Engpässe wie eine Schülerin, die die roten Marken sieht */
     const p = A.personal();
-    const jetzt = performance.now(), frei = !this.bauZeit || jetzt - this.bauZeit > 25000;
+    const P = window.__schueler || {};
+    const jetzt = performance.now(), frei = !this.bauZeit || jetzt - this.bauZeit > (P.notfallMs || 25000);
     if (frei && z.wasser < 5 && z.holz >= 24){ this.bauZeit = jetzt; const r = this.bauen(["brunnen"]); if (r) return this.notiz(r + " (Wasser " + Math.round(z.wasser) + ")"); }
     if (frei && z.nahrung < 3 && z.holz >= 24){ this.bauZeit = jetzt; const r = this.bauen(A.bauListe().includes("feld") ? ["feld", "stall"] : ["jaeger"]); if (r) return this.notiz(r + " (Nahrung " + Math.round(z.nahrung) + ")"); }
     /* Zeiger der Aufgabe */
@@ -72,7 +81,7 @@ window.__auto = {
     }
     /* Holz nachschieben */
     const cap = +((document.querySelector('#siedlung .sd-werte .sd-holz')?.textContent || "").split("/")[1]) || 60;
-    if (z.holz < 0.6 * cap){ const r = this.faellen(2); if (r) return r; }
+    if (z.holz < (P.holzAnteil ?? 0.6) * cap){ const r = this.faellen(2); if (r) return r; }
     return "warten";
   }
 };

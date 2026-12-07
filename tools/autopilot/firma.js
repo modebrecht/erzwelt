@@ -2,13 +2,15 @@ window.__fa = {
   log: [],
   notiz(t){ this.log.push(`[Tag ${S.tag}] ${t}`); return t; },
   klick(el){ el.click(); },
+  // Tempo: ohne Schülertyp immer 4×. Mit Schülertyp wie ein Kind: Einführung auf 1× (liest und klickt), danach 4× beim Warten
+  schnell(){ return window.__schueler && typeof tutorialSchritt === "function" && tutorialSchritt() ? 1 : 4; },
   pin(art, id){ const k = document.querySelector(`#welt .pin[data-pin="${art}"][data-id="${id}"] .knopf`) || document.querySelector(`#welt .pin[data-pin="${art}"][data-id="${id}"]`);
     if (aktiveSeite !== "karte") seiteWechseln("karte"); if (k){ k.click(); return true; } blattFuellen(art, id); return true; },
   regler(n, box){ const r = [...(box || document.querySelector("#blatt")).querySelectorAll("input[type=range]")].find(e => e.offsetParent); if (!r) return false;
     r.value = n; r.dispatchEvent(new Event("input", {bubbles:true})); r.dispatchEvent(new Event("change", {bubbles:true})); return true; },
   zu(){ if (offenesBlatt) blattZu(); if (aktiveSeite !== "karte") seiteWechseln("karte"); document.querySelectorAll("#lupe .xzu").forEach(b => b.offsetParent && b.click()); },
   schritt(){
-    if (!S.ende && tempo === 1) tempoSetzen(4);
+    if (!S.ende && tempo === 1 && this.schnell() === 4) tempoSetzen(4);
     /* Dialoge: Ereignis (erste Wahl = die verantwortungsvolle), Produkt entdeckt, Etappenende */
     const d = document.querySelector("#schleier:not([hidden]) #d-wahlen");
     if (d && d.offsetParent){
@@ -22,7 +24,7 @@ window.__fa = {
     if (ex && !ex.disabled){ ex.click(); return this.notiz("Schiff los"); }
     const ziel = document.querySelector(".expedition-karte:not([hidden]) .nb-ziel.empfohlen, .expedition-karte:not([hidden]) [data-nb-ziel]");
     if (ziel && !ziel.disabled){ ziel.click(); return "expedition wahl"; }
-    if (S.nebel?.unterwegs){ if (tempo === 0) tempoSetzen(4); return "warten"; }
+    if (S.nebel?.unterwegs){ if (tempo === 0) tempoSetzen(this.schnell()); return "warten"; }
     /* Einführung */
     const t = typeof tutorialSchritt === "function" ? tutorialSchritt() : null;
     if (t){
@@ -36,12 +38,12 @@ window.__fa = {
         const id = art === "fab" ? S.fabriken[crew.ref].land : crew.ref;
         if (!offenesBlatt || offenesBlatt.id !== id) this.pin(art, id);
         this.regler(crew.n); this.zu(); return this.notiz("Tutorial: " + t.id + " → " + crew.n); }
-      if (/^expedition:/.test(z || "")){ if (S.nebel?.unterwegs){ if (tempo === 0) tempoSetzen(4); return "warten"; }
+      if (/^expedition:/.test(z || "")){ if (S.nebel?.unterwegs){ if (tempo === 0) tempoSetzen(this.schnell()); return "warten"; }
         const chip = document.querySelector(`.expedition-chip[data-region="${z.split(":")[1]}"]`); if (chip){ chip.click(); return this.notiz("Tutorial: Expedition " + z.split(":")[1]); } return "warten"; }
       if (z === "dock:markt" || t.id === "verkauf"){ if (aktiveSeite !== "markt") seiteWechseln("markt");
         const hv = document.querySelector('[data-tun="handverkauf"]:not([disabled])'); if (hv){ hv.click(); this.zu(); return this.notiz("selbst verkauft"); }
-        this.zu(); if (tempo === 0) tempoSetzen(4); return "warten"; }
-      if (tempo === 0) tempoSetzen(4); return "warten";
+        this.zu(); if (tempo === 0) tempoSetzen(this.schnell()); return "warten"; }
+      if (tempo === 0) tempoSetzen(this.schnell()); return "warten";
     }
     /* Wissen je nach Modus */
     const wz = window.__faW?.schritt(); if (wz) return wz;
@@ -56,7 +58,7 @@ window.__fa = {
     }
     /* Engpass wie in der Blase */
     const e = window.__erzweltEngpass?.engpass?.();
-    if (e && (!this.engZeit || performance.now() - this.engZeit > 8000)){
+    if (e && (!this.engZeit || performance.now() - this.engZeit > (window.__schueler?.engpassMs || 8000))){
       this.engZeit = performance.now();
       this.notiz("Engpass: " + e.titel + " – " + e.text);
       if (e.ziel?.art === "seite"){ seiteWechseln("markt");
