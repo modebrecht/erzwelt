@@ -20177,7 +20177,8 @@ function alteSpielstaendeUebernehmen(){
         produktentdeckungZeigen();
       };
     }
-    if (aktiv) dialogAktionen($("#d-wahlen"));
+    // Ohne Speichern/Export bei Hinweis-Fenstern, die nichts mit dem Spielstand zu tun haben (Engpass-Karte, Matty 7.12.2026)
+    if (aktiv && !e.ohneSpielstand) dialogAktionen($("#d-wahlen"));
   };
 
   /* Speichern/Export unter der Schwierigkeitswahl (Reihenfolge: module/einfuehrung.js) */
@@ -29377,7 +29378,7 @@ window.__erzweltSiedlungPruefen = function(k){
     tempoSetzen(0);
     document.getElementById("spiel").inert = true;
     dialogZeigen({
-      art:t("karte-art"), titel:e.titel, text:karteHtml(e, erstes, gebremst),
+      art:t("karte-art"), titel:e.titel, text:karteHtml(e, erstes, gebremst), ohneSpielstand:true,
       wahlen:[...(e.ziel ? [{text:t(e.ziel.art === "seite" ? "zu-" + e.ziel.id : "ziel-zeigen"), tun:() => { hin = e; }}] : []),
         {text:t("spaeter"), tun:() => {}}],
       nachWahl:() => {

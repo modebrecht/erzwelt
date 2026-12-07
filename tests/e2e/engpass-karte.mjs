@@ -63,7 +63,8 @@ try {
   assert.match(karte.titel, /Zinn fehlt für Ladekabel/);
   assert.match(karte.hier, /Quelle.*Bisie.*Hier hängt es/s, 'Kette zeigt die Quelle als Stelle, die bremst: ' + karte.hier);
   assert.ok(karte.was && karte.tempoText, 'erste Karte erklärt, was ein Engpass ist, und warum 1×');
-  assert.deepEqual(karte.knoepfe.slice(0, 2), ['Ziel zeigen', 'Später']);
+  assert.deepEqual(karte.knoepfe, ['Ziel zeigen', 'Später'], 'nur zwei Knöpfe, kein Speichern/Export');
+  assert.equal(await page.locator('#d-wahlen [data-spielstand]').count(), 0);
   assert.equal(karte.tempo, 0, 'Spiel steht, solange die Karte offen ist');
   assert.equal(karte.gesehen, true);
   // «Ziel zeigen»: Karte zu, Blatt der Quelle offen (Fenster offen = Pause); nach dem Schliessen läuft das Spiel auf 1×

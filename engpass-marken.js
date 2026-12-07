@@ -114,7 +114,7 @@
     tempoSetzen(0);
     document.getElementById("spiel").inert = true;
     dialogZeigen({
-      art:t("karte-art"), titel:e.titel, text:karteHtml(e, erstes, gebremst),
+      art:t("karte-art"), titel:e.titel, text:karteHtml(e, erstes, gebremst), ohneSpielstand:true,
       wahlen:[...(e.ziel ? [{text:t(e.ziel.art === "seite" ? "zu-" + e.ziel.id : "ziel-zeigen"), tun:() => { hin = e; }}] : []),
         {text:t("spaeter"), tun:() => {}}],
       nachWahl:() => {

@@ -502,7 +502,8 @@
         produktentdeckungZeigen();
       };
     }
-    if (aktiv) dialogAktionen($("#d-wahlen"));
+    // Ohne Speichern/Export bei Hinweis-Fenstern, die nichts mit dem Spielstand zu tun haben (Engpass-Karte, Matty 7.12.2026)
+    if (aktiv && !e.ohneSpielstand) dialogAktionen($("#d-wahlen"));
   };
 
   /* Speichern/Export unter der Schwierigkeitswahl (Reihenfolge: module/einfuehrung.js) */
