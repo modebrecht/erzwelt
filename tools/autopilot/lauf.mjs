@@ -15,6 +15,8 @@
 //   --aus <datei.json>       Auswertung (Standard: /tmp/autopilot-<teil>-<stufe>-<wissen>.json)
 //   --bilder <ordner>        alle 5 Minuten ein Bild
 //   --minuten 40             Zeitgrenze
+//   --startgeld 500000       zusätzlich in die Kasse (nur bei neuem Spiel)
+//   --offen asien            Regionen schon erkundet (nur bei neuem Spiel)
 //   --hinweise <datei.json>  aufzeichnen, was sich beim Spieler meldet (Toasts, Dialoge, Aufgaben, Marken)
 // Server: python3 -m http.server 4173 im Repo.
 import { chromium } from 'playwright';
@@ -56,6 +58,12 @@ if (zustand){
 }
 await page.evaluate(([a, b, c, m]) => { new Function(a)(); new Function(b)(); new Function(c)(); window.__faModus = m; },
   [await skript('hilfe.js'), await skript(teil === 'firma' ? 'firma.js' : 'dorf.js'), teil === 'firma' ? await skript('wissen.js') : '', wissen]);
+// --startgeld <CHF>: so viel zusätzlich in die Kasse (Balance-Probe für den Code-Start)
+const startgeld = +arg('startgeld', 0);
+if (startgeld && !zustand) await page.evaluate(n => { S.kasse += n; speichern(); }, startgeld);
+// --offen asien,nordamerika: Regionen von Anfang an erkundet (Balance-Probe: Raffinerie in China statt Finnland)
+const offen = arg('offen', '');
+if (offen && !zustand) await page.evaluate(l => { if (S.nebel){ for (const r of l.split(',')) if (!S.nebel.offen.includes(r)) S.nebel.offen.push(r); window.__erzweltNebel?.zeichnen?.(); zeichnen(); speichern(); } }, offen);
 if (bilder) await mkdir(bilder, { recursive:true });
 // --hinweise <datei.json>: jede halbe Sekunde festhalten, was sich beim Spieler meldet (Toasts, Dialog, Aufgabe, Marken)
 const hinweise = arg('hinweise', '');

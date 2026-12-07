@@ -35,3 +35,16 @@ A CHF 776'954, B CHF 1'719'973 – beide weit unter dem Ziel.
 - Autopilot-Fehler behoben: Er erkundete Nordamerika erst ab CHF 700'000 Kasse (Summe aller drei Schritte) → kam mit Nebel nie zum 2. Produkt. Jetzt ab Reisekosten + 60'000. Das allein reicht aber nicht (Mountain Pass bleibt unerreichbar).
 - Einfach ohne Wissen heute: 2.0 Mio laufendes Geschäft (Ziel 1.5 Mio) – erreicht.
 - **Entscheid offen (Balance):** Mittel mit Nebel ist für den Autopiloten nicht zu schaffen. Ob eine Klasse das schafft, ist unklar – siehe Antwort an Matty.
+
+### Ursache gefunden (7.12.2026, Autopilot mit `--startgeld` und `--offen`)
+| Lauf (Mittel) | Raffinerie | Etappengewinn |
+|---|---|---|
+| wie heute, ohne Wissen | Pori (Finnland) | −1.08 Mio |
+| +1 Mio Startgeld, ohne Wissen | Pori | +0.68 Mio |
+| +500'000, volles Wissen | Pori | +1.66 Mio |
+| **Asien schon erkundet, kein Zusatzgeld, ohne Wissen** | **China** | **+2.65 Mio** |
+| Asien schon erkundet, volles Wissen | China | +1.68 Mio |
+- Die Einführung schlägt die **günstigste sichtbare** Raffinerie vor. Mit Nebel ist China verdeckt → Pori: Bau 390'000 statt 180'000, Lohn 3'900 statt 950, Kapazität 725 statt 1'200. Wer der Einführung folgt, zahlt jeden Monat viel mehr Lohn – das frisst den Gewinn.
+- Startgeld allein hilft wenig. Mit Asien offen stimmt die Balance wieder (2.65 Mio ≈ 2.87 Mio vor dem Nebel).
+- Nebenbefund: «volles Wissen» liegt unter «ohne Wissen» – Verbesserungen kosten auf Mittel mehr, als sie in einer Etappe bringen (vgl. «Bringt dir jetzt kaum etwas»). Die 4.58 Mio vor dem Nebel kamen mit Produktentwicklung (Modus `max`).
+- Entscheid offen: Wie kommt man mit Nebel zur Raffinerie in China? (Vorschlag an Matty)
