@@ -351,3 +351,10 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - Behoben in `wegZumErz`: erster Schritt ins Wasser nur, wo eine Brücke baubar ist. Danach 25 neue Zufallskarten: alle kommen bis zur Erzgrube.
 - Test `siedlung-modi.mjs`: mehr Versuche beim Grubenbau, Fehlermeldung nennt jetzt Schritt und Werke.
 - Einmal blieb der Pfeil auf einem Wald, der nicht fertig gefällt wurde. Wahrscheinlich waren keine Leute frei (gefällt wird nur von freien Leuten). Im Spiel steht dann «Wartet auf freie Leute» – keine Sackgasse, nur im Test aufgefallen.
+
+### 2026-12-07 – D/E: Wissens-Quiz ohne freies Raten (Matty: «Fix 1»)
+- Vorher: Nach einer falschen Antwort durfte man weitertippen, bis es stimmte. Nur der Rabatt ging verloren.
+- Jetzt: Falsch → Antworten wackeln, dann **Erklärung zur verpassten Frage** und eine **andere Frage** zum gleichen Feld. Die zwei Fragen wechseln sich ab. Freigeschaltet wird nur mit einer richtigen Antwort; Rabatt nur beim ersten Versuch (wie bisher).
+- 8 neue Fragen mit je einer Erklärung, Antworten stehen im Theorie-Teil des Felds. Geprüft, dass die Erklärung zur ersten Frage die zweite nicht verrät (Geologie, Markt, Modell angepasst).
+- Gewählte Frage wird mit dem Spielstand gespeichert (`wissenQuizFrage`, Import-Prüfung 1–2). Autopilot beantwortet die jeweils gültige Frage.
+- Test `tests/e2e/quiz.mjs` (CI): falsch → Erklärung + Frage 2 → falsch → Frage 1 → richtig → frei ohne Rabatt; sofort richtig → Rabatt; Spielstand.

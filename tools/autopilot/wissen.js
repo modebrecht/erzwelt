@@ -31,7 +31,7 @@ window.__faW = {
     const dk = document.querySelector('#lupe:not([hidden]) [data-gs-denk][data-wahl="a"]:not([disabled]):not(.richtig)');
     if (dk && __erzweltGeschichte.stand2?.(dk.dataset.gsDenk) === undefined){ dk.click(); return this.notiz("Denkfrage " + dk.dataset.gsDenk); }
     const qz = document.querySelector('#lupe:not([hidden]) [data-quiz]:not([disabled])');
-    if (qz && !(__erzweltWissenQuiz.stand(qz.dataset.quiz) >= 1)){ const seg = qz.dataset.quiz, r = __erzweltWissenQuiz.richtig[seg];
+    if (qz && !(__erzweltWissenQuiz.stand(qz.dataset.quiz) >= 1)){ const seg = qz.dataset.quiz, r = __erzweltWissenQuiz.richtigJetzt?.(seg) ?? __erzweltWissenQuiz.richtig[seg];
       document.querySelector(`#lupe [data-quiz="${seg}"][data-nr="${r}"]`)?.click(); return this.notiz("Quiz " + seg); }
     /* Perk-Knopf im offenen Feld */
     const pk = document.querySelector('#lupe:not([hidden]) [data-tun="perk"]:not([disabled])');

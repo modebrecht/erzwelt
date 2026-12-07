@@ -6,21 +6,31 @@
    Antworten (eine richtig). Erst nach der richtigen Antwort lassen sich die
    Verbesserungen dieses Feldes finanzieren.
    - Richtig beim ersten Versuch: Rabatt auf alle Verbesserungen im Feld: Einfach 70 %, Mittel 50 %, Schwer 30 % (Matty, 6.12.2026; vorher 20 %).
-   - Falsch: alle vier Antworten wackeln rot, man kann es nochmals versuchen,
-     der Rabatt ist dann aber weg.
+   - Falsch: alle vier Antworten wackeln rot, der Rabatt ist weg. Danach kommt eine kurze
+     Erklärung zur verpassten Frage und eine ANDERE Frage zum gleichen Feld (Matty, 7.12.2026:
+     vorher durfte man weitertippen, bis es stimmte). Die Fragen wechseln sich ab.
    Stand in S.wissenQuiz[feld]: 0 = falsch versucht, 1 = sofort richtig,
    2 = richtig nach Fehlversuch (wird mit dem Spielstand gespeichert).
-   Fragen und Antworten: texte.de.js (quiz.<feld>.frage, .a1 … .a4);
-   die Antworten stehen im Theorie-Teil desselben Feldes.
+   Welche Frage gerade gilt: S.wissenQuizFrage[feld] = 2 (sonst Frage 1).
+   Fragen und Antworten: texte.de.js (quiz.<feld>.frage, .a1 … .a4, .erklaerung;
+   zweite Frage .frage2, .b1 … .b4, .erklaerung2); die Antworten stehen im Theorie-Teil desselben Feldes.
    ============================================================ */
 (function(){
   const VERSION = 1;
   const RABATT = () => ({einfach:0.7, schwer:0.3})[S.schwierigkeit] ?? 0.5;   // Mittel 50 %
   const prozent = () => Math.round(RABATT() * 100);
   const RICHTIG = {kette:2, geologie:3, leute:1, chemie:4, fabrik:2, markt:3, ruf:1, modell:4};
+  const RICHTIG2 = {kette:1, geologie:2, leute:2, chemie:3, fabrik:4, markt:1, ruf:3, modell:2};
   const t = (k, w) => textVon("quiz." + k, w);
   const stand = segId => (S.wissenQuiz || {})[segId];
   const setzen = (segId, wert) => { (S.wissenQuiz ||= {})[segId] = wert; };
+  const frageNr = segId => (S.wissenQuizFrage || {})[segId] === 2 ? 2 : 1;
+  const richtigJetzt = segId => (frageNr(segId) === 2 ? RICHTIG2 : RICHTIG)[segId];
+  // Texte der gerade gültigen Frage: Frage 1 «frage/a1…a4/erklaerung», Frage 2 «frage2/b1…b4/erklaerung2»
+  const fx = (segId, teil) => frageNr(segId) === 2
+    ? segId + "." + ({frage:"frage2", erklaerung:"erklaerung2"}[teil] || teil.replace("a", "b"))
+    : segId + "." + teil;
+  const erklaert = {};   // Feld → Erklärung der zuletzt falsch beantworteten Frage (nur bis zum Neuladen)
 
   perkFrei = segId => !RICHTIG[segId] || stand(segId) >= 1;
   perkKosten = perk => {
@@ -40,16 +50,20 @@
   function karte(segId){
     const s = stand(segId), geloest = s >= 1;
     const antworten = [1, 2, 3, 4].map(nr => {
-      const richtig = geloest && nr === RICHTIG[segId];
-      return `<button type="button" class="quiz-antwort${richtig ? " richtig" : ""}" data-quiz="${segId}" data-nr="${nr}"
-        ${geloest ? "disabled" : ""} aria-pressed="${richtig}">${t(segId + ".a" + nr)}</button>`;
+      const richtig = geloest && nr === richtigJetzt(segId);
+      return `<button type="button" class="quiz-antwort${richtig ? " richtig" : ""}" data-quiz="${segId}" data-frage="${frageNr(segId)}" data-nr="${nr}"
+        ${geloest ? "disabled" : ""} aria-pressed="${richtig}">${t(fx(segId, "a" + nr))}</button>`;
     }).join("");
-    const rueckmeldung = s === 1 ? t("sofort", {p:prozent()}) : s === 2 ? t("spaeter") : s === 0 ? t("falsch") : t("einleitung", {p:prozent()});
+    const rueckmeldung = s === 1 ? t("sofort", {p:prozent()}) : s === 2 ? t("spaeter") : s === 0 ? t(erklaert[segId] ? "andere-frage" : "nochmals") : t("einleitung", {p:prozent()});
+    // Nach einer falschen Antwort: was richtig gewesen wäre, dann die andere Frage
+    const erklaerung = !geloest && erklaert[segId]
+      ? `<div class="quiz-erklaerung" role="status"><b>${t("falsch")}</b> ${t("so-ist-es")} ${erklaert[segId]}</div>` : "";
     return `<section class="karte quiz-karte${geloest ? " geloest" : ""}" aria-labelledby="quiz-frage-${segId}">
       <h3>${t("titel")}</h3>
-      <p class="quiz-frage" id="quiz-frage-${segId}">${t(segId + ".frage")}</p>
+      ${erklaerung}
+      <p class="quiz-frage" id="quiz-frage-${segId}">${t(fx(segId, "frage"))}</p>
       <div class="quiz-antworten">${antworten}</div>
-      <p class="quiz-rueckmeldung ${s === 0 ? "falsch" : geloest ? "gut" : ""}" role="status">${rueckmeldung}</p>
+      <p class="quiz-rueckmeldung ${geloest ? "gut" : ""}" role="status">${rueckmeldung}</p>
     </section>`;
   }
 
@@ -96,8 +110,9 @@
     const b = e.target.closest && e.target.closest("[data-quiz]");
     if (!b || b.disabled) return;
     const segId = b.dataset.quiz, nr = +b.dataset.nr;
-    if (stand(segId) >= 1) return;
-    if (nr === RICHTIG[segId]){
+    if (stand(segId) >= 1 || +b.dataset.frage !== frageNr(segId)) return;
+    if (nr === richtigJetzt(segId)){
+      delete erklaert[segId];
       setzen(segId, stand(segId) === 0 ? 2 : 1);
       speichern();
       lupeFuellen(segId);
@@ -106,14 +121,22 @@
       window.__erzweltErfolgFeier?.kaufTon?.();
       return;
     }
-    if (stand(segId) === undefined){ setzen(segId, 0); speichern(); }
+    if (stand(segId) === undefined) setzen(segId, 0);
+    // Erklärung zur verpassten Frage merken, dann zur anderen Frage wechseln
+    erklaert[segId] = t(fx(segId, "erklaerung"));
+    (S.wissenQuizFrage ||= {})[segId] = frageNr(segId) === 2 ? 1 : 2;
+    speichern();
     const karteEl = b.closest(".quiz-karte");
     const alle = karteEl.querySelectorAll(".quiz-antwort");
-    alle.forEach(x => { x.classList.remove("wackeln"); void x.offsetWidth; x.classList.add("wackeln"); });
-    const rm = karteEl.querySelector(".quiz-rueckmeldung");
-    rm.textContent = t("falsch"); rm.className = "quiz-rueckmeldung falsch";
+    alle.forEach(x => { x.disabled = true; x.classList.remove("wackeln"); void x.offsetWidth; x.classList.add("wackeln"); });
     if (navigator.vibrate && OPT.vib !== 0) try { navigator.vibrate([40, 40, 40]); } catch (err) {}
-    setTimeout(() => alle.forEach(x => x.classList.remove("wackeln")), 650);
+    // Nach dem Wackeln die neue Karte zeigen (Erklärung + andere Frage); ohne Animation sofort
+    setTimeout(() => {
+      const offen = document.querySelector(`.quiz-karte .quiz-antwort[data-quiz="${segId}"]`);
+      if (!offen) return;
+      lupeFuellen(segId);
+      document.querySelector(".quiz-karte .quiz-erklaerung")?.scrollIntoView?.({block:"nearest"});
+    }, document.body.dataset.anim === "0" ? 0 : 650);
   });
 
   const stil = document.createElement("style");
@@ -134,6 +157,9 @@
     .ueberlage p.quiz-rueckmeldung{font-size:var(--f0);margin:10px 0 0;color:var(--grau)}
     .ueberlage p.quiz-rueckmeldung.falsch{color:#b23a2f;font-weight:800}
     .ueberlage p.quiz-rueckmeldung.gut{color:#1f7a4a;font-weight:800}
+    .quiz-erklaerung{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#fdf0ee;border:2px solid #f0c4be;
+      color:#5a1f19;font-size:var(--f1);line-height:1.35}
+    .quiz-erklaerung b{color:#b23a2f}
     .klapp-karte > summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
     .klapp-karte > summary::-webkit-details-marker{display:none}
     .klapp-karte > summary h3{margin:0}
@@ -147,5 +173,5 @@
   `;
   document.head.append(stil);
 
-  window.__erzweltWissenQuiz = {version:VERSION, richtig:RICHTIG, stand};
+  window.__erzweltWissenQuiz = {version:VERSION, richtig:RICHTIG, richtig2:RICHTIG2, richtigJetzt, frageNr, stand};
 })();

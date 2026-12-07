@@ -1037,8 +1037,11 @@ const TEXTE_DE = Object.freeze({
   "didacticui.weitere-produkte": "Weitere Produkte ({n}): Nachfrage und Preis vergleichen",
   /* ---------- Wissens-Quiz (wissen-quiz.js) ---------- */
   "quiz.titel": "Kurze Frage",
-  "quiz.einleitung": "Beantworte die Frage richtig, dann kannst du die Verbesserungen in diesem Feld finanzieren. Richtig beim ersten Versuch: {p} % Rabatt.",
-  "quiz.falsch": "Leider falsch. Lies den Text oben nochmals und versuch es erneut. Den Rabatt gibt es jetzt nicht mehr.",
+  "quiz.einleitung": "Beantworte die Frage richtig, dann kannst du die Verbesserungen in diesem Feld finanzieren. Richtig beim ersten Versuch: {p} % Rabatt. Bei einer falschen Antwort kommt eine Erklärung und eine andere Frage.",
+  "quiz.falsch": "Leider falsch. Den Rabatt gibt es jetzt nicht mehr.",
+  "quiz.so-ist-es": "So ist es:",
+  "quiz.andere-frage": "Jetzt eine andere Frage dazu.",
+  "quiz.nochmals": "Beantworte die Frage richtig, dann sind die Verbesserungen frei. Den Rabatt gibt es nicht mehr.",
   "quiz.sofort": "Richtig beim ersten Versuch. Die Verbesserungen in diesem Feld kosten {p} % weniger.",
   "quiz.spaeter": "Richtig. Die Verbesserungen in diesem Feld sind jetzt freigeschaltet.",
   "quiz.zuerst": "Zuerst die Frage oben beantworten",
@@ -1101,6 +1104,62 @@ const TEXTE_DE = Object.freeze({
   "quiz.modell.a2": "Ja, die Zahlen stammen aus einer Lohnstatistik.",
   "quiz.modell.a3": "Ja, die Lohnwerte sind in jedem Land gleich.",
   "quiz.modell.a4": "Nein, das sind vereinfachte Spielwerte.",
+  "quiz.kette.erklaerung": "Fehlt eine Station, kann die nächste nicht weiterarbeiten. Ohne Zinn aus Bisie baut die Fabrik bald keine Ladekabel mehr.",
+  "quiz.kette.frage2": "Was kommt in der Lieferkette direkt nach der Rohstoffquelle?",
+  "quiz.kette.b1": "Die Raffinerie",
+  "quiz.kette.b2": "Die Fabrik",
+  "quiz.kette.b3": "Der Markt",
+  "quiz.kette.b4": "Das Verkaufsteam",
+  "quiz.kette.erklaerung2": "Die Reihenfolge ist Rohstoffquelle → Raffinerie → Fabrik → Markt. Rohstoffe werden zuerst gewonnen und danach verarbeitet.",
+  "quiz.geologie.erklaerung": "Grosse Kupferlager liegen nur an wenigen Orten, zum Beispiel in der DR Kongo. Rohstoffe sind ungleich verteilt.",
+  "quiz.geologie.frage2": "In welchen Ländern liegen im Spiel die Quellen für Lithium?",
+  "quiz.geologie.b1": "In der Schweiz und in Österreich",
+  "quiz.geologie.b2": "In Australien und Chile",
+  "quiz.geologie.b3": "In Deutschland und Finnland",
+  "quiz.geologie.b4": "Lithium gibt es überall gleich viel.",
+  "quiz.geologie.erklaerung2": "In der Tabelle «Woher die Rohstoffe kommen» steht bei Lithium: Australien und Chile.",
+  "quiz.leute.erklaerung": "Sicherheitsmassnahmen senken das Unfallrisiko. Ein hoher Lohn ersetzt keine Sicherheit.",
+  "quiz.leute.frage2": "Die Leute in einer Rohstoffquelle sind sehr unzufrieden. Was kann als Nächstes passieren?",
+  "quiz.leute.b1": "Ein Unfall",
+  "quiz.leute.b2": "Ein Streik",
+  "quiz.leute.b3": "Der Ruf steigt.",
+  "quiz.leute.b4": "Die Ausbeute steigt.",
+  "quiz.leute.erklaerung2": "Der Lohn wirkt auf die Zufriedenheit. Ist sie sehr tief, kann es einen Streik geben.",
+  "quiz.chemie.erklaerung": "Die Raffinerie trennt das Metall vom Gestein. Ohne Raffinerie bleibt Kupfererz einfach Erz.",
+  "quiz.chemie.frage2": "Aus 100 Einheiten Kupfererz werden im Spiel 35 Einheiten Kupfer. Wie heisst dieser Anteil?",
+  "quiz.chemie.b1": "Lohn",
+  "quiz.chemie.b2": "Nachfrage",
+  "quiz.chemie.b3": "Ausbeute",
+  "quiz.chemie.b4": "Abraum",
+  "quiz.chemie.erklaerung2": "Die Ausbeute sagt, wie viel Prozent des Rohstoffs am Ende Material sind. Bei Kupfer sind es 35 %. Der Rest ist Abraum.",
+  "quiz.fabrik.erklaerung": "Fehlt ein Material, stoppt die Produktion. Für Ladekabel braucht Dresden Kupfer, Aluminium und Zinn.",
+  "quiz.fabrik.frage2": "Welche Metalle braucht ein E-Bike-Akku?",
+  "quiz.fabrik.b1": "Nur Gold",
+  "quiz.fabrik.b2": "Silizium und Indium",
+  "quiz.fabrik.b3": "Nur Aluminium",
+  "quiz.fabrik.b4": "Lithium, Nickel und Kobalt",
+  "quiz.fabrik.erklaerung2": "Akkus brauchen mehrere Metalle, zum Beispiel Lithium, Nickel und Kobalt.",
+  "quiz.markt.erklaerung": "Wird mehr produziert als gekauft, füllt sich das Lager. Ein grosses Lager senkt den Preis.",
+  "quiz.markt.frage2": "Was begrenzt, wie viele Produkte du verkaufen kannst?",
+  "quiz.markt.b1": "Die Nachfrage",
+  "quiz.markt.b2": "Die Grösse der Raffinerie",
+  "quiz.markt.b3": "Die Zahl deiner Rohstoffquellen",
+  "quiz.markt.b4": "Der Lohn in der Fabrik",
+  "quiz.markt.erklaerung2": "Die Nachfrage begrenzt, wie viel verkauft wird. Sie ändert sich mit der Saison, mit Ereignissen und mit deinem Ruf.",
+  "quiz.ruf.erklaerung": "Nachweise zeigen, ob die Herkunft der Rohstoffe dokumentiert ist. Ein guter Ruf ersetzt keine Nachweise.",
+  "quiz.ruf.frage2": "Viele Leute mögen deine Marke. Was bewirkt ein guter Ruf im Spiel?",
+  "quiz.ruf.b1": "Einen Nachweis für die Herkunft",
+  "quiz.ruf.b2": "Weniger Unfälle",
+  "quiz.ruf.b3": "Mehr Nachfrage",
+  "quiz.ruf.b4": "Eine höhere Ausbeute",
+  "quiz.ruf.erklaerung2": "Ein guter Ruf bringt mehr Nachfrage. Für die Herkunft der Rohstoffe braucht es Nachweise.",
+  "quiz.modell.erklaerung": "Die Löhne im Spiel sind vereinfachte Spielwerte und keine Lohnstatistik.",
+  "quiz.modell.frage2": "Was bestimmt im Spiel, wie viele Produkte eine Fabrik herstellen kann?",
+  "quiz.modell.b1": "Das Material, von dem am meisten da ist",
+  "quiz.modell.b2": "Das knappste Material",
+  "quiz.modell.b3": "Die Zahl deiner Verkäuferinnen und Verkäufer",
+  "quiz.modell.b4": "Der Dollarkurs",
+  "quiz.modell.erklaerung2": "Das knappste Material bestimmt, wie viele Produkte entstehen. Fehlt eines ganz, stoppt die Fabrik.",
   /* ---------- Geschichte (geschichte.js) ---------- */
   "geschichte.titel": "Geschichte der Rohstoffe",
   "geschichte.unter": "Zwölf Kapitel, von Ötzi bis heute, eines nach dem anderen. Richtig beim ersten Versuch gibt {betrag} für deine Firma.",
@@ -19423,6 +19482,7 @@ function spielstandZustand(daten, alt = false){
     }, {ersterTag:n => spielstandTag(n) && n <= daten.tag}) && (e.status === "gesehen" || Object.hasOwn(e, "ersterTag"))),
     wissenGesehen:tab => spielstandTabelle(tab, wissenIds, spielstandBoolean),
     wissenQuiz:tab => spielstandTabelle(tab, wissenIds, n => spielstandGanzzahl(n, 0, 2)),
+    wissenQuizFrage:tab => spielstandTabelle(tab, wissenIds, n => spielstandGanzzahl(n, 1, 2)),
     geschichte:tab => spielstandTabelle(tab, ["oetzi", "bronze", "eisen", "gold", "goldkueste", "potosi", "kongo", "selten", "chile", "konflikt", "lithium", "schweiz"], n => spielstandGanzzahl(n, 0, 2)),
     geschichte2:tab => spielstandTabelle(tab, ["oetzi", "bronze", "eisen", "gold", "goldkueste", "potosi", "kongo", "selten", "chile", "konflikt", "lithium", "schweiz"], n => spielstandGanzzahl(n, 0, 2)),
     geschichteFrei:tab => spielstandTabelle(tab, ["bronze", "eisen", "gold", "goldkueste", "potosi", "kongo", "selten", "chile", "konflikt", "lithium", "schweiz"], v => v === true),
@@ -20864,21 +20924,31 @@ function alteSpielstaendeUebernehmen(){
    Antworten (eine richtig). Erst nach der richtigen Antwort lassen sich die
    Verbesserungen dieses Feldes finanzieren.
    - Richtig beim ersten Versuch: Rabatt auf alle Verbesserungen im Feld: Einfach 70 %, Mittel 50 %, Schwer 30 % (Matty, 6.12.2026; vorher 20 %).
-   - Falsch: alle vier Antworten wackeln rot, man kann es nochmals versuchen,
-     der Rabatt ist dann aber weg.
+   - Falsch: alle vier Antworten wackeln rot, der Rabatt ist weg. Danach kommt eine kurze
+     Erklärung zur verpassten Frage und eine ANDERE Frage zum gleichen Feld (Matty, 7.12.2026:
+     vorher durfte man weitertippen, bis es stimmte). Die Fragen wechseln sich ab.
    Stand in S.wissenQuiz[feld]: 0 = falsch versucht, 1 = sofort richtig,
    2 = richtig nach Fehlversuch (wird mit dem Spielstand gespeichert).
-   Fragen und Antworten: texte.de.js (quiz.<feld>.frage, .a1 … .a4);
-   die Antworten stehen im Theorie-Teil desselben Feldes.
+   Welche Frage gerade gilt: S.wissenQuizFrage[feld] = 2 (sonst Frage 1).
+   Fragen und Antworten: texte.de.js (quiz.<feld>.frage, .a1 … .a4, .erklaerung;
+   zweite Frage .frage2, .b1 … .b4, .erklaerung2); die Antworten stehen im Theorie-Teil desselben Feldes.
    ============================================================ */
 (function(){
   const VERSION = 1;
   const RABATT = () => ({einfach:0.7, schwer:0.3})[S.schwierigkeit] ?? 0.5;   // Mittel 50 %
   const prozent = () => Math.round(RABATT() * 100);
   const RICHTIG = {kette:2, geologie:3, leute:1, chemie:4, fabrik:2, markt:3, ruf:1, modell:4};
+  const RICHTIG2 = {kette:1, geologie:2, leute:2, chemie:3, fabrik:4, markt:1, ruf:3, modell:2};
   const t = (k, w) => textVon("quiz." + k, w);
   const stand = segId => (S.wissenQuiz || {})[segId];
   const setzen = (segId, wert) => { (S.wissenQuiz ||= {})[segId] = wert; };
+  const frageNr = segId => (S.wissenQuizFrage || {})[segId] === 2 ? 2 : 1;
+  const richtigJetzt = segId => (frageNr(segId) === 2 ? RICHTIG2 : RICHTIG)[segId];
+  // Texte der gerade gültigen Frage: Frage 1 «frage/a1…a4/erklaerung», Frage 2 «frage2/b1…b4/erklaerung2»
+  const fx = (segId, teil) => frageNr(segId) === 2
+    ? segId + "." + ({frage:"frage2", erklaerung:"erklaerung2"}[teil] || teil.replace("a", "b"))
+    : segId + "." + teil;
+  const erklaert = {};   // Feld → Erklärung der zuletzt falsch beantworteten Frage (nur bis zum Neuladen)
 
   perkFrei = segId => !RICHTIG[segId] || stand(segId) >= 1;
   perkKosten = perk => {
@@ -20898,16 +20968,20 @@ function alteSpielstaendeUebernehmen(){
   function karte(segId){
     const s = stand(segId), geloest = s >= 1;
     const antworten = [1, 2, 3, 4].map(nr => {
-      const richtig = geloest && nr === RICHTIG[segId];
-      return `<button type="button" class="quiz-antwort${richtig ? " richtig" : ""}" data-quiz="${segId}" data-nr="${nr}"
-        ${geloest ? "disabled" : ""} aria-pressed="${richtig}">${t(segId + ".a" + nr)}</button>`;
+      const richtig = geloest && nr === richtigJetzt(segId);
+      return `<button type="button" class="quiz-antwort${richtig ? " richtig" : ""}" data-quiz="${segId}" data-frage="${frageNr(segId)}" data-nr="${nr}"
+        ${geloest ? "disabled" : ""} aria-pressed="${richtig}">${t(fx(segId, "a" + nr))}</button>`;
     }).join("");
-    const rueckmeldung = s === 1 ? t("sofort", {p:prozent()}) : s === 2 ? t("spaeter") : s === 0 ? t("falsch") : t("einleitung", {p:prozent()});
+    const rueckmeldung = s === 1 ? t("sofort", {p:prozent()}) : s === 2 ? t("spaeter") : s === 0 ? t(erklaert[segId] ? "andere-frage" : "nochmals") : t("einleitung", {p:prozent()});
+    // Nach einer falschen Antwort: was richtig gewesen wäre, dann die andere Frage
+    const erklaerung = !geloest && erklaert[segId]
+      ? `<div class="quiz-erklaerung" role="status"><b>${t("falsch")}</b> ${t("so-ist-es")} ${erklaert[segId]}</div>` : "";
     return `<section class="karte quiz-karte${geloest ? " geloest" : ""}" aria-labelledby="quiz-frage-${segId}">
       <h3>${t("titel")}</h3>
-      <p class="quiz-frage" id="quiz-frage-${segId}">${t(segId + ".frage")}</p>
+      ${erklaerung}
+      <p class="quiz-frage" id="quiz-frage-${segId}">${t(fx(segId, "frage"))}</p>
       <div class="quiz-antworten">${antworten}</div>
-      <p class="quiz-rueckmeldung ${s === 0 ? "falsch" : geloest ? "gut" : ""}" role="status">${rueckmeldung}</p>
+      <p class="quiz-rueckmeldung ${geloest ? "gut" : ""}" role="status">${rueckmeldung}</p>
     </section>`;
   }
 
@@ -20954,8 +21028,9 @@ function alteSpielstaendeUebernehmen(){
     const b = e.target.closest && e.target.closest("[data-quiz]");
     if (!b || b.disabled) return;
     const segId = b.dataset.quiz, nr = +b.dataset.nr;
-    if (stand(segId) >= 1) return;
-    if (nr === RICHTIG[segId]){
+    if (stand(segId) >= 1 || +b.dataset.frage !== frageNr(segId)) return;
+    if (nr === richtigJetzt(segId)){
+      delete erklaert[segId];
       setzen(segId, stand(segId) === 0 ? 2 : 1);
       speichern();
       lupeFuellen(segId);
@@ -20964,14 +21039,22 @@ function alteSpielstaendeUebernehmen(){
       window.__erzweltErfolgFeier?.kaufTon?.();
       return;
     }
-    if (stand(segId) === undefined){ setzen(segId, 0); speichern(); }
+    if (stand(segId) === undefined) setzen(segId, 0);
+    // Erklärung zur verpassten Frage merken, dann zur anderen Frage wechseln
+    erklaert[segId] = t(fx(segId, "erklaerung"));
+    (S.wissenQuizFrage ||= {})[segId] = frageNr(segId) === 2 ? 1 : 2;
+    speichern();
     const karteEl = b.closest(".quiz-karte");
     const alle = karteEl.querySelectorAll(".quiz-antwort");
-    alle.forEach(x => { x.classList.remove("wackeln"); void x.offsetWidth; x.classList.add("wackeln"); });
-    const rm = karteEl.querySelector(".quiz-rueckmeldung");
-    rm.textContent = t("falsch"); rm.className = "quiz-rueckmeldung falsch";
+    alle.forEach(x => { x.disabled = true; x.classList.remove("wackeln"); void x.offsetWidth; x.classList.add("wackeln"); });
     if (navigator.vibrate && OPT.vib !== 0) try { navigator.vibrate([40, 40, 40]); } catch (err) {}
-    setTimeout(() => alle.forEach(x => x.classList.remove("wackeln")), 650);
+    // Nach dem Wackeln die neue Karte zeigen (Erklärung + andere Frage); ohne Animation sofort
+    setTimeout(() => {
+      const offen = document.querySelector(`.quiz-karte .quiz-antwort[data-quiz="${segId}"]`);
+      if (!offen) return;
+      lupeFuellen(segId);
+      document.querySelector(".quiz-karte .quiz-erklaerung")?.scrollIntoView?.({block:"nearest"});
+    }, document.body.dataset.anim === "0" ? 0 : 650);
   });
 
   const stil = document.createElement("style");
@@ -20992,6 +21075,9 @@ function alteSpielstaendeUebernehmen(){
     .ueberlage p.quiz-rueckmeldung{font-size:var(--f0);margin:10px 0 0;color:var(--grau)}
     .ueberlage p.quiz-rueckmeldung.falsch{color:#b23a2f;font-weight:800}
     .ueberlage p.quiz-rueckmeldung.gut{color:#1f7a4a;font-weight:800}
+    .quiz-erklaerung{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#fdf0ee;border:2px solid #f0c4be;
+      color:#5a1f19;font-size:var(--f1);line-height:1.35}
+    .quiz-erklaerung b{color:#b23a2f}
     .klapp-karte > summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
     .klapp-karte > summary::-webkit-details-marker{display:none}
     .klapp-karte > summary h3{margin:0}
@@ -21005,7 +21091,7 @@ function alteSpielstaendeUebernehmen(){
   `;
   document.head.append(stil);
 
-  window.__erzweltWissenQuiz = {version:VERSION, richtig:RICHTIG, stand};
+  window.__erzweltWissenQuiz = {version:VERSION, richtig:RICHTIG, richtig2:RICHTIG2, richtigJetzt, frageNr, stand};
 })();
 
 </script>
