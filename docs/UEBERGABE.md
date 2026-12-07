@@ -1,0 +1,86 @@
+# Übergabe an den nächsten Agenten (Stand 7.12.2026, 15 Uhr)
+
+Erzwelt ist ein Lernspiel für Sek-B-Klassen (8.–9. Klasse, LP21, Kanton Solothurn) von Matty (Informatiklehrer).
+Live: erzwelt.vercel.app · Repo: modebrecht/erzwelt · Arbeit direkt auf `main`.
+
+## So arbeitet Matty
+
+- Schreibt kurz vom Handy, will **kurze deutsche Antworten**: was geändert, was offen, wo weiter.
+- **Direkt auf main pushen:** `git -c push.negotiate=true push -q origin HEAD:main`. Kurze deutsche Commit-Nachricht.
+- **Spielregeln/Balance nie selbst entscheiden:** Daten zeigen, Empfehlung geben, dann fragen. Kleine Fehler direkt beheben.
+- **UI-Änderungen:** Vorher-Nachher-Bild (Playwright) schicken. Schul-PCs haben 720p; Handy 360/412 px hochkant.
+- **Texte:** nur in `texte.de.js`, nur Sätze. Sek-B-Sprache, keine KI-Floskeln, keine Gedankenstrich-Anhängsel.
+- **Log:** Didaktik/Balance-Erkenntnisse in `docs/DIDAKTIK.md` bzw. `docs/TESTLAUF-2026-12-06-MITTEL.md`, Code-Umbau in `docs/CODE-ANALYSE.md`.
+- Skills: «continue didactic» (Ablauf in `docs/DIDAKTIK.md`), «continue premium» (`docs/PREMIUM.md`).
+
+## Bauen und prüfen
+
+```bash
+node scripts/build-standalone.mjs          # Kern + Patches (patches.json) → index.html; bricht ab bei Fehlern
+python3 -m http.server 4173 --bind 127.0.0.1 &
+NODE_PATH=$(npm root -g) node tests/e2e/<name>.mjs
+```
+Der Build prüft: deutsche Texte im Code, doppelte Textschlüssel, HTML-Bauteile in `texte.de.js`,
+`@media (prefers-reduced-motion)` (wirkt nie, `bewegung-immer.js` löscht es), Anzahl `!important` (Grenze in
+`scripts/css-grenze.json`, sinkt automatisch – bei Proben zurücksetzen).
+
+- **Unsichtbare Umbauten:** `tools/pruefen/vergleich.sh basis` vor der Änderung, danach `tools/pruefen/vergleich.sh`
+  → 114 Bilder + Stilwerte aller Orte (inkl. Animationen) müssen «gleich» sein.
+  HTML-Vergleich aller Seiten: `tests/html-vergleich.mjs` (vorher/nachher in Dateien, dann diff).
+- **CI** (`.github/workflows/dev-e2e-audit.yml`): rechnung, meldungen, animationen-aus, quiz, hinweis-kanal,
+  einfuehrung-asien, dorf-schwer.
+- Weitere wichtige Tests: gameplay, pins-tippbar, karten-gebaeude, siedlung, siedlung-modi, haendler, dorf-3d,
+  spielstaende, firma-hinweis, lernfeedback, intro-entdeckungen, transport-spieltempo, wissen-team.
+- **Autopilot (Balance):** `node tools/autopilot/lauf.mjs --teil firma --stufe mittel --wissen ignore|voll|max --minuten 27 --aus x.json`
+  Optionen: `--startgeld`, `--offen asien`, `--hinweise datei.json`, `ROH=1` (jede Rückgabe), `--teil dorf`.
+  Ein Lauf = 720 Spieltage ≈ 15–25 Min. Zwei parallel gehen. Am Ende: Etappenergebnis + Geld-Bilanz (`geld`).
+
+## Was heute (6./7.12.) passiert ist – Kurzfassung
+
+- Code-Analyse (6/10) umgesetzt: `!important` 222 → 20, HTML aus Texten raus (0), `siedlung.js` geteilt
+  (Werte in `siedlung-werte.js`), Prüfwerkzeuge, Tests stabil. Details `docs/CODE-ANALYSE.md`.
+- **Quiz:** falsche Antwort → Erklärung + andere Frage (2 Fragen pro Feld), kein freies Raten.
+- **Hinweis-Kanal:** Meldungen kommen schon einzeln; ruhige Monatsabschlüsse sind jetzt «leise» (nur Verlauf).
+- **Balance-Fehler gefunden und behoben:** Mit Nebel schickte die Einführung zur teuren Raffinerie Pori.
+  Neu: Schritt «Raffinerie in Asien suchen» (Einführung Version 5) → Raffinerie und Kabelfabrik in China.
+- **Stufen neu:** Einfach Ziel 3 Mio (Verkauf +20 %). Mittel Ziel 3 Mio. Schwer = Mittel mit Verkauf 90 %.
+  Code-Start (GW4XR) Mittel/Schwer +CHF 300'000. Dorf Schwer = Mittel, nur Bauwerke +10 % Holz.
+- Autopilot Firma (nur Code-Start gemessen): Einfach 6.0 Mio · Mittel 2.1 / **4.4** Mio · Schwer 1.9 / 2.8 Mio
+  (ohne Wissen / volles Wissen).
+
+## Offen – in dieser Reihenfolge
+
+1. **Dorf → Firma auf Mittel messen (wichtigster blinder Fleck).** Wer übers Dorf kommt, bekommt keinen
+   Code-Zuschlag (+300'000), nur den Bronze-Hort (max. 100'000). Ob Mittel so erreichbar ist, ist ungemessen.
+   Schnelle Probe: `--teil firma --stufe mittel --wissen voll --startgeld -250000`. Liegt es klar unter 3 Mio:
+   Daten + Empfehlung an Matty (z. B. Zuschlag auch nach dem Dorf).
+2. **Asien-Schritt nach dem Dorf prüfen.** Nach dem Dorf gibt es ebenfalls Nebel (`siedlung.js` → `beenden()`).
+   Getestet ist nur der Code-Start (`tests/e2e/einfuehrung-asien.mjs`). Einmal den Übergang Dorf → Firma
+   durchspielen oder per Zustand nachstellen und prüfen, dass «Raffinerie in Asien suchen» kommt.
+3. **Dorf-Balance nach «Schwer = Mittel + 10 % Holz»** mit `--teil dorf` auf allen Stufen messen (noch nie gemacht).
+4. **Autopilot klüger machen:** kauft Verbesserungen auch bei Verlust (Schwer ging so einmal pleite), nutzt
+   Produktentwicklung nur mit `--wissen max`. Für Balance-Aussagen sollte «voll» wie ein guter Spieler spielen.
+5. **Verbesserungen bringen wenig** («Bringt dir jetzt kaum etwas» bei etwa der Hälfte). Mit Daten aus dem
+   Autopiloten zeigen, welche sich in einer Etappe nicht lohnen → Vorschlag an Matty.
+6. **Wiederholte Ereignisse** (Containerstau, Regenzeit je 3–4× pro Etappe): beim zweiten Mal kürzer oder «leise».
+7. **Übersicht für Lehrpersonen** (wer wie weit, welche Quizfragen falsch) – fehlt ganz. Erst Matty fragen,
+   was er im Unterricht braucht.
+8. **Offene Matty-Entscheide** aus `docs/DIDAKTIK.md`: Baumwoll-Sackgasse in der Industriezeit (Dorf),
+   Bronze-Brücken verschwinden beim Zeitsprung.
+9. **Code:** 82 Zusatzdateien hängen noch nacheinander am Kern (`patches.json`). Nur schrittweise in die
+   8 Module überführen, jeweils mit `tools/pruefen/vergleich.sh`.
+10. Nur mit Matty möglich: Test auf echtem Schul-PC/altem Handy, Testlektion mit einer Klasse.
+
+## Was Kopfschmerzen macht
+
+- **Balance hängt am Nebel.** Kleine Änderungen an Nebel, Einführung oder Startgeld kippen Mittel um Millionen
+  (heute −1.4 → +4.4 Mio). Nach jeder solchen Änderung alle Stufen mit dem Autopiloten messen.
+- **Einführung ist ein Index** (`S.tutorial`) mit Versionsnummer (`einfuehrung.js`, `VERSION`, `LAENGE_FRUEHER`).
+  Neuer Schritt = Version hochzählen und alte Länge eintragen, sonst springen laufende Spielstände falsch.
+- **Spielstand-Import verwirft unbekannte Felder** (`spielstaende-daten.js`). Jedes neue Feld in `S` dort
+  eintragen, sonst ist es nach dem Laden weg (heute: `wissenQuizFrage`, `startkapital`, Art «gut leise»).
+- **`WERTE.kosten` im Dorf ist ein Proxy** (liefert den Preis der Stufe). Rohwerte stehen in `WERTE.kostenBasis`.
+- **`siedlung-modi.mjs`** schlug selten bei «Eisen entsteht» fehl (Rennofen nicht gebaut). Heute 3/3 grün nach
+  einer Korrektur am Garn-Teil, aber nicht sicher behoben.
+- **Autopilot-Läufe sind zufällig** (Ereignisse, Unfälle): ±0.5 Mio zwischen zwei Läufen sind normal.
+  Vor einer Balance-Empfehlung mindestens zwei Läufe.
