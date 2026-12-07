@@ -334,3 +334,9 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 ### 2026-12-06 – Code: Vorrang-Markierungen, toter Code
 - Streik/Unfall-Markierung, Feinschliff, Leistung, Bau-Ring: !important 148 → 92. Tote Transport-Legende gelöscht. Aussehen unverändert (114 Vergleichsbilder, Lage-Prüfung der Erledigt-Zeile).
 - 6.12.2026 (D/C, Dorf): Zwei Dorf-Animationen liefen nie: das hackende Beil beim Holzfällen und das Pulsieren der vollen Reuse. Ihre Regeln standen in `@media (prefers-reduced-motion:no-preference)`, und `bewegung-immer.js` löscht solche Regeln. Jetzt ohne Bedingung; «Animationen: aus» stoppt sie weiterhin. Zur Laufzeit geprüft: Regeln vorher fehlend, jetzt aktiv.
+
+### 2026-12-07 – C: Orte auf der Karte tippbar
+- Gemessen, wie viel Fläche jedes Orts antippbar ist (Aufgabe 9, ohne Nebel). Auf dem PC waren Fresnillo, Jiangxi und die Raffinerie USA zu 0 % tippbar, Potosí zu 20 %. Grund: Ein Ort ist ein Knopf so breit wie sein Name; die leere Fläche daneben und Namen über fremden Orten fingen den Tipp ab (z. B. «Corpus Christi» über Fresnillo).
+- Jetzt tippbar: nur der runde Knopf und der Name. Ein Name über einem fremden Knopf bleibt sichtbar, nimmt aber keinen Tipp an. Raffinerie USA 0 → 51 %, Potosí 20 → 78 %, Distomo 51 → 100 %. Bild unverändert (114 Vergleichsbilder gleich).
+- Test `pins-tippbar.mjs` prüft das jetzt auch auf dem PC (Gegenprobe ohne Fix: rot).
+- Offen: Wo Orte selbst übereinander liegen (Fresnillo unter Fabrik Mexiko, Jiangxi unter Raffinerie/Fabrik China, Gatumba unter Bisie: 7–44 % frei), hilft nur mehr Abstand in `pins-im-land.js` (Regel 34 Kartenpixel, Orte sind aber 45 px gross). Ändert die Lage vieler Orte – siehe nächster Eintrag.

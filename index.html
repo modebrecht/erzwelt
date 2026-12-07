@@ -17645,7 +17645,12 @@ window.ERZWELT_PINS = {
     "#welt .pin.hinweis-hoch .pin-status-hint{top:calc(100% + 31px - var(--hoch, 0px))}" +
     /* Ausgeblendeter Name: Sein Platz gehört weiter zum Knopf und lag über dem Nachbar-Pin (Rubaya über Katanga).
        Dann ist nur der runde Knopf tippbar; der Klick steigt zum Pin auf (closest(".pin")). */
-    "#welt .pin.bez-weg{pointer-events:none}#welt .pin.bez-weg .knopf{pointer-events:auto}";
+    "#welt .pin.bez-weg{pointer-events:none}#welt .pin.bez-weg .knopf{pointer-events:auto}" +
+    /* Tippbar sind nur Knopf und Namensschild – nicht die leere Fläche daneben (der Knopf ist so breit wie sein Name,
+       7.12.2026: das Feld von «Corpus Christi» lag ganz über der Mine Fresnillo). Ein Name über einem fremden Knopf
+       bleibt sichtbar, nimmt aber keinen Tipp an («bez-durch»). */
+    "#welt .pin{pointer-events:none}#welt .pin .knopf,#welt .pin .bez{pointer-events:auto}" +
+    "#welt .pin.bez-weg .bez,#welt .pin.bez-durch .bez{pointer-events:none}";
   document.head.append(stil);
   /* Rang: Aufgabenziel 0, eigene Standorte 1, fremde 2. Statushinweise («Material fehlt»)
      zählen etwas mehr als der Name desselben Rangs; das Abzeichen am Pin bleibt immer sichtbar. */
@@ -17679,6 +17684,7 @@ window.ERZWELT_PINS = {
       const stoesst = frei.some(b => kreuzt(x.b, b)) || knoepfe.some(({p, k}) => p !== x.p && kreuzt(x.b, k));
       if (stoesst && x.r > 0) wunsch.get(x.p).add(x.weg);
       else frei.push(x.b);
+      if (x.weg === "bez-weg" && knoepfe.some(({p, k}) => p !== x.p && kreuzt(x.b, k))) wunsch.get(x.p).add("bez-durch");
     }
     /* Ist der Name weg, rückt der Hinweis an seinen Platz direkt unter den Pin – sonst schwebt er
        weit unten und wirkt wie der Hinweis eines anderen Pins. Passt er dort nicht, wird er ausgeblendet. */
@@ -17696,7 +17702,7 @@ window.ERZWELT_PINS = {
       } else x.b = neu;
     }
     // Nur geänderte Klassen umschalten
-    for (const [p, w] of wunsch) for (const k of ["bez-weg", "hinweis-weg"]) if (p.classList.contains(k) !== w.has(k)) p.classList.toggle(k, w.has(k));
+    for (const [p, w] of wunsch) for (const k of ["bez-weg", "hinweis-weg", "bez-durch"]) if (p.classList.contains(k) !== w.has(k)) p.classList.toggle(k, w.has(k));
   }
   let geplant = 0;
   const spaeter = () => { if (!geplant) geplant = requestAnimationFrame(() => { geplant = 0; namenEntwirren(); }); };
