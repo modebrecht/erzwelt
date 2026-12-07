@@ -47,6 +47,8 @@ if (zustand){
   await page.reload();
   await page.locator('#spielmenue-weiter').click();
 } else {
+  // Schwer ist erst nach geschafftem Mittel frei (schwierigkeit.js) – für den Autopiloten vorher freischalten
+  if (stufe === 'schwer') await page.evaluate(() => { META.mittelGeschafft = true; metaSpeichern(); });
   await page.reload();
   await page.locator('#spielmenue-neu').click();
   if (await page.locator('#bilder-intro').isVisible()) await page.locator('#bilder-intro .intro-sprung').evaluate(b => b.click());

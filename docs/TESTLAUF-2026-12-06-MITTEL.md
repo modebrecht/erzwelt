@@ -65,3 +65,12 @@ A CHF 776'954, B CHF 1'719'973 – beide weit unter dem Ziel.
   | Einfach ohne Wissen | 6.03 Mio (laufendes Geschäft) | 1.5 Mio |
 - Mittel passt wieder (ohne Wissen knapp verfehlt, mit Wissen erreicht – wie vor dem Nebel: 2.87 / 4.58 Mio).
 - **Einfach ist mit der Raffinerie in China viel zu leicht** (6 Mio bei Ziel 1.5 Mio, vorher mit Pori 2.0 Mio). Entscheid offen: Ziel Einfach anheben. Schwer noch nicht gemessen.
+
+### Einfach-Ziel und Schwer (7.12.2026)
+- Etappenziel Einfach jetzt **CHF 3 Mio** (vorher 1.5 Mio; Autopilot ohne Wissen 6.03 Mio).
+- Schwer (Verkauf 70 %, Ziel 2 Mio, +300'000 beim Code-Start), Autopilot mit Raffinerie in China:
+  | Lauf | Ergebnis |
+  |---|---|
+  | ohne Wissen | −0.51 Mio (Einnahmen 6.88 Mio, Löhne + Betrieb 4.96 Mio, Investitionen 2.43 Mio) |
+  | volles Wissen | Kasse −0.9 Mio an Tag 271 – pleite (Verbesserungen gekauft, obwohl die Firma Verlust machte) |
+- Schwer ist erst nach geschafftem Mittel frei. Der Autopilot spielt nicht optimal (kauft Wissen trotz Verlust, besetzt Quellen voll). Entscheid offen.
