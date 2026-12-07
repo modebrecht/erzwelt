@@ -83,6 +83,7 @@ const ablauf = [];
 while (Date.now() - start < minuten * 60000){
   const r = await page.evaluate(t => { try { return String((t === 'firma' ? __fa : __auto).schritt() ?? ''); } catch (e) { return 'FEHLER ' + e.message; } }, teil);
   schritte++;
+  if (process.env.ROH) console.log(await page.evaluate(() => S.tag), r);
   if (r && !/^(warten|zu|wissen zu|pe reiter)$/.test(r) && r !== letzte){ ablauf.push(r); letzte = r; if (process.env.LAUT) console.log(r); }
   if (r.startsWith('ENDE')) break;
   if (await page.evaluate(b => { try { return !!eval(b); } catch { return false; } }, bis)) break;
@@ -94,6 +95,8 @@ const ergebnis = await page.evaluate(teil => {
   if (teil === 'dorf'){ const z = S.siedlung || {}; return { epoche:z.epoche, fertig:!!z.fertig, leute:z.leute, jahr:Math.round(z.jahr || 0), status:__sp.status(), log:__auto.log }; }
   return { tag:S.tag, kasse:Math.round(S.kasse), ruf:Math.round(S.ruf), ende:!!S.ende, dialog,
     verbesserungen:Object.keys(S.perks).filter(k => S.perks[k]), fabriken:S.fabriken.map(f => `${f.produkt}@${f.land}:${f.arbeiter}`),
+    geld:(() => { const b = S.monatsBuch || []; const sum = k => Math.round(b.reduce((s, z) => s + (z[k] || 0), 0));
+      return { einnahmen:sum('ein'), loehneBetrieb:sum('betrieb'), ausgabenGesamt:sum('aus'), investiert:sum('aus') - sum('betrieb'), monate:b.length }; })(),
     minen:Object.keys(S.minen), raffinerien:Object.keys(S.raff), forschung:S.produktForschung || null, quiz:S.wissenQuiz || null,
     log:__fa.log, wissenLog:window.__faW?.log || [] };
 }, teil);

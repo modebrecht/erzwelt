@@ -87,7 +87,7 @@ window.__fa = {
       this.zweit = true;
       const offen = S.nebel ? (S.nebel.offen || []) : ["nordamerika"];   // Start per Code: kein Nebel
       if (!offen.includes("nordamerika")){
-        if (!S.nebel?.unterwegs && S.kasse > 700000 && (!this.exZeit || performance.now() - this.exZeit > 10000)){ this.exZeit = performance.now(); if (aktiveSeite !== "karte") seiteWechseln("karte");
+        if (!S.nebel?.unterwegs && S.kasse > (window.__erzweltNebel?.regionen?.nordamerika?.kosten ?? 35000) + 60000 && (!this.exZeit || performance.now() - this.exZeit > 10000)){ this.exZeit = performance.now(); if (aktiveSeite !== "karte") seiteWechseln("karte");
           const b = [...document.querySelectorAll("button")].find(b => b.offsetParent && /Nordamerika/.test(b.textContent) && /erkunden/i.test(b.textContent));
           if (b){ b.click(); return this.notiz("2. Produkt: Nordamerika erkunden"); } } }
       else if (!S.minen.mountainpass){ if (S.kasse > 380000 + 90000 + 60000){ this.pin("mine", "mountainpass"); const b = [...document.querySelectorAll("#blatt button")].find(b => b.offsetParent && !b.disabled && /eröffnen/i.test(b.textContent)); b?.click(); this.regler(15); this.zu(); return this.notiz("2. Produkt: Mountain Pass eröffnet"); } }
