@@ -10,6 +10,7 @@
 
      ohneEmoji             stil.js
      monatsBilanz          premium-spielgefuehl.js  Monatsabschluss als kleine Bilanz
+     monatsLeise           premium-spielgefuehl.js  Monat ohne Neuigkeit: nur Verlauf («leise»)
      tutorialText          tutorial-enhance.js
      verlaufBereit, verlaufNeu, verlaufZu   notification-history.js
      dialogZertifikat      abschluss-zertifikat.js
@@ -32,6 +33,8 @@
   notiz = function(text, art){
     text = T.ohneEmoji(text);
     text = T.monatsBilanz(text);
+    // «leise»: nur in den Verlauf, kein Toast (Hinweis-Kanal: Menge der Meldungen begrenzen)
+    if (T.monatsLeise?.()) art = art ? art + " leise" : "leise";
     text = T.tutorialText(text);
     if (text == null) return;   // steht schon in der Aufgabenkarte
     return kern.notiz.call(this, text, art);

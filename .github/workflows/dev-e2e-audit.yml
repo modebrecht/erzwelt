@@ -50,7 +50,7 @@ jobs:
         run: node tests/e2e/probe.mjs
 
       - name: Run calculation check (fast)
-        run: node tests/e2e/rechnung.mjs && node tests/e2e/meldungen.mjs && node tests/e2e/animationen-aus.mjs && node tests/e2e/quiz.mjs
+        run: node tests/e2e/rechnung.mjs && node tests/e2e/meldungen.mjs && node tests/e2e/animationen-aus.mjs && node tests/e2e/quiz.mjs && node tests/e2e/hinweis-kanal.mjs
 
       - name: Run full gameplay E2E
         run: node tests/e2e/gameplay.mjs

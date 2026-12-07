@@ -3945,7 +3945,8 @@ function toastsErneuern(){
   /* Stau abbauen: Bei 4× kommen mehr Meldungen, als man lesen kann (Durchspielen 4.12.2026: «Kabelfabrik gebaut» erschien
      200 Tage zu spät). Gezeigt werden nur die zwei neuesten, und nur, wenn sie höchstens 10 Spieltage alt sind;
      der Rest steht im Verlauf. Ein Alarm geht vor. */
-  const offen = S.log.filter(e => !gezeigt.has(meldungsschluessel(e)));   // neueste zuerst
+  // «leise» Einträge stehen nur im Verlauf (Hinweis-Kanal, 7.12.2026)
+  const offen = S.log.filter(e => !gezeigt.has(meldungsschluessel(e)) && !/\bleise\b/.test(e.art || ""));   // neueste zuerst
   offen.forEach((e, i) => { if (i >= MELDUNG_STAU || S.tag - e.tag > MELDUNG_MAX_ALTER) gezeigt.add(meldungsschluessel(e)); });
   const frisch = offen.slice(0, MELDUNG_STAU).filter(e => S.tag - e.tag <= MELDUNG_MAX_ALTER);
   const e = frisch.find(e => e.art === "alarm") || frisch.at(-1);

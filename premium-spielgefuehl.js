@@ -160,6 +160,7 @@
 
   /* ---------- 4. Monatsabschluss als kleine Bilanz ---------- */
   const zahlAus = t => +String(t || "0").replace(/[^\d]/g, "") || 0;
+  let monatLeise = false;
   function monatsBilanz(text){
     const roh = text.match(textMuster("didacticshould.monatsabschluss-loehne-betrieb"));
     const lohn = zahlAus(roh?.[1]), betrieb = zahlAus(roh?.[2]);
@@ -170,6 +171,10 @@
     const trend = mb.letzt === null ? "" : laufend > mb.letzt ? "▲" : laufend < mb.letzt ? "▼" : "►";
     const trendTitel = trend === "▲" ? textVon("premiumspielge.besser-als-im-vormonat") : trend === "▼" ? textVon("premiumspielge.schlechter-als-im-vormonat") : textVon("premiumspielge.gleich-wie-im-vormonat");
     const besser = mb.letzt === null || laufend >= mb.letzt;
+    // Hinweis-Kanal (7.12.2026): Ab Tag 100 meldet sich der Monat nur noch, wenn er etwas Neues sagt –
+    // Verlust, oder das Ergebnis kippt von minus zu plus. Sonst nur im Verlauf und in der Monatsübersicht.
+    // (Messung: 18 von 50 Meldungen in 10 Minuten waren Monatsabschlüsse.)
+    monatLeise = S.tag > 100 && laufend >= 0 && mb.letzt !== null && mb.letzt >= 0;
     S.monatsBilanz = {ein:S.eingenommen, aus:S.ausgegeben, letzt:laufend};
     const verlauf = Array.isArray(S.monatsVerlauf) ? S.monatsVerlauf : (S.monatsVerlauf = []);
     const eintrag = {tag:S.tag, wert:Math.round(laufend)};
@@ -202,11 +207,14 @@
   /* Meldungstext vor dem Anzeigen (Reihenfolge: module/meldungen.js) */
   const meldungenTeile = (window.__erzweltMeldungenTeile ||= {});
   meldungenTeile.monatsBilanz = function(text){
+    monatLeise = false;
     if (typeof text === "string" && new RegExp("^" + textMuster("didacticshould.monatsabschluss-loehne-betrieb").source).test(text)){   // erkennt die Meldung am Satz in texte.de.js
       try { text = monatsBilanz(text); } catch (e){ /* Originaltext behalten */ }
     }
     return text;
   };
+  /* Nach monatsBilanz: soll dieser Monatsabschluss nur in den Verlauf? (module/meldungen.js) */
+  meldungenTeile.monatsLeise = () => monatLeise;
 
   /* ---------- 5. Verkaufsbetrag im Kassen-Feld ---------- */
   const kassenBox = document.querySelector(".pille.kasse > div");

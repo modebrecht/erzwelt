@@ -358,3 +358,11 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - 8 neue Fragen mit je einer Erklärung, Antworten stehen im Theorie-Teil des Felds. Geprüft, dass die Erklärung zur ersten Frage die zweite nicht verrät (Geologie, Markt, Modell angepasst).
 - Gewählte Frage wird mit dem Spielstand gespeichert (`wissenQuizFrage`, Import-Prüfung 1–2). Autopilot beantwortet die jeweils gültige Frage.
 - Test `tests/e2e/quiz.mjs` (CI): falsch → Erklärung + Frage 2 → falsch → Frage 1 → richtig → frei ohne Rabatt; sofort richtig → Rabatt; Spielstand.
+
+### 2026-12-07 – C/F: Hinweis-Kanal (Matty: «Fix 2»)
+- **Gemessen** (Autopilot, Neustart Mittel, Handy, 10 Min., neue Option `--hinweise`): Toasts kommen schon einzeln und nie über einem Dialog (Warteschlange im Kern: Alarm zuerst, höchstens 2 neueste, max. 10 Tage alt). Der Tipp steht in der Aufgabenkarte, keine eigene Einblendung. Überlappung verschiedener Hinweis-Arten: keine. Das Problem war die **Menge**: 50 Toasts in 10 Min., 19 davon Monatsabschlüsse.
+- **Regel neu: «leise»** – ein Eintrag mit dieser Art steht nur im Verlauf, ohne Toast. Monatsabschluss ist ab Tag 100 leise, wenn er nichts Neues sagt (Gewinn wie im Vormonat). Verlust, Kippen von minus zu plus und der erste Monat einer Etappe melden sich weiter. Die Monatsübersicht (Tippen auf «Tag») zeigt alles.
+- Nachher gemessen: Monats-Toasts 19 → 10 (der Rest sind Verlustmonate), Toast sichtbar 72 % → 61 % der Zeit.
+- Spielstand-Prüfung erlaubt jetzt mehrere Arten («gut leise»). Test `tests/e2e/hinweis-kanal.mjs` (CI).
+- Beobachtet: Der Autopilot spielt auf Handygrösse viel schlechter (−1.4 Mio statt +4.6 Mio auf 1280). Vermutlich findet er Knöpfe nicht – prüfen, bevor Handy-Läufe für die Balance zählen.
+- Offen, für später: wiederholte Ereignisse (Containerstau, Regenzeit je 3–4×) beim zweiten Mal kürzer.

@@ -163,7 +163,8 @@
       const meta=document.createElement("div");meta.className="toast-history-meta";
       const tag=document.createElement("span");tag.textContent=textVon("notificationhi.tag", {p1:(entry.tag??"–")});
       const type=document.createElement("span");
-      type.textContent=entry.art==="alarm"?textVon("notificationhi.warnung"):entry.art==="warn"?textVon("notificationhi.hinweis"):entry.art==="gut"?textVon("notificationhi.erfolg"):textVon("notificationhi.meldung");
+      const art=(entry.art||"").split(" ")[0];   // «gut leise» → gut
+      type.textContent=art==="alarm"?textVon("notificationhi.warnung"):art==="warn"?textVon("notificationhi.hinweis"):art==="gut"?textVon("notificationhi.erfolg"):textVon("notificationhi.meldung");
       meta.append(tag,type);
       const msg=document.createElement("div");msg.className="toast-history-message";msg.textContent=plainText(entry.text);
       item.append(meta,msg);list.appendChild(item);

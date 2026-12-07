@@ -7644,7 +7644,8 @@ function toastsErneuern(){
   /* Stau abbauen: Bei 4× kommen mehr Meldungen, als man lesen kann (Durchspielen 4.12.2026: «Kabelfabrik gebaut» erschien
      200 Tage zu spät). Gezeigt werden nur die zwei neuesten, und nur, wenn sie höchstens 10 Spieltage alt sind;
      der Rest steht im Verlauf. Ein Alarm geht vor. */
-  const offen = S.log.filter(e => !gezeigt.has(meldungsschluessel(e)));   // neueste zuerst
+  // «leise» Einträge stehen nur im Verlauf (Hinweis-Kanal, 7.12.2026)
+  const offen = S.log.filter(e => !gezeigt.has(meldungsschluessel(e)) && !/\bleise\b/.test(e.art || ""));   // neueste zuerst
   offen.forEach((e, i) => { if (i >= MELDUNG_STAU || S.tag - e.tag > MELDUNG_MAX_ALTER) gezeigt.add(meldungsschluessel(e)); });
   const frisch = offen.slice(0, MELDUNG_STAU).filter(e => S.tag - e.tag <= MELDUNG_MAX_ALTER);
   const e = frisch.find(e => e.art === "alarm") || frisch.at(-1);
@@ -11454,7 +11455,8 @@ lieferwegTransportZeichnen();
       const meta=document.createElement("div");meta.className="toast-history-meta";
       const tag=document.createElement("span");tag.textContent=textVon("notificationhi.tag", {p1:(entry.tag??"–")});
       const type=document.createElement("span");
-      type.textContent=entry.art==="alarm"?textVon("notificationhi.warnung"):entry.art==="warn"?textVon("notificationhi.hinweis"):entry.art==="gut"?textVon("notificationhi.erfolg"):textVon("notificationhi.meldung");
+      const art=(entry.art||"").split(" ")[0];   // «gut leise» → gut
+      type.textContent=art==="alarm"?textVon("notificationhi.warnung"):art==="warn"?textVon("notificationhi.hinweis"):art==="gut"?textVon("notificationhi.erfolg"):textVon("notificationhi.meldung");
       meta.append(tag,type);
       const msg=document.createElement("div");msg.className="toast-history-message";msg.textContent=plainText(entry.text);
       item.append(meta,msg);list.appendChild(item);
@@ -15075,6 +15077,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
 
   /* ---------- 4. Monatsabschluss als kleine Bilanz ---------- */
   const zahlAus = t => +String(t || "0").replace(/[^\d]/g, "") || 0;
+  let monatLeise = false;
   function monatsBilanz(text){
     const roh = text.match(textMuster("didacticshould.monatsabschluss-loehne-betrieb"));
     const lohn = zahlAus(roh?.[1]), betrieb = zahlAus(roh?.[2]);
@@ -15085,6 +15088,10 @@ function gespeicherteMeldungenMarkieren(eintraege){
     const trend = mb.letzt === null ? "" : laufend > mb.letzt ? "▲" : laufend < mb.letzt ? "▼" : "►";
     const trendTitel = trend === "▲" ? textVon("premiumspielge.besser-als-im-vormonat") : trend === "▼" ? textVon("premiumspielge.schlechter-als-im-vormonat") : textVon("premiumspielge.gleich-wie-im-vormonat");
     const besser = mb.letzt === null || laufend >= mb.letzt;
+    // Hinweis-Kanal (7.12.2026): Ab Tag 100 meldet sich der Monat nur noch, wenn er etwas Neues sagt –
+    // Verlust, oder das Ergebnis kippt von minus zu plus. Sonst nur im Verlauf und in der Monatsübersicht.
+    // (Messung: 18 von 50 Meldungen in 10 Minuten waren Monatsabschlüsse.)
+    monatLeise = S.tag > 100 && laufend >= 0 && mb.letzt !== null && mb.letzt >= 0;
     S.monatsBilanz = {ein:S.eingenommen, aus:S.ausgegeben, letzt:laufend};
     const verlauf = Array.isArray(S.monatsVerlauf) ? S.monatsVerlauf : (S.monatsVerlauf = []);
     const eintrag = {tag:S.tag, wert:Math.round(laufend)};
@@ -15117,11 +15124,14 @@ function gespeicherteMeldungenMarkieren(eintraege){
   /* Meldungstext vor dem Anzeigen (Reihenfolge: module/meldungen.js) */
   const meldungenTeile = (window.__erzweltMeldungenTeile ||= {});
   meldungenTeile.monatsBilanz = function(text){
+    monatLeise = false;
     if (typeof text === "string" && new RegExp("^" + textMuster("didacticshould.monatsabschluss-loehne-betrieb").source).test(text)){   // erkennt die Meldung am Satz in texte.de.js
       try { text = monatsBilanz(text); } catch (e){ /* Originaltext behalten */ }
     }
     return text;
   };
+  /* Nach monatsBilanz: soll dieser Monatsabschluss nur in den Verlauf? (module/meldungen.js) */
+  meldungenTeile.monatsLeise = () => monatLeise;
 
   /* ---------- 5. Verkaufsbetrag im Kassen-Feld ---------- */
   const kassenBox = document.querySelector(".pille.kasse > div");
@@ -19454,7 +19464,7 @@ function spielstandZustand(daten, alt = false){
     ware:tab => spielstandTabelle(tab, produktIds, spielstandMenge),
     log:liste => Array.isArray(liste) && liste.length <= 60 && liste.every(e =>
       spielstandFelder(e, {tag:spielstandTag, text:t => spielstandText(t, 8192),
-        art:id => typeof id === "string" && /^[a-z-]{0,24}$/.test(id)}))
+        art:id => typeof id === "string" && /^[a-z -]{0,24}$/.test(id)}))   // mehrere Arten mit Leerzeichen, z. B. «gut leise»
   };
   const neuer = {
     schwierigkeit:spielstandSchwierigkeit, etappe:spielstandTag, etappeStartEingenommen:spielstandZahl,
@@ -20691,6 +20701,7 @@ function alteSpielstaendeUebernehmen(){
 
      ohneEmoji             stil.js
      monatsBilanz          premium-spielgefuehl.js  Monatsabschluss als kleine Bilanz
+     monatsLeise           premium-spielgefuehl.js  Monat ohne Neuigkeit: nur Verlauf («leise»)
      tutorialText          tutorial-enhance.js
      verlaufBereit, verlaufNeu, verlaufZu   notification-history.js
      dialogZertifikat      abschluss-zertifikat.js
@@ -20713,6 +20724,8 @@ function alteSpielstaendeUebernehmen(){
   notiz = function(text, art){
     text = T.ohneEmoji(text);
     text = T.monatsBilanz(text);
+    // «leise»: nur in den Verlauf, kein Toast (Hinweis-Kanal: Menge der Meldungen begrenzen)
+    if (T.monatsLeise?.()) art = art ? art + " leise" : "leise";
     text = T.tutorialText(text);
     if (text == null) return;   // steht schon in der Aufgabenkarte
     return kern.notiz.call(this, text, art);

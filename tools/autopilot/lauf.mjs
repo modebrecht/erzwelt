@@ -15,6 +15,7 @@
 //   --aus <datei.json>       Auswertung (Standard: /tmp/autopilot-<teil>-<stufe>-<wissen>.json)
 //   --bilder <ordner>        alle 5 Minuten ein Bild
 //   --minuten 40             Zeitgrenze
+//   --hinweise <datei.json>  aufzeichnen, was sich beim Spieler meldet (Toasts, Dialoge, Aufgaben, Marken)
 // Server: python3 -m http.server 4173 im Repo.
 import { chromium } from 'playwright';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
@@ -56,6 +57,26 @@ if (zustand){
 await page.evaluate(([a, b, c, m]) => { new Function(a)(); new Function(b)(); new Function(c)(); window.__faModus = m; },
   [await skript('hilfe.js'), await skript(teil === 'firma' ? 'firma.js' : 'dorf.js'), teil === 'firma' ? await skript('wissen.js') : '', wissen]);
 if (bilder) await mkdir(bilder, { recursive:true });
+// --hinweise <datei.json>: jede halbe Sekunde festhalten, was sich beim Spieler meldet (Toasts, Dialog, Aufgabe, Marken)
+const hinweise = arg('hinweise', '');
+if (hinweise) await page.evaluate(() => {
+  const H = window.__hw = { proben:[], toasts:[], dialoge:[], aufgaben:[] }; const t0 = performance.now(); let letzteAufgabe = '', letzterDialog = '';
+  const sicht = el => !!el && el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden';
+  new MutationObserver(l => { for (const m of l) for (const n of m.addedNodes) if (n.nodeType === 1 && n.classList?.contains('toast'))
+    H.toasts.push({ s:Math.round((performance.now() - t0) / 1000), tag:S.tag, text:n.textContent.replace(/\s+/g, ' ').trim().slice(0, 90), dialog:sicht(document.querySelector('#schleier:not([hidden])')) }); })
+    .observe(document.getElementById('toasts') || document.body, { childList:true, subtree:true });
+  setInterval(() => {
+    const s = Math.round((performance.now() - t0) / 1000);
+    const q = document.querySelector('#quest'); const aufgabe = (q?.querySelector('h2,h3,.q-titel,b')?.textContent || '').trim().slice(0, 60);
+    if (aufgabe && aufgabe !== letzteAufgabe){ H.aufgaben.push({ s, tag:S.tag, aufgabe }); letzteAufgabe = aufgabe; }
+    const d = document.querySelector('#schleier:not([hidden])'); const dt = sicht(d) ? (d.querySelector('h2,h3,#d-titel')?.textContent || '').trim().slice(0, 60) : '';
+    if (dt && dt !== letzterDialog) H.dialoge.push({ s, tag:S.tag, titel:dt }); letzterDialog = dt;
+    H.proben.push({ s, toasts:[...document.querySelectorAll('#toasts .toast')].filter(sicht).length, dialog:!!dt,
+      tipp:sicht(q?.querySelector('.tipp')), wink:document.querySelectorAll('#welt .pin.wink').length,
+      marken:document.querySelectorAll('#welt .eng-marke').length, blase:sicht(document.querySelector('.eng-blase')),
+      expedition:sicht(document.querySelector('.expedition-karte:not([hidden]),.expedition-fenster:not([hidden])')), lupe:sicht(document.querySelector('#lupe:not([hidden])')) });
+  }, 500);
+});
 
 const start = Date.now(); let naechstesBild = 0, schritte = 0, letzte = '';
 const ablauf = [];
@@ -78,6 +99,7 @@ const ergebnis = await page.evaluate(teil => {
 }, teil);
 Object.assign(ergebnis, { teil, stufe, wissen:teil === 'firma' ? wissen : undefined, minuten:Math.round((Date.now() - start) / 6000) / 10, schritte, fehler, ablauf:ablauf.slice(-300) });
 await writeFile(aus, JSON.stringify(ergebnis, null, 1));
+if (hinweise) await writeFile(hinweise, JSON.stringify(await page.evaluate(() => window.__hw)));
 await page.screenshot({ path:aus.replace(/\.json$/, '.png') });
 await browser.close();
 console.log(teil === 'firma'

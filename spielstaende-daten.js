@@ -134,7 +134,7 @@ function spielstandZustand(daten, alt = false){
     ware:tab => spielstandTabelle(tab, produktIds, spielstandMenge),
     log:liste => Array.isArray(liste) && liste.length <= 60 && liste.every(e =>
       spielstandFelder(e, {tag:spielstandTag, text:t => spielstandText(t, 8192),
-        art:id => typeof id === "string" && /^[a-z-]{0,24}$/.test(id)}))
+        art:id => typeof id === "string" && /^[a-z -]{0,24}$/.test(id)}))   // mehrere Arten mit Leerzeichen, z. B. «gut leise»
   };
   const neuer = {
     schwierigkeit:spielstandSchwierigkeit, etappe:spielstandTag, etappeStartEingenommen:spielstandZahl,
