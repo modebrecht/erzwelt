@@ -2,8 +2,14 @@ window.__fa = {
   log: [],
   notiz(t){ this.log.push(`[Tag ${S.tag}] ${t}`); return t; },
   klick(el){ el.click(); },
-  // Tempo: ohne Schülertyp immer 4×. Mit Schülertyp wie ein Kind: Einführung auf 1× (liest und klickt), danach 4× beim Warten
-  schnell(){ return window.__schueler && typeof tutorialSchritt === "function" && tutorialSchritt() ? 1 : 4; },
+  // Tempo: ohne Schülertyp immer 4×. Mit Schülertyp wie ein Kind: Einführung auf 1× (liest und klickt), danach 4× beim
+  // Warten; hat das Spiel wegen eines neuen Engpasses auf 1× gebremst, erst wieder 4×, wenn das Kind darauf reagiert hat
+  schnell(){
+    if (!window.__schueler) return 4;
+    if (typeof tutorialSchritt === "function" && tutorialSchritt()) return 1;
+    const e = window.__erzweltEngpass?.engpass?.();
+    return e && this.engBehandelt !== e.titel ? 1 : 4;
+  },
   pin(art, id){ const k = document.querySelector(`#welt .pin[data-pin="${art}"][data-id="${id}"] .knopf`) || document.querySelector(`#welt .pin[data-pin="${art}"][data-id="${id}"]`);
     if (aktiveSeite !== "karte") seiteWechseln("karte"); if (k){ k.click(); return true; } blattFuellen(art, id); return true; },
   regler(n, box){ const r = [...(box || document.querySelector("#blatt")).querySelectorAll("input[type=range]")].find(e => e.offsetParent); if (!r) return false;
@@ -59,7 +65,7 @@ window.__fa = {
     /* Engpass wie in der Blase */
     const e = window.__erzweltEngpass?.engpass?.();
     if (e && (!this.engZeit || performance.now() - this.engZeit > (window.__schueler?.engpassMs || 8000))){
-      this.engZeit = performance.now();
+      this.engZeit = performance.now(); this.engBehandelt = e.titel;
       this.notiz("Engpass: " + e.titel + " – " + e.text);
       if (e.ziel?.art === "seite"){ seiteWechseln("markt");
         const prod = fabrikProduktion(), n = Math.max(1, Math.ceil((prod + 2) / STUECK_PRO_VERKAEUFER));
@@ -108,7 +114,7 @@ window.__fa = {
       const k = Object.keys(MATERIAL).find(k => h[0].startsWith(MATERIAL[k].name)), id = k && materialMine(k);
       if (id){ this.pin("mine", id); const r = [...document.querySelectorAll("#blatt input[type=range]")].find(x => x.offsetParent);
         if (r){ const neu = Math.max(5, Math.round(+r.value / 2)); this.regler(neu); this.zu(); return this.notiz("Hinweis " + h[0] + ": " + id + " → " + neu); } this.zu(); } }
-    if (tempo !== 4) tempoSetzen(4);
+    if (tempo !== this.schnell()) tempoSetzen(this.schnell());
     return "warten";
   }
 };

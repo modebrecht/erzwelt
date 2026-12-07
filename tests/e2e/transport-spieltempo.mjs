@@ -19,7 +19,8 @@ try {
   await page.locator('.sd-code-einloesen').click();
   await page.locator('#d-wahlen').getByRole('button', {name:/^Mittel/}).click();
   if (await page.locator('#bilder-intro').isVisible()) await page.locator('#bilder-intro .intro-sprung').evaluate(b => b.click());   // Rohstoff-Intro beim Start in der Gegenwart
-  await page.evaluate(() => tempoSetzen(0));
+  // 4× geht erst nach dem ersten Produkt (einfuehrung.js): für den Takt-Test als schon gemacht setzen
+  await page.evaluate(() => { tempoSetzen(0); S.produktEntdeckungen = {kabel:{status:'gesehen'}}; });
 
   const testzeit = new Date('2026-01-01T12:00:00Z');
   await page.clock.install({time:testzeit});

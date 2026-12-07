@@ -120,7 +120,8 @@ try {
   assert.equal(await intro(page).isVisible(),false);
   await chooseDifficulty(page);
 
-  await page.evaluate(() => tempoSetzen(4));
+  // 4× geht erst nach dem ersten Produkt (einfuehrung.js): für diesen Test als schon gemacht setzen
+  await page.evaluate(() => { S.produktEntdeckungen = {kabel:{status:'gesehen'}}; tempoSetzen(4); });
   await page.locator('#einstauf').click();
   const replay = page.locator('#einst').getByRole('button',{name:'Intro erneut ansehen'});
   await replay.click();
@@ -134,7 +135,7 @@ try {
   assert.deepEqual(await page.evaluate(() => [tempo, wissenTempoVorher]),[0,4]);
   await page.locator('[data-schliessen="einst"]').click();
   assert.equal(await page.evaluate(() => tempo),4);
-  await page.evaluate(() => tempoSetzen(0));
+  await page.evaluate(() => { tempoSetzen(0); S.produktEntdeckungen = {}; });   // oben nur für 4× gesetzt
 
   // Construction and a sale out of an existing stock are separate from first production.
   await page.evaluate(() => {
@@ -159,7 +160,8 @@ try {
   await page.waitForTimeout(500);
   assert.equal(await page.evaluate(() => S.tag),ersterTag);
   await next(page);
-  assert.equal(await page.evaluate(() => tempo),4);
+  // Vor dem ersten Produkt läuft das Spiel höchstens auf 1× (einfuehrung.js): danach weiter im alten Tempo 1×
+  assert.equal(await page.evaluate(() => tempo),1);
   await page.evaluate(() => tempoSetzen(0));
   assert.deepEqual(await page.evaluate(() => S.produktEntdeckungen.kabel),{status:'gesehen',ersterTag});
 

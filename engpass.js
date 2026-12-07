@@ -37,17 +37,18 @@
         if ((S.mat[knapp]||0) >= def.rezept[knapp]) continue;
       }
       const mat = MATERIAL[knapp];
+      const mitMat = o => (o.mat = knapp, o);   // für die Engpass-Karte: welches Material fehlt
       const titel = textVon("sekbklarheit.fehlt-fuer", {p1:(mat.name), p2:(def.name)});
       const mineId = materialMine(knapp);
       if (!mineId){
         const frei = freieQuelleFuer(knapp);
         const d = frei && MINEN.find(x => x.id === frei);
-        return {titel, text: d ? textVon("sekbklarheit.du-hast-noch-keine", {p1:(mat.name), p2:(d.ort)}) : textVon("sekbklarheit.du-hast-noch-keine-2", {p1:(mat.name)}),
-                ziel: frei ? {art:"mine", id:frei} : null, fab:f.land};
+        return mitMat({titel, text: d ? textVon("sekbklarheit.du-hast-noch-keine", {p1:(mat.name), p2:(d.ort)}) : textVon("sekbklarheit.du-hast-noch-keine-2", {p1:(mat.name)}),
+                ziel: frei ? {art:"mine", id:frei} : null, fab:f.land});
       }
       const m = S.minen[mineId], d = MINEN.find(x => x.id === mineId);
       if (m.stillBis > S.tag)
-        return {titel, text:textVon("sekbklarheit.steht-gerade-still-oeffne", {p1:(d.ort)}), ziel:{art:"mine", id:mineId}, fab:f.land};
+        return mitMat({titel, text:textVon("sekbklarheit.steht-gerade-still-oeffne", {p1:(d.ort)}), ziel:{art:"mine", id:mineId}, fab:f.land});
       const raffIds = Object.keys(S.raff || {});
       // Raffinerie als Engpass auch dann, wenn sich ein anderer Rohstoff vor ihr staut: sie teilt ihre Kapazität nach
       // Menge auf (Durchspielen 2: 715 Kupfererz verstopften Pori, der Hinweis schickte immer mehr Leute nach Boké)
@@ -59,7 +60,7 @@
         const rd = RAFF_ORTE.find(x => x.id === rid);
         // Voll besetzt: «mehr Personal (13 von 13)» half nicht weiter (Durchspielen 2), dann Ausbau oder zweite Raffinerie
         const voll = S.raff[rid].arbeiter >= rd.plaetze;
-        return {titel, text:voll ? textVon("engpass.raffinerie-voll", {ort:rd.ort}) : textVon("sekbklarheit.es-liegt-viel-rohstoff", {p1:(rd.ort), p2:(S.raff[rid].arbeiter), p3:(rd.plaetze)}), ziel:{art:"raff", id:rid}, fab:f.land};
+        return mitMat({titel, text:voll ? textVon("engpass.raffinerie-voll", {ort:rd.ort}) : textVon("sekbklarheit.es-liegt-viel-rohstoff", {p1:(rd.ort), p2:(S.raff[rid].arbeiter), p3:(rd.plaetze)}), ziel:{art:"raff", id:rid}, fab:f.land});
       }
       if (m.arbeiter < d.plaetze){
         // Kasse im Minus: Neu einstellen geht nicht. Dann sagen, wo man Leute wegnehmen kann (Durchspielen 2)
@@ -69,11 +70,11 @@
           const vollLager = id => (S.mat[MINEN.find(x => x.id === id)?.mat] || 0) >= MAT_LAGER_VOLL;
           const geber = Object.keys(S.minen).filter(id => id !== mineId && S.minen[id].arbeiter > 5)
             .sort((a, b) => vollLager(b) - vollLager(a) || S.minen[b].arbeiter - S.minen[a].arbeiter)[0];
-          if (geber && S.minen[geber].arbeiter > 5) return {titel, text:textVon("engpass.umsetzen", {ort:d.ort, a:m.arbeiter, p:d.plaetze, von:MINEN.find(x => x.id === geber).ort, n:S.minen[geber].arbeiter}), ziel:{art:"mine", id:geber}, fab:f.land, umsetzen:mineId};
+          if (geber && S.minen[geber].arbeiter > 5) return mitMat({titel, text:textVon("engpass.umsetzen", {ort:d.ort, a:m.arbeiter, p:d.plaetze, von:MINEN.find(x => x.id === geber).ort, n:S.minen[geber].arbeiter}), ziel:{art:"mine", id:geber}, fab:f.land, umsetzen:mineId});
         }
-        return {titel, text:textVon("sekbklarheit.setze-in-mehr-personal", {p1:(d.ort), p2:(m.arbeiter), p3:(d.plaetze)}), ziel:{art:"mine", id:mineId}, fab:f.land};
+        return mitMat({titel, text:textVon("sekbklarheit.setze-in-mehr-personal", {p1:(d.ort), p2:(m.arbeiter), p3:(d.plaetze)}), ziel:{art:"mine", id:mineId}, fab:f.land});
       }
-      return {titel, text:textVon("sekbklarheit.ist-voll-besetzt-baue", {p1:(d.ort), p2:(mat.name)}), ziel:{art:"mine", id:mineId}, fab:f.land};
+      return mitMat({titel, text:textVon("sekbklarheit.ist-voll-besetzt-baue", {p1:(d.ort), p2:(mat.name)}), ziel:{art:"mine", id:mineId}, fab:f.land});
     }
     const kraft = verkaufsKraft(), lager = warenLager();
     if (produktion > 0 && lager > Math.max(40, kraft * 6) && kraft < produktion * 0.9){

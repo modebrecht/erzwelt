@@ -1434,6 +1434,20 @@ const TEXTE_DE = Object.freeze({
   "engpassmarken.schliessen": "Schliessen",
   "engpassmarken.zeigen": "Zeigen",
   "engpassmarken.zu-markt": "Zum Markt",
+  "engpassmarken.karte-art": "Engpass",
+  "engpassmarken.karte-was": "Ein Engpass ist die langsamste Stelle in deiner Lieferkette. Er bremst alles, was danach kommt.",
+  "engpassmarken.karte-zeichen": "Auf der Karte erkennst du {mat} am Zeichen {sym}.",
+  "engpassmarken.stufe-mine": "Quelle",
+  "engpassmarken.stufe-raff": "Raffinerie",
+  "engpassmarken.stufe-fab": "Fabrik",
+  "engpassmarken.stufe-markt": "Markt",
+  "engpassmarken.hier": "Hier hängt es",
+  "engpassmarken.karte-loesung": "So löst du es:",
+  "engpassmarken.karte-tempo": "Das Spiel läuft jetzt auf 1×. So hast du Zeit, den Engpass zu lösen.",
+  "engpassmarken.ziel-zeigen": "Ziel zeigen",
+  "engpassmarken.spaeter": "Später",
+  "engpassmarken.symbol": "Engpass ansehen",
+  "einfuehrung.tempo-gesperrt": "4× geht erst, wenn dein erstes Produkt fertig ist.",
   "forschung.bereiche": "Bereiche im Wissen",
   "forschung.reiterWissen": "Wissen",
   "forschung.reiterGeschichte": "Geschichte",
@@ -8884,7 +8898,7 @@ window.addEventListener("load", masseMessen);
      materialliste, dockHinweis, ansichtFokus   karte-hilfen.js
      filterPunkt            handy-layout.js
      pinsMitRohstoff, lieferfluss   premium-spielgefuehl.js
-     einfuehrungMigrieren, zielPin   einfuehrung.js
+     einfuehrungMigrieren, zielPin, tempoSperre   einfuehrung.js   (tempoSperre: 4×-Knopf vor dem ersten Produkt)
      dock, arbeiter         karte-mitte.js
      gebaeude               karten-gebaeude.js
      namenEntwirren         pins-im-land.js      Pin-Namen nicht übereinander
@@ -8946,6 +8960,7 @@ window.addEventListener("load", masseMessen);
     T.arbeiter?.();
     T.nebel?.();
     T.engpassMarken?.();
+    T.tempoSperre?.();
   };
 
   /* ---------- Pins: Kern nur, wenn sich Sichtbares geändert hat ---------- */
@@ -13294,17 +13309,18 @@ function gespeicherteMeldungenMarkieren(eintraege){
         if ((S.mat[knapp]||0) >= def.rezept[knapp]) continue;
       }
       const mat = MATERIAL[knapp];
+      const mitMat = o => (o.mat = knapp, o);   // für die Engpass-Karte: welches Material fehlt
       const titel = textVon("sekbklarheit.fehlt-fuer", {p1:(mat.name), p2:(def.name)});
       const mineId = materialMine(knapp);
       if (!mineId){
         const frei = freieQuelleFuer(knapp);
         const d = frei && MINEN.find(x => x.id === frei);
-        return {titel, text: d ? textVon("sekbklarheit.du-hast-noch-keine", {p1:(mat.name), p2:(d.ort)}) : textVon("sekbklarheit.du-hast-noch-keine-2", {p1:(mat.name)}),
-                ziel: frei ? {art:"mine", id:frei} : null, fab:f.land};
+        return mitMat({titel, text: d ? textVon("sekbklarheit.du-hast-noch-keine", {p1:(mat.name), p2:(d.ort)}) : textVon("sekbklarheit.du-hast-noch-keine-2", {p1:(mat.name)}),
+                ziel: frei ? {art:"mine", id:frei} : null, fab:f.land});
       }
       const m = S.minen[mineId], d = MINEN.find(x => x.id === mineId);
       if (m.stillBis > S.tag)
-        return {titel, text:textVon("sekbklarheit.steht-gerade-still-oeffne", {p1:(d.ort)}), ziel:{art:"mine", id:mineId}, fab:f.land};
+        return mitMat({titel, text:textVon("sekbklarheit.steht-gerade-still-oeffne", {p1:(d.ort)}), ziel:{art:"mine", id:mineId}, fab:f.land});
       const raffIds = Object.keys(S.raff || {});
       // Raffinerie als Engpass auch dann, wenn sich ein anderer Rohstoff vor ihr staut: sie teilt ihre Kapazität nach
       // Menge auf (Durchspielen 2: 715 Kupfererz verstopften Pori, der Hinweis schickte immer mehr Leute nach Boké)
@@ -13316,7 +13332,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
         const rd = RAFF_ORTE.find(x => x.id === rid);
         // Voll besetzt: «mehr Personal (13 von 13)» half nicht weiter (Durchspielen 2), dann Ausbau oder zweite Raffinerie
         const voll = S.raff[rid].arbeiter >= rd.plaetze;
-        return {titel, text:voll ? textVon("engpass.raffinerie-voll", {ort:rd.ort}) : textVon("sekbklarheit.es-liegt-viel-rohstoff", {p1:(rd.ort), p2:(S.raff[rid].arbeiter), p3:(rd.plaetze)}), ziel:{art:"raff", id:rid}, fab:f.land};
+        return mitMat({titel, text:voll ? textVon("engpass.raffinerie-voll", {ort:rd.ort}) : textVon("sekbklarheit.es-liegt-viel-rohstoff", {p1:(rd.ort), p2:(S.raff[rid].arbeiter), p3:(rd.plaetze)}), ziel:{art:"raff", id:rid}, fab:f.land});
       }
       if (m.arbeiter < d.plaetze){
         // Kasse im Minus: Neu einstellen geht nicht. Dann sagen, wo man Leute wegnehmen kann (Durchspielen 2)
@@ -13326,11 +13342,11 @@ function gespeicherteMeldungenMarkieren(eintraege){
           const vollLager = id => (S.mat[MINEN.find(x => x.id === id)?.mat] || 0) >= MAT_LAGER_VOLL;
           const geber = Object.keys(S.minen).filter(id => id !== mineId && S.minen[id].arbeiter > 5)
             .sort((a, b) => vollLager(b) - vollLager(a) || S.minen[b].arbeiter - S.minen[a].arbeiter)[0];
-          if (geber && S.minen[geber].arbeiter > 5) return {titel, text:textVon("engpass.umsetzen", {ort:d.ort, a:m.arbeiter, p:d.plaetze, von:MINEN.find(x => x.id === geber).ort, n:S.minen[geber].arbeiter}), ziel:{art:"mine", id:geber}, fab:f.land, umsetzen:mineId};
+          if (geber && S.minen[geber].arbeiter > 5) return mitMat({titel, text:textVon("engpass.umsetzen", {ort:d.ort, a:m.arbeiter, p:d.plaetze, von:MINEN.find(x => x.id === geber).ort, n:S.minen[geber].arbeiter}), ziel:{art:"mine", id:geber}, fab:f.land, umsetzen:mineId});
         }
-        return {titel, text:textVon("sekbklarheit.setze-in-mehr-personal", {p1:(d.ort), p2:(m.arbeiter), p3:(d.plaetze)}), ziel:{art:"mine", id:mineId}, fab:f.land};
+        return mitMat({titel, text:textVon("sekbklarheit.setze-in-mehr-personal", {p1:(d.ort), p2:(m.arbeiter), p3:(d.plaetze)}), ziel:{art:"mine", id:mineId}, fab:f.land});
       }
-      return {titel, text:textVon("sekbklarheit.ist-voll-besetzt-baue", {p1:(d.ort), p2:(mat.name)}), ziel:{art:"mine", id:mineId}, fab:f.land};
+      return mitMat({titel, text:textVon("sekbklarheit.ist-voll-besetzt-baue", {p1:(d.ort), p2:(mat.name)}), ziel:{art:"mine", id:mineId}, fab:f.land});
     }
     const kraft = verkaufsKraft(), lager = warenLager();
     if (produktion > 0 && lager > Math.max(40, kraft * 6) && kraft < produktion * 0.9){
@@ -15843,6 +15859,35 @@ function gespeicherteMeldungenMarkieren(eintraege){
   }
   /* Nach jedem pinsZeichnen (module/karte.js) */
   (window.__erzweltKarteTeile ||= {}).zielPin = zielPinMarkieren;
+
+  /* ---------- 4× erst nach dem ersten Produkt (Matty, 7.12.2026) ----------
+     Wer die Einführung auf 4× spielt, verliert beim Lesen viele Spieltage (Autopilot «effizient»: erstes Produkt
+     an Tag 236 statt 70). Bis das erste Stück gemacht ist, läuft das Spiel höchstens auf 1×. */
+  const erstesProdukt = () => !tutorialLaeuft() || Object.keys(S.produktEntdeckungen || {}).length > 0;
+  let gesperrtGemeldet = false;
+  (window.__erzweltMeldungenTeile ||= {}).tempoGrenze = v => {
+    if (!(v > 1) || typeof S === "undefined" || !S || erstesProdukt()) return v;
+    return 1;
+  };
+  function tempoSperre(){
+    const b = document.querySelector('#h-tempo [data-tempo="4"]');
+    if (!b || typeof S === "undefined" || !S) return;
+    const zu = !erstesProdukt();
+    if (b.classList.contains("gesperrt") === zu) return;
+    b.classList.toggle("gesperrt", zu);
+    if (zu){ b.setAttribute("aria-disabled", "true"); b.title = textVon("einfuehrung.tempo-gesperrt"); }
+    else { b.removeAttribute("aria-disabled"); b.removeAttribute("title"); }
+  }
+  /* Nach jedem Zeichnen (module/karte.js) */
+  (window.__erzweltKarteTeile ||= {}).tempoSperre = tempoSperre;
+  // Antippen des gesperrten Knopfs: kurz sagen, warum (einmal pro Laden reicht als Meldung, der Titel bleibt)
+  document.addEventListener("click", e => {
+    if (!e.target.closest?.('#h-tempo [data-tempo="4"].gesperrt')) return;
+    if (!gesperrtGemeldet){ gesperrtGemeldet = true; notiz(textVon("einfuehrung.tempo-gesperrt"), ""); }
+  }, true);
+  const sperrStil = document.createElement("style");
+  sperrStil.textContent = `#h-tempo [data-tempo="4"].gesperrt{opacity:.45;cursor:not-allowed}`;
+  document.head.append(sperrStil);
 
   /* Ziel des Reglers im Blatt (Marke «Ziel 10») */
   function besetzungsZiel(tun, ref){
@@ -19525,6 +19570,7 @@ function spielstandZustand(daten, alt = false){
     wissenQuiz:tab => spielstandTabelle(tab, wissenIds, n => spielstandGanzzahl(n, 0, 2)),
     wissenQuizFrage:tab => spielstandTabelle(tab, wissenIds, n => spielstandGanzzahl(n, 1, 2)),
     startkapital:n => spielstandGanzzahl(n, 0, 1e9),
+    engpassKarte:spielstandBoolean,   // grosse Engpass-Karte schon gesehen (engpass-marken.js)
     geschichte:tab => spielstandTabelle(tab, ["oetzi", "bronze", "eisen", "gold", "goldkueste", "potosi", "kongo", "selten", "chile", "konflikt", "lithium", "schweiz"], n => spielstandGanzzahl(n, 0, 2)),
     geschichte2:tab => spielstandTabelle(tab, ["oetzi", "bronze", "eisen", "gold", "goldkueste", "potosi", "kongo", "selten", "chile", "konflikt", "lithium", "schweiz"], n => spielstandGanzzahl(n, 0, 2)),
     geschichteFrei:tab => spielstandTabelle(tab, ["bronze", "eisen", "gold", "goldkueste", "potosi", "kongo", "selten", "chile", "konflikt", "lithium", "schweiz"], v => v === true),
@@ -20739,6 +20785,7 @@ function alteSpielstaendeUebernehmen(){
      dialogZertifikat      abschluss-zertifikat.js
      dialogSpielstand, einstSpielstand   spielstaende.js
      tempoVor              blatt-kauf.js            Kaufpause endet
+     tempoGrenze           einfuehrung.js           4× erst nach dem ersten Produkt
      audio                 audio.js                 Bereich «Audio»: Musik, Soundeffekte, Vibration
      landschaft            karten-landschaft.js     Regler «Landschaft», «Meereswellen»
      fenster               siedlung.js              Regler «Fensteranordnung (Dorf)»: Normal / Kompakt
@@ -20780,6 +20827,9 @@ function alteSpielstaendeUebernehmen(){
 
   /* ---------- Tempo ---------- */
   tempoSetzen = function(v){
+    // Grenze (4× erst nach dem ersten Produkt): Läuft das Spiel schon im erlaubten Tempo, nichts tun – sonst
+    // startet jeder Tipp auf 4× die Uhr des Spieltags neu, und der Tag kommt nie
+    if (T.tempoGrenze){ const g = T.tempoGrenze(v); if (g !== v && g === tempo) return; v = g; }
     T.tempoVor();
     const out = kern.tempo(v);
     K.lieferfluss();
@@ -29218,18 +29268,23 @@ window.__erzweltSiedlungPruefen = function(k){
    - Kasse knapp (gelb) oder im Minus (rot): Marke an der Kasse oben.
    - Material fehlt einer Fabrik oder das Lager wird voll: rote Marke am Ort
      (Rohstoffquelle, Werk) oder am Reiter, der hilft (Markt).
-   - Antippen der Marke (bei Geld auch der Kasse) öffnet eine Blase:
-     Titel, kurze Erklärung, ein Knopf, der hinführt.
-   - Ein neuer Engpass öffnet seine Blase einmal von selbst, wenn die
-     Aufgabenkarte ihn nicht schon nennt. Geld nur bei «im Minus».
+   - Geld: Antippen der Marke oder der Kasse öffnet eine Blase (Titel,
+     kurze Erklärung, ein Knopf, der hinführt); «im Minus» einmal von selbst.
+   - Engpass (Matty, 7.12.2026): Der allererste Engpass öffnet eine grosse
+     Karte: was fehlt, wo es in der Kette hängt, wie man es löst, Knopf
+     «Ziel zeigen». Danach nur ein kleines Symbol über den Karten-Knöpfen;
+     Symbol oder Marke antippen öffnet die grosse Karte wieder.
+   - Neuer Engpass bei 4×: Das Spiel schaltet auf 1× (derselbe Engpass
+     höchstens alle 60 Tage), damit auch langsame Kinder reagieren können.
    Erkennung des Engpasses: engpass.js.
    Ersetzt die Kästen in der Aufgabenkarte, die auf dem Handy zugeklappt
-   und damit unsichtbar waren. Nur Anzeige: ändert nichts am Spiel.
+   und damit unsichtbar waren. Ändert am Spiel nur das Tempo.
    ============================================================ */
 (function(){
   const t = (k, w) => textVon("engpassmarken." + k, w);
   const gesehen = new Set();
-  let offen = null, zuUhr = 0;
+  let offen = null, zuUhr = 0, letzterEng = "", neuerEng = false, bremsTag = -1;
+  const gebremst = {};   // Engpass → Tag, an dem er auf 1× gebremst hat
 
   const blase = document.createElement("div");
   blase.className = "eng-blase";
@@ -29283,6 +29338,78 @@ window.__erzweltSiedlungPruefen = function(k){
   }
   function zu(){ blase.hidden = true; offen = null; clearTimeout(zuUhr); }
 
+  /* ---------- Grosse Engpass-Karte ---------- */
+  const STUFEN = [["mine", "hacke"], ["raff", "kolben"], ["fab", "fabrik"], ["markt", "markt"]];
+  function stufeVon(e){ const a = e.ziel?.art; return a === "seite" ? "markt" : a === "raff" ? "raff" : a === "fab" ? "fab" : e.mat ? "mine" : "fab"; }
+  function ortVon(e){
+    const id = e.umsetzen || e.ziel?.id, art = e.umsetzen ? "mine" : e.ziel?.art;
+    if (art === "mine") return MINEN.find(m => m.id === id)?.ort || "";
+    if (art === "raff") return RAFF_ORTE.find(r => r.id === id)?.ort || "";
+    if (art === "fab") return LAND[id]?.fabrik || LAND[id]?.name || "";
+    return "";
+  }
+  function karteHtml(e, erstes, gebremst){
+    const hier = stufeVon(e), mat = e.mat && MATERIAL[e.mat];
+    const kette = STUFEN.map(([st, ik]) => `<li class="${st === hier ? "hier" : ""}"><span class="eng-k-ikon">${IK[ik]}</span><b>${t("stufe-" + st)}</b>${st === hier
+      ? `${ortVon(e) ? `<span class="eng-k-ort">${ortVon(e)}</span>` : ""}<small>${t("hier")}</small>` : ""}</li>`).join("");
+    return `<div class="eng-karte">
+      ${erstes ? `<p class="eng-k-was">${t("karte-was")}</p>` : ""}
+      ${mat ? `<p class="eng-k-mat"><span style="--materialfarbe:${mat.farbe}">${mat.sym}</span>${t("karte-zeichen", {mat:mat.name, sym:mat.sym})}</p>` : ""}
+      <ol class="eng-kette">${kette}</ol>
+      <p class="eng-k-tun"><b>${t("karte-loesung")}</b> ${e.text}</p>
+      ${gebremst ? `<p class="eng-k-tempo">${t("karte-tempo")}</p>` : ""}
+    </div>`;
+  }
+  function hinfuehren(e){
+    if (!e?.ziel) return;
+    if (e.ziel.art === "seite"){ seiteWechseln(e.ziel.id); return; }
+    const kamera = window.__erzweltMapFocusNavigation?.kameraZu;
+    if (kamera) kamera(e.ziel.art, e.ziel.id); else window.__erzweltEngpass?.oeffnen?.(e);
+  }
+  function karteZeigen(vonSelbst){
+    const e = zustand().eng;
+    if (!e || typeof S === "undefined" || !S || S.ende || modalOffen || !document.getElementById("schleier")?.hidden) return false;
+    zu();
+    const erstes = !S.engpassKarte, gebremst = vonSelbst && (tempo > 1 || bremsTag === S.tag);
+    S.engpassKarte = true; neuerEng = false;
+    const tempoDanach = vonSelbst ? Math.min(tempo, 1) : tempo;
+    let hin = null;
+    tempoSetzen(0);
+    document.getElementById("spiel").inert = true;
+    dialogZeigen({
+      art:t("karte-art"), titel:e.titel, text:karteHtml(e, erstes, gebremst),
+      wahlen:[...(e.ziel ? [{text:t(e.ziel.art === "seite" ? "zu-" + e.ziel.id : "ziel-zeigen"), tun:() => { hin = e; }}] : []),
+        {text:t("spaeter"), tun:() => {}}],
+      nachWahl:() => {
+        document.getElementById("spiel").inert = false;
+        tempoSetzen(tempoDanach);
+        symbolZeichnen();
+        if (hin) hinfuehren(hin);
+      }
+    });
+    return true;
+  }
+
+  /* ---------- Kleines Symbol (ab dem zweiten Engpass) ---------- */
+  let symbol = null;
+  function symbolZeichnen(){
+    const zoom = document.getElementById("zoom");
+    if (!zoom) return;
+    if (!symbol){
+      symbol = document.createElement("button");
+      symbol.type = "button";
+      symbol.className = "eng-symbol";
+      symbol.innerHTML = "<b>!</b>";
+      symbol.setAttribute("aria-label", t("symbol"));
+      symbol.hidden = true;
+    }
+    if (symbol.parentElement !== zoom) zoom.prepend(symbol);
+    const e = typeof S !== "undefined" && S && !S.ende && S.engpassKarte ? zustand().eng : null;
+    symbol.hidden = !e;
+    symbol.classList.toggle("neu", !!e && neuerEng);
+    if (e) symbol.title = e.titel;
+  }
+
   function aktualisieren(){
     if (typeof S === "undefined" || !S) return;
     const z = zustand(), ort = engOrt(z.eng);
@@ -29293,12 +29420,20 @@ window.__erzweltSiedlungPruefen = function(k){
     });
     marke(ort, z.eng ? "rot" : null);
     if (offen && !z[offen]) zu();
+    // Neuer Engpass: bei 4× auf 1× bremsen (derselbe höchstens alle 60 Tage), Symbol pulsiert
+    const schluessel = z.eng ? z.eng.titel + "|" + (z.eng.ziel ? z.eng.ziel.art + ":" + z.eng.ziel.id : "") : "";
+    if (schluessel && schluessel !== letzterEng){
+      neuerEng = true;
+      if (tempo > 1 && !S.ende && !(S.tag - (gebremst[schluessel] ?? -1e9) < 60)){ gebremst[schluessel] = bremsTag = S.tag; tempoSetzen(1); }
+    }
+    if (!schluessel) neuerEng = false;
+    letzterEng = schluessel;
+    symbolZeichnen();
     // Neu: einmal von selbst öffnen, wenn kein Fenster offen ist
     if (!blase.hidden || document.body.classList.contains("fensterauf")) return;
     if (z.geld?.stufe === "rot" && !gesehen.has("geld")){ gesehen.add("geld"); zeigen("geld", true); return; }
-    // Nennt die Aufgabenkarte den Engpass schon als nächsten Schritt, reicht die Marke.
-    const questAktiv = !!window.__erzweltKnowledgeQuestFlow?.active?.();
-    if (z.eng && questAktiv && !gesehen.has("eng:" + z.eng.titel)){ gesehen.add("eng:" + z.eng.titel); zeigen("eng", true); }
+    // Allererster Engpass: grosse Karte (danach nur das Symbol). Nur bei laufendem Spiel, nicht beim Laden.
+    if (z.eng && !S.engpassKarte && tempo > 0) karteZeigen(true);
   }
 
   /* Nach jedem Zeichnen und nach den Pins (module/karte.js) */
@@ -29316,10 +29451,12 @@ window.__erzweltSiedlungPruefen = function(k){
       else window.__erzweltEngpass?.oeffnen?.(eng);
       return;
     }
+    if (ziel.closest?.(".eng-symbol")){ e.preventDefault(); e.stopPropagation(); karteZeigen(false); return; }
     const m = ziel.closest?.(".eng-marke");
     if (m || ziel.closest?.("#hud .pille.kasse.eng-an")){
       e.preventDefault(); e.stopPropagation();
       const art = !m || m.parentElement.matches(".pille.kasse") ? "geld" : "eng";
+      if (art === "eng"){ karteZeigen(false); return; }
       if (offen === art) zu(); else zeigen(art);
       return;
     }
@@ -29356,10 +29493,32 @@ window.__erzweltSiedlungPruefen = function(k){
     .eng-zu{position:absolute;top:4px;right:4px;width:30px;height:30px;border:0;border-radius:50%;background:none;font-size:20px;line-height:1;color:#6b5a44;cursor:pointer}
     .eng-zu::after{content:"";position:absolute;inset:-7px}
     .eng-knopf{flex:none;min-height:38px;padding:4px 12px;border:0;border-radius:12px;background:var(--gold,#f5b73d);color:#4a3000;
-      font-weight:800;font-size:var(--f0,14px);white-space:nowrap;cursor:pointer;box-shadow:0 3px 0 #c8902a}`;
+      font-weight:800;font-size:var(--f0,14px);white-space:nowrap;cursor:pointer;box-shadow:0 3px 0 #c8902a}
+    /* Kleines Symbol über den Karten-Knöpfen */
+    #zoom .eng-symbol{position:relative;display:grid;place-items:center;background:#fff6e8;border:2.5px solid #c0352b;color:#c0352b}
+    #zoom .eng-symbol[hidden]{display:none}
+    #zoom .eng-symbol b{font-size:22px;font-weight:900;line-height:1;font-family:Nunito,sans-serif}
+    #zoom .eng-symbol.neu{animation:engPuls 1.4s ease-in-out infinite}
+    body[data-anim="0"] #zoom .eng-symbol.neu{animation:none;box-shadow:0 0 0 3px #e0504a}
+    /* Grosse Karte (im Dialog) */
+    .eng-karte p{margin:0 0 10px}
+    .eng-k-was{font-weight:700}
+    .eng-k-mat{display:flex;align-items:center;gap:8px;font-weight:800}
+    .eng-k-mat span{border:2px solid var(--materialfarbe);min-width:30px;padding:1px 4px;text-align:center;border-radius:6px;background:#fff}
+    .eng-kette{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+    .eng-kette li{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:12px;
+      background:var(--papier2,#f3ead8);text-align:center;font-size:var(--f0,14px);line-height:1.2;opacity:.6}
+    .eng-kette li + li::before{content:"";position:absolute;left:-6px;top:50%;width:6px;height:2px;background:#9b8a70}
+    .eng-kette li.hier{opacity:1;background:#fff0ee;box-shadow:inset 0 0 0 2.5px #c0352b}
+    .eng-kette li.hier small{color:#a12b22;font-weight:800;font-size:12px}
+    .eng-k-ort{font-weight:800;font-size:12px}
+    .eng-k-ikon svg{width:24px;height:24px}
+    .eng-kette li.hier .eng-k-ikon{color:#c0352b}
+    .eng-k-tun b{display:block}
+    .eng-k-tempo{font-size:var(--f0,14px);color:#5b4a33}`;
   document.head.append(stil);
 
-  window.__erzweltEngpassMarken = {version:1, aktualisieren, zeigen, zu};
+  window.__erzweltEngpassMarken = {version:2, aktualisieren, zeigen, zu, karteZeigen};
 })();
 
 </script>

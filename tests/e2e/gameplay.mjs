@@ -253,20 +253,21 @@ await clickVisible('#blatt.auf button[data-tun="fab-bau"]:not([disabled])');
 await waitTutorial('fab-crew');
 await checkpoint('factory-started');
 
-// 10: wait for construction at 4x, then staff.
+// 10: wait for construction, then staff. 4× ist vor dem ersten Produkt gesperrt (einfuehrung.js): der Knopf bleibt grau
 await goMap();
-await setTempo(4);
-await page.waitForFunction(() => S.fabriken.length && S.fabriken[0].restbau === 0, null, { timeout: 30000 });
+if (await page.locator('button[data-tempo="4"]').first().getAttribute('aria-disabled') !== 'true') throw new Error('4× sollte vor dem ersten Produkt gesperrt sein');
+await setTempo(1);
+await page.waitForFunction(() => S.fabriken.length && S.fabriken[0].restbau === 0, null, { timeout: 60000 });
 await setTempo(0);
 await openTarget();
 await setSlider('#blatt.auf', 5);
 await waitTutorial('verkauf');
 await checkpoint('factory-staffed');
 
-// Produce at least one cable.
+// Produce at least one cable (noch 1×, siehe oben).
 await goMap();
-await setTempo(4);
-await page.waitForFunction(() => (S.ware?.kabel || 0) > 0, null, { timeout: 30000 });
+await setTempo(1);
+await page.waitForFunction(() => (S.ware?.kabel || 0) > 0, null, { timeout: 60000 });
 await page.locator('#schleier .es-kabel').waitFor({state:'visible'});
 await page.locator('#d-wahlen').getByRole('button', {name:'Weiter', exact:true}).click();
 await setTempo(0);

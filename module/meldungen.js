@@ -16,6 +16,7 @@
      dialogZertifikat      abschluss-zertifikat.js
      dialogSpielstand, einstSpielstand   spielstaende.js
      tempoVor              blatt-kauf.js            Kaufpause endet
+     tempoGrenze           einfuehrung.js           4× erst nach dem ersten Produkt
      audio                 audio.js                 Bereich «Audio»: Musik, Soundeffekte, Vibration
      landschaft            karten-landschaft.js     Regler «Landschaft», «Meereswellen»
      fenster               siedlung.js              Regler «Fensteranordnung (Dorf)»: Normal / Kompakt
@@ -57,6 +58,9 @@
 
   /* ---------- Tempo ---------- */
   tempoSetzen = function(v){
+    // Grenze (4× erst nach dem ersten Produkt): Läuft das Spiel schon im erlaubten Tempo, nichts tun – sonst
+    // startet jeder Tipp auf 4× die Uhr des Spieltags neu, und der Tag kommt nie
+    if (T.tempoGrenze){ const g = T.tempoGrenze(v); if (g !== v && g === tempo) return; v = g; }
     T.tempoVor();
     const out = kern.tempo(v);
     K.lieferfluss();

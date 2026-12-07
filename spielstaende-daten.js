@@ -164,6 +164,7 @@ function spielstandZustand(daten, alt = false){
     wissenQuiz:tab => spielstandTabelle(tab, wissenIds, n => spielstandGanzzahl(n, 0, 2)),
     wissenQuizFrage:tab => spielstandTabelle(tab, wissenIds, n => spielstandGanzzahl(n, 1, 2)),
     startkapital:n => spielstandGanzzahl(n, 0, 1e9),
+    engpassKarte:spielstandBoolean,   // grosse Engpass-Karte schon gesehen (engpass-marken.js)
     geschichte:tab => spielstandTabelle(tab, ["oetzi", "bronze", "eisen", "gold", "goldkueste", "potosi", "kongo", "selten", "chile", "konflikt", "lithium", "schweiz"], n => spielstandGanzzahl(n, 0, 2)),
     geschichte2:tab => spielstandTabelle(tab, ["oetzi", "bronze", "eisen", "gold", "goldkueste", "potosi", "kongo", "selten", "chile", "konflikt", "lithium", "schweiz"], n => spielstandGanzzahl(n, 0, 2)),
     geschichteFrei:tab => spielstandTabelle(tab, ["bronze", "eisen", "gold", "goldkueste", "potosi", "kongo", "selten", "chile", "konflikt", "lithium", "schweiz"], v => v === true),

@@ -361,6 +361,35 @@
   /* Nach jedem pinsZeichnen (module/karte.js) */
   (window.__erzweltKarteTeile ||= {}).zielPin = zielPinMarkieren;
 
+  /* ---------- 4× erst nach dem ersten Produkt (Matty, 7.12.2026) ----------
+     Wer die Einführung auf 4× spielt, verliert beim Lesen viele Spieltage (Autopilot «effizient»: erstes Produkt
+     an Tag 236 statt 70). Bis das erste Stück gemacht ist, läuft das Spiel höchstens auf 1×. */
+  const erstesProdukt = () => !tutorialLaeuft() || Object.keys(S.produktEntdeckungen || {}).length > 0;
+  let gesperrtGemeldet = false;
+  (window.__erzweltMeldungenTeile ||= {}).tempoGrenze = v => {
+    if (!(v > 1) || typeof S === "undefined" || !S || erstesProdukt()) return v;
+    return 1;
+  };
+  function tempoSperre(){
+    const b = document.querySelector('#h-tempo [data-tempo="4"]');
+    if (!b || typeof S === "undefined" || !S) return;
+    const zu = !erstesProdukt();
+    if (b.classList.contains("gesperrt") === zu) return;
+    b.classList.toggle("gesperrt", zu);
+    if (zu){ b.setAttribute("aria-disabled", "true"); b.title = textVon("einfuehrung.tempo-gesperrt"); }
+    else { b.removeAttribute("aria-disabled"); b.removeAttribute("title"); }
+  }
+  /* Nach jedem Zeichnen (module/karte.js) */
+  (window.__erzweltKarteTeile ||= {}).tempoSperre = tempoSperre;
+  // Antippen des gesperrten Knopfs: kurz sagen, warum (einmal pro Laden reicht als Meldung, der Titel bleibt)
+  document.addEventListener("click", e => {
+    if (!e.target.closest?.('#h-tempo [data-tempo="4"].gesperrt')) return;
+    if (!gesperrtGemeldet){ gesperrtGemeldet = true; notiz(textVon("einfuehrung.tempo-gesperrt"), ""); }
+  }, true);
+  const sperrStil = document.createElement("style");
+  sperrStil.textContent = `#h-tempo [data-tempo="4"].gesperrt{opacity:.45;cursor:not-allowed}`;
+  document.head.append(sperrStil);
+
   /* Ziel des Reglers im Blatt (Marke «Ziel 10») */
   function besetzungsZiel(tun, ref){
     const t = schritt();

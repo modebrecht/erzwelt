@@ -26,7 +26,7 @@
      materialliste, dockHinweis, ansichtFokus   karte-hilfen.js
      filterPunkt            handy-layout.js
      pinsMitRohstoff, lieferfluss   premium-spielgefuehl.js
-     einfuehrungMigrieren, zielPin   einfuehrung.js
+     einfuehrungMigrieren, zielPin, tempoSperre   einfuehrung.js   (tempoSperre: 4×-Knopf vor dem ersten Produkt)
      dock, arbeiter         karte-mitte.js
      gebaeude               karten-gebaeude.js
      namenEntwirren         pins-im-land.js      Pin-Namen nicht übereinander
@@ -88,6 +88,7 @@
     T.arbeiter?.();
     T.nebel?.();
     T.engpassMarken?.();
+    T.tempoSperre?.();
   };
 
   /* ---------- Pins: Kern nur, wenn sich Sichtbares geändert hat ---------- */

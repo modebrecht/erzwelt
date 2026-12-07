@@ -61,16 +61,19 @@ await page.evaluate(() => { S.kasse = 2e6; zeichnen(); });
 assert.equal(await page.locator('#hud .pille.kasse .eng-marke').count(), 0);
 assert.equal(await page.locator('.eng-blase').isHidden(), true);
 
-// Engpass: Fabrik ohne Material → Marke an der Rohstoffquelle, «Zeigen» öffnet sie
+// Engpass: Fabrik ohne Material → Marke an der Rohstoffquelle; Antippen öffnet die Engpass-Karte (engpass-karte.mjs),
+// «Ziel zeigen» öffnet die Quelle. Erste Karte schon gesehen: sonst öffnet sie sich von selbst.
 await page.evaluate(() => {
+  S.engpassKarte = true;
+  if (S.nebel && !S.nebel.offen.includes('afrika')){ S.nebel.offen.push('afrika'); window.__erzweltNebel?.zeichnen?.(); }   // Katanga liegt sonst im Nebel
   S.minen.katanga = {arbeiter:3,stufe:1,zufriedenheit:60,stillBis:0,malus:1,malusBis:0,ausbau:0,sicherheit:false,nachweis:false};
   S.fabriken = [{produkt:'kabel', land:'mexiko', arbeiter:12, restbau:0}]; S.mat = {}; zeichnen();
 });
 await page.locator('.pin[data-pin="mine"][data-id="katanga"] .eng-marke').evaluate(m => m.click());   // Pin wippt beim Fördern
-assert.match(await page.locator('.eng-blase').textContent(), /fehlt für/);
-await page.locator('.eng-blase [data-eng-hin]').click();
-assert.equal(await page.evaluate(() => offenesBlatt && offenesBlatt.id), 'katanga');
+assert.match(await page.locator('#d-titel').textContent(), /fehlt für/);
+await page.locator('#d-wahlen .wahl', { hasText:'Ziel zeigen' }).click();
+await page.waitForFunction(() => typeof offenesBlatt !== 'undefined' && offenesBlatt?.id === 'katanga', null, { timeout:5000 });
 
 assert.deepEqual(errors, []);
 await browser.close();
-console.log('PASS Geldhelfer und Engpass-Marken: Marke an Kasse (gelb nur Einfach, rot immer), Blase mit Grund, Zum Team, Marke am Ort, Zeigen');
+console.log('PASS Geldhelfer und Engpass-Marken: Marke an Kasse (gelb nur Einfach, rot immer), Blase mit Grund, Zum Team, Marke am Ort, Engpass-Karte, Ziel zeigen');
