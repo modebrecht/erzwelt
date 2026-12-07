@@ -11,7 +11,9 @@ Live: erzwelt.vercel.app · Repo: modebrecht/erzwelt · Arbeit direkt auf `main`
 - **UI-Änderungen:** Vorher-Nachher-Bild (Playwright) schicken. Schul-PCs haben 720p; Handy 360/412 px hochkant.
 - **Texte:** nur in `texte.de.js`, nur Sätze. Sek-B-Sprache, keine KI-Floskeln, keine Gedankenstrich-Anhängsel.
 - **Log:** Didaktik/Balance-Erkenntnisse in `docs/DIDAKTIK.md` bzw. `docs/TESTLAUF-2026-12-06-MITTEL.md`, Code-Umbau in `docs/CODE-ANALYSE.md`.
-- Skills: «continue didactic» (Ablauf in `docs/DIDAKTIK.md`), «continue premium» (`docs/PREMIUM.md`).
+- Skills im Repo: `.claude/skills/continue-didactic/SKILL.md` («continue didactic», Fortschritt in `docs/DIDAKTIK.md`)
+  und `.claude/skills/continue-premium/SKILL.md` («continue premium», Fortschritt in `docs/PREMIUM.md`).
+  Claude Code lädt sie aus diesem Ordner automatisch; sonst die Datei lesen und den Ablauf befolgen.
 
 ## Bauen und prüfen
 
