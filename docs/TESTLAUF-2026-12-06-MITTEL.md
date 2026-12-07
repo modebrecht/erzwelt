@@ -74,3 +74,14 @@ A CHF 776'954, B CHF 1'719'973 – beide weit unter dem Ziel.
   | ohne Wissen | −0.51 Mio (Einnahmen 6.88 Mio, Löhne + Betrieb 4.96 Mio, Investitionen 2.43 Mio) |
   | volles Wissen | Kasse −0.9 Mio an Tag 271 – pleite (Verbesserungen gekauft, obwohl die Firma Verlust machte) |
 - Schwer ist erst nach geschafftem Mittel frei. Der Autopilot spielt nicht optimal (kauft Wissen trotz Verlust, besetzt Quellen voll). Entscheid offen.
+
+### Schwer = Mittel mit 10 % weniger Erlös (Matty, 7.12.2026)
+- Firma: Verkauf 90 % (vorher 70 %), Ziel 3 Mio (vorher 2 Mio), Quiz-Rabatt 50 % (vorher 30 %), Startzuschlag wie Mittel.
+- Dorf: alle Werte wie Mittel, nur Bauwerke kosten 10 % mehr Holz (Hütte 33 statt 30, Brücke 33). Eine Stelle in `siedlung.js` (WERTE.kosten je Stufe), Test `tests/e2e/dorf-schwer.mjs`.
+- Autopilot Firma, alle Stufen nach den Änderungen vom 7.12.:
+  | Stufe | ohne Wissen | volles Wissen | Ziel |
+  |---|---|---|---|
+  | Einfach | 6.03 Mio (laufendes Geschäft) | – | 3 Mio |
+  | Mittel | 2.12 Mio | **4.41 Mio** | 3 Mio |
+  | Schwer | 1.88 Mio | 2.84 Mio | 3 Mio |
+- Schwer verfehlt mit vollem Wissen knapp – wer dort Produktentwicklung und Verbesserungen gezielt nutzt, sollte es schaffen. Mittel und Schwer bleiben unterscheidbar.
