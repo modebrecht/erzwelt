@@ -5239,7 +5239,7 @@ function besetzung(tun, ref, wert, max){ return ""; }   // Platzhalter: Fassung 
 
 /* ---------- Etappenziel (früher logik-fixes.js) ----------
    Einfach: nur laufendes Geschäft zählt; Mittel/Schwer: mit Investitionen. */
-const ZIEL_NACH_STUFE = {einfach:1500000, mittel:3000000, schwer:2000000};   // Einfach 1.5 Mio seit 6.12.2026 (Testlauf ohne Wissen: 2.6 Mio bei Ziel 1 Mio)
+const ZIEL_NACH_STUFE = {einfach:3000000, mittel:3000000, schwer:2000000};   // Einfach 3 Mio seit 7.12.2026 (Raffinerie in China: Autopilot ohne Wissen 6 Mio; Einfach zählt nur das laufende Geschäft)
 const zielGewinn = () => ZIEL_NACH_STUFE[S && S.schwierigkeit] ?? ZIEL_GEWINN;
 const INVEST_START_TEAM = 10;   // ältere Spielstände; neue Runden: S.startTeam = 0 (einfuehrung.js)
 

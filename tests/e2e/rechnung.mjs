@@ -39,7 +39,7 @@ try {
   assert.ok(dorf.bach || dorf.ohne, 'Bauliste mit Brunnen gefunden');
 
   /* ---------- Firma ---------- */
-  for (const [stufe, rabatt, ziel] of [['Einfach', 0.7, 1500000], ['Mittel', 0.5, 3000000], ['Schwer', 0.3, 2000000]]){
+  for (const [stufe, rabatt, ziel] of [['Einfach', 0.7, 3000000], ['Mittel', 0.5, 3000000], ['Schwer', 0.3, 2000000]]){
     // Schwer ist erst nach einem gewonnenen Mittel frei: Mittel starten und die Stufe setzen
     await neu('GW4XR', stufe === 'Schwer' ? 'Mittel' : stufe);
     const r = await page.evaluate(stufe => {
