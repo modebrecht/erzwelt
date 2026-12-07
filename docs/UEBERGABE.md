@@ -22,6 +22,9 @@ node scripts/build-standalone.mjs          # Kern + Patches (patches.json) → i
 python3 -m http.server 4173 --bind 127.0.0.1 &
 NODE_PATH=$(npm root -g) node tests/e2e/<name>.mjs
 ```
+Frische Umgebung: Tests und Autopilot importieren Playwright als ES-Modul, dort wirkt `NODE_PATH` nicht.
+Einmal `ln -sfn $(npm root -g) ../node_modules` (Ordner über dem Repo), dann einfach `node …`.
+
 Der Build prüft: deutsche Texte im Code, doppelte Textschlüssel, HTML-Bauteile in `texte.de.js`,
 `@media (prefers-reduced-motion)` (wirkt nie, `bewegung-immer.js` löscht es), Anzahl `!important` (Grenze in
 `scripts/css-grenze.json`, sinkt automatisch – bei Proben zurücksetzen).
@@ -30,7 +33,7 @@ Der Build prüft: deutsche Texte im Code, doppelte Textschlüssel, HTML-Bauteile
   → 114 Bilder + Stilwerte aller Orte (inkl. Animationen) müssen «gleich» sein.
   HTML-Vergleich aller Seiten: `tests/html-vergleich.mjs` (vorher/nachher in Dateien, dann diff).
 - **CI** (`.github/workflows/dev-e2e-audit.yml`): rechnung, meldungen, animationen-aus, quiz, hinweis-kanal,
-  einfuehrung-asien, dorf-schwer.
+  einfuehrung-asien, dorf-schwer, dorf-firma-asien.
 - Weitere wichtige Tests: gameplay, pins-tippbar, karten-gebaeude, siedlung, siedlung-modi, haendler, dorf-3d,
   spielstaende, firma-hinweis, lernfeedback, intro-entdeckungen, transport-spieltempo, wissen-team.
 - **Autopilot (Balance):** `node tools/autopilot/lauf.mjs --teil firma --stufe mittel --wissen ignore|voll|max --minuten 27 --aus x.json`
@@ -52,13 +55,10 @@ Der Build prüft: deutsche Texte im Code, doppelte Textschlüssel, HTML-Bauteile
 
 ## Offen – in dieser Reihenfolge
 
-1. **Dorf → Firma auf Mittel messen (wichtigster blinder Fleck).** Wer übers Dorf kommt, bekommt keinen
-   Code-Zuschlag (+300'000), nur den Bronze-Hort (max. 100'000). Ob Mittel so erreichbar ist, ist ungemessen.
-   Schnelle Probe: `--teil firma --stufe mittel --wissen voll --startgeld -250000`. Liegt es klar unter 3 Mio:
-   Daten + Empfehlung an Matty (z. B. Zuschlag auch nach dem Dorf).
-2. **Asien-Schritt nach dem Dorf prüfen.** Nach dem Dorf gibt es ebenfalls Nebel (`siedlung.js` → `beenden()`).
-   Getestet ist nur der Code-Start (`tests/e2e/einfuehrung-asien.mjs`). Einmal den Übergang Dorf → Firma
-   durchspielen oder per Zustand nachstellen und prüfen, dass «Raffinerie in Asien suchen» kommt.
+1. **Dorf → Firma auf Mittel: gemessen (7.12. abends), Entscheid bei Matty.** Ohne Wissen fallen 3 von 4
+   Dorf-Läufen in eine Minus-Falle (−1.2 bis −1.9 Mio), mit vollem Wissen 3.6–3.8 Mio. Mit den 300'000 vom
+   Code-Start nie im Minus. Details und Tabelle: `docs/TESTLAUF-2026-12-06-MITTEL.md`, letzter Abschnitt.
+2. ~~Asien-Schritt nach dem Dorf prüfen~~ erledigt: kommt auch nach dem Dorf (`tests/e2e/dorf-firma-asien.mjs`, CI).
 3. **Dorf-Balance nach «Schwer = Mittel + 10 % Holz»** mit `--teil dorf` auf allen Stufen messen (noch nie gemacht).
 4. **Autopilot klüger machen:** kauft Verbesserungen auch bei Verlust (Schwer ging so einmal pleite), nutzt
    Produktentwicklung nur mit `--wissen max`. Für Balance-Aussagen sollte «voll» wie ein guter Spieler spielen.

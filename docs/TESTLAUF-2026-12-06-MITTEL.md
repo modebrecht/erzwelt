@@ -85,3 +85,25 @@ A CHF 776'954, B CHF 1'719'973 – beide weit unter dem Ziel.
   | Mittel | 2.12 Mio | **4.41 Mio** | 3 Mio |
   | Schwer | 1.88 Mio | 2.84 Mio | 3 Mio |
 - Schwer verfehlt mit vollem Wissen knapp – wer dort Produktentwicklung und Verbesserungen gezielt nutzt, sollte es schaffen. Mittel und Schwer bleiben unterscheidbar.
+
+### Dorf → Firma auf Mittel (7.12.2026, abends)
+Wer übers Dorf kommt, startet mit CHF 1.25 Mio + Hortfund (0–100'000), per Code mit 1.55 Mio. Nachgestellt mit
+`--startgeld -250000` (Hort 50'000) und `-300000` (kein Hort), Mittel, Raffinerie in China durch die Einführung.
+
+| Start | ohne Wissen | volles Wissen |
+|---|---|---|
+| Code (1.55 Mio) | 2.09 / 2.80 Mio, nie im Minus | 4.41 Mio (Lauf von früher) |
+| Dorf mit Hort 50'000 (1.30 Mio) | **3.95 / −1.88 Mio** | 3.80 Mio |
+| Dorf ohne Hort (1.25 Mio) | **−1.24 / −1.59 Mio** | 3.63 Mio |
+
+- Ohne Wissen fallen 3 von 4 Dorf-Läufen in eine **Minus-Falle**: Nach dem Bau von Mountain Pass und Motorfabrik
+  (Tag 76–98) rutscht die Kasse unter null. Mit Kasse ≤ 0 lässt sich niemand neu einstellen (Regler, Verkauf).
+  Quellen und Verkauf bleiben zu schwach besetzt, das Lager läuft voll, Einnahmen nur ~4 Mio statt ~10 Mio.
+- Der Engpass-Hinweis «Nimm Leute aus X weg» sagt nicht, wie viele. Der Autopilot halbiert die Quelle (zu viel);
+  ein Kind weiss es auch nicht. Das verstärkt die Falle (vgl. Punkt 4, Autopilot klüger machen).
+- Mit vollem Wissen kein Minus (Quiz-Rabatte geben Luft): beide Dorf-Läufe erreichen das Ziel.
+- Mit den 300'000 vom Code-Start kam der Autopilot in beiden Läufen nie ins Minus.
+- Fazit: Dorf-Kinder starten 200'000–300'000 schlechter als Code-Kinder, obwohl sie mehr gespielt haben.
+  Ohne Wissen landen sie oft in der Minus-Falle. **Entscheid offen (Matty).**
+- Übergang Dorf → Firma geprüft: Nebel wie beim Code-Start, Einführung schickt zuerst nach Asien
+  (`tests/e2e/dorf-firma-asien.mjs`, CI).
