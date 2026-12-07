@@ -2226,7 +2226,10 @@
         if (startWahl !== "gegenwart") starten(startWahl);
         else {
           // Auch per Code: Start in Europa, Rest unter Nebel – wie nach dem Dorf (Matty, 6.12.2026: Expeditionen nicht überspringen)
-          S.nebel = {offen:["europa"], unterwegs:null}; speichern();
+          S.nebel = {offen:["europa"], unterwegs:null};
+          const zuschlag = CODE_STARTZUSCHLAG[S.schwierigkeit] || 0;   // Zuschlag für den Code-Start (nicht auf Einfach)
+          if (zuschlag){ S.kasse += zuschlag; S.startkapital = STARTKAPITAL + zuschlag; }
+          speichern();
           window.__erzweltNebel?.zeichnen(); setTimeout(() => { if (S.nebel) window.__erzweltNebel?.europaZeigen(); }, 50);
           if (typeof firmaIntroZeigen === "function") firmaIntroZeigen();
         }

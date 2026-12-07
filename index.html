@@ -5127,6 +5127,9 @@ const ZIEL_GEWINN = 5000000;   // Rundenziel in CHF
 const ZIEL_RUF    = 60;
 const ZIEL_TAGE   = 720;       // eine Etappe = 2 Spieljahre
 const STARTKAPITAL= 1250000;
+// Start per Code (GW4XR): ohne Dorf-Hort und mit Expeditionen, damit Mittel erreichbar bleibt (Matty, 7.12.2026).
+// Einfach braucht keinen Zuschlag (Ziel auch so erreicht).
+const CODE_STARTZUSCHLAG = {einfach:0, mittel:300000, schwer:300000};
 const LOHN_PRO_KOPF = 0;       // Anstellen kostet nichts extra, nur den Monatslohn
 const LOHN_OHNE_EINSATZ = 200;
 const SCHWIERIGKEIT = {
@@ -12633,10 +12636,10 @@ function gespeicherteMeldungenMarkieren(eintraege){
       schwierigkeit:schwierigkeitInfo().name, bonus:S.verkaufsBonus || (S.hilfsBonus ? 50 : 0),
       abTag:daten.abTag, vollstaendig:daten.vollstaendig,
       produkte, hergestellt:total("hergestellt"), verkauft:total("verkauft"), erloes:total("erloes"), lager:total("lager"),
-      startkapital:STARTKAPITAL, einnahmen:S.eingenommen, ausgaben:S.ausgegeben,
+      startkapital:S.startkapital ?? STARTKAPITAL, einnahmen:S.eingenommen, ausgaben:S.ausgegeben,
       bilanz:gesamtGewinn(), kasse:S.kasse, etappengewinn:etappenGewinn(),
       einfach:ohneInvestitionen(), investiert:investitionswert(),
-      weitereKasse:S.kasse - (STARTKAPITAL + gesamtGewinn()),
+      weitereKasse:S.kasse - ((S.startkapital ?? STARTKAPITAL) + gesamtGewinn()),
       ruf:Math.round(S.ruf), minen:minen.length,
       rohstoffe:new Set(Object.keys(S.minen).map(id => MINEN.find(m => m.id === id)?.mat).filter(Boolean)).size,
       raffinerien:Object.keys(S.raff).length, fabriken:S.fabriken.filter(f => f.restbau === 0).length,
@@ -19521,6 +19524,7 @@ function spielstandZustand(daten, alt = false){
     wissenGesehen:tab => spielstandTabelle(tab, wissenIds, spielstandBoolean),
     wissenQuiz:tab => spielstandTabelle(tab, wissenIds, n => spielstandGanzzahl(n, 0, 2)),
     wissenQuizFrage:tab => spielstandTabelle(tab, wissenIds, n => spielstandGanzzahl(n, 1, 2)),
+    startkapital:n => spielstandGanzzahl(n, 0, 1e9),
     geschichte:tab => spielstandTabelle(tab, ["oetzi", "bronze", "eisen", "gold", "goldkueste", "potosi", "kongo", "selten", "chile", "konflikt", "lithium", "schweiz"], n => spielstandGanzzahl(n, 0, 2)),
     geschichte2:tab => spielstandTabelle(tab, ["oetzi", "bronze", "eisen", "gold", "goldkueste", "potosi", "kongo", "selten", "chile", "konflikt", "lithium", "schweiz"], n => spielstandGanzzahl(n, 0, 2)),
     geschichteFrei:tab => spielstandTabelle(tab, ["bronze", "eisen", "gold", "goldkueste", "potosi", "kongo", "selten", "chile", "konflikt", "lithium", "schweiz"], v => v === true),
@@ -24856,7 +24860,10 @@ window.__erzweltSiedlungPruefen = function(k){
         if (startWahl !== "gegenwart") starten(startWahl);
         else {
           // Auch per Code: Start in Europa, Rest unter Nebel – wie nach dem Dorf (Matty, 6.12.2026: Expeditionen nicht überspringen)
-          S.nebel = {offen:["europa"], unterwegs:null}; speichern();
+          S.nebel = {offen:["europa"], unterwegs:null};
+          const zuschlag = CODE_STARTZUSCHLAG[S.schwierigkeit] || 0;   // Zuschlag für den Code-Start (nicht auf Einfach)
+          if (zuschlag){ S.kasse += zuschlag; S.startkapital = STARTKAPITAL + zuschlag; }
+          speichern();
           window.__erzweltNebel?.zeichnen(); setTimeout(() => { if (S.nebel) window.__erzweltNebel?.europaZeigen(); }, 50);
           if (typeof firmaIntroZeigen === "function") firmaIntroZeigen();
         }

@@ -54,3 +54,14 @@ A CHF 776'954, B CHF 1'719'973 – beide weit unter dem Ziel.
 - Ohne Nebel (oder wenn schon eine Raffinerie steht) wird der Schritt übersprungen. Einführung Version 5; alte Spielstände (13 Schritte) werden übernommen.
 - Autopilot nach der Änderung, Mittel, ohne Zusatzgeld: **ohne Wissen +1.68 Mio** (vorher −1.08), **volles Wissen +2.16 Mio** (vorher −1.40). Ziel 3 Mio noch nicht erreicht.
 - Test `tests/e2e/einfuehrung-asien.mjs` (CI).
+
+### Startzuschlag beim Code-Start (Matty: «Y», 7.12.2026)
+- Start per Code GW4XR: Mittel und Schwer +CHF 300'000 Startkapital (`CODE_STARTZUSCHLAG`), Einfach ohne Zuschlag. Grund: Wer per Code startet, bekommt keinen Bronze-Hort aus dem Dorf und muss trotzdem Expeditionen bezahlen. Das Zertifikat zeigt das tatsächliche Startkapital (`S.startkapital`).
+- Autopilot danach (Raffinerie in China durch die Einführung):
+  | Lauf | Etappenergebnis | Ziel |
+  |---|---|---|
+  | Mittel ohne Wissen | 2.12 Mio – verfehlt | 3 Mio |
+  | Mittel volles Wissen | **4.41 Mio – erreicht** | 3 Mio |
+  | Einfach ohne Wissen | 6.03 Mio (laufendes Geschäft) | 1.5 Mio |
+- Mittel passt wieder (ohne Wissen knapp verfehlt, mit Wissen erreicht – wie vor dem Nebel: 2.87 / 4.58 Mio).
+- **Einfach ist mit der Raffinerie in China viel zu leicht** (6 Mio bei Ziel 1.5 Mio, vorher mit Pori 2.0 Mio). Entscheid offen: Ziel Einfach anheben. Schwer noch nicht gemessen.
