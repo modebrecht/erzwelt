@@ -1217,39 +1217,43 @@
   const meldeFaktor = () => (typeof OPT !== "undefined" && OPT.meldungsdauer > 0 ? OPT.meldungsdauer : 100) / 100;
   const meldeDauer = (n = 60) => (3000 + n * 70 + (S.schwierigkeit === "einfach" ? 1500 : 0)) * meldeFaktor();
   const meldeMin = (n = 60) => (2200 + n * 45 + (S.schwierigkeit === "einfach" ? 800 : 0)) * meldeFaktor();
-  function meldungZeigen(text, art){
+  // Ertrag (plus, z. B. {nahrung:4}) als grünes Abzeichen hinter dem Satz – wie überall sonst im Spiel
+  const plusHtml = plus => plus ? ` <span class="sd-preise">${gewinn(plus)}</span>` : "";
+  function meldungZeigen(text, art, plus){
     const m = ebene.querySelector(".sd-meldung");
-    m.textContent = text; m.className = "sd-meldung " + art; m.hidden = false; meldungSeit = performance.now();
+    m.textContent = text; m.dataset.text = text; if (plus) m.insertAdjacentHTML("beforeend", plusHtml(plus));
+    m.className = "sd-meldung " + art; m.hidden = false; meldungSeit = performance.now();
     if (art === "warn") ton("warn", 1.5);
     clearTimeout(meldungUhr);
     meldungUhr = setTimeout(meldungWeiter, meldeSchlange.length ? meldeMin(text.length) : meldeDauer(text.length));
   }
   function meldungWeiter(){
     const m = ebene.querySelector(".sd-meldung");
-    if (meldeSchlange.length){ const [text, art] = meldeSchlange.shift(); meldungZeigen(text, art); }
+    if (meldeSchlange.length){ const [text, art, plus] = meldeSchlange.shift(); meldungZeigen(text, art, plus); }
     else m.hidden = true;
   }
   const meldeLog = [];   // die letzten Meldungen (auch wartende) – für Tests
   // Verlauf: alle Meldungen dieser Sitzung (neueste zuerst, max. 40) – auch die, die in der Warteschlange weggefallen sind
   const verlauf = [];
   // Nur in den Verlauf (und das Test-Log), ohne Meldung auf dem Bildschirm
-  function stillMelden(text, art = ""){
+  function stillMelden(text, art = "", plus = null){
     meldeLog.push(text); if (meldeLog.length > 8) meldeLog.shift();
-    if (verlauf[0]?.text !== text){ verlauf.unshift({text, art, wann:performance.now()}); if (verlauf.length > 40) verlauf.pop(); verlaufNeu++; verlaufZahl(); }
+    if (verlauf[0]?.text !== text){ verlauf.unshift({text, art, plus, wann:performance.now()}); if (verlauf.length > 40) verlauf.pop(); verlaufNeu++; verlaufZahl(); }
   }
-  function melden(text, art = ""){
+  function melden(text, art = "", plus = null){
     meldeLog.push(text); if (meldeLog.length > 8) meldeLog.shift();
-    if (verlauf[0]?.text !== text){ verlauf.unshift({text, art, wann:performance.now()}); if (verlauf.length > 40) verlauf.pop(); verlaufNeu++; verlaufZahl(); }
+    if (verlauf[0]?.text !== text){ verlauf.unshift({text, art, plus, wann:performance.now()}); if (verlauf.length > 40) verlauf.pop(); verlaufNeu++; verlaufZahl(); }
     const m = ebene.querySelector(".sd-meldung");
-    const offen = !m.hidden && performance.now() - meldungSeit < meldeMin(m.textContent.length);
-    if (!m.hidden && m.textContent === text) return;
-    if (!offen && !meldeSchlange.length){ meldungZeigen(text, art); return; }
+    const jetzt = m.dataset.text ?? m.textContent;
+    const offen = !m.hidden && performance.now() - meldungSeit < meldeMin(jetzt.length);
+    if (!m.hidden && jetzt === text) return;
+    if (!offen && !meldeSchlange.length){ meldungZeigen(text, art, plus); return; }
     if (meldeSchlange.some(([x]) => x === text)) return;
-    if (art === "warn") meldeSchlange.unshift([text, art]); else meldeSchlange.push([text, art]);
+    if (art === "warn") meldeSchlange.unshift([text, art, plus]); else meldeSchlange.push([text, art, plus]);
     // Voll: die älteste gewöhnliche Meldung fällt weg, nicht die neue (Warnungen bleiben)
     if (meldeSchlange.length > 3){ const alt = meldeSchlange.findIndex(([, a]) => a !== "warn"); meldeSchlange.splice(alt >= 0 ? alt : 0, 1); }
     clearTimeout(meldungUhr);
-    meldungUhr = setTimeout(meldungWeiter, Math.max(0, meldeMin(m.textContent.length) - (performance.now() - meldungSeit)));
+    meldungUhr = setTimeout(meldungWeiter, Math.max(0, meldeMin(jetzt.length) - (performance.now() - meldungSeit)));
   }
 
   // Zahl nur für ungelesene Einträge (seit dem letzten Öffnen); sonst nur das Symbol – keine «Pflicht»-Zahl
@@ -1260,7 +1264,7 @@
     if (!auf){ v.hidden = true; return; }
     const jetzt = performance.now(), wann = ms => { const min = Math.floor((jetzt - ms) / 60000); return min < 1 ? t("verlauf-jetzt") : t("verlauf-min", {n:min}); };
     v.innerHTML = `<div class="sd-verlauf-kopf"><h3>${t("verlauf-titel")}</h3><button type="button" class="sd-zu" data-sd-tun="verlauf-zu" aria-label="${t("schliessen")}">×</button></div>`
-      + (verlauf.length ? `<ol>${verlauf.map(e => `<li class="${e.art}"><small>${wann(e.wann)}</small>${e.text.replace(/[&<>]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;"})[c])}</li>`).join("")}</ol>`
+      + (verlauf.length ? `<ol>${verlauf.map(e => `<li class="${e.art}"><small>${wann(e.wann)}</small>${e.text.replace(/[&<>]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;"})[c])}${plusHtml(e.plus)}</li>`).join("")}</ol>`
         : `<p class="sd-klein">${t("verlauf-leer")}</p>`);
     v.hidden = false;
     v.querySelector(".sd-zu").focus({preventScroll:true});
@@ -1437,7 +1441,7 @@
       const n = auswahl >= 0 && fischtAmWasser(auswahl) ? reuseStand(auswahl) : 0;
       if (!n) return;
       z.nahrung = Math.min(WERTE.max, z.nahrung + n); z.reuse[auswahl] -= n;
-      ertragZeigen(auswahl, n, "nahrung"); stillMelden(t("reuse-geleert", {n}), "gut"); ton("nuesse");
+      ertragZeigen(auswahl, n, "nahrung"); stillMelden(t("reuse-geleert"), "gut", {nahrung:n}); ton("nuesse");
       gezeichnet = ""; panelStand = ""; speichern(); alles(); return;
     }
     if (was === "nuesse"){
@@ -1445,7 +1449,7 @@
       z.nahrung = Math.min(WERTE.max, z.nahrung + WERTE.nussNahrung);
       ertragZeigen(auswahl, WERTE.nussNahrung, "nahrung");
       (z.nuss ||= {})[auswahl] = Math.ceil(z.zeit + WERTE.nussS);
-      melden(t("nuesse-gesammelt", {n:WERTE.nussNahrung}), "gut"); ton("nuesse");
+      melden(t("nuesse-gesammelt"), "gut", {nahrung:WERTE.nussNahrung}); ton("nuesse");
       gezeichnet = ""; panelStand = ""; speichern(); alles(); return;
     }
     if (was === "kundschafter"){
@@ -1480,7 +1484,7 @@
       delete z.geb[i];
       z.holz = Math.min(holzPlatz(), z.holz + zurueck);
       abbauFrage = -1; auswahl = -1;
-      melden(t("abgebaut", {name:t("geb." + g), holz:zurueck}), "gut"); ton("abbauen");
+      melden(t("abgebaut", {name:t("geb." + g)}), "gut", zurueck ? {holz:zurueck} : null); ton("abbauen");
       gezeichnet = ""; panelStand = ""; lebenStand = ""; aufgabeStand = ""; speichern(); alles(); return;
     }
     if (was === "faellen"){
@@ -1548,7 +1552,7 @@
     if (was === "barren-tauschen"){
       if ((z.barren || 0) < 1) return;
       z.barren--; z.nahrung = Math.min(WERTE.max, z.nahrung + WERTE.barrenNahrung);
-      melden(t("barren-getauscht", {n:WERTE.barrenNahrung}), "gut");
+      melden(t("barren-getauscht"), "gut", {nahrung:WERTE.barrenNahrung});
       window.__erzweltErfolgFeier?.verkaufTon?.();
       panelStand = ""; speichern(); alles(); return;
     }
@@ -1569,7 +1573,7 @@
     if (was === "garn-verkaufen"){
       if ((z.garn || 0) < WERTE.garnVerkauf) return;
       z.garn -= WERTE.garnVerkauf; frankenDazu(WERTE.garnVerkauf * WERTE.garnPreis);
-      melden(t("garn-verkauft", {n:WERTE.garnVerkauf, fr:WERTE.garnVerkauf * WERTE.garnPreis}), "gut"); window.__erzweltErfolgFeier?.verkaufTon?.();
+      melden(t("garn-verkauft", {n:WERTE.garnVerkauf}), "gut", {franken:WERTE.garnVerkauf * WERTE.garnPreis}); window.__erzweltErfolgFeier?.verkaufTon?.();
       panelStand = ""; speichern(); alles(); return;
     }
     if (was === "bronzezeit"){ fragenZeigen("1", 0); return; }
@@ -1775,7 +1779,7 @@
     ertragZeigen(wild.i, n, "nahrung");
     wild = null;
     z.nahrung = Math.min(WERTE.max, z.nahrung + n);
-    melden(t(hund ? "wild-hund" : "wild-erlegt", {tier:t("wild." + art), n}), "gut");
+    melden(t(hund ? "wild-hund" : "wild-erlegt", {tier:t("wild." + art)}), "gut", {nahrung:n});
     ton("jagd");
     alles();
   }

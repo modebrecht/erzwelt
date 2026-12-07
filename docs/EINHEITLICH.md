@@ -36,7 +36,7 @@ Marke am Zähler + Blase mit Knopf, der direkt hinführt – statt roter Meldung
 
 ## Siedlung (offen)
 
-- [ ] Meldungen (grüne Pille) zeigen Ertrag als Text («Haselnüsse gesammelt: +4 Nahrung»). Meldung wird mit `textContent` gesetzt – für Abzeichen auf HTML umstellen (Text vorher escapen).
+- [x] (7.12.2026: Ertrag als grünes Abzeichen hinter dem Satz, auch im Verlauf – Nüsse, Jagd, Jagdhund, Abbauen, Barren, Garn, Reuse) Meldungen (grüne Pille) zeigen Ertrag als Text («Haselnüsse gesammelt: +4 Nahrung»). Meldung wird mit `textContent` gesetzt – für Abzeichen auf HTML umstellen (Text vorher escapen).
 - [ ] Info-Texte der Gebäude (`geb.*-info`) nennen Mengen im Fliesstext («etwa 3 Holz pro Minute»). Dort ok, weil erklärend – nur prüfen, dass die Zahl gleich ist wie im Abzeichen.
 
 ## Hauptspiel / Firma (offen)

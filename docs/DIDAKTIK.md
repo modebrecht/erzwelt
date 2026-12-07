@@ -340,3 +340,8 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - Jetzt tippbar: nur der runde Knopf und der Name. Ein Name über einem fremden Knopf bleibt sichtbar, nimmt aber keinen Tipp an. Raffinerie USA 0 → 51 %, Potosí 20 → 78 %, Distomo 51 → 100 %. Bild unverändert (114 Vergleichsbilder gleich).
 - Test `pins-tippbar.mjs` prüft das jetzt auch auf dem PC (Gegenprobe ohne Fix: rot).
 - Offen: Wo Orte selbst übereinander liegen (Fresnillo unter Fabrik Mexiko, Jiangxi unter Raffinerie/Fabrik China, Gatumba unter Bisie: 7–44 % frei), hilft nur mehr Abstand in `pins-im-land.js` (Regel 34 Kartenpixel, Orte sind aber 45 px gross). Ändert die Lage vieler Orte – siehe nächster Eintrag.
+
+### 2026-12-07 – C: Dorf-Meldungen mit Ertrags-Abzeichen
+- «Getauscht: +15 Nahrung.» → «Barren getauscht» + grünes Abzeichen (Ähre +15). Gleich bei Nüssen, Jagd, Jagdhund, Abbauen (Holz zurück), Garn (Franken), Reuse (nur Verlauf). Auch im Verlauf. Sätze ohne Zahl in texte.de.js.
+- Beobachtet: `siedlung-modi.mjs` scheitert selten bei «Eisen entsteht aus Erz und Kohle» (1 von 4 Läufen, auch ohne Änderung). Offen: Test robuster machen.
+- Entscheid offen: Orte, die selbst übereinander liegen (Fresnillo/Fabrik Mexiko, Jiangxi/China, Gatumba/Bisie). Probe mit Mindestabstand 44 statt 34: Paare unter 30 px 14 → 1, aber 26 von 38 Orten verschoben, einige weit (Fabrik Vietnam, Jiangxi, Gatumba aus Ruanda hinaus). Nicht übernommen.
