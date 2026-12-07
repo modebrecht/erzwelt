@@ -1,6 +1,6 @@
 // Übergang Dorf → Firma (7.12.2026): Nach dem Zeitsprung in die Gegenwart liegt ebenfalls Nebel über der Welt.
 // Die Einführung soll auch hier zuerst nach Asien schicken (Raffinerie in China), nicht nach Pori.
-// Dazu: Hortfund kommt in die Kasse, kein Code-Zuschlag.
+// Dazu: Hortfund und Startzuschlag (Mittel +300'000, wie beim Code-Start) kommen in die Kasse (Matty, 7.12.2026).
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { readFile } from 'node:fs/promises';
@@ -34,8 +34,8 @@ try {
   });
   assert.equal(nach.fertig, true);
   assert.equal(nach.hort, 10);
-  assert.equal(nach.kasse - vorher.kasse, 50000, 'Hortfund 10 Barren = CHF 50\'000: ' + JSON.stringify(nach));
-  assert.equal(nach.startkapital, null, 'kein Code-Zuschlag nach dem Dorf');
+  assert.equal(nach.kasse - vorher.kasse, 50000 + 300000, 'Hort 10 Barren (50\'000) + Zuschlag 300\'000: ' + JSON.stringify(nach));
+  assert.equal(nach.startkapital, 1550000, 'Startkapital mit Zuschlag (ohne Hort)');
   assert.deepEqual(nach.nebel, ['europa']);
   assert.equal(nach.version, 5);
   // Autopilot spielt die Einführung bis zur Raffinerie
@@ -59,5 +59,5 @@ try {
   const danach = await page.evaluate(() => ({ id:tutorialSchritt()?.id, kauf:tutorialSchritt()?.kauf?.() }));
   assert.deepEqual(danach, { id:'raff', kauf:{ art:'raff', id:'r_china' } });
   assert.deepEqual(fehler, []);
-  console.log('PASS Dorf → Firma: Hortfund ohne Code-Zuschlag, Einführung schickt zuerst nach Asien, dann Raffinerie in China');
+  console.log('PASS Dorf → Firma: Hort + Startzuschlag 300\'000, Einführung schickt zuerst nach Asien, dann Raffinerie in China');
 } finally { await browser.close(); }

@@ -5127,8 +5127,8 @@ const ZIEL_GEWINN = 5000000;   // Rundenziel in CHF
 const ZIEL_RUF    = 60;
 const ZIEL_TAGE   = 720;       // eine Etappe = 2 Spieljahre
 const STARTKAPITAL= 1250000;
-// Start per Code (GW4XR): ohne Dorf-Hort und mit Expeditionen, damit Mittel erreichbar bleibt (Matty, 7.12.2026).
-// Einfach braucht keinen Zuschlag (Ziel auch so erreicht).
+// Startzuschlag in der Gegenwart, per Code (GW4XR) und nach dem Dorf (dort kommt der Hort obendrauf):
+// Expeditionen kosten Geld, damit bleibt Mittel erreichbar (Matty, 7.12.2026). Einfach braucht keinen Zuschlag.
 const CODE_STARTZUSCHLAG = {einfach:0, mittel:300000, schwer:300000};
 const LOHN_PRO_KOPF = 0;       // Anstellen kostet nichts extra, nur den Monatslohn
 const LOHN_OHNE_EINSATZ = 200;
@@ -24786,6 +24786,10 @@ window.__erzweltSiedlungPruefen = function(k){
     const z = Z(), hort = hortBarren();
     // Hortfund: übrige Barren vergraben, Jahrtausende später verkauft ein Museum sie für die Firma
     if (hort){ S.kasse += hort * WERTE.hortCHF; z.hort = hort; z.barren = 0; }
+    // Startzuschlag wie beim Code-Start, der Hort kommt obendrauf (Matty, 7.12.2026: ohne ihn rutschten
+    // Dorf-Firmen auf Mittel nach der Motorfabrik oft ins Minus)
+    const zuschlag = CODE_STARTZUSCHLAG[S.schwierigkeit] || 0;
+    if (zuschlag){ S.kasse += zuschlag; S.startkapital = STARTKAPITAL + zuschlag; }
     z.fertig = true; z.aktiv = false;
     S.nebel = {offen:["europa"], unterwegs:null};   // Epoche 3: Start in Europa, Rest unter Nebel (nebel.js)
     ebene.querySelector(".sd-zeitsprung").hidden = true;

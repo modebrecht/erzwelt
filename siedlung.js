@@ -2149,6 +2149,10 @@
     const z = Z(), hort = hortBarren();
     // Hortfund: übrige Barren vergraben, Jahrtausende später verkauft ein Museum sie für die Firma
     if (hort){ S.kasse += hort * WERTE.hortCHF; z.hort = hort; z.barren = 0; }
+    // Startzuschlag wie beim Code-Start, der Hort kommt obendrauf (Matty, 7.12.2026: ohne ihn rutschten
+    // Dorf-Firmen auf Mittel nach der Motorfabrik oft ins Minus)
+    const zuschlag = CODE_STARTZUSCHLAG[S.schwierigkeit] || 0;
+    if (zuschlag){ S.kasse += zuschlag; S.startkapital = STARTKAPITAL + zuschlag; }
     z.fertig = true; z.aktiv = false;
     S.nebel = {offen:["europa"], unterwegs:null};   // Epoche 3: Start in Europa, Rest unter Nebel (nebel.js)
     ebene.querySelector(".sd-zeitsprung").hidden = true;

@@ -107,3 +107,11 @@ Wer übers Dorf kommt, startet mit CHF 1.25 Mio + Hortfund (0–100'000), per Co
   Ohne Wissen landen sie oft in der Minus-Falle. **Entscheid offen (Matty).**
 - Übergang Dorf → Firma geprüft: Nebel wie beim Code-Start, Einführung schickt zuerst nach Asien
   (`tests/e2e/dorf-firma-asien.mjs`, CI).
+
+### Umgesetzt (Matty: «Y», 7.12.2026)
+- Startzuschlag jetzt auch nach dem Dorf: Mittel und Schwer +CHF 300'000 beim Zeitsprung in die Gegenwart
+  (`siedlung.js` → `beenden()`), der Hortfund kommt obendrauf. Einfach ohne Zuschlag. Startkapital im Zertifikat
+  1.55 Mio. Damit starten Dorf-Kinder gleich gut oder besser als Code-Kinder (Code-Start: 2.1 / 2.8 Mio ohne Wissen,
+  nie im Minus).
+- Test `tests/e2e/dorf-firma-asien.mjs` prüft Hort + Zuschlag.
+- Offen: Minus-Falle selbst (Hinweis «Nimm Leute aus X weg» ohne Anzahl), siehe Übergabe Punkt 4.

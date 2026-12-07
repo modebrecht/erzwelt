@@ -49,19 +49,22 @@ Der Build prüft: deutsche Texte im Code, doppelte Textschlüssel, HTML-Bauteile
 - **Balance-Fehler gefunden und behoben:** Mit Nebel schickte die Einführung zur teuren Raffinerie Pori.
   Neu: Schritt «Raffinerie in Asien suchen» (Einführung Version 5) → Raffinerie und Kabelfabrik in China.
 - **Stufen neu:** Einfach Ziel 3 Mio (Verkauf +20 %). Mittel Ziel 3 Mio. Schwer = Mittel mit Verkauf 90 %.
-  Code-Start (GW4XR) Mittel/Schwer +CHF 300'000. Dorf Schwer = Mittel, nur Bauwerke +10 % Holz.
+  Start in der Gegenwart (per Code GW4XR oder nach dem Dorf) Mittel/Schwer +CHF 300'000. Dorf Schwer = Mittel, nur Bauwerke +10 % Holz.
 - Autopilot Firma (nur Code-Start gemessen): Einfach 6.0 Mio · Mittel 2.1 / **4.4** Mio · Schwer 1.9 / 2.8 Mio
   (ohne Wissen / volles Wissen).
 
 ## Offen – in dieser Reihenfolge
 
-1. **Dorf → Firma auf Mittel: gemessen (7.12. abends), Entscheid bei Matty.** Ohne Wissen fallen 3 von 4
+1. ~~Dorf → Firma auf Mittel~~ erledigt: Matty hat entschieden, die 300'000 gibt es jetzt auch nach dem Dorf (Hort obendrauf).
+   Messung vorher: Ohne Wissen fallen 3 von 4
    Dorf-Läufen in eine Minus-Falle (−1.2 bis −1.9 Mio), mit vollem Wissen 3.6–3.8 Mio. Mit den 300'000 vom
-   Code-Start nie im Minus. Details und Tabelle: `docs/TESTLAUF-2026-12-06-MITTEL.md`, letzter Abschnitt.
+   Code-Start nie im Minus. Details: `docs/TESTLAUF-2026-12-06-MITTEL.md`, Abschnitt «Dorf → Firma auf Mittel».
 2. ~~Asien-Schritt nach dem Dorf prüfen~~ erledigt: kommt auch nach dem Dorf (`tests/e2e/dorf-firma-asien.mjs`, CI).
 3. **Dorf-Balance nach «Schwer = Mittel + 10 % Holz»** mit `--teil dorf` auf allen Stufen messen (noch nie gemacht).
 4. **Autopilot klüger machen:** kauft Verbesserungen auch bei Verlust (Schwer ging so einmal pleite), nutzt
    Produktentwicklung nur mit `--wissen max`. Für Balance-Aussagen sollte «voll» wie ein guter Spieler spielen.
+   Dazu die **Minus-Falle**: Bei Kasse ≤ 0 lässt sich niemand einstellen; der Hinweis «Nimm Leute aus X weg»
+   sagt nicht, wie viele, und der Autopilot halbiert dann die ganze Quelle. Auch für Kinder prüfen (Vorschlag an Matty).
 5. **Verbesserungen bringen wenig** («Bringt dir jetzt kaum etwas» bei etwa der Hälfte). Mit Daten aus dem
    Autopiloten zeigen, welche sich in einer Etappe nicht lohnen → Vorschlag an Matty.
 6. **Wiederholte Ereignisse** (Containerstau, Regenzeit je 3–4× pro Etappe): beim zweiten Mal kürzer oder «leise».
