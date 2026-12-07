@@ -53,8 +53,10 @@ window.__auto = {
     const p = A.personal();
     const P = window.__schueler || {};
     const jetzt = performance.now(), frei = !this.bauZeit || jetzt - this.bauZeit > (P.notfallMs || 25000);
-    if (frei && z.wasser < 5 && z.holz >= 24){ this.bauZeit = jetzt; const r = this.bauen(["brunnen"]); if (r) return this.notiz(r + " (Wasser " + Math.round(z.wasser) + ")"); }
-    if (frei && z.nahrung < 3 && z.holz >= 24){ this.bauZeit = jetzt; const r = this.bauen(A.bauListe().includes("feld") ? ["feld", "stall"] : ["jaeger"]); if (r) return this.notiz(r + " (Nahrung " + Math.round(z.nahrung) + ")"); }
+    // Reagiert auf die gelbe oder rote Marke (seit 7.12.2026 gelb nach Zeit: «reicht keine 45 s mehr»), sonst erst bei fast leer
+    const marken = A.engpaesse?.() || {};
+    if (frei && (marken.wasser || z.wasser < 5) && z.holz >= 24){ this.bauZeit = jetzt; const r = this.bauen(["brunnen"]); if (r) return this.notiz(r + " (Wasser " + Math.round(z.wasser) + ")"); }
+    if (frei && (marken.nahrung?.stufe === "rot" || marken.nahrung?.art === "nahrung-knapp" || z.nahrung < 3) && z.holz >= 24){ this.bauZeit = jetzt; const r = this.bauen(A.bauListe().includes("feld") ? ["feld", "stall"] : ["jaeger"]); if (r) return this.notiz(r + " (Nahrung " + Math.round(z.nahrung) + ")"); }
     /* Zeiger der Aufgabe */
     const zg = A.zeiger();
     const sicht = new Set(A.sicht());

@@ -329,7 +329,10 @@
   const fischtAmWasser = i => geb(i) === "huette" && nachbarn(i).some(j => typ(j) === "b");
   const reuseStand = i => Math.floor((Z().reuse || {})[i] || 0);
   const vorratSchutz = () => stufe().vorrat + WERTE.speicherPlus * anzahl("speicher") + WERTE.raeucherPlus * anzahl("raeucher") * (hat("salz") ? 2 : 1);
-  const naechstesUpg = g => UPG.find(u => u.geb === g && u.ep <= Z().epoche && !hat(u.id) && (!u.nach || hat(u.nach)));
+  // Erst eine Verbesserung, die jetzt geht; eine gesperrte (z. B. Hakenpflug ohne Rind) nur, wenn sonst keine bleibt.
+  // So bekommt ein Feld in der Eisenzeit die Pflugschar auch ohne Rind vom Nachbardorf (7.12.2026).
+  const naechstesUpg = g => { const offen = UPG.filter(u => u.geb === g && u.ep <= Z().epoche && !hat(u.id) && (!u.nach || hat(u.nach)));
+    return offen.find(u => !u.braucht || hat(u.braucht)) || offen[0]; };
   const leisten = k => Object.entries(k).every(([r, n]) => (Z()[r] || 0) >= n);
   const abbauHolz = g => Math.floor((g === "bruecke" ? stufe().bruecke : WERTE.kosten[g] || 0) / 2);
   const dorf = () => esc(Z().name || DORFNAMEN[0]);
@@ -438,6 +441,7 @@
     ["eisen", () => (Z().eisenGesamt || 0) >= WERTE.eisenZiel || Z().axt >= 4],
     ["schmiede", () => anzahl("schmiede") > 0],
     ["eisenaxt", () => Z().axt >= 4],
+    ["schar", () => hat("schar")],   // Pflugschar aus Eisen: Felder geben mehr (Matty, 7.12.2026: Eisenzeit war zu kurz)
     ["niederwald", () => hat("niederwald")],
     ["wachsen3", () => Z().maxLeute >= WERTE.ziel3],
     ["kap-eisen", () => kapitel("eisen")],
@@ -512,7 +516,7 @@
   const bauNeu = g => { const nr = aktuellerSchritt(); return g === neuAktuell() || (Z().epoche >= 4 ? BAU_AB_4[g] === nr : Z().epoche >= 3 ? BAU_AB_3[g] === nr : Z().epoche >= 2 ? BAU_AB_2[g] === nr : BAU_AB[g] === nr && nr > 0); };
   /* Zeiger der Anleitung: welche Felder blinken, welche Knöpfe in der Bauliste leuchten */
   const ZIEL_BAU = {brunnen:["brunnen"], feld:["feld", "jaeger"], huette:["huette"], holzfaeller:["holzfaeller"], lager:["lager"], speicher:["speicher"], ofen:["ofen"], handel:["handel"],
-    koehler:["koehler"], rennofen:["rennofen"], schmiede:["schmiede"], spinnerei:["spinnerei"], kontor:["kontor"], bahnhof:["bahnhof"], dampf:["dampf"], schule:["schule"]};
+    koehler:["koehler"], rennofen:["rennofen"], schmiede:["schmiede"], schar:["feld"], spinnerei:["spinnerei"], kontor:["kontor"], bahnhof:["bahnhof"], dampf:["dampf"], schule:["schule"]};
   // Weg zum Bohnerz: kürzester Weg vom Erreichten; Wasser braucht eine Brücke, Wald muss gefällt werden.
   // Liefert das erste Feld dieses Wegs, das noch nicht erreicht ist (dort zeigt der Pfeil hin).
   function wegZumErz(err, sicht){
@@ -573,6 +577,7 @@
       return {felder:frei.length ? frei : z.liste.some(amBach) ? [] : nahe(i => faellbar(i, err) && amBach(i), 2), bau:["wasserrad"]};
     }
     if (id === "niederwald"){ return {felder:auswahl >= 0 && geb(auswahl) === "koehler" ? [] : nahe(i => geb(i) === "koehler", 1), bau:[]}; }
+    if (id === "schar" && anzahl("feld")){ return {felder:auswahl >= 0 && geb(auswahl) === "feld" ? [] : nahe(i => geb(i) === "feld", 1), bau:[]}; }
     if (id === "axt") return {felder:z.holz < WERTE.axtKosten[1] ? wald() : [], bau:[]};
     if (id === "verbessern"){ const g = verbessernGeb(), u = UPG.find(x => x.id === (g === "jaeger" ? "bogen" : "eimer"));
       return {felder:z.holz < u.kosten.holz ? wald() : auswahl >= 0 && geb(auswahl) === g ? [] : nahe(i => geb(i) === g, 1), bau:[]}; }
@@ -966,7 +971,7 @@
       : id === "bronze" ? t("schritt.bronze", {ziel:WERTE.bronzeZiel}) + ` <b>${Math.min(WERTE.bronzeZiel, Math.floor(z.bronzeGesamt))}/${WERTE.bronzeZiel}</b>` + (bronzeGrund() ? `<small class="sd-grund">${bronzeGrund()}</small>` : tippZeile())
       : id === "eisen" ? t("schritt.eisen") + ` <b>${Math.min(WERTE.eisenZiel, Math.floor(z.eisenGesamt || 0))}/${WERTE.eisenZiel}</b>` + (eisenGrund() ? `<small class="sd-grund">${eisenGrund()}</small>` : tippZeile())
       : id === "verkaufen" ? t("schritt.verkaufen", {n:WERTE.garnVerkauf}) + ` <b>${Math.min(WERTE.verkaufZiel, Math.floor(z.frankenGesamt || 0))}/${WERTE.verkaufZiel} ${t("franken-kurz")}</b>` + ((z.baumwolle || 0) < 1 && (z.garn || 0) < WERTE.garnVerkauf ? `<small class="sd-grund">${t("baumwolle-leer")}</small>` : "")
-      : t("schritt." + id + (id === "verbessern" && verbessernGeb() === "jaeger" ? "-jaeger" : ""), {bronze:WERTE.barrenBronze, eisen:WERTE.eisenAxt, holz:WERTE.kosten.grube})
+      : t("schritt." + id + (id === "verbessern" && verbessernGeb() === "jaeger" ? "-jaeger" : ""), {bronze:WERTE.barrenBronze, eisen:id === "schar" ? UPG.find(u => u.id === "schar").kosten.eisen : WERTE.eisenAxt, holz:WERTE.kosten.grube})
         // Bauaufgabe und zu wenig Holz: sagen, wie viel fehlt (und wer helfen kann)
         ;
     const wg = id.startsWith("wachsen") && wachsGrund(), was = wg && wg.replace("grund-", "");   // platz, wasser, nahrung, holz
@@ -1299,12 +1304,15 @@
     // Holz
     if (z.holz < 1) e.holz = {stufe:"rot", art:"holz-leer", knopf:wald};
     else if (lagerVoll() && (z.liste.length || anzahl("holzfaeller"))) e.holz = {stufe:"rot", art:"lager", knopf:bauKnopf(["lager"], "eng.lager-knopf"), bild:"lager"};
+    // Gelb, sobald der Vorrat beim jetzigen Verbrauch in weniger als WERTE.warnS Sekunden leer ist (7.12.2026: «unter 10»
+    // reichte bei 75 Leuten nur noch 2 Sekunden – langsame Kinder kamen nie rechtzeitig)
+    const bald = art => { const r = raten(art), netto = (r.minus - r.plus) / 60; return netto > 0 && z[art] / netto < WERTE.warnS; };
     // Wasser
     if (z.wasser < 1) e.wasser = {stufe:"rot", art:"wasser-leer", knopf:brunnen, bild:"brunnen"};
-    else if (z.wasser < 10) e.wasser = {stufe:"gelb", art:"wasser-knapp", knopf:brunnen, bild:"brunnen"};
+    else if (z.wasser < 10 || bald("wasser")) e.wasser = {stufe:"gelb", art:"wasser-knapp", knopf:brunnen, bild:"brunnen"};
     // Nahrung
     if (z.nahrung < 1) e.nahrung = {stufe:"rot", art:"nahrung-leer", knopf:nahrung, bild:"feld"};
-    else if (z.nahrung < 10) e.nahrung = {stufe:"gelb", art:"nahrung-knapp", knopf:nahrung, bild:"feld"};
+    else if (z.nahrung < 10 || bald("nahrung")) e.nahrung = {stufe:"gelb", art:"nahrung-knapp", knopf:nahrung, bild:"feld"};
     else if (z.nahrung > vorratSchutz() + 5) e.nahrung = {stufe:"gelb", art:"verderb", knopf:bauKnopf(["speicher", "raeucher"], "eng.speicher-knopf"), bild:"speicher"};
     // Leute: warum niemand zuzieht
     const g = wachsGrund();
@@ -2033,7 +2041,8 @@
     const z = Z();
     industrieUmbau(z);
     const frei = () => [...erreicht()].filter(i => typ(i) === "l" && !geb(i)).sort((a, b) => abstand(a, START) - abstand(b, START) || a - b);
-    for (const g of ["feld", "stall"]){ const i = frei()[0]; if (i !== undefined) z.geb[i] = g; }
+    // ein Haus mehr als die Eisenzeit-Lektion (Ziel dort seit 7.12.2026 45 Leute): bis 80 Leute braucht es wie vorher zwei neue Häuser
+    for (const g of ["feld", "stall", "huette"]){ const i = frei()[0]; if (i !== undefined) z.geb[i] = g; }
     Object.assign(z, {epoche:4, start:4, leute:30, maxLeute:WERTE.ziel3, axt:4, nahrung:60, wasser:60});
   }
   // Modus «Eisenzeit» (dritte Lektion): Bronzezeit-Dorf mit 3 Pfostenhäusern, Bronzeaxt, ohne Mine und Ofen
@@ -2259,7 +2268,7 @@
       haendler:(() => { const h = z.haendler, st = h && (h.da || h.weg > 0) ? haendlerStand() : -1;   // Händler im 3D-Dorf
         return st >= 0 ? {art:h.art || haendlerArt(), da:!!h.da, stand:st, geduld:h.geduld ?? 3, neu:haendlerNeu()} : null; })()};
   }
-  window.__erzweltSiedlung = {version:VERSION, pflanzUhr:() => ({...pflanzUhr}), holzfaellerZiel:i => holzfaellerZiel(i), pflanzOrt:i => pflanzOrt(i), werte:WERTE, nachbarOrt, holzNot:() => ({imWald:holzImWald(), bedarf:holzBedarf(), doppelt:waldDoppelt}), holzPruefen, tonErlaubt:() => !!ebene && !ebene.hidden && !besuch && !pausiert(), meldeLog:() => meldeLog.join(" | "), zustand3d, zeiger:() => zeiger(), bauListe:() => bauListe(), bild:i => bild(i), pfahlbau:i => istPfahlbau(i), START, SP, ZE, pruefen, starten, neu, neueKarte, erreicht:() => erreicht(), personal:() => personal(),
+  window.__erzweltSiedlung = {version:VERSION, engpaesse:() => engpaesse(), pflanzUhr:() => ({...pflanzUhr}), holzfaellerZiel:i => holzfaellerZiel(i), pflanzOrt:i => pflanzOrt(i), werte:WERTE, nachbarOrt, holzNot:() => ({imWald:holzImWald(), bedarf:holzBedarf(), doppelt:waldDoppelt}), holzPruefen, tonErlaubt:() => !!ebene && !ebene.hidden && !besuch && !pausiert(), meldeLog:() => meldeLog.join(" | "), zustand3d, zeiger:() => zeiger(), bauListe:() => bauListe(), bild:i => bild(i), pfahlbau:i => istPfahlbau(i), START, SP, ZE, pruefen, starten, neu, neueKarte, erreicht:() => erreicht(), personal:() => personal(),
     name:() => (S && S.siedlung && S.siedlung.name) || "", vorratSchutz:() => vorratSchutz(), sicht:() => [...sichtbar(erreicht())], nachbarn, abstand, laeuft:() => !!(S && S.siedlung && S.siedlung.aktiv && !S.siedlung.fertig), barren:() => (S.siedlung && S.siedlung.barren) || 0,
     barrenZahlen:n => { const z = S.siedlung; if (!z || (z.barren || 0) < n) return false; z.barren -= n; aufgabeStand = ""; return true; }, upg:UPG,
     schritt:dt => schritt(dt), istWinter:() => istWinter(), stufe:() => stufe(), feuerProS:() => feuerProS(), zeitsprungKarte:art => zeitsprungKarte(art), nameZeigen:() => nameZeigen(), fragenZeigen:(ep, nr) => fragenZeigen(ep, nr), still:i => stillgelegt(i), kundeAnteil:() => kundeAnteil(), wildZeigen:(i, art) => { wild = {i, art, rest:WERTE.wildDa}; gezeichnet = ""; }, wild:() => wild, tun, feldTippen, aktuellerSchritt:() => schritte()[aktuellerSchritt()][0], fragen:FRAGEN, START, N};

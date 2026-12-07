@@ -53,8 +53,8 @@
     // ebenfalls 2; Spinnerei: Baumwolle → Garn; Kontor kauft Baumwolle, Kohle und Nahrung und verkauft Garn (Franken);
     // mit Bahnhof doppelt so schnell. Arbeiterhaus: Platz für 15.
     spinnerei:.6, kraftJe:2, dampfKohle:.08, kontorS:5, kontorBaumwolle:{n:10, fr:15}, kontorKohle:{n:10, fr:12}, kontorNahrung:{n:20, fr:12}, kontorHolz:{n:15, fr:10},
-    garnPreis:3, garnVerkauf:10, verkaufZiel:25, platzArbeiter:15, ziel4:75, startBaumwolle:25, startFranken:20,
-    grube:.25, koehler:.3, koehlerHolz:2, koehlerReserve:25, kohleMax:30, eisenMax:20, rennofen:.15, rennErz:1, rennKohle:2, eisenZiel:8, eisenAxt:5, platzKelten:10, ziel3:35, niederwaldPlus:4
+    garnPreis:3, garnVerkauf:10, verkaufZiel:25, platzArbeiter:15, ziel4:80, startBaumwolle:25, startFranken:20,
+    grube:.25, koehler:.3, koehlerHolz:2, koehlerReserve:25, kohleMax:30, eisenMax:20, rennofen:.15, warnS:45, rennErz:1, rennKohle:2, eisenZiel:12, eisenAxt:5, platzKelten:10, ziel3:45, niederwaldPlus:4
   };
   // Dorfnamen (Vorschlag beim Start) und Namen für neue Leute (erfunden; echte Namen aus der Steinzeit kennt man nicht)
   const DORFNAMEN = ["Bachwil", "Eibenau", "Birkenhof", "Steinach", "Erlenbach", "Seewil", "Haselberg", "Moosrain"];

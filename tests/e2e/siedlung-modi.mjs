@@ -225,18 +225,23 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
   const kette = await ez.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.leute = 30; const holz0 = z.holz;
     for (let k = 0; k < 600 && A.aktuellerSchritt() === 'eisen'; k++){ z.holz = Math.max(z.holz, 60); z.nahrung = 99; z.wasser = 99; A.schritt(1); }
     return {eisen:Math.floor(z.eisenGesamt), schritt:A.aktuellerSchritt(), werke:Object.values(z.geb).filter(g => ['grube', 'koehler', 'rennofen'].includes(g)), chips:[...document.querySelectorAll('.sd-metall .sd-wert')].filter(e => !e.hidden).map(e => e.className.split(' ').pop())}; });
-  assert.ok(kette.eisen >= 8, 'Eisen entsteht aus Erz und Kohle (Ziel 8): ' + JSON.stringify(kette));
+  assert.ok(kette.eisen >= 12, 'Eisen entsteht aus Erz und Kohle (Ziel 12): ' + JSON.stringify(kette));
   assert.deepEqual(kette.chips, ['sd-eisenerz', 'sd-kohle', 'sd-eisen'], JSON.stringify(kette));
   schritte.push(await merke());
-  // 7–9 Schmiede, Eisenaxt (5 Eisen), Niederwald (Verbesserung der Köhlerei)
+  // 7–10 Schmiede, Eisenaxt (5 Eisen), Pflugschar (4 Eisen, auch ohne Hakenpflug), Niederwald (Verbesserung der Köhlerei)
   await ez.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.holz = 150; let f = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); if (f === undefined){ f = [...Array(A.N).keys()].find(i => 'wdg'.includes(z.typ[i]) && !z.bohnerz.includes(i) && A.nachbarn(i).some(j => A.erreicht().has(j))); const t = [...z.typ]; t[f] = 'l'; z.typ = t.join(''); } A.feldTippen(f); A.tun('bauen', 'schmiede'); A.tun('abwaehlen'); });
   schritte.push(await merke());
   await ez.locator('.sd-aufgabe [data-sd-tun="eisenaxt"]:not([disabled])').click({timeout:5000}).catch(async e => { console.log('DBG', await ez.evaluate(() => JSON.stringify({s:__erzweltSiedlung.aktuellerSchritt(), eisen:S.siedlung.eisen, g:Object.values(S.siedlung.geb), holz:S.siedlung.holz}))); throw e; });
   schritte.push(await merke());
   assert.equal(await ez.evaluate(() => S.siedlung.axt), 4);
+  const schar = await ez.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.eisen = Math.max(z.eisen || 0, 4); const f = A.zeiger().felder[0], feld = z.geb[f];
+    A.feldTippen(f); const knopf = document.querySelector('#siedlung .sd-panel [data-sd-tun="upg"]')?.dataset.wert; A.tun('upg', 'schar'); A.tun('abwaehlen');
+    return {feld, knopf, pflug:!!z.upg.pflug, schar:!!z.upg.schar}; });
+  assert.deepEqual(schar, {feld:'feld', knopf:'schar', pflug:false, schar:true}, 'Zeiger auf ein Feld, Pflugschar ohne Hakenpflug: ' + JSON.stringify(schar));
+  schritte.push(await merke());
   await ez.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.holz = 50; A.feldTippen(A.zeiger().felder[0]); A.tun('upg', 'niederwald'); A.tun('abwaehlen'); });
   schritte.push(await merke());
-  assert.deepEqual(schritte, ['uebersetzen', 'grube', 'koehler', 'rennofen', 'eisen', 'schmiede', 'eisenaxt', 'niederwald', 'wachsen3'], 'Aufgaben der Reihe nach');
+  assert.deepEqual(schritte, ['uebersetzen', 'grube', 'koehler', 'rennofen', 'eisen', 'schmiede', 'eisenaxt', 'schar', 'niederwald', 'wachsen3'], 'Aufgaben der Reihe nach');
   // Niederwald: im Frühling wachsen mehr Bäume nach
   const nach = await ez.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung;
     for (let k = 0; k < 30; k++){ const err = A.erreicht(); z.typ = [...z.typ].map((c, i) => 'wd'.includes(c) && A.nachbarn(i).some(j => err.has(j)) ? 'l' : c).join(''); }
@@ -322,7 +327,7 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
   const dampf = await ir.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; z.jahr = 95; z.kohle = 0; z.franken = 200; z.garn = 0; z.baumwolle = 20;
     for (let k = 0; k < 20; k++){ z.nahrung = 99; z.wasser = 99; A.schritt(1); } return {kohle:z.kohle > 0, garn:z.garn > 0, schritt:A.aktuellerSchritt(), chips:[...document.querySelectorAll('.sd-metall .sd-wert')].filter(e => !e.hidden).map(e => e.className.split(' ').pop())}; });
   assert.deepEqual(dampf, {kohle:true, garn:true, schritt:'schule', chips:['sd-baumwolle', 'sd-garn', 'sd-franken', 'sd-kohle']});
-  // Schule → Wachsen bis 75 (Arbeiterhaus: 15 Plätze)
+  // Schule → Wachsen bis 80 (Arbeiterhaus: 15 Plätze)
   assert.equal((await ir.evaluate(() => window.__bauTest('schule'))).gebaut, true);
   const ende = await ir.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung; const vor = +document.querySelector('[data-sd="leute"]').textContent.split('/')[1];
     window.__bauTest('huette'); return {schritt:A.aktuellerSchritt(), plus:+document.querySelector('[data-sd="leute"]').textContent.split('/')[1] - vor, bild:!!document.querySelector('.sd-geb-bild[data-bild="arbeiterhaus"]')}; });

@@ -440,12 +440,12 @@ const eisen = await page.evaluate(() => { const z = S.siedlung, A = __erzweltSie
     pruef:A.pruefen(JSON.parse(JSON.stringify(z))), meldung:/Pfostenhäuser/.test(A.meldeLog())}; });
 assert.deepEqual(eisen, {epoche:3, schritt:eisen.schritt, bohnerz:3, minen:true, platz:true, bilder:true, pruef:true, meldung:true});
 assert.ok(['erkunden', 'uebersetzen', 'grube'].includes(eisen.schritt));   // (hier ist der Wald schon gerodet)
-// Eisenzeit im Schnelldurchlauf (Einzelheiten: siedlung-modi.mjs): Bohnerz erkundet, Bauten stehen, Eisenaxt, Niederwald, 40 Leute
+// Eisenzeit im Schnelldurchlauf (Einzelheiten: siedlung-modi.mjs): Bohnerz erkundet, Bauten stehen, Eisenaxt, Pflugschar, Niederwald, Ziel-Leute
 await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung;
   z.erkundet = [...new Set([...(z.erkundet || []), ...z.bohnerz])];
   const t = [...z.typ]; t[z.bohnerz[0]] = 'l'; z.typ = t.join(''); z.geb[z.bohnerz[0]] = 'grube';
   for (const g of ['koehler', 'rennofen', 'schmiede']){ const i = [...A.erreicht()].find(i => z.typ[i] === 'l' && !z.geb[i]); z.geb[i] = g; }
-  z.eisenGesamt = 10; z.axt = 4; z.upg = {...z.upg, niederwald:true}; z.maxLeute = 35; });
+  z.eisenGesamt = A.werte.eisenZiel; z.axt = 4; z.upg = {...z.upg, schar:true, niederwald:true}; z.maxLeute = A.werte.ziel3; });
 await page.waitForFunction(() => __erzweltSiedlung.aktuellerSchritt() === 'kap-eisen', null, {timeout:5000}).catch(async e => { console.log('DBG', await page.evaluate(() => JSON.stringify({s:__erzweltSiedlung.aktuellerSchritt(), geb:Object.values(S.siedlung.geb), b:S.siedlung.bohnerz}))); throw e; });
 // Kapitel «Eisen»: in der Eisenzeit erzählt es der Schmied gratis
 await page.locator('.sd-aufgabe [data-geschichte="eisen"]').click();
@@ -468,7 +468,7 @@ await page.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung;
   for (const g of ['wasserrad', 'spinnerei', 'kontor', 'bahnhof', 'dampf', 'schule']){ let i = [...A.erreicht()].find(i => 'lg'.includes(z.typ[i]) && !z.geb[i]);
     if (i === undefined){ i = [...Array(A.N).keys()].find(j => 'wd'.includes(z.typ[j]) && A.nachbarn(j).some(k => A.erreicht().has(k))); const t = [...z.typ]; t[i] = 'l'; z.typ = t.join(''); }
     z.geb[i] = g; }
-  z.frankenGesamt = 40; z.maxLeute = 75; });
+  z.frankenGesamt = 40; z.maxLeute = A.werte.ziel4; });
 await page.waitForFunction(() => __erzweltSiedlung.aktuellerSchritt() === 'fertig4');
 
 // Zeitsprung → Gegenwart: Siedlung weg, Hauptspiel läuft, Tutorial bei Schritt 1
@@ -557,7 +557,8 @@ assert.ok(await page.locator('#blattinhalt .nb-braucht [data-nb-expedition]').co
 await page.evaluate(() => blattZu());
 
 // «+CHF» über der Fabrik beim Verkauf
-await page.evaluate(() => { S.fabriken = [{produkt:'kabel', land:'deutschland', arbeiter:5, restbau:0, ausbau:0}]; S.ware = {kabel:50};
+await page.evaluate(() => { S.engpassKarte = true;   // ohne Material ist das ein Engpass: die erste Engpass-Karte hier überspringen (engpass-karte.mjs)
+  S.fabriken = [{produkt:'kabel', land:'deutschland', arbeiter:5, restbau:0, ausbau:0}]; S.ware = {kabel:50};
   zeichnen(); seiteWechseln('karte'); wareVerkaufen(10); });
 await page.waitForSelector('.geld-plus', {state:'attached', timeout:4000});
 
@@ -585,7 +586,7 @@ assert.equal(zert.siedlung.leute >= 3, true);
 assert.deepEqual(zert.erkundet, ['Europa', 'Afrika']);
 assert.equal(zert.kapitel.n, 3);
 assert.deepEqual(zert.siedlung.fragen, [false, true, true, true, true, true, true, true, true, true, true, true]);
-assert.deepEqual([zert.siedlung.upg, zert.siedlung.barren, zert.siedlung.eisen], [6, 6, 10], 'Eimer (Aufgabe «Verbessern») + Bogen, Hund, Rind, Pflug + Niederwald');
+assert.deepEqual([zert.siedlung.upg, zert.siedlung.barren, zert.siedlung.eisen], [7, 6, 12], 'Eimer (Aufgabe «Verbessern») + Bogen, Hund, Rind, Pflug + Pflugschar, Niederwald; Eisen = Ziel 12');
 
 assert.deepEqual(errors, []);
 await browser.close();
