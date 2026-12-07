@@ -292,8 +292,8 @@ assert.deepEqual(await page.evaluate(() => [__erzweltGeschichte.fortschritt().de
   // Garn verkaufen: Knopf mit grünem Preis, +30 Fr. pro 10 Garn
   await ir.evaluate(() => { S.siedlung.garn = 20; S.siedlung.jahr = 0; });
   await ir.locator('.sd-aufgabe [data-sd-tun="garn-verkaufen"]:not([disabled])').click();
-  // Garn: 20 − 10 verkauft; bis zum Klick kann die laufende Spinnerei noch etwas dazu spinnen
-  assert.deepEqual(await ir.evaluate(() => [S.siedlung.franken, S.siedlung.frankenGesamt, S.siedlung.garn >= 10 && S.siedlung.garn < 12, __erzweltSiedlung.aktuellerSchritt()]), [50, 30, true, 'kontor']);
+  // Garn: 20 − 10 verkauft; bis zum Klick kann die laufende Spinnerei noch etwas dazu spinnen (weniger als 10)
+  assert.deepEqual(await ir.evaluate(() => [S.siedlung.franken, S.siedlung.frankenGesamt, S.siedlung.garn >= 10 && S.siedlung.garn < 20, __erzweltSiedlung.aktuellerSchritt()]), [50, 30, true, 'kontor']);   // 10 verkauft; Spinnerei läuft in Echtzeit weiter (7.12.2026: auf langsamen Läufen mehr als 2 Garn dazu)
   // Kontor: verkauft Garn von selbst; Baumwolle bringt ein Planwagen (verhandeln), mit Bahnhof ein Zug mit doppelter Ladung
   assert.equal((await ir.evaluate(() => window.__bauTest('kontor'))).gebaut, true);
   const handel = await ir.evaluate(() => { const A = __erzweltSiedlung, z = S.siedlung;
