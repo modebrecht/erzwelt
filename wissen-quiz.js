@@ -17,7 +17,7 @@
    ============================================================ */
 (function(){
   const VERSION = 1;
-  const RABATT = () => ({einfach:0.7, schwer:0.3})[S.schwierigkeit] ?? 0.5;   // Mittel 50 %
+  const RABATT = () => ({einfach:0.7})[S.schwierigkeit] ?? 0.5;   // Mittel und Schwer 50 % (Schwer = Mittel mit 10 % weniger Erlös, 7.12.2026)
   const prozent = () => Math.round(RABATT() * 100);
   const RICHTIG = {kette:2, geologie:3, leute:1, chemie:4, fabrik:2, markt:3, ruf:1, modell:4};
   const RICHTIG2 = {kette:1, geologie:2, leute:2, chemie:3, fabrik:4, markt:1, ruf:3, modell:2};

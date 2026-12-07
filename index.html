@@ -1953,7 +1953,7 @@ const TEXTE_DE = Object.freeze({
   "sekbklarheit.chf-mio": `CHF {p1} Mio`,
   "sekbklarheit.verkauf-bringt-mehr": "Verkauf bringt 20 % mehr, Betriebskosten halb so hoch",
   "sekbklarheit.normale-verkaufspreise": "normale Verkaufspreise",
-  "sekbklarheit.verkauf-bringt-weniger": "Verkauf bringt 30 % weniger",
+  "sekbklarheit.verkauf-bringt-weniger": "Verkauf bringt 10 % weniger",
   "sekbklarheit.neue-runde": "Neues Spiel",
   "sekbklarheit.dorf-einfach": "Feuer braucht wenig Holz<br>Milde Winter",
   "sekbklarheit.dorf-mittel": "Feuer braucht mehr Holz<br>Kalte Winter",
@@ -1966,7 +1966,7 @@ const TEXTE_DE = Object.freeze({
   "sekbklarheit.mittel": "Mittel",
   "sekbklarheit.normale-verkaufspreise-ziel": `Normale Verkaufspreise<br>Ziel: {p1}`,
   "sekbklarheit.schwer": "Schwer",
-  "sekbklarheit.verkauf-bringt-weniger-ziel": `Verkauf bringt 30&nbsp;% weniger<br>Ziel: {p1}`,
+  "sekbklarheit.verkauf-bringt-weniger-ziel": `Verkauf bringt 10&nbsp;% weniger<br>Ziel: {p1}`,
   "sekbklarheit.erst-mittel-schaffen": "🔒 Erst Mittel schaffen",
   "sekbklarheit.schwierigkeit-gewaehlt": `{p1} Schwierigkeit <b>{p2}</b> gewählt · {p3}.`,
   "sekbklarheit.spezial.titel": "Spezialisierung",
@@ -2399,7 +2399,7 @@ const TEXTE_DE = Object.freeze({
   "kern.lohnsumme": "Lohnsumme −6 %",
   "kern.verkaufserloese": "Verkaufserlöse +20 %, Betriebskosten −50 %",
   "kern.standard-balancing": "normale Verkaufspreise",
-  "kern.verkaufserloese-2": "Verkaufserlöse −30 %",
+  "kern.verkaufserloese-2": "Verkaufserlöse −10 %",
   "kern.punkte": "Punkte",
   "kern.schiffe": "Schiffe",
   "kern.flugzeuge": "Flugzeuge",
@@ -5135,7 +5135,7 @@ const LOHN_OHNE_EINSATZ = 200;
 const SCHWIERIGKEIT = {
   einfach:{name:textVon("sekbklarheit.einfach"), icon:"🌱", verkauf:1.20, effekt:textVon("kern.verkaufserloese")},
   mittel: {name:textVon("sekbklarheit.mittel"),  icon:"⚙️", verkauf:1.00, effekt:textVon("kern.standard-balancing")},
-  schwer: {name:textVon("sekbklarheit.schwer"),  icon:"🔥", verkauf:0.70, effekt:textVon("kern.verkaufserloese-2")}
+  schwer: {name:textVon("sekbklarheit.schwer"),  icon:"🔥", verkauf:0.90, effekt:textVon("kern.verkaufserloese-2")}   // Schwer = Mittel mit 10 % weniger Erlös (Matty, 7.12.2026; vorher 0.70)
 };
 
 let S;            // der gesamte Spielzustand
@@ -5239,7 +5239,7 @@ function besetzung(tun, ref, wert, max){ return ""; }   // Platzhalter: Fassung 
 
 /* ---------- Etappenziel (früher logik-fixes.js) ----------
    Einfach: nur laufendes Geschäft zählt; Mittel/Schwer: mit Investitionen. */
-const ZIEL_NACH_STUFE = {einfach:3000000, mittel:3000000, schwer:2000000};   // Einfach 3 Mio seit 7.12.2026 (Raffinerie in China: Autopilot ohne Wissen 6 Mio; Einfach zählt nur das laufende Geschäft)
+const ZIEL_NACH_STUFE = {einfach:3000000, mittel:3000000, schwer:3000000};   // Schwer wie Mittel seit 7.12.2026;   // Einfach 3 Mio seit 7.12.2026 (Raffinerie in China: Autopilot ohne Wissen 6 Mio; Einfach zählt nur das laufende Geschäft)
 const zielGewinn = () => ZIEL_NACH_STUFE[S && S.schwierigkeit] ?? ZIEL_GEWINN;
 const INVEST_START_TEAM = 10;   // ältere Spielstände; neue Runden: S.startTeam = 0 (einfuehrung.js)
 
@@ -20980,7 +20980,7 @@ function alteSpielstaendeUebernehmen(){
    ============================================================ */
 (function(){
   const VERSION = 1;
-  const RABATT = () => ({einfach:0.7, schwer:0.3})[S.schwierigkeit] ?? 0.5;   // Mittel 50 %
+  const RABATT = () => ({einfach:0.7})[S.schwierigkeit] ?? 0.5;   // Mittel und Schwer 50 % (Schwer = Mittel mit 10 % weniger Erlös, 7.12.2026)
   const prozent = () => Math.round(RABATT() * 100);
   const RICHTIG = {kette:2, geologie:3, leute:1, chemie:4, fabrik:2, markt:3, ruf:1, modell:4};
   const RICHTIG2 = {kette:1, geologie:2, leute:2, chemie:3, fabrik:4, markt:1, ruf:3, modell:2};

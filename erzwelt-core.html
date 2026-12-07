@@ -1432,7 +1432,7 @@ const LOHN_OHNE_EINSATZ = 200;
 const SCHWIERIGKEIT = {
   einfach:{name:textVon("sekbklarheit.einfach"), icon:"🌱", verkauf:1.20, effekt:textVon("kern.verkaufserloese")},
   mittel: {name:textVon("sekbklarheit.mittel"),  icon:"⚙️", verkauf:1.00, effekt:textVon("kern.standard-balancing")},
-  schwer: {name:textVon("sekbklarheit.schwer"),  icon:"🔥", verkauf:0.70, effekt:textVon("kern.verkaufserloese-2")}
+  schwer: {name:textVon("sekbklarheit.schwer"),  icon:"🔥", verkauf:0.90, effekt:textVon("kern.verkaufserloese-2")}   // Schwer = Mittel mit 10 % weniger Erlös (Matty, 7.12.2026; vorher 0.70)
 };
 
 let S;            // der gesamte Spielzustand
@@ -1536,7 +1536,7 @@ function besetzung(tun, ref, wert, max){ return ""; }   // Platzhalter: Fassung 
 
 /* ---------- Etappenziel (früher logik-fixes.js) ----------
    Einfach: nur laufendes Geschäft zählt; Mittel/Schwer: mit Investitionen. */
-const ZIEL_NACH_STUFE = {einfach:3000000, mittel:3000000, schwer:2000000};   // Einfach 3 Mio seit 7.12.2026 (Raffinerie in China: Autopilot ohne Wissen 6 Mio; Einfach zählt nur das laufende Geschäft)
+const ZIEL_NACH_STUFE = {einfach:3000000, mittel:3000000, schwer:3000000};   // Schwer wie Mittel seit 7.12.2026;   // Einfach 3 Mio seit 7.12.2026 (Raffinerie in China: Autopilot ohne Wissen 6 Mio; Einfach zählt nur das laufende Geschäft)
 const zielGewinn = () => ZIEL_NACH_STUFE[S && S.schwierigkeit] ?? ZIEL_GEWINN;
 const INVEST_START_TEAM = 10;   // ältere Spielstände; neue Runden: S.startTeam = 0 (einfuehrung.js)
 
