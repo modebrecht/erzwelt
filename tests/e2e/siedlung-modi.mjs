@@ -40,7 +40,12 @@ const umzug = await page.evaluate(() => { const A = __erzweltSiedlung, z = JSON.
   const x = {...z, typ:[...Array(96).keys()].map(k => z.typ[(Math.floor(k / 8) + 4) * sp + k % 8 + 4]).join(''), geb:Object.fromEntries(Object.entries(z.geb).map(([k, g]) => [alt(+k), g])),
     arbeit:{}, liste:[], erkundet:[], nuss:{}, kunde:null};
   const ok = A.pruefen(x);
-  return {ok, len:x.typ.length, gleich:JSON.stringify(x.geb) === JSON.stringify(z.geb), tal:x.typ === z.typ}; });
+  // Das Heimtal (ab Spalte 4, Zeile 4) bleibt Feld für Feld gleich – bis auf den Pass im Grat (Zeile 4–5, Spalte 7–10),
+  // der neu gesetzt wird. Den Rand kannte ein alter Spielstand nicht: er wird neu erzeugt, darum zählt er nicht
+  // (8.12.2026: der Test schlug meist fehl, sobald die Leute ausserhalb des Heimtals Wald gefällt hatten, auch vorher)
+  const imTal = i => i % 12 >= 4 && Math.floor(i / 12) >= 4;
+  const pass = i => { const c = i % 12, r = Math.floor(i / 12); return r >= 4 && r <= 5 && c >= 7 && c <= 10; };
+  return {ok, len:x.typ.length, gleich:JSON.stringify(x.geb) === JSON.stringify(z.geb), tal:[...x.typ].every((t, i) => !imTal(i) || pass(i) || t === z.typ[i])}; });
 assert.deepEqual(umzug, {ok:true, len:192, gleich:true, tal:true});
 // Metall-Zähler kommen nacheinander: bei «Weg zum Erz» nur Erz, Kupfer/Zinn/Bronze/Barren erst mit ihrer Aufgabe
 assert.deepEqual(await page.evaluate(() => ['erz', 'kupfer', 'zinn', 'bronze', 'barren'].map(k => !document.querySelector('.sd-metall .sd-' + k).hidden)), [true, false, false, false, false]);
