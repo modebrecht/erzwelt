@@ -70,8 +70,14 @@ window.__fa = {
       if (e.ziel?.art === "seite"){ seiteWechseln("markt");
         const prod = fabrikProduktion(), n = Math.max(1, Math.ceil((prod + 2) / STUECK_PRO_VERKAEUFER));
         this.regler(n, document.querySelector("#seite") || document); this.zu(); return "verkauf " + n; }
-      if (e.umsetzen){ this.pin("mine", e.ziel.id); const r = [...document.querySelectorAll("#blatt input[type=range]")].find(x => x.offsetParent);
-        if (r){ const neu = Math.max(5, Math.round(+r.value / 2)); this.regler(neu); this.zu(); return this.notiz("umsetzen: " + e.ziel.id + " → " + neu); } this.zu(); }
+      /* Minus-Falle: genau so viele umsetzen, wie der Hinweis sagt (8.12.2026; vorher halbierte der Autopilot die ganze Quelle),
+         dann die Leute in der Quelle einsetzen, die sie braucht */
+      if (e.umsetzen){ const k = e.umsetzenAnzahl || 1;
+        this.pin("mine", e.ziel.id); const r = [...document.querySelectorAll("#blatt input[type=range]")].find(x => x.offsetParent);
+        if (r){ const neu = Math.max(5, +r.value - k); this.regler(neu); this.zu();
+          this.pin("mine", e.umsetzen); const r2 = [...document.querySelectorAll("#blatt input[type=range]")].find(x => x.offsetParent);
+          if (r2) this.regler(Math.min(+r2.max || 99, +r2.value + k));
+          this.zu(); return this.notiz("umsetzen: " + k + " von " + e.ziel.id + " nach " + e.umsetzen); } this.zu(); }
       if (e.ziel){ const art = e.ziel.art, id = e.ziel.id;
         if (art === "mine" && !S.minen[id]){ this.pin(art, id); const b = [...document.querySelectorAll("#blatt button")].find(b => b.offsetParent && !b.disabled && /eröffnen/i.test(b.textContent)); b?.click(); this.zu(); return this.notiz("neue Quelle " + id); }
         this.pin(art, id);

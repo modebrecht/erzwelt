@@ -4,7 +4,10 @@ window.__faW = {
   notiz(t){ this.log.push(`[Tag ${S.tag}] ${t}`); return t; },
   // Wie eine Schülerin, die liest, was die Verbesserung «jetzt» bringt: kaufen, wenn das Geld in höchstens 12 Monaten zurück ist
   jetzt(perk){ return window.__erzweltPerkJetzt?.wirkungJetzt(perk).text || ""; },
-  lohnt(perk){ if (window.__faModus === "max") return true; const t = this.jetzt(perk), m = t.match(/Nach etwa (\d+) Monaten/); return !!m && +m[1] <= 12 && !/Achtung/.test(t); },
+  /* Wie eine gute Spielerin (8.12.2026): nie kaufen, solange das laufende Geschäft im Minus ist (Schwer ging so pleite);
+     sonst «max» alles, «voll»/«halb» nur, was in 12 Monaten zurück ist */
+  imMinus(){ const mb = S.monatsBilanz; return !!mb && mb.letzt !== null && mb.letzt !== undefined && mb.letzt < 0; },
+  lohnt(perk){ if (this.imMinus()) return false; if (window.__faModus === "max") return true; const t = this.jetzt(perk), m = t.match(/Nach etwa (\d+) Monaten/); return !!m && +m[1] <= 12 && !/Achtung/.test(t); },
   quizFelder(){ const alle = WISSEN.map(s => s.id).filter(id => __erzweltWissenQuiz.richtig[id]); return (window.__faModus === "halb") ? alle.slice(0, Math.ceil(alle.length / 2)) : alle; },
   forschung(){
     const PE = window.__erzweltProduktentwicklung; if (!PE || !PE.offen()) return "";
@@ -53,8 +56,9 @@ window.__faW = {
     }
     /* Kapitel: halb 6, voll 12 */
     const G = __erzweltGeschichte, max = m === "halb" ? 6 : 12;
-    /* max: Produktentwicklung mit Experte, Ziel = Produkt mit Fabrik und tiefster Stufe */
-    if (m === "max"){ const r = this.forschung(); if (r) return r; }
+    /* Produktentwicklung mit Experte, Ziel = Produkt mit Fabrik und tiefster Stufe: «max» immer, «voll» wie eine gute
+       Spielerin erst, wenn das Geschäft läuft (Plus im letzten Monat, 500'000 in der Kasse) */
+    if (m === "max" || (m === "voll" && !this.imMinus() && S.monatsBilanz?.letzt > 0 && S.kasse > 500000)){ const r = this.forschung(); if (r) return r; }
     const gelesen = G.kapitel.filter(id => G.stand(id) >= 1).length;
     if (gelesen < max && S.kasse > 200000){
       const id = G.kapitel.find(id => !(G.stand(id) >= 1) && G.erreichbar(id));

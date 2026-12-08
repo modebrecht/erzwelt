@@ -10,6 +10,8 @@
 
      markt                   didactic-ui.js        Markt-Reiter (ersetzt den Kern)
      marktStand              markt-stand.js        Marktstand oben in «Verkauf»
+     teamBrett               team-brett.js         Stellenbrett statt Tabelle «Wer arbeitet wo»
+     wissenWeg               wissen-weg.js         Weg mit Schlössern über den Wissensfeldern
      teamKosten              belegschaft-regler.js   Monatslohn unter «Anstellen»
      teamVor, teamEinfuehrung   einfuehrung.js     Team in der Einführung
      pauseIkon               stil.js               Pause-Symbol im Kopf
@@ -32,7 +34,7 @@
   seiteTeam = function(){
     T.teamVor();
     // Einführung: eigener Titel und Block statt Regler und Knopf
-    return kern.team({nachAnstellen:T.teamKosten?.() || "", ...(T.teamEinfuehrung?.() || {})});
+    return kern.team({nachAnstellen:T.teamKosten?.() || "", einsaetze:T.teamBrett?.(), ...(T.teamEinfuehrung?.() || {})});
   };
   /* Ziel: die Teile liefern ihren Inhalt, der Kern setzt ihn an feste Stellen der Vorlage */
   seiteZiel = function(){
@@ -40,7 +42,7 @@
   };
   /* Wissen: Kopf, dann die Bereiche; produktentwicklung.js macht daraus Reiter */
   seiteWissen = function(){
-    const teile = {pause:T.pauseIkon?.(), segMarke:T.segMarke};
+    const teile = {pause:T.pauseIkon?.(), segMarke:T.segMarke, weg:T.wissenWeg?.()};
     const bereiche = {wissen:kern.wissenFelder(teile), geschichte:T.geschichte?.() || "", tiere:T.tierAlbum?.() || ""};
     return kern.wissenKopf(teile) + (T.wissenReiter ? T.wissenReiter(bereiche) : bereiche.wissen + bereiche.geschichte + bereiche.tiere);
   };

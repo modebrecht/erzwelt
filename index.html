@@ -3,7 +3,7 @@
   Generated from erzwelt-core.html + patches.json.
   Do not hand-edit this generated file; edit the source files and rebuild.
   Patch manifest version: 1
-  Patch count: 91
+  Patch count: 89
 -->
 <!DOCTYPE html>
 <html lang="de-CH">
@@ -2043,7 +2043,7 @@ const TEXTE_DE = Object.freeze({
   "sekbklarheit.dein-lager-wird-voll": "Dein Lager wird voll",
   "engpass.fabrik-zu-klein": "{produkt}: zu wenig Personal",
   "engpass.fabrik-zu-klein-text": "{ort} macht {n} Stück pro Tag, gekauft werden {gekauft}. Setze mehr Personal ein ({a} von {p}).",
-  "engpass.umsetzen": "{ort} braucht Personal ({a} von {p}). Die Kasse ist im Minus: Nimm Leute aus {von} ({n}) weg.",
+  "engpass.umsetzen": "{ort} braucht Personal ({a} von {p}). Die Kasse ist im Minus, neu einstellen geht nicht. Nimm {k} Leute aus {von} weg (dort arbeiten {n}) und setze sie in {ort} ein.",
   "engpass.raffinerie-voll": "Die Raffinerie {ort} ist voll besetzt und schafft nicht alles. Baue sie aus oder baue eine zweite.",
   "engpass.verkauf-zu-gross": "Zu viele Leute im Verkauf",
   "engpass.verkauf-zu-gross-text": "Dein Verkauf schafft {kraft} Stück, die Fabriken machen {n}. {weg} Personen weniger sparen {lohn} im Monat.",
@@ -2208,6 +2208,33 @@ const TEXTE_DE = Object.freeze({
 
   /* ---------- stil.js ---------- */
 
+  /* ---------- team-brett.js ---------- */
+  "teambrett.quelle": "Rohstoffquelle",
+  "teambrett.raffinerie": "Raffinerie",
+  "teambrett.fabrik": "Fabrik",
+  "teambrett.verkauf": "Verkauf",
+  "teambrett.markt": "am Marktstand",
+  "teambrett.lohn": "Lohn {betrag} pro Monat",
+  "teambrett.im-bau": "wird gebaut",
+  "teambrett.ohne-aufgabe": "Ohne Aufgabe",
+  "teambrett.ohne-lohn": "{betrag} pro Monat, arbeiten aber nicht",
+  "teambrett.weniger": "Eine Person weniger in {ort}",
+  "teambrett.mehr": "Eine Person mehr in {ort}",
+  "teambrett.legende-besetzt": "besetzt",
+  "teambrett.legende-frei": "frei",
+  /* ---------- wissen-weg.js ---------- */
+  "wissenweg.titel": "Dein Wissens-Weg",
+  "wissenweg.erklaerung": "Schloss = Frage offen. Beantworte sie im Feld, dann kannst du die zwei Verbesserungen kaufen.",
+  "wissenweg.feld-zu": "{feld}: Frage offen",
+  "wissenweg.feld-offen": "{feld}: {n} von 2 Verbesserungen",
+  "wissenweg.kurz.kette": "Lieferkette",
+  "wissenweg.kurz.geologie": "Geologie",
+  "wissenweg.kurz.leute": "Löhne",
+  "wissenweg.kurz.chemie": "Chemie",
+  "wissenweg.kurz.fabrik": "Fabrik",
+  "wissenweg.kurz.markt": "Markt",
+  "wissenweg.kurz.ruf": "Ruf",
+  "wissenweg.kurz.modell": "Modell",
   /* ---------- markt-stand.js ---------- */
   "marktstand.lager": "im Lager",
   "marktstand.stueck": "{n} Stück",
@@ -2505,6 +2532,7 @@ const TEXTE_DE = Object.freeze({
   "kern.chf-mine-laeuft-in-2": "Mine läuft in 25 Tagen, Ruf fällt",
   "kern.notreparatur-in-die-belegschaft": `Notreparatur in {p1}. Die Belegschaft ist wütend.`,
   "kern.us-dollar-rohstoffe-und": `<b>US-Dollar {p1}</b>: Rohstoffe und Waren werden in Dollar gehandelt. Alle Preise {p2} 50 Tage lang um {p3} %.`,
+  "kern.ereignis-wieder": "Wieder <b>{titel}</b>: {wirkung}",
   "kern.buschfeuer-in-australien-zufahrtsstrassen": "<b>Buschfeuer in Australien</b>: Zufahrtsstrassen sind gesperrt. Deine australischen Minen stehen 18 Tage still.",
   "kern.regenzeit-im-kongo-pisten": "<b>Regenzeit im Kongo</b>: Die Pisten sind unpassierbar. Die Förderung dort liegt 30 Tage lang nur bei 55 %.",
   "kern.china-beschraenkt-den-export": "<b>China beschränkt den Export Seltener Erden</b>: Der Preis verdreifacht sich für 80 Tage. Wer eigene Minen und Raffinerien hat, verdient jetzt.",
@@ -5759,9 +5787,21 @@ function ereignisPruefen(){
   let w = Math.random()*gesamt, gewaehlt = pool[0];
   for (const e of pool){ w -= e.gewicht; if (w <= 0){ gewaehlt = e; break; } }
   S.erledigt[gewaehlt.id] = true; S.erledigt["cool_"+gewaehlt.id] = S.tag + 120;
+  // Wiederholungen (8.12.2026: Containerstau, Regenzeit 3–4× pro Etappe): beim 2. Mal nur Titel und Wirkung,
+  // ab dem 3. Mal «leise» (nur im Verlauf). Die Wirkung selbst bleibt gleich.
+  const mal = (+S.erledigt["mal_" + gewaehlt.id] || 0) + 1;
+  S.erledigt["mal_" + gewaehlt.id] = mal;
   const erg = gewaehlt.bau();
-  if (erg.passiv) notiz(erg.text, erg.art);
+  if (erg.passiv) notiz(mal > 1 ? ereignisKurz(erg.text) : erg.text, mal > 2 ? (erg.art ? erg.art + " leise" : "leise") : erg.art);
   else dialogZeigen(erg);
+}
+/* «<b>Regenzeit im Kongo</b>: Die Pisten … Die Förderung liegt 30 Tage lang nur bei 55 %.»
+   → «Wieder <b>Regenzeit im Kongo</b>: Die Förderung liegt 30 Tage lang nur bei 55 %.» (letzter Satz = Wirkung) */
+function ereignisKurz(text){
+  const m = /^<b>(.+?)<\/b>:\s*([\s\S]+)$/.exec(text);
+  if (!m) return text;
+  const saetze = m[2].split(/(?<=[.!?])\s+/);
+  return textVon("kern.ereignis-wieder", {titel:m[1], wirkung:saetze[saetze.length - 1].trim()});
 }
 
 /* ==========================================================
@@ -7445,6 +7485,26 @@ function ansichtBegrenzen(){
   const oben = Math.min(kartenObenFrei(), Math.max(0, hh - 200)), sued = (78 + 42) / 138 * KARTE_H;
   ansicht.y = bh <= hh - oben ? oben + (hh-oben-bh)/2
     : Math.min(oben, Math.max(hh-bh, Math.min(oben, hh - sued*ansicht.z), ansicht.y));
+  // Passen alle sichtbaren Orte zwischen Aufgabe und unteren Rand, darf keiner darunter verschwinden (8.12.2026: bei
+  // 720p lagen Talnach und Pori unter der Aufgabe). Pin-Oberkante rund 72 px × Pin-Grösse über dem Ort, unten Platz
+  // für die Ortsmarke. Beim Hineinzoomen passt das Band nicht mehr: dann gilt nur die Regel oben.
+  const band = pinBand();
+  if (band.nord !== null && bh > hh - oben){
+    const k = Math.max(0.62, Math.min(2, 0.45 + ansicht.z*0.55));
+    // Liegt ein Ort ganz am Nordrand (Talnach), darf die Karte dafür bis 40 px unter die Aufgabe rutschen (dort ist Meer)
+    const min = oben + 72*k - band.nord*ansicht.z, max = hh - 26 - band.sued*ansicht.z;
+    if (min <= max && min - oben <= 40) ansicht.y = Math.min(max, Math.max(min, ansicht.y));
+  }
+}
+/* Nördlichster und südlichster sichtbarer Ort (Karteneinheiten) für ansichtBegrenzen; neu, wenn sich die Pins ändern */
+let pinBandMass = {schluessel:"", nord:null, sued:null};
+function pinBand(){
+  const pins = welt.querySelectorAll(".pin:not(.im-nebel)");
+  const schluessel = pins.length + "|" + (pins[0]?.dataset.id || "") + "|" + (pins[pins.length - 1]?.dataset.id || "");
+  if (schluessel === pinBandMass.schluessel) return pinBandMass;
+  let nord = Infinity, sued = -Infinity;
+  for (const p of pins){ const q = p.dataset.id && px(p.dataset.id); if (!q) continue; nord = Math.min(nord, q[1]); sued = Math.max(sued, q[1]); }
+  return pinBandMass = {schluessel, nord:isFinite(nord) ? nord : null, sued:isFinite(sued) ? sued : null};
 }
 function ansichtAnwenden(){
   ansichtBegrenzen();
@@ -8344,10 +8404,11 @@ function seiteTeam(teile = {}){
         ${IK.person}${(menge <= 0 ? textVon("kern.im-tutorial-genuegen") + TUTORIAL_MAX_LEUTE + textVon("kern.leute")
           : geht ? textVon("kern.personen-einstellen", {n:menge}) : textVon("kern.zu-wenig-geld-anstellen"))}</button>` + (teile.nachAnstellen || ""));
   const T = (k, w) => textVon("kern.team." + k, w);
-  const einsaetze = rows.length ? `<table><thead><tr><th scope="col">${T("spalte-ort")}</th><th scope="col" class="n">${T("spalte-leute")}</th><th scope="col" class="n">${T("spalte-lohn")}</th></tr></thead><tbody>
+  // teile.einsaetze: Stellenbrett (team-brett.js) statt der Tabelle
+  const einsaetze = teile.einsaetze || (rows.length ? `<table><thead><tr><th scope="col">${T("spalte-ort")}</th><th scope="col" class="n">${T("spalte-leute")}</th><th scope="col" class="n">${T("spalte-lohn")}</th></tr></thead><tbody>
         ${rows.map(r=>`<tr><td><span class="flz">${r[0]?flagge(r[0]):`<span style="width:1.7em;display:inline-block">${IK.muenze}</span>`}<span>${r[1]}</span></span></td>
           <td class="n">${r[2]}</td><td class="n">${chf(r[2] * r[3] * lohnFaktor)}</td></tr>`).join("")}</tbody></table>`
-      : `<p class="leise">${textVon("kern.noch-niemand-angestellt")}</p>`;
+      : `<p class="leise">${textVon("kern.noch-niemand-angestellt")}</p>`);
   // Gerüst hier, Sätze in texte.de.js (kern.team.*): Texte ändern bricht kein Layout
   return `<h1>${T("kopf")}</h1><div class="unter">${T("unter")}</div>
 
@@ -8469,16 +8530,15 @@ function wissenFelder(teile = {}){
       <span class="spfeil">${IK.pfeil}</span></button>`;
   }).join("");
   const gesamt = WISSEN.reduce((a,s)=>a+s.perks.length, 0), hat = Object.keys(S.perks).length;
-  // Gerüst hier, Sätze in texte.de.js (kern.wissen.*)
-  return `<div class="karte" style="display:flex;align-items:center;gap:14px">
+  // Gerüst hier, Sätze in texte.de.js (kern.wissen.*); teile.weg: Wissens-Weg (wissen-weg.js) statt Balken
+  return (teile.weg || `<div class="karte" style="display:flex;align-items:center;gap:14px">
       <div style="width:52px;flex:none;color:var(--gold)">${IK.gluehbirne}</div>
       <div style="flex:1;min-width:0">
         <b style="font-family:'Baloo 2',sans-serif;font-size:var(--f3)">${textVon("kern.wissen.finanziert", {hat, gesamt})}</b>
         <div class="leiste"><i style="width:${(hat/gesamt*100).toFixed(0)}%;background:var(--gold)"></i></div>
         <small style="color:var(--grau);font-size:var(--f0)">${textVon("kern.wissen.erklaerung")}</small>
       </div>
-    </div>
-    ${karten}`;
+    </div>`) + karten;
 }
 function seiteWissen(teile = {}){ return wissenKopf(teile) + wissenFelder(teile); }
 
@@ -9108,8 +9168,8 @@ window.addEventListener("load", masseMessen);
      prozessSzenen          transformation-animations.js
      prozessDetails         transformation-enhance.js
      bauStatus, pinFeiernBau   construction-visibility.js
-     animationen            premium-animation-treatment.js
-     animationen2           premium-animation-treatment-v2.js
+     animationen            premium-animation.js (Teil 1)
+     animationen2           premium-animation.js (Teil 3)
      stillstandWelt, stillstandBlatt   stop-safety-visual.js
      hinweiseOrtZiel        map-focus-navigation.js
      materialliste, dockHinweis, ansichtFokus   karte-hilfen.js
@@ -11158,9 +11218,19 @@ lieferwegTransportZeichnen();
 
 </script>
 
-<!-- ERZWELT PATCH · world-presentation · premium-animation-treatment.js -->
-<script data-erzwelt-patch="premium-animation-treatment.js" data-erzwelt-group="world-presentation">
+<!-- ERZWELT PATCH · world-presentation · premium-animation.js -->
+<script data-erzwelt-patch="premium-animation.js" data-erzwelt-group="world-presentation">
 "use strict";
+/* ============================================================
+   PREMIUM-ANIMATIONEN (zusammengeführt 8.12.2026)
+
+   Früher drei Dateien, die direkt nacheinander geladen wurden:
+   premium-animation-treatment.js, premium-animation-polish.js und
+   premium-animation-treatment-v2.js. Inhalt und Reihenfolge sind gleich
+   geblieben (jeder Teil ist ein eigener Block mit eigenem <style>).
+   Teile für module/karte.js: animationen (Teil 1), animationen2 (Teil 3).
+   ============================================================ */
+/* ---------- Teil 1: früher premium-animation-treatment.js ---------- */
 /* Premium treatment for world-map construction/status animation.
    Presentation only: choreographs existing visual states and one-shot transitions. */
 
@@ -11388,11 +11458,7 @@ lieferwegTransportZeichnen();
   };
 })();
 
-</script>
-
-<!-- ERZWELT PATCH · world-presentation · premium-animation-polish.js -->
-<script data-erzwelt-patch="premium-animation-polish.js" data-erzwelt-group="world-presentation">
-"use strict";
+/* ---------- Teil 2: früher premium-animation-polish.js ---------- */
 /* Final premium polish for recent process, sale and tutorial animations.
    Presentation only; no game-state or simulation changes. */
 
@@ -11452,11 +11518,7 @@ lieferwegTransportZeichnen();
   };
 })();
 
-</script>
-
-<!-- ERZWELT PATCH · world-presentation · premium-animation-treatment-v2.js -->
-<script data-erzwelt-patch="premium-animation-treatment-v2.js" data-erzwelt-group="world-presentation">
-"use strict";
+/* ---------- Teil 3: früher premium-animation-treatment-v2.js ---------- */
 /* Premium animation treatment v2.
    Event-driven presentation polish only: no gameplay, economy, save or balance changes. */
 
@@ -11728,12 +11790,7 @@ lieferwegTransportZeichnen();
   window.__erzweltNotificationHistory={version:2,maxEntries:60,source:"S.log"};
 })();
 
-</script>
-
-<!-- ERZWELT PATCH · interaction · notification-reload-fix.js -->
-<script data-erzwelt-patch="notification-reload-fix.js" data-erzwelt-group="interaction">
-"use strict";
-
+/* ---------- Gespeicherte Meldungen beim Laden als gezeigt markieren (früher notification-reload-fix.js) ---------- */
 function gespeicherteMeldungenMarkieren(eintraege){
   toastSpiel = S;
   toastsZuruecksetzen();
@@ -13592,7 +13649,11 @@ function gespeicherteMeldungenMarkieren(eintraege){
           const vollLager = id => (S.mat[MINEN.find(x => x.id === id)?.mat] || 0) >= MAT_LAGER_VOLL;
           const geber = Object.keys(S.minen).filter(id => id !== mineId && S.minen[id].arbeiter > 5)
             .sort((a, b) => vollLager(b) - vollLager(a) || S.minen[b].arbeiter - S.minen[a].arbeiter)[0];
-          if (geber && S.minen[geber].arbeiter > 5) return mitMat({titel, text:textVon("engpass.umsetzen", {ort:d.ort, a:m.arbeiter, p:d.plaetze, von:MINEN.find(x => x.id === geber).ort, n:S.minen[geber].arbeiter}), ziel:{art:"mine", id:geber}, fab:f.land, umsetzen:mineId});
+          // Wie viele (8.12.2026: «Nimm Leute weg» sagte nicht, wie viele): bei vollem Lager alle bis auf 5, sonst ein Drittel,
+          // höchstens so viele, wie hier Plätze frei sind
+          const gN = S.minen[geber].arbeiter;
+          const k = Math.max(1, Math.min(d.plaetze - m.arbeiter, vollLager(geber) ? gN - 5 : Math.floor(gN / 3)));
+          if (geber && gN > 5) return mitMat({titel, text:textVon("engpass.umsetzen", {ort:d.ort, a:m.arbeiter, p:d.plaetze, von:MINEN.find(x => x.id === geber).ort, n:gN, k}), ziel:{art:"mine", id:geber}, fab:f.land, umsetzen:mineId, umsetzenAnzahl:k});
         }
         return mitMat({titel, text:textVon("sekbklarheit.setze-in-mehr-personal", {p1:(d.ort), p2:(m.arbeiter), p3:(d.plaetze)}), ziel:{art:"mine", id:mineId}, fab:f.land});
       }
@@ -13708,7 +13769,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
     if (window.matchMedia("(max-width:819px)").matches) return false;
     const t = tutorialSchritt();
     if (t) return t.ziel() === "dock:" + aktiveSeite;
-    // «Ansehen» geht überall; ausserhalb von Wissen als schmale Zeile mit Knopf (aufgabe-kompakt.js)
+    // «Ansehen» geht überall; ausserhalb von Wissen als schmale Zeile mit Knopf (früher aufgabe-kompakt.js)
     if (q.classList.contains("wissen-bereit")){
       return aktiveSeite === "wissen" || !window.matchMedia("(max-width:819px)").matches;
     }
@@ -14079,6 +14140,17 @@ function gespeicherteMeldungenMarkieren(eintraege){
     const rechts = einstellungen.getBoundingClientRect().right;
     spiel.style.setProperty("--aufgabe-rechts", `${spiel.getBoundingClientRect().right - rechts}px`);
     spiel.style.setProperty("--aufgabe-breite", `${rechts - tempo.getBoundingClientRect().left}px`);
+    /* PC: Ist zwischen Kasse/Tag/Verlauf und Tempo genug Platz, steht die Aufgabe dort in der Kopfzeile
+       statt darunter (8.12.2026: bei 720p lagen Talnach und Pawlodar in Sibirien unter der Aufgabe) */
+    const s = spiel.getBoundingClientRect(), links = Math.max(hudwerte.getBoundingClientRect().right,
+      verlauf && verlauf.offsetParent ? verlauf.getBoundingClientRect().right : 0) + 12;
+    const bis = tempo.getBoundingClientRect().left - 12;
+    const oben = matchMedia("(min-width:820px)").matches && bis - links >= 440;
+    spiel.classList.toggle("aufgabe-oben", oben);
+    if (oben){
+      spiel.style.setProperty("--aufgabe-links", `${links - s.left}px`);
+      spiel.style.setProperty("--aufgabe-bis", `${s.right - bis}px`);
+    }
     questHoeheMessen();
   }
   aufgabeAusrichten();
@@ -16179,32 +16251,6 @@ function gespeicherteMeldungenMarkieren(eintraege){
 
 </script>
 
-<!-- ERZWELT PATCH · logic-fixes · aufgabe-kompakt.js -->
-<script data-erzwelt-patch="aufgabe-kompakt.js" data-erzwelt-group="logic-fixes">
-"use strict";
-/* ============================================================
-   AUFGABE KOMPAKT
-
-   Auf dem Handy bekommt die Karte mehr Platz. Nur Darstellung:
-   - Tutorial-Aufgabe: ohne «Zusammenhang» (kommt als Rückmeldung nach
-     dem Schritt) und ohne Phasen-Text; «Ziel zeigen» niedriger.
-   - «Wissen freigeschaltet» heisst im Kopf «Neues Wissen»; Text ganz (die Karte
-     ist minimiert und geht nur auf Wunsch auf), Engpass als einzeiliger Hinweis (Antippen führt hin).
-   - Auf Markt, Team und Ziel ist «Wissen freigeschaltet» eine schmale
-     Zeile mit «Ansehen» (aufgabe-klappen.js: questGehoertZuSeite).
-   - Meldungen werden einzeln am Kartenrand gezeigt.
-   - Handy: «Aufgabe 3/13» und Titel stehen in einer Zeile.
-   ============================================================ */
-(function(){
-  const VERSION = 1;
-  /* Stil der Aufgabenkarte: aufgabe-stil.js */
-
-  /* Kopfzeile «Neues Wissen» statt «Wissen freigeschaltet»: module/quest.js */
-  window.__erzweltAufgabeKompakt = {version: VERSION};
-})();
-
-</script>
-
 <!-- ERZWELT PATCH · logic-fixes · module/quest.js -->
 <script data-erzwelt-patch="module/quest.js" data-erzwelt-group="logic-fixes">
 "use strict";
@@ -16240,7 +16286,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
      8. Phase in einer Zeile, Höhe messen (handy-layout.js)
      9. Neues Wissen feiern (erfolg-feier.js)
     10. Rohstoff-Kürzel im Text (premium-spielgefuehl.js)
-    11. «Neues Wissen» statt «Wissen freigeschaltet» (aufgabe-kompakt.js)
+    11. «Neues Wissen» statt «Wissen freigeschaltet» (aufgabe-stil.js, früher aufgabe-kompakt.js)
    ============================================================ */
 (function(){
   const T = window.__erzweltQuestTeile;
@@ -16812,6 +16858,9 @@ function gespeicherteMeldungenMarkieren(eintraege){
     /* PC (auch Schul-PC 1280×720): mindestens 380 px breit, rechts bündig mit den Einstellungen.
        Vorher nur so breit wie Pause bis Einstellungen (≈ 180 px) und dadurch sehr hoch (Matty, 6.12.2026). */
     @media (min-width:820px){#spiel #quest:not(.breit){width:max(var(--aufgabe-breite), min(380px, 45vw))}}
+    /* PC mit Platz: Aufgabe in der Kopfzeile zwischen Kasse/Tag und Tempo (handy-layout.js setzt .aufgabe-oben) */
+    #spiel.aufgabe-oben #quest:not(.breit){top:calc(env(safe-area-inset-top) + 8px);left:var(--aufgabe-links);right:var(--aufgabe-bis);
+      width:auto;max-width:640px}
     /* Gleiches Raster auf Handy und PC: Kopf, Titel und Knopf in einer Zeile */
     /* «Ziel zeigen» oben rechts in der Zeile von «Aufgabe 9/13» und Titel, keine eigene Zeile (Matty, 6.12.2026: Knöpfe rechts) */
       /* Immer als Raster, auch ohne Knopf (z. B. bei offenem Fenster): sonst stand der Titel unter «Aufgabe 9/13» (Matty, 6.12.2026) */
@@ -16933,6 +16982,21 @@ function gespeicherteMeldungenMarkieren(eintraege){
   document.head.appendChild(stil);
 })();
 
+/* Früher aufgabe-kompakt.js (zuletzt nur noch Kopf und Versionsmarke, 8.12.2026 hierher):
+   AUFGABE KOMPAKT
+
+   Auf dem Handy bekommt die Karte mehr Platz. Nur Darstellung:
+   - Tutorial-Aufgabe: ohne «Zusammenhang» (kommt als Rückmeldung nach
+   dem Schritt) und ohne Phasen-Text; «Ziel zeigen» niedriger.
+   - «Wissen freigeschaltet» heisst im Kopf «Neues Wissen»; Text ganz (die Karte
+   ist minimiert und geht nur auf Wunsch auf), Engpass als einzeiliger Hinweis (Antippen führt hin).
+   - Auf Markt, Team und Ziel ist «Wissen freigeschaltet» eine schmale
+   Zeile mit «Ansehen» (aufgabe-klappen.js: questGehoertZuSeite).
+   - Meldungen werden einzeln am Kartenrand gezeigt.
+   - Handy: «Aufgabe 3/13» und Titel stehen in einer Zeile.
+*/
+window.__erzweltAufgabeKompakt = {version:1};
+
 </script>
 
 <!-- ERZWELT PATCH · logic-fixes · seiten-breit.js -->
@@ -17008,6 +17072,8 @@ function gespeicherteMeldungenMarkieren(eintraege){
       #seite.zweispaltig > div:has(> .segkarte) > :not(.segkarte){grid-column:1 / -1}
       #seite.zweispaltig > div:has(> .segkarte) > .segkarte{margin:0}
       #seite.zweispaltig .gs-liste{grid-template-columns:1fr 1fr;gap:8px 14px}
+      #seite.zweispaltig .tieralbum{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;align-items:start}
+      #seite.zweispaltig .tieralbum > :not(.album-seite){grid-column:1 / -1}
     }
   `;
   document.head.append(stil);
@@ -17141,6 +17207,176 @@ function gespeicherteMeldungenMarkieren(eintraege){
 
 </script>
 
+<!-- ERZWELT PATCH · logic-fixes · team-brett.js -->
+<script data-erzwelt-patch="team-brett.js" data-erzwelt-group="logic-fixes">
+"use strict";
+/* ============================================================
+   TEAM ALS STELLENBRETT (8.12.2026)
+
+   «Wer arbeitet wo» war eine Tabelle. Jetzt ist es ein Brett wie in der Firma:
+   jede Station eine Zeile mit ihren Plätzen. Besetzte Plätze zeigen eine Figur,
+   freie sind leer – «10 von 50» sieht man, statt es zu lesen.
+   - Reihenfolge: Rohstoffquellen, Raffinerien, Fabriken, Verkauf; alle eigenen
+     Stationen, auch leere. Zuletzt die Leute ohne Aufgabe (orange, ohne Platz).
+   - − / + versetzen eine Person (gleiche Spiellogik wie im Blatt der Station:
+     data-tun crew/rcrew/fcrew/vcrew, + nur aus dem freien Team). In der
+     Einführung nur ansehen (die Einführung führt zur Station).
+   - Lohn pro Monat steht klein unter dem Ort; die Summen bleiben darunter.
+   Aufruf: module/seiten.js (teile.einsaetze in seiteTeam).
+   ============================================================ */
+(function(){
+  const VERSION = 1;
+  const T = (k, w) => textVon("teambrett." + k, w);
+  const FARBE = {crew:"#3f86b4", rcrew:"#4f8a72", fcrew:"#b5703c", vcrew:"#d9962a"};
+  const MAX_FIGUREN_FREI = 30;
+
+  const plaetze = (n, voll) => `<span class="brett-plaetze" aria-hidden="true">${"<i class=\"voll\"></i>".repeat(Math.min(voll, n))}${"<i></i>".repeat(Math.max(0, n - voll))}</span>`;
+
+  function zeile({tun, ref, flaggeHtml, ort, art, leute, max, lohn, bauen}){
+    const frei = Math.max(0, freieArbeiter());
+    const knoepfe = tutorialLaeuft() || bauen ? "" : `<span class="brett-knoepfe">
+        <button class="brett-schritt" data-tun="${tun}" ${ref} data-n="-1" ${leute <= 0 ? "disabled" : ""} aria-label="${T("weniger", {ort})}">−</button>
+        <button class="brett-schritt" data-tun="${tun}" ${ref} data-n="1" ${leute >= max || frei <= 0 ? "disabled" : ""} aria-label="${T("mehr", {ort})}">+</button></span>`;
+    return `<div class="brett-zeile" style="--c:${FARBE[tun]}">
+      <span class="brett-ort">${flaggeHtml}<span><b>${ort}</b><small>${art} · ${bauen ? T("im-bau") : T("lohn", {betrag:chf(leute * lohn)})}</small></span></span>
+      <span class="brett-zahl"><b>${leute}</b>/${max}</span>${knoepfe}
+      ${plaetze(max, leute)}
+    </div>`;
+  }
+
+  function brett(){
+    const lf = perkMult("lohn"), zeilen = [];
+    for (const id in S.minen){ const d = MINEN.find(x => x.id === id), m = S.minen[id]; if (!d) continue;
+      zeilen.push(zeile({tun:"crew", ref:`data-id="${id}"`, flaggeHtml:flagge(d.land), ort:d.ort, art:T("quelle"), leute:m.arbeiter, max:d.plaetze, lohn:LAND[d.land].lohn * LOHNSTUFE[m.stufe].faktor * lf})); }
+    for (const id in S.raff){ const d = RAFF_ORTE.find(x => x.id === id), r = S.raff[id]; if (!d) continue;
+      zeilen.push(zeile({tun:"rcrew", ref:`data-id="${id}"`, flaggeHtml:flagge(d.land), ort:d.ort, art:T("raffinerie"), leute:r.arbeiter, max:d.plaetze, lohn:LAND[d.land].lohn * lf})); }
+    S.fabriken.forEach((f, i) => zeilen.push(zeile({tun:"fcrew", ref:`data-i="${i}"`, flaggeHtml:flagge(f.land), ort:PRODUKT[f.produkt].name, art:T("fabrik"),
+      leute:f.arbeiter, max:fabPlaetze(f), lohn:LAND[f.land].lohn * lf, bauen:f.restbau > 0})));
+    zeilen.push(zeile({tun:"vcrew", ref:"", flaggeHtml:`<span class="brett-ikon">${IK.muenze}</span>`, ort:T("verkauf"), art:T("markt"), leute:S.verkaeufer || 0, max:VERKAUF_PLAETZE, lohn:VERKAUF_LOHN * lf}));
+    const frei = Math.max(0, freieArbeiter());
+    const ohne = frei > 0 ? `<div class="brett-zeile ohne">
+      <span class="brett-ort"><span class="brett-ikon">${IK.person}</span><span><b>${T("ohne-aufgabe")}</b><small>${T("ohne-lohn", {betrag:chf(frei * LOHN_OHNE_EINSATZ * lf)})}</small></span></span>
+      <span class="brett-zahl"><b>${frei}</b></span>
+      <span class="brett-plaetze wartend" aria-hidden="true">${"<i class=\"voll\"></i>".repeat(Math.min(frei, MAX_FIGUREN_FREI))}${frei > MAX_FIGUREN_FREI ? `<em>+${frei - MAX_FIGUREN_FREI}</em>` : ""}</span>
+    </div>` : "";
+    return `<div class="brett">${zeilen.join("")}${ohne}</div><div class="brett-legende"><i class="voll"></i>${T("legende-besetzt")} <i></i>${T("legende-frei")}</div>`;
+  }
+
+  (window.__erzweltSeitenTeile ||= {}).teamBrett = brett;
+  window.__erzweltTeamBrett = {version:VERSION};
+
+  const stil = document.createElement("style");
+  stil.textContent = `
+    .brett{display:grid;gap:8px;margin:8px 0 10px}
+    .brett-zeile{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:4px 10px;padding:9px 10px 10px;
+      border-radius:12px;background:#fffdf6;box-shadow:inset 0 0 0 1.5px #ece0c4,inset 4px 0 0 var(--c)}
+    .brett-ort{display:flex;align-items:center;gap:8px;min-width:0}
+    .brett-ort .flagge,.brett-ort svg.flagge,.brett-ort img{flex:none}
+    .brett-ort > span:last-child{display:flex;flex-direction:column;min-width:0}
+    .brett-ort b{font-size:var(--f1);line-height:1.15;overflow-wrap:anywhere}
+    .brett-ort small{font-size:12px;color:var(--grau);font-weight:700;line-height:1.2}
+    .brett-ikon{display:inline-grid;place-items:center;width:1.7em;flex:none;color:var(--c)}
+    .brett-ikon svg{width:20px;height:20px}
+    .brett-zahl{font-size:var(--f0);color:var(--grau);font-weight:800;white-space:nowrap}
+    .brett-zahl b{font:900 var(--f3)/1 "Baloo 2",sans-serif;color:var(--tinte)}
+    .brett-knoepfe{display:flex;gap:4px}
+    .brett-schritt{width:34px;height:34px;border-radius:10px;border:0;background:#f0e6cf;color:var(--tinte);font:900 20px/1 "Baloo 2",sans-serif;
+      box-shadow:0 2px 0 #d6c59c;cursor:pointer}
+    .brett-schritt:disabled{opacity:.35;cursor:default}
+    .brett-plaetze{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:3px}
+    .brett-plaetze i,.brett-legende i{width:9px;height:13px;border-radius:3px 3px 2px 2px;background:#00000012;box-shadow:inset 0 -2px 0 #0000000d}
+    .brett-plaetze i.voll,.brett-legende i.voll{background:radial-gradient(circle at 50% 3.2px,var(--c,#3f86b4) 2.7px,transparent 3.1px),
+      linear-gradient(to bottom,transparent 6.5px,var(--c,#3f86b4) 6.5px);box-shadow:none;border-radius:3px 3px 2px 2px}
+    .brett-zeile.ohne{--c:#e07a2e;background:#fff6ea;box-shadow:inset 0 0 0 1.5px #f3d3ae,inset 4px 0 0 var(--c)}
+    .brett-plaetze.wartend em{font:900 12px/13px "Baloo 2",sans-serif;color:#e07a2e;font-style:normal;margin-left:2px}
+    .brett-legende{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--grau);font-weight:700;margin:-2px 0 8px}
+    .brett-legende i{display:inline-block}
+    .brett-legende i:nth-of-type(2){margin-left:8px}
+  `;
+  document.head.append(stil);
+})();
+
+</script>
+
+<!-- ERZWELT PATCH · logic-fixes · wissen-weg.js -->
+<script data-erzwelt-patch="wissen-weg.js" data-erzwelt-group="logic-fixes">
+"use strict";
+/* ============================================================
+   WISSEN ALS WEG MIT SCHLÖSSERN (8.12.2026)
+
+   Oben im Reiter Wissen stand «0 von 16 Verbesserungen finanziert» mit einem
+   Balken. Jetzt ist es ein Weg durch die acht Wissensfelder:
+   - Schloss am Feld: Frage noch offen (wissen-quiz.js, perkFrei).
+   - Zwei Punkte unter dem Feld = die zwei Verbesserungen: leer = noch nicht
+     gekauft, gold = finanziert. Beide gold: Feld mit Goldrand.
+   - Tippen öffnet das Feld (gleich wie die Feldkarte darunter).
+   Reine Anzeige, Regeln unverändert. Aufruf: module/seiten.js (teile.weg).
+   ============================================================ */
+(function(){
+  const VERSION = 1;
+  const T = (k, w) => textVon("wissenweg." + k, w);
+  const SCHLOSS = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 7.2V5.4a3 3 0 0 1 6 0v1.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="2.6" y="7" width="10.8" height="8" rx="2.2" fill="currentColor"/><circle cx="8" cy="10.6" r="1.3" fill="#fff7e0"/></svg>`;
+
+  function weg(){
+    const gesamt = WISSEN.reduce((a, s) => a + s.perks.length, 0), hat = Object.keys(S.perks).filter(id => PERK_INDEX[id]).length;
+    const stopps = WISSEN.map(seg => {
+      const frei = typeof perkFrei === "function" ? perkFrei(seg.id) : true;
+      const n = seg.perks.filter(p => S.perks[p.id]).length, fertig = n === seg.perks.length;
+      const kurz = T("kurz." + seg.id);
+      return `<button class="ww-stopp ${frei ? "" : "zu"} ${fertig ? "fertig" : ""}" data-tun="segment" data-s="${seg.id}" style="--c:${seg.farbe}"
+          aria-label="${frei ? T("feld-offen", {feld:seg.titel, n}) : T("feld-zu", {feld:seg.titel})}">
+        <span class="ww-feld">${IK[seg.ikon] || IK.wissen}${frei ? "" : `<span class="ww-schloss">${SCHLOSS}</span>`}</span>
+        <span class="ww-perks">${seg.perks.map(p => `<i class="${S.perks[p.id] ? "ok" : ""}"></i>`).join("")}</span>
+        <small>${kurz}</small>
+      </button>`;
+    }).join("");
+    return `<div class="karte wissen-weg">
+      <div class="ww-kopf"><span class="ww-birne">${IK.gluehbirne}</span><b>${textVon("kern.wissen.finanziert", {hat, gesamt})}</b></div>
+      <div class="ww-bahn">${stopps}</div>
+      <small class="ww-erklaerung">${T("erklaerung")}</small>
+    </div>`;
+  }
+
+  (window.__erzweltSeitenTeile ||= {}).wissenWeg = weg;
+  window.__erzweltWissenWeg = {version:VERSION};
+
+  const stil = document.createElement("style");
+  stil.textContent = `
+    .wissen-weg .ww-kopf{display:flex;align-items:center;gap:10px}
+    .wissen-weg .ww-birne{width:30px;flex:none;color:var(--gold)}
+    .wissen-weg .ww-kopf b{font:800 var(--f3)/1.2 "Baloo 2",sans-serif}
+    .ww-bahn{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 0;margin:12px 0 8px}
+    #seite.zweispaltig .ww-bahn{grid-template-columns:repeat(8,1fr)}
+    .ww-stopp{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;border:0;background:none;cursor:pointer;
+      font:inherit;color:inherit;min-width:0}
+    /* Wegstück zum nächsten Feld (am Ende jeder Reihe keins) */
+    .ww-stopp::before{content:"";position:absolute;left:50%;width:100%;top:19px;height:8px;border-radius:99px;z-index:0;
+      background:repeating-linear-gradient(90deg,transparent 0 6px,#fffaf0 6px 11px) center/100% 2px no-repeat,#e6d6ae;box-shadow:0 2px 0 #cdb98c}
+    .ww-stopp:nth-child(4n)::before{display:none}
+    #seite.zweispaltig .ww-stopp:nth-child(4n)::before{display:block}
+    #seite.zweispaltig .ww-stopp:last-child::before{display:none}
+    .ww-feld{position:relative;z-index:1;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;
+      background:color-mix(in srgb,var(--c) 18%,#fffdf6);color:var(--c);box-shadow:0 0 0 3px #fffdf6,0 3px 0 3px #00000014}
+    .ww-feld svg{width:27px;height:27px}
+    .ww-stopp.zu .ww-feld{background:#ece6da;color:#a99d88}
+    .ww-stopp.fertig .ww-feld{box-shadow:0 0 0 3px #f2c24a,0 3px 0 3px #c98f1a55}
+    .ww-schloss{position:absolute;right:-6px;bottom:-4px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;
+      background:#6b5f50;color:#fff7e0;box-shadow:0 0 0 2px #fffdf6}
+    .ww-schloss svg{width:13px;height:13px}
+    .ww-perks{display:flex;gap:4px;z-index:1}
+    .ww-perks i{width:10px;height:10px;border-radius:50%;background:#fffdf6;box-shadow:inset 0 0 0 2px #d9ccb0}
+    .ww-perks i.ok{background:linear-gradient(#f6cf52,#e0a92a);box-shadow:inset 0 -1.5px 0 #c98f1a}
+    .ww-stopp.zu .ww-perks i{opacity:.55}
+    .ww-stopp small{font-size:12px;font-weight:800;line-height:1.15;text-align:center;color:var(--tinte);max-width:100%;overflow-wrap:anywhere}
+    .ww-stopp.zu small{color:var(--grau)}
+    .ww-stopp:focus-visible .ww-feld{outline:3px solid var(--c);outline-offset:3px}
+    .ww-erklaerung{display:block;color:var(--grau);font-size:var(--f0)}
+  `;
+  document.head.append(stil);
+})();
+
+</script>
+
 <!-- ERZWELT PATCH · logic-fixes · module/seiten.js -->
 <script data-erzwelt-patch="module/seiten.js" data-erzwelt-group="logic-fixes">
 "use strict";
@@ -17155,6 +17391,8 @@ function gespeicherteMeldungenMarkieren(eintraege){
 
      markt                   didactic-ui.js        Markt-Reiter (ersetzt den Kern)
      marktStand              markt-stand.js        Marktstand oben in «Verkauf»
+     teamBrett               team-brett.js         Stellenbrett statt Tabelle «Wer arbeitet wo»
+     wissenWeg               wissen-weg.js         Weg mit Schlössern über den Wissensfeldern
      teamKosten              belegschaft-regler.js   Monatslohn unter «Anstellen»
      teamVor, teamEinfuehrung   einfuehrung.js     Team in der Einführung
      pauseIkon               stil.js               Pause-Symbol im Kopf
@@ -17177,7 +17415,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
   seiteTeam = function(){
     T.teamVor();
     // Einführung: eigener Titel und Block statt Regler und Knopf
-    return kern.team({nachAnstellen:T.teamKosten?.() || "", ...(T.teamEinfuehrung?.() || {})});
+    return kern.team({nachAnstellen:T.teamKosten?.() || "", einsaetze:T.teamBrett?.(), ...(T.teamEinfuehrung?.() || {})});
   };
   /* Ziel: die Teile liefern ihren Inhalt, der Kern setzt ihn an feste Stellen der Vorlage */
   seiteZiel = function(){
@@ -17185,7 +17423,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
   };
   /* Wissen: Kopf, dann die Bereiche; produktentwicklung.js macht daraus Reiter */
   seiteWissen = function(){
-    const teile = {pause:T.pauseIkon?.(), segMarke:T.segMarke};
+    const teile = {pause:T.pauseIkon?.(), segMarke:T.segMarke, weg:T.wissenWeg?.()};
     const bereiche = {wissen:kern.wissenFelder(teile), geschichte:T.geschichte?.() || "", tiere:T.tierAlbum?.() || ""};
     return kern.wissenKopf(teile) + (T.wissenReiter ? T.wissenReiter(bereiche) : bereiche.wissen + bereiche.geschichte + bereiche.tiere);
   };
@@ -19276,25 +19514,41 @@ window.ERZWELT_PINS = {
   (window.__erzweltSeitenTeile ||= {}).tierAlbum = function(){   // module/seiten.js
     const album = albumAbgleichen();
     const gefunden = ALLE_NAMEN.filter(n => album[n]).length;
+    /* Stickeralbum (8.12.2026): jeder Erdteil eine Albumseite mit Zähler; leere Plätze mit Nummer wie im
+       Sammelalbum, gefundene Tiere als Sticker (leicht schräg, «×2» = doppelt gefunden) */
     const gesehen = new Set();
+    let nr = 0;
     const gruppen = Object.entries(TIERE).map(([g, liste]) => {
-      const zellen = liste.filter(t => !gesehen.has(t[1]) && gesehen.add(t[1])).map(([zeichen, id]) => album[id]
-        ? `<li class="tier-karte gefunden" title="${tierName(id)}"><span aria-hidden="true">${zeichen}</span><small>${tierName(id)}${album[id] > 1 ? " ×" + album[id] : ""}</small></li>`
-        : `<li class="tier-karte" aria-label="${textVon("tiere.albumOffen")}"><span aria-hidden="true">?</span></li>`).join("");
-      return zellen ? `<h4>${textVon("tiere.gruppe." + g)}</h4><ul class="tier-album">${zellen}</ul>` : "";
+      const eigene = liste.filter(t => !gesehen.has(t[1]) && gesehen.add(t[1]));
+      const da = eigene.filter(t => album[t[1]]).length;
+      const zellen = eigene.map(([zeichen, id], i) => { nr++;
+        return album[id]
+          ? `<li class="tier-karte gefunden" title="${tierName(id)}" style="--dreh:${[-2, 1.5, -1, 2.2][(nr + i) % 4]}deg"><span aria-hidden="true">${zeichen}</span><small>${tierName(id)}</small>${album[id] > 1 ? `<em>×${album[id]}</em>` : ""}</li>`
+          : `<li class="tier-karte" aria-label="${textVon("tiere.albumOffen")}"><b aria-hidden="true">${nr}</b></li>`; }).join("");
+      return zellen ? `<section class="album-seite ${da === eigene.length ? "voll" : ""}"><h4>${textVon("tiere.gruppe." + g)}<span>${da}/${eigene.length}</span></h4><ul class="tier-album">${zellen}</ul></section>` : "";
     }).join("");
     return `<div class="karte tieralbum"><h3>${textVon("tiere.albumTitel")}</h3>
+      <div class="album-stand"><i style="width:${(gefunden / ALLE_NAMEN.length * 100).toFixed(1)}%"></i></div>
       <div class="unter">${textVon("tiere.albumStand", {anzahl:gefunden, gesamt:ALLE_NAMEN.length})}</div>${gruppen}</div>`;
   };
   stil.textContent += `
-    .tieralbum h4{margin:12px 0 6px;font-size:calc(13px*var(--fs,1))}
-    .tier-album{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
-    .tier-karte{display:grid;justify-items:center;align-content:center;gap:2px;min-height:58px;padding:6px 4px;border-radius:10px;background:#00000010;
-      color:#7a6a55;text-align:center}
-    .tier-karte span{font-size:26px;line-height:1.1;filter:grayscale(1);opacity:.45}
-    .tier-karte small{font-size:calc(11px*var(--fs,1));line-height:1.2}
-    .tier-karte.gefunden{background:#fff7e0;color:inherit;box-shadow:inset 0 0 0 1.5px #ffd666}
-    .tier-karte.gefunden span{filter:none;opacity:1}`;
+    .album-stand{height:10px;border-radius:99px;background:#efe4cb;overflow:hidden;margin:6px 0 4px}
+    .album-stand i{display:block;height:100%;border-radius:99px;background:linear-gradient(#f6cf52,#e0a92a)}
+    .album-seite{margin-top:10px;padding:8px 10px 12px;border-radius:12px;background:
+      linear-gradient(90deg,#0000000a 1px,transparent 1px) 0 0/16px 16px,linear-gradient(#fffaf0,#fbf0d8);box-shadow:inset 0 0 0 1.5px #ead9b2,0 2px 0 #e2cf9f}
+    .album-seite h4{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px;font:800 calc(15px*var(--fs,1))/1.2 "Baloo 2",sans-serif}
+    .album-seite h4 span{font:800 12px/1 Nunito,sans-serif;padding:4px 8px;border-radius:99px;background:#efe4cb;color:#7a6a55}
+    .album-seite.voll h4 span{background:linear-gradient(#f6cf52,#e0a92a);color:#5a3d00}
+    .tier-album{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}
+    .tier-karte{position:relative;display:grid;justify-items:center;align-content:center;gap:2px;min-height:64px;padding:6px 4px;border-radius:9px;
+      background:#fdf6e6;color:#b8a582;text-align:center;box-shadow:inset 0 0 0 2px #fdf6e6,inset 0 0 0 3.5px #d8c8a4}
+    .tier-karte b{font:800 18px/1 "Baloo 2",sans-serif;opacity:.7}
+    .tier-karte span{font-size:28px;line-height:1.1}
+    .tier-karte small{font-size:calc(11px*var(--fs,1));line-height:1.2;font-weight:700}
+    .tier-karte.gefunden{color:var(--tinte);transform:rotate(var(--dreh,0deg));
+      background:linear-gradient(135deg,#ffffff 0%,#fffdf6 50%,#f3ecdf 100%);box-shadow:0 0 0 3px #fff,0 3px 6px #00000033}
+    .tier-karte em{position:absolute;top:-7px;right:-7px;font:900 11px/1 "Baloo 2",sans-serif;font-style:normal;color:#fff;background:#e07a2e;
+      border-radius:99px;padding:4px 5px;box-shadow:0 0 0 2px #fff}`;
 
   window.__erzweltKartenTiere = {version:2, tiere:TIERE, auftauchen, fangen, albumAbgleichen, stand: () => ({gelaufen, tier: tier && tier.name, tierId: tier && tier.id, rest: tierRest})};
 })();

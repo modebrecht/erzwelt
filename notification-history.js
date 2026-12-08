@@ -196,3 +196,11 @@
   ensureUi();
   window.__erzweltNotificationHistory={version:2,maxEntries:60,source:"S.log"};
 })();
+
+/* ---------- Gespeicherte Meldungen beim Laden als gezeigt markieren (früher notification-reload-fix.js) ---------- */
+function gespeicherteMeldungenMarkieren(eintraege){
+  toastSpiel = S;
+  toastsZuruecksetzen();
+  for (const eintrag of eintraege) gezeigt.add(meldungsschluessel(eintrag));
+  window.__erzweltNotificationReloadFix = {version:1, source:"persisted S.log"};
+}

@@ -140,6 +140,17 @@
     const rechts = einstellungen.getBoundingClientRect().right;
     spiel.style.setProperty("--aufgabe-rechts", `${spiel.getBoundingClientRect().right - rechts}px`);
     spiel.style.setProperty("--aufgabe-breite", `${rechts - tempo.getBoundingClientRect().left}px`);
+    /* PC: Ist zwischen Kasse/Tag/Verlauf und Tempo genug Platz, steht die Aufgabe dort in der Kopfzeile
+       statt darunter (8.12.2026: bei 720p lagen Talnach und Pawlodar in Sibirien unter der Aufgabe) */
+    const s = spiel.getBoundingClientRect(), links = Math.max(hudwerte.getBoundingClientRect().right,
+      verlauf && verlauf.offsetParent ? verlauf.getBoundingClientRect().right : 0) + 12;
+    const bis = tempo.getBoundingClientRect().left - 12;
+    const oben = matchMedia("(min-width:820px)").matches && bis - links >= 440;
+    spiel.classList.toggle("aufgabe-oben", oben);
+    if (oben){
+      spiel.style.setProperty("--aufgabe-links", `${links - s.left}px`);
+      spiel.style.setProperty("--aufgabe-bis", `${s.right - bis}px`);
+    }
     questHoeheMessen();
   }
   aufgabeAusrichten();

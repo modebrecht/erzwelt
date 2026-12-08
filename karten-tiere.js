@@ -213,25 +213,41 @@
   (window.__erzweltSeitenTeile ||= {}).tierAlbum = function(){   // module/seiten.js
     const album = albumAbgleichen();
     const gefunden = ALLE_NAMEN.filter(n => album[n]).length;
+    /* Stickeralbum (8.12.2026): jeder Erdteil eine Albumseite mit Zähler; leere Plätze mit Nummer wie im
+       Sammelalbum, gefundene Tiere als Sticker (leicht schräg, «×2» = doppelt gefunden) */
     const gesehen = new Set();
+    let nr = 0;
     const gruppen = Object.entries(TIERE).map(([g, liste]) => {
-      const zellen = liste.filter(t => !gesehen.has(t[1]) && gesehen.add(t[1])).map(([zeichen, id]) => album[id]
-        ? `<li class="tier-karte gefunden" title="${tierName(id)}"><span aria-hidden="true">${zeichen}</span><small>${tierName(id)}${album[id] > 1 ? " ×" + album[id] : ""}</small></li>`
-        : `<li class="tier-karte" aria-label="${textVon("tiere.albumOffen")}"><span aria-hidden="true">?</span></li>`).join("");
-      return zellen ? `<h4>${textVon("tiere.gruppe." + g)}</h4><ul class="tier-album">${zellen}</ul>` : "";
+      const eigene = liste.filter(t => !gesehen.has(t[1]) && gesehen.add(t[1]));
+      const da = eigene.filter(t => album[t[1]]).length;
+      const zellen = eigene.map(([zeichen, id], i) => { nr++;
+        return album[id]
+          ? `<li class="tier-karte gefunden" title="${tierName(id)}" style="--dreh:${[-2, 1.5, -1, 2.2][(nr + i) % 4]}deg"><span aria-hidden="true">${zeichen}</span><small>${tierName(id)}</small>${album[id] > 1 ? `<em>×${album[id]}</em>` : ""}</li>`
+          : `<li class="tier-karte" aria-label="${textVon("tiere.albumOffen")}"><b aria-hidden="true">${nr}</b></li>`; }).join("");
+      return zellen ? `<section class="album-seite ${da === eigene.length ? "voll" : ""}"><h4>${textVon("tiere.gruppe." + g)}<span>${da}/${eigene.length}</span></h4><ul class="tier-album">${zellen}</ul></section>` : "";
     }).join("");
     return `<div class="karte tieralbum"><h3>${textVon("tiere.albumTitel")}</h3>
+      <div class="album-stand"><i style="width:${(gefunden / ALLE_NAMEN.length * 100).toFixed(1)}%"></i></div>
       <div class="unter">${textVon("tiere.albumStand", {anzahl:gefunden, gesamt:ALLE_NAMEN.length})}</div>${gruppen}</div>`;
   };
   stil.textContent += `
-    .tieralbum h4{margin:12px 0 6px;font-size:calc(13px*var(--fs,1))}
-    .tier-album{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
-    .tier-karte{display:grid;justify-items:center;align-content:center;gap:2px;min-height:58px;padding:6px 4px;border-radius:10px;background:#00000010;
-      color:#7a6a55;text-align:center}
-    .tier-karte span{font-size:26px;line-height:1.1;filter:grayscale(1);opacity:.45}
-    .tier-karte small{font-size:calc(11px*var(--fs,1));line-height:1.2}
-    .tier-karte.gefunden{background:#fff7e0;color:inherit;box-shadow:inset 0 0 0 1.5px #ffd666}
-    .tier-karte.gefunden span{filter:none;opacity:1}`;
+    .album-stand{height:10px;border-radius:99px;background:#efe4cb;overflow:hidden;margin:6px 0 4px}
+    .album-stand i{display:block;height:100%;border-radius:99px;background:linear-gradient(#f6cf52,#e0a92a)}
+    .album-seite{margin-top:10px;padding:8px 10px 12px;border-radius:12px;background:
+      linear-gradient(90deg,#0000000a 1px,transparent 1px) 0 0/16px 16px,linear-gradient(#fffaf0,#fbf0d8);box-shadow:inset 0 0 0 1.5px #ead9b2,0 2px 0 #e2cf9f}
+    .album-seite h4{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px;font:800 calc(15px*var(--fs,1))/1.2 "Baloo 2",sans-serif}
+    .album-seite h4 span{font:800 12px/1 Nunito,sans-serif;padding:4px 8px;border-radius:99px;background:#efe4cb;color:#7a6a55}
+    .album-seite.voll h4 span{background:linear-gradient(#f6cf52,#e0a92a);color:#5a3d00}
+    .tier-album{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}
+    .tier-karte{position:relative;display:grid;justify-items:center;align-content:center;gap:2px;min-height:64px;padding:6px 4px;border-radius:9px;
+      background:#fdf6e6;color:#b8a582;text-align:center;box-shadow:inset 0 0 0 2px #fdf6e6,inset 0 0 0 3.5px #d8c8a4}
+    .tier-karte b{font:800 18px/1 "Baloo 2",sans-serif;opacity:.7}
+    .tier-karte span{font-size:28px;line-height:1.1}
+    .tier-karte small{font-size:calc(11px*var(--fs,1));line-height:1.2;font-weight:700}
+    .tier-karte.gefunden{color:var(--tinte);transform:rotate(var(--dreh,0deg));
+      background:linear-gradient(135deg,#ffffff 0%,#fffdf6 50%,#f3ecdf 100%);box-shadow:0 0 0 3px #fff,0 3px 6px #00000033}
+    .tier-karte em{position:absolute;top:-7px;right:-7px;font:900 11px/1 "Baloo 2",sans-serif;font-style:normal;color:#fff;background:#e07a2e;
+      border-radius:99px;padding:4px 5px;box-shadow:0 0 0 2px #fff}`;
 
   window.__erzweltKartenTiere = {version:2, tiere:TIERE, auftauchen, fangen, albumAbgleichen, stand: () => ({gelaufen, tier: tier && tier.name, tierId: tier && tier.id, rest: tierRest})};
 })();

@@ -260,7 +260,7 @@ Rohstoffquelle, Raffinerie, Fabrik und Verkaufsteam: statt −10/−/+/+10 eine 
 - Im Team-Reiter heisst der Knopf «Stelle … Personen ein · CHF … einmalig»;
   darunter steht der monatliche Lohn (je nach Land, Verkauf, ohne Aufgabe).
 
-## Aufgabe kompakt (`aufgabe-kompakt.js`)
+## Aufgabe kompakt (Stil in `aufgabe-stil.js`, Kopfzeile in `module/quest.js`; früher `aufgabe-kompakt.js`)
 
 Auf dem Handy mehr Platz für die Karte (nur Darstellung):
 

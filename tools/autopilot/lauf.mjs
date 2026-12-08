@@ -10,7 +10,8 @@
 //                            Texte, langsamere Reaktion auf Notlagen, manchmal falsche Antworten (siehe SCHUELER)
 //   --stufe einfach|mittel|schwer
 //   --wissen ignore|halb|voll|max   (nur Firma) ignore = nichts lesen; halb = halbe Quizfragen, 6 Kapitel;
-//                            voll = alles, Verbesserungen nur wenn sie sich in 12 Monaten lohnen;
+//                            voll = alles, Verbesserungen nur wenn sie sich in 12 Monaten lohnen, Produktentwicklung
+//                            sobald das Geschäft läuft (Plus, 500'000 in der Kasse); nie Verbesserungen im Minus;
 //                            max = jede Verbesserung, alle Kapitel, Produktentwicklung mit Experte
 //   --zustand <datei.json>   statt Neustart: Spielstand (localStorage als JSON, z. B. tests/zustaende/…)
 //   --bis "<JS-Ausdruck>"    Abbruch, sobald wahr (Standard Firma: Etappenende; Dorf: Firma erreicht)

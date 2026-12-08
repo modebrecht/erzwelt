@@ -21,7 +21,7 @@
     if (window.matchMedia("(max-width:819px)").matches) return false;
     const t = tutorialSchritt();
     if (t) return t.ziel() === "dock:" + aktiveSeite;
-    // «Ansehen» geht überall; ausserhalb von Wissen als schmale Zeile mit Knopf (aufgabe-kompakt.js)
+    // «Ansehen» geht überall; ausserhalb von Wissen als schmale Zeile mit Knopf (früher aufgabe-kompakt.js)
     if (q.classList.contains("wissen-bereit")){
       return aktiveSeite === "wissen" || !window.matchMedia("(max-width:819px)").matches;
     }

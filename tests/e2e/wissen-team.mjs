@@ -52,13 +52,13 @@ try {
     document.activeElement.dataset.tun === 'lohn');
   await page.locator('#blatt #zu').click();
   await page.locator('#dock button[data-seite="team"]').click();
-  assert.match(await team.innerText(), /Lohn pro Monat/);
+  assert.match(await team.innerText(), /Lohn CHF\s[\d']+ pro Monat/);   // Stellenbrett (team-brett.js, 8.12.2026)
   assert.match(await team.innerText(), /alle 30 Spieltage/);   // «Laufende Kosten zählen jeden Tag. Abgerechnet wird alle 30 Spieltage.»
   assert.equal(await team.locator('#team-personalkosten').innerText(), erwartet.personal);
   assert.equal(await team.locator('#team-betriebskosten').innerText(), erwartet.betrieb);
   assert.equal(await team.locator('#team-gesamtausgaben').innerText(), erwartet.gesamt);
-  assert.equal(await team.getByRole('row').filter({hasText:'Katanga'}).locator('td').last().innerText(), erwartet.rohstoff);
-  assert.equal(await team.getByRole('row').filter({hasText:'Ohne Einsatz'}).locator('td').last().innerText(), erwartet.frei);
+  assert.match(await team.locator('.brett-zeile').filter({hasText:'Katanga'}).innerText(), new RegExp('Lohn ' + erwartet.rohstoff + ' pro Monat'));
+  assert.ok((await team.locator('.brett-zeile.ohne').innerText()).includes(erwartet.frei), 'Ohne Aufgabe: Lohn ' + erwartet.frei);
   assert.ok(await team.evaluate(el => el.scrollWidth <= el.clientWidth));
 
   const belastung = await page.evaluate(() => {

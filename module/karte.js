@@ -19,8 +19,8 @@
      prozessSzenen          transformation-animations.js
      prozessDetails         transformation-enhance.js
      bauStatus, pinFeiernBau   construction-visibility.js
-     animationen            premium-animation-treatment.js
-     animationen2           premium-animation-treatment-v2.js
+     animationen            premium-animation.js (Teil 1)
+     animationen2           premium-animation.js (Teil 3)
      stillstandWelt, stillstandBlatt   stop-safety-visual.js
      hinweiseOrtZiel        map-focus-navigation.js
      materialliste, dockHinweis, ansichtFokus   karte-hilfen.js

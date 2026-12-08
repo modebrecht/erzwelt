@@ -70,7 +70,11 @@
           const vollLager = id => (S.mat[MINEN.find(x => x.id === id)?.mat] || 0) >= MAT_LAGER_VOLL;
           const geber = Object.keys(S.minen).filter(id => id !== mineId && S.minen[id].arbeiter > 5)
             .sort((a, b) => vollLager(b) - vollLager(a) || S.minen[b].arbeiter - S.minen[a].arbeiter)[0];
-          if (geber && S.minen[geber].arbeiter > 5) return mitMat({titel, text:textVon("engpass.umsetzen", {ort:d.ort, a:m.arbeiter, p:d.plaetze, von:MINEN.find(x => x.id === geber).ort, n:S.minen[geber].arbeiter}), ziel:{art:"mine", id:geber}, fab:f.land, umsetzen:mineId});
+          // Wie viele (8.12.2026: «Nimm Leute weg» sagte nicht, wie viele): bei vollem Lager alle bis auf 5, sonst ein Drittel,
+          // höchstens so viele, wie hier Plätze frei sind
+          const gN = S.minen[geber].arbeiter;
+          const k = Math.max(1, Math.min(d.plaetze - m.arbeiter, vollLager(geber) ? gN - 5 : Math.floor(gN / 3)));
+          if (geber && gN > 5) return mitMat({titel, text:textVon("engpass.umsetzen", {ort:d.ort, a:m.arbeiter, p:d.plaetze, von:MINEN.find(x => x.id === geber).ort, n:gN, k}), ziel:{art:"mine", id:geber}, fab:f.land, umsetzen:mineId, umsetzenAnzahl:k});
         }
         return mitMat({titel, text:textVon("sekbklarheit.setze-in-mehr-personal", {p1:(d.ort), p2:(m.arbeiter), p3:(d.plaetze)}), ziel:{art:"mine", id:mineId}, fab:f.land});
       }

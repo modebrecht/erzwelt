@@ -34,8 +34,8 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 |---|---|---|
 | Dorf (3D, Führung, Wetter) | 9 | wirkt wie ein fertiges Spiel; Zeiger klar; ohne WebGL oder zu langsam → 2D (schlichter) |
 | Start, Intro | 8 | Bilder und Texte stark |
-| Firma-Weltkarte | 8 | Pass 8a: Pins entflochten, Karte beginnt unter Kopfzeile und Aufgabenkarte (vorher 6). Pass 8b: Kontinente mit Küstensaum, Seitenkante und Lichtkante wie die Dorf-Felder. Pass 8c: Handy nur noch 2 Knöpfe rechts (vorher 5), «Ziel zeigen» rückt den Ort neben die Knöpfe. Noch: Sibirien liegt bei 720p unter der Aufgabenkarte |
-| Firma-Seiten (Markt, Team, Wissen, Ziel) | 8 | Pass 8c: am PC zweispaltig (720p: Seitenhöhe −40 %, Tipp neben dem Titel), Markt als Stand mit Kisten, Figuren und fliegenden Münzen, Ziel als Medaillen-Weg mit Figur und Tempo-Figur (vorher 7). Noch: Team und Wissen bleiben eher Liste (Vorschlag D: Stellenbrett, Weg mit Schlössern, Stickeralbum) |
+| Firma-Weltkarte | 8 | Pass 8a: Pins entflochten, Karte beginnt unter Kopfzeile und Aufgabenkarte (vorher 6). Pass 8b: Kontinente mit Küstensaum, Seitenkante und Lichtkante wie die Dorf-Felder. Pass 8c: Handy nur noch 2 Knöpfe rechts (vorher 5), «Ziel zeigen» rückt den Ort neben die Knöpfe. Pass 8d: Aufgabe am PC in der Kopfzeile, bei Übersicht-Zoom kein sichtbarer Ort mehr darunter (Talnach, Pori) |
+| Firma-Seiten (Markt, Team, Wissen, Ziel) | 8.5 | Pass 8c: am PC zweispaltig (720p: Seitenhöhe −40 %, Tipp neben dem Titel), Markt als Stand mit Kisten, Figuren und fliegenden Münzen, Ziel als Medaillen-Weg mit Figur und Tempo-Figur (vorher 7). Pass 8d: Team als Stellenbrett mit −/+, Wissen als Weg mit Schlössern, Tiere als Stickeralbum. Noch: Geschichte-Reiter und Produktentwicklung eher Liste |
 | Didaktik / Balance Einfach | 8 | Schülertypen gemessen, Engpass-Karte, Medaillen |
 | Technik (Tests, Spielstände, Ladezeit) | 8 | 1.6 MB gezippt, Start < 1 s; viele E2E-Tests in der CI |
 | Sound | ? | nicht angehört |
@@ -78,7 +78,8 @@ heben (erledigt: Pins entflechten, Aufgabenkarte deckt keine Pins mehr; offen: T
 - [x] Firma-Karte: mehr Tiefe wie im Dorf (Kontinente mit Seitenkante/Schatten, Küstensaum) – ohne SVG-Filter, Leistung messen (Pass 8b)
 - [x] Firma-Karte: Steuerknöpfe rechts (!, Aa, Filter, +/−) decken auf dem Handy Pins in Ostafrika (Pass 8c)
 - [x] Firma-Seiten (Markt, Team, Wissen, Ziel) spielerischer; bei 720p mehr vom Inhalt sichtbar (Pass 8c: A, B, C)
-- [ ] Firma-Seiten D: Team als Stellenbrett (Plätze pro Station als Sitze), Wissen als Weg mit Schlössern, Tiere als Stickeralbum
+- [x] Firma-Seiten D: Team als Stellenbrett (Plätze pro Station als Sitze), Wissen als Weg mit Schlössern, Tiere als Stickeralbum (Pass 8d)
+- [ ] Wissen: Reiter Geschichte und Produktentwicklung spielerischer (Zeitstrahl? Labor?)
 - [x] Dorf 3D – Gebäude sind Platzhalter: Holzlager wirkt wie ein Tisch, Brunnen wie ein Klotz, Feld wie eine Platte → echte Modelle (Pfosten, Strohdach, Holzstapel, Furchen mit Ähren)
 - [x] Dorf 3D – Fällen: graue Platte über dem Wald → Fortschrittsring mit Beil, Späne, Baum kippt
 - [x] Dorf 3D – Rückmeldung beim Bauen/Ernten: Gebäude wächst hoch mit Staubwolke, «+8 Holz» fliegt zum Zähler
@@ -115,6 +116,15 @@ heben (erledigt: Pins entflechten, Aufgabenkarte deckt keine Pins mehr; offen: T
 - [ ] Performance: Karte ziehen auf einem echten älteren Handy messen (Chrome Remote-Debugging, Performance-Tab) – die Sandbox zeichnet ohne Grafikchip, ihre Zeichen-Zahlen sind nicht übertragbar. Verdacht: zwei kartengrosse Wellen-Ebenen (`.karten-wellen .welle`, 1150×644 × Zoom × Pixeldichte). Gegenmittel bereit: beim Ziehen pausieren (`#sicht.zieht`). Achtung: Messungen vor 29.11. 11 Uhr hatten einen kaputten Test-Spielstand (Tick brach ab) – nur die Zahlen ab Pass 3d gelten.
 
 ## Done
+- Pass 8d (8.12.2026, Matty: «Setze um 1–6»): `team-brett.js`: «Wer arbeitet wo» als Stellenbrett – pro Station
+  eine Zeile mit allen Plätzen (Figur = besetzt), −/+ versetzt eine Person (gleiche Logik wie im Blatt, + nur aus dem
+  freien Team, in der Einführung ohne Knöpfe), zuletzt «Ohne Aufgabe» in Orange. `wissen-weg.js`: über den Feldern
+  ein Weg durch die 8 Wissensfelder, Schloss = Frage offen, zwei Punkte = Verbesserungen (gold = finanziert),
+  Goldrand = Feld fertig; Tippen öffnet das Feld. Tieralbum als Stickeralbum (eine Seite pro Erdteil mit Zähler,
+  leere Plätze nummeriert, Sticker schräg mit «×2»), am PC zwei Seiten nebeneinander. Karte: Aufgabe am PC in der
+  Kopfzeile zwischen Kasse/Tag und Tempo (wenn ≥ 440 px Platz), dazu in `ansichtBegrenzen`: passen alle sichtbaren
+  Orte zwischen Aufgabe und unteren Rand, bleibt keiner darunter (bis 40 px Meer über der Karte erlaubt) – Orte
+  unter der Aufgabe bei 720p: Talnach, Pawlodar → keiner; Handy: Pori → keiner. Test: tests/e2e/firma-seiten.mjs.
 - Pass 8c (8.12.2026, Matty: «Fix abc» für Punkt 2 und 3): (2A) Handy mit Touch: +/− weg, Zoomen mit zwei Fingern.
   (2B) Aa und Filter in einem Knopf «Ansicht» (Ebenen-Symbol); das Fenster hat «Namen: Länder und Meere».
   Knopfspalte Handy 5 Knöpfe/234 px → 2/90 px, Pins darunter: Rubaya → keiner; PC 5 → 4. (2C) `zeigeAuf` zielt auf

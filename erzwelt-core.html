@@ -2017,9 +2017,21 @@ function ereignisPruefen(){
   let w = Math.random()*gesamt, gewaehlt = pool[0];
   for (const e of pool){ w -= e.gewicht; if (w <= 0){ gewaehlt = e; break; } }
   S.erledigt[gewaehlt.id] = true; S.erledigt["cool_"+gewaehlt.id] = S.tag + 120;
+  // Wiederholungen (8.12.2026: Containerstau, Regenzeit 3–4× pro Etappe): beim 2. Mal nur Titel und Wirkung,
+  // ab dem 3. Mal «leise» (nur im Verlauf). Die Wirkung selbst bleibt gleich.
+  const mal = (+S.erledigt["mal_" + gewaehlt.id] || 0) + 1;
+  S.erledigt["mal_" + gewaehlt.id] = mal;
   const erg = gewaehlt.bau();
-  if (erg.passiv) notiz(erg.text, erg.art);
+  if (erg.passiv) notiz(mal > 1 ? ereignisKurz(erg.text) : erg.text, mal > 2 ? (erg.art ? erg.art + " leise" : "leise") : erg.art);
   else dialogZeigen(erg);
+}
+/* «<b>Regenzeit im Kongo</b>: Die Pisten … Die Förderung liegt 30 Tage lang nur bei 55 %.»
+   → «Wieder <b>Regenzeit im Kongo</b>: Die Förderung liegt 30 Tage lang nur bei 55 %.» (letzter Satz = Wirkung) */
+function ereignisKurz(text){
+  const m = /^<b>(.+?)<\/b>:\s*([\s\S]+)$/.exec(text);
+  if (!m) return text;
+  const saetze = m[2].split(/(?<=[.!?])\s+/);
+  return textVon("kern.ereignis-wieder", {titel:m[1], wirkung:saetze[saetze.length - 1].trim()});
 }
 
 /* ==========================================================
@@ -3703,6 +3715,26 @@ function ansichtBegrenzen(){
   const oben = Math.min(kartenObenFrei(), Math.max(0, hh - 200)), sued = (78 + 42) / 138 * KARTE_H;
   ansicht.y = bh <= hh - oben ? oben + (hh-oben-bh)/2
     : Math.min(oben, Math.max(hh-bh, Math.min(oben, hh - sued*ansicht.z), ansicht.y));
+  // Passen alle sichtbaren Orte zwischen Aufgabe und unteren Rand, darf keiner darunter verschwinden (8.12.2026: bei
+  // 720p lagen Talnach und Pori unter der Aufgabe). Pin-Oberkante rund 72 px × Pin-Grösse über dem Ort, unten Platz
+  // für die Ortsmarke. Beim Hineinzoomen passt das Band nicht mehr: dann gilt nur die Regel oben.
+  const band = pinBand();
+  if (band.nord !== null && bh > hh - oben){
+    const k = Math.max(0.62, Math.min(2, 0.45 + ansicht.z*0.55));
+    // Liegt ein Ort ganz am Nordrand (Talnach), darf die Karte dafür bis 40 px unter die Aufgabe rutschen (dort ist Meer)
+    const min = oben + 72*k - band.nord*ansicht.z, max = hh - 26 - band.sued*ansicht.z;
+    if (min <= max && min - oben <= 40) ansicht.y = Math.min(max, Math.max(min, ansicht.y));
+  }
+}
+/* Nördlichster und südlichster sichtbarer Ort (Karteneinheiten) für ansichtBegrenzen; neu, wenn sich die Pins ändern */
+let pinBandMass = {schluessel:"", nord:null, sued:null};
+function pinBand(){
+  const pins = welt.querySelectorAll(".pin:not(.im-nebel)");
+  const schluessel = pins.length + "|" + (pins[0]?.dataset.id || "") + "|" + (pins[pins.length - 1]?.dataset.id || "");
+  if (schluessel === pinBandMass.schluessel) return pinBandMass;
+  let nord = Infinity, sued = -Infinity;
+  for (const p of pins){ const q = p.dataset.id && px(p.dataset.id); if (!q) continue; nord = Math.min(nord, q[1]); sued = Math.max(sued, q[1]); }
+  return pinBandMass = {schluessel, nord:isFinite(nord) ? nord : null, sued:isFinite(sued) ? sued : null};
 }
 function ansichtAnwenden(){
   ansichtBegrenzen();
@@ -4602,10 +4634,11 @@ function seiteTeam(teile = {}){
         ${IK.person}${(menge <= 0 ? textVon("kern.im-tutorial-genuegen") + TUTORIAL_MAX_LEUTE + textVon("kern.leute")
           : geht ? textVon("kern.personen-einstellen", {n:menge}) : textVon("kern.zu-wenig-geld-anstellen"))}</button>` + (teile.nachAnstellen || ""));
   const T = (k, w) => textVon("kern.team." + k, w);
-  const einsaetze = rows.length ? `<table><thead><tr><th scope="col">${T("spalte-ort")}</th><th scope="col" class="n">${T("spalte-leute")}</th><th scope="col" class="n">${T("spalte-lohn")}</th></tr></thead><tbody>
+  // teile.einsaetze: Stellenbrett (team-brett.js) statt der Tabelle
+  const einsaetze = teile.einsaetze || (rows.length ? `<table><thead><tr><th scope="col">${T("spalte-ort")}</th><th scope="col" class="n">${T("spalte-leute")}</th><th scope="col" class="n">${T("spalte-lohn")}</th></tr></thead><tbody>
         ${rows.map(r=>`<tr><td><span class="flz">${r[0]?flagge(r[0]):`<span style="width:1.7em;display:inline-block">${IK.muenze}</span>`}<span>${r[1]}</span></span></td>
           <td class="n">${r[2]}</td><td class="n">${chf(r[2] * r[3] * lohnFaktor)}</td></tr>`).join("")}</tbody></table>`
-      : `<p class="leise">${textVon("kern.noch-niemand-angestellt")}</p>`;
+      : `<p class="leise">${textVon("kern.noch-niemand-angestellt")}</p>`);
   // Gerüst hier, Sätze in texte.de.js (kern.team.*): Texte ändern bricht kein Layout
   return `<h1>${T("kopf")}</h1><div class="unter">${T("unter")}</div>
 
@@ -4727,16 +4760,15 @@ function wissenFelder(teile = {}){
       <span class="spfeil">${IK.pfeil}</span></button>`;
   }).join("");
   const gesamt = WISSEN.reduce((a,s)=>a+s.perks.length, 0), hat = Object.keys(S.perks).length;
-  // Gerüst hier, Sätze in texte.de.js (kern.wissen.*)
-  return `<div class="karte" style="display:flex;align-items:center;gap:14px">
+  // Gerüst hier, Sätze in texte.de.js (kern.wissen.*); teile.weg: Wissens-Weg (wissen-weg.js) statt Balken
+  return (teile.weg || `<div class="karte" style="display:flex;align-items:center;gap:14px">
       <div style="width:52px;flex:none;color:var(--gold)">${IK.gluehbirne}</div>
       <div style="flex:1;min-width:0">
         <b style="font-family:'Baloo 2',sans-serif;font-size:var(--f3)">${textVon("kern.wissen.finanziert", {hat, gesamt})}</b>
         <div class="leiste"><i style="width:${(hat/gesamt*100).toFixed(0)}%;background:var(--gold)"></i></div>
         <small style="color:var(--grau);font-size:var(--f0)">${textVon("kern.wissen.erklaerung")}</small>
       </div>
-    </div>
-    ${karten}`;
+    </div>`) + karten;
 }
 function seiteWissen(teile = {}){ return wissenKopf(teile) + wissenFelder(teile); }
 

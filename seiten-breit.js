@@ -69,6 +69,8 @@
       #seite.zweispaltig > div:has(> .segkarte) > :not(.segkarte){grid-column:1 / -1}
       #seite.zweispaltig > div:has(> .segkarte) > .segkarte{margin:0}
       #seite.zweispaltig .gs-liste{grid-template-columns:1fr 1fr;gap:8px 14px}
+      #seite.zweispaltig .tieralbum{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;align-items:start}
+      #seite.zweispaltig .tieralbum > :not(.album-seite){grid-column:1 / -1}
     }
   `;
   document.head.append(stil);

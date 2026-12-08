@@ -46,7 +46,10 @@ try {
   await pc.locator('#spielmenue-weiter').click();
   await pc.waitForTimeout(1200);
   await pc.evaluate(() => { tempoSetzen(0); delete S.nebel; zeichnen(); document.getElementById('quest')?.style.setProperty('display', 'none'); });
-  await pc.waitForTimeout(500);
+  // Warten, bis die Karte gezeichnet ist (Transform und Pin-Grössen kommen im nächsten Bild, module/karte.js) – unter
+  // Last reichten 500 ms nicht (8.12.2026)
+  await pc.waitForFunction(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
+  await pc.waitForFunction(() => document.getElementById('welt').style.transform.includes(`scale(${ansicht.z})`));
   const fremd = await pc.evaluate(() => {
     const aus = [];
     for (const pin of document.querySelectorAll('#welt .pin[data-id]')){

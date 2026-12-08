@@ -100,6 +100,9 @@
     /* PC (auch Schul-PC 1280×720): mindestens 380 px breit, rechts bündig mit den Einstellungen.
        Vorher nur so breit wie Pause bis Einstellungen (≈ 180 px) und dadurch sehr hoch (Matty, 6.12.2026). */
     @media (min-width:820px){#spiel #quest:not(.breit){width:max(var(--aufgabe-breite), min(380px, 45vw))}}
+    /* PC mit Platz: Aufgabe in der Kopfzeile zwischen Kasse/Tag und Tempo (handy-layout.js setzt .aufgabe-oben) */
+    #spiel.aufgabe-oben #quest:not(.breit){top:calc(env(safe-area-inset-top) + 8px);left:var(--aufgabe-links);right:var(--aufgabe-bis);
+      width:auto;max-width:640px}
     /* Gleiches Raster auf Handy und PC: Kopf, Titel und Knopf in einer Zeile */
     /* «Ziel zeigen» oben rechts in der Zeile von «Aufgabe 9/13» und Titel, keine eigene Zeile (Matty, 6.12.2026: Knöpfe rechts) */
       /* Immer als Raster, auch ohne Knopf (z. B. bei offenem Fenster): sonst stand der Titel unter «Aufgabe 9/13» (Matty, 6.12.2026) */
@@ -220,3 +223,18 @@
   `;
   document.head.appendChild(stil);
 })();
+
+/* Früher aufgabe-kompakt.js (zuletzt nur noch Kopf und Versionsmarke, 8.12.2026 hierher):
+   AUFGABE KOMPAKT
+
+   Auf dem Handy bekommt die Karte mehr Platz. Nur Darstellung:
+   - Tutorial-Aufgabe: ohne «Zusammenhang» (kommt als Rückmeldung nach
+   dem Schritt) und ohne Phasen-Text; «Ziel zeigen» niedriger.
+   - «Wissen freigeschaltet» heisst im Kopf «Neues Wissen»; Text ganz (die Karte
+   ist minimiert und geht nur auf Wunsch auf), Engpass als einzeiliger Hinweis (Antippen führt hin).
+   - Auf Markt, Team und Ziel ist «Wissen freigeschaltet» eine schmale
+   Zeile mit «Ansehen» (aufgabe-klappen.js: questGehoertZuSeite).
+   - Meldungen werden einzeln am Kartenrand gezeigt.
+   - Handy: «Aufgabe 3/13» und Titel stehen in einer Zeile.
+*/
+window.__erzweltAufgabeKompakt = {version:1};

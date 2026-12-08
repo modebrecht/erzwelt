@@ -31,7 +31,7 @@
      8. Phase in einer Zeile, Höhe messen (handy-layout.js)
      9. Neues Wissen feiern (erfolg-feier.js)
     10. Rohstoff-Kürzel im Text (premium-spielgefuehl.js)
-    11. «Neues Wissen» statt «Wissen freigeschaltet» (aufgabe-kompakt.js)
+    11. «Neues Wissen» statt «Wissen freigeschaltet» (aufgabe-stil.js, früher aufgabe-kompakt.js)
    ============================================================ */
 (function(){
   const T = window.__erzweltQuestTeile;
