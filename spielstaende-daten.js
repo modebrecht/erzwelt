@@ -88,7 +88,7 @@ const spielstandLeistungsdaten = wert => spielstandFelder(wert, {
 const spielstandEnde = wert => wert === null || spielstandFelder(wert, {
   grund:id => ["etappe", "insolvenz"].includes(id), etappe:spielstandTag, gewinn:spielstandFinanz,
   ruf:spielstandRuf, geschafft:spielstandBoolean
-});
+}, {medaille:id => id === null || ["bronze", "silber", "gold"].includes(id)});   // seit 8.12.2026, ältere Spielstände ohne
 
 // Meldungen enthalten spielinterne Formatierung. Alle Knoten und Attribute werden neu aufgebaut.
 function spielstandMeldung(text){

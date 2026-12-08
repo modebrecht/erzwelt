@@ -358,6 +358,13 @@ body[data-anim="1"] .ausbaureihe i.naechst,body[data-anim="2"] .ausbaureihe i.na
 
 .leiste{height:13px;border-radius:99px;background:#e6dcc6;overflow:hidden;margin:6px 0}
 .leiste i{display:block;height:100%;border-radius:99px;transition:width .35s ease}
+.medaillen-leiste{position:relative}
+.medaille-strich{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fffdf6}
+.medaillen-reihe{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0 4px}
+.medaillen-reihe > span{display:flex;align-items:center;gap:6px;opacity:.5}
+.medaillen-reihe > span.da{opacity:1}
+.medaillen-reihe b{display:block;font-size:var(--f0);line-height:1.15}
+.medaillen-reihe small{display:block;font-size:12px;color:var(--grau);line-height:1.15}
 /* Fabrik im Bau: Text mit schlagendem Hammer direkt über dem Balken (Matty, 6.12.2026) */
 .bau-zeile{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:var(--f1)}
 .bau-zeile b{font-weight:800}
@@ -732,6 +739,17 @@ const TEXTE_DE = Object.freeze({
   "slot.schwierigkeitOffen": "Schwierigkeit offen",
   "slot.insolvent": "Insolvent",
   "slot.zielErreicht": "Etappenziel erreicht",
+  "medaille.bronze": "Bronze",
+  "medaille.silber": "Silber",
+  "medaille.gold": "Gold",
+  "medaille.titel": "Etappenziel erreicht: {medaille}",
+  "medaille.gewonnen": "Du hast {medaille} geholt!",
+  "medaille.keine": "Diesmal gibt es noch keine Medaille.",
+  "medaille.stufen": "Bronze ab {bronze}, Silber ab {silber}, Gold ab {gold}.",
+  "medaille.ab": "ab {betrag}",
+  "medaille.bis": "Bis {medaille} fehlen noch {betrag}.",
+  "medaille.fehlte": "Bis {medaille} fehlten dir noch {betrag}.",
+  "medaille.gold-erreicht": "Gold: Mehr geht nicht!",
   "slot.etappeBeendet": "Etappe beendet",
   "slot.laeuft": "Läuft",
   "slot.spielstart": "Spielstart",
@@ -5254,7 +5272,30 @@ function besetzung(tun, ref, wert, max){ return ""; }   // Platzhalter: Fassung 
 
 /* ---------- Etappenziel (früher logik-fixes.js) ----------
    Einfach: nur laufendes Geschäft zählt; Mittel/Schwer: mit Investitionen. */
-const ZIEL_NACH_STUFE = {einfach:3000000, mittel:3000000, schwer:3000000};   // Schwer wie Mittel seit 7.12.2026;   // Einfach 3 Mio seit 7.12.2026 (Raffinerie in China: Autopilot ohne Wissen 6 Mio; Einfach zählt nur das laufende Geschäft)
+/* Medaillen (Matty, 8.12.2026): Bronze = Etappenziel erreicht, Silber und Gold für mehr. Jede braucht auch den Ruf.
+   Einfach (laufendes Geschäft) aus Läufen mit Schülertypen: langsam 1.8–4.0 Mio, effizient 5.4–7.1 Mio
+   (docs/TESTLAUF-2026-12-07-EINFACH-SCHUELERTYPEN.md). Mittel/Schwer zählen den Etappengewinn mit Investitionen:
+   Mittel langsam 0.2–0.4, effizient 2.6–2.9 Mio; Schwer langsam 0.2–0.5, effizient ~1.5 Mio. Gold = früheres Ziel 3 Mio.
+   Schwer hat dieselben Schwellen wie Mittel, aber härtere Regeln. */
+const MEDAILLEN = {
+  einfach:{bronze:1500000, silber:3000000, gold:5000000},
+  mittel: {bronze:1000000, silber:2000000, gold:3000000},
+  schwer: {bronze:1000000, silber:2000000, gold:3000000}
+};
+const MEDAILLEN_ARTEN = ["bronze", "silber", "gold"];
+const medaillenStufen = () => MEDAILLEN[S && S.schwierigkeit] || MEDAILLEN.mittel;
+/* Beste Medaille für einen Betrag (ohne Ruf-Bedingung: die prüft rundeBeenden) */
+const medailleFuer = wert => [...MEDAILLEN_ARTEN].reverse().find(a => wert >= medaillenStufen()[a]) || null;
+const mioText = n => String(Math.round(n / 1e5) / 10) + textVon("kern.mio");
+function medailleSvg(art, hoehe = 28){
+  const f = {gold:["#f3c84b", "#a87a12"], silber:["#e6ebf0", "#7d8a97"], bronze:["#dc9d65", "#8a5426"]}[art] || ["#ddd", "#999"];
+  return `<svg class="medaille-svg ${art}" viewBox="0 0 32 40" width="${Math.round(hoehe * .8)}" height="${hoehe}" aria-hidden="true">
+    <path d="M8 0h7l3 13h-7zM24 0h-7l-3 13h7z" fill="#2f6f8f"/><path d="M15 0h2l1 4h-4z" fill="#c0352b"/>
+    <circle cx="16" cy="26" r="12" fill="${f[0]}" stroke="${f[1]}" stroke-width="2.5"/>
+    <circle cx="16" cy="26" r="7.6" fill="none" stroke="${f[1]}" stroke-width="1.4" opacity=".75"/>
+    <path d="M16 21.3l1.5 3 3.3.5-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.3 3.3-.5z" fill="${f[1]}"/></svg>`;
+}
+const ZIEL_NACH_STUFE = {einfach:MEDAILLEN.einfach.bronze, mittel:MEDAILLEN.mittel.bronze, schwer:MEDAILLEN.schwer.bronze};   // Ziel = Bronze
 const zielGewinn = () => ZIEL_NACH_STUFE[S && S.schwierigkeit] ?? ZIEL_GEWINN;
 const INVEST_START_TEAM = 10;   // ältere Spielstände; neue Runden: S.startTeam = 0 (einfuehrung.js)
 
@@ -8186,6 +8227,19 @@ function seiteTeam(teile = {}){
     `;
 }
 
+/* Leiste bis Gold mit Strichen bei Bronze und Silber, darunter die drei Medaillen mit ihren Schwellen */
+function medaillenLeiste(wert){
+  const m = medaillenStufen(), jetzt = medailleFuer(wert);
+  const naechste = MEDAILLEN_ARTEN.find(a => wert < m[a]);
+  const satz = naechste
+    ? textVon("medaille.bis", {medaille:textVon("medaille." + naechste), betrag:chf(m[naechste] - Math.max(0, wert))})
+    : textVon("medaille.gold-erreicht");
+  return `<div class="leiste medaillen-leiste"><i style="width:${klemm(wert / m.gold * 100, 0, 100)}%;background:var(--gold)"></i>
+      ${["bronze", "silber"].map(a => `<b class="medaille-strich" style="left:${m[a] / m.gold * 100}%"></b>`).join("")}</div>
+    <div class="medaillen-reihe">${MEDAILLEN_ARTEN.map(a => `<span class="${jetzt && MEDAILLEN_ARTEN.indexOf(a) <= MEDAILLEN_ARTEN.indexOf(jetzt) ? "da" : ""}">${medailleSvg(a, 24)}<span><b>${textVon("medaille." + a)}</b><small>${textVon("medaille.ab", {betrag:mioText(m[a])})}</small></span></span>`).join("")}</div>
+    <div class="ort">${satz}</div>`;
+}
+
 /* teile: held (ziel-positiv.js), nachweis (logik-fixes.js), zertifikat (abschluss-zertifikat.js), von module/seiten.js */
 function seiteZiel(teile = {}){
   const gewinn = etappenGewinn(), ruf = Math.round(S.ruf), info = schwierigkeitInfo();
@@ -8219,7 +8273,7 @@ function seiteZiel(teile = {}){
     </div>
     <div class="karte">
       <div class="zeile">${gewinnName}<b>${chf(einfach ? wert : gewinn)}</b></div>
-      <div class="leiste"><i style="width:${klemm(wert/ziel*100,0,100)}%;background:var(--gold)"></i></div>
+      ${medaillenLeiste(wert)}
       <div class="ort">${T("ziel", {betrag:chf(ziel)})} · ${gewinnZusatz}
       <div class="zeile" style="margin-top:12px"><span>${T("ruf")}</span><b style="color:${ruf<40?"var(--alarm)":ruf<60?"var(--warn)":"var(--gruen)"}">${ruf}</b></div>
       <div class="leiste"><i style="width:${klemm(ruf/ZIEL_RUF*100,0,100)}%;background:var(--gruen)"></i></div>
@@ -12648,7 +12702,8 @@ function gespeicherteMeldungenMarkieren(eintraege){
       name:String(profile.vorname ?? String(profile.name || "").trim().split(/\s+/)[0]).trim(),
       datum:new Date().toLocaleDateString("de-CH"), tag:S.tag, etappe:S.etappe || 1,
       abschluss:!!S.ende, status:S.ende ? (S.ende.grund === "insolvenz" ? textVon("abschlusszerti.insolvenz") :
-        S.ende.geschafft ? textVon("slot.zielErreicht") : textVon("abschlusszerti.etappenziel-verfehlt")) : textVon("abschlusszerti.zwischenstand"),
+        S.ende.geschafft ? (S.ende.medaille ? textVon("medaille.titel", {medaille:textVon("medaille." + S.ende.medaille)}) : textVon("slot.zielErreicht"))
+        : textVon("abschlusszerti.etappenziel-verfehlt")) : textVon("abschlusszerti.zwischenstand"),
       schwierigkeit:schwierigkeitInfo().name, bonus:S.verkaufsBonus || (S.hilfsBonus ? 50 : 0),
       abTag:daten.abTag, vollstaendig:daten.vollstaendig,
       produkte, hergestellt:total("hergestellt"), verkauft:total("verkauft"), erloes:total("erloes"), lager:total("lager"),
@@ -12943,7 +12998,8 @@ function gespeicherteMeldungenMarkieren(eintraege){
     const geschafft = grund !== "insolvenz" && gewinn >= ziel && S.ruf >= ZIEL_RUF;
     const mittelUnlock = geschafft && S.schwierigkeit === "mittel" && !META.mittelGeschafft;
     if (mittelUnlock){ META.mittelGeschafft = true; metaSpeichern(); }
-    S.ende = {grund:grund||"etappe", etappe:S.etappe||1, gewinn, ruf:Math.round(S.ruf), geschafft};
+    // Medaille (8.12.2026): Bronze = Ziel erreicht, dazu Silber und Gold (Schwellen: MEDAILLEN im Kern)
+    S.ende = {grund:grund||"etappe", etappe:S.etappe||1, gewinn, ruf:Math.round(S.ruf), geschafft, medaille:geschafft ? medailleFuer(gewinn) : null};
     tempoSetzen(0);
     abschlussZeigen(vorherTempo, mittelUnlock);
   };
@@ -12978,6 +13034,13 @@ function gespeicherteMeldungenMarkieren(eintraege){
       return;
     }
 
+    // Medaille: grosses Bild, die drei Schwellen, und was bis zur nächsten gefehlt hat
+    const med = geschafft ? (S.ende.medaille || medailleFuer(gewinn)) : null;
+    const m = medaillenStufen(), naechste = MEDAILLEN_ARTEN.find(a => gewinn < m[a]);
+    const stufenText = textVon("medaille.stufen", {bronze:mioText(m.bronze), silber:mioText(m.silber), gold:mioText(m.gold)});
+    const medailleKopf = `<div class="abschluss-medaille${med ? "" : " keine"}">${med ? medailleSvg(med, 64) : ""}<p><b>${med ? textVon("medaille.gewonnen", {medaille:textVon("medaille." + med)}) : textVon("medaille.keine")}</b><br>${stufenText}</p></div>`;
+    const medailleRest = !naechste ? textVon("medaille.gold-erreicht")
+      : textVon("medaille.fehlte", {medaille:textVon("medaille." + naechste), betrag:chf(m[naechste] - Math.max(0, gewinn))});
     const freischaltText = mittelUnlock
       ? textVon("logikfixes.schwer-freigeschaltet-du-kannst") : "";
     const wahlen = [
@@ -12987,11 +13050,11 @@ function gespeicherteMeldungenMarkieren(eintraege){
     else wahlen.push({text:textVon("logikfixes.neue-runde-starten"), klein:textVon("logikfixes.speicherplatz-und-schwierigkeit-waehlen"), tun:()=>{ setTimeout(zuruecksetzen,0); }});
     dialogZeigen({
       art:textVon("logikfixes.etappe-tage", {p1:(S.etappe), p2:(ZIEL_TAGE)}),
-      titel: geschafft ? textVon("slot.zielErreicht") : textVon("abschlusszerti.etappenziel-verfehlt"),
-      text: textVon(ohneInvestitionen() ? "logikfixes.laufend-ziel-ruf-ziel" : "logikfixes.etappengewinn-ziel-ruf-ziel", {p1:(chf(gewinn)), p2:(chf(ziel)), p3:(Math.round(S.ruf)), p4:(ZIEL_RUF)})
+      titel: geschafft ? textVon("medaille.titel", {medaille:textVon("medaille." + med)}) : textVon("abschlusszerti.etappenziel-verfehlt"),
+      text: medailleKopf + textVon(ohneInvestitionen() ? "logikfixes.laufend-ziel-ruf-ziel" : "logikfixes.etappengewinn-ziel-ruf-ziel", {p1:(chf(gewinn)), p2:(chf(ziel)), p3:(Math.round(S.ruf)), p4:(ZIEL_RUF)})
           + textVon("logikfixes.schwierigkeit", {p1:(schwierigkeitInfo().icon), p2:(schwierigkeitInfo().name), p3:(verkaufsEffektText())})
           + (geschafft
-              ? textVon("logikfixes.du-hast-geld-verdient")
+              ? textVon("logikfixes.du-hast-geld-verdient") + " " + medailleRest
               : (gewinn >= ziel
                  ? textVon("logikfixes.der-gewinn-stimmt-aber")
                  : textVon("logikfixes.der-gewinn-reicht-noch")))
@@ -13108,7 +13171,14 @@ function gespeicherteMeldungenMarkieren(eintraege){
   style.textContent = `.nachweiskarte.offen{border:2px solid #e6b450}.nachweiskarte.sicher{border:2px solid #75aa93}`;
   document.head.appendChild(style);
 
-  window.__erzweltLogikFixes = {version:2, ziele:ZIEL_NACH_STUFE, zielGewinn, zielWert, investitionswert, etappenInvestitionen, NACHWEIS_KOSTEN, abschlussZeigen};
+  const medStil = document.createElement("style");
+  medStil.textContent = `.abschluss-medaille{display:flex;align-items:center;gap:12px;margin:0 0 10px;padding:8px 10px;border-radius:12px;background:#fff8e6}
+    .abschluss-medaille.keine{background:#f3ede2}
+    .abschluss-medaille svg{flex:none}
+    .abschluss-medaille p{margin:0;font-size:var(--f0,14px)}
+    .abschluss-medaille b{font-size:var(--f1,16px)}`;
+  document.head.append(medStil);
+  window.__erzweltLogikFixes = {version:3, ziele:ZIEL_NACH_STUFE, zielGewinn, zielWert, investitionswert, etappenInvestitionen, NACHWEIS_KOSTEN, abschlussZeigen};
   seitenStand = ""; blattStand = "";
 })();
 
@@ -19495,7 +19565,7 @@ const spielstandLeistungsdaten = wert => spielstandFelder(wert, {
 const spielstandEnde = wert => wert === null || spielstandFelder(wert, {
   grund:id => ["etappe", "insolvenz"].includes(id), etappe:spielstandTag, gewinn:spielstandFinanz,
   ruf:spielstandRuf, geschafft:spielstandBoolean
-});
+}, {medaille:id => id === null || ["bronze", "silber", "gold"].includes(id)});   // seit 8.12.2026, ältere Spielstände ohne
 
 // Meldungen enthalten spielinterne Formatierung. Alle Knoten und Attribute werden neu aufgebaut.
 function spielstandMeldung(text){

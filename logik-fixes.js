@@ -35,7 +35,8 @@
     const geschafft = grund !== "insolvenz" && gewinn >= ziel && S.ruf >= ZIEL_RUF;
     const mittelUnlock = geschafft && S.schwierigkeit === "mittel" && !META.mittelGeschafft;
     if (mittelUnlock){ META.mittelGeschafft = true; metaSpeichern(); }
-    S.ende = {grund:grund||"etappe", etappe:S.etappe||1, gewinn, ruf:Math.round(S.ruf), geschafft};
+    // Medaille (8.12.2026): Bronze = Ziel erreicht, dazu Silber und Gold (Schwellen: MEDAILLEN im Kern)
+    S.ende = {grund:grund||"etappe", etappe:S.etappe||1, gewinn, ruf:Math.round(S.ruf), geschafft, medaille:geschafft ? medailleFuer(gewinn) : null};
     tempoSetzen(0);
     abschlussZeigen(vorherTempo, mittelUnlock);
   };
@@ -70,6 +71,13 @@
       return;
     }
 
+    // Medaille: grosses Bild, die drei Schwellen, und was bis zur nächsten gefehlt hat
+    const med = geschafft ? (S.ende.medaille || medailleFuer(gewinn)) : null;
+    const m = medaillenStufen(), naechste = MEDAILLEN_ARTEN.find(a => gewinn < m[a]);
+    const stufenText = textVon("medaille.stufen", {bronze:mioText(m.bronze), silber:mioText(m.silber), gold:mioText(m.gold)});
+    const medailleKopf = `<div class="abschluss-medaille${med ? "" : " keine"}">${med ? medailleSvg(med, 64) : ""}<p><b>${med ? textVon("medaille.gewonnen", {medaille:textVon("medaille." + med)}) : textVon("medaille.keine")}</b><br>${stufenText}</p></div>`;
+    const medailleRest = !naechste ? textVon("medaille.gold-erreicht")
+      : textVon("medaille.fehlte", {medaille:textVon("medaille." + naechste), betrag:chf(m[naechste] - Math.max(0, gewinn))});
     const freischaltText = mittelUnlock
       ? textVon("logikfixes.schwer-freigeschaltet-du-kannst") : "";
     const wahlen = [
@@ -79,11 +87,11 @@
     else wahlen.push({text:textVon("logikfixes.neue-runde-starten"), klein:textVon("logikfixes.speicherplatz-und-schwierigkeit-waehlen"), tun:()=>{ setTimeout(zuruecksetzen,0); }});
     dialogZeigen({
       art:textVon("logikfixes.etappe-tage", {p1:(S.etappe), p2:(ZIEL_TAGE)}),
-      titel: geschafft ? textVon("slot.zielErreicht") : textVon("abschlusszerti.etappenziel-verfehlt"),
-      text: textVon(ohneInvestitionen() ? "logikfixes.laufend-ziel-ruf-ziel" : "logikfixes.etappengewinn-ziel-ruf-ziel", {p1:(chf(gewinn)), p2:(chf(ziel)), p3:(Math.round(S.ruf)), p4:(ZIEL_RUF)})
+      titel: geschafft ? textVon("medaille.titel", {medaille:textVon("medaille." + med)}) : textVon("abschlusszerti.etappenziel-verfehlt"),
+      text: medailleKopf + textVon(ohneInvestitionen() ? "logikfixes.laufend-ziel-ruf-ziel" : "logikfixes.etappengewinn-ziel-ruf-ziel", {p1:(chf(gewinn)), p2:(chf(ziel)), p3:(Math.round(S.ruf)), p4:(ZIEL_RUF)})
           + textVon("logikfixes.schwierigkeit", {p1:(schwierigkeitInfo().icon), p2:(schwierigkeitInfo().name), p3:(verkaufsEffektText())})
           + (geschafft
-              ? textVon("logikfixes.du-hast-geld-verdient")
+              ? textVon("logikfixes.du-hast-geld-verdient") + " " + medailleRest
               : (gewinn >= ziel
                  ? textVon("logikfixes.der-gewinn-stimmt-aber")
                  : textVon("logikfixes.der-gewinn-reicht-noch")))
@@ -200,6 +208,13 @@
   style.textContent = `.nachweiskarte.offen{border:2px solid #e6b450}.nachweiskarte.sicher{border:2px solid #75aa93}`;
   document.head.appendChild(style);
 
-  window.__erzweltLogikFixes = {version:2, ziele:ZIEL_NACH_STUFE, zielGewinn, zielWert, investitionswert, etappenInvestitionen, NACHWEIS_KOSTEN, abschlussZeigen};
+  const medStil = document.createElement("style");
+  medStil.textContent = `.abschluss-medaille{display:flex;align-items:center;gap:12px;margin:0 0 10px;padding:8px 10px;border-radius:12px;background:#fff8e6}
+    .abschluss-medaille.keine{background:#f3ede2}
+    .abschluss-medaille svg{flex:none}
+    .abschluss-medaille p{margin:0;font-size:var(--f0,14px)}
+    .abschluss-medaille b{font-size:var(--f1,16px)}`;
+  document.head.append(medStil);
+  window.__erzweltLogikFixes = {version:3, ziele:ZIEL_NACH_STUFE, zielGewinn, zielWert, investitionswert, etappenInvestitionen, NACHWEIS_KOSTEN, abschlussZeigen};
   seitenStand = ""; blattStand = "";
 })();

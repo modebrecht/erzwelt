@@ -50,7 +50,7 @@ jobs:
         run: node tests/e2e/probe.mjs
 
       - name: Run calculation check (fast)
-        run: node tests/e2e/rechnung.mjs && node tests/e2e/meldungen.mjs && node tests/e2e/animationen-aus.mjs && node tests/e2e/quiz.mjs && node tests/e2e/hinweis-kanal.mjs && node tests/e2e/einfuehrung-asien.mjs && node tests/e2e/dorf-schwer.mjs && node tests/e2e/dorf-firma-asien.mjs && node tests/e2e/engpass-karte.mjs && node tests/e2e/dorf-warnung.mjs
+        run: node tests/e2e/rechnung.mjs && node tests/e2e/meldungen.mjs && node tests/e2e/animationen-aus.mjs && node tests/e2e/quiz.mjs && node tests/e2e/hinweis-kanal.mjs && node tests/e2e/einfuehrung-asien.mjs && node tests/e2e/dorf-schwer.mjs && node tests/e2e/dorf-firma-asien.mjs && node tests/e2e/engpass-karte.mjs && node tests/e2e/dorf-warnung.mjs && node tests/e2e/medaillen.mjs
 
       - name: Run full gameplay E2E
         run: node tests/e2e/gameplay.mjs

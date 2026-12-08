@@ -19,7 +19,8 @@
       name:String(profile.vorname ?? String(profile.name || "").trim().split(/\s+/)[0]).trim(),
       datum:new Date().toLocaleDateString("de-CH"), tag:S.tag, etappe:S.etappe || 1,
       abschluss:!!S.ende, status:S.ende ? (S.ende.grund === "insolvenz" ? textVon("abschlusszerti.insolvenz") :
-        S.ende.geschafft ? textVon("slot.zielErreicht") : textVon("abschlusszerti.etappenziel-verfehlt")) : textVon("abschlusszerti.zwischenstand"),
+        S.ende.geschafft ? (S.ende.medaille ? textVon("medaille.titel", {medaille:textVon("medaille." + S.ende.medaille)}) : textVon("slot.zielErreicht"))
+        : textVon("abschlusszerti.etappenziel-verfehlt")) : textVon("abschlusszerti.zwischenstand"),
       schwierigkeit:schwierigkeitInfo().name, bonus:S.verkaufsBonus || (S.hilfsBonus ? 50 : 0),
       abTag:daten.abTag, vollstaendig:daten.vollstaendig,
       produkte, hergestellt:total("hergestellt"), verkauft:total("verkauft"), erloes:total("erloes"), lager:total("lager"),

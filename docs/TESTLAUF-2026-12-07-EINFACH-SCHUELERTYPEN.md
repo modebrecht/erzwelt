@@ -130,3 +130,23 @@ Rohdaten: `/tmp/ap/einfach-*.json` (nicht im Repo). Neu messen:
   Ausbau gegen Ende (Raffinerie und Katanga voll) und von Zufallsereignissen.
 - Idee Matty (8.12.): Medaillen statt eines Ziels. Vorschlag nach diesen Daten auf Einfach: Bronze ab 1.5 Mio,
   Silber ab 3 Mio, Gold ab 5 Mio (langsam: Bronze/Silber, effizient: Gold). Entscheid offen.
+
+## Medaillen (Matty, 8.12.2026)
+Bronze = Etappenziel erreicht, dazu Silber und Gold. Jede Medaille braucht auch Ruf 60. Schwellen: `MEDAILLEN` im Kern.
+Anzeige: Zielseite (Leiste bis Gold mit Strichen, drei Medaillen, «Bis Silber fehlen noch …»), Abschluss-Fenster
+(grosse Medaille, Schwellen, «Bis Gold fehlten dir noch …»), Zertifikat («Etappenziel erreicht: Silber»).
+Spielstand: `S.ende.medaille` (optional). Test `tests/e2e/medaillen.mjs` (CI).
+
+- **Einfach** (laufendes Geschäft, Matty): Bronze 1.5, Silber 3, Gold 5 Mio.
+- **Mittel und Schwer** (Etappengewinn mit Investitionen; Matty: «schau, was zahlenmässig Sinn macht»):
+  Bronze 1, Silber 2, Gold 3 Mio. Gold ist das bisherige Ziel. Messung je Firma-Etappe, Start wie nach dem Dorf:
+
+| | langsam | effizient |
+|---|---|---|
+| Mittel | 0.15 / 0.38 Mio → keine | 2.61 / 2.86 Mio → Silber |
+| Schwer | 0.24 / 0.49 Mio → keine | 1.51 / 1.44 Mio → Bronze |
+
+- Das bisherige Ziel 3 Mio auf Mittel schaffte auch das effiziente Kind nie. Damit war Schwer (frei erst nach Mittel)
+  praktisch gesperrt. Jetzt reicht Bronze auf Mittel (1 Mio) zum Freischalten.
+- Langsame Kinder holen auf Mittel und Schwer keine Medaille: Für sie ist Einfach gedacht (dort sicher Bronze).
+- Laufendes Geschäft zum Vergleich (ohne Investitionen): Mittel langsam 2.1–2.3, effizient 5.0–5.2 Mio.

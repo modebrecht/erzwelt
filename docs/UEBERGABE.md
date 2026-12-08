@@ -63,7 +63,8 @@ Der Build prüft: deutsche Texte im Code, doppelte Textschlüssel, HTML-Bauteile
 3. **Einfach mit Schülertypen** (7.12. abends, Matty: Einfach zuerst): `docs/TESTLAUF-2026-12-07-EINFACH-SCHUELERTYPEN.md`.
    Langsames Kind verfehlte die Firma (0.06 Mio). Umgesetzt: Engpass-Karte, Symbol, Bremse auf 1×, 4× erst nach dem
    ersten Produkt → langsam 3.84 Mio, effizient 7.11 Mio (je ein Lauf). Dorf: Pflugschar-Aufgabe, 12 Eisen, 45/80 Leute,
-   Warnung nach Zeit → Epochen langsam 12–16 Min., effizient 9–10 Min. Offen: Firma langsam schwankt (3.84 / 1.76 Mio).
+   Warnung nach Zeit → Epochen langsam 12–16 Min., effizient 9–10 Min.
+   Medaillen (8.12.): Bronze = Ziel. Einfach 1.5 / 3 / 5 Mio, Mittel und Schwer 1 / 2 / 3 Mio (`MEDAILLEN` im Kern).
    Autopilot: `--schueler langsam|effizient`, `--teil alles`. Mittel/Schwer im Dorf noch nie gemessen.
 4. **Autopilot klüger machen:** kauft Verbesserungen auch bei Verlust (Schwer ging so einmal pleite), nutzt
    Produktentwicklung nur mit `--wissen max`. Für Balance-Aussagen sollte «voll» wie ein guter Spieler spielen.

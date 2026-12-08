@@ -350,6 +350,13 @@ body[data-anim="1"] .ausbaureihe i.naechst,body[data-anim="2"] .ausbaureihe i.na
 
 .leiste{height:13px;border-radius:99px;background:#e6dcc6;overflow:hidden;margin:6px 0}
 .leiste i{display:block;height:100%;border-radius:99px;transition:width .35s ease}
+.medaillen-leiste{position:relative}
+.medaille-strich{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fffdf6}
+.medaillen-reihe{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0 4px}
+.medaillen-reihe > span{display:flex;align-items:center;gap:6px;opacity:.5}
+.medaillen-reihe > span.da{opacity:1}
+.medaillen-reihe b{display:block;font-size:var(--f0);line-height:1.15}
+.medaillen-reihe small{display:block;font-size:12px;color:var(--grau);line-height:1.15}
 /* Fabrik im Bau: Text mit schlagendem Hammer direkt über dem Balken (Matty, 6.12.2026) */
 .bau-zeile{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:var(--f1)}
 .bau-zeile b{font-weight:800}
@@ -1536,7 +1543,30 @@ function besetzung(tun, ref, wert, max){ return ""; }   // Platzhalter: Fassung 
 
 /* ---------- Etappenziel (früher logik-fixes.js) ----------
    Einfach: nur laufendes Geschäft zählt; Mittel/Schwer: mit Investitionen. */
-const ZIEL_NACH_STUFE = {einfach:3000000, mittel:3000000, schwer:3000000};   // Schwer wie Mittel seit 7.12.2026;   // Einfach 3 Mio seit 7.12.2026 (Raffinerie in China: Autopilot ohne Wissen 6 Mio; Einfach zählt nur das laufende Geschäft)
+/* Medaillen (Matty, 8.12.2026): Bronze = Etappenziel erreicht, Silber und Gold für mehr. Jede braucht auch den Ruf.
+   Einfach (laufendes Geschäft) aus Läufen mit Schülertypen: langsam 1.8–4.0 Mio, effizient 5.4–7.1 Mio
+   (docs/TESTLAUF-2026-12-07-EINFACH-SCHUELERTYPEN.md). Mittel/Schwer zählen den Etappengewinn mit Investitionen:
+   Mittel langsam 0.2–0.4, effizient 2.6–2.9 Mio; Schwer langsam 0.2–0.5, effizient ~1.5 Mio. Gold = früheres Ziel 3 Mio.
+   Schwer hat dieselben Schwellen wie Mittel, aber härtere Regeln. */
+const MEDAILLEN = {
+  einfach:{bronze:1500000, silber:3000000, gold:5000000},
+  mittel: {bronze:1000000, silber:2000000, gold:3000000},
+  schwer: {bronze:1000000, silber:2000000, gold:3000000}
+};
+const MEDAILLEN_ARTEN = ["bronze", "silber", "gold"];
+const medaillenStufen = () => MEDAILLEN[S && S.schwierigkeit] || MEDAILLEN.mittel;
+/* Beste Medaille für einen Betrag (ohne Ruf-Bedingung: die prüft rundeBeenden) */
+const medailleFuer = wert => [...MEDAILLEN_ARTEN].reverse().find(a => wert >= medaillenStufen()[a]) || null;
+const mioText = n => String(Math.round(n / 1e5) / 10) + textVon("kern.mio");
+function medailleSvg(art, hoehe = 28){
+  const f = {gold:["#f3c84b", "#a87a12"], silber:["#e6ebf0", "#7d8a97"], bronze:["#dc9d65", "#8a5426"]}[art] || ["#ddd", "#999"];
+  return `<svg class="medaille-svg ${art}" viewBox="0 0 32 40" width="${Math.round(hoehe * .8)}" height="${hoehe}" aria-hidden="true">
+    <path d="M8 0h7l3 13h-7zM24 0h-7l-3 13h7z" fill="#2f6f8f"/><path d="M15 0h2l1 4h-4z" fill="#c0352b"/>
+    <circle cx="16" cy="26" r="12" fill="${f[0]}" stroke="${f[1]}" stroke-width="2.5"/>
+    <circle cx="16" cy="26" r="7.6" fill="none" stroke="${f[1]}" stroke-width="1.4" opacity=".75"/>
+    <path d="M16 21.3l1.5 3 3.3.5-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.3 3.3-.5z" fill="${f[1]}"/></svg>`;
+}
+const ZIEL_NACH_STUFE = {einfach:MEDAILLEN.einfach.bronze, mittel:MEDAILLEN.mittel.bronze, schwer:MEDAILLEN.schwer.bronze};   // Ziel = Bronze
 const zielGewinn = () => ZIEL_NACH_STUFE[S && S.schwierigkeit] ?? ZIEL_GEWINN;
 const INVEST_START_TEAM = 10;   // ältere Spielstände; neue Runden: S.startTeam = 0 (einfuehrung.js)
 
@@ -4468,6 +4498,19 @@ function seiteTeam(teile = {}){
     `;
 }
 
+/* Leiste bis Gold mit Strichen bei Bronze und Silber, darunter die drei Medaillen mit ihren Schwellen */
+function medaillenLeiste(wert){
+  const m = medaillenStufen(), jetzt = medailleFuer(wert);
+  const naechste = MEDAILLEN_ARTEN.find(a => wert < m[a]);
+  const satz = naechste
+    ? textVon("medaille.bis", {medaille:textVon("medaille." + naechste), betrag:chf(m[naechste] - Math.max(0, wert))})
+    : textVon("medaille.gold-erreicht");
+  return `<div class="leiste medaillen-leiste"><i style="width:${klemm(wert / m.gold * 100, 0, 100)}%;background:var(--gold)"></i>
+      ${["bronze", "silber"].map(a => `<b class="medaille-strich" style="left:${m[a] / m.gold * 100}%"></b>`).join("")}</div>
+    <div class="medaillen-reihe">${MEDAILLEN_ARTEN.map(a => `<span class="${jetzt && MEDAILLEN_ARTEN.indexOf(a) <= MEDAILLEN_ARTEN.indexOf(jetzt) ? "da" : ""}">${medailleSvg(a, 24)}<span><b>${textVon("medaille." + a)}</b><small>${textVon("medaille.ab", {betrag:mioText(m[a])})}</small></span></span>`).join("")}</div>
+    <div class="ort">${satz}</div>`;
+}
+
 /* teile: held (ziel-positiv.js), nachweis (logik-fixes.js), zertifikat (abschluss-zertifikat.js), von module/seiten.js */
 function seiteZiel(teile = {}){
   const gewinn = etappenGewinn(), ruf = Math.round(S.ruf), info = schwierigkeitInfo();
@@ -4501,7 +4544,7 @@ function seiteZiel(teile = {}){
     </div>
     <div class="karte">
       <div class="zeile">${gewinnName}<b>${chf(einfach ? wert : gewinn)}</b></div>
-      <div class="leiste"><i style="width:${klemm(wert/ziel*100,0,100)}%;background:var(--gold)"></i></div>
+      ${medaillenLeiste(wert)}
       <div class="ort">${T("ziel", {betrag:chf(ziel)})} · ${gewinnZusatz}
       <div class="zeile" style="margin-top:12px"><span>${T("ruf")}</span><b style="color:${ruf<40?"var(--alarm)":ruf<60?"var(--warn)":"var(--gruen)"}">${ruf}</b></div>
       <div class="leiste"><i style="width:${klemm(ruf/ZIEL_RUF*100,0,100)}%;background:var(--gruen)"></i></div>
