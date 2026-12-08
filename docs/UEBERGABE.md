@@ -66,18 +66,26 @@ Der Build prüft: deutsche Texte im Code, doppelte Textschlüssel, HTML-Bauteile
    Warnung nach Zeit → Epochen langsam 12–16 Min., effizient 9–10 Min.
    Medaillen (8.12.): Bronze = Ziel. Einfach 1.5 / 3 / 5 Mio, Mittel und Schwer 1 / 2 / 3 Mio (`MEDAILLEN` im Kern).
    Autopilot: `--schueler langsam|effizient`, `--teil alles`. Mittel/Schwer im Dorf noch nie gemessen.
-4. **Autopilot klüger machen:** kauft Verbesserungen auch bei Verlust (Schwer ging so einmal pleite), nutzt
+4. ~~Autopilot klüger machen~~ (8.12.): keine Verbesserungen im Minus, Produktentwicklung auch bei «voll», setzt in
+   der Minus-Falle genau um, Markt erst bei Ware (Firma blieb seit der 4×-Sperre an Tag 22 stehen). Hinweis nennt
+   jetzt die Anzahl («Nimm 4 Leute aus Katanga weg …»). Ergebnis: `docs/TESTLAUF-2026-12-08-MITTEL-SCHWER.md`
+   (Mittel voll 5.34 Mio Gold, Schwer voll 2.76 Mio Silber, Schwer «alles kaufen» 1.22 Mio Bronze).
+   Dorf Mittel/Schwer gemessen (gleiche Datei): Epochen 11–19 Min., ganzes Dorf auf Mittel rund 60–70 Min.;
+   Schwer langsam hing 14 Min. am Händler-Kapitel (kein Barren). Entscheid offen.
+   Früherer Text: **Autopilot klüger machen:** kauft Verbesserungen auch bei Verlust (Schwer ging so einmal pleite), nutzt
    Produktentwicklung nur mit `--wissen max`. Für Balance-Aussagen sollte «voll» wie ein guter Spieler spielen.
    Dazu die **Minus-Falle**: Bei Kasse ≤ 0 lässt sich niemand einstellen; der Hinweis «Nimm Leute aus X weg»
    sagt nicht, wie viele, und der Autopilot halbiert dann die ganze Quelle. Auch für Kinder prüfen (Vorschlag an Matty).
 5. **Verbesserungen bringen wenig** («Bringt dir jetzt kaum etwas» bei etwa der Hälfte). Mit Daten aus dem
    Autopiloten zeigen, welche sich in einer Etappe nicht lohnen → Vorschlag an Matty.
-6. **Wiederholte Ereignisse** (Containerstau, Regenzeit je 3–4× pro Etappe): beim zweiten Mal kürzer oder «leise».
+6. ~~Wiederholte Ereignisse~~ (8.12.): beim 2. Mal «Wieder …» mit nur der Wirkung, ab dem 3. Mal nur im Verlauf
+   (`ereignisKurz` im Kern, Zähler `S.erledigt.mal_<id>`). Früher: **Wiederholte Ereignisse** (Containerstau, Regenzeit je 3–4× pro Etappe): beim zweiten Mal kürzer oder «leise».
 7. **Übersicht für Lehrpersonen** (wer wie weit, welche Quizfragen falsch) – fehlt ganz. Erst Matty fragen,
    was er im Unterricht braucht.
 8. **Offene Matty-Entscheide** aus `docs/DIDAKTIK.md`: Baumwoll-Sackgasse in der Industriezeit (Dorf),
    Bronze-Brücken verschwinden beim Zeitsprung.
-9. **Code:** 82 Zusatzdateien hängen noch nacheinander am Kern (`patches.json`). Nur schrittweise in die
+9. **Code:** (8.12.: 5 kleine Dateien zusammengeführt, 93 → 89, Code im gebauten Spiel gleich – siehe
+   `docs/CODE-ANALYSE.md`) 82 Zusatzdateien hängen noch nacheinander am Kern (`patches.json`). Nur schrittweise in die
    8 Module überführen, jeweils mit `tools/pruefen/vergleich.sh`.
 10. Nur mit Matty möglich: Test auf echtem Schul-PC/altem Handy, Testlektion mit einer Klasse.
 
