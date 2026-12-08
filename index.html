@@ -3,7 +3,7 @@
   Generated from erzwelt-core.html + patches.json.
   Do not hand-edit this generated file; edit the source files and rebuild.
   Patch manifest version: 1
-  Patch count: 89
+  Patch count: 91
 -->
 <!DOCTYPE html>
 <html lang="de-CH">
@@ -368,13 +368,30 @@ body[data-anim="1"] .ausbaureihe i.naechst,body[data-anim="2"] .ausbaureihe i.na
 
 .leiste{height:13px;border-radius:99px;background:#e6dcc6;overflow:hidden;margin:6px 0}
 .leiste i{display:block;height:100%;border-radius:99px;transition:width .35s ease}
-.medaillen-leiste{position:relative}
-.medaille-strich{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fffdf6}
-.medaillen-reihe{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0 4px}
-.medaillen-reihe > span{display:flex;align-items:center;gap:6px;opacity:.5}
-.medaillen-reihe > span.da{opacity:1}
-.medaillen-reihe b{display:block;font-size:var(--f0);line-height:1.15}
-.medaillen-reihe small{display:block;font-size:12px;color:var(--grau);line-height:1.15}
+/* Medaillen-Weg: Positionen über --f (0 = Start, 1 = Gold), links 20 px und rechts 34 px Rand für Figur und Beschriftung */
+.medaillen-weg{position:relative;height:118px;margin:10px 0 2px}
+.medaillen-weg > *{--x:calc(20px + (100% - 54px) * var(--f))}
+.weg-bahn{position:absolute;left:8px;right:8px;top:50px;height:16px;border-radius:99px;background:
+  repeating-linear-gradient(90deg,transparent 0 10px,#fffaf0 10px 18px) center/100% 3px no-repeat,#e6d6ae;
+  box-shadow:inset 0 -3px 0 #d2bf93,0 3px 0 #b49f73}
+.weg-bahn i{position:absolute;left:0;top:0;bottom:0;width:calc(12px + (100% - 38px) * var(--f));border-radius:99px;
+  background:linear-gradient(#f6cf52,#e0a92a);box-shadow:inset 0 -3px 0 #c98f1a}
+.medaillen-weg .station{position:absolute;left:var(--x);top:40px;transform:translateX(-50%);display:flex;flex-direction:column;
+  align-items:center;text-align:center;white-space:nowrap;filter:grayscale(.4);opacity:.6}
+.medaillen-weg .station svg{width:34px;height:34px;padding:2px;border-radius:50%;background:#fffdf6;box-shadow:0 2px 0 #00000026}
+.medaillen-weg .station.da{filter:none;opacity:1}
+.medaillen-weg .station b{font-size:var(--f0);line-height:1.1;margin-top:3px}
+.medaillen-weg .station small{font-size:12px;color:var(--grau);line-height:1.1}
+.weg-figur{position:absolute;left:var(--x);top:0;transform:translateX(-50%);width:34px;height:34px;border-radius:50% 50% 50% 50%;
+  display:grid;place-items:center;z-index:2}
+.weg-figur::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top:8px solid var(--pfeil)}
+.weg-figur.du{--pfeil:#1f6f8b;background:#1f6f8b;color:#fff;border:3px solid #fff;box-shadow:0 3px 8px #0003;z-index:3;
+  animation:wegHuepf 2.4s ease-in-out infinite}
+.weg-figur.du b{font:900 13px/1 "Baloo 2",sans-serif}
+.weg-figur.geist{--pfeil:#1f6f8b66;border:2px dashed #1f6f8b99;background:#ffffffaa;color:#1f6f8b99}
+.weg-figur.geist svg{width:18px;height:18px}
+@keyframes wegHuepf{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-3px)}}
+body[data-anim="0"] .weg-figur.du{animation:none}
 /* Fabrik im Bau: Text mit schlagendem Hammer direkt über dem Balken (Matty, 6.12.2026) */
 .bau-zeile{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:var(--f1)}
 .bau-zeile b{font-weight:800}
@@ -760,6 +777,9 @@ const TEXTE_DE = Object.freeze({
   "medaille.bis": "Bis {medaille} fehlen noch {betrag}.",
   "medaille.fehlte": "Bis {medaille} fehlten dir noch {betrag}.",
   "medaille.gold-erreicht": "Gold: Mehr geht nicht!",
+  "medaille.weg-du": "Du",
+  "medaille.weg-aria": "Medaillen-Weg. Du stehst bei {wert}.",
+  "medaille.weg-geist": "Die blasse Figur zeigt, wo du an Tag {tag} stehst, wenn dein Tempo gleich bleibt.",
   "slot.etappeBeendet": "Etappe beendet",
   "slot.laeuft": "Läuft",
   "slot.spielstart": "Spielstart",
@@ -2040,8 +2060,8 @@ const TEXTE_DE = Object.freeze({
   "sekbklarheit.xmidymax-slice": "xMidYMax slice",
 
   /* ---------- handy-layout.js ---------- */
-  "handylayout.karte-filtern-nicht-alle": "Karte filtern (nicht alle Orte sichtbar)",
-  "handylayout.karte-filtern": "Karte filtern",
+  "handylayout.karte-filtern-nicht-alle": "Ansicht der Karte (nicht alle Orte sichtbar)",
+  "handylayout.karte-filtern": "Ansicht der Karte",
   "handylayout.auf-der-karte-zeigen": "Auf der Karte zeigen",
 
   /* ---------- erfolg-feier.js ---------- */
@@ -2188,9 +2208,19 @@ const TEXTE_DE = Object.freeze({
 
   /* ---------- stil.js ---------- */
 
+  /* ---------- markt-stand.js ---------- */
+  "marktstand.lager": "im Lager",
+  "marktstand.stueck": "{n} Stück",
+  "marktstand.team": "am Stand",
+  "marktstand.personen": "{n} Personen",
+  "marktstand.geschlossen": "Niemand da",
+  "marktstand.kasse": "verkaufen",
+  "marktstand.pro-tag": "bis {n}/Tag",
   /* ---------- karteninfo.js ---------- */
   "karteninfo.kartennamen-strg-halten-oder": "Kartennamen (Strg halten oder einschalten)",
   "karteninfo.kartennamen": "Kartennamen",
+  "karteninfo.namen-titel": "Namen",
+  "karteninfo.namen-laender-meere": "Länder und Meere",
 
   /* ---------- bilder-intro.js ---------- */
 
@@ -7398,13 +7428,15 @@ const obenBeobachter = new ResizeObserver(() => {
   if (Math.abs(kartenObenFrei() - alt) > 12 && typeof ansichtAnwenden === "function") ansichtAnwenden();
 });
 for (const id of ["quest", "hud"]) if (document.getElementById(id)) obenBeobachter.observe(document.getElementById(id));
+/* Breite rechts, die die Knopfspalte (!, Ansicht, +/−) bedeckt */
+function kartenRechtsFrei(){ return (document.getElementById("zoom")?.offsetWidth || 0) + 16; }
 function ansichtBegrenzen(){
   const b = sicht.clientWidth, hh = kartenSichthoehe();
   const zmin = Math.max(Math.min(b/KARTE_B, hh/KARTE_H), 0.95), zmax = 4.5;
   ansicht.z = Math.min(zmax, Math.max(zmin, ansicht.z));
   const bb = KARTE_B*ansicht.z, bh = KARTE_H*ansicht.z;
   // Am Kartenrand muss auch Platz neben den rechts liegenden Zoomknöpfen sein.
-  const randRechts = document.getElementById("zoom").offsetWidth + 16;
+  const randRechts = kartenRechtsFrei();
   ansicht.x = bb <= b ? (b-bb)/2 : Math.min(0, Math.max(b-bb-randRechts, ansicht.x));
   // Oben liegen Kopfzeile und Aufgabenkarte über der Karte (8.12.2026: bei 720p verdeckten sie die Pins in Asien).
   // Passt die Karte unter sie, liegt sie dort; sonst darf man sie so weit herunterziehen, bis ihr Rand darunter liegt.
@@ -7613,8 +7645,11 @@ function zeigeAuf(id, z){
   if (spielVerdeckt()) return;   // Menü offen: beim Schliessen zeigt spielstaende.js die Karte neu
   const [mx,my] = px(id);
   ansicht.z = z || Math.max(ansicht.z, 1.6);
-  ansicht.x = sicht.clientWidth/2 - mx*ansicht.z;
-  ansicht.y = kartenSichthoehe()/2 - my*ansicht.z;
+  // Mitte des freien Teils: links der Knopfspalte, unter Kopfzeile und Aufgabenkarte (8.12.2026: auf dem Handy lagen
+  // Orte in Ostafrika nach «Ziel zeigen» unter den Knöpfen)
+  const hh = kartenSichthoehe(), oben = Math.min(kartenObenFrei(), Math.max(0, hh - 200));
+  ansicht.x = (sicht.clientWidth - kartenRechtsFrei())/2 - mx*ansicht.z;
+  ansicht.y = oben + (hh - oben)/2 - my*ansicht.z;
   ansichtAnwenden();
 }
 /* Bildschirmposition eines Pins – für die Funken beim Kauf */
@@ -8344,17 +8379,27 @@ function seiteTeam(teile = {}){
     `;
 }
 
-/* Leiste bis Gold mit Strichen bei Bronze und Silber, darunter die drei Medaillen mit ihren Schwellen */
+/* Medaillen-Weg (8.12.2026, vorher ein Balken): Stationen Bronze, Silber, Gold auf einem Weg; die Figur «Du» steht beim
+   Wert, der fürs Ziel zählt, eine blasse Figur dort, wo das Tempo des letzten Monats bis zum Etappenende hinführt. */
 function medaillenLeiste(wert){
   const m = medaillenStufen(), jetzt = medailleFuer(wert);
   const naechste = MEDAILLEN_ARTEN.find(a => wert < m[a]);
   const satz = naechste
     ? textVon("medaille.bis", {medaille:textVon("medaille." + naechste), betrag:chf(m[naechste] - Math.max(0, wert))})
     : textVon("medaille.gold-erreicht");
-  return `<div class="leiste medaillen-leiste"><i style="width:${klemm(wert / m.gold * 100, 0, 100)}%;background:var(--gold)"></i>
-      ${["bronze", "silber"].map(a => `<b class="medaille-strich" style="left:${m[a] / m.gold * 100}%"></b>`).join("")}</div>
-    <div class="medaillen-reihe">${MEDAILLEN_ARTEN.map(a => `<span class="${jetzt && MEDAILLEN_ARTEN.indexOf(a) <= MEDAILLEN_ARTEN.indexOf(jetzt) ? "da" : ""}">${medailleSvg(a, 24)}<span><b>${textVon("medaille." + a)}</b><small>${textVon("medaille.ab", {betrag:mioText(m[a])})}</small></span></span>`).join("")}</div>
-    <div class="ort">${satz}</div>`;
+  const anteil = v => klemm(v / m.gold, 0, 1).toFixed(3);
+  const mb = S.monatsBilanz, laufend = mb && mb.letzt !== null && mb.letzt !== undefined ? mb.letzt : null;
+  const restMonate = Math.max(0, Math.floor((etappenEnde() - S.tag + 1) / 30));
+  const ende = laufend === null || restMonate === 0 ? null : wert + laufend * restMonate;
+  const geist = ende !== null && Math.abs(anteil(ende) - anteil(wert)) > 0.03;
+  const stufen = textVon("medaille.stufen", {bronze:mioText(m.bronze), silber:mioText(m.silber), gold:mioText(m.gold)});
+  return `<div class="medaillen-weg" role="img" aria-label="${textVon("medaille.weg-aria", {wert:chf(wert)})} ${stufen}">
+      <div class="weg-bahn"><i style="--f:${anteil(wert)}"></i></div>
+      ${MEDAILLEN_ARTEN.map(a => `<span class="station ${a} ${jetzt && MEDAILLEN_ARTEN.indexOf(a) <= MEDAILLEN_ARTEN.indexOf(jetzt) ? "da" : ""}" style="--f:${anteil(m[a])}">${medailleSvg(a, 30)}<b>${textVon("medaille." + a)}</b><small>${textVon("medaille.ab", {betrag:mioText(m[a])})}</small></span>`).join("")}
+      ${geist ? `<span class="weg-figur geist" style="--f:${anteil(ende)}">${IK.person}</span>` : ""}
+      <span class="weg-figur du" style="--f:${anteil(wert)}"><b>${textVon("medaille.weg-du")}</b></span>
+    </div>
+    <div class="ort">${satz}${geist ? " " + textVon("medaille.weg-geist", {tag:etappenEnde() + 1}) : ""}</div>`;
 }
 
 /* teile: held (ziel-positiv.js), nachweis (logik-fixes.js), zertifikat (abschluss-zertifikat.js), von module/seiten.js */
@@ -8383,11 +8428,6 @@ function seiteZiel(teile = {}){
         || `<p class="leise">${textVon("kern.noch-nichts-passiert")}</p>`;
   const nachweis = nachweisStatus();
   return `<h1>${T("kopf", {etappe:S.etappe||1})}</h1><div class="unter">${T("unter", {tage:ZIEL_TAGE})}</div>${teile.held || ""}
-    <div class="karte" style="background:linear-gradient(#fffdf6,#fdf3dd)">
-      <div class="zeile"><span>${T("schwierigkeit")}</span><b>${info.icon} ${info.name}</b></div>
-      <div class="ort">${verkaufsEffektText()}${S.schwierigkeit==="schwer"?textVon("kern.auf-mittel-freigeschaltet"):""}</div>
-      <div class="zeile" style="margin-top:10px"><span>${T("naechste")}</span><b>${T("naechste-wann", {tag:etappenEnde()+1, rest})}</b></div>
-    </div>
     <div class="karte">
       <div class="zeile">${gewinnName}<b>${chf(einfach ? wert : gewinn)}</b></div>
       ${medaillenLeiste(wert)}
@@ -8395,6 +8435,11 @@ function seiteZiel(teile = {}){
       <div class="zeile" style="margin-top:12px"><span>${T("ruf")}</span><b style="color:${ruf<40?"var(--alarm)":ruf<60?"var(--warn)":"var(--gruen)"}">${ruf}</b></div>
       <div class="leiste"><i style="width:${klemm(ruf/ZIEL_RUF*100,0,100)}%;background:var(--gruen)"></i></div>
       <div class="ort">${T("ruf-ziel", {ruf:ZIEL_RUF})}</div>
+    </div>
+    <div class="karte" style="background:linear-gradient(#fffdf6,#fdf3dd)">
+      <div class="zeile"><span>${T("schwierigkeit")}</span><b>${info.icon} ${info.name}</b></div>
+      <div class="ort">${verkaufsEffektText()}${S.schwierigkeit==="schwer"?textVon("kern.auf-mittel-freigeschaltet"):""}</div>
+      <div class="zeile" style="margin-top:10px"><span>${T("naechste")}</span><b>${T("naechste-wann", {tag:etappenEnde()+1, rest})}</b></div>
     </div>
     <div class="karte"><h3>${T("verbesserungen")}</h3>
       ${verbesserungen}</div>
@@ -9664,7 +9709,7 @@ if (gesetzEv){
   return `<h1>${T("kopf")}</h1><div class="unter">${T("unter")}</div>
     <div class="verkauf-kette-mini"><span>${T("kette-produkt")}</span><b>→</b><span>${T("kette-verkauf")}</span><b>→</b><span>${T("kette-geld")}</span></div>
     <div class="karte" style="background:linear-gradient(#fffdf6,#fdf3dd)">
-      <h3>${T("verkauf")}</h3><div class="ort">${T("lager", {n:lager})}</div>
+      <h3>${T("verkauf")}</h3>${window.__erzweltSeitenTeile.marktStand?.() || `<div class="ort">${T("lager", {n:lager})}</div>`}
       <button class="cta riesig ${(!heuteSchon&&handStueck>0)?"puls":""}" data-tun="handverkauf" ${(heuteSchon||handStueck<=0)?"disabled":""}>${IK.muenze}${knopfText}</button>
       <div class="notiz">${T("selbst-hinweis")}</div>
       <h3 style="margin-top:14px">${T("team")}</h3><div class="ort">${T("team-info", {frei, lohn:chf(VERKAUF_LOHN)})}</div>
@@ -13960,7 +14005,9 @@ function gespeicherteMeldungenMarkieren(eintraege){
     html body #toasts#toasts#toasts{top:auto;bottom:calc(var(--dockh) + 12px);left:0;
       width:min(calc(100% - 66px),430px)}
 
-    /* 3. Filter-Knopf und Ebenen-Auswahl */
+    /* 3. Knopf «Ansicht» (Filter und Namen) und Ebenen-Auswahl. Auf dem Handy zoomt man mit zwei Fingern:
+       +/− nur, wo eine Maus ist (8.12.2026: die Knopfspalte deckte Ostafrika) */
+    @media (max-width:819.98px) and (pointer:coarse){ #zoom [data-zoom]{display:none} }
     #zoom #filterknopf{position:relative;display:grid;place-items:center}
     #zoom #filterknopf svg{width:20px;height:20px}
     #zoom #filterknopf[aria-expanded="true"]{background:var(--gold);color:#4a3000;border-color:#fff6}
@@ -14054,7 +14101,8 @@ function gespeicherteMeldungenMarkieren(eintraege){
   }
 
   /* ---------- 3. Filter-Knopf ---------- */
-  const filterSvg = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.2 7.4V18l-3.6 2v-7.6Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
+  /* Ebenen-Symbol: der Knopf öffnet Filter und Kartennamen (karteninfo.js hängt den Namen-Knopf ins Fenster) */
+  const filterSvg = `<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3.5 3.5 8 12 12.5 20.5 8Z"/><path d="m3.5 12 8.5 4.5 8.5-4.5"/><path d="m3.5 16 8.5 4.5 8.5-4.5"/></g></svg>`;
   const zoom = document.getElementById("zoom");
   const ebenenEl = document.getElementById("ebenen");
   let filterKnopf = null;
@@ -16887,6 +16935,212 @@ function gespeicherteMeldungenMarkieren(eintraege){
 
 </script>
 
+<!-- ERZWELT PATCH · logic-fixes · seiten-breit.js -->
+<script data-erzwelt-patch="seiten-breit.js" data-erzwelt-group="logic-fixes">
+"use strict";
+/* ============================================================
+   FIRMA-SEITEN ZWEISPALTIG AM PC (8.12.2026)
+
+   Bei 720p sah man von Markt, Team, Wissen und Ziel nur die obere Hälfte eines
+   schmalen Blatts, links und rechts lag leere Karte. Ab 1180 px Breite wird das
+   Blatt breiter:
+   - Markt, Team, Ziel: die Karten (Blöcke) verteilen sich in Lesereihenfolge auf
+     zwei Spalten – links die ersten, rechts der Rest; die Trennstelle ist die, bei
+     der die längere Spalte am kürzesten ist. Sie springt nur, wenn es sich deutlich
+     lohnt (sonst wechseln Karten beim täglichen Neuzeichnen die Spalte).
+   - Wissen: die Wissensfelder und die Geschichts-Kapitel stehen im Raster.
+   - Der Tipp steht rechts neben dem Titel statt über dem Blatt.
+   Inhalt und Regeln bleiben gleich; nur die Anordnung ändert sich.
+   Aufruf nach jedem Füllen der Seite: module/seiten.js (T.spalten).
+   ============================================================ */
+(function(){
+  const BREIT = matchMedia("(min-width:1180px) and (min-height:560px)");
+  const KOPF = ".seitenleiste, h1, .unter, .verkauf-kette-mini, .pe-reiterleiste";
+  const trennung = {};
+
+  function spalten(name){
+    const seite = document.getElementById("seite");
+    if (!seite) return;
+    const breit = BREIT.matches && !seite.hidden;
+    seite.classList.toggle("zweispaltig", breit);
+    if (!breit || seite.querySelector(":scope > .seiten-spalten")) return;
+    const bloecke = [...seite.children].filter(el => !el.matches(KOPF));
+    if (bloecke.length < 2) return;   // Wissen: ein Bereich, Raster per CSS
+    const huelle = document.createElement("div"), links = document.createElement("div"), rechts = document.createElement("div");
+    huelle.className = "seiten-spalten";
+    links.className = rechts.className = "spalte";
+    huelle.append(links, rechts);
+    bloecke[0].before(huelle);
+    links.append(...bloecke);
+    // Höhen in Spaltenbreite messen, dann die beste Trennstelle suchen
+    const h = bloecke.map(b => { const st = getComputedStyle(b); return b.offsetHeight + parseFloat(st.marginTop) + parseFloat(st.marginBottom); });
+    const summe = h.reduce((a, b) => a + b, 0);
+    const laengere = k => { let l = 0; for (let i = 0; i < k; i++) l += h[i]; return Math.max(l, summe - l); };
+    let beste = 1;
+    for (let k = 2; k < h.length; k++) if (laengere(k) < laengere(beste)) beste = k;
+    const alt = trennung[name];
+    if (alt && alt < h.length && laengere(alt) - laengere(beste) < 80) beste = alt;
+    trennung[name] = beste;
+    rechts.append(...bloecke.slice(beste));
+  }
+
+  // Fenster breiter oder schmaler gezogen: Seite neu füllen
+  BREIT.addEventListener?.("change", () => {
+    const seite = document.getElementById("seite");
+    if (!seite || seite.hidden || typeof aktiveSeite === "undefined") return;
+    seitenStand = "";
+    seiteFuellen(aktiveSeite);
+  });
+
+  const stil = document.createElement("style");
+  stil.textContent = `
+    @media (min-width:1180px) and (min-height:560px){
+      #seite{width:min(1040px, calc(100vw - 230px));
+        padding-top:calc(env(safe-area-inset-top) + 12px + max(0px, var(--questh) - 84px))}
+      #spiel #quest.breit{left:auto;right:calc(50% - min(520px, 50vw - 115px) + 118px);width:430px;top:76px}
+      #seite.zweispaltig > h1,#seite.zweispaltig > .unter,#seite.zweispaltig > .verkauf-kette-mini{margin-right:540px;padding-right:0}
+      #seite .seiten-spalten{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}
+      #seite .spalte{min-width:0}
+      #seite .spalte > :first-child{margin-top:0}
+      #seite .spalte table{display:table}   /* sonst bleiben die Zeilen schmal (Block-Tabelle fürs Wischen am Handy) */
+      #seite.zweispaltig .pe-reiterleiste.vier{grid-template-columns:repeat(4,1fr)}
+      #seite.zweispaltig > div:has(> .segkarte){display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+      #seite.zweispaltig > div:has(> .segkarte) > :not(.segkarte){grid-column:1 / -1}
+      #seite.zweispaltig > div:has(> .segkarte) > .segkarte{margin:0}
+      #seite.zweispaltig .gs-liste{grid-template-columns:1fr 1fr;gap:8px 14px}
+    }
+  `;
+  document.head.append(stil);
+
+  (window.__erzweltSeitenTeile ||= {}).spalten = spalten;
+  window.__erzweltSeitenBreit = {version:1};
+})();
+
+</script>
+
+<!-- ERZWELT PATCH · logic-fixes · markt-stand.js -->
+<script data-erzwelt-patch="markt-stand.js" data-erzwelt-group="logic-fixes">
+"use strict";
+/* ============================================================
+   MARKT ALS STAND (8.12.2026)
+
+   Oben in der Karte «Verkauf» steht ein kleiner Marktstand: links das Lager als
+   Kistenstapel, in der Mitte der Stand mit dem Verkaufsteam als Figuren, rechts
+   die Kasse. Wird verkauft, während der Markt offen ist, fliegen Münzen vom
+   Stand zur Kasse oben (geld-sichtbar.js ruft muenzen() auf).
+   - 1 Kiste = 10 Stück, höchstens 12 Kisten; liegt mehr als drei Tage Verkauf
+     im Lager, wird die Zahl rot (das Lager füllt sich).
+   - höchstens 6 Figuren (Handy 4), dann «+n».
+   Reine Anzeige: Zahlen stehen auch als Text in der Karte darunter.
+   Aufruf: didactic-ui.js (Markt-Reiter).
+   ============================================================ */
+(function(){
+  const VERSION = 1;
+  const T = (k, w) => textVon("marktstand." + k, w);
+
+  function figur(i){
+    const farbe = ["#2f8a5f", "#3aa56f"][i % 2];
+    return `<svg viewBox="-10 -27 20 30"><g>
+      <ellipse cy="1" rx="8" ry="2" fill="#0002"/>
+      <path d="M-7 0v-13a7 7 0 0 1 14 0V0z" fill="${farbe}"/>
+      <path d="M-4.5 0v-11h9V0z" fill="#fffaf0"/>
+      <circle cy="-20" r="5.4" fill="#eab88b"/>
+      <path d="M-5.8-21.5a5.8 5.8 0 0 1 11.6 0z" fill="${farbe}"/>
+      <rect x="-7.5" y="-22" width="15" height="2.2" rx="1.1" fill="${farbe}"/>
+      <circle cx="-2" cy="-19" r=".8" fill="#5a3c22"/><circle cx="2" cy="-19" r=".8" fill="#5a3c22"/>
+    </g></svg>`;
+  }
+
+  function szene(){
+    const lager = warenLager(), kraft = verkaufsKraft(), v = S.verkaeufer || 0;
+    const kisten = Math.min(12, Math.ceil(lager / 10));
+    const voll = lager > 3 * Math.max(kraft, 1);
+    // Am PC 6 Figuren, auf dem Handy 4 (sonst werden sie winzig); «+n» passend zur Breite
+    const zeigen = Math.min(6, v), mehr = n => v > n ? `+${v - n}` : "";
+    const leute = zeigen
+      ? [...Array(zeigen)].map((_, i) => figur(i)).join("") + (mehr(6) ? `<em class="ms-mehr-breit">${mehr(6)}</em>` : "") + (mehr(4) ? `<em class="ms-mehr-schmal">${mehr(4)}</em>` : "")
+      : `<span class="ms-zu">${T("geschlossen")}</span>`;
+    return `<div class="markt-stand">
+      <div class="ms-teil ms-lager"><div class="ms-kisten" aria-hidden="true">${"<i></i>".repeat(kisten)}</div>
+        <b class="${voll ? "voll" : ""}">${T("stueck", {n:lager})}</b><small>${T("lager")}</small></div>
+      <div class="ms-teil ms-mitte"><div class="ms-stand" aria-hidden="true"><div class="ms-dach"></div><div class="ms-leute">${leute}</div><div class="ms-theke"></div></div>
+        <b>${T("personen", {n:v})}</b><small>${T("team")}</small></div>
+      <div class="ms-teil ms-kasse"><div class="ms-muenzen" aria-hidden="true">${FRANKEN_IKON}${FRANKEN_IKON}${FRANKEN_IKON}</div>
+        <b>${T("pro-tag", {n:kraft})}</b><small>${T("kasse")}</small></div>
+    </div>`;
+  }
+
+  const bewegt = () => typeof OPT === "undefined" || OPT.anim !== 0;
+  /* Münzen vom Stand zur Kasse oben (höchstens 3, nacheinander) */
+  function muenzen(betrag){
+    if (!bewegt() || !(betrag > 0)) return;
+    const von = document.querySelector("#seite:not([hidden]) .ms-muenzen"), nach = document.querySelector("#hud .pille.kasse i");
+    if (!von || !nach) return;
+    const a = von.getBoundingClientRect(), b = nach.getBoundingClientRect();
+    if (!a.width || a.bottom < 0 || a.top > innerHeight) return;
+    const anzahl = Math.min(3, 1 + Math.floor(Math.log10(Math.max(1, betrag)) / 2));
+    for (let i = 0; i < anzahl; i++){
+      const m = document.createElement("div");
+      m.className = "ms-flug";
+      m.innerHTML = FRANKEN_IKON;
+      m.style.left = (a.left + a.width / 2 - 12) + "px";
+      m.style.top = (a.top + a.height / 2 - 12) + "px";
+      document.body.append(m);
+      const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+      const flug = m.animate([
+        {transform:"translate(0,0) scale(1)", opacity:0},
+        {transform:`translate(${dx * .35}px,${dy * .35 - 60}px) scale(1.15)`, opacity:1, offset:.35},
+        {transform:`translate(${dx}px,${dy}px) scale(.7)`, opacity:.9}
+      ], {duration:850, delay:i * 140, easing:"cubic-bezier(.45,0,.55,1)", fill:"backwards"});
+      flug.onfinish = () => m.remove();
+    }
+  }
+
+  (window.__erzweltSeitenTeile ||= {}).marktStand = szene;
+  window.__erzweltMarktStand = {version:VERSION, muenzen};
+
+  const stil = document.createElement("style");
+  stil.textContent = `
+    .markt-stand{display:grid;grid-template-columns:1fr 1.5fr 1fr;align-items:end;gap:8px;margin:10px 0 12px;
+      padding:10px 8px 8px;border-radius:14px;background:linear-gradient(#e7f3f8,#fdf6e6 70%);box-shadow:inset 0 -6px 0 #e9dcbc}
+    .ms-teil{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+    .ms-teil b{font-size:var(--f1);line-height:1.15;margin-top:5px;white-space:nowrap}
+    .ms-teil b.voll{color:var(--alarm)}
+    .ms-teil small{font-size:12px;color:var(--grau);font-weight:700;line-height:1.15}
+    .ms-kisten{display:flex;flex-wrap:wrap-reverse;justify-content:center;gap:2px;width:66px;min-height:20px}
+    .ms-kisten i{width:20px;height:15px;border-radius:2px;background:
+      linear-gradient(90deg,transparent 45%,#00000026 45% 55%,transparent 55%),
+      linear-gradient(#c48a4a,#a9733a);box-shadow:inset 0 0 0 1.5px #7c5228}
+    .ms-stand{position:relative;width:100%;max-width:170px;height:76px}
+    .ms-dach{position:absolute;left:0;right:0;top:0;height:20px;border-radius:6px 6px 0 0;
+      background:repeating-linear-gradient(90deg,#d9472f 0 14px,#fffaf0 14px 28px);box-shadow:0 2px 0 #0002}
+    .ms-dach::after{content:"";position:absolute;left:0;right:0;top:100%;height:7px;
+      background:radial-gradient(circle at 7px 0,#d9472f 6.5px,transparent 7px) 0 0/28px 7px repeat-x,
+                 radial-gradient(circle at 7px 0,#fffaf0 6.5px,transparent 7px) 14px 0/28px 7px repeat-x}
+    .ms-dach::before{content:"";position:absolute;left:6px;right:6px;top:20px;height:44px;
+      background:linear-gradient(90deg,#8b5a2b 0 4px,transparent 4px calc(100% - 4px),#8b5a2b calc(100% - 4px))}
+    .ms-leute{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;align-items:flex-end;gap:2px}
+    .ms-leute svg{width:23px;height:35px;flex:none}
+    .ms-mehr-schmal{display:none}
+    @media (max-width:819.98px){
+      .ms-leute svg:nth-of-type(n+5),.ms-mehr-breit{display:none}
+      .ms-mehr-schmal{display:inline}
+    }
+    .ms-leute em{font-style:normal;font:900 12px/1 "Baloo 2",sans-serif;background:#2f8a5f;color:#fff;border-radius:99px;padding:3px 6px;margin-bottom:12px}
+    .ms-zu{font-size:12px;font-weight:800;color:var(--grau);margin-bottom:6px}
+    .ms-theke{position:absolute;left:0;right:0;bottom:0;height:18px;border-radius:3px;
+      background:linear-gradient(#c48a4a,#a9733a);box-shadow:inset 0 3px 0 #d9a066,0 2px 0 #7c5228}
+    .ms-muenzen{position:relative;width:44px;height:34px}
+    .ms-muenzen svg{position:absolute;width:24px;height:24px;filter:drop-shadow(0 1px 0 #0003)}
+    .ms-muenzen svg:nth-child(1){left:0;bottom:0}.ms-muenzen svg:nth-child(2){left:16px;bottom:0}.ms-muenzen svg:nth-child(3){left:8px;bottom:12px}
+    .ms-flug{position:fixed;z-index:80;width:24px;height:24px;color:#e0a92a;pointer-events:none;filter:drop-shadow(0 2px 2px #0004)}
+    .ms-flug svg{width:24px;height:24px}
+  `;
+  document.head.append(stil);
+})();
+
+</script>
+
 <!-- ERZWELT PATCH · logic-fixes · module/seiten.js -->
 <script data-erzwelt-patch="module/seiten.js" data-erzwelt-group="logic-fixes">
 "use strict";
@@ -16900,6 +17154,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
    in window.__erzweltSeitenTeile an:
 
      markt                   didactic-ui.js        Markt-Reiter (ersetzt den Kern)
+     marktStand              markt-stand.js        Marktstand oben in «Verkauf»
      teamKosten              belegschaft-regler.js   Monatslohn unter «Anstellen»
      teamVor, teamEinfuehrung   einfuehrung.js     Team in der Einführung
      pauseIkon               stil.js               Pause-Symbol im Kopf
@@ -16912,6 +17167,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
      zielHeld                ziel-positiv.js       laufendes Geschäft unter dem Titel
      drossel                 performance-pass.js
      kuerzen                 kurztexte.js
+     spalten                 seiten-breit.js       zwei Spalten am PC (nach dem Kürzen)
    ============================================================ */
 (function(){
   const T = window.__erzweltSeitenTeile;
@@ -16940,6 +17196,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
     // Ein laufender Spieltag darf das offene Zertifikat-Formular nicht ersetzen
     if (!T.formularOffen(name)) out = gedrosselt(name);
     T.kuerzen();
+    T.spalten?.(name);
     return out;
   };
 
@@ -18077,11 +18334,21 @@ window.ERZWELT_PINS = {
   const knopf = document.createElement("button");
   knopf.type = "button";
   knopf.id = "kartennamen-knopf";
-  knopf.textContent = "Aa";
   knopf.title = textVon("karteninfo.kartennamen-strg-halten-oder");
-  knopf.setAttribute("aria-label", textVon("karteninfo.kartennamen"));
   knopf.setAttribute("aria-pressed", "false");
-  zoom.prepend(knopf);
+  /* Seit 8.12.2026 im Fenster «Ansicht» (handy-layout.js) statt als eigener Knopf in der Spalte rechts */
+  const ebenenFenster = document.getElementById("ebenen");
+  if (ebenenFenster){
+    const titel = document.createElement("p");
+    titel.className = "filter-titel namen-titel";
+    titel.textContent = textVon("karteninfo.namen-titel");
+    knopf.innerHTML = `<i aria-hidden="true">Aa</i><span>${textVon("karteninfo.namen-laender-meere")}</span>`;
+    ebenenFenster.append(titel, knopf);
+  } else {
+    knopf.textContent = "Aa";
+    knopf.setAttribute("aria-label", textVon("karteninfo.kartennamen"));
+    zoom.prepend(knopf);
+  }
 
   const hinweis = document.createElement("div");
   hinweis.id = "kartennamen-hinweis";
@@ -18091,6 +18358,8 @@ window.ERZWELT_PINS = {
   const stil = document.createElement("style");
   stil.textContent = `
     #zoom #kartennamen-knopf{font-size:19px}
+    #ebenen .namen-titel{margin-top:8px}
+    #ebenen #kartennamen-knopf i{width:auto;height:auto;background:none;border-radius:0;font:900 13px/1 Nunito,sans-serif;color:#0b3648}
     #zoom #kartennamen-knopf[aria-pressed="true"],
     #zoom #kartennamen-knopf.strg{background:var(--gold);color:#4a3000;border-color:#fff6}
     #kartennamen-hinweis{position:fixed;z-index:26;pointer-events:none;
@@ -29409,7 +29678,8 @@ window.__erzweltSiedlungPruefen = function(k){
    - Verkäufe werden pro Produkt gesammelt und höchstens alle 2,5 s gezeigt
      (bei 4× ein Tag ≈ 0,75 s – sonst flimmert es).
    - Mehrere Fabriken mit demselben Produkt teilen sich den Betrag.
-   - Nur auf der Karte; Animationen «aus» oder reduzierte Bewegung: nur die Kasse leuchtet ruhig.
+   - Auf der Karte; im Markt fliegen stattdessen Münzen vom Marktstand zur Kasse (markt-stand.js);
+     Animationen «aus» oder reduzierte Bewegung: nur die Kasse leuchtet ruhig.
    - Reine Anzeige: ändert nichts an Kasse, Verkauf oder Spielstand.
    ============================================================ */
 (function(){
@@ -29445,7 +29715,10 @@ window.__erzweltSiedlungPruefen = function(k){
     const jetzt = topf; topf = {};
     if (typeof spielAktiv === "undefined" || !spielAktiv || document.body.classList.contains("siedlung-auf")) return;
     kasseLeuchten();
-    if (!bewegt() || (typeof aktiveSeite !== "undefined" && aktiveSeite !== "karte")) return;
+    if (!bewegt()) return;
+    // Markt offen: Münzen fliegen vom Marktstand zur Kasse (markt-stand.js)
+    if (typeof aktiveSeite !== "undefined" && aktiveSeite === "markt"){ window.__erzweltMarktStand?.muenzen(summe); return; }
+    if (typeof aktiveSeite !== "undefined" && aktiveSeite !== "karte") return;
     for (const [produkt, betrag] of Object.entries(jetzt)){
       const orte = (S.fabriken || []).filter(f => f.produkt === produkt && !f.restbau).map(f => f.land);
       if (!orte.length) continue;

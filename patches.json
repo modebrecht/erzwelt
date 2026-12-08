@@ -66,7 +66,7 @@
     },
     {
       "name": "logic-fixes",
-      "files": ["logik-fixes.js", "schwierigkeit.js", "karte-hilfen.js", "engpass.js", "aufgabe-klappen.js", "modell-regeln.js", "blatt-kauf.js", "handy-layout.js", "erfolg-feier.js", "audio.js", "produktentwicklung.js", "geldhelfer.js", "premium-spielgefuehl.js", "kurztexte.js", "belegschaft-regler.js", "einfuehrung.js", "aufgabe-kompakt.js", "module/quest.js", "ziel-positiv.js", "feinschliff.js", "stil.js", "aufgabe-stil.js", "module/seiten.js"]
+      "files": ["logik-fixes.js", "schwierigkeit.js", "karte-hilfen.js", "engpass.js", "aufgabe-klappen.js", "modell-regeln.js", "blatt-kauf.js", "handy-layout.js", "erfolg-feier.js", "audio.js", "produktentwicklung.js", "geldhelfer.js", "premium-spielgefuehl.js", "kurztexte.js", "belegschaft-regler.js", "einfuehrung.js", "aufgabe-kompakt.js", "module/quest.js", "ziel-positiv.js", "feinschliff.js", "stil.js", "aufgabe-stil.js", "seiten-breit.js", "markt-stand.js", "module/seiten.js"]
     },
     {
       "name": "map-labels",

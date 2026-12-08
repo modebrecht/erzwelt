@@ -6,11 +6,21 @@
   const knopf = document.createElement("button");
   knopf.type = "button";
   knopf.id = "kartennamen-knopf";
-  knopf.textContent = "Aa";
   knopf.title = textVon("karteninfo.kartennamen-strg-halten-oder");
-  knopf.setAttribute("aria-label", textVon("karteninfo.kartennamen"));
   knopf.setAttribute("aria-pressed", "false");
-  zoom.prepend(knopf);
+  /* Seit 8.12.2026 im Fenster «Ansicht» (handy-layout.js) statt als eigener Knopf in der Spalte rechts */
+  const ebenenFenster = document.getElementById("ebenen");
+  if (ebenenFenster){
+    const titel = document.createElement("p");
+    titel.className = "filter-titel namen-titel";
+    titel.textContent = textVon("karteninfo.namen-titel");
+    knopf.innerHTML = `<i aria-hidden="true">Aa</i><span>${textVon("karteninfo.namen-laender-meere")}</span>`;
+    ebenenFenster.append(titel, knopf);
+  } else {
+    knopf.textContent = "Aa";
+    knopf.setAttribute("aria-label", textVon("karteninfo.kartennamen"));
+    zoom.prepend(knopf);
+  }
 
   const hinweis = document.createElement("div");
   hinweis.id = "kartennamen-hinweis";
@@ -20,6 +30,8 @@
   const stil = document.createElement("style");
   stil.textContent = `
     #zoom #kartennamen-knopf{font-size:19px}
+    #ebenen .namen-titel{margin-top:8px}
+    #ebenen #kartennamen-knopf i{width:auto;height:auto;background:none;border-radius:0;font:900 13px/1 Nunito,sans-serif;color:#0b3648}
     #zoom #kartennamen-knopf[aria-pressed="true"],
     #zoom #kartennamen-knopf.strg{background:var(--gold);color:#4a3000;border-color:#fff6}
     #kartennamen-hinweis{position:fixed;z-index:26;pointer-events:none;

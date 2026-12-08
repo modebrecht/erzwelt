@@ -360,13 +360,30 @@ body[data-anim="1"] .ausbaureihe i.naechst,body[data-anim="2"] .ausbaureihe i.na
 
 .leiste{height:13px;border-radius:99px;background:#e6dcc6;overflow:hidden;margin:6px 0}
 .leiste i{display:block;height:100%;border-radius:99px;transition:width .35s ease}
-.medaillen-leiste{position:relative}
-.medaille-strich{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fffdf6}
-.medaillen-reihe{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0 4px}
-.medaillen-reihe > span{display:flex;align-items:center;gap:6px;opacity:.5}
-.medaillen-reihe > span.da{opacity:1}
-.medaillen-reihe b{display:block;font-size:var(--f0);line-height:1.15}
-.medaillen-reihe small{display:block;font-size:12px;color:var(--grau);line-height:1.15}
+/* Medaillen-Weg: Positionen über --f (0 = Start, 1 = Gold), links 20 px und rechts 34 px Rand für Figur und Beschriftung */
+.medaillen-weg{position:relative;height:118px;margin:10px 0 2px}
+.medaillen-weg > *{--x:calc(20px + (100% - 54px) * var(--f))}
+.weg-bahn{position:absolute;left:8px;right:8px;top:50px;height:16px;border-radius:99px;background:
+  repeating-linear-gradient(90deg,transparent 0 10px,#fffaf0 10px 18px) center/100% 3px no-repeat,#e6d6ae;
+  box-shadow:inset 0 -3px 0 #d2bf93,0 3px 0 #b49f73}
+.weg-bahn i{position:absolute;left:0;top:0;bottom:0;width:calc(12px + (100% - 38px) * var(--f));border-radius:99px;
+  background:linear-gradient(#f6cf52,#e0a92a);box-shadow:inset 0 -3px 0 #c98f1a}
+.medaillen-weg .station{position:absolute;left:var(--x);top:40px;transform:translateX(-50%);display:flex;flex-direction:column;
+  align-items:center;text-align:center;white-space:nowrap;filter:grayscale(.4);opacity:.6}
+.medaillen-weg .station svg{width:34px;height:34px;padding:2px;border-radius:50%;background:#fffdf6;box-shadow:0 2px 0 #00000026}
+.medaillen-weg .station.da{filter:none;opacity:1}
+.medaillen-weg .station b{font-size:var(--f0);line-height:1.1;margin-top:3px}
+.medaillen-weg .station small{font-size:12px;color:var(--grau);line-height:1.1}
+.weg-figur{position:absolute;left:var(--x);top:0;transform:translateX(-50%);width:34px;height:34px;border-radius:50% 50% 50% 50%;
+  display:grid;place-items:center;z-index:2}
+.weg-figur::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top:8px solid var(--pfeil)}
+.weg-figur.du{--pfeil:#1f6f8b;background:#1f6f8b;color:#fff;border:3px solid #fff;box-shadow:0 3px 8px #0003;z-index:3;
+  animation:wegHuepf 2.4s ease-in-out infinite}
+.weg-figur.du b{font:900 13px/1 "Baloo 2",sans-serif}
+.weg-figur.geist{--pfeil:#1f6f8b66;border:2px dashed #1f6f8b99;background:#ffffffaa;color:#1f6f8b99}
+.weg-figur.geist svg{width:18px;height:18px}
+@keyframes wegHuepf{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-3px)}}
+body[data-anim="0"] .weg-figur.du{animation:none}
 /* Fabrik im Bau: Text mit schlagendem Hammer direkt über dem Balken (Matty, 6.12.2026) */
 .bau-zeile{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:var(--f1)}
 .bau-zeile b{font-weight:800}
@@ -3669,13 +3686,15 @@ const obenBeobachter = new ResizeObserver(() => {
   if (Math.abs(kartenObenFrei() - alt) > 12 && typeof ansichtAnwenden === "function") ansichtAnwenden();
 });
 for (const id of ["quest", "hud"]) if (document.getElementById(id)) obenBeobachter.observe(document.getElementById(id));
+/* Breite rechts, die die Knopfspalte (!, Ansicht, +/−) bedeckt */
+function kartenRechtsFrei(){ return (document.getElementById("zoom")?.offsetWidth || 0) + 16; }
 function ansichtBegrenzen(){
   const b = sicht.clientWidth, hh = kartenSichthoehe();
   const zmin = Math.max(Math.min(b/KARTE_B, hh/KARTE_H), 0.95), zmax = 4.5;
   ansicht.z = Math.min(zmax, Math.max(zmin, ansicht.z));
   const bb = KARTE_B*ansicht.z, bh = KARTE_H*ansicht.z;
   // Am Kartenrand muss auch Platz neben den rechts liegenden Zoomknöpfen sein.
-  const randRechts = document.getElementById("zoom").offsetWidth + 16;
+  const randRechts = kartenRechtsFrei();
   ansicht.x = bb <= b ? (b-bb)/2 : Math.min(0, Math.max(b-bb-randRechts, ansicht.x));
   // Oben liegen Kopfzeile und Aufgabenkarte über der Karte (8.12.2026: bei 720p verdeckten sie die Pins in Asien).
   // Passt die Karte unter sie, liegt sie dort; sonst darf man sie so weit herunterziehen, bis ihr Rand darunter liegt.
@@ -3884,8 +3903,11 @@ function zeigeAuf(id, z){
   if (spielVerdeckt()) return;   // Menü offen: beim Schliessen zeigt spielstaende.js die Karte neu
   const [mx,my] = px(id);
   ansicht.z = z || Math.max(ansicht.z, 1.6);
-  ansicht.x = sicht.clientWidth/2 - mx*ansicht.z;
-  ansicht.y = kartenSichthoehe()/2 - my*ansicht.z;
+  // Mitte des freien Teils: links der Knopfspalte, unter Kopfzeile und Aufgabenkarte (8.12.2026: auf dem Handy lagen
+  // Orte in Ostafrika nach «Ziel zeigen» unter den Knöpfen)
+  const hh = kartenSichthoehe(), oben = Math.min(kartenObenFrei(), Math.max(0, hh - 200));
+  ansicht.x = (sicht.clientWidth - kartenRechtsFrei())/2 - mx*ansicht.z;
+  ansicht.y = oben + (hh - oben)/2 - my*ansicht.z;
   ansichtAnwenden();
 }
 /* Bildschirmposition eines Pins – für die Funken beim Kauf */
@@ -4615,17 +4637,27 @@ function seiteTeam(teile = {}){
     `;
 }
 
-/* Leiste bis Gold mit Strichen bei Bronze und Silber, darunter die drei Medaillen mit ihren Schwellen */
+/* Medaillen-Weg (8.12.2026, vorher ein Balken): Stationen Bronze, Silber, Gold auf einem Weg; die Figur «Du» steht beim
+   Wert, der fürs Ziel zählt, eine blasse Figur dort, wo das Tempo des letzten Monats bis zum Etappenende hinführt. */
 function medaillenLeiste(wert){
   const m = medaillenStufen(), jetzt = medailleFuer(wert);
   const naechste = MEDAILLEN_ARTEN.find(a => wert < m[a]);
   const satz = naechste
     ? textVon("medaille.bis", {medaille:textVon("medaille." + naechste), betrag:chf(m[naechste] - Math.max(0, wert))})
     : textVon("medaille.gold-erreicht");
-  return `<div class="leiste medaillen-leiste"><i style="width:${klemm(wert / m.gold * 100, 0, 100)}%;background:var(--gold)"></i>
-      ${["bronze", "silber"].map(a => `<b class="medaille-strich" style="left:${m[a] / m.gold * 100}%"></b>`).join("")}</div>
-    <div class="medaillen-reihe">${MEDAILLEN_ARTEN.map(a => `<span class="${jetzt && MEDAILLEN_ARTEN.indexOf(a) <= MEDAILLEN_ARTEN.indexOf(jetzt) ? "da" : ""}">${medailleSvg(a, 24)}<span><b>${textVon("medaille." + a)}</b><small>${textVon("medaille.ab", {betrag:mioText(m[a])})}</small></span></span>`).join("")}</div>
-    <div class="ort">${satz}</div>`;
+  const anteil = v => klemm(v / m.gold, 0, 1).toFixed(3);
+  const mb = S.monatsBilanz, laufend = mb && mb.letzt !== null && mb.letzt !== undefined ? mb.letzt : null;
+  const restMonate = Math.max(0, Math.floor((etappenEnde() - S.tag + 1) / 30));
+  const ende = laufend === null || restMonate === 0 ? null : wert + laufend * restMonate;
+  const geist = ende !== null && Math.abs(anteil(ende) - anteil(wert)) > 0.03;
+  const stufen = textVon("medaille.stufen", {bronze:mioText(m.bronze), silber:mioText(m.silber), gold:mioText(m.gold)});
+  return `<div class="medaillen-weg" role="img" aria-label="${textVon("medaille.weg-aria", {wert:chf(wert)})} ${stufen}">
+      <div class="weg-bahn"><i style="--f:${anteil(wert)}"></i></div>
+      ${MEDAILLEN_ARTEN.map(a => `<span class="station ${a} ${jetzt && MEDAILLEN_ARTEN.indexOf(a) <= MEDAILLEN_ARTEN.indexOf(jetzt) ? "da" : ""}" style="--f:${anteil(m[a])}">${medailleSvg(a, 30)}<b>${textVon("medaille." + a)}</b><small>${textVon("medaille.ab", {betrag:mioText(m[a])})}</small></span>`).join("")}
+      ${geist ? `<span class="weg-figur geist" style="--f:${anteil(ende)}">${IK.person}</span>` : ""}
+      <span class="weg-figur du" style="--f:${anteil(wert)}"><b>${textVon("medaille.weg-du")}</b></span>
+    </div>
+    <div class="ort">${satz}${geist ? " " + textVon("medaille.weg-geist", {tag:etappenEnde() + 1}) : ""}</div>`;
 }
 
 /* teile: held (ziel-positiv.js), nachweis (logik-fixes.js), zertifikat (abschluss-zertifikat.js), von module/seiten.js */
@@ -4654,11 +4686,6 @@ function seiteZiel(teile = {}){
         || `<p class="leise">${textVon("kern.noch-nichts-passiert")}</p>`;
   const nachweis = nachweisStatus();
   return `<h1>${T("kopf", {etappe:S.etappe||1})}</h1><div class="unter">${T("unter", {tage:ZIEL_TAGE})}</div>${teile.held || ""}
-    <div class="karte" style="background:linear-gradient(#fffdf6,#fdf3dd)">
-      <div class="zeile"><span>${T("schwierigkeit")}</span><b>${info.icon} ${info.name}</b></div>
-      <div class="ort">${verkaufsEffektText()}${S.schwierigkeit==="schwer"?textVon("kern.auf-mittel-freigeschaltet"):""}</div>
-      <div class="zeile" style="margin-top:10px"><span>${T("naechste")}</span><b>${T("naechste-wann", {tag:etappenEnde()+1, rest})}</b></div>
-    </div>
     <div class="karte">
       <div class="zeile">${gewinnName}<b>${chf(einfach ? wert : gewinn)}</b></div>
       ${medaillenLeiste(wert)}
@@ -4666,6 +4693,11 @@ function seiteZiel(teile = {}){
       <div class="zeile" style="margin-top:12px"><span>${T("ruf")}</span><b style="color:${ruf<40?"var(--alarm)":ruf<60?"var(--warn)":"var(--gruen)"}">${ruf}</b></div>
       <div class="leiste"><i style="width:${klemm(ruf/ZIEL_RUF*100,0,100)}%;background:var(--gruen)"></i></div>
       <div class="ort">${T("ruf-ziel", {ruf:ZIEL_RUF})}</div>
+    </div>
+    <div class="karte" style="background:linear-gradient(#fffdf6,#fdf3dd)">
+      <div class="zeile"><span>${T("schwierigkeit")}</span><b>${info.icon} ${info.name}</b></div>
+      <div class="ort">${verkaufsEffektText()}${S.schwierigkeit==="schwer"?textVon("kern.auf-mittel-freigeschaltet"):""}</div>
+      <div class="zeile" style="margin-top:10px"><span>${T("naechste")}</span><b>${T("naechste-wann", {tag:etappenEnde()+1, rest})}</b></div>
     </div>
     <div class="karte"><h3>${T("verbesserungen")}</h3>
       ${verbesserungen}</div>

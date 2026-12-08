@@ -9,6 +9,7 @@
    in window.__erzweltSeitenTeile an:
 
      markt                   didactic-ui.js        Markt-Reiter (ersetzt den Kern)
+     marktStand              markt-stand.js        Marktstand oben in «Verkauf»
      teamKosten              belegschaft-regler.js   Monatslohn unter «Anstellen»
      teamVor, teamEinfuehrung   einfuehrung.js     Team in der Einführung
      pauseIkon               stil.js               Pause-Symbol im Kopf
@@ -21,6 +22,7 @@
      zielHeld                ziel-positiv.js       laufendes Geschäft unter dem Titel
      drossel                 performance-pass.js
      kuerzen                 kurztexte.js
+     spalten                 seiten-breit.js       zwei Spalten am PC (nach dem Kürzen)
    ============================================================ */
 (function(){
   const T = window.__erzweltSeitenTeile;
@@ -49,6 +51,7 @@
     // Ein laufender Spieltag darf das offene Zertifikat-Formular nicht ersetzen
     if (!T.formularOffen(name)) out = gedrosselt(name);
     T.kuerzen();
+    T.spalten?.(name);
     return out;
   };
 

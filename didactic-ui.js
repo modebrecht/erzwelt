@@ -33,7 +33,7 @@
   return `<h1>${T("kopf")}</h1><div class="unter">${T("unter")}</div>
     <div class="verkauf-kette-mini"><span>${T("kette-produkt")}</span><b>→</b><span>${T("kette-verkauf")}</span><b>→</b><span>${T("kette-geld")}</span></div>
     <div class="karte" style="background:linear-gradient(#fffdf6,#fdf3dd)">
-      <h3>${T("verkauf")}</h3><div class="ort">${T("lager", {n:lager})}</div>
+      <h3>${T("verkauf")}</h3>${window.__erzweltSeitenTeile.marktStand?.() || `<div class="ort">${T("lager", {n:lager})}</div>`}
       <button class="cta riesig ${(!heuteSchon&&handStueck>0)?"puls":""}" data-tun="handverkauf" ${(heuteSchon||handStueck<=0)?"disabled":""}>${IK.muenze}${knopfText}</button>
       <div class="notiz">${T("selbst-hinweis")}</div>
       <h3 style="margin-top:14px">${T("team")}</h3><div class="ort">${T("team-info", {frei, lohn:chf(VERKAUF_LOHN)})}</div>

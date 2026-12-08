@@ -66,7 +66,9 @@
     html body #toasts#toasts#toasts{top:auto;bottom:calc(var(--dockh) + 12px);left:0;
       width:min(calc(100% - 66px),430px)}
 
-    /* 3. Filter-Knopf und Ebenen-Auswahl */
+    /* 3. Knopf «Ansicht» (Filter und Namen) und Ebenen-Auswahl. Auf dem Handy zoomt man mit zwei Fingern:
+       +/− nur, wo eine Maus ist (8.12.2026: die Knopfspalte deckte Ostafrika) */
+    @media (max-width:819.98px) and (pointer:coarse){ #zoom [data-zoom]{display:none} }
     #zoom #filterknopf{position:relative;display:grid;place-items:center}
     #zoom #filterknopf svg{width:20px;height:20px}
     #zoom #filterknopf[aria-expanded="true"]{background:var(--gold);color:#4a3000;border-color:#fff6}
@@ -160,7 +162,8 @@
   }
 
   /* ---------- 3. Filter-Knopf ---------- */
-  const filterSvg = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.2 7.4V18l-3.6 2v-7.6Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
+  /* Ebenen-Symbol: der Knopf öffnet Filter und Kartennamen (karteninfo.js hängt den Namen-Knopf ins Fenster) */
+  const filterSvg = `<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3.5 3.5 8 12 12.5 20.5 8Z"/><path d="m3.5 12 8.5 4.5 8.5-4.5"/><path d="m3.5 16 8.5 4.5 8.5-4.5"/></g></svg>`;
   const zoom = document.getElementById("zoom");
   const ebenenEl = document.getElementById("ebenen");
   let filterKnopf = null;

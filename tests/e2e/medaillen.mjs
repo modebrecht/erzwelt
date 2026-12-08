@@ -30,10 +30,12 @@ try {
     [[1000000, null, 'bronze', 'silber', 'gold'], [1000000, null, 'bronze', 'silber', 'gold']]);
   // Zielseite unterwegs: 2.2 Mio → Bronze da, Silber fehlt noch 0.8 Mio
   const ziel = await page.evaluate(() => { __setze(2200000); seiteWechseln('ziel');
-    const r = { medaillen:document.querySelectorAll('.medaillen-reihe > span').length, da:document.querySelectorAll('.medaillen-reihe > span.da').length,
-      striche:document.querySelectorAll('.medaille-strich').length, satz:[...document.querySelectorAll('#seite .ort')].map(o => o.textContent).find(t => /Bis Silber/.test(t)) || '' };
+    // Medaillen-Weg: drei Stationen, die Figur «Du» bei 2.2 von 5 Mio (44 %)
+    const du = document.querySelector('.medaillen-weg .weg-figur.du');
+    const r = { medaillen:document.querySelectorAll('.medaillen-weg .station').length, da:document.querySelectorAll('.medaillen-weg .station.da').length,
+      du:du ? parseFloat(du.style.getPropertyValue('--f')) : -1, satz:[...document.querySelectorAll('#seite .ort')].map(o => o.textContent).find(t => /Bis Silber/.test(t)) || '' };
     seiteWechseln('karte'); return r; });
-  assert.equal(ziel.medaillen, 3); assert.equal(ziel.da, 1); assert.equal(ziel.striche, 2);
+  assert.equal(ziel.medaillen, 3); assert.equal(ziel.da, 1); assert.equal(ziel.du, 0.44);
   assert.match(ziel.satz, /Bis Silber fehlen noch CHF\s?800.000/);
   // Abschluss mit 3.4 Mio und Ruf 70: Silber
   const silber = await page.evaluate(() => { __setze(3400000); S.ruf = 70; rundeBeenden('etappe');

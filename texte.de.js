@@ -50,6 +50,9 @@ const TEXTE_DE = Object.freeze({
   "medaille.bis": "Bis {medaille} fehlen noch {betrag}.",
   "medaille.fehlte": "Bis {medaille} fehlten dir noch {betrag}.",
   "medaille.gold-erreicht": "Gold: Mehr geht nicht!",
+  "medaille.weg-du": "Du",
+  "medaille.weg-aria": "Medaillen-Weg. Du stehst bei {wert}.",
+  "medaille.weg-geist": "Die blasse Figur zeigt, wo du an Tag {tag} stehst, wenn dein Tempo gleich bleibt.",
   "slot.etappeBeendet": "Etappe beendet",
   "slot.laeuft": "Läuft",
   "slot.spielstart": "Spielstart",
@@ -1330,8 +1333,8 @@ const TEXTE_DE = Object.freeze({
   "sekbklarheit.xmidymax-slice": "xMidYMax slice",
 
   /* ---------- handy-layout.js ---------- */
-  "handylayout.karte-filtern-nicht-alle": "Karte filtern (nicht alle Orte sichtbar)",
-  "handylayout.karte-filtern": "Karte filtern",
+  "handylayout.karte-filtern-nicht-alle": "Ansicht der Karte (nicht alle Orte sichtbar)",
+  "handylayout.karte-filtern": "Ansicht der Karte",
   "handylayout.auf-der-karte-zeigen": "Auf der Karte zeigen",
 
   /* ---------- erfolg-feier.js ---------- */
@@ -1478,9 +1481,19 @@ const TEXTE_DE = Object.freeze({
 
   /* ---------- stil.js ---------- */
 
+  /* ---------- markt-stand.js ---------- */
+  "marktstand.lager": "im Lager",
+  "marktstand.stueck": "{n} Stück",
+  "marktstand.team": "am Stand",
+  "marktstand.personen": "{n} Personen",
+  "marktstand.geschlossen": "Niemand da",
+  "marktstand.kasse": "verkaufen",
+  "marktstand.pro-tag": "bis {n}/Tag",
   /* ---------- karteninfo.js ---------- */
   "karteninfo.kartennamen-strg-halten-oder": "Kartennamen (Strg halten oder einschalten)",
   "karteninfo.kartennamen": "Kartennamen",
+  "karteninfo.namen-titel": "Namen",
+  "karteninfo.namen-laender-meere": "Länder und Meere",
 
   /* ---------- bilder-intro.js ---------- */
 

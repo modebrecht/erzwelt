@@ -34,8 +34,8 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 |---|---|---|
 | Dorf (3D, Führung, Wetter) | 9 | wirkt wie ein fertiges Spiel; Zeiger klar; ohne WebGL oder zu langsam → 2D (schlichter) |
 | Start, Intro | 8 | Bilder und Texte stark |
-| Firma-Weltkarte | 8 | Pass 8a: Pins entflochten, Karte beginnt unter Kopfzeile und Aufgabenkarte (vorher 6). Pass 8b: Kontinente mit Küstensaum, Seitenkante und Lichtkante wie die Dorf-Felder. Noch: Steuerknöpfe rechts decken auf dem Handy Ostafrika; Sibirien liegt bei 720p unter der Aufgabenkarte |
-| Firma-Seiten (Markt, Team, Wissen, Ziel) | 7 | sauber, aber eher Web-Formular; bei 720p sieht man nur die obere Hälfte; einzelne Zeilen dicht (Löhne) |
+| Firma-Weltkarte | 8 | Pass 8a: Pins entflochten, Karte beginnt unter Kopfzeile und Aufgabenkarte (vorher 6). Pass 8b: Kontinente mit Küstensaum, Seitenkante und Lichtkante wie die Dorf-Felder. Pass 8c: Handy nur noch 2 Knöpfe rechts (vorher 5), «Ziel zeigen» rückt den Ort neben die Knöpfe. Noch: Sibirien liegt bei 720p unter der Aufgabenkarte |
+| Firma-Seiten (Markt, Team, Wissen, Ziel) | 8 | Pass 8c: am PC zweispaltig (720p: Seitenhöhe −40 %, Tipp neben dem Titel), Markt als Stand mit Kisten, Figuren und fliegenden Münzen, Ziel als Medaillen-Weg mit Figur und Tempo-Figur (vorher 7). Noch: Team und Wissen bleiben eher Liste (Vorschlag D: Stellenbrett, Weg mit Schlössern, Stickeralbum) |
 | Didaktik / Balance Einfach | 8 | Schülertypen gemessen, Engpass-Karte, Medaillen |
 | Technik (Tests, Spielstände, Ladezeit) | 8 | 1.6 MB gezippt, Start < 1 s; viele E2E-Tests in der CI |
 | Sound | ? | nicht angehört |
@@ -76,8 +76,9 @@ heben (erledigt: Pins entflechten, Aufgabenkarte deckt keine Pins mehr; offen: T
 
 ## Backlog (highest impact per hour first)
 - [x] Firma-Karte: mehr Tiefe wie im Dorf (Kontinente mit Seitenkante/Schatten, Küstensaum) – ohne SVG-Filter, Leistung messen (Pass 8b)
-- [ ] Firma-Karte: Steuerknöpfe rechts (!, Aa, Filter, +/−) decken auf dem Handy Pins in Ostafrika – Pins dort ausweichen lassen
-- [ ] Firma-Seiten (Markt, Team, Wissen, Ziel) spielerischer; bei 720p mehr vom Inhalt sichtbar
+- [x] Firma-Karte: Steuerknöpfe rechts (!, Aa, Filter, +/−) decken auf dem Handy Pins in Ostafrika (Pass 8c)
+- [x] Firma-Seiten (Markt, Team, Wissen, Ziel) spielerischer; bei 720p mehr vom Inhalt sichtbar (Pass 8c: A, B, C)
+- [ ] Firma-Seiten D: Team als Stellenbrett (Plätze pro Station als Sitze), Wissen als Weg mit Schlössern, Tiere als Stickeralbum
 - [x] Dorf 3D – Gebäude sind Platzhalter: Holzlager wirkt wie ein Tisch, Brunnen wie ein Klotz, Feld wie eine Platte → echte Modelle (Pfosten, Strohdach, Holzstapel, Furchen mit Ähren)
 - [x] Dorf 3D – Fällen: graue Platte über dem Wald → Fortschrittsring mit Beil, Späne, Baum kippt
 - [x] Dorf 3D – Rückmeldung beim Bauen/Ernten: Gebäude wächst hoch mit Staubwolke, «+8 Holz» fliegt zum Zähler
@@ -114,6 +115,17 @@ heben (erledigt: Pins entflechten, Aufgabenkarte deckt keine Pins mehr; offen: T
 - [ ] Performance: Karte ziehen auf einem echten älteren Handy messen (Chrome Remote-Debugging, Performance-Tab) – die Sandbox zeichnet ohne Grafikchip, ihre Zeichen-Zahlen sind nicht übertragbar. Verdacht: zwei kartengrosse Wellen-Ebenen (`.karten-wellen .welle`, 1150×644 × Zoom × Pixeldichte). Gegenmittel bereit: beim Ziehen pausieren (`#sicht.zieht`). Achtung: Messungen vor 29.11. 11 Uhr hatten einen kaputten Test-Spielstand (Tick brach ab) – nur die Zahlen ab Pass 3d gelten.
 
 ## Done
+- Pass 8c (8.12.2026, Matty: «Fix abc» für Punkt 2 und 3): (2A) Handy mit Touch: +/− weg, Zoomen mit zwei Fingern.
+  (2B) Aa und Filter in einem Knopf «Ansicht» (Ebenen-Symbol); das Fenster hat «Namen: Länder und Meere».
+  Knopfspalte Handy 5 Knöpfe/234 px → 2/90 px, Pins darunter: Rubaya → keiner; PC 5 → 4. (2C) `zeigeAuf` zielt auf
+  die Mitte des freien Teils (links der Knöpfe, unter Kopfzeile und Aufgabe): Katanga auf dem Handy x 180 → 151 px.
+  (3A) `seiten-breit.js`: ab 1180 × 560 px Blatt bis 1040 px breit, Markt/Team/Ziel in zwei Spalten (Blöcke in
+  Lesereihenfolge, Trennstelle mit kürzester längerer Spalte, springt erst ab 80 px Vorteil), Wissen-Felder und
+  Geschichts-Kapitel im Raster, Tipp rechts neben dem Titel. Seitenhöhe bei 720p: Markt 1385 → 847, Team 1359 → 837,
+  Wissen 1624 → 893, Ziel 1759 → 972 px. (3B) Ziel: Medaillen-Weg statt Balken (Stationen, Figur «Du», blasse Figur
+  = Stand am Etappenende bei gleichem Tempo), Karte «Bisher» vor «Schwierigkeit». (3C) `markt-stand.js`: Marktstand
+  oben in «Verkauf» (1 Kiste = 10 Stück, rot ab 3 Tagen Verkauf im Lager; bis 6 Figuren, Handy 4; Münzen fliegen vom
+  Stand zur Kasse, über geld-sichtbar.js). Test: tests/e2e/firma-seiten.mjs.
 - Pass 8b (8.12.2026, Firma-Karte Tiefe): Kontinente wie die Dorf-Felder – heller Küstensaum im Meer, Seitenkante
   (3 Einheiten nach unten, mit dunkler Fuge) und feine Lichtkante oben; drei `<use>`-Kopien in `.land-tiefe`, keine
   Filter. Die Kopien zeichnen eine vereinfachte Landform (Douglas-Peucker im Browser, 14 ms beim ersten Zeichnen):

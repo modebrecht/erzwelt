@@ -8,7 +8,8 @@
    - Verkäufe werden pro Produkt gesammelt und höchstens alle 2,5 s gezeigt
      (bei 4× ein Tag ≈ 0,75 s – sonst flimmert es).
    - Mehrere Fabriken mit demselben Produkt teilen sich den Betrag.
-   - Nur auf der Karte; Animationen «aus» oder reduzierte Bewegung: nur die Kasse leuchtet ruhig.
+   - Auf der Karte; im Markt fliegen stattdessen Münzen vom Marktstand zur Kasse (markt-stand.js);
+     Animationen «aus» oder reduzierte Bewegung: nur die Kasse leuchtet ruhig.
    - Reine Anzeige: ändert nichts an Kasse, Verkauf oder Spielstand.
    ============================================================ */
 (function(){
@@ -44,7 +45,10 @@
     const jetzt = topf; topf = {};
     if (typeof spielAktiv === "undefined" || !spielAktiv || document.body.classList.contains("siedlung-auf")) return;
     kasseLeuchten();
-    if (!bewegt() || (typeof aktiveSeite !== "undefined" && aktiveSeite !== "karte")) return;
+    if (!bewegt()) return;
+    // Markt offen: Münzen fliegen vom Marktstand zur Kasse (markt-stand.js)
+    if (typeof aktiveSeite !== "undefined" && aktiveSeite === "markt"){ window.__erzweltMarktStand?.muenzen(summe); return; }
+    if (typeof aktiveSeite !== "undefined" && aktiveSeite !== "karte") return;
     for (const [produkt, betrag] of Object.entries(jetzt)){
       const orte = (S.fabriken || []).filter(f => f.produkt === produkt && !f.restbau).map(f => f.land);
       if (!orte.length) continue;
