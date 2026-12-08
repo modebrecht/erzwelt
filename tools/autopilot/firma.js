@@ -46,6 +46,9 @@ window.__fa = {
         this.regler(crew.n); this.zu(); return this.notiz("Tutorial: " + t.id + " → " + crew.n); }
       if (/^expedition:/.test(z || "")){ if (S.nebel?.unterwegs){ if (tempo === 0) tempoSetzen(this.schnell()); return "warten"; }
         const chip = document.querySelector(`.expedition-chip[data-region="${z.split(":")[1]}"]`); if (chip){ chip.click(); return this.notiz("Tutorial: Expedition " + z.split(":")[1]); } return "warten"; }
+      /* Selbst verkaufen: erst den Markt öffnen, wenn Ware im Lager liegt (8.12.2026: der Autopilot wechselte sonst bei
+         jedem Schritt Markt ↔ Karte, und bei 1× – 4× ist bis zum ersten Produkt gesperrt – wurde nie ein Tag fertig) */
+      if ((z === "dock:markt" || t.id === "verkauf") && !(warenLager() > 0)){ if (aktiveSeite !== "karte") this.zu(); if (tempo === 0) tempoSetzen(this.schnell()); return "warten"; }
       if (z === "dock:markt" || t.id === "verkauf"){ if (aktiveSeite !== "markt") seiteWechseln("markt");
         const hv = document.querySelector('[data-tun="handverkauf"]:not([disabled])'); if (hv){ hv.click(); this.zu(); return this.notiz("selbst verkauft"); }
         this.zu(); if (tempo === 0) tempoSetzen(this.schnell()); return "warten"; }
