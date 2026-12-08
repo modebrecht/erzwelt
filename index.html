@@ -103,6 +103,11 @@ svg{display:block}
 /* Ländermasse nicht antippbar (nichts hört darauf): der Treffertest gegen den Umriss aller Länder kostete bei jeder
    Mausbewegung und jedem Zoomschritt am Schul-PC ≈ 25 ms. Taps landen auf der Karte darunter (#welt). */
 #welt .land{pointer-events:none}
+#welt .land-tiefe{pointer-events:none}
+#welt .land-tiefe use{stroke-width:2;stroke-linejoin:round}
+#welt .land-tiefe .land-saum{fill:none;stroke:#3fa3bd;stroke-width:9;stroke-linejoin:bevel;opacity:.22}
+#welt .land-kante{fill:#8f7444;stroke:#06202e;stroke-opacity:.55}
+#welt .land-licht{fill:#fff6de;stroke:#fff6de;opacity:.7}
 #welt .kleine-inseln{stroke-width:.25}
 .gitter{stroke:#ffffff14;stroke-width:1;fill:none}
 
@@ -5810,12 +5815,20 @@ const welt  = document.getElementById("welt");
 let ansicht = {x:0, y:0, z:1};
 const ebenen = {mine:true, raff:true, fab:true};
 
+/* Land mit Tiefe wie die Felder im Dorf (8.12.2026): Küstensaum, Seitenkante unten mit dunkler Fuge, heller Rand
+   oben – Kopien einer vereinfachten Landform per <use> (.land-tiefe; keine Filter) */
 function weltZeichnen(){
   welt.innerHTML = `<svg class="weltkarte" viewBox="0 0 ${KARTE_B} ${KARTE_H}" xmlns="http://www.w3.org/2000/svg" aria-label="Weltkarte">
     <g class="gitter">${[...Array(11)].map((_,i)=>`<line x1="0" y1="${i*56}" x2="1000" y2="${i*56}"/>`).join("")}
       ${[...Array(13)].map((_,i)=>`<line x1="${i*83.3}" y1="0" x2="${i*83.3}" y2="560"/>`).join("")}</g>
+    <g class="land-tiefe" aria-hidden="true">
+      <defs><path id="land-tiefe-form" d="${landTiefe.kante}"/><path id="land-saum-form" d="${landTiefe.saum}"/></defs>
+      <use href="#land-saum-form" class="land-saum"/>
+      <use href="#land-tiefe-form" class="land-kante" transform="translate(0,3)"/>
+      <use href="#land-tiefe-form" class="land-licht" transform="translate(0,-.9)"/>
+    </g>
     <!-- Natural Earth 1:50m land, projected with the same grid as geo(). -->
-    <path class="land" fill-rule="evenodd" d="
+    <path class="land" id="land-form" fill-rule="evenodd" d="
       M1000,382.1 998.8,384 998.8,384.5 999.8,383.6 999.8,384.5 998.4,384.7 997.8,384.3 996.4,385.4 995.8,384.6 996.1,384
       996.7,384 998.8,382.5Z
       M897.7,365 897.5,366.4 898.3,367.8 899.3,374.7 899.9,375.2 901.3,374.3 903.6,377.2 904,383.1 904.9,385 905.3,385.2
@@ -7146,7 +7159,7 @@ function weltZeichnen(){
       M596.284,365.626 596.345,365.699 596.443,365.666 596.517,365.576 596.544,365.342 596.497,365.27 596.43,365.228 596.333,365.253Z
     "/>
     <!-- Natural Earth 1:10m detail for small islands. -->
-    <path class="land kleine-inseln" fill-rule="evenodd" d="
+    <path class="land kleine-inseln" id="land-inseln" fill-rule="evenodd" d="
       M645.25,267.01 645.33,267.06 645.49,267.01 645.53,267.03 645.54,267.07 645.5,267.09 645.48,267.13 645.5,267.15 645.52,267.22 645.44,267.2 645.41,267.21 645.36,267.23 645.24,267.2 645.11,267.19 645.1,267.16 645.07,267.09 645.05,267.09 645.03,267.09 644.97,267.12 644.94,267.12 644.93,267.11 644.9,267.04 644.9,267.02 644.88,267.03 644.82,267 644.79,267.01 644.76,267.02 644.74,267 644.73,266.99 644.63,266.93 644.62,266.87 644.66,266.85 644.71,266.85 644.77,266.85 644.85,266.87 644.94,266.96 645,266.99 645.05,266.98 645.13,267Z
       M650.1,209.03 649.9,209.02 649.88,209.02 649.79,208.96 649.73,208.84 649.76,208.78 649.8,208.74 649.85,208.72 649.9,208.73 649.95,208.75 650.05,208.76 650.09,208.78 650.1,208.8 650.1,208.81 650.1,208.81 650.1,208.84 650.1,208.85 650.1,208.88 650.1,208.88 650.12,208.89 650.13,208.91 650.14,208.91 650.14,208.94 650.15,208.96 650.14,208.99 650.13,209.01Z
       M648.1,207.77 648.05,207.81 648,207.81 647.84,207.77 647.79,207.74 647.79,207.74 647.75,207.71 647.66,207.61 647.64,207.57 647.65,207.56 647.67,207.55 647.69,207.54 647.72,207.54 647.95,207.63 648.16,207.65 648.22,207.68 648.26,207.73 648.28,207.76 648.24,207.77 648.14,207.76Z
@@ -7323,6 +7336,46 @@ function weltZeichnen(){
     "/>
   <g class="anker">${ankerLinien()}</g>
   </svg>`;
+  if (!landTiefe.kante){
+    landTiefe = {kante:landGrob(0.5, 4), saum:landGrob(1.5, 6)};
+    document.getElementById("land-tiefe-form")?.setAttribute("d", landTiefe.kante);
+    document.getElementById("land-saum-form")?.setAttribute("d", landTiefe.saum);
+  }
+}
+/* Die Tiefe zeichnet vereinfachte Landformen (Douglas-Peucker; Inselchen weg), damit sie das Zoomen kaum bremst
+   (gemessen 8.12.2026, tests/perf/karte-zoom.mjs): Kante und Licht 0.5 Karteneinheiten (≈ 0.7 px bei normalem Zoom,
+   6 600 statt 15 400 Punkte), der breite Küstensaum 1.5 Einheiten (2 300 Punkte) – breite Linien sind das Teure. */
+let landTiefe = {kante:"", saum:""};
+function landGrob(toleranz, mindest){
+  const teile = [];
+  for (const id of ["land-form", "land-inseln"]){
+    const d = document.getElementById(id)?.getAttribute("d") || "";
+    for (const ring of d.split(/[Zz]/)){
+      const z = ring.replace(/M/g, " ").trim().split(/[\s,]+/).map(Number), p = [];
+      for (let i = 0; i + 1 < z.length; i += 2) if (isFinite(z[i]) && isFinite(z[i+1])) p.push([z[i], z[i+1]]);
+      if (p.length < 3) continue;
+      const xs = p.map(q => q[0]), ys = p.map(q => q[1]);
+      if (Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) < mindest) continue;
+      const v = linieVereinfachen(p, toleranz);
+      if (v.length >= 3) teile.push("M" + v.map(q => q[0] + "," + q[1]).join(" ") + "Z");
+    }
+  }
+  return teile.join("");
+}
+function linieVereinfachen(p, toleranz){
+  const n = p.length, bleibt = new Uint8Array(n), t2 = toleranz * toleranz, stapel = [[0, n - 1]];
+  bleibt[0] = bleibt[n - 1] = 1;
+  while (stapel.length){
+    const [a, b] = stapel.pop(), ax = p[a][0], ay = p[a][1], dx = p[b][0] - ax, dy = p[b][1] - ay, l2 = dx*dx + dy*dy;
+    let weit = 0, wo = -1;
+    for (let i = a + 1; i < b; i++){
+      const ex = p[i][0] - ax, ey = p[i][1] - ay, t = l2 ? Math.max(0, Math.min(1, (ex*dx + ey*dy) / l2)) : 0;
+      const fx = ex - t*dx, fy = ey - t*dy, d2 = fx*fx + fy*fy;
+      if (d2 > weit){ weit = d2; wo = i; }
+    }
+    if (weit > t2){ bleibt[wo] = 1; stapel.push([a, wo], [wo, b]); }
+  }
+  return p.filter((_, i) => bleibt[i]);
 }
 
 function kartenSichthoehe(){

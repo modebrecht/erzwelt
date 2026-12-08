@@ -34,7 +34,7 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 |---|---|---|
 | Dorf (3D, Führung, Wetter) | 9 | wirkt wie ein fertiges Spiel; Zeiger klar; ohne WebGL oder zu langsam → 2D (schlichter) |
 | Start, Intro | 8 | Bilder und Texte stark |
-| Firma-Weltkarte | 7 | Pass 8a: Pins entflochten, Karte beginnt unter Kopfzeile und Aufgabenkarte (vorher 6). Noch: wirkt neben dem 3D-Dorf flacher; Sibirien liegt bei 720p unter der Aufgabenkarte |
+| Firma-Weltkarte | 8 | Pass 8a: Pins entflochten, Karte beginnt unter Kopfzeile und Aufgabenkarte (vorher 6). Pass 8b: Kontinente mit Küstensaum, Seitenkante und Lichtkante wie die Dorf-Felder. Noch: Steuerknöpfe rechts decken auf dem Handy Ostafrika; Sibirien liegt bei 720p unter der Aufgabenkarte |
 | Firma-Seiten (Markt, Team, Wissen, Ziel) | 7 | sauber, aber eher Web-Formular; bei 720p sieht man nur die obere Hälfte; einzelne Zeilen dicht (Löhne) |
 | Didaktik / Balance Einfach | 8 | Schülertypen gemessen, Engpass-Karte, Medaillen |
 | Technik (Tests, Spielstände, Ladezeit) | 8 | 1.6 MB gezippt, Start < 1 s; viele E2E-Tests in der CI |
@@ -75,7 +75,7 @@ heben (erledigt: Pins entflechten, Aufgabenkarte deckt keine Pins mehr; offen: T
 | Fabrik-Ablauf: Maschine (fabrikSvg) | SVG | 7–8 | Pass 3c: Montagestrasse – Förderband mit Platine, Roboterarm (schwenkt bei Produktion), Zahnrad, Kontrolllicht |
 
 ## Backlog (highest impact per hour first)
-- [ ] Firma-Karte: mehr Tiefe wie im Dorf (Kontinente mit Seitenkante/Schatten, Küstensaum) – ohne SVG-Filter, Leistung messen
+- [x] Firma-Karte: mehr Tiefe wie im Dorf (Kontinente mit Seitenkante/Schatten, Küstensaum) – ohne SVG-Filter, Leistung messen (Pass 8b)
 - [ ] Firma-Karte: Steuerknöpfe rechts (!, Aa, Filter, +/−) decken auf dem Handy Pins in Ostafrika – Pins dort ausweichen lassen
 - [ ] Firma-Seiten (Markt, Team, Wissen, Ziel) spielerischer; bei 720p mehr vom Inhalt sichtbar
 - [x] Dorf 3D – Gebäude sind Platzhalter: Holzlager wirkt wie ein Tisch, Brunnen wie ein Klotz, Feld wie eine Platte → echte Modelle (Pfosten, Strohdach, Holzstapel, Furchen mit Ähren)
@@ -114,6 +114,13 @@ heben (erledigt: Pins entflechten, Aufgabenkarte deckt keine Pins mehr; offen: T
 - [ ] Performance: Karte ziehen auf einem echten älteren Handy messen (Chrome Remote-Debugging, Performance-Tab) – die Sandbox zeichnet ohne Grafikchip, ihre Zeichen-Zahlen sind nicht übertragbar. Verdacht: zwei kartengrosse Wellen-Ebenen (`.karten-wellen .welle`, 1150×644 × Zoom × Pixeldichte). Gegenmittel bereit: beim Ziehen pausieren (`#sicht.zieht`). Achtung: Messungen vor 29.11. 11 Uhr hatten einen kaputten Test-Spielstand (Tick brach ab) – nur die Zahlen ab Pass 3d gelten.
 
 ## Done
+- Pass 8b (8.12.2026, Firma-Karte Tiefe): Kontinente wie die Dorf-Felder – heller Küstensaum im Meer, Seitenkante
+  (3 Einheiten nach unten, mit dunkler Fuge) und feine Lichtkante oben; drei `<use>`-Kopien in `.land-tiefe`, keine
+  Filter. Die Kopien zeichnen eine vereinfachte Landform (Douglas-Peucker im Browser, 14 ms beim ersten Zeichnen):
+  Kante/Licht 0.5 Einheiten (6 600 statt 15 400 Punkte), Saum 1.5 Einheiten (2 300 Punkte). Leistung (karte-zoom,
+  4× Drossel, je 3 Läufe abwechselnd vorher/nachher, Median der Gestendauer): Zoom rein 1.94 → 2.18 s, Zoom raus
+  2.08 → 2.51 s, Verschieben 2.50 → 2.44 s, Stehen gleich; Bildzeit im Median gleich (17–33 ms). Erster Versuch mit
+  sieben Kopien der vollen Landform kostete +63 % beim Zoomen – breite Linien (Saum) sind das Teure.
 - Pass 8a (8.12.2026, Firma-Karte): (1) Pins entflechten – überlappende Knöpfe schieben sich auseinander (reine Rechnung
   mit Ortskoordinaten, nur bei Zoom- oder Pin-Änderung), bei deutlichem Versatz feine Linie mit Punkt zum Ort; 720p:
   Überlappungen 3 → 0 (Kongo: Ta war unter Co/Sn verdeckt, Südchina: Si). (2) Karte beginnt unter Kopfzeile und
