@@ -29,6 +29,20 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 | Spielmodi | 7 | Start-Wahl Steinzeit / Bronzezeit / Gegenwart (Bronzezeit = fertiges Dorf für die 2. Lektion); Schwierigkeit wirkt in allen Epochen |
 | Geschichts-Kapitel (Einbindung) | 8 | der Reihe nach, Preis je Stufe, an Expeditionen gekoppelt, «Im Spiel»-Kasten mit Ort auf der Karte bzw. eigenem Dorf |
 
+## Einschätzung 8.12.2026 (Rundgang PC 1280×720 und Handy 360, Dorf in 3D)
+| Bereich | Note | Kurz |
+|---|---|---|
+| Dorf (3D, Führung, Wetter) | 9 | wirkt wie ein fertiges Spiel; Zeiger klar; ohne WebGL oder zu langsam → 2D (schlichter) |
+| Start, Intro | 8 | Bilder und Texte stark |
+| Firma-Weltkarte | 6 | flach neben dem 3D-Dorf; Pins in Afrika und Asien überlappen; die Aufgabenkarte oben rechts deckt bei 720p Asien (Raffinerie Guangzhou) |
+| Firma-Seiten (Markt, Team, Wissen, Ziel) | 7 | sauber, aber eher Web-Formular; bei 720p sieht man nur die obere Hälfte; einzelne Zeilen dicht (Löhne) |
+| Didaktik / Balance Einfach | 8 | Schülertypen gemessen, Engpass-Karte, Medaillen |
+| Technik (Tests, Spielstände, Ladezeit) | 8 | 1.6 MB gezippt, Start < 1 s; viele E2E-Tests in der CI |
+| Sound | ? | nicht angehört |
+| Praxis | – | noch nie mit einer Klasse oder auf echten Schulgeräten gespielt |
+Grösste Lücken: (1) Testlektion und echte Schulgeräte (zeigt das Dorf dort 3D?), (2) Firma-Karte auf Dorf-Niveau
+heben (Pins entflechten, Aufgabenkarte darf keine Pins verdecken), (3) Übersicht für Lehrpersonen.
+
 ## Asset ratings (worst first – a pass replaces from the top)
 | Asset | Kind | Rating | Why |
 |---|---|---|---|
