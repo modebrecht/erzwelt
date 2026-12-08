@@ -8,7 +8,7 @@ const url = process.env.ERZWELT_URL || 'http://127.0.0.1:4173/index.html';
 const ls = JSON.parse(await readFile(new URL('../zustaende/firma-engpass.json', import.meta.url), 'utf8'));
 const browser = await chromium.launch({ headless:true });
 try {
-  const page = await browser.newPage({ viewport:{ width:1280, height:720 } });
+  const page = await browser.newPage({ viewport:{ width:1280, height:720 }, acceptDownloads:true });
   const fehler = []; page.on('pageerror', e => fehler.push(String(e)));
   const laden = async () => {
     await page.goto(url);
@@ -43,6 +43,11 @@ try {
   assert.match(silber.text, /Du hast Silber geholt!/);
   assert.match(silber.text, /Bronze ab 1.5 Mio, Silber ab 3 Mio, Gold ab 5 Mio\./);
   assert.match(silber.text, /Bis Gold fehlten dir noch CHF\s?1.600.000/);
+  // Zertifikat: PDF entsteht mit Medaille im Kopf (abschluss-zertifikat.js) – hier: Download klappt ohne Fehler
+  await page.evaluate(() => { modalOffen = false; document.getElementById('schleier').hidden = true; seiteWechseln('ziel'); });
+  await page.locator('#zertifikat-name').fill('Lena');
+  const [pdf] = await Promise.all([page.waitForEvent('download'), page.locator('#erzwelt-zertifikat-form').evaluate(f => f.requestSubmit())]);
+  assert.match(pdf.suggestedFilename(), /^Erzwelt_Abschluss_Lena_Tag\d+\.pdf$/);
   // Spielstand: Feld medaille übersteht die Prüfung
   assert.equal(await page.evaluate(() => spielstandZustand(JSON.parse(JSON.stringify(S))).ende.medaille), 'silber');
   // Genug Geld, aber Ruf zu tief: keine Medaille

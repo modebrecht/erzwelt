@@ -134,7 +134,8 @@ Rohdaten: `/tmp/ap/einfach-*.json` (nicht im Repo). Neu messen:
 ## Medaillen (Matty, 8.12.2026)
 Bronze = Etappenziel erreicht, dazu Silber und Gold. Jede Medaille braucht auch Ruf 60. Schwellen: `MEDAILLEN` im Kern.
 Anzeige: Zielseite (Leiste bis Gold mit Strichen, drei Medaillen, «Bis Silber fehlen noch …»), Abschluss-Fenster
-(grosse Medaille, Schwellen, «Bis Gold fehlten dir noch …»), Zertifikat («Etappenziel erreicht: Silber»).
+(grosse Medaille, Schwellen, «Bis Gold fehlten dir noch …»), PDF-Zertifikat (Medaille gross im Kopf, Name der
+Medaille, «Etappenziel erreicht», darunter die Schwellen).
 Spielstand: `S.ende.medaille` (optional). Test `tests/e2e/medaillen.mjs` (CI).
 
 - **Einfach** (laufendes Geschäft, Matty): Bronze 1.5, Silber 3, Gold 5 Mio.
