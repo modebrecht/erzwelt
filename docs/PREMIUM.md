@@ -34,14 +34,14 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 |---|---|---|
 | Dorf (3D, Führung, Wetter) | 9 | wirkt wie ein fertiges Spiel; Zeiger klar; ohne WebGL oder zu langsam → 2D (schlichter) |
 | Start, Intro | 8 | Bilder und Texte stark |
-| Firma-Weltkarte | 6 | flach neben dem 3D-Dorf; Pins in Afrika und Asien überlappen; die Aufgabenkarte oben rechts deckt bei 720p Asien (Raffinerie Guangzhou) |
+| Firma-Weltkarte | 7 | Pass 8a: Pins entflochten, Karte beginnt unter Kopfzeile und Aufgabenkarte (vorher 6). Noch: wirkt neben dem 3D-Dorf flacher; Sibirien liegt bei 720p unter der Aufgabenkarte |
 | Firma-Seiten (Markt, Team, Wissen, Ziel) | 7 | sauber, aber eher Web-Formular; bei 720p sieht man nur die obere Hälfte; einzelne Zeilen dicht (Löhne) |
 | Didaktik / Balance Einfach | 8 | Schülertypen gemessen, Engpass-Karte, Medaillen |
 | Technik (Tests, Spielstände, Ladezeit) | 8 | 1.6 MB gezippt, Start < 1 s; viele E2E-Tests in der CI |
 | Sound | ? | nicht angehört |
 | Praxis | – | noch nie mit einer Klasse oder auf echten Schulgeräten gespielt |
 Grösste Lücken: (1) Testlektion und echte Schulgeräte (zeigt das Dorf dort 3D?), (2) Firma-Karte auf Dorf-Niveau
-heben (Pins entflechten, Aufgabenkarte darf keine Pins verdecken), (3) Übersicht für Lehrpersonen.
+heben (erledigt: Pins entflechten, Aufgabenkarte deckt keine Pins mehr; offen: Tiefe/Relief), (3) Übersicht für Lehrpersonen.
 
 ## Asset ratings (worst first – a pass replaces from the top)
 | Asset | Kind | Rating | Why |
@@ -75,6 +75,9 @@ heben (Pins entflechten, Aufgabenkarte darf keine Pins verdecken), (3) Übersich
 | Fabrik-Ablauf: Maschine (fabrikSvg) | SVG | 7–8 | Pass 3c: Montagestrasse – Förderband mit Platine, Roboterarm (schwenkt bei Produktion), Zahnrad, Kontrolllicht |
 
 ## Backlog (highest impact per hour first)
+- [ ] Firma-Karte: mehr Tiefe wie im Dorf (Kontinente mit Seitenkante/Schatten, Küstensaum) – ohne SVG-Filter, Leistung messen
+- [ ] Firma-Karte: Steuerknöpfe rechts (!, Aa, Filter, +/−) decken auf dem Handy Pins in Ostafrika – Pins dort ausweichen lassen
+- [ ] Firma-Seiten (Markt, Team, Wissen, Ziel) spielerischer; bei 720p mehr vom Inhalt sichtbar
 - [x] Dorf 3D – Gebäude sind Platzhalter: Holzlager wirkt wie ein Tisch, Brunnen wie ein Klotz, Feld wie eine Platte → echte Modelle (Pfosten, Strohdach, Holzstapel, Furchen mit Ähren)
 - [x] Dorf 3D – Fällen: graue Platte über dem Wald → Fortschrittsring mit Beil, Späne, Baum kippt
 - [x] Dorf 3D – Rückmeldung beim Bauen/Ernten: Gebäude wächst hoch mit Staubwolke, «+8 Holz» fliegt zum Zähler
@@ -111,6 +114,11 @@ heben (Pins entflechten, Aufgabenkarte darf keine Pins verdecken), (3) Übersich
 - [ ] Performance: Karte ziehen auf einem echten älteren Handy messen (Chrome Remote-Debugging, Performance-Tab) – die Sandbox zeichnet ohne Grafikchip, ihre Zeichen-Zahlen sind nicht übertragbar. Verdacht: zwei kartengrosse Wellen-Ebenen (`.karten-wellen .welle`, 1150×644 × Zoom × Pixeldichte). Gegenmittel bereit: beim Ziehen pausieren (`#sicht.zieht`). Achtung: Messungen vor 29.11. 11 Uhr hatten einen kaputten Test-Spielstand (Tick brach ab) – nur die Zahlen ab Pass 3d gelten.
 
 ## Done
+- Pass 8a (8.12.2026, Firma-Karte): (1) Pins entflechten – überlappende Knöpfe schieben sich auseinander (reine Rechnung
+  mit Ortskoordinaten, nur bei Zoom- oder Pin-Änderung), bei deutlichem Versatz feine Linie mit Punkt zum Ort; 720p:
+  Überlappungen 3 → 0 (Kongo: Ta war unter Co/Sn verdeckt, Südchina: Si). (2) Karte beginnt unter Kopfzeile und
+  Aufgabenkarte; nach oben schieben nur bis 42° S am unteren Rand (darunter liegt kein Ort). Pins unter der
+  Aufgabenkarte bei 720p: 4 (Bayan Obo, Liuzhou, Aktogay, Pawlodar) → 2 (Talnach, Pawlodar); Handy: 4 → 1.
 - Pass 1 (27.11.2026, Didaktik): Raffinerie-Kapazität halbiert, damit «Nicht der Abbau ist der Engpass, sondern die Raffination» im Spiel stimmt (Containerstau, Raffinerie-Ausbau und Ladungsplanung wirken jetzt); Formeln in Wissen um Ausbau und Schwierigkeit ergänzt; Containerstau-Text erklärt die Ursache. Vorher am selben Tag: Ziel Einfach = laufendes Geschäft, Ladekabel 10er-Pack, Anstellen ohne Einmalkosten, Zeit steht bei offenen Fenstern, Texte ohne KI-Floskeln, Monatsübersicht.
 - Pass 1b (27.11.2026): Packs statt Fantasiepreise (Mainboard 5er, Konsole 3er, Smart-TV/E-Bike-Akku 2er); Ziel Einfach CHF 1 Mio laufendes Geschäft.
 - Wissens-Quiz (27.11.2026): pro Wissensfeld eine Frage mit 4 Antworten; Verbesserungen erst nach richtiger Antwort, 20 % Rabatt bei richtig im ersten Versuch; falsch = alle vier wackeln rot.

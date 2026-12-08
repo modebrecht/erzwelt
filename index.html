@@ -120,6 +120,11 @@ svg{display:block}
   filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))
 }
 .pin > *{pointer-events:none}
+/* Versetzter Pin: feine Linie und Punkt zum echten Ort (pinsEntflechten) */
+.pin.versetzt::before{content:"";position:absolute;left:50%;top:100%;width:var(--ol);height:2px;margin-top:-1px;
+  transform-origin:0 50%;transform:rotate(var(--ow));background:#fffdf6;border-radius:2px;opacity:.75;pointer-events:none}
+.pin.versetzt::after{content:"";position:absolute;left:calc(50% + var(--ox));top:calc(100% + var(--oy));width:7px;height:7px;
+  margin:-2.5px 0 0 -2.5px;width:5px;height:5px;border-radius:50%;background:#fffdf6;box-shadow:0 0 0 1px #0b364899;pointer-events:none}
 .knopf{
   width:42px;height:42px;border-radius:50% 50% 50% 50%/55% 55% 45% 45%;
   display:grid;place-items:center;position:relative;
@@ -7323,6 +7328,23 @@ function weltZeichnen(){
 function kartenSichthoehe(){
   return Math.max(1, sicht.clientHeight - document.getElementById("dock").offsetHeight);
 }
+/* Höhe oben, die Kopfzeile und (auf der Karte) die Aufgabenkarte bedecken – gemessen höchstens alle 0,4 s */
+let obenFreiMass = {t:-1e9, h:0};
+function kartenObenFrei(){
+  const jetzt = performance.now();
+  if (jetzt - obenFreiMass.t < 400) return obenFreiMass.h;
+  const oben = sicht.getBoundingClientRect().top;
+  const unten = el => el && !el.hidden && el.offsetParent ? el.getBoundingClientRect().bottom - oben : 0;
+  const q = document.getElementById("quest");
+  obenFreiMass = {t:jetzt, h:Math.max(0, unten(document.getElementById("hud")), q && !q.classList.contains("breit") ? unten(q) : 0) + 6};
+  return obenFreiMass.h;
+}
+// Ändern sich Kopfzeile oder Aufgabenkarte deutlich (Laden, Seite, Klappen), Karte neu einpassen
+const obenBeobachter = new ResizeObserver(() => {
+  const alt = obenFreiMass.h; obenFreiMass.t = -1e9;
+  if (Math.abs(kartenObenFrei() - alt) > 12 && typeof ansichtAnwenden === "function") ansichtAnwenden();
+});
+for (const id of ["quest", "hud"]) if (document.getElementById(id)) obenBeobachter.observe(document.getElementById(id));
 function ansichtBegrenzen(){
   const b = sicht.clientWidth, hh = kartenSichthoehe();
   const zmin = Math.max(Math.min(b/KARTE_B, hh/KARTE_H), 0.95), zmax = 4.5;
@@ -7331,7 +7353,13 @@ function ansichtBegrenzen(){
   // Am Kartenrand muss auch Platz neben den rechts liegenden Zoomknöpfen sein.
   const randRechts = document.getElementById("zoom").offsetWidth + 16;
   ansicht.x = bb <= b ? (b-bb)/2 : Math.min(0, Math.max(b-bb-randRechts, ansicht.x));
-  ansicht.y = bh <= hh ? (hh-bh)/2 : Math.min(0, Math.max(hh-bh, ansicht.y));
+  // Oben liegen Kopfzeile und Aufgabenkarte über der Karte (8.12.2026: bei 720p verdeckten sie die Pins in Asien).
+  // Passt die Karte unter sie, liegt sie dort; sonst darf man sie so weit herunterziehen, bis ihr Rand darunter liegt.
+  // Lieber unten Meer abschneiden (südlich 42° S liegt kein Ort) als oben Pins verdecken: nach oben schieben nur,
+  // bis 42° S am unteren Rand liegt.
+  const oben = Math.min(kartenObenFrei(), Math.max(0, hh - 200)), sued = (78 + 42) / 138 * KARTE_H;
+  ansicht.y = bh <= hh - oben ? oben + (hh-oben-bh)/2
+    : Math.min(oben, Math.max(hh-bh, Math.min(oben, hh - sued*ansicht.z), ansicht.y));
 }
 function ansichtAnwenden(){
   ansichtBegrenzen();
@@ -7346,6 +7374,42 @@ function pinGroesse(){
   const s = k / ansicht.z;
   welt.classList.toggle("weit", ansicht.z < 0.99);
   document.querySelectorAll(".pin").forEach(p => p.style.transform = `translate(-50%,-100%) scale(${s})`);
+  pinsEntflechten(s);
+}
+
+/* Pins entflechten (8.12.2026): Liegen Orte so nah, dass sich ihre Knöpfe überdecken (Kongo, Ghana, Südchina),
+   schieben sich die Pins auseinander; eine feine Linie mit Punkt zeigt zum echten Ort. Reine Rechnung mit den
+   Ortskoordinaten (kein Messen im Layout); nur neu, wenn sich Zoom oder Pins ändern, nicht beim Ziehen. */
+let entflochten = "";
+function pinsEntflechten(s){
+  const pins = [...welt.querySelectorAll(".pin:not(.im-nebel)")];
+  const merk = ansicht.z.toFixed(3) + "|" + pins.length + "|" + (pins[0]?.dataset.id || "");
+  if (merk === entflochten && !pins.some(p => !p.dataset.ent)) return;
+  entflochten = merk;
+  const P = pins.map(p => { const x = parseFloat(p.style.left), y = parseFloat(p.style.top);
+    return {p, x, y, ax:x, ay:y, r:(p.classList.contains("geb") ? 27 : 23) * s}; });
+  for (let runde = 0; runde < 40; runde++){
+    let bewegt = false;
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++){
+      const a = P[i], b = P[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), min = a.r + b.r;
+      if (d >= min) continue;
+      const [ux, uy] = d > 0.01 ? [dx / d, dy / d] : [Math.cos(i + j), Math.sin(i + j)];
+      const schub = (min - d) / 2 + 0.01;
+      a.x -= ux * schub; a.y -= uy * schub; b.x += ux * schub; b.y += uy * schub; bewegt = true;
+    }
+    for (const q of P){ q.x += (q.ax - q.x) * 0.04; q.y += (q.ay - q.y) * 0.04; }   // leicht zurück zum Ort
+    if (!bewegt) break;
+  }
+  for (const q of P){
+    const dx = q.x - q.ax, dy = q.y - q.ay, weg = Math.hypot(dx, dy) > 2 * s, linie = Math.hypot(dx, dy) > 12 * s;
+    q.p.dataset.ent = "1";
+    q.p.style.translate = weg ? `${dx.toFixed(2)}px ${dy.toFixed(2)}px` : "";
+    q.p.classList.toggle("versetzt", linie);   // Linie und Punkt erst bei deutlichem Versatz
+    if (weg){   // Linie im Pin (skaliert mit s): vom Fuss des Pins zurück zum Ort
+      q.p.style.setProperty("--ox", `${(-dx / s).toFixed(1)}px`); q.p.style.setProperty("--oy", `${(-dy / s).toFixed(1)}px`);
+      q.p.style.setProperty("--ol", `${(Math.hypot(dx, dy) / s).toFixed(1)}px`); q.p.style.setProperty("--ow", `${Math.atan2(-dy, -dx).toFixed(3)}rad`);
+    }
+  }
 }
 
 function zoomUm(f, mx, my){
@@ -12803,7 +12867,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
       page.drawSvgPath("M0 0 L11 0 L17 26 L6 26 Z",{x:mx-17,y:842-6,color:rgb(.18,.44,.56)});
       page.drawSvgPath("M0 0 L-11 0 L-17 26 L-6 26 Z",{x:mx+17,y:842-6,color:rgb(.18,.44,.56)});
       page.drawCircle({x:mx,y:842-mtop,size:rad,color:farbe[0],borderColor:farbe[1],borderWidth:3});
-      page.drawCircle({x:mx,y:842-mtop,size:rad*.62,borderColor:farbe[1],borderWidth:1.4,opacity:0,borderOpacity:.8});
+      page.drawCircle({x:mx,y:842-mtop,size:rad*.62,borderColor:farbe[1],borderWidth:1.4,borderOpacity:.8});
       page.drawSvgPath("M0 -9 L2.6 -3 L9 -2.6 L4.1 1.8 L5.6 8.2 L0 4.8 L-5.6 8.2 L-4.1 1.8 L-9 -2.6 L-2.6 -3 Z",{x:mx,y:842-mtop,color:farbe[1]});
       const name=safe(textVon("medaille."+r.medaille)), sub=safe(textVon("slot.zielErreicht"));
       text(name,mx-rad-14-bold.widthOfTextAtSize(name,17),40,17,bold,rgb(1,1,1));
