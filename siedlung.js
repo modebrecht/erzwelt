@@ -598,8 +598,10 @@
   const jahrLaeuft = () => Z().epoche >= 2 || aktuellerSchritt() >= 6;
   const imJahr = () => (Z().jahr || 0) % (WERTE.sommerS + WERTE.winterS);
   const istWinter = () => jahrLaeuft() && imJahr() >= WERTE.sommerS;
-  const winterEinheit = () => WERTE.verbrauch.feuer * stufe().verbrauch * stufe().winter;   // Holz/s eines Feuers im Winter
-  const feuerProS = () => istWinter() ? winterEinheit() * (1 + WERTE.huetteHeizen * anzahl("huette")) : WERTE.verbrauch.feuer * stufe().verbrauch;
+  // Feuerholz: eigener Faktor stufe().feuer (9.12.2026, Mittel/Schwer wie Einfach), sonst wie Essen stufe().verbrauch
+  const feuerFaktor = () => stufe().feuer ?? stufe().verbrauch;
+  const winterEinheit = () => WERTE.verbrauch.feuer * feuerFaktor() * stufe().winter;   // Holz/s eines Feuers im Winter
+  const feuerProS = () => istWinter() ? winterEinheit() * (1 + WERTE.huetteHeizen * anzahl("huette")) : WERTE.verbrauch.feuer * feuerFaktor();
 
   const epocheText = () => Z().epoche >= 4 ? t("zeit.4") : Z().epoche >= 3 ? t("zeit.3") : Z().epoche >= 2 ? t("zeit.2") : t("zeit");
 
@@ -1101,7 +1103,7 @@
       if (g === "jaeger") status += `<p class="sd-klein">${t("geb.jaeger-wald", {wald:waldUm(i), prozent:Math.round(jagdAnteil(i) * 100)})}</p>`;
       if (g === "lager") status += `<p class="sd-klein">${t("lager-stand", {holz:Math.floor(z.holz), platz:holzPlatz()})}</p>`;
       if (g === "speicher" || g === "raeucher") status += `<p class="sd-klein">${t("vorrat-stand", {n:Math.floor(z.nahrung), schutz:vorratSchutz()})}</p>`;
-      const proMin = f => Math.max(1, Math.round(WERTE.verbrauch.feuer * stufe().verbrauch * f * 60));
+      const proMin = f => Math.max(1, Math.round(WERTE.verbrauch.feuer * feuerFaktor() * f * 60));
       // Ertrag pro Minute (nur wenn besetzt) und nächste Verbesserung mit Vorher/Nachher
       const e = ertrag(i), proMinute = (extra, sommer) => Math.round(ertrag(i, extra, sommer).n * 60);
       const ertragMarke = e && p.besetzt.has(i) ? gewinn({[e.art]:proMinute()}, "/min") : "";

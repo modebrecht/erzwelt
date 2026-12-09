@@ -1,4 +1,5 @@
-// Dorf auf Schwer (Matty, 7.12.2026): alles wie Mittel, nur Bauwerke kosten 10 % mehr Holz (aufgerundet).
+// Dorf auf Schwer (Matty, 7.12.2026): alles wie Mittel. Bis 9.12. kosteten Bauwerke 10 % mehr Holz; seit Matty «A»
+// (9.12.2026) kostet Bauen auf Mittel und Schwer wie auf Einfach (Brücke 20), Feuerholz wie Einfach (feuer .7).
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
@@ -11,13 +12,13 @@ try {
     const { WERTE, STUFEN } = window.__erzweltSiedlungWerte, alt = S.schwierigkeit, out = {};
     for (const st of ['einfach', 'mittel', 'schwer']){ S.schwierigkeit = st; out[st] = { huette:WERTE.kosten.huette, mine:WERTE.kosten.mine, brunnen:WERTE.kosten.brunnen }; }
     S.schwierigkeit = alt;
-    const { bauHolz, bruecke, ...schwer } = STUFEN.schwer, { bruecke:b2, ...mittel } = STUFEN.mittel;
-    return { out, gleich:JSON.stringify(schwer) === JSON.stringify(mittel), bauHolz, bruecke, basis:WERTE.kostenBasis.huette };
+    return { out, gleich:JSON.stringify(STUFEN.schwer) === JSON.stringify(STUFEN.mittel), bauHolz:STUFEN.schwer.bauHolz,
+      bruecke:[STUFEN.einfach.bruecke, STUFEN.mittel.bruecke, STUFEN.schwer.bruecke], feuer:[STUFEN.einfach.verbrauch, STUFEN.mittel.feuer], basis:WERTE.kostenBasis.huette };
   });
   assert.deepEqual(r.out.mittel, { huette:30, mine:60, brunnen:24 });
   assert.deepEqual(r.out.einfach, r.out.mittel, 'Einfach: gleiche Baukosten wie Mittel');
-  assert.deepEqual(r.out.schwer, { huette:33, mine:66, brunnen:27 }, 'Schwer: +10 %, aufgerundet');
-  assert.equal(r.gleich, true, 'Schwer hat sonst dieselben Werte wie Mittel');
-  assert.equal(r.bauHolz, 1.1); assert.equal(r.bruecke, 33); assert.equal(r.basis, 30);
-  console.log('PASS Dorf Schwer: wie Mittel, Bauwerke +10 % Holz (Hütte 33, Brücke 33)');
+  assert.deepEqual(r.out.schwer, r.out.mittel, 'Schwer: gleiche Baukosten wie Mittel und Einfach');
+  assert.equal(r.gleich, true, 'Schwer hat im Dorf dieselben Werte wie Mittel');
+  assert.equal(r.bauHolz, undefined); assert.deepEqual(r.bruecke, [20, 20, 20]); assert.deepEqual(r.feuer, [.7, .7]); assert.equal(r.basis, 30);
+  console.log('PASS Dorf Schwer: wie Mittel; Bauen und Feuerholz wie Einfach (Hütte 30, Brücke 20)');
 } finally { await browser.close(); }

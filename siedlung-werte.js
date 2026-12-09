@@ -98,13 +98,16 @@
     // Matty: Schon Einfach ist anspruchsvoll, Mittel/Schwer nicht viel schwerer.
     einfach:{start:25, verbrauch:.7, essen:.75, wachsenS:14, winter:1.5, vorrat:40, verderb:.5, einladen:15, kunde:{n:5, s:3, felder:4}, bruecke:20, wald:3},
     // Mittel kürzer (Matty, 9.12.2026: ganzes Dorf dauerte 60–70 Min.): wachsenS 18 → 15 und wald 2 → 3 – Wachsen und
-    // Holz für den Rennofen waren die langen Wartezeiten; Essen, Winter und Verderb bleiben schwerer als auf Einfach.
-    mittel:{start:15, verbrauch:1, essen:.8, wachsenS:15, winter:2, vorrat:30, verderb:1, einladen:20, kunde:{n:10, s:5, felder:3}, bruecke:30, wald:3},
-    // Schwer = Mittel, nur Bauwerke kosten 10 % mehr Holz (Matty, 7.12.2026: einfacher zu pflegen und zu testen).
-    // bauHolz wirkt auf WERTE.kosten (siedlung.js), die Brücke steht hier direkt: 30 × 1.1 = 33.
+    // Holz für den Rennofen waren die langen Wartezeiten. Das allein brachte nichts Messbares, darum (Matty «A»):
+    // Bauen wie auf Einfach – Brücke 30 → 20 Holz, Feuerholz wie Einfach (feuer .7; vorher verbrauch 1 auch fürs Feuer:
+    // 43 % mehr Holz verbrannt). Essen (verbrauch × essen), Winter (× 2 statt × 1.5) und Verderb bleiben schwerer.
+    mittel:{start:15, verbrauch:1, feuer:.7, essen:.8, wachsenS:15, winter:2, vorrat:30, verderb:1, einladen:20, kunde:{n:10, s:5, felder:3}, bruecke:20, wald:3},
+    // Schwer = Mittel (Matty, 7.12.2026: einfacher zu pflegen). Bis 9.12. kosteten Bauwerke auf Schwer 10 % mehr Holz
+    // (bauHolz 1.1); mit «A» kostet Bauen auf Mittel und Schwer wie auf Einfach. Schwer ist im Dorf jetzt gleich wie
+    // Mittel, in der Firma bleibt es schwerer.
     schwer:null
   };
-  STUFEN.schwer = {...STUFEN.mittel, kunde:{...STUFEN.mittel.kunde}, bauHolz:1.1, bruecke:Math.ceil(STUFEN.mittel.bruecke * 1.1)};
+  STUFEN.schwer = {...STUFEN.mittel, kunde:{...STUFEN.mittel.kunde}};
 
   window.__erzweltSiedlungWerte = {TYPEN, GEBAEUDE, MIT_PERSON, ALTE_WERKE, WERTE, DORFNAMEN, NAMEN_W, NAMEN_M, UPG, TAUSCH, STUFEN};
 })();
