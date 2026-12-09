@@ -6,7 +6,43 @@ an Tag 120 (Geschäft läuft an, Material knapp, Lager voll Motoren) und Tag 360
 Material liegt herum). Pro Verbesserung zwei Läufe mit demselben Zufall bis Tag 720, Ereignisse aus.
 «Netto» = Kasse an Tag 720 mit minus ohne Verbesserung, der Preis ist schon abgezogen.
 
-## Nachher: sichere Wirkung auf Einfach und Mittel (9.12.2026, umgesetzt)
+## Jetzt: Variante B – fester Betrag pro Monat (9.12.2026, Matty: «deine Empfehlung mit B ist okay»)
+
+Die Prozente unten (Verkaufspreis +x %) wuchsen mit der Firma: Autopilot «max» Einfach 33.7 Mio, Mittel 13.0 Mio.
+Jetzt bringt jede Verbesserung auf Einfach/Mittel jeden Monat **Normalpreis / 6** bzw. **/ 12** (`perkSicherMonat`,
+täglich 1/30 in die Kasse, zählt als Einnahme). Ohne Quiz-Rabatt nach 6 bzw. 12 Monaten bezahlt, mit Rabatt
+(Einfach −70 %, Mittel −50 %) schneller. Fabrik 1/2 behalten Kundschaft +12 %. Schwer unverändert.
+Anzeige: Wirkung «+CHF 16'700 pro Monat», darunter «Nach etwa 2 Monaten bezahlt.»
+
+Simulation (Spielerin «verkauf», ohne Quiz-Rabatt, Netto bis Tag 720 in Mio, erste / zweite Stufe):
+
+| Verbesserung | Einfach T120 | Einfach T360 | Mittel T120 | Mittel T360 |
+|---|---|---|---|---|
+| Lieferkette | +0.16 / +0.58 | +0.07 / +0.26 | +0.05 / +0.23 | +0.01 / +0.04 |
+| Geologie | +0.84 / +1.67 | +0.09 / +0.28 | +0.77 / +1.35 | +0.05 / +0.04 |
+| Leute | +0.19 / +0.88 | +0.08 / +0.23 | +0.05 / +0.55 | +0.00 / +0.03 |
+| Chemie | +0.88 / +1.76 | +0.11 / +0.31 | +0.78 / +1.37 | +0.05 / +0.03 |
+| Fabrik | +0.18 / +0.72 | +0.84 / +0.26 | +0.23 / +0.23 | +0.04 / −0.07 |
+| Markt | +0.37 / +1.06 | +0.09 / +0.86 | +0.22 / +0.93 | −0.00 / +0.49 |
+| Ruf | +0.29 / +0.78 | +0.14 / +0.34 | +0.11 / +0.24 | +0.02 / +0.01 |
+| Geschäftsmodell | +0.25 / +0.85 | +0.11 / +0.40 | +0.16 / +0.41 | +0.06 / +0.13 |
+
+- Einfach: alle 32 im Plus. Mittel ab Tag 120: alle im Plus. Mittel erst an Tag 360 und ohne Rabatt gekauft: etwa
+  ±0 (so gewollt: 12 Monate bis bezahlt, es bleiben genau 12), Fabrik 2 −0.07 Mio.
+- Ganze Etappe, Autopilot «max» (kauft alle 16 früh, mit Quiz-Rabatt), je ein Lauf:
+
+  | | Einfach | Mittel |
+  |---|---|---|
+  | vorher (Fehler «Zu viele im Verkauf» noch drin) | 3.90 Mio | 5.77 Mio |
+  | nur Fehler behoben, ohne sichere Wirkung | 10.57 Mio | 4.29 Mio |
+  | Prozente (morgens) | 33.66 Mio | 12.97 Mio |
+  | **B: fester Betrag (jetzt)** | **23.03 Mio** | **11.64 Mio** |
+
+  Wer alle 16 kauft, bekommt auf Einfach bis zu 522'000, auf Mittel 261'000 pro Monat dazu – fest, unabhängig von
+  der Grösse der Firma. Gold bleibt für so eine Spielerin leicht. Stellschraube: `PERK_SICHER_MONATE` im Kern
+  (z. B. 12 / 24) oder die Medaillen-Schwellen.
+
+## Davor: Prozente auf den Verkaufspreis (9.12.2026 morgens, ersetzt durch B)
 
 Matty: «jede bringt sicher Geld» (wie in Idle-Spielen, z. B. Eatventure) – Einfach in etwa 6, Mittel in etwa 12
 Monaten zurück, Schwer bleibt. Umsetzung im Kern (`perkSicherPreis`, `perkKundschaft`, `perkWirkung`):

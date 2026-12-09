@@ -151,7 +151,8 @@ try {
 
   for (const grund of ['etappe', 'insolvenz']){
     await page.evaluate(g => {
-      if (g === 'etappe') S.tag = etappenEnde();
+      // Ziel erreicht (seit 9.12.2026 gibt es «Etappe 2 starten» nur dann; verfehlt: «Weiterspielen bis zum Ziel»)
+      if (g === 'etappe'){ S.tag = etappenEnde(); S.eingenommen += zielGewinn() * 2; S.ruf = 70; }
       else S.kasse = -801000;
       tagVor();
     }, grund);
@@ -175,7 +176,7 @@ try {
     await visible(page.locator('[data-certificate-open]'));
     assert.equal((await state(page)).ende.grund, grund);
     if (grund === 'etappe'){
-      await act(page.locator('#d-wahlen'), /^Weiter · Etappe/);
+      await act(page.locator('#d-wahlen'), /^Etappe 2 starten/);
       await visible(page.locator('#h-tempo'));
       assert.equal(await page.locator('#h-abschluss').isVisible(), false);
       assert.equal(await page.evaluate(() => tempo), 1);

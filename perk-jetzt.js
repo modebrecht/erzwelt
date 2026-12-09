@@ -60,32 +60,29 @@
     const mat = MATERIAL_ARTEN.map(k => mult[k] || 1).reduce((a, b) => a * b, 1);
     if (mat !== 1) m.material = mat;
     if (perk.sofort?.ruf) m.ruf = perk.sofort.ruf;
-    // Sichere Wirkung auf Einfach/Mittel (perkSicherPreis im Kern, 9.12.2026): Verkaufspreis +, mehr Stück = mehr Kundschaft
-    const sicher = typeof perkSicherPreis === "function" ? perkSicherPreis(perk) : 0;
-    if (sicher){ const bisher = perkMult("warenpreis") / perkMultOhneSicher();   // zählen zusammen (perkMult)
-      m.warenpreis = (m.warenpreis || 1) * (bisher + sicher) / bisher;
+    // Sichere Wirkung auf Einfach/Mittel (perkSicherMonat im Kern, 9.12.2026): fester Betrag pro Monat, Fabrik dazu Kundschaft
+    const sicher = perkSicherMonat(perk);
+    if (sicher){ m.sicher = sicher;
       const kund = perkKundschaft(perk);
       if (kund > 1){ m.nachfrage = (m.nachfrage || 1) * kund; m.verkaufskraft = (m.verkaufskraft || 1) * kund; } }
     return m;
-  }
-
-  // Anteil der festen Preis-Wirkungen (ohne die sichere Wirkung, die zusammenzählt)
-  function perkMultOhneSicher(){
-    let f = 1;
-    for (const id in S.perks){ const w = PERK_INDEX[id]?.perk.mult?.warenpreis; if (w) f *= w; }
-    return f;
   }
 
   // {text, gut} für eine Verbesserung
   function wirkungJetzt(perk){
     const m = faktoren(perk);
     if (!Object.keys(m).length) return {text:perk.plus?.zufrieden ? t("zufrieden") : t("kein-geld"), gut:false};
-    if (!Object.keys(produkte()).length) return {text:t("erst-fabrik"), gut:false};
-    const vorher = monat({}), nachher = monat(m), plus = Math.round((nachher.geld - vorher.geld) / 100) * 100;
+    const ohneFabrik = !Object.keys(produkte()).length;
+    if (ohneFabrik && !m.sicher) return {text:t("erst-fabrik"), gut:false};
+    const vorher = ohneFabrik ? {geld:0} : monat({}), nachher = ohneFabrik ? {geld:0} : monat(m);
+    const plus = Math.round((nachher.geld - vorher.geld + (m.sicher || 0)) / 100) * 100;
     const warnung = nachher.zuViel && (m.fabrik || m.material) ? " " + t("zu-viel") : "";
     if (plus >= 500){
       const monate = Math.max(1, Math.ceil(perkKosten(perk) / plus));
-      return {text:t("bringt", {chf:chf(plus), n:monate}) + warnung, gut:!warnung};
+      // Nur der feste Betrag (steht schon als Wirkung darüber): nur noch die Monate
+      const nurSicher = m.sicher && Math.abs(plus - m.sicher) < 500;
+      const eins = monate === 1 ? "-1" : "";
+      return {text:(nurSicher ? t("bezahlt" + eins, {n:monate}) : t("bringt" + eins, {chf:chf(plus), n:monate})) + warnung, gut:!warnung};
     }
     // Warum nichts? Grund passend zur Art der Verbesserung
     const prod = produkte(), alleKaufen = Object.keys(prod).every(p => prod[p].ist >= nachfrage(p) * 0.97);

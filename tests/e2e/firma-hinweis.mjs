@@ -55,7 +55,7 @@ try {
     const r = {kap, fab1:w('fab1'), markt2:w('markt2'), mod1:w('mod1'), leute1:w('leute1'), geo1:w('geo1')};
     S.fabriken[0].arbeiter = 16; r.fab1Voll = w('fab1'); r.markt1Voll = w('markt1'); S.fabriken[0].arbeiter = 12;
     seiteWechseln('wissen'); lupeFuellen('markt'); r.ui = document.querySelector('#lupeinhalt .perk-jetzt')?.textContent || '';
-    S.schwierigkeit = 'einfach'; r.einfach = Object.keys(PERK_INDEX).filter(id => !/^Bringt jetzt etwa \+CHF/.test(w(id))).map(id => id + ': ' + w(id));
+    S.schwierigkeit = 'einfach'; r.einfach = Object.keys(PERK_INDEX).filter(id => !/^(Bringt jetzt etwa \+CHF|Nach etwa (\d+ Monaten|einem Monat) bezahlt)/.test(w(id))).map(id => id + ': ' + w(id));
     return r; });
   assert.deepEqual(jetzt.einfach, [], 'Einfach: jede Verbesserung bringt sicher Geld');
   assert.match(jetzt.markt2, /^Bringt jetzt etwa \+CHF.*pro Monat, nach etwa \d+ Monaten bezahlt/, 'Preis +8 %: ' + JSON.stringify(jetzt));

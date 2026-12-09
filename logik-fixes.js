@@ -100,13 +100,14 @@
       : textVon("abschluss.ruf-fehlt", {ziel:ZIEL_RUF});
     const freischaltText = mittelUnlock ? "<br>" + textVon("logikfixes.schwer-freigeschaltet-du-kannst") : "";
 
-    // Knöpfe: (verfehlt) Weiterspielen · [PDF | Etappe 2] · Neu starten [+20 | +40 | +60] oder Neue Runde
+    // Knöpfe: verfehlt Weiterspielen · PDF · Neu starten [+20 | +40 | +60] oder Neue Runde; erreicht [PDF | Etappe 2] · Neue Runde
     // PDF-Knopf: abschluss-zertifikat.js setzt ihn vorne in die Reihe «abschluss»
-    const wahlen = [
-      {text:textVon("logikfixes.weiter-etappe", {p1:((S.etappe||1)+1)}), reihe:"abschluss", tun:()=>{ etappeWeiter(vorherTempo); }}
-    ];
-    if (!geschafft) wahlen.unshift({text:textVon("nachspiel.weiter"), klein:textVon("nachspiel.weiter-klein", {betrag:chf(ziel), ruf:ZIEL_RUF}),
-      tun:()=>{ S.ende = null; S.nachspiel = {seit:S.tag}; notiz(textVon("nachspiel.gestartet", {betrag:chf(ziel)}), "gut"); tempoSetzen(vorherTempo); }});
+    // Ziel verfehlt: nur «Weiterspielen bis zum Ziel» (golden). «Etappe 2 starten» (Zählung von vorn, ohne Medaille) gab
+    // es dort auch – Matty: «Ist das dasselbe wie weiterspielen? Ich verstehe das nicht.» Darum nur nach erreichtem Ziel.
+    const wahlen = geschafft
+      ? [{text:textVon("logikfixes.weiter-etappe", {p1:((S.etappe||1)+1)}), reihe:"abschluss", tun:()=>{ etappeWeiter(vorherTempo); }}]
+      : [{text:textVon("nachspiel.weiter"), klein:textVon("nachspiel.weiter-klein", {betrag:chf(ziel), ruf:ZIEL_RUF}), haupt:true,
+          tun:()=>{ S.ende = null; S.nachspiel = {seit:S.tag}; notiz(textVon("nachspiel.gestartet", {betrag:chf(ziel)}), "gut"); tempoSetzen(vorherTempo); }}];
     if (hilfeRunden) wahlen.push(...hilfeRunden);
     else wahlen.push({text:textVon("logikfixes.neue-runde-starten"), tun:()=>{ setTimeout(zuruecksetzen,0); }});
     dialogZeigen({

@@ -74,33 +74,44 @@ try {
   assert.equal(await page.evaluate(() => { etappeWeiter(0); return etappenEnde() - S.tag; }), 719);
 
   // ---- 2. Verbesserungen bringen sicher Geld (Einfach, Mittel), Schwer ohne ----
+  // Variante B (Matty, 9.12.2026): fester Betrag pro Monat = Normalpreis / 6 (Einfach) bzw. / 12 (Mittel)
   await laden();
   const wirkung = await page.evaluate(() => {
     const r = {}, mult = () => ['warenpreis', 'nachfrage', 'verkaufskraft'].map(a => +perkMult(a).toFixed(3));
     for (const st of ['einfach', 'mittel', 'schwer']){
       S.schwierigkeit = st; S.perks = {};
-      r[st] = { ohne:mult() };
-      S.perks = { fab1:true, ruf2:true }; r[st].mit = mult();
+      r[st] = { ohne:mult(), summeOhne:perkSicherSumme() };
+      S.perks = { fab1:true, ruf2:true }; r[st].mit = mult(); r[st].summe = perkSicherSumme();
       r[st].fab1 = perkWirkung(PERK_INDEX.fab1.perk); r[st].leute1 = perkWirkung(PERK_INDEX.leute1.perk);
     }
     return r; });
-  // Einfach: fab1 (100'000) +5 %, ruf2 (330'000) +14 % (aufgerundet) → Preis +19 %; fab1 bringt 12 % mehr Kundschaft
-  assert.deepEqual(wirkung.einfach.ohne, [1, 1, 1]);
-  assert.deepEqual(wirkung.einfach.mit, [1.19, +(1.12 * 1.10).toFixed(3), 1.12]);
-  assert.deepEqual(wirkung.einfach.fab1, ['Fabriken +12 % Stück pro Tag', 'Kundschaft +12 %', 'Verkaufspreis +5 %']);
-  assert.deepEqual(wirkung.einfach.leute1.slice(-1), ['Verkaufspreis +4 %']);
+  // Einfach: fab1 100'000/6 = 16'700, ruf2 330'000/6 = 55'000 pro Monat; fab1 dazu 12 % mehr Kundschaft, Preis bleibt
+  assert.deepEqual([wirkung.einfach.ohne, wirkung.einfach.summeOhne], [[1, 1, 1], 0]);
+  assert.deepEqual(wirkung.einfach.mit, [1, +(1.12 * 1.10).toFixed(3), 1.12]);
+  assert.equal(wirkung.einfach.summe, 16700 + 55000);
+  assert.deepEqual(wirkung.einfach.fab1.slice(0, 2), ['Fabriken +12 % Stück pro Tag', 'Kundschaft +12 %']);
+  assert.match(wirkung.einfach.fab1[2], /^\+CHF\s?16.700 pro Monat$/);
+  assert.match(wirkung.einfach.leute1.at(-1), /^\+CHF\s?13.300 pro Monat$/);
   // Mittel: halb so viel (Preis in etwa 12 statt 6 Monaten zurück)
-  assert.deepEqual(wirkung.mittel.mit, [1.10, +(1.12 * 1.10).toFixed(3), 1.12]);
-  assert.deepEqual(wirkung.mittel.fab1.slice(-1), ['Verkaufspreis +3 %']);
+  assert.equal(wirkung.mittel.summe, 8300 + 27500);
+  assert.match(wirkung.mittel.fab1.at(-1), /^\+CHF\s?8.300 pro Monat$/);
   // Schwer: nur die festen Wirkungen
-  assert.deepEqual(wirkung.schwer.mit, [1, 1.1, 1]);
+  assert.deepEqual([wirkung.schwer.mit, wirkung.schwer.summe], [[1, 1.1, 1], 0]);
   assert.deepEqual(wirkung.schwer.fab1, ['Fabriken +12 % Stück pro Tag']);
-  // Im Wissensfeld steht die sichere Wirkung, und «Bringt dir jetzt …» rechnet sie mit
+  // Der Betrag kommt jeden Tag zu 1/30 in die Kasse und zählt als Einnahme (gleicher Tag, gleicher Zufall, mit/ohne)
+  const proTag = await page.evaluate(() => {
+    S.schwierigkeit = 'einfach'; S.perks = {}; const snap = JSON.stringify(S), zufall = Math.random;
+    const lauf = perks => { for (const k of Object.keys(S)) delete S[k]; Object.assign(S, JSON.parse(snap)); S.perks = perks;
+      let a = 1; Math.random = () => (a = (a * 16807) % 2147483647) / 2147483647; const e0 = S.eingenommen, k0 = S.kasse; tagVor(); return [S.eingenommen - e0, S.kasse - k0]; };
+    const ohne = lauf({}), mit = lauf({fab1:true}); Math.random = zufall; for (const k of Object.keys(S)) delete S[k]; Object.assign(S, JSON.parse(snap));
+    return [+(mit[0] - ohne[0]).toFixed(2), +(mit[1] - ohne[1]).toFixed(2)]; });
+  assert.ok(Math.abs(proTag[0] - 16700 / 30) < 60 && Math.abs(proTag[1] - 16700 / 30) < 60, 'pro Tag etwa 1/30 von 16\'700: ' + proTag);
+  // Im Wissensfeld steht der Betrag, und «Bringt jetzt …» rechnet ihn mit
   const feld = await page.evaluate(() => { S.schwierigkeit = 'einfach'; S.perks = {}; seiteWechseln('wissen'); lupeFuellen('fabrik');
-    const t = document.querySelector('#lupe').textContent; return { preis:/Verkaufspreis \+5 %/.test(t), kundschaft:/Kundschaft \+12 %/.test(t),
+    const t = document.querySelector('#lupe').textContent; return { betrag:/\+CHF\s?16.700 pro Monat/.test(t), kundschaft:/Kundschaft \+12 %/.test(t),
       jetzt:window.__erzweltPerkJetzt.wirkungJetzt(PERK_INDEX.leute1.perk).text }; });
-  assert.ok(feld.preis && feld.kundschaft, 'Wissensfeld zeigt Preis und Kundschaft');
-  assert.doesNotMatch(feld.jetzt, /kaum etwas|kein Geld/i);
+  assert.ok(feld.betrag && feld.kundschaft, 'Wissensfeld zeigt Betrag und Kundschaft');
+  assert.match(feld.jetzt, /^(Bringt jetzt etwa \+CHF\s?1\d.\d00 pro Monat|Nach etwa (\d+ Monaten|einem Monat) bezahlt)/, 'leute1: mindestens die 13\'300: ' + feld.jetzt);
 
   // ---- 3. Hilfe-Runde nimmt die Verbesserungen mit ----
   await laden();
@@ -120,14 +131,18 @@ try {
   await laden();
   const handy = await page.evaluate(() => { S.tag = etappenEnde() + 1; __setze(1100000); S.ruf = 70; rundeBeenden('etappe');
     const d = document.querySelector('#schleier .dialog'), r = {passt:d.scrollHeight <= d.clientHeight + 1, hoehe:d.scrollHeight,
-      reihen:[...document.querySelectorAll('#d-wahlen .wahl-reihe')].map(x => x.querySelectorAll('.wahl').length)};
+      reihen:[...document.querySelectorAll('#d-wahlen .wahl-reihe')].map(x => x.querySelectorAll('.wahl').length),
+      erste:[document.querySelector('#d-wahlen .wahl').className, ...[...document.querySelectorAll('#d-wahlen .wahl b')].slice(0, 2).map(b => b.textContent)],
+      etappe2:[...document.querySelectorAll('#d-wahlen .wahl b')].some(b => /Etappe 2/.test(b.textContent))};
     modalOffen = false; document.getElementById('schleier').hidden = true; S.ende = null;
     S.perks = {}; S.kasse = 900000; S.wissenQuiz = {...(S.wissenQuiz || {}), fabrik:1}; seiteWechseln('wissen'); lupeFuellen('fabrik');
     const k = document.querySelector('#lupe [data-tun="perk"]'), karte = k.closest('.perkkarte');
     r.knopf = [k.scrollWidth <= k.clientWidth, k.getBoundingClientRect().height < 60, k.textContent.trim()];
     r.ohneVoraussetzung = !karte.querySelector('.didaktik-praxis'); return r; });
   assert.ok(handy.passt, 'Etappenziel verfehlt passt ohne Scrollen auf 360 × 740: ' + handy.hoehe);
-  assert.deepEqual(handy.reihen, [2, 3], 'PDF | Etappe 2 und +20 | +40 | +60 je in einer Reihe');
+  assert.deepEqual(handy.reihen, [3], '+20 | +40 | +60 in einer Reihe');
+  assert.deepEqual(handy.erste, ['wahl haupt', 'Weiterspielen bis zum Ziel', 'PDF-Abschluss'], 'Weiterspielen golden und zuerst, dann PDF');
+  assert.ok(!handy.etappe2, 'kein «Etappe 2 starten» nach verfehltem Ziel');
   assert.deepEqual(handy.knopf.slice(0, 2), [true, true], 'Finanzieren in einer Zeile: ' + handy.knopf[2]);
   assert.ok(handy.ohneVoraussetzung, 'erfüllte Voraussetzung wird nicht mehr angezeigt');
   assert.deepEqual(fehler, []);

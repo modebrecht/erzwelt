@@ -238,7 +238,9 @@
     button.innerHTML=`<b>${textVon("abschlusszerti.pdf-abschluss-erstellen-produkte")}</b><small>${textVon("abschlusszerti.pdf-abschluss-unter")}</small>`;
     // Abschluss kompakt (logik-fixes.js): kurz und vorne in die Reihe «PDF | Etappe 2»
     const wahlen=document.getElementById("d-wahlen"), reihe=wahlen.querySelector('[data-reihe="abschluss"]');
+    const erste=wahlen.querySelector(".wahl");
     if(reihe){button.innerHTML=`<b>${textVon("abschluss.pdf")}</b>`;reihe.prepend(button);}
+    else if(erste&&wahlen.closest(".dialog.abschluss")&&!S.ende.geschafft){button.innerHTML=`<b>${textVon("abschluss.pdf")}</b>`;erste.after(button);}
     else wahlen.prepend(button);
   };
   const style=document.createElement("style");

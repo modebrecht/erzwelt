@@ -80,12 +80,13 @@ Der Build prüft: deutsche Texte im Code, doppelte Textschlüssel, HTML-Bauteile
    Produktentwicklung nur mit `--wissen max`. Für Balance-Aussagen sollte «voll» wie ein guter Spieler spielen.
    Dazu die **Minus-Falle**: Bei Kasse ≤ 0 lässt sich niemand einstellen; der Hinweis «Nimm Leute aus X weg»
    sagt nicht, wie viele, und der Autopilot halbiert dann die ganze Quelle. Auch für Kinder prüfen (Vorschlag an Matty).
-5. ~~Verbesserungen bringen wenig~~ (9.12., Matty: «jede bringt sicher Geld»): auf Einfach/Mittel Verkaufspreis +x %
-   im Verhältnis zum Preis (zählt zusammen, aufgerundet) und bei Fabrik 1/2 Kundschaft +12 %; Schwer unverändert.
+5. ~~Verbesserungen bringen wenig~~ (9.12., Matty: «jede bringt sicher Geld», danach Variante B): auf Einfach/Mittel
+   jeden Monat Normalpreis / 6 bzw. / 12 (`perkSicherMonat`, täglich 1/30 in die Kasse) und bei Fabrik 1/2
+   Kundschaft +12 %; Schwer unverändert. Autopilot «max»: Einfach 23.0 Mio, Mittel 11.6 Mio (Gold leicht für alle,
+   die alles kaufen). Die Prozent-Variante vom Morgen (33.7 / 13.0 Mio) ist ersetzt.
    Dabei behoben: «Zu viele Leute im Verkauf» zählte ohne Markt-Verbesserungen und verdeckte «Wachsen mit einem
-   neuen Produkt». Simulation: alle 16 im Plus (`docs/verbesserungen-simulation.md`, oben). Ganze Etappe «max»:
-   Einfach 3.9 → 33.7 Mio, Mittel 5.8 → 13.0 Mio (Gold leicht) – Matty gefragt: so lassen, fester Betrag pro Monat,
-   halbieren oder Medaillen höher. Dazu: «Fabrik +12 % Ausstoss» heisst jetzt «Stück pro Tag».
+   neuen Produkt». Simulation: alle 16 im Plus (`docs/verbesserungen-simulation.md`, oben). Etappe 2 nach verfehltem Ziel ist weg
+   (Matty verstand den Unterschied zu «Weiterspielen» nicht); «Weiterspielen bis zum Ziel» ist golden. Dazu: «Fabrik +12 % Ausstoss» heisst jetzt «Stück pro Tag».
    **Weiterspielen bis zum Ziel** (9.12.): Ziel an Tag 720 verfehlt → erste Wahl «Weiterspielen bis zum Ziel»
    (`S.nachspiel`); tagVor prüft täglich, erreicht → Feier (Konfetti, `premium-animation.js` Teil 4), Medaille nach
    Summe, «Ziel erreicht an Tag X» im Dialog und im PDF (`S.ende.tag`). Nächste Etappe ab dann 720 Tage

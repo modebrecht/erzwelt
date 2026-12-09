@@ -116,6 +116,11 @@ heben (erledigt: Pins entflechten, Aufgabenkarte deckt keine Pins mehr; offen: T
 - [ ] Performance: Karte ziehen auf einem echten älteren Handy messen (Chrome Remote-Debugging, Performance-Tab) – die Sandbox zeichnet ohne Grafikchip, ihre Zeichen-Zahlen sind nicht übertragbar. Verdacht: zwei kartengrosse Wellen-Ebenen (`.karten-wellen .welle`, 1150×644 × Zoom × Pixeldichte). Gegenmittel bereit: beim Ziehen pausieren (`#sicht.zieht`). Achtung: Messungen vor 29.11. 11 Uhr hatten einen kaputten Test-Spielstand (Tick brach ab) – nur die Zahlen ab Pass 3d gelten.
 
 ## Done
+- Pass 8g (9.12.2026, Matty: «Weiterspielen golden», «Was ist Weiter · Etappe 2?», «B ist okay»): Knopf
+  «Weiterspielen bis zum Ziel» golden (`w.haupt` in `dialogZeigen`), «Etappe 2 starten» nur noch nach erreichtem
+  Ziel (vorher auch nach verfehltem: Zählung von vorn ohne Medaille, verwechselbar mit Weiterspielen). Verbesserungen
+  Variante B: fester Betrag pro Monat statt Prozent (`perkSicherMonat`), Anzeige «+CHF 16'700 pro Monat» und darunter
+  nur noch «Nach etwa 2 Monaten bezahlt.». Messung in docs/verbesserungen-simulation.md.
 - Pass 8f (9.12.2026, Matty: «viel zu viel Text», «−70 % muss in einer Zeile sein», «Etappenziel verfehlt hat kaum
   Platz auf einem Natel»): Verbesserungs-Karte ohne «Anwendung»-Marke, erfüllte Voraussetzung wird nicht mehr
   angezeigt (sonst eine Zeile «Zuerst: …»), «Bringt jetzt etwa +CHF … pro Monat, nach etwa N Monaten bezahlt» als

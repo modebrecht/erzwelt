@@ -565,6 +565,9 @@ body[data-anim="2"] .wandern{animation:wandern 5s ease-in-out infinite alternate
 .dialog.kompakt #d-text{margin-bottom:12px}
 .dialog.kompakt .wahl{padding:11px 14px}
 .dialog.abschluss .wahl{text-align:center}
+.wahl.haupt{background:var(--gold);box-shadow:0 3px 0 #c48d1c}
+.wahl.haupt b{color:#4a3000}
+.wahl.haupt small{color:#5a3d00}
 .wahl.schwierigkeit{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center}
 .wahl.schwierigkeit .schwierigkeitsicon{width:46px;height:46px;border-radius:14px;background:var(--papier2);display:grid;place-items:center;font-size:25px}
 .wahl.schwierigkeit .schwierigkeitsstatus{font-family:"Baloo 2",sans-serif;font-size:var(--f0);font-weight:800;color:var(--grau);white-space:nowrap}
@@ -1679,40 +1682,44 @@ function notiz(text, art){
    (Freigabe nach richtiger Antwort, Rabatt beim ersten Versuch: Einfach 70 %, Mittel 50 %, Schwer 30 %): wissen-quiz.js */
 function perkKosten(perk){ return perk.kosten; }   // Platzhalter: Fassung in wissen-quiz.js
 function perkFrei(segId){ return true; }   // Platzhalter: Fassung in wissen-quiz.js
-/* Sichere Wirkung auf Einfach und Mittel (Matty, 9.12.2026: «jede bringt sicher Geld», wie in Idle-Spielen):
-   Jede Verbesserung macht die Ware wertvoller, im Verhältnis zu ihrem Preis: bei rund CHF 400'000 Umsatz im Monat
-   bringt sie ihren Preis in etwa 6 (Einfach) bzw. 12 Monaten (Mittel) zurück. Darum passt jeder Preis zur Wirkung.
-   Die Prozente zählen zusammen (alle 16 auf Einfach: Verkaufspreis +129 %, auf Mittel +68 %).
-   Mehr Stück pro Tag (Fabrik-Verbesserungen) bringt dort auch gleich viel mehr Kundschaft (Nachfrage und Absatz),
-   damit volle Lager den Preis nicht drücken. Nur die Fabrik: Gälte das auch für Minen, Raffinerien und Häfen, wüchse
-   die Nachfrage mit allen 8 auf das 2.5-Fache, eine Fabrik käme nie nach und der Hinweis «Wachsen mit einem neuen
-   Produkt» erschiene nie (Autopilot Mittel «max», 9.12.2026). Schwer bleibt ohne (dort lohnt nur, was den Engpass löst). */
-const PERK_SICHER = {einfach:400000 * 6, mittel:400000 * 12};
-function perkSicherPreis(perk){
-  const s = PERK_SICHER[S && S.schwierigkeit];
-  return s ? Math.ceil(perk.kosten * 100 / s - 1e-9) / 100 : 0;   // aufgerundet: zahlt sich sicher in der Zeit aus
+/* Sichere Wirkung auf Einfach und Mittel (Matty, 9.12.2026: «jede bringt sicher Geld», wie in Idle-Spielen).
+   Variante B (Matty, 9.12.2026): fester Betrag statt Prozent. Prozente auf den Verkaufspreis wuchsen mit der Firma
+   (Autopilot «max»: Einfach 33.7 Mio, Mittel 13.0 Mio), ein fester Betrag nicht.
+   Jede Verbesserung bringt jeden Monat Normalpreis / 6 (Einfach) bzw. / 12 (Mittel). Ohne Quiz-Rabatt ist sie nach
+   6 bzw. 12 Monaten bezahlt, mit Rabatt (Einfach −70 %, Mittel −50 %) schneller: Belohnung fürs Wissen.
+   Der Betrag kommt jeden Tag zu 1/30 in die Kasse und zählt als Einnahme (laufendes Geschäft), siehe tagVor.
+   Mehr Stück pro Tag (Fabrik 1/2) bringt dort auch gleich viel mehr Kundschaft (Nachfrage und Absatz), damit volle
+   Lager den Preis nicht drücken. Nur die Fabrik: Gälte das auch für Minen, Raffinerien und Häfen, wüchse die
+   Nachfrage auf das 2.5-Fache und eine Fabrik käme nie nach. Schwer bleibt ohne (dort lohnt nur, was den Engpass löst). */
+const PERK_SICHER_MONATE = {einfach:6, mittel:12};
+function perkSicherMonat(perk){
+  const n = PERK_SICHER_MONATE[S && S.schwierigkeit];
+  return n ? Math.round(perk.kosten / n / 100) * 100 : 0;
+}
+function perkSicherSumme(){
+  let s = 0;
+  for (const id in S.perks || {}){ const e = PERK_INDEX[id]; if (e && S.perks[id]) s += perkSicherMonat(e.perk); }
+  return s;
 }
 /* Faktor «mehr Kundschaft» einer Fabrik-Verbesserung (1 = keiner, auch auf Schwer) */
 function perkKundschaft(perk){
-  return perkSicherPreis(perk) ? (perk.mult?.fabrik || 1) : 1;
+  return PERK_SICHER_MONATE[S && S.schwierigkeit] ? (perk.mult?.fabrik || 1) : 1;
 }
 function perkMult(art){
-  let f = 1, sicher = 0;
+  let f = 1;
   for (const id in S.perks){ const e = PERK_INDEX[id];
     if (!e) continue;
     const m = e.perk.mult || {};
     if (m[art] != null) f *= m[art];
-    if (art === "warenpreis") sicher += perkSicherPreis(e.perk);
     if (art === "nachfrage" || art === "verkaufskraft") f *= perkKundschaft(e.perk);
   }
-  return f * (1 + sicher);
+  return f;
 }
 /* Wirkungen einer Verbesserung für die Anzeige: fest + sichere Wirkung auf Einfach/Mittel */
 function perkWirkung(perk){
-  const extra = perkSicherPreis(perk);
-  const kund = perkKundschaft(perk);
-  return extra ? [...perk.wirkung, ...(kund > 1 ? [textVon("kern.perk-mehr-kundschaft", {p:Math.round((kund - 1) * 100)})] : []),
-    textVon("kern.perk-sicher-preis", {p:Math.round(extra * 100)})] : perk.wirkung;
+  const monat = perkSicherMonat(perk), kund = perkKundschaft(perk);
+  return monat ? [...perk.wirkung, ...(kund > 1 ? [textVon("kern.perk-mehr-kundschaft", {p:Math.round((kund - 1) * 100)})] : []),
+    textVon("kern.perk-sicher-monat", {chf:chf(monat)})] : perk.wirkung;
 }
 function perkPlus(art){
   let s = 0;
@@ -1890,6 +1897,8 @@ function tagVor(){
     produktBuchen(f.produkt,stueck);
   }
   const kraft=verkaufsKraft();if(kraft>0)wareVerkaufen(kraft);
+  // Verbesserungen auf Einfach/Mittel: fester Betrag pro Monat, jeden Tag 1/30 (perkSicherMonat)
+  const perkTag=perkSicherSumme()/30;if(perkTag>0){S.kasse+=perkTag;S.eingenommen+=perkTag;}
   /* Löhne und Betrieb laufen jeden Tag auf (1/30 der Monatskosten) und werden am Monatsende abgerechnet.
      Vorher zählte nur der Stand am Abrechnungstag: Wer an Tag 30 alle Leute abzog, zahlte fast nichts (5.12.2026). */
   S.lohnLauf=(S.lohnLauf||0)+lohnsumme()/30;S.betriebLauf=(S.betriebLauf||0)+betriebskostenMonat()/30;
@@ -4957,7 +4966,7 @@ function dialogZeigen(e){
   let reihe = null;
   e.wahlen.forEach((w,i) => {
     const b = document.createElement("button");
-    b.className = "wahl";
+    b.className = "wahl" + (w.haupt ? " haupt" : "");
     const klein = (w.kosten ? geldMarke(w.kosten) + " " : "") + (w.klein || "");
     b.innerHTML = `<b>${w.text}</b>${klein ? `<small>${klein}</small>` : ""}`;
     b.onclick = () => { w.tun(); if (e.offenesEreignis) delete S.offenesEreignis; S.ruf = klemm(S.ruf,0,100);
