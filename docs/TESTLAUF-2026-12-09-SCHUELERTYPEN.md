@@ -33,5 +33,5 @@ Beide Typen bauen ein zweites Produkt (E-Bike-Motor), das langsame Kind nach etw
 - Die Medaillen von gestern (Einfach 1.5/3/5, Mittel 1/2/3 Mio) passen nicht mehr: Das gute Kind liegt beim
   Vierfachen von Gold, das langsame Kind auf Einfach schon bei Silber.
 - Bronze = Ziel passt: Einfach schafft es jedes Kind, Mittel ist für ein langsames Kind knapp (mit Weiterspielen).
-- Vorschlag an Matty: Einfach Bronze 1.5 / Silber 5 / Gold 12 Mio, Mittel Bronze 1 / Silber 3 / Gold 6 Mio.
-  Dann: langsames Kind Bronze, gutes Kind Gold, wer einige Verbesserungen kauft Silber.
+- Umgesetzt (Matty: «Y», 9.12.2026): Einfach Bronze 1.5 / Silber 5 / Gold 12 Mio, Mittel Bronze 1 / Silber 3 / Gold 6 Mio,
+  Schwer unverändert 1 / 2 / 3 Mio. Damit: langsames Kind Bronze, gutes Kind Gold, wer einige Verbesserungen kauft Silber.

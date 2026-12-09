@@ -65,7 +65,8 @@ Der Build prüft: deutsche Texte im Code, doppelte Textschlüssel, HTML-Bauteile
    Langsames Kind verfehlte die Firma (0.06 Mio). Umgesetzt: Engpass-Karte, Symbol, Bremse auf 1×, 4× erst nach dem
    ersten Produkt → langsam 3.84 Mio, effizient 7.11 Mio (je ein Lauf). Dorf: Pflugschar-Aufgabe, 12 Eisen, 45/80 Leute,
    Warnung nach Zeit → Epochen langsam 12–16 Min., effizient 9–10 Min.
-   Medaillen (8.12.): Bronze = Ziel. Einfach 1.5 / 3 / 5 Mio, Mittel und Schwer 1 / 2 / 3 Mio (`MEDAILLEN` im Kern).
+   Medaillen (8.12., angepasst 9.12.): Bronze = Ziel. Einfach 1.5 / 5 / 12 Mio, Mittel 1 / 3 / 6 Mio, Schwer 1 / 2 / 3 Mio
+   (`MEDAILLEN` im Kern).
    Autopilot: `--schueler langsam|effizient`, `--teil alles`. Mittel/Schwer im Dorf noch nie gemessen.
 4. ~~Autopilot klüger machen~~ (8.12.): keine Verbesserungen im Minus, Produktentwicklung auch bei «voll», setzt in
    der Minus-Falle genau um, Markt erst bei Ware (Firma blieb seit der 4×-Sperre an Tag 22 stehen). Hinweis nennt
@@ -85,8 +86,8 @@ Der Build prüft: deutsche Texte im Code, doppelte Textschlüssel, HTML-Bauteile
    Kundschaft +12 %; Schwer unverändert. Autopilot «max»: Einfach 23.0 Mio, Mittel 11.6 Mio (Gold leicht für alle,
    die alles kaufen). Die Prozent-Variante vom Morgen (33.7 / 13.0 Mio) ist ersetzt.
    Schülertypen (9.12., `docs/TESTLAUF-2026-12-09-SCHUELERTYPEN.md`): Einfach langsam 3.9 / effizient 19.6 Mio,
-   Mittel langsam 0.6–1.3 / effizient 8.5 Mio. Medaillen passen nicht mehr – Vorschlag an Matty: Einfach 1.5/5/12,
-   Mittel 1/3/6 Mio.
+   Mittel langsam 0.6–1.3 / effizient 8.5 Mio. Medaillen darum neu (Matty «Y»): Einfach 1.5/5/12,
+   Mittel 1/3/6 Mio, Schwer bleibt 1/2/3.
    Dabei behoben: «Zu viele Leute im Verkauf» zählte ohne Markt-Verbesserungen und verdeckte «Wachsen mit einem
    neuen Produkt». Simulation: alle 16 im Plus (`docs/verbesserungen-simulation.md`, oben). Etappe 2 nach verfehltem Ziel ist weg
    (Matty verstand den Unterschied zu «Weiterspielen» nicht); «Weiterspielen bis zum Ziel» ist golden. Dazu: «Fabrik +12 % Ausstoss» heisst jetzt «Stück pro Tag».

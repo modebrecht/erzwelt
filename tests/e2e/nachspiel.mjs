@@ -45,8 +45,8 @@ try {
   assert.doesNotMatch(laeuft.prognose, /am Ende/, 'kein festes Ende beim Weiterspielen');
   // Spielstand mit laufendem Nachspiel
   assert.deepEqual(await page.evaluate(() => spielstandZustand(JSON.parse(JSON.stringify(S))).nachspiel), { seit:laeuft.tag });
-  // Später: 3.2 Mio und Ruf 70 → Silber, mit Tag
-  const erreicht = await page.evaluate(() => { __setze(3200000); S.ruf = 70; const tag = S.tag; tagVor();
+  // Später: 6.2 Mio und Ruf 70 → Silber (ab 5 Mio), mit Tag
+  const erreicht = await page.evaluate(() => { __setze(6200000); S.ruf = 70; const tag = S.tag; tagVor();
     return { tag, ende:S.ende, nachspiel:S.nachspiel, titel:document.querySelector('#d-titel').textContent, text:document.querySelector('#d-text').textContent,
       konfetti:document.querySelectorAll('#d-text .abschluss-medaille.feiert .feier i').length,
       knoepfe:[...document.querySelectorAll('#d-wahlen .wahl b')].map(b => b.textContent) }; });
