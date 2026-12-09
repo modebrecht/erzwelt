@@ -32,13 +32,16 @@ const teil = arg('teil', 'firma'), stufe = arg('stufe', 'einfach');
 /* Schülertypen (7.12.2026, Annahmen – nicht gemessen):
    langsam   = liest langsam (90 Wörter/Min.), braucht ~8 s pro Handlung, merkt Notlagen spät, fällt Holz erst
                bei knappem Vorrat, beantwortet 35 % der Zeitsprung-Fragen zuerst falsch, öffnet kein Wissen
-   effizient = liest zügig (180 Wörter/Min.), ~3 s pro Handlung, reagiert schnell, 10 % Fehler, löst das Wissen-Quiz */
+   effizient = liest zügig (180 Wörter/Min.), ~3 s pro Handlung, reagiert schnell, 10 % Fehler, löst das Wissen-Quiz
+   normal    = dazwischen (9.12.2026, Matty: drei Profile): 130 Wörter/Min., ~5 s pro Handlung, 20 % Fehler, löst das
+               Quiz in der Hälfte der Wissensfelder (Lieferkette, Geologie, Leute, Chemie) und kauft nur dort Verbesserungen */
 const SCHUELER = {
   langsam:   { denk:8, wpm:90,  leseMax:30, falsch:0.35, notfallMs:50000, holzAnteil:0.25, engpassMs:25000, wissen:'ignore' },
   effizient: { denk:3, wpm:180, leseMax:15, falsch:0.10, notfallMs:20000, holzAnteil:0.6,  engpassMs:8000,  wissen:'voll' },
+  normal:    { denk:5, wpm:130, leseMax:22, falsch:0.20, notfallMs:35000, holzAnteil:0.4,  engpassMs:15000, wissen:'halb' },
 };
 const schueler = arg('schueler', ''), P = SCHUELER[schueler] || null;
-if (schueler && !P) throw new Error('--schueler langsam|effizient');
+if (schueler && !P) throw new Error('--schueler langsam|normal|effizient');
 const wissen = arg('wissen', P?.wissen || 'voll');
 const breite = +arg('breite', 1280), hoehe = +arg('hoehe', 720), minuten = +arg('minuten', 40);
 const aus = arg('aus', `/tmp/autopilot-${teil}-${stufe}${teil !== 'dorf' ? '-' + wissen : ''}${schueler ? '-' + schueler : ''}.json`);

@@ -35,3 +35,23 @@ Beide Typen bauen ein zweites Produkt (E-Bike-Motor), das langsame Kind nach etw
 - Bronze = Ziel passt: Einfach schafft es jedes Kind, Mittel ist für ein langsames Kind knapp (mit Weiterspielen).
 - Umgesetzt (Matty: «Y», 9.12.2026): Einfach Bronze 1.5 / Silber 5 / Gold 12 Mio, Mittel Bronze 1 / Silber 3 / Gold 6 Mio,
   Schwer unverändert 1 / 2 / 3 Mio. Damit: langsames Kind Bronze, gutes Kind Gold, wer einige Verbesserungen kauft Silber.
+
+## Drittes Profil «normal» (Matty: drei Kinderprofile, 9.12.2026 nachmittags)
+
+`--schueler normal`: 130 Wörter/Min., ~5 s pro Handlung, 20 % Fehler, Wissen «halb». Über die Wissens-Quests
+kommt es trotzdem in die meisten Felder und kauft 8–14 der 16 Verbesserungen. Medaillen schon neu (1.5/5/12, 1/3/6).
+
+| | langsam | normal | effizient |
+|---|---|---|---|
+| Einfach | 3.96 / 3.74 Mio (Bronze) | 13.15 Mio (Gold) / 11.39 Mio (Silber) | 19.12 / 20.15 Mio (Gold) |
+| Mittel | 1.31 Mio (Bronze) / 0.56 Mio (verfehlt) | 3.07 / 3.65 Mio (Silber) | 7.98 / 9.05 Mio (Gold) |
+
+Verbesserungen gekauft: normal Einfach 14 / 12, Mittel 8 / 9; effizient immer 16. Spielzeit normal 34–38 Minuten
+(im Wissen steht die Zeit still).
+
+- Mittel trennt die drei Kinder sauber: Bronze (knapp), Silber, Gold.
+- Einfach: Das normale Kind liegt genau an der Gold-Grenze (12 Mio). Vorschlag an Matty: Gold auf Einfach 15 Mio,
+  dann normal Silber, effizient Gold.
+- Autopilot-Fehler gefunden und behoben (`tools/autopilot/wissen.js`): Mit Wissen «halb» öffnete er das Feld
+  Geologie immer wieder, obwohl die Voraussetzung fehlte und der Knopf gesperrt war. Im Wissen steht die Zeit still,
+  die Wissens-Quest «Lohn» kam nie dran: zwei Läufe blieben an Tag 186 und 458 stehen (verworfen).

@@ -52,7 +52,10 @@ window.__faW = {
       if (__erzweltWissenQuiz.richtig[seg.id] && !(st >= 1)){ if (aktiveSeite !== "wissen") seiteWechseln("wissen"); lupeFuellen(seg.id);
         if (document.querySelector('#lupe:not([hidden]) [data-quiz]')) return this.notiz("Feld offen für Quiz " + seg.id); }
       const n = naechsterPerk(seg); if (!n) continue;
-      if (perkFrei(seg.id) && this.lohnt(n) && S.kasse >= perkKosten(n) + reserve){ if (aktiveSeite !== "wissen") seiteWechseln("wissen"); lupeFuellen(seg.id); return this.notiz("Feld offen für Perk " + n.id); }
+      // Nur öffnen, wenn der Knopf auch geht (Voraussetzung erfüllt) – sonst öffnete «halb» das Feld Geologie immer wieder,
+      // die Zeit stand im Wissen still und die Wissens-Quest «Lohn» kam nie dran (9.12.2026, Schülertyp normal)
+      const praxisOk = typeof wissenPraxis !== "function" || wissenPraxis(seg.id, seg.perks.indexOf(n))?.ok !== false;
+      if (perkFrei(seg.id) && praxisOk && this.lohnt(n) && S.kasse >= perkKosten(n) + reserve){ if (aktiveSeite !== "wissen") seiteWechseln("wissen"); lupeFuellen(seg.id); return this.notiz("Feld offen für Perk " + n.id); }
     }
     /* Kapitel: halb 6, voll 12 */
     const G = __erzweltGeschichte, max = m === "halb" ? 6 : 12;
