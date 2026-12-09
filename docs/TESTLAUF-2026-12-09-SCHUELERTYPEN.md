@@ -50,8 +50,8 @@ Verbesserungen gekauft: normal Einfach 14 / 12, Mittel 8 / 9; effizient immer 16
 (im Wissen steht die Zeit still).
 
 - Mittel trennt die drei Kinder sauber: Bronze (knapp), Silber, Gold.
-- Einfach: Das normale Kind liegt genau an der Gold-Grenze (12 Mio). Vorschlag an Matty: Gold auf Einfach 15 Mio,
-  dann normal Silber, effizient Gold.
+- Einfach: Das normale Kind lag genau an der Gold-Grenze (12 Mio). Umgesetzt (Matty «Y»): Gold auf Einfach 15 Mio,
+  damit normal Silber, effizient Gold.
 - Autopilot-Fehler gefunden und behoben (`tools/autopilot/wissen.js`): Mit Wissen «halb» öffnete er das Feld
   Geologie immer wieder, obwohl die Voraussetzung fehlte und der Knopf gesperrt war. Im Wissen steht die Zeit still,
   die Wissens-Quest «Lohn» kam nie dran: zwei Läufe blieben an Tag 186 und 458 stehen (verworfen).
