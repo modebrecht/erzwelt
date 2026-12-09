@@ -29652,18 +29652,29 @@ window.__erzweltSiedlungPruefen = function(k){
     return stempel[art] = c;
   }
   const stempeln = (x, art, cx, cy, r) => x.drawImage(stempelVon(art), cx - r, cy - r, r * 2, r * 2);
-  function wolkenMalen(zellen){
+  /* Rand (9.12.2026, Matty: «Nebel optimieren»): Die Wolken hörten am Kartenrand mit einer geraden Kante auf, am PC
+     sah die Karte darum wie ein Kasten aus. Jetzt ist das Wolkenbild RAND Einheiten grösser als die Karte; draussen
+     werden die Ballen nach aussen kleiner, durchsichtiger und lückiger, der Nebel läuft weich ins Meer aus. */
+  const RAND = 70;
+  function wolkenMalen(zellen, randZellen = []){
     const F = 1, c = document.createElement("canvas");   // weiche Ballen: 1 Pixel pro Karteneinheit reicht (¼ der Malarbeit)
-    c.width = KARTE_B * F; c.height = KARTE_H * F; c.className = "nebelwolken"; c.setAttribute("aria-hidden", "true");
-    const x = c.getContext("2d", {willReadFrequently:true}); x.scale(F, F);
+    c.width = (KARTE_B + 2 * RAND) * F; c.height = (KARTE_H + 2 * RAND) * F; c.className = "nebelwolken"; c.setAttribute("aria-hidden", "true");
+    const x = c.getContext("2d", {willReadFrequently:true}); x.scale(F, F); x.translate(RAND, RAND);
     // 1. dichte Decke darunter, damit zwischen den Ballen nichts von der Karte durchscheint; Rand läuft weich aus
     for (const z of zellen) stempeln(x, "decke", z.x, z.y, HR * 1.55);
     const ballen = [];
     for (const z of zellen){ const r = zufallVon(z.i + 7);
-      for (let k = 0; k < 3; k++) ballen.push({x:z.x + (r() - .5) * HW, y:z.y + (r() - .5) * HR * 1.2, r:HR * (.62 + r() * .5)}); }
+      for (let k = 0; k < 3; k++) ballen.push({x:z.x + (r() - .5) * HW, y:z.y + (r() - .5) * HR * 1.2, r:HR * (.62 + r() * .5), a:1}); }
+    // Ausserhalb der Karte: je weiter draussen (f von 1 bis 0), desto kleiner, blasser und seltener
+    for (const z of randZellen){ const r = zufallVon(z.i + 7), f = 1 - z.aussen / RAND;
+      if (f <= 0) continue;
+      x.globalAlpha = f * f; stempeln(x, "decke", z.x, z.y, HR * (.7 + .8 * f)); x.globalAlpha = 1;
+      for (let k = 0; k < 3; k++){ const bx = z.x + (r() - .5) * HW, by = z.y + (r() - .5) * HR * 1.2, br = HR * (.62 + r() * .5) * (.45 + .55 * f);
+        if (r() < f + .15) ballen.push({x:bx, y:by, r:br, a:Math.min(1, f * 1.3)}); } }
     // 2. Schatten unter den Ballen (nach unten rechts), 3. die Ballen: oben weiss, zum Rand bläulich
-    for (const b of ballen) stempeln(x, "schatten", b.x + 3, b.y + 5, b.r);
-    for (const b of ballen) stempeln(x, "ballen", b.x, b.y, b.r);
+    for (const b of ballen){ x.globalAlpha = b.a; stempeln(x, "schatten", b.x + 3, b.y + 5, b.r); }
+    for (const b of ballen){ x.globalAlpha = b.a; stempeln(x, "ballen", b.x, b.y, b.r); }
+    x.globalAlpha = 1;
     return c;
   }
   const ZELLEN = [];
@@ -29671,6 +29682,16 @@ window.__erzweltSiedlungPruefen = function(k){
     const x = HW * (c + .5 * (r & 1)), y = 1.5 * HR * r;
     ZELLEN.push({x, y, region:region(...lonLat(x, y))});
   }
+  /* Zellen im Rand ausserhalb der Karte: nur fürs Malen (eigene Liste, damit die Nummern in S.nebel.gesehen gleich
+     bleiben). Region = die des nächsten Punkts am Kartenrand; aussen = Abstand von der Karte */
+  const RAND_ZELLEN = [];
+  { const r0 = -Math.ceil(70 / (1.5 * HR)), c0 = -Math.ceil(70 / HW) - 1;
+    for (let r = r0; r < ZEILEN - r0; r++) for (let c = c0; c < SPALTEN - c0; c++){
+      const x = HW * (c + .5 * (r & 1)), y = 1.5 * HR * r;
+      const kx = Math.min(KARTE_B, Math.max(0, x)), ky = Math.min(KARTE_H, Math.max(0, y)), aussen = Math.hypot(x - kx, y - ky);
+      if (aussen <= 0 || aussen > 70) continue;
+      RAND_ZELLEN.push({x, y, aussen, i:100000 + (r - r0) * 1000 + (c - c0), region:region(...lonLat(kx, ky))});
+    } }
   let ebene = null, gezeichnet = "", nebelGesehen = null;
   function ebeneHolen(){
     const welt = document.getElementById("welt"), karte = welt?.querySelector(":scope > svg.weltkarte");
@@ -29698,7 +29719,7 @@ window.__erzweltSiedlungPruefen = function(k){
     // Gesehene Küstenfelder (Schiffsroute) bleiben frei.
     const zellen = ZELLEN.map((z, i) => ({...z, i})).filter(z => !offenRegion(z.region) && !gesehen.has(z.i));
     el.innerHTML = "";
-    const neu = wolkenMalen(zellen), alt = el.parentNode.querySelector(":scope > canvas.nebelwolken");
+    const neu = wolkenMalen(zellen, RAND_ZELLEN.filter(z => !offenRegion(z.region))), alt = el.parentNode.querySelector(":scope > canvas.nebelwolken");
     el.before(neu);
     // Neues Gebiet: die alte Wolkendecke liegt noch darüber und löst sich langsam auf
     if (alt){ if (vorher && !ruhig()){ alt.parentNode.insertBefore(alt, el); alt.classList.add("weg"); setTimeout(() => alt.remove(), 1800); } else alt.remove(); }
@@ -30050,7 +30071,7 @@ window.__erzweltSiedlungPruefen = function(k){
   stil.id = "erzwelt-nebel-style";
   stil.textContent = `
     #welt > svg.nebelebene{position:absolute;left:0;top:0;width:1000px;height:560px;pointer-events:none;overflow:visible}
-    #welt > canvas.nebelwolken{position:absolute;left:0;top:0;width:1000px;height:560px;pointer-events:none;transition:opacity 1.6s ease-in}
+    #welt > canvas.nebelwolken{position:absolute;left:-70px;top:-70px;width:1140px;height:700px;pointer-events:none;transition:opacity 1.6s ease-in}
     #welt > canvas.nebelwolken.weg{opacity:0}
     #welt .pin.im-nebel{display:none}
     /* --nb-s (Massstab der Knöpfe) vererbt sich nicht: sonst musste der Browser bei jedem Zoomschritt alle Formen

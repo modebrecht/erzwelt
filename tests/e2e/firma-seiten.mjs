@@ -62,7 +62,8 @@ try {
   assert.equal(stand.figuren, Math.min(6, stand.v));
   assert.ok(await pc.evaluate(() => { window.__erzweltMarktStand.muenzen(50000); return document.querySelectorAll('.ms-flug').length > 0; }), 'Münzen fliegen');
   // Ziel als Medaillen-Weg mit blasser Figur fürs Tempo
-  const weg = await pc.evaluate(() => { seiteWechseln('ziel'); return { stationen:document.querySelectorAll('.medaillen-weg .station').length, du:!!document.querySelector('.medaillen-weg .weg-figur.du'), geist:!!document.querySelector('.medaillen-weg .weg-figur.geist') }; });
+  // Gutes Tempo (400'000 im Monat), damit die blasse Figur auch mit Gold ab 15 Mio sichtbar weiter vorne steht (9.12.2026)
+  const weg = await pc.evaluate(() => { S.monatsBilanz = {...(S.monatsBilanz || {}), letzt:400000}; seitenStand = ''; seiteWechseln('ziel'); return { stationen:document.querySelectorAll('.medaillen-weg .station').length, du:!!document.querySelector('.medaillen-weg .weg-figur.du'), geist:!!document.querySelector('.medaillen-weg .weg-figur.geist') }; });
   assert.deepEqual(weg, { stationen:3, du:true, geist:true });
   // Karte am PC: Aufgabe in der Kopfzeile, kein sichtbarer Ort darunter (Talnach, Pori lagen darunter)
   await pc.evaluate(() => { seiteWechseln('karte'); zeichnen(); ansichtAnwenden(); });

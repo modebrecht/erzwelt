@@ -81,6 +81,7 @@ heben (erledigt: Pins entflechten, Aufgabenkarte deckt keine Pins mehr; offen: T
   unter 44 px (Tempo 1×/4×/Zahnrad 32 px breit, «Ziel zeigen» 28 px, «Mehr» 30 px, Dorf «×»/«3D» 30 px);
   (4) Handy: Schrift unter 11 px (Dorf «/160», «Wohnplatz» 10 px, Zähler Meldungsverlauf 9 px); (5) Dorf am PC und
   Breitbild: Karte schmaler Streifen, rechts leer; (6) Firma-Karte am PC: Nebel endet als Rechteck mit harter Kante.
+  → 9.12.: nur (6) umgesetzt (Pass 8h), 1–5 bewusst nicht (Matty).
 - [x] Firma-Karte: mehr Tiefe wie im Dorf (Kontinente mit Seitenkante/Schatten, Küstensaum) – ohne SVG-Filter, Leistung messen (Pass 8b)
 - [x] Firma-Karte: Steuerknöpfe rechts (!, Aa, Filter, +/−) decken auf dem Handy Pins in Ostafrika (Pass 8c)
 - [x] Firma-Seiten (Markt, Team, Wissen, Ziel) spielerischer; bei 720p mehr vom Inhalt sichtbar (Pass 8c: A, B, C)
@@ -122,6 +123,11 @@ heben (erledigt: Pins entflechten, Aufgabenkarte deckt keine Pins mehr; offen: T
 - [ ] Performance: Karte ziehen auf einem echten älteren Handy messen (Chrome Remote-Debugging, Performance-Tab) – die Sandbox zeichnet ohne Grafikchip, ihre Zeichen-Zahlen sind nicht übertragbar. Verdacht: zwei kartengrosse Wellen-Ebenen (`.karten-wellen .welle`, 1150×644 × Zoom × Pixeldichte). Gegenmittel bereit: beim Ziehen pausieren (`#sicht.zieht`). Achtung: Messungen vor 29.11. 11 Uhr hatten einen kaputten Test-Spielstand (Tick brach ab) – nur die Zahlen ab Pass 3d gelten.
 
 ## Done
+- Pass 8h (9.12.2026, Matty: «Nebel optimieren, vorher/nachher»): Firma-Karte am PC und Breitbild wirkte wie ein
+  Kasten, weil die Wolken am Kartenrand gerade aufhörten. Das Wolkenbild ist jetzt 70 Einheiten grösser als die Karte
+  (`nebel.js`, `RAND_ZELLEN`, eigene Liste, damit die Nummern in `S.nebel.gesehen` gleich bleiben); draussen werden
+  die Ballen kleiner, blasser und lückiger. Malzeit unverändert (Schul-PC-Bremse 4×: 46–74 ms statt 53–83 ms).
+  UI-Rundgang-Punkte 1–5 verworfen (Matty: Beamer klein, Einstellungen scrollen ok, kleine Knöpfe/Schrift wegen Platz).
 - Pass 8g (9.12.2026, Matty: «Weiterspielen golden», «Was ist Weiter · Etappe 2?», «B ist okay»): Knopf
   «Weiterspielen bis zum Ziel» golden (`w.haupt` in `dialogZeigen`), «Etappe 2 starten» nur noch nach erreichtem
   Ziel (vorher auch nach verfehltem: Zählung von vorn ohne Medaille, verwechselbar mit Weiterspielen). Verbesserungen
