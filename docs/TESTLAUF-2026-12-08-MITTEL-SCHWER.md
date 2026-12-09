@@ -71,3 +71,16 @@ Leute wachsen schneller nach, im Frühling wächst mehr Wald nach. Zwei Läufe g
 
 `geschichte.js`: Hat man zu wenig Barren, erzählt der Händler die Geschichte gratis. Aufgabentext ergänzt:
 «… für 1 Barren. Hast du keinen, erzählt er sie gratis.»
+
+## Nachmessung 9.12. (2): Bauen und Feuerholz wie Einfach («A», Commit 6ae846d)
+
+Mittel, Build d24a879, je ein Lauf, 34 Minuten (danach abgebrochen), sonst nichts auf dem Rechner:
+
+| Schülertyp | Steinzeit | Bronzezeit | vorher (wachsenS/wald) | Einfach zum Vergleich |
+|---|---|---|---|---|
+| langsam | 18.9 Min. | 14.0 Min. | 19 / 14 | 16 / 14 |
+| effizient | **10.9 Min.** | 10.2 Min. | 15 / 10 | 9 / 10 |
+
+- Effizient: Steinzeit 4 Minuten kürzer, jetzt fast wie Einfach. Langsam: kein messbarer Unterschied (das langsame
+  Kind verliert die Zeit beim Lesen und Suchen, nicht beim Holz).
+- Ein Lauf pro Typ, ±2–3 Minuten sind Zufall. Eisenzeit und Industrie nicht mehr gemessen.
