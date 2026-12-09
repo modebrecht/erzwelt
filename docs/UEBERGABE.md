@@ -104,7 +104,11 @@ Der Build prüft: deutsche Texte im Code, doppelte Textschlüssel, HTML-Bauteile
 9. **Code:** (8.12.: 5 kleine Dateien zusammengeführt, 93 → 89, Code im gebauten Spiel gleich – siehe
    `docs/CODE-ANALYSE.md`) 82 Zusatzdateien hängen noch nacheinander am Kern (`patches.json`). Nur schrittweise in die
    8 Module überführen, jeweils mit `tools/pruefen/vergleich.sh`.
-10. Nur mit Matty möglich: Test auf echtem Schul-PC/altem Handy, Testlektion mit einer Klasse.
+10. Nur mit Matty möglich: ~~Test auf echtem Schul-PC~~ (9.12.: 3D-Version läuft dort, Matty), altes Handy,
+    Testlektion mit einer Klasse.
+11. **Stand eingefroren** (Matty, 9.12.2026 nachmittags): keine Änderungen ohne neuen Auftrag. Offen, aber nicht
+    dringend: Schwer nach dem Fix «Zu viele im Verkauf» nicht nachgemessen (Medaillen 1/2/3 ungeprüft); nicht jede
+    Seite am Handy (360 px) so geprüft wie Abschluss und Verbesserungs-Karte am 9.12.
 
 ## Was Kopfschmerzen macht
 
