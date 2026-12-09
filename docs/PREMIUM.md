@@ -75,6 +75,12 @@ heben (erledigt: Pins entflechten, Aufgabenkarte deckt keine Pins mehr; offen: T
 | Fabrik-Ablauf: Maschine (fabrikSvg) | SVG | 7–8 | Pass 3c: Montagestrasse – Förderband mit Platine, Roboterarm (schwenkt bei Produktion), Zahnrad, Kontrolllicht |
 
 ## Backlog (highest impact per hour first)
+- [ ] UI-Rundgang 9.12.2026 (31 Fenster × Handy 360/412, PC 1280×720, Breitbild 1920×1080; keine Überbreite, kein
+  abgeschnittener Text): (1) Breitbild/Beamer: Fenster bleiben 440 px schmal, Schrift wie am PC → ab ~1600 px alles
+  grösser; (2) Einstellungen sehr lang (Handy 3½ Bildschirme) → Wichtiges oben, Rest zuklappen; (3) Handy: Knöpfe
+  unter 44 px (Tempo 1×/4×/Zahnrad 32 px breit, «Ziel zeigen» 28 px, «Mehr» 30 px, Dorf «×»/«3D» 30 px);
+  (4) Handy: Schrift unter 11 px (Dorf «/160», «Wohnplatz» 10 px, Zähler Meldungsverlauf 9 px); (5) Dorf am PC und
+  Breitbild: Karte schmaler Streifen, rechts leer; (6) Firma-Karte am PC: Nebel endet als Rechteck mit harter Kante.
 - [x] Firma-Karte: mehr Tiefe wie im Dorf (Kontinente mit Seitenkante/Schatten, Küstensaum) – ohne SVG-Filter, Leistung messen (Pass 8b)
 - [x] Firma-Karte: Steuerknöpfe rechts (!, Aa, Filter, +/−) decken auf dem Handy Pins in Ostafrika (Pass 8c)
 - [x] Firma-Seiten (Markt, Team, Wissen, Ziel) spielerischer; bei 720p mehr vom Inhalt sichtbar (Pass 8c: A, B, C)
