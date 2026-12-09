@@ -84,6 +84,7 @@
     /* Unter einem Ereignis: Speichern/Export klar von den Antworten trennen (sonst wirken sie wie weitere Antworten) */
     #d-wahlen .sm-dialogaktionen {border-top:1px solid #0000001f;padding-top:12px;margin-top:14px}
     #d-wahlen .sm-dialogaktionen .cta.still {background:transparent;box-shadow:none;border:1px solid #00000026;font-size:.82em;font-weight:600;color:#6b6152}
+    #d-wahlen .sm-dialogaktionen .cta {flex:1 1 0;min-width:0;min-height:40px;padding:7px 6px;line-height:1.2}
     .sm-speicherwarnung {position:absolute;z-index:43;left:50%;bottom:calc(var(--dockh) + 6px);transform:translateX(-50%);
       max-width:min(90%,420px);width:max-content;color:#142a32;background:#ffe0a0;border-radius:10px;padding:6px 10px;
       font-size:var(--f0);font-weight:800;pointer-events:none}

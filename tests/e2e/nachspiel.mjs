@@ -115,6 +115,21 @@ try {
   assert.equal(runde.start, runde.wert);
   assert.equal(runde.invest, 0, 'mitgenommene Verbesserungen zählen nicht als neue Investition');
   assert.match(runde.notiz, /2 Verbesserungen/);
+  // ---- 4. Kompakt fürs Handy (Matty, 9.12.2026): Abschluss passt auf 360 × 740, Knopf «Finanzieren» in einer Zeile ----
+  await page.setViewportSize({ width:360, height:740 });
+  await laden();
+  const handy = await page.evaluate(() => { S.tag = etappenEnde() + 1; __setze(1100000); S.ruf = 70; rundeBeenden('etappe');
+    const d = document.querySelector('#schleier .dialog'), r = {passt:d.scrollHeight <= d.clientHeight + 1, hoehe:d.scrollHeight,
+      reihen:[...document.querySelectorAll('#d-wahlen .wahl-reihe')].map(x => x.querySelectorAll('.wahl').length)};
+    modalOffen = false; document.getElementById('schleier').hidden = true; S.ende = null;
+    S.perks = {}; S.kasse = 900000; S.wissenQuiz = {...(S.wissenQuiz || {}), fabrik:1}; seiteWechseln('wissen'); lupeFuellen('fabrik');
+    const k = document.querySelector('#lupe [data-tun="perk"]'), karte = k.closest('.perkkarte');
+    r.knopf = [k.scrollWidth <= k.clientWidth, k.getBoundingClientRect().height < 60, k.textContent.trim()];
+    r.ohneVoraussetzung = !karte.querySelector('.didaktik-praxis'); return r; });
+  assert.ok(handy.passt, 'Etappenziel verfehlt passt ohne Scrollen auf 360 × 740: ' + handy.hoehe);
+  assert.deepEqual(handy.reihen, [2, 3], 'PDF | Etappe 2 und +20 | +40 | +60 je in einer Reihe');
+  assert.deepEqual(handy.knopf.slice(0, 2), [true, true], 'Finanzieren in einer Zeile: ' + handy.knopf[2]);
+  assert.ok(handy.ohneVoraussetzung, 'erfüllte Voraussetzung wird nicht mehr angezeigt');
   assert.deepEqual(fehler, []);
-  console.log('PASS Nachspiel: Weiterspielen bis zum Ziel, Feier mit Tag und Zertifikat; sichere Verbesserungen (Einfach/Mittel); Hilfe-Runde mit Verbesserungen');
+  console.log('PASS Nachspiel: Weiterspielen bis zum Ziel, Feier mit Tag und Zertifikat; sichere Verbesserungen (Einfach/Mittel); Hilfe-Runde mit Verbesserungen; Abschluss und Verbesserung kompakt fürs Handy');
 } finally { await browser.close(); }

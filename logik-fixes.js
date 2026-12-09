@@ -49,14 +49,15 @@
     abschlussZeigen(vorherTempo, mittelUnlock);
   };
 
+  /* Abschluss kompakt (9.12.2026, Matty: «Etappenziel verfehlt hat kaum Platz auf einem gewöhnlichen Natel»):
+     ein Kasten mit Betrag, Balken, Ziel und Ruf, ein Satz, Knöpfe in Reihen (dialogZeigen: klasse, reihe). */
   function abschlussZeigen(vorherTempo = 1, mittelUnlock = false){
     const {grund, gewinn, geschafft} = S.ende;
     const ziel = zielGewinn();
-    // Auf Einfach verfehlt: neue Runde von vorn, wahlweise mit mehr Verkaufserlös
+    // Auf Einfach verfehlt: neue Runde von vorn, wahlweise mit mehr Verkaufserlös – drei kleine Knöpfe in einer Reihe
     const hilfeRunden = S.schwierigkeit === "einfach" && !geschafft && window.__erzweltSpielstaende
       ? [0, 40, 60].map(prozent => ({
-          text: textVon(prozent ? "bonus.rundeMit" : "bonus.rundeOhne", {prozent}),
-          klein: textVon(prozent ? "bonus.rundeMitKlein" : "bonus.rundeOhneKlein"),
+          text: textVon("abschluss.runde", {prozent:prozent || 20}), reihe:"neu", reiheText:textVon("abschluss.neu-text"),
           tun: () => { setTimeout(() => window.__erzweltSpielstaende.neueRundeEinfach(prozent), 0); }
         }))
       : null;
@@ -71,44 +72,47 @@
     }
     if (grund === "insolvenz"){
       dialogZeigen({
-        art:textVon("abschlusszerti.insolvenz"), titel:textVon("logikfixes.die-firma-ist-zahlungsunfaehig"),
-        text:textVon("logikfixes.deine-kasse-ist-unter", {p1:(S.tag)}) + pleiteGrund()
-          + (hilfeRunden ? "<br><br>" + textVon("bonus.frage") : ""),
+        art:textVon("abschlusszerti.insolvenz"), titel:textVon("logikfixes.die-firma-ist-zahlungsunfaehig"), klasse:"kompakt abschluss",
+        text:textVon("logikfixes.deine-kasse-ist-unter", {p1:(S.tag)}) + pleiteGrund(),
         wahlen: hilfeRunden || [{text:textVon("logikfixes.neue-runde-starten"), klein:textVon("logikfixes.schwierigkeit-neu-waehlen"), tun:()=>{ setTimeout(zuruecksetzen,0); }}]
       });
       return;
     }
 
-    // Medaille: grosses Bild, die drei Schwellen, und was bis zur nächsten gefehlt hat
+    // Medaille (nur wenn geschafft): Bild, «Du hast Silber geholt!», die drei Schwellen
     const med = geschafft ? (S.ende.medaille || medailleFuer(gewinn)) : null;
     const m = medaillenStufen(), naechste = MEDAILLEN_ARTEN.find(a => gewinn < m[a]);
     const stufenText = textVon("medaille.stufen", {bronze:mioText(m.bronze), silber:mioText(m.silber), gold:mioText(m.gold)});
-    const medailleKopf = `<div class="abschluss-medaille${med ? "" : " keine"}">${med ? medailleSvg(med, 64) : ""}<p><b>${med ? textVon("medaille.gewonnen", {medaille:textVon("medaille." + med)}) : textVon("medaille.keine")}</b><br>${stufenText}</p></div>`;
+    const medailleKopf = med ? `<div class="abschluss-medaille">${medailleSvg(med, 52)}<p><b>${textVon("medaille.gewonnen", {medaille:textVon("medaille." + med)})}</b><br>${stufenText}</p></div>` : "";
     const medailleRest = !naechste ? textVon("medaille.gold-erreicht")
       : textVon("medaille.fehlte", {medaille:textVon("medaille." + naechste), betrag:chf(m[naechste] - Math.max(0, gewinn))});
-    const freischaltText = mittelUnlock
-      ? textVon("logikfixes.schwer-freigeschaltet-du-kannst") : "";
+    // Stand: Betrag, Balken bis zum Ziel (nur wenn verfehlt), Ziel und Ruf
+    const rufOk = S.ruf >= ZIEL_RUF, anteil = Math.max(0, Math.min(1, gewinn / ziel));
+    const stand = `<div class="abschluss-stand">
+        <div class="kopf"><span>${textVon(ohneInvestitionen() ? "abschluss.laufend" : "abschluss.etappengewinn")}</span><b>${chf(gewinn)}</b></div>
+        ${geschafft ? "" : `<div class="abschluss-balken"><i style="width:${Math.round(anteil * 100)}%"></i></div>`}
+        <div class="fuss"><span>${textVon(gewinn >= ziel ? "abschluss.ziel-ok" : "abschluss.ziel", {betrag:chf(ziel)})}</span>
+          <span class="${rufOk ? "ok" : "nein"}">${textVon(rufOk ? "abschluss.ruf-ok" : "abschluss.ruf-tief", {ruf:Math.round(S.ruf), ziel:ZIEL_RUF})}</span></div>
+      </div>`;
+    const nachspielText = grund === "nachspiel" ? textVon("nachspiel.erreicht", {tag:S.ende.tag, tage:S.ende.tag - (etappenEnde() - ZIEL_TAGE)}) + " " : "";
+    const satz = geschafft ? nachspielText + medailleRest
+      : gewinn < ziel ? textVon("abschluss.fehlt", {betrag:chf(ziel - Math.max(0, gewinn))})
+      : textVon("abschluss.ruf-fehlt", {ziel:ZIEL_RUF});
+    const freischaltText = mittelUnlock ? "<br>" + textVon("logikfixes.schwer-freigeschaltet-du-kannst") : "";
+
+    // Knöpfe: (verfehlt) Weiterspielen · [PDF | Etappe 2] · Neu starten [+20 | +40 | +60] oder Neue Runde
+    // PDF-Knopf: abschluss-zertifikat.js setzt ihn vorne in die Reihe «abschluss»
     const wahlen = [
-      {text:textVon("logikfixes.weiter-etappe", {p1:((S.etappe||1)+1)}), klein:textVon("logikfixes.nochmals-tage-mit-derselben", {p1:(ZIEL_TAGE)}), tun:()=>{ etappeWeiter(vorherTempo); }}
+      {text:textVon("logikfixes.weiter-etappe", {p1:((S.etappe||1)+1)}), reihe:"abschluss", tun:()=>{ etappeWeiter(vorherTempo); }}
     ];
-    // Ziel verfehlt: zuerst «Weiterspielen bis zum Ziel» (dieselbe Etappe läuft weiter)
     if (!geschafft) wahlen.unshift({text:textVon("nachspiel.weiter"), klein:textVon("nachspiel.weiter-klein", {betrag:chf(ziel), ruf:ZIEL_RUF}),
       tun:()=>{ S.ende = null; S.nachspiel = {seit:S.tag}; notiz(textVon("nachspiel.gestartet", {betrag:chf(ziel)}), "gut"); tempoSetzen(vorherTempo); }});
-    const nachspielText = grund === "nachspiel" ? textVon("nachspiel.erreicht", {tag:S.ende.tag, tage:S.ende.tag - (etappenEnde() - ZIEL_TAGE)}) + "<br><br>" : "";
     if (hilfeRunden) wahlen.push(...hilfeRunden);
-    else wahlen.push({text:textVon("logikfixes.neue-runde-starten"), klein:textVon("logikfixes.speicherplatz-und-schwierigkeit-waehlen"), tun:()=>{ setTimeout(zuruecksetzen,0); }});
+    else wahlen.push({text:textVon("logikfixes.neue-runde-starten"), tun:()=>{ setTimeout(zuruecksetzen,0); }});
     dialogZeigen({
-      art:textVon("logikfixes.etappe-tage", {p1:(S.etappe), p2:(ZIEL_TAGE)}),
+      art:textVon("logikfixes.etappe-tage", {p1:(S.etappe), p2:(ZIEL_TAGE)}), klasse:"kompakt abschluss",
       titel: geschafft ? textVon("medaille.titel", {medaille:textVon("medaille." + med)}) : textVon("abschlusszerti.etappenziel-verfehlt"),
-      text: medailleKopf + nachspielText + textVon(ohneInvestitionen() ? "logikfixes.laufend-ziel-ruf-ziel" : "logikfixes.etappengewinn-ziel-ruf-ziel", {p1:(chf(gewinn)), p2:(chf(ziel)), p3:(Math.round(S.ruf)), p4:(ZIEL_RUF)})
-          + textVon("logikfixes.schwierigkeit", {p1:(schwierigkeitInfo().icon), p2:(schwierigkeitInfo().name), p3:(verkaufsEffektText())})
-          + (geschafft
-              ? textVon("logikfixes.du-hast-geld-verdient") + " " + medailleRest
-              : (gewinn >= ziel
-                 ? textVon("logikfixes.der-gewinn-stimmt-aber")
-                 : textVon("logikfixes.der-gewinn-reicht-noch")))
-          + (hilfeRunden ? "<br><br>" + textVon("bonus.frageEtappe") : "")
-          + freischaltText,
+      text: medailleKopf + stand + `<p class="abschluss-satz">${satz}${freischaltText}</p>`,
       wahlen
     });
   }
@@ -221,11 +225,19 @@
   document.head.appendChild(style);
 
   const medStil = document.createElement("style");
-  medStil.textContent = `.abschluss-medaille{display:flex;align-items:center;gap:12px;margin:0 0 10px;padding:8px 10px;border-radius:12px;background:#fff8e6}
-    .abschluss-medaille.keine{background:#f3ede2}
+  medStil.textContent = `.abschluss-medaille{display:flex;align-items:center;gap:12px;margin:0 0 8px;padding:8px 10px;border-radius:12px;background:#fff8e6}
     .abschluss-medaille svg{flex:none}
-    .abschluss-medaille p{margin:0;font-size:var(--f0,14px)}
-    .abschluss-medaille b{font-size:var(--f1,16px)}`;
+    .dialog .abschluss-medaille p{margin:0;font-size:var(--f0,14px);line-height:1.35}
+    .abschluss-medaille b{font-size:var(--f1,16px)}
+    .abschluss-stand{background:#fff;border-radius:12px;padding:9px 12px;margin:0 0 8px;box-shadow:0 2px 0 #e0d3b8}
+    .abschluss-stand .kopf,.abschluss-stand .fuss{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+    .abschluss-stand .kopf span{font-size:var(--f0);color:var(--grau);font-weight:700}
+    .abschluss-stand .kopf b{font-family:"Baloo 2",sans-serif;font-size:var(--f3);white-space:nowrap}
+    .abschluss-stand .fuss{font-size:var(--f0);font-weight:700;color:var(--grau);flex-wrap:wrap}
+    .abschluss-stand .fuss .ok{color:#1d7a4f}.abschluss-stand .fuss .nein{color:#b23a2f}
+    .abschluss-balken{height:8px;border-radius:99px;background:#efe6d4;margin:5px 0 6px;overflow:hidden}
+    .abschluss-balken i{display:block;height:100%;border-radius:99px;background:var(--gold,#f2b632)}
+    .dialog .abschluss-satz{margin:0;font-size:var(--f1);line-height:1.4}`;
   document.head.append(medStil);
   window.__erzweltLogikFixes = {version:3, ziele:ZIEL_NACH_STUFE, zielGewinn, zielWert, investitionswert, etappenInvestitionen, NACHWEIS_KOSTEN, abschlussZeigen};
   seitenStand = ""; blattStand = "";

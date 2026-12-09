@@ -52,11 +52,14 @@ function wissenPraxis(segId,stufe){}   // Platzhalter: Fassung in knowledge-ques
   const idx=seg.perks.indexOf(next),praxis=wissenPraxis(segId,idx);
   const button=document.querySelector("#lupeinhalt [data-tun='perk']");
   const card=button?.closest(".perkkarte");
+  // Nur zeigen, was noch fehlt (9.12.2026, Matty: «viel zu viel Text»): erfüllt → keine Zeile, sonst «Zuerst: …»
   if(card){
     card.querySelector(".didaktik-praxis")?.remove();
+  }
+  if(card&&!praxis.ok){
     const note=document.createElement("div");
     note.className="notiz didaktik-praxis";
-    note.innerHTML=textVon("didacticshould.voraussetzung", {p1:(praxis.text), p2:(praxis.ok?textVon("didacticshould.voraussetzung-erfuellt-die-verbesserung"):textVon("didacticshould.voraussetzung-noch-nicht-erfuellt-2"))});
+    note.innerHTML=textVon("didacticshould.voraussetzung", {p1:(praxis.text)});
     button?.before(note);
   }
   if(button){

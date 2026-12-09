@@ -52,11 +52,11 @@ try {
   assert.match(pdf.suggestedFilename(), /^Erzwelt_Abschluss_Lena_Tag\d+\.pdf$/);
   // Spielstand: Feld medaille übersteht die Prüfung
   assert.equal(await page.evaluate(() => spielstandZustand(JSON.parse(JSON.stringify(S))).ende.medaille), 'silber');
-  // Genug Geld, aber Ruf zu tief: keine Medaille
+  // Genug Geld, aber Ruf zu tief: keine Medaille, Ruf rot im Stand-Kasten (Abschluss kompakt, 9.12.2026)
   await laden();
   const ruf = await page.evaluate(() => { __setze(6000000); S.ruf = 50; rundeBeenden('etappe');
     return { ende:S.ende.medaille, geschafft:S.ende.geschafft, titel:document.querySelector('#d-titel').textContent,
-      keine:!!document.querySelector('#d-text .abschluss-medaille.keine') }; });
+      keine:!document.querySelector('#d-text .abschluss-medaille') && !!document.querySelector('#d-text .abschluss-stand .fuss .nein') }; });
   assert.deepEqual(ruf, { ende:null, geschafft:false, titel:'Etappenziel verfehlt', keine:true });
   // Gold
   await laden();

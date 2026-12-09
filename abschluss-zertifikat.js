@@ -236,9 +236,9 @@
     const button=document.createElement("button");
     button.type="button";button.className="wahl";button.dataset.certificateOpen="1";
     button.innerHTML=`<b>${textVon("abschlusszerti.pdf-abschluss-erstellen-produkte")}</b><small>${textVon("abschlusszerti.pdf-abschluss-unter")}</small>`;
-    // Ziel verfehlt: «Weiterspielen bis zum Ziel» (logik-fixes.js) bleibt die erste Wahl
-    const wahlen=document.getElementById("d-wahlen");
-    if(!S.ende.geschafft && S.ende.grund==="etappe" && wahlen.firstElementChild)wahlen.firstElementChild.after(button);
+    // Abschluss kompakt (logik-fixes.js): kurz und vorne in die Reihe «PDF | Etappe 2»
+    const wahlen=document.getElementById("d-wahlen"), reihe=wahlen.querySelector('[data-reihe="abschluss"]');
+    if(reihe){button.innerHTML=`<b>${textVon("abschluss.pdf")}</b>`;reihe.prepend(button);}
     else wahlen.prepend(button);
   };
   const style=document.createElement("style");

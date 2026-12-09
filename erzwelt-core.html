@@ -529,6 +529,12 @@ body[data-anim="2"] .wandern{animation:wandern 5s ease-in-out infinite alternate
 .perkkarte p{font-size:var(--f1);font-weight:600;color:var(--grau);line-height:1.45}
 .wirkung{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}
 .wirkung span{background:#e9f7f0;color:#126b47;border-radius:99px;padding:4px 10px;font-size:var(--f0);font-weight:800}
+.perkkarte h3:first-child{margin-top:0}
+.perkkarte .wirkung{margin:7px 0 6px}
+.perkkarte .cta{font-size:var(--f2);padding:12px 10px;gap:6px;white-space:nowrap;margin-top:6px}
+.perkkarte .cta svg{width:20px;height:20px}
+@media (max-width:400px){.perkkarte .cta svg{display:none}}
+.perkkarte .notiz.didaktik-praxis{padding:6px 10px;margin:4px 0 8px;font-size:var(--f0);line-height:1.35}
 .fakt{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--linie);font-size:var(--f1);font-weight:600;line-height:1.45}
 .fakt:last-child{border:none}
 .fakt .nr{flex:none;width:26px;height:26px;border-radius:9px;background:var(--papier2);color:var(--grau);
@@ -550,6 +556,15 @@ body[data-anim="2"] .wandern{animation:wandern 5s ease-in-out infinite alternate
 .wahl:active{transform:translateY(2px);box-shadow:0 1px 0 #e0d3b8}
 .wahl b{display:block;font-family:"Baloo 2",sans-serif;font-size:var(--f2)}
 .wahl small{color:var(--grau);font-size:var(--f0);font-weight:600;line-height:1.4}
+.wahl-reihe{display:flex;gap:8px;margin-bottom:10px}
+.wahl-reihe>.wahl{flex:1 1 0;min-width:0;margin:0;padding:10px 6px;text-align:center}
+.wahl-reihe>.wahl b{font-size:var(--f1);line-height:1.25}
+.dialog .wahl-reihe-text{font-size:var(--f0);color:var(--grau);font-weight:700;margin:2px 2px 6px;line-height:1.3}
+.dialog.kompakt{padding:16px 16px 14px}
+.dialog.kompakt h2{margin:6px 0 10px}
+.dialog.kompakt #d-text{margin-bottom:12px}
+.dialog.kompakt .wahl{padding:11px 14px}
+.dialog.abschluss .wahl{text-align:center}
 .wahl.schwierigkeit{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center}
 .wahl.schwierigkeit .schwierigkeitsicon{width:46px;height:46px;border-radius:14px;background:var(--papier2);display:grid;place-items:center;font-size:25px}
 .wahl.schwierigkeit .schwierigkeitsstatus{font-family:"Baloo 2",sans-serif;font-size:var(--f0);font-weight:800;color:var(--grau);white-space:nowrap}
@@ -4821,7 +4836,6 @@ function lupeFuellen(segId){
       <div class="wirkung">${perkWirkung(p).map(w=>`<span>${w}</span>`).join("")}</div></div>`).join("");
 
   const angebot = naechst ? `<div class="perkkarte">
-      <span class="marke">${L("anwendung")}</span>
       <h3>${naechst.titel}</h3><p>${naechst.text}</p>
       <div class="wirkung">${perkWirkung(naechst).map(w=>`<span>${w}</span>`).join("")}</div>
       ${gesperrtDurch ? `<div class="notiz">${L("zuerst", {titel:gesperrtDurch.titel})}</div>` : ""}
@@ -4937,13 +4951,24 @@ function dialogZeigen(e){
   $("#d-titel").innerHTML = (e.land ? `<span class="flz">${flagge(e.land,"gross")}<span>${e.titel||""}</span></span>` : (e.titel || ""));
   $("#d-text").innerHTML = e.text || "";
   $("#d-wahlen").innerHTML = "";
+  // e.klasse: Zusatzklasse am Fenster (z. B. «kompakt»); w.reihe: Knöpfe mit gleicher Reihe nebeneinander,
+  // w.reiheText (beim ersten der Reihe): kleine Überschrift darüber (9.12.2026, Matty: Abschluss passt nicht aufs Handy)
+  $("#schleier .dialog").className = "dialog" + (e.klasse ? " " + e.klasse : "");
+  let reihe = null;
   e.wahlen.forEach((w,i) => {
     const b = document.createElement("button");
     b.className = "wahl";
-    b.innerHTML = `<b>${w.text}</b><small>${w.kosten ? geldMarke(w.kosten) + " " : ""}${w.klein||""}</small>`;
+    const klein = (w.kosten ? geldMarke(w.kosten) + " " : "") + (w.klein || "");
+    b.innerHTML = `<b>${w.text}</b>${klein ? `<small>${klein}</small>` : ""}`;
     b.onclick = () => { w.tun(); if (e.offenesEreignis) delete S.offenesEreignis; S.ruf = klemm(S.ruf,0,100);
       modalOffen = false; $("#schleier").hidden = true; speichern(); zeichnen(); };
-    $("#d-wahlen").appendChild(b);
+    if (!w.reihe) reihe = null;
+    else if (!reihe || reihe.dataset.reihe !== w.reihe){
+      if (w.reiheText) $("#d-wahlen").insertAdjacentHTML("beforeend", `<p class="wahl-reihe-text">${w.reiheText}</p>`);
+      reihe = document.createElement("div"); reihe.className = "wahl-reihe"; reihe.dataset.reihe = w.reihe;
+      $("#d-wahlen").appendChild(reihe);
+    }
+    (reihe || $("#d-wahlen")).appendChild(b);
     if (!i) setTimeout(()=>b.focus(), 60);
   });
   $("#schleier").hidden = false;

@@ -105,7 +105,8 @@
   window.__erzweltPerkJetzt = {wirkungJetzt, monat};
 
   const css = document.createElement("style");
-  css.textContent = `.perkkarte p.perk-jetzt{margin:8px 0 10px;padding:7px 10px;border-radius:10px;background:#f3eee4;color:#5a4a33;font-size:var(--f1);font-weight:700;line-height:1.35}
-    .perkkarte p.perk-jetzt.gut{background:#e3f5ec;color:#1d6e48}`;
+  // Kurz, ohne Kasten (9.12.2026, Matty: vertikalen Platz sparen)
+  css.textContent = `.perkkarte p.perk-jetzt{margin:2px 0 8px;color:#6b5a40;font-size:var(--f0);font-weight:700;line-height:1.35}
+    .perkkarte p.perk-jetzt.gut{color:#1d6e48}`;
   document.head.appendChild(css);
 })();

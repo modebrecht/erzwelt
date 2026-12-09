@@ -537,6 +537,12 @@ body[data-anim="2"] .wandern{animation:wandern 5s ease-in-out infinite alternate
 .perkkarte p{font-size:var(--f1);font-weight:600;color:var(--grau);line-height:1.45}
 .wirkung{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}
 .wirkung span{background:#e9f7f0;color:#126b47;border-radius:99px;padding:4px 10px;font-size:var(--f0);font-weight:800}
+.perkkarte h3:first-child{margin-top:0}
+.perkkarte .wirkung{margin:7px 0 6px}
+.perkkarte .cta{font-size:var(--f2);padding:12px 10px;gap:6px;white-space:nowrap;margin-top:6px}
+.perkkarte .cta svg{width:20px;height:20px}
+@media (max-width:400px){.perkkarte .cta svg{display:none}}
+.perkkarte .notiz.didaktik-praxis{padding:6px 10px;margin:4px 0 8px;font-size:var(--f0);line-height:1.35}
 .fakt{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--linie);font-size:var(--f1);font-weight:600;line-height:1.45}
 .fakt:last-child{border:none}
 .fakt .nr{flex:none;width:26px;height:26px;border-radius:9px;background:var(--papier2);color:var(--grau);
@@ -558,6 +564,15 @@ body[data-anim="2"] .wandern{animation:wandern 5s ease-in-out infinite alternate
 .wahl:active{transform:translateY(2px);box-shadow:0 1px 0 #e0d3b8}
 .wahl b{display:block;font-family:"Baloo 2",sans-serif;font-size:var(--f2)}
 .wahl small{color:var(--grau);font-size:var(--f0);font-weight:600;line-height:1.4}
+.wahl-reihe{display:flex;gap:8px;margin-bottom:10px}
+.wahl-reihe>.wahl{flex:1 1 0;min-width:0;margin:0;padding:10px 6px;text-align:center}
+.wahl-reihe>.wahl b{font-size:var(--f1);line-height:1.25}
+.dialog .wahl-reihe-text{font-size:var(--f0);color:var(--grau);font-weight:700;margin:2px 2px 6px;line-height:1.3}
+.dialog.kompakt{padding:16px 16px 14px}
+.dialog.kompakt h2{margin:6px 0 10px}
+.dialog.kompakt #d-text{margin-bottom:12px}
+.dialog.kompakt .wahl{padding:11px 14px}
+.dialog.abschluss .wahl{text-align:center}
 .wahl.schwierigkeit{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center}
 .wahl.schwierigkeit .schwierigkeitsicon{width:46px;height:46px;border-radius:14px;background:var(--papier2);display:grid;place-items:center;font-size:25px}
 .wahl.schwierigkeit .schwierigkeitsstatus{font-family:"Baloo 2",sans-serif;font-size:var(--f0);font-weight:800;color:var(--grau);white-space:nowrap}
@@ -847,7 +862,18 @@ const TEXTE_DE = Object.freeze({
   "bonus.gestartetMit": "✨ Neue Runde auf <b>Einfach</b> mit Bonus · Verkaufserlöse +{prozent} %.",
   "bonus.verbesserungenMit": "Deine {n} Verbesserungen hast du mitgenommen.",
   "nachspiel.weiter": "Weiterspielen bis zum Ziel",
-  "nachspiel.weiter-klein": "Die Etappe läuft weiter. Erreichst du {betrag} und Ruf {ruf}, gibt es Feier und Zertifikat.",
+  "nachspiel.weiter-klein": "Feier und Zertifikat, sobald du {betrag} und Ruf {ruf} hast.",
+  "abschluss.laufend": "Laufendes Geschäft",
+  "abschluss.etappengewinn": "Etappengewinn",
+  "abschluss.ziel": "Ziel {betrag}",
+  "abschluss.ziel-ok": "Ziel {betrag} ✓",
+  "abschluss.ruf-ok": "Ruf {ruf} ✓",
+  "abschluss.ruf-tief": "Ruf {ruf} (Ziel {ziel})",
+  "abschluss.fehlt": "Bis zum Ziel fehlen noch {betrag}.",
+  "abschluss.ruf-fehlt": "Der Gewinn reicht. Der Ruf muss noch auf {ziel} steigen.",
+  "abschluss.neu-text": "Oder neu starten auf Einfach (Verbesserungen kommen mit). Verkaufserlös:",
+  "abschluss.runde": "+{prozent} %",
+  "abschluss.pdf": "PDF-Abschluss",
   "nachspiel.gestartet": "Die Etappe läuft weiter, bis du <b>{betrag}</b> erreichst.",
   "nachspiel.laeuft": "sobald du {betrag} erreichst",
   "nachspiel.erreicht": "Ziel erreicht an <b>Tag {tag}</b> – nach {tage} statt 720 Tagen. Weitermachen hat sich gelohnt!",
@@ -1101,12 +1127,12 @@ const TEXTE_DE = Object.freeze({
   "quiz.spaeter": "Richtig. Die Verbesserungen in diesem Feld sind jetzt freigeschaltet.",
   "quiz.zuerst": "Zuerst die Frage oben beantworten",
   "quiz.rabatt": "−{p} %",
-  "perkjetzt.bringt": "Bringt dir jetzt etwa +{chf} pro Monat. Nach etwa {n} Monaten hast du das Geld wieder.",
-  "perkjetzt.zu-viel": "Achtung: Dann machst du mehr, als die Leute kaufen. Setze danach weniger Leute in die Fabrik, sonst sinkt der Preis.",
-  "perkjetzt.alle-kaufen": "Bringt dir jetzt kaum etwas: Die Leute kaufen schon alles, was du herstellst.",
-  "perkjetzt.kein-material": "Bringt dir jetzt kaum etwas: Deinen Fabriken fehlt kein Material.",
-  "perkjetzt.verkauf-reicht": "Bringt dir jetzt kaum etwas: Dein Verkauf schafft schon alles, was die Leute kaufen.",
-  "perkjetzt.wenig": "Bringt dir jetzt kaum etwas.",
+  "perkjetzt.bringt": "Bringt jetzt etwa +{chf} pro Monat, nach etwa {n} Monaten bezahlt.",
+  "perkjetzt.zu-viel": "Achtung: Dann machst du mehr, als die Leute kaufen. Setze danach weniger Leute in die Fabrik.",
+  "perkjetzt.alle-kaufen": "Bringt jetzt kaum etwas: Die Leute kaufen schon alles, was du herstellst.",
+  "perkjetzt.kein-material": "Bringt jetzt kaum etwas: Deinen Fabriken fehlt kein Material.",
+  "perkjetzt.verkauf-reicht": "Bringt jetzt kaum etwas: Dein Verkauf schafft schon alles, was die Leute kaufen.",
+  "perkjetzt.wenig": "Bringt jetzt kaum etwas.",
   "perkjetzt.erst-fabrik": "Wirkt erst, wenn eine Fabrik läuft.",
   "perkjetzt.zufrieden": "Bringt kein Geld direkt. Zufriedene Leute streiken seltener.",
   "perkjetzt.kein-geld": "Bringt kein Geld direkt.",
@@ -1666,15 +1692,15 @@ const TEXTE_DE = Object.freeze({
   "didacticshould.die-ausbeute-ist-ein": "Die <b>Ausbeute</b> ist ein vereinfachter Spielwert dafür, wie viel nutzbares Material aus einer Einheit Rohstoff entsteht.",
   "didacticshould.jede-raffinerie-kann-im": "Jede Raffinerie kann alle Rohstoffe verarbeiten. Die Rohstoffe ihrer <b>Spezialisierung</b> verarbeitet sie 25 % schneller.",
   "didacticshould.der-kern-des-modells": "Die Grundregeln stehen in <code>erzwelt-core.html</code>, Ergänzungen in eigenen Dateien wie <code>didactic-model.js</code>. Schau nach: Welche Regeln sind vereinfacht, damit Ursache und Wirkung klar bleiben?",
-  "didacticshould.voraussetzung": `<b>Voraussetzung:</b> {p1}<br>{p2}`,
+  "didacticshould.voraussetzung": `<b>Zuerst:</b> {p1}`,
   "didacticshould.vorherige-verbesserung-fehlt": "Vorherige Verbesserung fehlt",
-  "didacticshould.voraussetzung-noch-nicht-erfuellt": "Voraussetzung noch nicht erfüllt",
+  "didacticshould.voraussetzung-noch-nicht-erfuellt": "Noch gesperrt",
   "didacticshould.zu-wenig-geld": "Zu wenig Geld · ",
   "didacticshould.lager-voll": "{mat}-Lager voll",
   "didacticshould.lager-voll-text": "Zu viel {mat} auf Lager. Setze in {ort} weniger Leute ein, das spart Lohn.",
   "didacticshould.zweites-produkt": "Wachsen mit einem neuen Produkt",
   "didacticshould.zweites-produkt-text": "Mehr als {n} {produkt} pro Tag kauft niemand. Baue ein zweites Produkt: Markt → «Weitere Produkte».",
-  "didacticshould.verbesserung-finanzieren": "Verbesserung finanzieren · ",
+  "didacticshould.verbesserung-finanzieren": "Finanzieren · ",
   "didacticshould.noch-keine-rohstoffquelle": "Noch keine Rohstoffquelle",
   "didacticshould.welches-material-brauchst-du": "Eröffne auf der Karte eine Rohstoffquelle für das Material, das du brauchst.",
   "didacticshould.eine-rohstoffquelle-steht-still": "Eine Rohstoffquelle steht still",
@@ -2695,7 +2721,6 @@ const TEXTE_DE = Object.freeze({
   /* Wissensfeld (Lupe): nur Sätze, Gerüst in lupeFuellen() (erzwelt-core.html) */
   "kern.lupe.zum-merken": "Zum Merken",
   "kern.lupe.finanziert": "Finanziert",
-  "kern.lupe.anwendung": "Anwendung",
   "kern.lupe.vollstaendig": "Vollständig",
   "kern.lupe.alle-titel": "Alle Verbesserungen finanziert",
   "kern.lupe.alle-text": "Du hast alle Verbesserungen aus «{feld}» finanziert.",
@@ -3502,8 +3527,6 @@ const TEXTE_DE = Object.freeze({
   "abschlusszerti.zurueck-zum-abschluss": "Zurück zum Abschluss",
 
   /* ---------- didactic-should.js ---------- */
-  "didacticshould.voraussetzung-erfuellt-die-verbesserung": "✓ Voraussetzung erfüllt. Die Verbesserung kann jetzt finanziert werden.",
-  "didacticshould.voraussetzung-noch-nicht-erfuellt-2": "Voraussetzung noch nicht erfüllt.",
 
   /* ---------- einfuehrung.js ---------- */
   "einfuehrung.tag": "Tag",
@@ -8601,7 +8624,6 @@ function lupeFuellen(segId){
       <div class="wirkung">${perkWirkung(p).map(w=>`<span>${w}</span>`).join("")}</div></div>`).join("");
 
   const angebot = naechst ? `<div class="perkkarte">
-      <span class="marke">${L("anwendung")}</span>
       <h3>${naechst.titel}</h3><p>${naechst.text}</p>
       <div class="wirkung">${perkWirkung(naechst).map(w=>`<span>${w}</span>`).join("")}</div>
       ${gesperrtDurch ? `<div class="notiz">${L("zuerst", {titel:gesperrtDurch.titel})}</div>` : ""}
@@ -8717,13 +8739,24 @@ function dialogZeigen(e){
   $("#d-titel").innerHTML = (e.land ? `<span class="flz">${flagge(e.land,"gross")}<span>${e.titel||""}</span></span>` : (e.titel || ""));
   $("#d-text").innerHTML = e.text || "";
   $("#d-wahlen").innerHTML = "";
+  // e.klasse: Zusatzklasse am Fenster (z. B. «kompakt»); w.reihe: Knöpfe mit gleicher Reihe nebeneinander,
+  // w.reiheText (beim ersten der Reihe): kleine Überschrift darüber (9.12.2026, Matty: Abschluss passt nicht aufs Handy)
+  $("#schleier .dialog").className = "dialog" + (e.klasse ? " " + e.klasse : "");
+  let reihe = null;
   e.wahlen.forEach((w,i) => {
     const b = document.createElement("button");
     b.className = "wahl";
-    b.innerHTML = `<b>${w.text}</b><small>${w.kosten ? geldMarke(w.kosten) + " " : ""}${w.klein||""}</small>`;
+    const klein = (w.kosten ? geldMarke(w.kosten) + " " : "") + (w.klein || "");
+    b.innerHTML = `<b>${w.text}</b>${klein ? `<small>${klein}</small>` : ""}`;
     b.onclick = () => { w.tun(); if (e.offenesEreignis) delete S.offenesEreignis; S.ruf = klemm(S.ruf,0,100);
       modalOffen = false; $("#schleier").hidden = true; speichern(); zeichnen(); };
-    $("#d-wahlen").appendChild(b);
+    if (!w.reihe) reihe = null;
+    else if (!reihe || reihe.dataset.reihe !== w.reihe){
+      if (w.reiheText) $("#d-wahlen").insertAdjacentHTML("beforeend", `<p class="wahl-reihe-text">${w.reiheText}</p>`);
+      reihe = document.createElement("div"); reihe.className = "wahl-reihe"; reihe.dataset.reihe = w.reihe;
+      $("#d-wahlen").appendChild(reihe);
+    }
+    (reihe || $("#d-wahlen")).appendChild(b);
     if (!i) setTimeout(()=>b.focus(), 60);
   });
   $("#schleier").hidden = false;
@@ -9910,11 +9943,14 @@ function wissenPraxis(segId,stufe){}   // Platzhalter: Fassung in knowledge-ques
   const idx=seg.perks.indexOf(next),praxis=wissenPraxis(segId,idx);
   const button=document.querySelector("#lupeinhalt [data-tun='perk']");
   const card=button?.closest(".perkkarte");
+  // Nur zeigen, was noch fehlt (9.12.2026, Matty: «viel zu viel Text»): erfüllt → keine Zeile, sonst «Zuerst: …»
   if(card){
     card.querySelector(".didaktik-praxis")?.remove();
+  }
+  if(card&&!praxis.ok){
     const note=document.createElement("div");
     note.className="notiz didaktik-praxis";
-    note.innerHTML=textVon("didacticshould.voraussetzung", {p1:(praxis.text), p2:(praxis.ok?textVon("didacticshould.voraussetzung-erfuellt-die-verbesserung"):textVon("didacticshould.voraussetzung-noch-nicht-erfuellt-2"))});
+    note.innerHTML=textVon("didacticshould.voraussetzung", {p1:(praxis.text)});
     button?.before(note);
   }
   if(button){
@@ -13215,9 +13251,9 @@ function gespeicherteMeldungenMarkieren(eintraege){
     const button=document.createElement("button");
     button.type="button";button.className="wahl";button.dataset.certificateOpen="1";
     button.innerHTML=`<b>${textVon("abschlusszerti.pdf-abschluss-erstellen-produkte")}</b><small>${textVon("abschlusszerti.pdf-abschluss-unter")}</small>`;
-    // Ziel verfehlt: «Weiterspielen bis zum Ziel» (logik-fixes.js) bleibt die erste Wahl
-    const wahlen=document.getElementById("d-wahlen");
-    if(!S.ende.geschafft && S.ende.grund==="etappe" && wahlen.firstElementChild)wahlen.firstElementChild.after(button);
+    // Abschluss kompakt (logik-fixes.js): kurz und vorne in die Reihe «PDF | Etappe 2»
+    const wahlen=document.getElementById("d-wahlen"), reihe=wahlen.querySelector('[data-reihe="abschluss"]');
+    if(reihe){button.innerHTML=`<b>${textVon("abschluss.pdf")}</b>`;reihe.prepend(button);}
     else wahlen.prepend(button);
   };
   const style=document.createElement("style");
@@ -13328,14 +13364,15 @@ function gespeicherteMeldungenMarkieren(eintraege){
     abschlussZeigen(vorherTempo, mittelUnlock);
   };
 
+  /* Abschluss kompakt (9.12.2026, Matty: «Etappenziel verfehlt hat kaum Platz auf einem gewöhnlichen Natel»):
+     ein Kasten mit Betrag, Balken, Ziel und Ruf, ein Satz, Knöpfe in Reihen (dialogZeigen: klasse, reihe). */
   function abschlussZeigen(vorherTempo = 1, mittelUnlock = false){
     const {grund, gewinn, geschafft} = S.ende;
     const ziel = zielGewinn();
-    // Auf Einfach verfehlt: neue Runde von vorn, wahlweise mit mehr Verkaufserlös
+    // Auf Einfach verfehlt: neue Runde von vorn, wahlweise mit mehr Verkaufserlös – drei kleine Knöpfe in einer Reihe
     const hilfeRunden = S.schwierigkeit === "einfach" && !geschafft && window.__erzweltSpielstaende
       ? [0, 40, 60].map(prozent => ({
-          text: textVon(prozent ? "bonus.rundeMit" : "bonus.rundeOhne", {prozent}),
-          klein: textVon(prozent ? "bonus.rundeMitKlein" : "bonus.rundeOhneKlein"),
+          text: textVon("abschluss.runde", {prozent:prozent || 20}), reihe:"neu", reiheText:textVon("abschluss.neu-text"),
           tun: () => { setTimeout(() => window.__erzweltSpielstaende.neueRundeEinfach(prozent), 0); }
         }))
       : null;
@@ -13350,44 +13387,47 @@ function gespeicherteMeldungenMarkieren(eintraege){
     }
     if (grund === "insolvenz"){
       dialogZeigen({
-        art:textVon("abschlusszerti.insolvenz"), titel:textVon("logikfixes.die-firma-ist-zahlungsunfaehig"),
-        text:textVon("logikfixes.deine-kasse-ist-unter", {p1:(S.tag)}) + pleiteGrund()
-          + (hilfeRunden ? "<br><br>" + textVon("bonus.frage") : ""),
+        art:textVon("abschlusszerti.insolvenz"), titel:textVon("logikfixes.die-firma-ist-zahlungsunfaehig"), klasse:"kompakt abschluss",
+        text:textVon("logikfixes.deine-kasse-ist-unter", {p1:(S.tag)}) + pleiteGrund(),
         wahlen: hilfeRunden || [{text:textVon("logikfixes.neue-runde-starten"), klein:textVon("logikfixes.schwierigkeit-neu-waehlen"), tun:()=>{ setTimeout(zuruecksetzen,0); }}]
       });
       return;
     }
 
-    // Medaille: grosses Bild, die drei Schwellen, und was bis zur nächsten gefehlt hat
+    // Medaille (nur wenn geschafft): Bild, «Du hast Silber geholt!», die drei Schwellen
     const med = geschafft ? (S.ende.medaille || medailleFuer(gewinn)) : null;
     const m = medaillenStufen(), naechste = MEDAILLEN_ARTEN.find(a => gewinn < m[a]);
     const stufenText = textVon("medaille.stufen", {bronze:mioText(m.bronze), silber:mioText(m.silber), gold:mioText(m.gold)});
-    const medailleKopf = `<div class="abschluss-medaille${med ? "" : " keine"}">${med ? medailleSvg(med, 64) : ""}<p><b>${med ? textVon("medaille.gewonnen", {medaille:textVon("medaille." + med)}) : textVon("medaille.keine")}</b><br>${stufenText}</p></div>`;
+    const medailleKopf = med ? `<div class="abschluss-medaille">${medailleSvg(med, 52)}<p><b>${textVon("medaille.gewonnen", {medaille:textVon("medaille." + med)})}</b><br>${stufenText}</p></div>` : "";
     const medailleRest = !naechste ? textVon("medaille.gold-erreicht")
       : textVon("medaille.fehlte", {medaille:textVon("medaille." + naechste), betrag:chf(m[naechste] - Math.max(0, gewinn))});
-    const freischaltText = mittelUnlock
-      ? textVon("logikfixes.schwer-freigeschaltet-du-kannst") : "";
+    // Stand: Betrag, Balken bis zum Ziel (nur wenn verfehlt), Ziel und Ruf
+    const rufOk = S.ruf >= ZIEL_RUF, anteil = Math.max(0, Math.min(1, gewinn / ziel));
+    const stand = `<div class="abschluss-stand">
+        <div class="kopf"><span>${textVon(ohneInvestitionen() ? "abschluss.laufend" : "abschluss.etappengewinn")}</span><b>${chf(gewinn)}</b></div>
+        ${geschafft ? "" : `<div class="abschluss-balken"><i style="width:${Math.round(anteil * 100)}%"></i></div>`}
+        <div class="fuss"><span>${textVon(gewinn >= ziel ? "abschluss.ziel-ok" : "abschluss.ziel", {betrag:chf(ziel)})}</span>
+          <span class="${rufOk ? "ok" : "nein"}">${textVon(rufOk ? "abschluss.ruf-ok" : "abschluss.ruf-tief", {ruf:Math.round(S.ruf), ziel:ZIEL_RUF})}</span></div>
+      </div>`;
+    const nachspielText = grund === "nachspiel" ? textVon("nachspiel.erreicht", {tag:S.ende.tag, tage:S.ende.tag - (etappenEnde() - ZIEL_TAGE)}) + " " : "";
+    const satz = geschafft ? nachspielText + medailleRest
+      : gewinn < ziel ? textVon("abschluss.fehlt", {betrag:chf(ziel - Math.max(0, gewinn))})
+      : textVon("abschluss.ruf-fehlt", {ziel:ZIEL_RUF});
+    const freischaltText = mittelUnlock ? "<br>" + textVon("logikfixes.schwer-freigeschaltet-du-kannst") : "";
+
+    // Knöpfe: (verfehlt) Weiterspielen · [PDF | Etappe 2] · Neu starten [+20 | +40 | +60] oder Neue Runde
+    // PDF-Knopf: abschluss-zertifikat.js setzt ihn vorne in die Reihe «abschluss»
     const wahlen = [
-      {text:textVon("logikfixes.weiter-etappe", {p1:((S.etappe||1)+1)}), klein:textVon("logikfixes.nochmals-tage-mit-derselben", {p1:(ZIEL_TAGE)}), tun:()=>{ etappeWeiter(vorherTempo); }}
+      {text:textVon("logikfixes.weiter-etappe", {p1:((S.etappe||1)+1)}), reihe:"abschluss", tun:()=>{ etappeWeiter(vorherTempo); }}
     ];
-    // Ziel verfehlt: zuerst «Weiterspielen bis zum Ziel» (dieselbe Etappe läuft weiter)
     if (!geschafft) wahlen.unshift({text:textVon("nachspiel.weiter"), klein:textVon("nachspiel.weiter-klein", {betrag:chf(ziel), ruf:ZIEL_RUF}),
       tun:()=>{ S.ende = null; S.nachspiel = {seit:S.tag}; notiz(textVon("nachspiel.gestartet", {betrag:chf(ziel)}), "gut"); tempoSetzen(vorherTempo); }});
-    const nachspielText = grund === "nachspiel" ? textVon("nachspiel.erreicht", {tag:S.ende.tag, tage:S.ende.tag - (etappenEnde() - ZIEL_TAGE)}) + "<br><br>" : "";
     if (hilfeRunden) wahlen.push(...hilfeRunden);
-    else wahlen.push({text:textVon("logikfixes.neue-runde-starten"), klein:textVon("logikfixes.speicherplatz-und-schwierigkeit-waehlen"), tun:()=>{ setTimeout(zuruecksetzen,0); }});
+    else wahlen.push({text:textVon("logikfixes.neue-runde-starten"), tun:()=>{ setTimeout(zuruecksetzen,0); }});
     dialogZeigen({
-      art:textVon("logikfixes.etappe-tage", {p1:(S.etappe), p2:(ZIEL_TAGE)}),
+      art:textVon("logikfixes.etappe-tage", {p1:(S.etappe), p2:(ZIEL_TAGE)}), klasse:"kompakt abschluss",
       titel: geschafft ? textVon("medaille.titel", {medaille:textVon("medaille." + med)}) : textVon("abschlusszerti.etappenziel-verfehlt"),
-      text: medailleKopf + nachspielText + textVon(ohneInvestitionen() ? "logikfixes.laufend-ziel-ruf-ziel" : "logikfixes.etappengewinn-ziel-ruf-ziel", {p1:(chf(gewinn)), p2:(chf(ziel)), p3:(Math.round(S.ruf)), p4:(ZIEL_RUF)})
-          + textVon("logikfixes.schwierigkeit", {p1:(schwierigkeitInfo().icon), p2:(schwierigkeitInfo().name), p3:(verkaufsEffektText())})
-          + (geschafft
-              ? textVon("logikfixes.du-hast-geld-verdient") + " " + medailleRest
-              : (gewinn >= ziel
-                 ? textVon("logikfixes.der-gewinn-stimmt-aber")
-                 : textVon("logikfixes.der-gewinn-reicht-noch")))
-          + (hilfeRunden ? "<br><br>" + textVon("bonus.frageEtappe") : "")
-          + freischaltText,
+      text: medailleKopf + stand + `<p class="abschluss-satz">${satz}${freischaltText}</p>`,
       wahlen
     });
   }
@@ -13500,11 +13540,19 @@ function gespeicherteMeldungenMarkieren(eintraege){
   document.head.appendChild(style);
 
   const medStil = document.createElement("style");
-  medStil.textContent = `.abschluss-medaille{display:flex;align-items:center;gap:12px;margin:0 0 10px;padding:8px 10px;border-radius:12px;background:#fff8e6}
-    .abschluss-medaille.keine{background:#f3ede2}
+  medStil.textContent = `.abschluss-medaille{display:flex;align-items:center;gap:12px;margin:0 0 8px;padding:8px 10px;border-radius:12px;background:#fff8e6}
     .abschluss-medaille svg{flex:none}
-    .abschluss-medaille p{margin:0;font-size:var(--f0,14px)}
-    .abschluss-medaille b{font-size:var(--f1,16px)}`;
+    .dialog .abschluss-medaille p{margin:0;font-size:var(--f0,14px);line-height:1.35}
+    .abschluss-medaille b{font-size:var(--f1,16px)}
+    .abschluss-stand{background:#fff;border-radius:12px;padding:9px 12px;margin:0 0 8px;box-shadow:0 2px 0 #e0d3b8}
+    .abschluss-stand .kopf,.abschluss-stand .fuss{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+    .abschluss-stand .kopf span{font-size:var(--f0);color:var(--grau);font-weight:700}
+    .abschluss-stand .kopf b{font-family:"Baloo 2",sans-serif;font-size:var(--f3);white-space:nowrap}
+    .abschluss-stand .fuss{font-size:var(--f0);font-weight:700;color:var(--grau);flex-wrap:wrap}
+    .abschluss-stand .fuss .ok{color:#1d7a4f}.abschluss-stand .fuss .nein{color:#b23a2f}
+    .abschluss-balken{height:8px;border-radius:99px;background:#efe6d4;margin:5px 0 6px;overflow:hidden}
+    .abschluss-balken i{display:block;height:100%;border-radius:99px;background:var(--gold,#f2b632)}
+    .dialog .abschluss-satz{margin:0;font-size:var(--f1);line-height:1.4}`;
   document.head.append(medStil);
   window.__erzweltLogikFixes = {version:3, ziele:ZIEL_NACH_STUFE, zielGewinn, zielWert, investitionswert, etappenInvestitionen, NACHWEIS_KOSTEN, abschlussZeigen};
   seitenStand = ""; blattStand = "";
@@ -20586,6 +20634,7 @@ function alteSpielstaendeUebernehmen(){
     /* Unter einem Ereignis: Speichern/Export klar von den Antworten trennen (sonst wirken sie wie weitere Antworten) */
     #d-wahlen .sm-dialogaktionen {border-top:1px solid #0000001f;padding-top:12px;margin-top:14px}
     #d-wahlen .sm-dialogaktionen .cta.still {background:transparent;box-shadow:none;border:1px solid #00000026;font-size:.82em;font-weight:600;color:#6b6152}
+    #d-wahlen .sm-dialogaktionen .cta {flex:1 1 0;min-width:0;min-height:40px;padding:7px 6px;line-height:1.2}
     .sm-speicherwarnung {position:absolute;z-index:43;left:50%;bottom:calc(var(--dockh) + 6px);transform:translateX(-50%);
       max-width:min(90%,420px);width:max-content;color:#142a32;background:#ffe0a0;border-radius:10px;padding:6px 10px;
       font-size:var(--f0);font-weight:800;pointer-events:none}
@@ -22019,7 +22068,7 @@ function alteSpielstaendeUebernehmen(){
     .segkarte .quiz-marke{display:table;margin:3px 0 2px}
     .quiz-marke{display:inline-block;vertical-align:middle;padding:1px 8px;border-radius:99px;background:#fff2c9;color:#6b4a0a;font:800 var(--f0)/1.5 Nunito,sans-serif}
     .quiz-marke.ok{background:#e3f6ec;color:#155c3b}
-    .quiz-rabatt{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:#2fbe7e;color:#fff;font-size:.85em}
+    .quiz-rabatt{display:inline-block;flex:none;white-space:nowrap;margin-left:6px;padding:1px 7px;border-radius:99px;background:#2fbe7e;color:#fff;font-size:.85em}
   `;
   document.head.append(stil);
 
@@ -22137,8 +22186,9 @@ function alteSpielstaendeUebernehmen(){
   window.__erzweltPerkJetzt = {wirkungJetzt, monat};
 
   const css = document.createElement("style");
-  css.textContent = `.perkkarte p.perk-jetzt{margin:8px 0 10px;padding:7px 10px;border-radius:10px;background:#f3eee4;color:#5a4a33;font-size:var(--f1);font-weight:700;line-height:1.35}
-    .perkkarte p.perk-jetzt.gut{background:#e3f5ec;color:#1d6e48}`;
+  // Kurz, ohne Kasten (9.12.2026, Matty: vertikalen Platz sparen)
+  css.textContent = `.perkkarte p.perk-jetzt{margin:2px 0 8px;color:#6b5a40;font-size:var(--f0);font-weight:700;line-height:1.35}
+    .perkkarte p.perk-jetzt.gut{color:#1d6e48}`;
   document.head.appendChild(css);
 })();
 

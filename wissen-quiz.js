@@ -169,7 +169,7 @@
     .segkarte .quiz-marke{display:table;margin:3px 0 2px}
     .quiz-marke{display:inline-block;vertical-align:middle;padding:1px 8px;border-radius:99px;background:#fff2c9;color:#6b4a0a;font:800 var(--f0)/1.5 Nunito,sans-serif}
     .quiz-marke.ok{background:#e3f6ec;color:#155c3b}
-    .quiz-rabatt{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:#2fbe7e;color:#fff;font-size:.85em}
+    .quiz-rabatt{display:inline-block;flex:none;white-space:nowrap;margin-left:6px;padding:1px 7px;border-radius:99px;background:#2fbe7e;color:#fff;font-size:.85em}
   `;
   document.head.append(stil);
 

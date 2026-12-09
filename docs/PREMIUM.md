@@ -116,6 +116,14 @@ heben (erledigt: Pins entflechten, Aufgabenkarte deckt keine Pins mehr; offen: T
 - [ ] Performance: Karte ziehen auf einem echten älteren Handy messen (Chrome Remote-Debugging, Performance-Tab) – die Sandbox zeichnet ohne Grafikchip, ihre Zeichen-Zahlen sind nicht übertragbar. Verdacht: zwei kartengrosse Wellen-Ebenen (`.karten-wellen .welle`, 1150×644 × Zoom × Pixeldichte). Gegenmittel bereit: beim Ziehen pausieren (`#sicht.zieht`). Achtung: Messungen vor 29.11. 11 Uhr hatten einen kaputten Test-Spielstand (Tick brach ab) – nur die Zahlen ab Pass 3d gelten.
 
 ## Done
+- Pass 8f (9.12.2026, Matty: «viel zu viel Text», «−70 % muss in einer Zeile sein», «Etappenziel verfehlt hat kaum
+  Platz auf einem Natel»): Verbesserungs-Karte ohne «Anwendung»-Marke, erfüllte Voraussetzung wird nicht mehr
+  angezeigt (sonst eine Zeile «Zuerst: …»), «Bringt jetzt etwa +CHF … pro Monat, nach etwa N Monaten bezahlt» als
+  kleine Zeile ohne Kasten, Knopf «Finanzieren · CHF 30'000 −70 %» in einer Zeile (auch 320 px). Karte 493 → 265 px
+  hoch (390 px breit). Abschluss kompakt (`dialogZeigen`: `klasse`, Knöpfe mit `reihe` nebeneinander): Stand-Kasten
+  mit Betrag, Balken, Ziel und Ruf, ein Satz, «PDF | Etappe 2», «+20 | +40 | +60 %». Etappenziel verfehlt
+  1275 → 525 px (passt auf 360 × 740 ohne Scrollen), erreicht 892 → 450 px. «Speichern | Exportieren» in allen
+  Fenstern in einer Reihe. Test: tests/e2e/nachspiel.mjs (Teil 4).
 - Pass 8e (9.12.2026, Matty: Ausstoss, Verbesserungen wie Eatventure, Mitnehmen, Weiterspielen): «Fabriken +12 %
   Ausstoss» heisst jetzt «Stück pro Tag» (auch in Lernmodell und Kapiteln). Verbesserungen auf Einfach/Mittel:
   Verkaufspreis +x % im Verhältnis zum Preis (Einfach Preis/24'000, Mittel Preis/48'000, aufgerundet, zählt
