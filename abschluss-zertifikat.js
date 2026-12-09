@@ -122,7 +122,7 @@
       page.drawCircle({x:mx,y:842-mtop,size:rad,color:farbe[0],borderColor:farbe[1],borderWidth:3});
       page.drawCircle({x:mx,y:842-mtop,size:rad*.62,borderColor:farbe[1],borderWidth:1.4,borderOpacity:.8});
       page.drawSvgPath("M0 -9 L2.6 -3 L9 -2.6 L4.1 1.8 L5.6 8.2 L0 4.8 L-5.6 8.2 L-4.1 1.8 L-9 -2.6 L-2.6 -3 Z",{x:mx,y:842-mtop,color:farbe[1]});
-      const name=safe(textVon("medaille."+r.medaille)), sub=safe(textVon("slot.zielErreicht"));
+      const name=safe(textVon("medaille."+r.medaille)), sub=safe(S.ende?.tag ? textVon("nachspiel.zertifikat", {tag:S.ende.tag}) : textVon("slot.zielErreicht"));
       text(name,mx-rad-14-bold.widthOfTextAtSize(name,17),40,17,bold,rgb(1,1,1));
       text(sub,mx-rad-14-regular.widthOfTextAtSize(sub,9),63,9,regular,rgb(.85,.93,.95));
     }
@@ -236,7 +236,10 @@
     const button=document.createElement("button");
     button.type="button";button.className="wahl";button.dataset.certificateOpen="1";
     button.innerHTML=`<b>${textVon("abschlusszerti.pdf-abschluss-erstellen-produkte")}</b><small>${textVon("abschlusszerti.pdf-abschluss-unter")}</small>`;
-    document.getElementById("d-wahlen").prepend(button);
+    // Ziel verfehlt: «Weiterspielen bis zum Ziel» (logik-fixes.js) bleibt die erste Wahl
+    const wahlen=document.getElementById("d-wahlen");
+    if(!S.ende.geschafft && S.ende.grund==="etappe" && wahlen.firstElementChild)wahlen.firstElementChild.after(button);
+    else wahlen.prepend(button);
   };
   const style=document.createElement("style");
   style.textContent=`

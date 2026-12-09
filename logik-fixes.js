@@ -27,8 +27,15 @@
   /* Vor jeder neuen Etappe (module/regeln.js) */
   (window.__erzweltRegelnTeile ||= {}).etappeVor = () => { S.investStartWert = investitionswert(); };
 
+  /* Weiterspielen bis zum Ziel (Matty, 9.12.2026): Ist das Ziel an Tag 720 nicht erreicht, läuft die Etappe auf Wunsch
+     weiter (S.nachspiel). tagVor ruft dann jeden Tag rundeBeenden("etappe"): Erst wenn Gewinn und Ruf reichen, endet
+     die Etappe – mit Feier, Medaille nach Summe und dem Tag im Zertifikat (S.ende.tag). */
   rundeBeenden = function(grund){
     if (S.ende) return;
+    if (grund === "etappe" && S.nachspiel){
+      if (!(zielWert() >= zielGewinn() && S.ruf >= ZIEL_RUF)) return;
+      grund = "nachspiel";
+    }
     const vorherTempo = tempo > 0 ? tempo : 1;
     const gewinn = zielWert();
     const ziel = zielGewinn();
@@ -37,6 +44,7 @@
     if (mittelUnlock){ META.mittelGeschafft = true; metaSpeichern(); }
     // Medaille (8.12.2026): Bronze = Ziel erreicht, dazu Silber und Gold (Schwellen: MEDAILLEN im Kern)
     S.ende = {grund:grund||"etappe", etappe:S.etappe||1, gewinn, ruf:Math.round(S.ruf), geschafft, medaille:geschafft ? medailleFuer(gewinn) : null};
+    if (grund === "nachspiel"){ S.ende.tag = S.tag; S.nachspiel = null; }
     tempoSetzen(0);
     abschlussZeigen(vorherTempo, mittelUnlock);
   };
@@ -83,12 +91,16 @@
     const wahlen = [
       {text:textVon("logikfixes.weiter-etappe", {p1:((S.etappe||1)+1)}), klein:textVon("logikfixes.nochmals-tage-mit-derselben", {p1:(ZIEL_TAGE)}), tun:()=>{ etappeWeiter(vorherTempo); }}
     ];
+    // Ziel verfehlt: zuerst «Weiterspielen bis zum Ziel» (dieselbe Etappe läuft weiter)
+    if (!geschafft) wahlen.unshift({text:textVon("nachspiel.weiter"), klein:textVon("nachspiel.weiter-klein", {betrag:chf(ziel), ruf:ZIEL_RUF}),
+      tun:()=>{ S.ende = null; S.nachspiel = {seit:S.tag}; notiz(textVon("nachspiel.gestartet", {betrag:chf(ziel)}), "gut"); tempoSetzen(vorherTempo); }});
+    const nachspielText = grund === "nachspiel" ? textVon("nachspiel.erreicht", {tag:S.ende.tag, tage:S.ende.tag - (etappenEnde() - ZIEL_TAGE)}) + "<br><br>" : "";
     if (hilfeRunden) wahlen.push(...hilfeRunden);
     else wahlen.push({text:textVon("logikfixes.neue-runde-starten"), klein:textVon("logikfixes.speicherplatz-und-schwierigkeit-waehlen"), tun:()=>{ setTimeout(zuruecksetzen,0); }});
     dialogZeigen({
       art:textVon("logikfixes.etappe-tage", {p1:(S.etappe), p2:(ZIEL_TAGE)}),
       titel: geschafft ? textVon("medaille.titel", {medaille:textVon("medaille." + med)}) : textVon("abschlusszerti.etappenziel-verfehlt"),
-      text: medailleKopf + textVon(ohneInvestitionen() ? "logikfixes.laufend-ziel-ruf-ziel" : "logikfixes.etappengewinn-ziel-ruf-ziel", {p1:(chf(gewinn)), p2:(chf(ziel)), p3:(Math.round(S.ruf)), p4:(ZIEL_RUF)})
+      text: medailleKopf + nachspielText + textVon(ohneInvestitionen() ? "logikfixes.laufend-ziel-ruf-ziel" : "logikfixes.etappengewinn-ziel-ruf-ziel", {p1:(chf(gewinn)), p2:(chf(ziel)), p3:(Math.round(S.ruf)), p4:(ZIEL_RUF)})
           + textVon("logikfixes.schwierigkeit", {p1:(schwierigkeitInfo().icon), p2:(schwierigkeitInfo().name), p3:(verkaufsEffektText())})
           + (geschafft
               ? textVon("logikfixes.du-hast-geld-verdient") + " " + medailleRest

@@ -840,11 +840,18 @@ const TEXTE_DE = Object.freeze({
   "bonus.frage": "Möchtest du neu starten? Du kannst mehr Verkaufserlös wählen.",
   "bonus.frageEtappe": "Oder starte neu, auf Wunsch mit mehr Verkaufserlös.",
   "bonus.rundeOhne": "Neue Runde · Verkauf +20 %",
-  "bonus.rundeOhneKlein": "Von vorn auf Einfach, wie bisher",
+  "bonus.rundeOhneKlein": "Von vorn auf Einfach, deine Verbesserungen kommen mit",
   "bonus.rundeMit": "Neue Runde · Verkauf +{prozent} %",
-  "bonus.rundeMitKlein": "Von vorn auf Einfach, mit Bonus (steht im Zertifikat)",
+  "bonus.rundeMitKlein": "Von vorn, mit Bonus (steht im Zertifikat) und deinen Verbesserungen",
   "bonus.gestartetOhne": "Neue Runde auf <b>Einfach</b> · Verkaufserlöse +20 %.",
   "bonus.gestartetMit": "✨ Neue Runde auf <b>Einfach</b> mit Bonus · Verkaufserlöse +{prozent} %.",
+  "bonus.verbesserungenMit": "Deine {n} Verbesserungen hast du mitgenommen.",
+  "nachspiel.weiter": "Weiterspielen bis zum Ziel",
+  "nachspiel.weiter-klein": "Die Etappe läuft weiter. Erreichst du {betrag} und Ruf {ruf}, gibt es Feier und Zertifikat.",
+  "nachspiel.gestartet": "Die Etappe läuft weiter, bis du <b>{betrag}</b> erreichst.",
+  "nachspiel.laeuft": "sobald du {betrag} erreichst",
+  "nachspiel.erreicht": "Ziel erreicht an <b>Tag {tag}</b> – nach {tage} statt 720 Tagen. Weitermachen hat sich gelohnt!",
+  "nachspiel.zertifikat": "Ziel erreicht an Tag {tag}",
 
   /* ---------- Bilder-Intro ---------- */
   "intro.titel": "Erzwelt · Intro",
@@ -1580,8 +1587,8 @@ const TEXTE_DE = Object.freeze({
   "didacticmodel.arbeiter-ergiebigkeit-zufriedenheit": "Arbeiter × Ergiebigkeit × (0.55 + Zufriedenheit/100 × 0.6) × Ausbau",
   "didacticmodel.material-aus-rohstoff": "Material aus Rohstoff",
   "didacticmodel.rohstoff-ausbeute": "Rohstoff × Ausbeute",
-  "didacticmodel.fabrik-ausstoss": "Fabrik-Ausstoss",
-  "didacticmodel.arbeiter-ausstoss-begrenzt-vom": "Arbeiter × Ausstoss, begrenzt vom knappsten Material",
+  "didacticmodel.fabrik-ausstoss": "Stück pro Tag in der Fabrik",
+  "didacticmodel.arbeiter-ausstoss-begrenzt-vom": "Arbeiter × Stück pro Person, begrenzt vom knappsten Material",
   "didacticmodel.nachfrage": "Nachfrage",
   "didacticmodel.grundwert-saison-ereignis-ruf": "Grundwert × Saison × Ereignis × (0.65 + Ruf/100 × 0.7)",
   "didacticmodel.verkaufspreis": "Verkaufspreis",
@@ -1850,8 +1857,8 @@ const TEXTE_DE = Object.freeze({
   "didacticcomple.mitbestimmung-erhoeht-zufriedenheit-und": "Mitbestimmung erhöht Zufriedenheit und Ruf.",
   "didacticcomple.bessere-prozesse-erhoehen-die": "Bessere Prozesse erhöhen die Ausbeute.",
   "didacticcomple.rueckgewinnung-erhoeht-die-ausbeute": "Rückgewinnung erhöht die Ausbeute.",
-  "didacticcomple.bessere-ablaeufe-erhoehen-den": "Bessere Abläufe erhöhen den Fabrikausstoss.",
-  "didacticcomple.vorfertigung-erhoeht-den-ausstoss": "Vorfertigung erhöht den Ausstoss und verkürzt die Bauzeit.",
+  "didacticcomple.bessere-ablaeufe-erhoehen-den": "Bessere Abläufe: Die Fabrik macht mehr Stück pro Tag.",
+  "didacticcomple.vorfertigung-erhoeht-den-ausstoss": "Vorfertigung: mehr Stück pro Tag und kürzere Bauzeit.",
   "didacticcomple.schulung-erhoeht-die-verkaufskapazitaet": "Schulung erhöht die Verkaufskapazität.",
   "didacticcomple.direktvertrieb-erhoeht-preis-und": "Direktvertrieb erhöht Preis und Verkaufskapazität.",
   "didacticcomple.ein-transparenzbericht-staerkt-im": "Ein Transparenzbericht stärkt im Spiel Ruf und Nachfrage.",
@@ -1976,8 +1983,8 @@ const TEXTE_DE = Object.freeze({
   "logikfixes.etappengewinn-ziel-ruf-ziel": `Etappengewinn: {p1} (Ziel {p2}) · Ruf: {p3} (Ziel {p4}).<br>`,
   "logikfixes.schwierigkeit": `Schwierigkeit: {p1} <b>{p2}</b> · {p3}.<br><br>`,
   "logikfixes.du-hast-geld-verdient": "Du hast Geld verdient <b>und</b> den Ruf gehalten. Weiter geht es mit der nächsten Etappe, gleich lang wie diese.",
-  "logikfixes.der-gewinn-stimmt-aber": "Der Gewinn stimmt, aber der Ruf nicht. Du darfst trotzdem weiterspielen und es in der nächsten Etappe erneut versuchen.",
-  "logikfixes.der-gewinn-reicht-noch": "Der Gewinn reicht noch nicht. Du darfst trotzdem weiterspielen und deine Lieferkette in der nächsten Etappe verbessern.",
+  "logikfixes.der-gewinn-stimmt-aber": "Der Gewinn stimmt, aber der Ruf noch nicht. Spiel weiter, bis auch der Ruf reicht – oder starte die nächste Etappe.",
+  "logikfixes.der-gewinn-reicht-noch": "Der Gewinn reicht noch nicht. Spiel weiter, bis du das Ziel erreichst – oder starte die nächste Etappe.",
   "logikfixes.ein-transparenzbericht-dokumentiert-die": "Ein Transparenzbericht dokumentiert die Herkunft aller deiner Rohstoffquellen. Er stärkt auch Ruf und Nachfrage.",
   "logikfixes.herkunftsnachweise-fuer-alle-quellen": "Herkunftsnachweise für alle Quellen",
   "logikfixes.ruf-sofort": "Ruf sofort +8",
@@ -2199,6 +2206,7 @@ const TEXTE_DE = Object.freeze({
   "zielpositiv.prognose.erster-monat": "Bis zum Ziel fehlen noch <b>{betrag}</b>. Nach dem ersten Monat siehst du hier, ob dein Tempo reicht.",
   "zielpositiv.prognose.verlust": "Bis zum Ziel fehlen noch <b>{betrag}</b>. Im Moment kostet der Betrieb mehr, als er bringt. Prüfe Engpässe und den Verkauf.",
   "zielpositiv.prognose.reicht": "Bei diesem Tempo erreichst du das Ziel in etwa <b>{n} {einheit}</b>. Du hast noch {rest}.",
+  "zielpositiv.prognose.nachspiel": "Du spielst weiter bis zum Ziel. Bei diesem Tempo erreichst du es in etwa <b>{n} {einheit}</b>.",
   "zielpositiv.prognose.reicht-nicht": "Bei diesem Tempo fehlen am Ende rund <b>{betrag}</b>. Mehr Gewinn bringt ein Ausbau der Kette oder ein zweites Produkt.",
   "zielpositiv.noch-offen-erste-monatsabrechnung": "Erste Monatsabrechnung an Tag {p1}",
   "zielpositiv.noch-offen": "Noch offen",
@@ -2460,7 +2468,9 @@ const TEXTE_DE = Object.freeze({
   "kern.lueftermotoren-und-lautsprecher-brauchen": "Lüftermotoren und Lautsprecher brauchen dieselben Magnete aus Seltenen Erden.",
   "kern.fliessband-feintuning": "Fliessband-Feintuning",
   "kern.kuerzere-wege-weniger-umbauzeit": "Kürzere Wege, weniger Umbauzeit, klarere Taktung an jeder Station.",
-  "kern.fabriken-ausstoss": "Fabriken +12 % Ausstoss",
+  "kern.fabriken-ausstoss": "Fabriken +12 % Stück pro Tag",
+  "kern.perk-sicher-preis": "Verkaufspreis +{p} %",
+  "kern.perk-mehr-kundschaft": "Kundschaft +{p} %",
   "kern.vorfertigung-in-modulen": "Vorfertigung in Modulen",
   "kern.bauzeit": "Bauzeit −30 %",
   "kern.markt-preise": "Markt & Preise",
@@ -5330,7 +5340,8 @@ const schwierigkeitInfo = () => SCHWIERIGKEIT[S.schwierigkeit] || SCHWIERIGKEIT.
 const bonusProzent = () => S.verkaufsBonus || (S.hilfsBonus ? 50 : 0);
 const verkaufsMultiplikator = () => bonusProzent() ? 1 + bonusProzent() / 100 : schwierigkeitInfo().verkauf;
 const verkaufsEffektText = () => bonusProzent() ? textVon("kern.bonus-aktiv-verkaufserloese", {p1:(bonusProzent())}) : schwierigkeitInfo().effekt;
-const etappenEnde = () => Math.max(1,S.etappe||1) * ZIEL_TAGE;
+// S.etappeEndeTag: seit 9.12.2026 (Weiterspielen bis zum Ziel verschiebt den Start der nächsten Etappe); ältere Stände ohne
+const etappenEnde = () => S.etappeEndeTag || Math.max(1,S.etappe||1) * ZIEL_TAGE;
 const etappenGewinn = () => (S.eingenommen-(S.etappeStartEingenommen||0)) - (S.ausgegeben-(S.etappeStartAusgegeben||0));
 const gesamtGewinn = () => S.eingenommen - S.ausgegeben;
 
@@ -5433,11 +5444,40 @@ function notiz(text, art){
    (Freigabe nach richtiger Antwort, Rabatt beim ersten Versuch: Einfach 70 %, Mittel 50 %, Schwer 30 %): wissen-quiz.js */
 function perkKosten(perk){ return perk.kosten; }   // Platzhalter: Fassung in wissen-quiz.js
 function perkFrei(segId){ return true; }   // Platzhalter: Fassung in wissen-quiz.js
+/* Sichere Wirkung auf Einfach und Mittel (Matty, 9.12.2026: «jede bringt sicher Geld», wie in Idle-Spielen):
+   Jede Verbesserung macht die Ware wertvoller, im Verhältnis zu ihrem Preis: bei rund CHF 400'000 Umsatz im Monat
+   bringt sie ihren Preis in etwa 6 (Einfach) bzw. 12 Monaten (Mittel) zurück. Darum passt jeder Preis zur Wirkung.
+   Die Prozente zählen zusammen (alle 16 auf Einfach: Verkaufspreis +129 %, auf Mittel +68 %).
+   Mehr Stück pro Tag (Fabrik-Verbesserungen) bringt dort auch gleich viel mehr Kundschaft (Nachfrage und Absatz),
+   damit volle Lager den Preis nicht drücken. Nur die Fabrik: Gälte das auch für Minen, Raffinerien und Häfen, wüchse
+   die Nachfrage mit allen 8 auf das 2.5-Fache, eine Fabrik käme nie nach und der Hinweis «Wachsen mit einem neuen
+   Produkt» erschiene nie (Autopilot Mittel «max», 9.12.2026). Schwer bleibt ohne (dort lohnt nur, was den Engpass löst). */
+const PERK_SICHER = {einfach:400000 * 6, mittel:400000 * 12};
+function perkSicherPreis(perk){
+  const s = PERK_SICHER[S && S.schwierigkeit];
+  return s ? Math.ceil(perk.kosten * 100 / s - 1e-9) / 100 : 0;   // aufgerundet: zahlt sich sicher in der Zeit aus
+}
+/* Faktor «mehr Kundschaft» einer Fabrik-Verbesserung (1 = keiner, auch auf Schwer) */
+function perkKundschaft(perk){
+  return perkSicherPreis(perk) ? (perk.mult?.fabrik || 1) : 1;
+}
 function perkMult(art){
-  let f = 1;
+  let f = 1, sicher = 0;
   for (const id in S.perks){ const e = PERK_INDEX[id];
-    if (e && e.perk.mult && e.perk.mult[art] != null) f *= e.perk.mult[art]; }
-  return f;
+    if (!e) continue;
+    const m = e.perk.mult || {};
+    if (m[art] != null) f *= m[art];
+    if (art === "warenpreis") sicher += perkSicherPreis(e.perk);
+    if (art === "nachfrage" || art === "verkaufskraft") f *= perkKundschaft(e.perk);
+  }
+  return f * (1 + sicher);
+}
+/* Wirkungen einer Verbesserung für die Anzeige: fest + sichere Wirkung auf Einfach/Mittel */
+function perkWirkung(perk){
+  const extra = perkSicherPreis(perk);
+  const kund = perkKundschaft(perk);
+  return extra ? [...perk.wirkung, ...(kund > 1 ? [textVon("kern.perk-mehr-kundschaft", {p:Math.round((kund - 1) * 100)})] : []),
+    textVon("kern.perk-sicher-preis", {p:Math.round(extra * 100)})] : perk.wirkung;
 }
 function perkPlus(art){
   let s = 0;
@@ -5631,6 +5671,8 @@ function tagVor(){
 
 function etappeWeiter(vorherTempo){
   S.etappe = Math.max(1,S.etappe||1) + 1;
+  S.etappeEndeTag = S.tag - 1 + ZIEL_TAGE;   // wie bisher Tag 1440, 2160 …, nach einem Nachspiel später
+  S.nachspiel = null;
   S.etappeStartEingenommen = S.eingenommen;
   S.etappeStartAusgegeben = S.ausgegeben;
   S.ende = null;
@@ -8500,7 +8542,7 @@ function seiteZiel(teile = {}){
     <div class="karte" style="background:linear-gradient(#fffdf6,#fdf3dd)">
       <div class="zeile"><span>${T("schwierigkeit")}</span><b>${info.icon} ${info.name}</b></div>
       <div class="ort">${verkaufsEffektText()}${S.schwierigkeit==="schwer"?textVon("kern.auf-mittel-freigeschaltet"):""}</div>
-      <div class="zeile" style="margin-top:10px"><span>${T("naechste")}</span><b>${T("naechste-wann", {tag:etappenEnde()+1, rest})}</b></div>
+      <div class="zeile" style="margin-top:10px"><span>${T("naechste")}</span><b>${S.nachspiel ? textVon("nachspiel.laeuft", {betrag:chf(zielGewinn())}) : T("naechste-wann", {tag:etappenEnde()+1, rest})}</b></div>
     </div>
     <div class="karte"><h3>${T("verbesserungen")}</h3>
       ${verbesserungen}</div>
@@ -8556,12 +8598,12 @@ function lupeFuellen(segId){
   const L = (k, w) => textVon("kern.lupe." + k, w);
   const erforscht = seg.perks.filter(p => S.perks[p.id]).map(p => `<div class="perkkarte fertig"><span class="marke">${L("finanziert")}</span>
       <h3>${p.titel}</h3><p>${p.text}</p>
-      <div class="wirkung">${p.wirkung.map(w=>`<span>${w}</span>`).join("")}</div></div>`).join("");
+      <div class="wirkung">${perkWirkung(p).map(w=>`<span>${w}</span>`).join("")}</div></div>`).join("");
 
   const angebot = naechst ? `<div class="perkkarte">
       <span class="marke">${L("anwendung")}</span>
       <h3>${naechst.titel}</h3><p>${naechst.text}</p>
-      <div class="wirkung">${naechst.wirkung.map(w=>`<span>${w}</span>`).join("")}</div>
+      <div class="wirkung">${perkWirkung(naechst).map(w=>`<span>${w}</span>`).join("")}</div>
       ${gesperrtDurch ? `<div class="notiz">${L("zuerst", {titel:gesperrtDurch.titel})}</div>` : ""}
       <button class="cta ${geht?"puls":""}" data-tun="perk" data-p="${naechst.id}" ${geht?"":"disabled"}>
         ${geht?IK.gluehbirne:""}${gesperrtDurch ? textVon("kern.noch-gesperrt") : geht ? textVon("didacticshould.verbesserung-finanzieren") + chf(perkKosten(naechst)) : textVon("didacticshould.zu-wenig-geld") + chf(perkKosten(naechst))}</button>
@@ -8866,7 +8908,7 @@ document.addEventListener("click", e => {
       S.kasse -= preis; S.ausgegeben += preis;
       S.perks[e2.perk.id] = true;
       if (e2.perk.sofort && e2.perk.sofort.ruf) rufAendern(e2.perk.sofort.ruf);
-      notiz(textVon("kern.verbesserung-finanziert", {p1:(e2.perk.titel), p2:(e2.perk.wirkung.join(" · "))}), "gut");
+      notiz(textVon("kern.verbesserung-finanziert", {p1:(e2.perk.titel), p2:(perkWirkung(e2.perk).join(" · "))}), "gut");
       funkenAn(t, ["#f5b73d","#2fbe7e","#ffe9a8","#fff"], 28);
       speichern(); seitenStand = ""; lupeFuellen(e2.seg.id); zeichnen();
       return; }
@@ -11587,6 +11629,41 @@ lieferwegTransportZeichnen();
   window.__erzweltPremiumAnimationTreatmentV2={version:1,features:["build-day-tick","construction-finale","machine-beat","output-glint","sale-materiality","transport-depth","tutorial-completion-line","quiet-mode","reduced-motion"]};
 })();
 
+/* ---------- Teil 4: Feier beim Etappenziel (9.12.2026) ----------
+   Matty: «wenn man dann später die geforderte Summe erreicht, dann halt erst Celebration». Ist das Ziel erreicht
+   (am Etappenende oder später beim Weiterspielen), springt die Medaille kurz auf und Konfetti fliegt einmal heraus.
+   Nur Darstellung; body[data-anim="0"] (Animationen aus) zeigt die Medaille ruhig. */
+(function(){
+  const FARBEN=["#f2b632","#2f9e8f","#e0564b","#3a6ea5","#8bc34a","#f08a3c"];
+  const style=document.createElement("style");
+  style.id="erzwelt-feier-style";
+  style.textContent=`
+    .abschluss-medaille{position:relative}
+    .abschluss-medaille.feiert>svg{animation:feierMedaille .9s cubic-bezier(.2,1.4,.4,1) both}
+    @keyframes feierMedaille{0%{transform:scale(.4) rotate(-14deg);opacity:0}60%{transform:scale(1.15) rotate(4deg);opacity:1}100%{transform:none}}
+    .feier{position:absolute;left:44px;top:50%;width:0;height:0;pointer-events:none;z-index:2}
+    .feier i{position:absolute;left:-4px;top:-6px;width:8px;height:12px;border-radius:2px;background:var(--c);opacity:0;
+      animation:feierStueck 1.5s cubic-bezier(.15,.7,.35,1) var(--v) forwards}
+    .feier i:nth-child(3n){width:7px;height:7px;border-radius:50%}
+    @keyframes feierStueck{0%{opacity:1;transform:translate(0,0) rotate(0)}70%{opacity:1}
+      100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+    body[data-anim="0"] .feier{display:none}
+    body[data-anim="0"] .abschluss-medaille.feiert>svg{animation:none}
+  `;
+  document.head.appendChild(style);
+  (window.__erzweltMeldungenTeile ||= {}).feier=function(){
+    if(!S?.ende?.geschafft)return;
+    const kopf=document.querySelector("#d-text .abschluss-medaille");
+    if(!kopf || kopf.classList.contains("keine") || kopf.querySelector(".feier"))return;
+    const n=24, stuecke=Array.from({length:n},(_,i)=>{
+      const w=(i/n)*Math.PI*2+(i%3)*.17, weit=70+(i*37%60);
+      return `<i style="--c:${FARBEN[i%FARBEN.length]};--x:${Math.round(Math.cos(w)*weit*1.6)}px;--y:${Math.round(Math.sin(w)*weit-30)}px;--r:${(i*67%360)-180}deg;--v:${(i%4)*.05}s"></i>`;
+    }).join("");
+    kopf.insertAdjacentHTML("afterbegin",`<div class="feier" aria-hidden="true">${stuecke}</div>`);
+    kopf.classList.add("feiert");
+  };
+})();
+
 </script>
 
 <!-- ERZWELT PATCH · interaction · notification-history.js -->
@@ -13024,7 +13101,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
       page.drawCircle({x:mx,y:842-mtop,size:rad,color:farbe[0],borderColor:farbe[1],borderWidth:3});
       page.drawCircle({x:mx,y:842-mtop,size:rad*.62,borderColor:farbe[1],borderWidth:1.4,borderOpacity:.8});
       page.drawSvgPath("M0 -9 L2.6 -3 L9 -2.6 L4.1 1.8 L5.6 8.2 L0 4.8 L-5.6 8.2 L-4.1 1.8 L-9 -2.6 L-2.6 -3 Z",{x:mx,y:842-mtop,color:farbe[1]});
-      const name=safe(textVon("medaille."+r.medaille)), sub=safe(textVon("slot.zielErreicht"));
+      const name=safe(textVon("medaille."+r.medaille)), sub=safe(S.ende?.tag ? textVon("nachspiel.zertifikat", {tag:S.ende.tag}) : textVon("slot.zielErreicht"));
       text(name,mx-rad-14-bold.widthOfTextAtSize(name,17),40,17,bold,rgb(1,1,1));
       text(sub,mx-rad-14-regular.widthOfTextAtSize(sub,9),63,9,regular,rgb(.85,.93,.95));
     }
@@ -13138,7 +13215,10 @@ function gespeicherteMeldungenMarkieren(eintraege){
     const button=document.createElement("button");
     button.type="button";button.className="wahl";button.dataset.certificateOpen="1";
     button.innerHTML=`<b>${textVon("abschlusszerti.pdf-abschluss-erstellen-produkte")}</b><small>${textVon("abschlusszerti.pdf-abschluss-unter")}</small>`;
-    document.getElementById("d-wahlen").prepend(button);
+    // Ziel verfehlt: «Weiterspielen bis zum Ziel» (logik-fixes.js) bleibt die erste Wahl
+    const wahlen=document.getElementById("d-wahlen");
+    if(!S.ende.geschafft && S.ende.grund==="etappe" && wahlen.firstElementChild)wahlen.firstElementChild.after(button);
+    else wahlen.prepend(button);
   };
   const style=document.createElement("style");
   style.textContent=`
@@ -13226,8 +13306,15 @@ function gespeicherteMeldungenMarkieren(eintraege){
   /* Vor jeder neuen Etappe (module/regeln.js) */
   (window.__erzweltRegelnTeile ||= {}).etappeVor = () => { S.investStartWert = investitionswert(); };
 
+  /* Weiterspielen bis zum Ziel (Matty, 9.12.2026): Ist das Ziel an Tag 720 nicht erreicht, läuft die Etappe auf Wunsch
+     weiter (S.nachspiel). tagVor ruft dann jeden Tag rundeBeenden("etappe"): Erst wenn Gewinn und Ruf reichen, endet
+     die Etappe – mit Feier, Medaille nach Summe und dem Tag im Zertifikat (S.ende.tag). */
   rundeBeenden = function(grund){
     if (S.ende) return;
+    if (grund === "etappe" && S.nachspiel){
+      if (!(zielWert() >= zielGewinn() && S.ruf >= ZIEL_RUF)) return;
+      grund = "nachspiel";
+    }
     const vorherTempo = tempo > 0 ? tempo : 1;
     const gewinn = zielWert();
     const ziel = zielGewinn();
@@ -13236,6 +13323,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
     if (mittelUnlock){ META.mittelGeschafft = true; metaSpeichern(); }
     // Medaille (8.12.2026): Bronze = Ziel erreicht, dazu Silber und Gold (Schwellen: MEDAILLEN im Kern)
     S.ende = {grund:grund||"etappe", etappe:S.etappe||1, gewinn, ruf:Math.round(S.ruf), geschafft, medaille:geschafft ? medailleFuer(gewinn) : null};
+    if (grund === "nachspiel"){ S.ende.tag = S.tag; S.nachspiel = null; }
     tempoSetzen(0);
     abschlussZeigen(vorherTempo, mittelUnlock);
   };
@@ -13282,12 +13370,16 @@ function gespeicherteMeldungenMarkieren(eintraege){
     const wahlen = [
       {text:textVon("logikfixes.weiter-etappe", {p1:((S.etappe||1)+1)}), klein:textVon("logikfixes.nochmals-tage-mit-derselben", {p1:(ZIEL_TAGE)}), tun:()=>{ etappeWeiter(vorherTempo); }}
     ];
+    // Ziel verfehlt: zuerst «Weiterspielen bis zum Ziel» (dieselbe Etappe läuft weiter)
+    if (!geschafft) wahlen.unshift({text:textVon("nachspiel.weiter"), klein:textVon("nachspiel.weiter-klein", {betrag:chf(ziel), ruf:ZIEL_RUF}),
+      tun:()=>{ S.ende = null; S.nachspiel = {seit:S.tag}; notiz(textVon("nachspiel.gestartet", {betrag:chf(ziel)}), "gut"); tempoSetzen(vorherTempo); }});
+    const nachspielText = grund === "nachspiel" ? textVon("nachspiel.erreicht", {tag:S.ende.tag, tage:S.ende.tag - (etappenEnde() - ZIEL_TAGE)}) + "<br><br>" : "";
     if (hilfeRunden) wahlen.push(...hilfeRunden);
     else wahlen.push({text:textVon("logikfixes.neue-runde-starten"), klein:textVon("logikfixes.speicherplatz-und-schwierigkeit-waehlen"), tun:()=>{ setTimeout(zuruecksetzen,0); }});
     dialogZeigen({
       art:textVon("logikfixes.etappe-tage", {p1:(S.etappe), p2:(ZIEL_TAGE)}),
       titel: geschafft ? textVon("medaille.titel", {medaille:textVon("medaille." + med)}) : textVon("abschlusszerti.etappenziel-verfehlt"),
-      text: medailleKopf + textVon(ohneInvestitionen() ? "logikfixes.laufend-ziel-ruf-ziel" : "logikfixes.etappengewinn-ziel-ruf-ziel", {p1:(chf(gewinn)), p2:(chf(ziel)), p3:(Math.round(S.ruf)), p4:(ZIEL_RUF)})
+      text: medailleKopf + nachspielText + textVon(ohneInvestitionen() ? "logikfixes.laufend-ziel-ruf-ziel" : "logikfixes.etappengewinn-ziel-ruf-ziel", {p1:(chf(gewinn)), p2:(chf(ziel)), p3:(Math.round(S.ruf)), p4:(ZIEL_RUF)})
           + textVon("logikfixes.schwierigkeit", {p1:(schwierigkeitInfo().icon), p2:(schwierigkeitInfo().name), p3:(verkaufsEffektText())})
           + (geschafft
               ? textVon("logikfixes.du-hast-geld-verdient") + " " + medailleRest
@@ -13677,7 +13769,8 @@ function gespeicherteMeldungenMarkieren(eintraege){
               ziel:{art:"fab", id:f.land}, fab:f.land};
     }
     // Verkaufsteam viel grösser als die Produktion: Lohn ohne Ware (Durchspielen: 40 statt 8 Leute im Verkauf)
-    const zuViel = Math.floor((kraft - Math.max(produktion, lager > 0 ? produktion + 5 : 0)) / STUECK_PRO_VERKAEUFER);
+    // Pro Person zählt, was sie mit den Verbesserungen schafft (Markt 1/2: +30 %/+20 %), sonst sind es zu viele «weg»
+    const zuViel = Math.floor((kraft - Math.max(produktion, lager > 0 ? produktion + 5 : 0)) / (STUECK_PRO_VERKAEUFER * perkMult("verkaufskraft")));
     if (produktion > 0 && zuViel >= 3){
       return {titel:textVon("engpass.verkauf-zu-gross"),
               text:textVon("engpass.verkauf-zu-gross-text", {kraft, n:produktion, weg:zuViel, lohn:chf(zuViel * VERKAUF_LOHN)}),
@@ -16463,6 +16556,8 @@ function gespeicherteMeldungenMarkieren(eintraege){
     if (laufend === null) return P("erster-monat", {betrag:chf(fehlt)});
     if (laufend <= 0) return P("verlust", {betrag:chf(fehlt)}, "warn");
     const monate = Math.ceil(fehlt / laufend);
+    // Weiterspielen bis zum Ziel (S.nachspiel): kein festes Ende mehr, nur noch «in etwa N Monaten»
+    if (S.nachspiel) return P("nachspiel", {n:monate, einheit:monate === 1 ? textVon("monatsuebersicht.spMonat") : textVon("zielpositiv.monaten")}, "gut");
     if (monate <= restMonate) return P("reicht", {n:monate, einheit:monate === 1 ? textVon("monatsuebersicht.spMonat") : textVon("zielpositiv.monaten"), rest:restMonate}, "gut");
     const ende = Math.round(fehlt - laufend * restMonate);
     return P("reicht-nicht", {betrag:chf(ende)});
@@ -20220,9 +20315,10 @@ const spielstandLeistungsdaten = wert => spielstandFelder(wert, {
     spielstandFelder(zeile, {hergestellt:spielstandZahl, verkauft:spielstandZahl, erloes:spielstandZahl}))
 });
 const spielstandEnde = wert => wert === null || spielstandFelder(wert, {
-  grund:id => ["etappe", "insolvenz"].includes(id), etappe:spielstandTag, gewinn:spielstandFinanz,
+  grund:id => ["etappe", "insolvenz", "nachspiel"].includes(id), etappe:spielstandTag, gewinn:spielstandFinanz,
   ruf:spielstandRuf, geschafft:spielstandBoolean
-}, {medaille:id => id === null || ["bronze", "silber", "gold"].includes(id)});   // seit 8.12.2026, ältere Spielstände ohne
+}, {medaille:id => id === null || ["bronze", "silber", "gold"].includes(id),   // seit 8.12.2026, ältere Spielstände ohne
+    tag:spielstandTag});   // Ziel nach Tag 720 erreicht: an diesem Tag (9.12.2026)
 
 // Meldungen enthalten spielinterne Formatierung. Alle Knoten und Attribute werden neu aufgebaut.
 function spielstandMeldung(text){
@@ -20299,6 +20395,9 @@ function spielstandZustand(daten, alt = false){
     wissenQuizFrage:tab => spielstandTabelle(tab, wissenIds, n => spielstandGanzzahl(n, 1, 2)),
     startkapital:n => spielstandGanzzahl(n, 0, 1e9),
     engpassKarte:spielstandBoolean,   // grosse Engpass-Karte schon gesehen (engpass-marken.js)
+    // Weiterspielen bis zum Ziel (logik-fixes.js, 9.12.2026): läuft seit Tag …; Ende der laufenden Etappe
+    nachspiel:wert => wert === null || spielstandFelder(wert, {seit:spielstandTag}),
+    etappeEndeTag:spielstandTag,
     geschichte:tab => spielstandTabelle(tab, ["oetzi", "bronze", "eisen", "gold", "goldkueste", "potosi", "kongo", "selten", "chile", "konflikt", "lithium", "schweiz"], n => spielstandGanzzahl(n, 0, 2)),
     geschichte2:tab => spielstandTabelle(tab, ["oetzi", "bronze", "eisen", "gold", "goldkueste", "potosi", "kongo", "selten", "chile", "konflikt", "lithium", "schweiz"], n => spielstandGanzzahl(n, 0, 2)),
     geschichteFrei:tab => spielstandTabelle(tab, ["bronze", "eisen", "gold", "goldkueste", "potosi", "kongo", "selten", "chile", "konflikt", "lithium", "schweiz"], v => v === true),
@@ -20873,11 +20972,18 @@ function alteSpielstaendeUebernehmen(){
     const state = neuerZustand();
     state.schwierigkeit = "einfach";
     if (prozent) state.verkaufsBonus = prozent;
+    // Verbesserungen und gelöste Wissensfragen kommen mit (Matty, 9.12.2026: «nur nach verfehltem Ziel»)
+    const mit = Object.keys(S.perks || {}).filter(id => S.perks[id]);
+    state.perks = Object.fromEntries(mit.map(id => [id, true]));
+    if (S.wissenQuiz) state.wissenQuiz = {...S.wissenQuiz};
+    if (S.wissenQuizFrage) state.wissenQuizFrage = {...S.wissenQuizFrage};
+    // Mitgenommene Verbesserungen sind keine neue Investition dieser Runde (Einfach zählt Investitionen zum Ziel)
+    state.investStartWert = mit.reduce((a, id) => a + (PERK_INDEX[id] ? perkKosten(PERK_INDEX[id].perk) : 0), 0);
     try { slotSchreiben(slot, {name:aktiv.name, savedAt:new Date().toISOString(), state}); }
     catch (e){ return speicherMeldung(e.message); }
     modalOffen = false; $("#schleier").hidden = true;
     fortsetzen(slot.id);
-    notiz(textVon(prozent ? "bonus.gestartetMit" : "bonus.gestartetOhne", {prozent}), "gut");
+    notiz(textVon(prozent ? "bonus.gestartetMit" : "bonus.gestartetOhne", {prozent}) + (mit.length ? " " + textVon("bonus.verbesserungenMit", {n:mit.length}) : ""), "gut");
   }
   window.__erzweltSpielstaende = {version:1, neueRundeEinfach};
 
@@ -21512,6 +21618,7 @@ function alteSpielstaendeUebernehmen(){
      tutorialText          tutorial-enhance.js
      verlaufBereit, verlaufNeu, verlaufZu   notification-history.js
      dialogZertifikat      abschluss-zertifikat.js
+     feier                 premium-animation.js     Konfetti um die Medaille, wenn das Etappenziel erreicht ist
      dialogSpielstand, einstSpielstand   spielstaende.js
      tempoVor              blatt-kauf.js            Kaufpause endet
      tempoGrenze           einfuehrung.js           4× erst nach dem ersten Produkt
@@ -21551,6 +21658,7 @@ function alteSpielstaendeUebernehmen(){
     T.verlaufZu();   // Pflicht-Ereignisse nie hinter dem Meldungsverlauf
     kern.dialog(e);
     T.dialogZertifikat();
+    T.feier?.();
     T.dialogSpielstand(e, spielstand);
   };
 
@@ -21984,7 +22092,20 @@ function alteSpielstaendeUebernehmen(){
     const mat = MATERIAL_ARTEN.map(k => mult[k] || 1).reduce((a, b) => a * b, 1);
     if (mat !== 1) m.material = mat;
     if (perk.sofort?.ruf) m.ruf = perk.sofort.ruf;
+    // Sichere Wirkung auf Einfach/Mittel (perkSicherPreis im Kern, 9.12.2026): Verkaufspreis +, mehr Stück = mehr Kundschaft
+    const sicher = typeof perkSicherPreis === "function" ? perkSicherPreis(perk) : 0;
+    if (sicher){ const bisher = perkMult("warenpreis") / perkMultOhneSicher();   // zählen zusammen (perkMult)
+      m.warenpreis = (m.warenpreis || 1) * (bisher + sicher) / bisher;
+      const kund = perkKundschaft(perk);
+      if (kund > 1){ m.nachfrage = (m.nachfrage || 1) * kund; m.verkaufskraft = (m.verkaufskraft || 1) * kund; } }
     return m;
+  }
+
+  // Anteil der festen Preis-Wirkungen (ohne die sichere Wirkung, die zusammenzählt)
+  function perkMultOhneSicher(){
+    let f = 1;
+    for (const id in S.perks){ const w = PERK_INDEX[id]?.perk.mult?.warenpreis; if (w) f *= w; }
+    return f;
   }
 
   // {text, gut} für eine Verbesserung

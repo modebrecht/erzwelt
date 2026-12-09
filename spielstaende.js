@@ -470,11 +470,18 @@
     const state = neuerZustand();
     state.schwierigkeit = "einfach";
     if (prozent) state.verkaufsBonus = prozent;
+    // Verbesserungen und gelöste Wissensfragen kommen mit (Matty, 9.12.2026: «nur nach verfehltem Ziel»)
+    const mit = Object.keys(S.perks || {}).filter(id => S.perks[id]);
+    state.perks = Object.fromEntries(mit.map(id => [id, true]));
+    if (S.wissenQuiz) state.wissenQuiz = {...S.wissenQuiz};
+    if (S.wissenQuizFrage) state.wissenQuizFrage = {...S.wissenQuizFrage};
+    // Mitgenommene Verbesserungen sind keine neue Investition dieser Runde (Einfach zählt Investitionen zum Ziel)
+    state.investStartWert = mit.reduce((a, id) => a + (PERK_INDEX[id] ? perkKosten(PERK_INDEX[id].perk) : 0), 0);
     try { slotSchreiben(slot, {name:aktiv.name, savedAt:new Date().toISOString(), state}); }
     catch (e){ return speicherMeldung(e.message); }
     modalOffen = false; $("#schleier").hidden = true;
     fortsetzen(slot.id);
-    notiz(textVon(prozent ? "bonus.gestartetMit" : "bonus.gestartetOhne", {prozent}), "gut");
+    notiz(textVon(prozent ? "bonus.gestartetMit" : "bonus.gestartetOhne", {prozent}) + (mit.length ? " " + textVon("bonus.verbesserungenMit", {n:mit.length}) : ""), "gut");
   }
   window.__erzweltSpielstaende = {version:1, neueRundeEinfach};
 

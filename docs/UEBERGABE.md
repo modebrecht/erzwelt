@@ -1,4 +1,4 @@
-# Übergabe an den nächsten Agenten (Stand 7.12.2026, 15 Uhr)
+# Übergabe an den nächsten Agenten (Stand 9.12.2026; Grundtext 7.12.)
 
 Erzwelt ist ein Lernspiel für Sek-B-Klassen (8.–9. Klasse, LP21, Kanton Solothurn) von Matty (Informatiklehrer).
 Live: erzwelt.vercel.app · Repo: modebrecht/erzwelt · Arbeit direkt auf `main`.
@@ -35,7 +35,8 @@ Der Build prüft: deutsche Texte im Code, doppelte Textschlüssel, HTML-Bauteile
 - **CI** (`.github/workflows/dev-e2e-audit.yml`): rechnung, meldungen, animationen-aus, quiz, hinweis-kanal,
   einfuehrung-asien, dorf-schwer, dorf-firma-asien.
 - Weitere wichtige Tests: gameplay, pins-tippbar, karten-gebaeude, siedlung, siedlung-modi, haendler, dorf-3d,
-  spielstaende, firma-hinweis, lernfeedback, intro-entdeckungen, transport-spieltempo, wissen-team.
+  spielstaende, firma-hinweis, lernfeedback, intro-entdeckungen, transport-spieltempo, wissen-team, medaillen,
+  firma-seiten, nachspiel.
 - **Autopilot (Balance):** `node tools/autopilot/lauf.mjs --teil firma --stufe mittel --wissen ignore|voll|max --minuten 27 --aus x.json`
   Optionen: `--startgeld`, `--offen asien`, `--hinweise datei.json`, `ROH=1` (jede Rückgabe), `--teil dorf`.
   Ein Lauf = 720 Spieltage ≈ 15–25 Min. Zwei parallel gehen. Am Ende: Etappenergebnis + Geld-Bilanz (`geld`).
@@ -79,8 +80,16 @@ Der Build prüft: deutsche Texte im Code, doppelte Textschlüssel, HTML-Bauteile
    Produktentwicklung nur mit `--wissen max`. Für Balance-Aussagen sollte «voll» wie ein guter Spieler spielen.
    Dazu die **Minus-Falle**: Bei Kasse ≤ 0 lässt sich niemand einstellen; der Hinweis «Nimm Leute aus X weg»
    sagt nicht, wie viele, und der Autopilot halbiert dann die ganze Quelle. Auch für Kinder prüfen (Vorschlag an Matty).
-5. **Verbesserungen bringen wenig** («Bringt dir jetzt kaum etwas» bei etwa der Hälfte). Mit Daten aus dem
-   Autopiloten zeigen, welche sich in einer Etappe nicht lohnen → Vorschlag an Matty.
+5. ~~Verbesserungen bringen wenig~~ (9.12., Matty: «jede bringt sicher Geld»): auf Einfach/Mittel Verkaufspreis +x %
+   im Verhältnis zum Preis (zählt zusammen, aufgerundet) und bei Fabrik 1/2 Kundschaft +12 %; Schwer unverändert.
+   Dabei behoben: «Zu viele Leute im Verkauf» zählte ohne Markt-Verbesserungen und verdeckte «Wachsen mit einem
+   neuen Produkt». Simulation: alle 16 im Plus (`docs/verbesserungen-simulation.md`, oben). Ganze Etappe «max»:
+   Einfach 3.9 → 33.7 Mio, Mittel 5.8 → 13.0 Mio (Gold leicht) – Matty gefragt: so lassen, fester Betrag pro Monat,
+   halbieren oder Medaillen höher. Dazu: «Fabrik +12 % Ausstoss» heisst jetzt «Stück pro Tag».
+   **Weiterspielen bis zum Ziel** (9.12.): Ziel an Tag 720 verfehlt → erste Wahl «Weiterspielen bis zum Ziel»
+   (`S.nachspiel`); tagVor prüft täglich, erreicht → Feier (Konfetti, `premium-animation.js` Teil 4), Medaille nach
+   Summe, «Ziel erreicht an Tag X» im Dialog und im PDF (`S.ende.tag`). Nächste Etappe ab dann 720 Tage
+   (`S.etappeEndeTag`). Hilfe-Runde auf Einfach nimmt die Verbesserungen mit. Test: `tests/e2e/nachspiel.mjs`.
 6. ~~Wiederholte Ereignisse~~ (8.12.): beim 2. Mal «Wieder …» mit nur der Wirkung, ab dem 3. Mal nur im Verlauf
    (`ereignisKurz` im Kern, Zähler `S.erledigt.mal_<id>`). Früher: **Wiederholte Ereignisse** (Containerstau, Regenzeit je 3–4× pro Etappe): beim zweiten Mal kürzer oder «leise».
 7. **Übersicht für Lehrpersonen** (wer wie weit, welche Quizfragen falsch) – fehlt ganz. Erst Matty fragen,

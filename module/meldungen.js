@@ -14,6 +14,7 @@
      tutorialText          tutorial-enhance.js
      verlaufBereit, verlaufNeu, verlaufZu   notification-history.js
      dialogZertifikat      abschluss-zertifikat.js
+     feier                 premium-animation.js     Konfetti um die Medaille, wenn das Etappenziel erreicht ist
      dialogSpielstand, einstSpielstand   spielstaende.js
      tempoVor              blatt-kauf.js            Kaufpause endet
      tempoGrenze           einfuehrung.js           4× erst nach dem ersten Produkt
@@ -53,6 +54,7 @@
     T.verlaufZu();   // Pflicht-Ereignisse nie hinter dem Meldungsverlauf
     kern.dialog(e);
     T.dialogZertifikat();
+    T.feier?.();
     T.dialogSpielstand(e, spielstand);
   };
 

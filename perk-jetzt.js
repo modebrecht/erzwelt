@@ -60,7 +60,20 @@
     const mat = MATERIAL_ARTEN.map(k => mult[k] || 1).reduce((a, b) => a * b, 1);
     if (mat !== 1) m.material = mat;
     if (perk.sofort?.ruf) m.ruf = perk.sofort.ruf;
+    // Sichere Wirkung auf Einfach/Mittel (perkSicherPreis im Kern, 9.12.2026): Verkaufspreis +, mehr Stück = mehr Kundschaft
+    const sicher = typeof perkSicherPreis === "function" ? perkSicherPreis(perk) : 0;
+    if (sicher){ const bisher = perkMult("warenpreis") / perkMultOhneSicher();   // zählen zusammen (perkMult)
+      m.warenpreis = (m.warenpreis || 1) * (bisher + sicher) / bisher;
+      const kund = perkKundschaft(perk);
+      if (kund > 1){ m.nachfrage = (m.nachfrage || 1) * kund; m.verkaufskraft = (m.verkaufskraft || 1) * kund; } }
     return m;
+  }
+
+  // Anteil der festen Preis-Wirkungen (ohne die sichere Wirkung, die zusammenzählt)
+  function perkMultOhneSicher(){
+    let f = 1;
+    for (const id in S.perks){ const w = PERK_INDEX[id]?.perk.mult?.warenpreis; if (w) f *= w; }
+    return f;
   }
 
   // {text, gut} für eine Verbesserung

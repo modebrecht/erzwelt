@@ -116,6 +116,17 @@ heben (erledigt: Pins entflechten, Aufgabenkarte deckt keine Pins mehr; offen: T
 - [ ] Performance: Karte ziehen auf einem echten älteren Handy messen (Chrome Remote-Debugging, Performance-Tab) – die Sandbox zeichnet ohne Grafikchip, ihre Zeichen-Zahlen sind nicht übertragbar. Verdacht: zwei kartengrosse Wellen-Ebenen (`.karten-wellen .welle`, 1150×644 × Zoom × Pixeldichte). Gegenmittel bereit: beim Ziehen pausieren (`#sicht.zieht`). Achtung: Messungen vor 29.11. 11 Uhr hatten einen kaputten Test-Spielstand (Tick brach ab) – nur die Zahlen ab Pass 3d gelten.
 
 ## Done
+- Pass 8e (9.12.2026, Matty: Ausstoss, Verbesserungen wie Eatventure, Mitnehmen, Weiterspielen): «Fabriken +12 %
+  Ausstoss» heisst jetzt «Stück pro Tag» (auch in Lernmodell und Kapiteln). Verbesserungen auf Einfach/Mittel:
+  Verkaufspreis +x % im Verhältnis zum Preis (Einfach Preis/24'000, Mittel Preis/48'000, aufgerundet, zählt
+  zusammen), Fabrik 1/2 dazu Kundschaft +12 %; Schwer unverändert (`perkSicherPreis`, `perkKundschaft`,
+  `perkWirkung` im Kern, «Bringt dir jetzt …» rechnet mit). Simulation: alle 64 Messungen im Plus
+  (`docs/verbesserungen-simulation.md`). Behoben: «Zu viele Leute im Verkauf» rechnete ohne Markt-Verbesserungen und
+  verdeckte darum «Wachsen mit einem neuen Produkt» (`engpass.js`). Hilfe-Runde (Einfach, Ziel verfehlt) nimmt Verbesserungen und Wissensfragen
+  mit, ohne sie als neue Investition zu zählen. Weiterspielen bis zum Ziel: erste Wahl im Dialog «Etappenziel
+  verfehlt» (`S.nachspiel`), tagVor prüft täglich; erreicht → Medaille nach Summe, «Ziel erreicht an Tag X» im Dialog
+  und im PDF (`S.ende.tag`), kurze Feier (Medaille springt auf, 24 Konfetti, `premium-animation.js` Teil 4, aus bei
+  `data-anim="0"`). Nächste Etappe 720 Tage ab dann (`S.etappeEndeTag`). Test: tests/e2e/nachspiel.mjs (CI).
 - Pass 8d (8.12.2026, Matty: «Setze um 1–6»): `team-brett.js`: «Wer arbeitet wo» als Stellenbrett – pro Station
   eine Zeile mit allen Plätzen (Figur = besetzt), −/+ versetzt eine Person (gleiche Logik wie im Blatt, + nur aus dem
   freien Team, in der Einführung ohne Knöpfe), zuletzt «Ohne Aufgabe» in Orange. `wissen-weg.js`: über den Feldern

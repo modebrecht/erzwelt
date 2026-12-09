@@ -86,9 +86,10 @@ const spielstandLeistungsdaten = wert => spielstandFelder(wert, {
     spielstandFelder(zeile, {hergestellt:spielstandZahl, verkauft:spielstandZahl, erloes:spielstandZahl}))
 });
 const spielstandEnde = wert => wert === null || spielstandFelder(wert, {
-  grund:id => ["etappe", "insolvenz"].includes(id), etappe:spielstandTag, gewinn:spielstandFinanz,
+  grund:id => ["etappe", "insolvenz", "nachspiel"].includes(id), etappe:spielstandTag, gewinn:spielstandFinanz,
   ruf:spielstandRuf, geschafft:spielstandBoolean
-}, {medaille:id => id === null || ["bronze", "silber", "gold"].includes(id)});   // seit 8.12.2026, ältere Spielstände ohne
+}, {medaille:id => id === null || ["bronze", "silber", "gold"].includes(id),   // seit 8.12.2026, ältere Spielstände ohne
+    tag:spielstandTag});   // Ziel nach Tag 720 erreicht: an diesem Tag (9.12.2026)
 
 // Meldungen enthalten spielinterne Formatierung. Alle Knoten und Attribute werden neu aufgebaut.
 function spielstandMeldung(text){
@@ -165,6 +166,9 @@ function spielstandZustand(daten, alt = false){
     wissenQuizFrage:tab => spielstandTabelle(tab, wissenIds, n => spielstandGanzzahl(n, 1, 2)),
     startkapital:n => spielstandGanzzahl(n, 0, 1e9),
     engpassKarte:spielstandBoolean,   // grosse Engpass-Karte schon gesehen (engpass-marken.js)
+    // Weiterspielen bis zum Ziel (logik-fixes.js, 9.12.2026): läuft seit Tag …; Ende der laufenden Etappe
+    nachspiel:wert => wert === null || spielstandFelder(wert, {seit:spielstandTag}),
+    etappeEndeTag:spielstandTag,
     geschichte:tab => spielstandTabelle(tab, ["oetzi", "bronze", "eisen", "gold", "goldkueste", "potosi", "kongo", "selten", "chile", "konflikt", "lithium", "schweiz"], n => spielstandGanzzahl(n, 0, 2)),
     geschichte2:tab => spielstandTabelle(tab, ["oetzi", "bronze", "eisen", "gold", "goldkueste", "potosi", "kongo", "selten", "chile", "konflikt", "lithium", "schweiz"], n => spielstandGanzzahl(n, 0, 2)),
     geschichteFrei:tab => spielstandTabelle(tab, ["bronze", "eisen", "gold", "goldkueste", "potosi", "kongo", "selten", "chile", "konflikt", "lithium", "schweiz"], v => v === true),

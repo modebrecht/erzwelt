@@ -71,7 +71,7 @@ window.__fa = {
       this.engZeit = performance.now(); this.engBehandelt = e.titel;
       this.notiz("Engpass: " + e.titel + " – " + e.text);
       if (e.ziel?.art === "seite"){ seiteWechseln("markt");
-        const prod = fabrikProduktion(), n = Math.max(1, Math.ceil((prod + 2) / STUECK_PRO_VERKAEUFER));
+        const prod = fabrikProduktion(), n = Math.max(1, Math.ceil((prod + 2) / (STUECK_PRO_VERKAEUFER * perkMult("verkaufskraft"))));
         this.regler(n, document.querySelector("#seite") || document); this.zu(); return "verkauf " + n; }
       /* Minus-Falle: genau so viele umsetzen, wie der Hinweis sagt (8.12.2026; vorher halbierte der Autopilot die ganze Quelle),
          dann die Leute in der Quelle einsetzen, die sie braucht */

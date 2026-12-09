@@ -98,7 +98,8 @@
               ziel:{art:"fab", id:f.land}, fab:f.land};
     }
     // Verkaufsteam viel grösser als die Produktion: Lohn ohne Ware (Durchspielen: 40 statt 8 Leute im Verkauf)
-    const zuViel = Math.floor((kraft - Math.max(produktion, lager > 0 ? produktion + 5 : 0)) / STUECK_PRO_VERKAEUFER);
+    // Pro Person zählt, was sie mit den Verbesserungen schafft (Markt 1/2: +30 %/+20 %), sonst sind es zu viele «weg»
+    const zuViel = Math.floor((kraft - Math.max(produktion, lager > 0 ? produktion + 5 : 0)) / (STUECK_PRO_VERKAEUFER * perkMult("verkaufskraft")));
     if (produktion > 0 && zuViel >= 3){
       return {titel:textVon("engpass.verkauf-zu-gross"),
               text:textVon("engpass.verkauf-zu-gross-text", {kraft, n:produktion, weg:zuViel, lohn:chf(zuViel * VERKAUF_LOHN)}),

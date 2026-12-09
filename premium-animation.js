@@ -364,3 +364,38 @@
   inspect();
   window.__erzweltPremiumAnimationTreatmentV2={version:1,features:["build-day-tick","construction-finale","machine-beat","output-glint","sale-materiality","transport-depth","tutorial-completion-line","quiet-mode","reduced-motion"]};
 })();
+
+/* ---------- Teil 4: Feier beim Etappenziel (9.12.2026) ----------
+   Matty: «wenn man dann später die geforderte Summe erreicht, dann halt erst Celebration». Ist das Ziel erreicht
+   (am Etappenende oder später beim Weiterspielen), springt die Medaille kurz auf und Konfetti fliegt einmal heraus.
+   Nur Darstellung; body[data-anim="0"] (Animationen aus) zeigt die Medaille ruhig. */
+(function(){
+  const FARBEN=["#f2b632","#2f9e8f","#e0564b","#3a6ea5","#8bc34a","#f08a3c"];
+  const style=document.createElement("style");
+  style.id="erzwelt-feier-style";
+  style.textContent=`
+    .abschluss-medaille{position:relative}
+    .abschluss-medaille.feiert>svg{animation:feierMedaille .9s cubic-bezier(.2,1.4,.4,1) both}
+    @keyframes feierMedaille{0%{transform:scale(.4) rotate(-14deg);opacity:0}60%{transform:scale(1.15) rotate(4deg);opacity:1}100%{transform:none}}
+    .feier{position:absolute;left:44px;top:50%;width:0;height:0;pointer-events:none;z-index:2}
+    .feier i{position:absolute;left:-4px;top:-6px;width:8px;height:12px;border-radius:2px;background:var(--c);opacity:0;
+      animation:feierStueck 1.5s cubic-bezier(.15,.7,.35,1) var(--v) forwards}
+    .feier i:nth-child(3n){width:7px;height:7px;border-radius:50%}
+    @keyframes feierStueck{0%{opacity:1;transform:translate(0,0) rotate(0)}70%{opacity:1}
+      100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+    body[data-anim="0"] .feier{display:none}
+    body[data-anim="0"] .abschluss-medaille.feiert>svg{animation:none}
+  `;
+  document.head.appendChild(style);
+  (window.__erzweltMeldungenTeile ||= {}).feier=function(){
+    if(!S?.ende?.geschafft)return;
+    const kopf=document.querySelector("#d-text .abschluss-medaille");
+    if(!kopf || kopf.classList.contains("keine") || kopf.querySelector(".feier"))return;
+    const n=24, stuecke=Array.from({length:n},(_,i)=>{
+      const w=(i/n)*Math.PI*2+(i%3)*.17, weit=70+(i*37%60);
+      return `<i style="--c:${FARBEN[i%FARBEN.length]};--x:${Math.round(Math.cos(w)*weit*1.6)}px;--y:${Math.round(Math.sin(w)*weit-30)}px;--r:${(i*67%360)-180}deg;--v:${(i%4)*.05}s"></i>`;
+    }).join("");
+    kopf.insertAdjacentHTML("afterbegin",`<div class="feier" aria-hidden="true">${stuecke}</div>`);
+    kopf.classList.add("feiert");
+  };
+})();

@@ -36,6 +36,8 @@
     if (laufend === null) return P("erster-monat", {betrag:chf(fehlt)});
     if (laufend <= 0) return P("verlust", {betrag:chf(fehlt)}, "warn");
     const monate = Math.ceil(fehlt / laufend);
+    // Weiterspielen bis zum Ziel (S.nachspiel): kein festes Ende mehr, nur noch «in etwa N Monaten»
+    if (S.nachspiel) return P("nachspiel", {n:monate, einheit:monate === 1 ? textVon("monatsuebersicht.spMonat") : textVon("zielpositiv.monaten")}, "gut");
     if (monate <= restMonate) return P("reicht", {n:monate, einheit:monate === 1 ? textVon("monatsuebersicht.spMonat") : textVon("zielpositiv.monaten"), rest:restMonate}, "gut");
     const ende = Math.round(fehlt - laufend * restMonate);
     return P("reicht-nicht", {betrag:chf(ende)});
