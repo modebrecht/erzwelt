@@ -84,6 +84,9 @@ Der Build prüft: deutsche Texte im Code, doppelte Textschlüssel, HTML-Bauteile
    jeden Monat Normalpreis / 6 bzw. / 12 (`perkSicherMonat`, täglich 1/30 in die Kasse) und bei Fabrik 1/2
    Kundschaft +12 %; Schwer unverändert. Autopilot «max»: Einfach 23.0 Mio, Mittel 11.6 Mio (Gold leicht für alle,
    die alles kaufen). Die Prozent-Variante vom Morgen (33.7 / 13.0 Mio) ist ersetzt.
+   Schülertypen (9.12., `docs/TESTLAUF-2026-12-09-SCHUELERTYPEN.md`): Einfach langsam 3.9 / effizient 19.6 Mio,
+   Mittel langsam 0.6–1.3 / effizient 8.5 Mio. Medaillen passen nicht mehr – Vorschlag an Matty: Einfach 1.5/5/12,
+   Mittel 1/3/6 Mio.
    Dabei behoben: «Zu viele Leute im Verkauf» zählte ohne Markt-Verbesserungen und verdeckte «Wachsen mit einem
    neuen Produkt». Simulation: alle 16 im Plus (`docs/verbesserungen-simulation.md`, oben). Etappe 2 nach verfehltem Ziel ist weg
    (Matty verstand den Unterschied zu «Weiterspielen» nicht); «Weiterspielen bis zum Ziel» ist golden. Dazu: «Fabrik +12 % Ausstoss» heisst jetzt «Stück pro Tag».

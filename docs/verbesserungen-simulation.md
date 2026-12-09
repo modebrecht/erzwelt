@@ -38,7 +38,7 @@ Simulation (Spielerin «verkauf», ohne Quiz-Rabatt, Netto bis Tag 720 in Mio, e
   | Prozente (morgens) | 33.66 Mio | 12.97 Mio |
   | **B: fester Betrag (jetzt)** | **23.03 Mio** | **11.64 Mio** |
 
-  Wer alle 16 kauft, bekommt auf Einfach bis zu 522'000, auf Mittel 261'000 pro Monat dazu – fest, unabhängig von
+  Wer alle 16 kauft, bekommt auf Einfach bis zu 493'000, auf Mittel 247'000 pro Monat dazu – fest, unabhängig von
   der Grösse der Firma. Gold bleibt für so eine Spielerin leicht. Stellschraube: `PERK_SICHER_MONATE` im Kern
   (z. B. 12 / 24) oder die Medaillen-Schwellen.
 
