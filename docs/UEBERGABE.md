@@ -99,8 +99,9 @@ Der Build prüft: deutsche Texte im Code, doppelte Textschlüssel, HTML-Bauteile
    (`ereignisKurz` im Kern, Zähler `S.erledigt.mal_<id>`). Früher: **Wiederholte Ereignisse** (Containerstau, Regenzeit je 3–4× pro Etappe): beim zweiten Mal kürzer oder «leise».
 7. **Übersicht für Lehrpersonen** (wer wie weit, welche Quizfragen falsch) – fehlt ganz. Erst Matty fragen,
    was er im Unterricht braucht.
-8. **Offene Matty-Entscheide** aus `docs/DIDAKTIK.md`: Baumwoll-Sackgasse in der Industriezeit (Dorf),
-   Bronze-Brücken verschwinden beim Zeitsprung.
+8. ~~Baumwoll-Sackgasse in der Industriezeit~~: am 6.12. gelöst (Matty «kleinere Mengen», im 3D-Lauf bestätigt).
+   **Bronze-Brücken weg in der Eisenzeit:** einmal im Nachtlauf 6.12. gesehen, nicht nachstellbar (Zeitsprung und
+   Neuladen behalten Brücken). Kein Entscheid nötig, nur beobachten.
 9. **Code:** (8.12.: 5 kleine Dateien zusammengeführt, 93 → 89, Code im gebauten Spiel gleich – siehe
    `docs/CODE-ANALYSE.md`) 82 Zusatzdateien hängen noch nacheinander am Kern (`patches.json`). Nur schrittweise in die
    8 Module überführen, jeweils mit `tools/pruefen/vergleich.sh`.
