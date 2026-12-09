@@ -22,6 +22,7 @@
 //   --startgeld 500000       zusätzlich in die Kasse (nur bei neuem Spiel)
 //   --offen asien            Regionen schon erkundet (nur bei neuem Spiel)
 //   --hinweise <datei.json>  aufzeichnen, was sich beim Spieler meldet (Toasts, Dialoge, Aufgaben, Marken)
+//   --zustand-aus <datei.json>  Spielstand am Ende speichern (z. B. mit --bis "S.tag >= 120" für verbesserungen.mjs)
 // Server: python3 -m http.server 4173 im Repo.
 import { chromium } from 'playwright';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
@@ -168,6 +169,9 @@ Object.assign(ergebnis, { teil, stufe, wissen:teil !== 'dorf' ? wissen : undefin
 await zwischenstand(true);
 await writeFile(aus, JSON.stringify(ergebnis, null, 1));
 if (hinweise) await writeFile(hinweise, JSON.stringify(await page.evaluate(() => window.__hw)));
+// --zustand-aus <datei.json>: Spielstand am Ende speichern (localStorage als JSON, für --zustand oder verbesserungen.mjs)
+const zustandAus = arg('zustand-aus', '');
+if (zustandAus) await writeFile(zustandAus, JSON.stringify(await page.evaluate(() => { speichern(); return Object.fromEntries(Object.keys(localStorage).map(k => [k, localStorage.getItem(k)])); })));
 await page.screenshot({ path:aus.replace(/\.json$/, '.png') });
 await browser.close();
 console.log((teil === 'alles' ? `Dorf: Epoche ${ergebnis.dorf.epoche}, fertig ${ergebnis.dorf.fertig} · ${epochen.map(e => e.was + ' ab ' + e.min + ' Min.').join(' · ')}\n` : '') + (teil !== 'dorf'

@@ -2651,7 +2651,7 @@ const TEXTE_DE = Object.freeze({
   "siedlung.schritt.bronzeaxt": "Giess eine Bronzeaxt. Sie ist härter als Kupfer.",
   "siedlung.schritt.wachsen2": "Lass dein Dorf auf {ziel} Leute wachsen. Ein Blockhaus hat Platz für {platz}.",
   "siedlung.schritt.barren": "Giess einen Barren: {bronze} Bronze ergeben 1 Barren. Münzen gab es noch nicht. Mit Barren bezahlst du die Händler.",
-  "siedlung.schritt.kap-bronze": "Ein Händler erzählt dir die Geschichte der Bronze für 1 Barren. Lies sie und beantworte die Frage richtig.",
+  "siedlung.schritt.kap-bronze": "Ein Händler erzählt dir die Geschichte der Bronze für 1 Barren. Hast du keinen, erzählt er sie gratis. Lies sie und beantworte die Frage richtig.",
   "siedlung.schritt.kap-eisen": "Der Schmied erzählt dir die Geschichte des Eisens. Lies sie und beantworte die Frage richtig.",
   "siedlung.schritt.fertig2": "Geschafft! Dein Dorf kann Bronze machen. Bald kommt ein neues Metall, das man fast überall findet: Eisen.",
   "siedlung.kapitel-bronze": "Kapitel «Bronze» lesen",

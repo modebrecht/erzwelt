@@ -43,7 +43,9 @@
     if (id === "oetzi") return null;
     // Eisenzeit: der Schmied erzählt die Geschichte des Eisens gratis (Barren braucht man dort nicht mehr)
     if (id === "eisen" && S.siedlung && S.siedlung.epoche >= 3 && SD()?.laeuft?.()) return null;
-    if (SD()?.laeuft?.() && BARREN[id]) return {barren:BARREN[id]};
+    // Hat man zu wenig Barren, erzählt der Händler gratis (Matty, 9.12.2026: auf Schwer hing ein Kind 14 Minuten
+    // an «Geschichte der Bronze für 1 Barren», weil es seine Barren gegen Essen getauscht hatte)
+    if (SD()?.laeuft?.() && BARREN[id]) return (SD()?.barren?.() || 0) < BARREN[id] ? null : {barren:BARREN[id]};
     return null;   // Gegenwart: gratis
   }
   const bezahlt = id => stand(id) !== undefined || !!(S.geschichteFrei || {})[id] || !preis(id);

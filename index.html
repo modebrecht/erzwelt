@@ -3378,7 +3378,7 @@ const TEXTE_DE = Object.freeze({
   "siedlung.schritt.bronzeaxt": "Giess eine Bronzeaxt. Sie ist härter als Kupfer.",
   "siedlung.schritt.wachsen2": "Lass dein Dorf auf {ziel} Leute wachsen. Ein Blockhaus hat Platz für {platz}.",
   "siedlung.schritt.barren": "Giess einen Barren: {bronze} Bronze ergeben 1 Barren. Münzen gab es noch nicht. Mit Barren bezahlst du die Händler.",
-  "siedlung.schritt.kap-bronze": "Ein Händler erzählt dir die Geschichte der Bronze für 1 Barren. Lies sie und beantworte die Frage richtig.",
+  "siedlung.schritt.kap-bronze": "Ein Händler erzählt dir die Geschichte der Bronze für 1 Barren. Hast du keinen, erzählt er sie gratis. Lies sie und beantworte die Frage richtig.",
   "siedlung.schritt.kap-eisen": "Der Schmied erzählt dir die Geschichte des Eisens. Lies sie und beantworte die Frage richtig.",
   "siedlung.schritt.fertig2": "Geschafft! Dein Dorf kann Bronze machen. Bald kommt ein neues Metall, das man fast überall findet: Eisen.",
   "siedlung.kapitel-bronze": "Kapitel «Bronze» lesen",
@@ -22070,7 +22070,9 @@ function alteSpielstaendeUebernehmen(){
     if (id === "oetzi") return null;
     // Eisenzeit: der Schmied erzählt die Geschichte des Eisens gratis (Barren braucht man dort nicht mehr)
     if (id === "eisen" && S.siedlung && S.siedlung.epoche >= 3 && SD()?.laeuft?.()) return null;
-    if (SD()?.laeuft?.() && BARREN[id]) return {barren:BARREN[id]};
+    // Hat man zu wenig Barren, erzählt der Händler gratis (Matty, 9.12.2026: auf Schwer hing ein Kind 14 Minuten
+    // an «Geschichte der Bronze für 1 Barren», weil es seine Barren gegen Essen getauscht hatte)
+    if (SD()?.laeuft?.() && BARREN[id]) return (SD()?.barren?.() || 0) < BARREN[id] ? null : {barren:BARREN[id]};
     return null;   // Gegenwart: gratis
   }
   const bezahlt = id => stand(id) !== undefined || !!(S.geschichteFrei || {})[id] || !preis(id);
@@ -22582,7 +22584,9 @@ function alteSpielstaendeUebernehmen(){
     // Ep1–Ep4 ≈ Einfach 31/30/17/17 %, Mittel 46/41/29/25 %, Schwer 46/44/34/31 % (vorher Mittel 46/44/34/31, Schwer 62/56/40/39).
     // Matty: Schon Einfach ist anspruchsvoll, Mittel/Schwer nicht viel schwerer.
     einfach:{start:25, verbrauch:.7, essen:.75, wachsenS:14, winter:1.5, vorrat:40, verderb:.5, einladen:15, kunde:{n:5, s:3, felder:4}, bruecke:20, wald:3},
-    mittel:{start:15, verbrauch:1, essen:.8, wachsenS:18, winter:2, vorrat:30, verderb:1, einladen:20, kunde:{n:10, s:5, felder:3}, bruecke:30, wald:2},
+    // Mittel kürzer (Matty, 9.12.2026: ganzes Dorf dauerte 60–70 Min.): wachsenS 18 → 15 und wald 2 → 3 – Wachsen und
+    // Holz für den Rennofen waren die langen Wartezeiten; Essen, Winter und Verderb bleiben schwerer als auf Einfach.
+    mittel:{start:15, verbrauch:1, essen:.8, wachsenS:15, winter:2, vorrat:30, verderb:1, einladen:20, kunde:{n:10, s:5, felder:3}, bruecke:30, wald:3},
     // Schwer = Mittel, nur Bauwerke kosten 10 % mehr Holz (Matty, 7.12.2026: einfacher zu pflegen und zu testen).
     // bauHolz wirkt auf WERTE.kosten (siedlung.js), die Brücke steht hier direkt: 30 × 1.1 = 33.
     schwer:null

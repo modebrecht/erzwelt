@@ -71,7 +71,10 @@ Der Build prüft: deutsche Texte im Code, doppelte Textschlüssel, HTML-Bauteile
    jetzt die Anzahl («Nimm 4 Leute aus Katanga weg …»). Ergebnis: `docs/TESTLAUF-2026-12-08-MITTEL-SCHWER.md`
    (Mittel voll 5.34 Mio Gold, Schwer voll 2.76 Mio Silber, Schwer «alles kaufen» 1.22 Mio Bronze).
    Dorf Mittel/Schwer gemessen (gleiche Datei): Epochen 11–19 Min., ganzes Dorf auf Mittel rund 60–70 Min.;
-   Schwer langsam hing 14 Min. am Händler-Kapitel (kein Barren). Entscheid offen.
+   Schwer langsam hing 14 Min. am Händler-Kapitel (kein Barren) → 9.12.: gratis ohne Barren (Matty).
+   9.12.: Mittel/Schwer kürzer (wachsenS 15, wald 3), Nachmessung ohne messbaren Unterschied – stärkere Hebel offen.
+   9.12.: Verbesserungen simuliert (`tools/autopilot/verbesserungen.mjs`, `docs/verbesserungen-simulation.md`):
+   nur Geologie/Chemie früh und Markt 2 lohnen; Fabrik 1/2 schaden bis −1 Mio; Entscheid offen.
    Früherer Text: **Autopilot klüger machen:** kauft Verbesserungen auch bei Verlust (Schwer ging so einmal pleite), nutzt
    Produktentwicklung nur mit `--wissen max`. Für Balance-Aussagen sollte «voll» wie ein guter Spieler spielen.
    Dazu die **Minus-Falle**: Bei Kasse ≤ 0 lässt sich niemand einstellen; der Hinweis «Nimm Leute aus X weg»

@@ -410,6 +410,9 @@ assert.equal(await page.evaluate(() => S.siedlung.axt), 3);
 await page.evaluate(() => { S.siedlung.bronze = 30; });
 await page.locator('.sd-aufgabe [data-sd-tun="barren"]').click();
 assert.deepEqual(await page.evaluate(() => [S.siedlung.barren, S.siedlung.bronze]), [1, 25]);
+// Ohne Barren erzählt der Händler gratis (Matty, 9.12.2026), mit 1 Barren kostet es 1
+assert.deepEqual(await page.evaluate(() => { const b = S.siedlung.barren; S.siedlung.barren = 0; const ohne = __erzweltGeschichte.preis('bronze');
+  S.siedlung.barren = b; return [ohne, __erzweltGeschichte.preis('bronze')]; }), [null, {barren:1}]);
 // Danach wächst das Bronzezeit-Dorf auf 27 Leute (Blockhaus: 8 Plätze), erst dann kommt das Kapitel
 await page.waitForFunction(() => __erzweltSiedlung.aktuellerSchritt() === 'wachsen2');
 assert.match(await page.locator('.sd-aufgabe').textContent(), /27 Leute.*Platz für 8/s);

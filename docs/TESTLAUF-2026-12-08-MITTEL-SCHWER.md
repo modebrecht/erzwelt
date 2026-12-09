@@ -45,3 +45,29 @@ erst öffnen, wenn Ware im Lager liegt (sonst blieb die Firma seit der 4×-Sperr
 - **«Alles kaufen» lohnt sich nicht:** Schwer mit allen 16 Verbesserungen (CHF 3.45 Mio investiert) endet bei
   1.22 Mio, mit 8 ausgewählten (CHF 2.86 Mio) bei 2.76 Mio. Das passt zu Punkt 5 der Übergabe («Verbesserungen
   bringen wenig»): Mit diesen Läufen kann man jetzt pro Verbesserung zeigen, welche sich in einer Etappe lohnen.
+
+## Nachmessung 9.12.: Mittel kürzer (wachsenS 18 → 15, wald 2 → 3)
+
+Matty: «Y» zu «Dorf auf Mittel/Schwer kürzer». Geändert in `siedlung-werte.js` (Schwer erbt von Mittel):
+Leute wachsen schneller nach, im Frühling wächst mehr Wald nach. Zwei Läufe gleichzeitig, Grenze 65 Min.
+
+| Epoche | Mittel langsam vorher | nachher | Mittel effizient vorher | nachher |
+|---|---|---|---|---|
+| Steinzeit | 18.7 | 18.5 | 14.3 | 14.5 |
+| Bronzezeit | 14.5 | 13.9 | 10.7 | 10.1 |
+| Eisenzeit | > 11.8 (nicht fertig) | 19.6 | 15.0 | 18.5 |
+| Industrialisierung | – | > 3.3 (Lauf abgebrochen*) | > 5 | 16.7 → **ganzes Dorf 59.8 Min.** |
+
+\* Die Arbeitsumgebung startete neu; der langsame Lauf endete nach 55 Minuten in der Industrialisierung.
+
+- **Kein messbarer Unterschied:** Die Änderung zeigt in die richtige Richtung, ist aber kleiner als die Schwankung
+  zwischen zwei Läufen (Eisenzeit effizient einmal 15.0, einmal 18.5 Min.).
+- Die Zeit verteilt sich auf viele Aufgaben mit «Fehlt: … Holz» (Holzfäller, Hütte, Brücke, Spinnerei je 2–3 Min.)
+  und aufs Wachsen (2–4 Min.). Die Zeitsprung-Fragen dauern auf allen Stufen gleich lang (2–5 Min.).
+- Stärkere Hebel (Entscheid offen): Bauen auf Mittel/Schwer so billig wie auf Einfach (dann bleiben nur Essen,
+  Winter und Verderben schwerer) oder Verbrauch 1 → 0.85.
+
+## Händler-Kapitel (Matty, 9.12.: «Gratis, wenn keine Barren»)
+
+`geschichte.js`: Hat man zu wenig Barren, erzählt der Händler die Geschichte gratis. Aufgabentext ergänzt:
+«… für 1 Barren. Hast du keinen, erzählt er sie gratis.»
