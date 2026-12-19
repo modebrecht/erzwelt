@@ -195,6 +195,15 @@ for (const { group, file } of entries) {
     .filter(m => bauteil.test(m[3])).map(m => m[1]);
   if (zeilen.length) throw new Error(`${zeilen.length} Texte mit HTML-Bauteilen in texte.de.js – Bauteil in den Code, Satz bleibt im Text:\n` + zeilen.join("\n"));
 }
+// Dorf-Aufgaben: Die Handlung steht im ersten Satz (Matty, 19.12.2026, E1 aus docs/ANALYSE-2026-12-19.md).
+// Auf dem Handy klappt die Karte nach 8 s auf den ersten Satz zu (aufgabeKurz in siedlung.js) – steht dort nur der
+// Grund («Es ist um 1850.»), sieht das Kind nicht mehr, was es tun soll.
+{
+  const verben = /^(Baue|Tippe|Fälle|Lass|Lies|Sammle|Gib|Giess|Schleife|Verbessere|Verkaufe|Schmiede|Mach)\b/;
+  const falsch = [...texte.matchAll(/^\s*"siedlung\.schritt\.([a-z0-9-]+)":\s*"(.*)",?\s*$/gm)]
+    .filter(m => !/^fertig\d*$/.test(m[1]) && !verben.test(m[2])).map(m => `${m[1]}: ${m[2].slice(0, 60)}`);
+  if (falsch.length) throw new Error(`${falsch.length} Dorf-Aufgaben beginnen nicht mit der Handlung (Baue …, Tippe …) – Grund nach hinten:\n` + falsch.join("\n"));
+}
 // «!important» nur nach unten (Matty, 6.12.2026): neue Regeln sollen sich nicht mehr gegenseitig überstimmen.
 // Grenze in scripts/css-grenze.json; sinkt die Zahl, wird die Grenze hier gleich mitgesenkt.
 {

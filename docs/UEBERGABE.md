@@ -3,7 +3,9 @@
 Erzwelt ist ein Lernspiel für Sek-B-Klassen (8.–9. Klasse, LP21, Kanton Solothurn) von Matty (Informatiklehrer).
 Live: erzwelt.vercel.app · Repo: modebrecht/erzwelt · Arbeit direkt auf `main`.
 
-**19.12.: Analyse Epoche für Epoche mit Entscheiden E1–E6 → `docs/ANALYSE-2026-12-19.md`.** Bis Matty entscheidet, bleibt der Stand eingefroren.
+**19.12.: Analyse Epoche für Epoche → `docs/ANALYSE-2026-12-19.md`; E1–E6 am selben Tag umgesetzt (Matty: «Fix all»),
+Abschnitt «Umsetzung» dort.** Neu: Build-Prüfung «Dorf-Aufgabe beginnt mit der Handlung», `einstellNotiz()` im Kern,
+Test `tests/e2e/analyse-1912.mjs` (CI). Mittel/Schwer im Dorf: `essen` 0.7.
 
 ## So arbeitet Matty
 
@@ -109,7 +111,7 @@ Der Build prüft: deutsche Texte im Code, doppelte Textschlüssel, HTML-Bauteile
    8 Module überführen, jeweils mit `tools/pruefen/vergleich.sh`.
 10. Nur mit Matty möglich: ~~Test auf echtem Schul-PC~~ (9.12.: 3D-Version läuft dort, Matty), altes Handy,
     Testlektion mit einer Klasse.
-11. **Stand eingefroren** (Matty, 9.12.2026 nachmittags): keine Änderungen ohne neuen Auftrag. Offen, aber nicht
+11. **Stand eingefroren** (Matty, 9.12.2026 nachmittags; 19.12. für E1–E6 aufgehoben): keine Änderungen ohne neuen Auftrag. Offen, aber nicht
     dringend: Schwer nach dem Fix «Zu viele im Verkauf» nicht nachgemessen (Medaillen 1/2/3 ungeprüft); nicht jede
     Seite am Handy (360 px) so geprüft wie Abschluss und Verbesserungs-Karte am 9.12.
 

@@ -82,6 +82,8 @@ heben (erledigt: Pins entflechten, Aufgabenkarte deckt keine Pins mehr; offen: T
   (4) Handy: Schrift unter 11 px (Dorf «/160», «Wohnplatz» 10 px, Zähler Meldungsverlauf 9 px); (5) Dorf am PC und
   Breitbild: Karte schmaler Streifen, rechts leer; (6) Firma-Karte am PC: Nebel endet als Rechteck mit harter Kante.
   → 9.12.: nur (6) umgesetzt (Pass 8h), 1–5 bewusst nicht (Matty).
+  → 19.12. (Analyse E6, Matty «Fix all»): (3) Trefferflächen mind. 44 px hoch, unsichtbar – sichtbar gleich gross;
+  auf 360 px bleiben Tempo/Zahnrad 35 px breit (kein Platz). (4) Schrift unter 11 px auf 11 px. 1, 2, 5 weiter offen.
 - [x] Firma-Karte: mehr Tiefe wie im Dorf (Kontinente mit Seitenkante/Schatten, Küstensaum) – ohne SVG-Filter, Leistung messen (Pass 8b)
 - [x] Firma-Karte: Steuerknöpfe rechts (!, Aa, Filter, +/−) decken auf dem Handy Pins in Ostafrika (Pass 8c)
 - [x] Firma-Seiten (Markt, Team, Wissen, Ziel) spielerischer; bei 720p mehr vom Inhalt sichtbar (Pass 8c: A, B, C)

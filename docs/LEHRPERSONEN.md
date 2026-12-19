@@ -1,7 +1,7 @@
 # Erzwelt – Info für Lehrpersonen
 
 Kurzfassung für den Einsatz in der Sek I (3. Zyklus), gedacht für schwächere Klassen (Sek B).
-Spiel: https://erzwelt.vercel.app · Stand: 30.11.2026
+Spiel: https://erzwelt.vercel.app · Stand: 19.12.2026
 
 ## Worum es geht
 Die Kinder spielen die Geschichte der Rohstoffe: zuerst ein Steinzeit-Dorf in den Alpen, dann die
@@ -13,22 +13,35 @@ Zwischen den Zeiten erklären kurze Geschichtskapitel (Ötzi, Bronze, Eisen …)
 | Teil | Inhalt | Zeit (geschätzt) |
 |---|---|---|
 | Start | «Geschichte starten» → Bildergeschichte → Schwierigkeit wählen | 3–5 min |
-| 1 Steinzeit | Feuer, Brunnen, Feld, Hütten, Holzfäller, Holzlager, Speicher, eine Verbesserung; Wald ist endlich, Winter braucht Vorrat; Ziel 13 Leute (Hütte = Familienhaus für 5) | 12–16 min (Testlauf ohne Pausen: 10 min) |
+| 1 Steinzeit | Feuer, Brunnen, Feld, Hütten, Holzfäller, Holzlager, Speicher, eine Verbesserung; Wald ist endlich, Winter braucht Vorrat; Ziel 13 Leute (Hütte = Familienhaus für 5) | 12–16 min (Testlauf 19.12.: Einfach 13, Mittel 12 min) |
 | Zeitreise | Zeitstrahl bis zur Bronzezeit, Kapitel «Ötzi und das erste Kupfer» | 2 min |
-| 2 Bronzezeit | Weg zum Kupfererz fällen, Mine, Schmelzofen, Handelsplatz (Zinn von weit her), Bronze giessen, Dorf auf 27 Leute (Blockhaus für 8) | 12–16 min (Testlauf ohne Pausen: 10 min) |
+| 2 Bronzezeit | Weg zum Kupfererz fällen, Mine, Schmelzofen, Handelsplatz (Zinn von weit her), Bronze giessen, Barren als Zahlungsmittel, Dorf auf 27 Leute (Blockhaus für 8) | 12–16 min (Testlauf 19.12.: Einfach 12, Mittel 13 min) |
 | Zeitreise | Zeitstrahl bis zur Eisenzeit (Salz aus Hallstatt, Eisen) | 2 min |
-| 3 Eisenzeit | Kelten: Bohnerz im Westtal finden (Kundschafter, Brücke), Erzgrube, Köhlerei (Holzkohle frisst Wald), Rennofen, Schmiede, Eisenaxt, Niederwald, Dorf auf 35 Leute (Pfostenhaus für 10), Kapitel «Eisen» | 12–16 min (Testlauf ohne Pausen: 11–13 min) |
+| 3 Eisenzeit | Kelten: Bohnerz im Westtal finden (Kundschafter, Brücke), Erzgrube, Köhlerei (Holzkohle frisst Wald), Rennofen, Schmiede, Eisenaxt, Niederwald, Dorf auf 45 Leute (Pfostenhaus für 10), Kapitel «Eisen» | 12–16 min (Testlauf 19.12.: Einfach 12, Mittel 13 min) |
 | Zeitreise | Zeitstrahl bis 1850 (Kelten, Römer, Buchdruck, Dampfmaschine, erste Eisenbahn) | 2 min |
-| 4 Industrialisierung | Schweiz um 1850–1880: Wasserrad am Bach (friert im Winter), Spinnerei (Baumwolle → Garn), Garn verkaufen (zum ersten Mal Geld: Franken), Kontor (kauft Baumwolle aus Übersee, Nahrung, Holz), Bahnhof, Dampfmaschine mit Kohle, Schule (Fabrikgesetz 1877 gegen Kinderarbeit), Dorf auf 75 Leute (Arbeiterhaus für 15) | 12–16 min (Testlauf ohne Pausen: 13–14 min) |
+| 4 Industrialisierung | Schweiz um 1850–1880: Wasserrad am Bach (friert im Winter), Spinnerei (Baumwolle → Garn), Garn verkaufen (zum ersten Mal Geld: Franken), Kontor (kauft Baumwolle aus Übersee, Nahrung, Holz), Bahnhof, Dampfmaschine mit Kohle, Schule (Fabrikgesetz 1877 gegen Kinderarbeit), Dorf auf 80 Leute (Arbeiterhaus für 15) | 12–16 min (Testlauf 19.12.: Einfach 13, Mittel 17 min) |
 | Zeitreise | Zeitstrahl bis heute (Gotthardbahn, Mondlandung, Smartphone) | 2 min |
-| 4 Gegenwart | Firma mit Startkapital; Schiff zu einem Kontinent schicken, Minen und Fabrik aufbauen, Ladekabel verkaufen | ab 1 Lektion, offen |
+| 5 Gegenwart | Firma mit Startkapital; Schiff zu einem Kontinent schicken, Minen und Fabrik aufbauen, Ladekabel verkaufen; eine Etappe = 720 Spieltage | 1 Etappe ≈ 30 min (Testlauf 19.12.), danach offen |
 
-Jede Epoche passt in etwa eine halbe Lektion; mit den Codes kann jede Lektion bei einer anderen Zeit beginnen. Die Gegenwart ist offen und eignet sich für
-weitere Lektionen (Etappenziel Einfach CHF 3 Mio., Mittel CHF 3 Mio., Schwer CHF 3 Mio. – Schwer ist wie Mittel, aber der Verkauf bringt 10 % weniger; auf Einfach zählt nur das laufende Geschäft, Investitionen werden nicht abgezogen).
+Die Testzeiten stammen vom Autopiloten mit einem «normalen» Kind (mit Lesen und den Fragen beim Zeitsprung). Das ganze Spiel
+dauerte auf Einfach rund 78 Minuten, auf Mittel rund 85 Minuten. Jede Epoche passt in etwa eine halbe Lektion; mit den Codes kann
+jede Lektion bei einer anderen Zeit beginnen. Die Gegenwart ist offen und eignet sich für weitere Lektionen.
+
+**Etappenziel in der Gegenwart (Medaillen nach 720 Tagen):**
+
+| Stufe | Bronze = Ziel | Silber | Gold | Was zählt |
+|---|---|---|---|---|
+| Einfach | CHF 1.5 Mio. | 5 Mio. | 15 Mio. | nur das laufende Geschäft (Investitionen werden nicht abgezogen) |
+| Mittel | CHF 1 Mio. | 3 Mio. | 6 Mio. | Gewinn der Etappe mit Investitionen |
+| Schwer | CHF 1 Mio. | 2 Mio. | 3 Mio. | wie Mittel |
+
+Wer das Ziel nach 720 Tagen nicht erreicht, kann «bis zum Ziel weiterspielen». In den Testläufen holten «normale» Kinder
+auf Einfach und Mittel Silber.
 
 ## Schwierigkeit
-- **Einfach** (für Sek B empfohlen): mehr Vorrat, langsamerer Verbrauch, milder Winter, tieferes Ziel.
-- **Mittel / Schwer**: knapper, der Winter braucht mehr Planung.
+- **Einfach** (für Sek B empfohlen): mehr Vorrat, langsamerer Verbrauch, milder Winter; in der Firma bringt der Verkauf 20 % mehr.
+- **Mittel**: im Dorf mehr Hunger und kältere Winter (Bauen kostet gleich viel Holz wie auf Einfach); die Firma startet mit CHF 300'000 mehr.
+- **Schwer**: im Dorf wie Mittel, in der Firma bringt der Verkauf 10 % weniger als auf Mittel. Schwer ist erst frei, wenn Mittel geschafft ist.
 - Niemand stirbt im Dorf. Fehlt etwas, wächst das Dorf einfach nicht weiter.
 
 ## Codes (später einsteigen)
@@ -57,7 +70,7 @@ die Klasse weitergeben will, behält diese Seite für sich.
 | **WAH** (Firmenführung, Strategie) | WAH.1 Produktions- und Arbeitswelten erkunden | Rohstoff → Verarbeitung (Schmelzofen, Raffinerie) → Fabrik → Produkt; Arbeitsplätze, Löhne, Sicherheit |
 | | WAH.2 Märkte und Handel verstehen – über Geld nachdenken | Tauschhandel (Nahrung gegen Zinn), Preise und Nachfrage, Investitionen, Monatsbilanz, Etappenziel; Entscheidungen: welche Mine, welcher Transport, welches Produkt |
 | | WAH.3 Konsum gestalten | Woher kommen die Rohstoffe in Ladekabel und Smartphone? Herkunftsnachweis, Konfliktmineralien, Kinderarbeit |
-| **Mathematik** | MA.1 Zahl und Variable | Rechnen mit grossen Geldbeträgen, Prozente (20 % Rabatt beim Quiz, +x % Verkaufspreis durch Forschung) |
+| **Mathematik** | MA.1 Zahl und Variable | Rechnen mit grossen Geldbeträgen, Prozente (Rabatt beim Quiz: Einfach 70 %, Mittel und Schwer 50 %), Verbesserungen: Preis und Ertrag pro Monat – nach wie vielen Monaten ist sie bezahlt? |
 | | MA.3 Grössen, Funktionen, Daten und Zufall | Kosten und Gewinn vergleichen, Reisezeit und Kosten der Ziele abwägen, Vorrat und Verbrauch pro Minute (Winter) |
 | **Geschichte** (RZG) | RZG.5 Schweiz in Tradition und Wandel verstehen | Steinzeit-Dorf in den Alpen, Ötzi, Bronzezeit und Römer in der Schweiz, Kapitel «Die Schweiz und die Konzernverantwortung» |
 | | RZG.6 Weltgeschichtliche Kontinuitäten und Umbrüche erklären | Zeitreise Steinzeit → Bronze → Eisen → Buchdruck → Dampfmaschine → Smartphone; Fernhandel (Uluburun), «Entdeckungen», Kolonialgeschichte (Potosí, Kongo, Goldküste) |

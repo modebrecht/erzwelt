@@ -945,7 +945,8 @@
     const stand = neuAktuell() + "|" + z.epoche + "|" + nr + "|" + z.maxLeute + "|" + (id === "axt" && z.holz >= WERTE.axtKosten[1]) + "|" + (id === "bronzeaxt" && z.bronze >= WERTE.bronzeAxt) + "|" + (id === "bronze" ? Math.floor(z.bronzeGesamt) : "") + "|" + (z.barren || 0) + "|" + (id === "barren" && z.bronze >= WERTE.barrenBronze) + "|" + z.name + "|" + (id === "bronze" ? bronzeGrund() : "") + "|" + (id.startsWith("wachsen") ? wachsGrund() + z.leute : "") + "|" + (id.startsWith("wachsen") || id === "bronze" || id === "eisen" ? nebenTipp() : "")
       + "|" + (id === "eisen" ? Math.floor(z.eisenGesamt || 0) + eisenGrund() : "") + "|" + (id === "eisenaxt" && (z.eisen || 0) >= WERTE.eisenAxt)
       + "|" + (id === "verkaufen" ? Math.floor(z.garn || 0) + "/" + Math.floor(z.frankenGesamt || 0) + "/" + Math.floor(z.baumwolle || 0) : "") + "|" + (id === "spinnerei" || id === "dampf" ? istWinter() : "")
-      + "|" + (bauKosten(id) && z.holz < bauKosten(id) ? Math.ceil(bauKosten(id) - z.holz) : "") + "|" + nebenTipp() + "|" + JSON.stringify(klappOffen) + "|" + aufOffen;
+      + "|" + (bauKosten(id) && z.holz < bauKosten(id) ? Math.ceil(bauKosten(id) - z.holz) : "") + "|" + nebenTipp() + "|" + JSON.stringify(klappOffen) + "|" + aufOffen
+      + "|" + (id === "erkunden" && !z.kunde ? Math.max(0, Math.ceil(stufe().kunde.n - z.nahrung)) : "");
     if (stand === aufgabeStand) return;
     aufgabeStand = stand;
     if (letzteAufgabe && letzteAufgabe[0] === z.epoche && nr > letzteAufgabe[1]) ton("aufgabe", 1);
@@ -978,7 +979,9 @@
         ;
     const wg = id.startsWith("wachsen") && wachsGrund(), was = wg && wg.replace("grund-", "");   // platz, wasser, nahrung, holz
     const fehlt = wg ? `<span class="sd-fehlt">${t("fehlt")} <span class="sd-preise"><span class="abzeichen">${IKON[was === "platz" ? "leute" : was] || ""}<span>${t("fehlt-" + was)}</span></span></span> <span class="sd-fehlt-tun">${t("fehlt-" + was + "-tun")}</span></span>`
-      : bauKosten(id) && z.holz < bauKosten(id) ? `<span class="sd-fehlt">${t("fehlt")} ${kostenText({holz:Math.ceil(bauKosten(id) - z.holz)})}</span>` : "";
+      : bauKosten(id) && z.holz < bauKosten(id) ? `<span class="sd-fehlt">${t("fehlt")} ${kostenText({holz:Math.ceil(bauKosten(id) - z.holz)})}</span>`
+      // Kundschafter braucht Proviant: wie bei Gebäuden auf der Karte zeigen (19.12.2026, E4: Mittel wartete 4 Min. ohne Hinweis)
+      : id === "erkunden" && !z.kunde && z.nahrung < stufe().kunde.n ? `<span class="sd-fehlt">${t("fehlt")} ${kostenText({nahrung:Math.ceil(stufe().kunde.n - z.nahrung)})}</span>` : "";
     const nrText = Math.min(nr + 1, liste.length) + "/" + liste.length;
     // Nebensachen («Neu», Tipp) immer zugeklappt: eine kleine Zeile, antippen klappt auf (Platz für die Karte)
     const tipp = nebenTipp(), auf = k => klappOffen[k] === (k === "neu" ? neuG : tipp);

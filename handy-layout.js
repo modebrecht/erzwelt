@@ -26,8 +26,14 @@
     #hud #toast-history-control:not(.mit-text) svg{width:18px;height:18px}
     #hud #toast-history-control:not(.mit-text) .toast-history-label{display:none}
     #hud #toast-history-control:not(.mit-text) .toast-history-count{position:absolute;top:-4px;right:-3px;min-width:14px;height:14px;padding:0 3px;
-      background:#f5b73d;color:#4a3000;font-size:9px}
+      background:#f5b73d;color:#4a3000;font-size:11px;min-width:17px;height:17px;line-height:17px}   /* 9 → 11 px (19.12.2026, E6) */
     #hud #toast-history-control:disabled .toast-history-count{display:none}
+    /* Trefferfläche mind. 44 px hoch und seitlich bis in die Lücke (19.12.2026, E6: Tempo, Zahnrad, Verlauf 32–40 px).
+       Sichtbar bleibt alles gleich gross – auf 360 px fehlt der Platz für 44 px breite Knöpfe */
+    #h-tempo button,#hud #einstauf,#hud .pille.tag,#hud .pille.kasse{position:relative}
+    #h-tempo button::before,#hud #einstauf::before,#hud #toast-history-control::before,#hud .pille.tag::before,#hud .pille.kasse::before{content:"";position:absolute;
+      top:min(0px, calc((100% - 44px) / 2));bottom:min(0px, calc((100% - 44px) / 2));left:-1.5px;right:-1.5px}
+    #filterknopf::before{content:"";position:absolute;inset:min(0px, calc((100% - 44px) / 2))}
     /* Genug Platz: Kasse und Tag einzeilig im Stil von «Verlauf» */
     #hud.hud-zeile .hudwerte,#hud.hud-zeile .pille,#hud.hud-zeile .pille > div{flex:none;min-width:auto}
     #hud.hud-zeile .pille{height:40px;min-height:40px;padding:0 6px 0 7px;gap:7px;border-radius:13px}

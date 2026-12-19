@@ -366,3 +366,23 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
 - Spielstand-Prüfung erlaubt jetzt mehrere Arten («gut leise»). Test `tests/e2e/hinweis-kanal.mjs` (CI).
 - Beobachtet: Der Autopilot spielt auf Handygrösse viel schlechter (−1.4 Mio statt +4.6 Mio auf 1280). Vermutlich findet er Knöpfe nicht – prüfen, bevor Handy-Läufe für die Balance zählen.
 - Offen, für später: wiederholte Ereignisse (Containerstau, Regenzeit je 3–4×) beim zweiten Mal kürzer.
+
+### 2026-12-19 – Analyse Epoche für Epoche, dann «Fix all» (E1–E6)
+- **Analyse** (vormittags, `docs/ANALYSE-2026-12-19.md`): zwei ganze Autopilot-Läufe (Einfach Handy, Mittel PC), alle 44 Dorf-Aufgaben, Fragen und Kapitel gelesen.
+- **E1 – Aufgabentexte:** Auf dem Handy klappt die Karte nach 8 s auf den ersten Satz zu. Bei 16 von 44 Aufgaben war das nur der Grund («Es ist um 1850.»). Jetzt steht die Handlung vorne. Die Build-Prüfung verlangt, dass jede Dorf-Aufgabe mit einem Handlungsverb beginnt.
+- **E2 – Mittel kürzer:** `essen` 0.8 → 0.7. Gemessen: Das Dorf dauert 55 statt 62 Minuten, die Eisenzeit 13 statt 20 Minuten.
+- **E3 – Firma:**
+  - Sachfehler Europa (Polen und Schweden bauen Kupfer ab) umformuliert.
+  - «Bis Bronze fehlen noch» nennt denselben Betrag wie «Bis zum Ziel».
+  - Lohn-Kachel zeigt die Münze «Fr» statt $ und bricht die Zahl nicht mehr um.
+  - Die Meldung «eingestellt · ab jetzt Lohn» kommt nur beim ersten Mal.
+  - Auf dem Handy bleibt der Tipp-Titel bei offener Seite sichtbar.
+- **E4:** Beim Kundschafter steht «Fehlt: Nahrung» auf der Aufgabenkarte.
+- **E5:** LEHRPERSONEN.md nachgeführt (Medaillen, Rabatt, Leute-Ziele, Zeiten).
+- **E6:**
+  - Trefferflächen mindestens 44 px hoch; sichtbar bleibt alles gleich gross.
+  - Schrift unter 11 px auf 11 px gehoben.
+  - Auf 360 px bleiben Tempo und Zahnrad 35 px breit.
+  - Breitbild, Einstellungen und Dorf am PC bleiben offen (am 9.12. verworfen).
+- Test `tests/e2e/analyse-1912.mjs` (CI). Er fällt auf dem alten Stand durch.
+- **Offen:** Die Industrialisierung auf Mittel dauert 17 Minuten. Nächster Hebel wäre Winter × 1.75. Entscheid Matty.

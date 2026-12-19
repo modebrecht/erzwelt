@@ -83,6 +83,9 @@
       padding:3px 8px 3px 10px;border:0;border-radius:99px;background:#efe4cb;color:#4d3b1c;font:800 var(--f0)/1 Nunito,sans-serif;cursor:pointer;z-index:2}
     #quest .klapp-knopf[hidden]{display:none}
     #quest .klapp-knopf::before{content:"";position:absolute;inset:-7px -4px}
+    /* «Ziel zeigen» 28 px hoch: Trefferfläche 44 px, sichtbar gleich (19.12.2026, E6) */
+    #quest .objective-guide-action{position:relative}
+    #quest .objective-guide-action::before{content:"";position:absolute;inset:min(0px, calc((100% - 44px) / 2))}
     /* Tippfläche 44 px, Aussehen bleibt */
     #quest .klapp-knopf svg{width:14px;height:14px;transition:transform .15s}
     #quest .klapp-knopf[aria-expanded="true"] svg{transform:rotate(180deg)}
@@ -160,6 +163,12 @@
       /* In den Menüs: nur Kopfzeile («Aufgabe 3/12», «Wissens-Quest 2/6») – Antippen klappt auf */
       #quest.mini{padding:6px 10px;min-height:0}
       #quest.mini > :not(.kopf):not(.klapp-knopf){display:none}
+      /* Titel bleibt sichtbar («Tipp · Verbesserung möglich» statt nur «Tipp», 19.12.2026 E3): eine Zeile neben dem Kopf,
+         bricht bei langen Titeln um statt abzuschneiden; rechts Platz für «Mehr» */
+      #quest.mini{display:flex;align-items:center;gap:7px}
+      #quest.mini.hat-klapp{padding-right:80px}
+      #spiel #quest.mini > .kopf{flex:none;padding-right:0}
+      #quest.mini > #q-titel{display:block;flex:1;min-width:0;margin:0;font-size:var(--f0);line-height:1.2;white-space:normal;text-align:left;overflow-wrap:normal}
       #quest.mini .klapp-knopf{top:50%;transform:translateY(-50%)}
       #quest.mini .kopf{white-space:normal}
       #quest.mini .kopf #q-art{line-height:1.2}

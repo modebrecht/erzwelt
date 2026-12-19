@@ -311,6 +311,9 @@ svg{display:block}
 .wert .wt{min-width:0}
 .wert small{display:block;color:var(--grau);font-size:var(--f0);font-weight:700;letter-spacing:.02em;text-transform:uppercase}
 .wert b{font-family:"Baloo 2",sans-serif;font-size:var(--f3);font-variant-numeric:tabular-nums;display:block;line-height:1.15;overflow-wrap:anywhere}
+/* Schmale Kachel (Team am PC, 151 px): Symbol kleiner und näher, Zahl nie mitten drin umbrechen («CHF 23'60 / 0», 19.12.2026 E3) */
+.werte > .wert{container-type:inline-size}
+@container (max-width:170px){.wert .wi{width:18px;height:18px;margin-right:-4px}.wert b{overflow-wrap:normal}}
 .notiz{background:#fff3d6;border-radius:14px;padding:11px 13px;font-size:var(--f1);font-weight:600;line-height:1.45;margin:11px 0}
 .blatt p.bewilligung,p.bewilligung{font-size:var(--f0);color:#5b6b70;line-height:1.4;margin:6px 2px 10px}
 .notiz.rot{background:#ffe2e0}
@@ -2819,13 +2822,13 @@ const TEXTE_DE = Object.freeze({
   "siedlung.leute": "Leute",
   "siedlung.aufgabe": "Aufgabe {nr}/{gesamt}",
   "siedlung.schritt.baum": "Fälle einen Baum: Tippe auf den Wald neben dem Feuer.",
-  "siedlung.schritt.brunnen": "Deine Leute haben Durst. Tippe auf eine Lichtung und baue einen Brunnen.",
-  "siedlung.schritt.feld": "Deine Leute brauchen Nahrung. Baue ein Feld oder einen Jäger neben dem Wald.",
+  "siedlung.schritt.brunnen": "Tippe auf eine Lichtung und baue einen Brunnen. Deine Leute haben Durst.",
+  "siedlung.schritt.feld": "Baue ein Feld oder einen Jäger neben dem Wald. Deine Leute brauchen Nahrung.",
   "siedlung.schritt.huette": "Baue eine Hütte. Am Wasser heisst sie Pfahlbau. Dann haben mehr Leute Platz.",
   "siedlung.schritt.axt": "Schleife ein besseres Steinbeil. Dann fällen deine Leute schneller.",
   "siedlung.schritt.holzfaeller": "Baue einen Holzfäller neben dem Wald. Er fällt Bäume von allein.",
-  "siedlung.schritt.lager": "Bald wird es Winter, dann brennt mehr Holz. Baue ein Holzlager: Dort hat mehr Holz Platz.",
-  "siedlung.schritt.speicher": "Im Winter wächst auf dem Feld nichts. Baue einen Speicher: Dort bleibt mehr Nahrung trocken und sicher.",
+  "siedlung.schritt.lager": "Baue ein Holzlager: Dort hat mehr Holz Platz. Bald wird es Winter, dann brennt mehr Holz.",
+  "siedlung.schritt.speicher": "Baue einen Speicher: Dort bleibt mehr Nahrung trocken und sicher. Im Winter wächst auf dem Feld nichts.",
   "siedlung.schritt.verbessern": "Verbessere deinen Brunnen: Tippe auf den Brunnen und gib ihm Eimer und Seil (15 Holz). Dann holt er mehr Wasser.",
   "siedlung.schritt.verbessern-jaeger": "Verbessere deinen Jäger: Tippe auf den Jäger und gib ihm Pfeil und Bogen (20 Holz). Dann bringt er mehr Nahrung.",
   "siedlung.schritt.wachsen": "Lass dein Dorf auf {ziel} Leute wachsen. Neue Leute brauchen Wasser, Nahrung, Holz und Platz.",
@@ -3312,14 +3315,14 @@ const TEXTE_DE = Object.freeze({
   "siedlung.wozu.schule": "lernen",
   "siedlung.garn-verkaufen": "Verkaufen",
   "siedlung.garn-verkauft": "{n} Garn verkauft",
-  "siedlung.schritt.wasserrad": "Es ist um 1850. Baue ein Wasserrad am Bach. Es gibt Kraft für Maschinen.",
+  "siedlung.schritt.wasserrad": "Baue ein Wasserrad am Bach. Steht dort Wald, fälle ihn zuerst. Es ist um 1850: Das Wasserrad gibt Kraft für Maschinen.",
   "siedlung.schritt.spinnerei": "Baue eine Spinnerei. Das Wasserrad treibt sie an, sie macht aus Baumwolle Garn.",
   "siedlung.schritt.verkaufen": "Verkaufe dein Garn. Zum ersten Mal verdient das Dorf Geld.",
-  "siedlung.schritt.kontor": "Die Baumwolle geht aus. Sie wächst nicht in den Alpen. Baue ein Kontor: Dort kommen Händler mit Baumwolle an, und es verkauft dein Garn.",
+  "siedlung.schritt.kontor": "Baue ein Kontor: Dort kommen Händler mit Baumwolle an, und es verkauft dein Garn. Die Baumwolle geht aus, denn sie wächst nicht in den Alpen.",
   "siedlung.schritt.bahnhof": "Baue einen Bahnhof. Mit der Bahn kommen Baumwolle und Kohle viel schneller.",
-  "siedlung.schritt.dampf": "Im Winter friert der Bach, das Wasserrad steht. Baue eine Dampfmaschine. Sie läuft mit Kohle.",
-  "siedlung.schritt.schule": "1877 verbietet das Fabrikgesetz die Fabrikarbeit für Kinder unter 14. Baue eine Schule.",
-  "siedlung.schritt.wachsen4": "Viele Leute ziehen vom Land in die Fabrik. Lass dein Dorf auf {ziel} Leute wachsen. Ein Arbeiterhaus hat Platz für {platz}.",
+  "siedlung.schritt.dampf": "Baue eine Dampfmaschine. Im Winter friert der Bach, dann steht das Wasserrad. Die Dampfmaschine läuft mit Kohle.",
+  "siedlung.schritt.schule": "Baue eine Schule. 1877 verbietet das Fabrikgesetz die Fabrikarbeit für Kinder unter 14.",
+  "siedlung.schritt.wachsen4": "Lass dein Dorf auf {ziel} Leute wachsen. Viele Leute ziehen vom Land in die Fabrik. Ein Arbeiterhaus hat Platz für {platz}.",
   "siedlung.schritt.fertig4": "Geschafft! Aus deinem Dorf ist eine Fabrikgemeinde geworden, mit Waren aus der ganzen Welt. Jetzt geht es in die Gegenwart.",
   "siedlung.start-eisenzeit": "Eisenzeit",
   "siedlung.start-eisenzeit-klein": "Dorf der Kelten. Eisen aus dem eigenen Boden",
@@ -3365,16 +3368,16 @@ const TEXTE_DE = Object.freeze({
   "siedlung.upg.niederwald-wirkung": "Jeden Frühling wachsen 4 Waldfelder mehr nach.",
   "siedlung.upg.schar": "Pflugschar aus Eisen",
   "siedlung.upg.schar-info": "Eine Spitze aus Eisen an Hacke und Pflug bricht den Boden tiefer auf. Die Felder geben mehr Getreide.",
-  "siedlung.schritt.erkunden": "Im Westtal hinter dem Bach soll rotes Erz im Boden liegen. Tippe auf den Nebel am Rand und schicke einen Kundschafter.",
+  "siedlung.schritt.erkunden": "Tippe auf den Nebel am Rand und schicke einen Kundschafter. Im Westtal hinter dem Bach soll rotes Erz im Boden liegen.",
   "siedlung.schritt.uebersetzen": "Mach einen Weg zum Bohnerz: Baue eine Brücke über den Bach oder fälle den Wald dazwischen.",
   "siedlung.schritt.grube": "Baue eine Erzgrube auf dem Bohnerz. Steht dort Wald, fälle ihn zuerst.",
-  "siedlung.schritt.koehler": "Erz allein reicht nicht: Der Ofen braucht Holzkohle. Baue eine Köhlerei.",
+  "siedlung.schritt.koehler": "Baue eine Köhlerei. Erz allein reicht nicht: Der Ofen braucht Holzkohle.",
   "siedlung.schritt.rennofen": "Baue einen Rennofen. Er macht aus Bohnerz und Holzkohle Eisen.",
   "siedlung.schritt.eisen": "Sammle Eisen.",
-  "siedlung.schritt.schmiede": "Rohes Eisen ist noch kein Werkzeug. Baue eine Schmiede.",
+  "siedlung.schritt.schmiede": "Baue eine Schmiede. Rohes Eisen ist noch kein Werkzeug.",
   "siedlung.schritt.eisenaxt": "Schmiede eine Eisenaxt. Dann fällen deine Leute viel schneller.",
   "siedlung.schritt.schar": "Gib deinen Feldern eine Pflugschar aus Eisen. Tippe auf ein Feld und kaufe sie für {eisen} Eisen. Dann wächst mehr Getreide.",
-  "siedlung.schritt.niederwald": "Die Köhlerei braucht viel Wald. Tippe auf die Köhlerei und führe den Niederwald ein, damit genug Bäume nachwachsen.",
+  "siedlung.schritt.niederwald": "Tippe auf die Köhlerei und führe den Niederwald ein. Die Köhlerei braucht viel Wald, so wachsen genug Bäume nach.",
   "siedlung.schritt.wachsen3": "Lass dein Dorf auf {ziel} Leute wachsen. Ein Pfostenhaus hat Platz für {platz}.",
   "siedlung.schritt.fertig3": "Geschafft! Mit Eisen arbeiteten die Menschen noch über 2000 Jahre. Dann kamen Maschinen.",
   "siedlung.erz": "Kupfererz",
@@ -3388,7 +3391,7 @@ const TEXTE_DE = Object.freeze({
   "siedlung.schritt.weg": "Fälle dir einen Weg nach oben bis zum Berg mit dem grünen Erz.",
   "siedlung.schritt.mine": "Tippe auf das grüne Erz im Fels und baue eine Mine.",
   "siedlung.schritt.ofen": "Baue einen Schmelzofen. Mit Holzkohle (aus Holz) schmilzt er aus dem Erz Kupfer.",
-  "siedlung.schritt.handel": "Zinn gibt es hier kaum. Baue einen Handelsplatz: Händler bringen Zinn von weit her und wollen Nahrung dafür.",
+  "siedlung.schritt.handel": "Baue einen Handelsplatz. Zinn gibt es hier kaum: Händler bringen es von weit her und wollen Nahrung dafür.",
   "siedlung.schritt.bronze": "Sammle {ziel} Bronze. Der Ofen mischt von allein: 9 Teile Kupfer und 1 Teil Zinn.",
   "siedlung.tipp": "Tipp:",
   "siedlung.tipp-nuesse": "Die Haselnüsse sind reif. Tippe auf den Strauch.",
@@ -3419,8 +3422,8 @@ const TEXTE_DE = Object.freeze({
   "siedlung.schritt.bronzeaxt": "Giess eine Bronzeaxt. Sie ist härter als Kupfer.",
   "siedlung.schritt.wachsen2": "Lass dein Dorf auf {ziel} Leute wachsen. Ein Blockhaus hat Platz für {platz}.",
   "siedlung.schritt.barren": "Giess einen Barren: {bronze} Bronze ergeben 1 Barren. Münzen gab es noch nicht. Mit Barren bezahlst du die Händler.",
-  "siedlung.schritt.kap-bronze": "Ein Händler erzählt dir die Geschichte der Bronze für 1 Barren. Hast du keinen, erzählt er sie gratis. Lies sie und beantworte die Frage richtig.",
-  "siedlung.schritt.kap-eisen": "Der Schmied erzählt dir die Geschichte des Eisens. Lies sie und beantworte die Frage richtig.",
+  "siedlung.schritt.kap-bronze": "Lies die Geschichte der Bronze und beantworte die Frage richtig. Ein Händler erzählt sie dir für 1 Barren. Hast du keinen, erzählt er sie gratis.",
+  "siedlung.schritt.kap-eisen": "Lies die Geschichte des Eisens und beantworte die Frage richtig. Der Schmied erzählt sie dir.",
   "siedlung.schritt.fertig2": "Geschafft! Dein Dorf kann Bronze machen. Bald kommt ein neues Metall, das man fast überall findet: Eisen.",
   "siedlung.kapitel-bronze": "Kapitel «Bronze» lesen",
   "siedlung.kapitel-eisen": "Kapitel «Eisen» lesen",
@@ -3472,7 +3475,7 @@ const TEXTE_DE = Object.freeze({
   "nebel.oder": " oder ",
   "nebel.mission-art": "Gegenwart · Start in Europa",
   "nebel.mission-titel": "Europa hat wenig eigene Rohstoffe",
-  "nebel.mission-text": "Das Ladekabel braucht Kupfer, Aluminium und Zinn. In Europa gibt es davon nur Bauxit in Griechenland. Wohin fährt dein Schiff?",
+  "nebel.mission-text": "Das Ladekabel braucht Kupfer, Aluminium und Zinn. Europa baut davon viel zu wenig ab. Auf der Karte findest du hier nur Bauxit in Griechenland. Wohin fährt dein Schiff?",
   "nebel.mission-titel-mehr": "Es fehlen noch Rohstoffe",
   "nebel.mission-fehlt": "Für das Ladekabel fehlt dir noch: {liste}. Wohin fährt dein Schiff als Nächstes?",
   "nebel.ziel-empfohlen": "empfohlen",
@@ -5022,10 +5025,11 @@ IK.fabrik = sv(`<path d="M2.6 21V10.4l6 3.6V10.4l6 3.6V6.6h1.8L18 14l3.4-2v9z"
     fill="currentColor" opacity=".18"/>
   <path d="M2.6 21V10.4l6 3.6V10.4l6 3.6V6.6h1.8L18 14l3.4-2v9z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
   <path d="M2 21h20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`);
+// Münze mit «Fr» statt $ (19.12.2026, E3: Lohn-Kachel zeigte ein Dollarzeichen für Franken)
 IK.muenze = sv(`<circle cx="12" cy="12" r="9" fill="currentColor" opacity=".22"/>
   <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
-  <path d="M12 6.6v10.8M14.9 9.1c-.7-.8-1.8-1.2-2.9-1.2-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.6 0 1.3-1.3 2.3-3 2.3-1.2 0-2.3-.5-3-1.3"
-    stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>`);
+  <path d="M8.3 16.5V7.8h4.4M8.3 12h3.6M14.3 16.5v-4.3c0-1.4.9-2.2 2.3-2.2"
+    stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`);
 IK.person = sv(`<circle cx="12" cy="7.6" r="3.9" fill="currentColor"/>
   <path d="M4.4 21c0-4.2 3.4-7.2 7.6-7.2s7.6 3 7.6 7.2z" fill="currentColor"/>`);
 IK.kalender = sv(`<rect x="3" y="5.2" width="18" height="16" rx="3" stroke="currentColor" stroke-width="1.8"/>
@@ -5349,7 +5353,7 @@ function neuerZustand(){
 
 /* ---------- kleine Helfer ---------- */
 const chf = n => (n<0?"−":"") + textVon("abschlusszerti.chf").replace(/ $/, "\u00a0") + Math.abs(Math.round(n)).toLocaleString("de-CH");   // «CHF» und Betrag nicht trennen
-// Franken-Münze «Fr» (IK.muenze zeigt ein $ – passt zu Dollarkurs, nicht zu CHF)
+// Franken-Münze «Fr» in Gold (IK.muenze ist dieselbe Münze einfarbig)
 const FRANKEN_IKON = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#f3d36b" stroke="#a8842e" stroke-width="1.5"/><text x="12" y="15.6" text-anchor="middle" font-size="9.5" font-weight="900" fill="#6b5212" font-family="sans-serif">Fr</text></svg>`;
 // Geld als Abzeichen (wie Holz in der Siedlung): rot = kostet, grün mit «+» = bringt. Vorlesen: «CHF 60'000».
 // Ein Abzeichen für beide Teile (Siedlung: Holz, Nahrung …; Firma: Franken)
@@ -5469,6 +5473,13 @@ function produktBuchen(produkt, hergestellt, verkauft=0, erloes=0){
 function notiz(text, art){
   S.log.unshift({tag:S.tag, text, art:art||""});
   if (S.log.length > 60) S.log.pop();
+}
+// Einstellen: Meldung nur beim ersten Mal, danach nur im Verlauf (19.12.2026, E3: 16× pro Lauf «… eingestellt ·
+// ab jetzt Lohn jeden Monat» – die Lohnregel kennt man nach dem ersten Mal)
+function einstellNotiz(text){
+  const mal = (+S.erledigt.mal_einstellen || 0) + 1;
+  S.erledigt.mal_einstellen = mal;
+  notiz(text, mal > 1 ? "geld leise" : "geld");
 }
 
 /* ---------- Wissen / Perks ----------
@@ -8528,7 +8539,9 @@ function medaillenLeiste(wert){
   const m = medaillenStufen(), jetzt = medailleFuer(wert);
   const naechste = MEDAILLEN_ARTEN.find(a => wert < m[a]);
   const satz = naechste
-    ? textVon("medaille.bis", {medaille:textVon("medaille." + naechste), betrag:chf(m[naechste] - Math.max(0, wert))})
+    // Gleich gerechnet wie «Bis zum Ziel fehlen noch» auf derselben Seite (19.12.2026, E3: im Minus standen dort
+    // CHF 1'550'000, hier CHF 1'500'000)
+    ? textVon("medaille.bis", {medaille:textVon("medaille." + naechste), betrag:chf(m[naechste] - wert)})
     : textVon("medaille.gold-erreicht");
   const anteil = v => klemm(v / m.gold, 0, 1).toFixed(3);
   const mb = S.monatsBilanz, laufend = mb && mb.letzt !== null && mb.letzt !== undefined ? mb.letzt : null;
@@ -8905,7 +8918,7 @@ document.addEventListener("click", e => {
       const menge = anstellbar(), kosten = menge * LOHN_PRO_KOPF;
       if (menge <= 0 || S.kasse < kosten || S.kasse <= 0) return;
       S.kasse -= kosten; S.ausgegeben += kosten; S.arbeiterGesamt += menge;
-      notiz(textVon("kern.leute-angestellt-fuer", {p1:(menge)}), "geld");
+      einstellNotiz(textVon("kern.leute-angestellt-fuer", {p1:(menge)}));
       funkenAn(t, ["#6fb8e0","#f5b73d","#fff","#2fbe7e"], 26);
       break; }
     case "entlassen":
@@ -14187,8 +14200,14 @@ function gespeicherteMeldungenMarkieren(eintraege){
     #hud #toast-history-control:not(.mit-text) svg{width:18px;height:18px}
     #hud #toast-history-control:not(.mit-text) .toast-history-label{display:none}
     #hud #toast-history-control:not(.mit-text) .toast-history-count{position:absolute;top:-4px;right:-3px;min-width:14px;height:14px;padding:0 3px;
-      background:#f5b73d;color:#4a3000;font-size:9px}
+      background:#f5b73d;color:#4a3000;font-size:11px;min-width:17px;height:17px;line-height:17px}   /* 9 → 11 px (19.12.2026, E6) */
     #hud #toast-history-control:disabled .toast-history-count{display:none}
+    /* Trefferfläche mind. 44 px hoch und seitlich bis in die Lücke (19.12.2026, E6: Tempo, Zahnrad, Verlauf 32–40 px).
+       Sichtbar bleibt alles gleich gross – auf 360 px fehlt der Platz für 44 px breite Knöpfe */
+    #h-tempo button,#hud #einstauf,#hud .pille.tag,#hud .pille.kasse{position:relative}
+    #h-tempo button::before,#hud #einstauf::before,#hud #toast-history-control::before,#hud .pille.tag::before,#hud .pille.kasse::before{content:"";position:absolute;
+      top:min(0px, calc((100% - 44px) / 2));bottom:min(0px, calc((100% - 44px) / 2));left:-1.5px;right:-1.5px}
+    #filterknopf::before{content:"";position:absolute;inset:min(0px, calc((100% - 44px) / 2))}
     /* Genug Platz: Kasse und Tag einzeilig im Stil von «Verlauf» */
     #hud.hud-zeile .hudwerte,#hud.hud-zeile .pille,#hud.hud-zeile .pille > div{flex:none;min-width:auto}
     #hud.hud-zeile .pille{height:40px;min-height:40px;padding:0 6px 0 7px;gap:7px;border-radius:13px}
@@ -15887,7 +15906,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
     b.dataset.n = n;
     if (neu > 0){
       S.arbeiterGesamt += neu;
-      notiz(textVon("belegschaftreg.eingestellt-einmalig-danach-lohn", {p1:(neu), p2:(textVon(neu === 1 ? "belegschaftreg.person" : "belegschaftreg.personen"))}), "geld");
+      einstellNotiz(textVon("belegschaftreg.eingestellt-einmalig-danach-lohn", {p1:(neu), p2:(textVon(neu === 1 ? "belegschaftreg.person" : "belegschaftreg.personen"))}));
     }
   }, true);
 
@@ -17004,6 +17023,9 @@ function gespeicherteMeldungenMarkieren(eintraege){
       padding:3px 8px 3px 10px;border:0;border-radius:99px;background:#efe4cb;color:#4d3b1c;font:800 var(--f0)/1 Nunito,sans-serif;cursor:pointer;z-index:2}
     #quest .klapp-knopf[hidden]{display:none}
     #quest .klapp-knopf::before{content:"";position:absolute;inset:-7px -4px}
+    /* «Ziel zeigen» 28 px hoch: Trefferfläche 44 px, sichtbar gleich (19.12.2026, E6) */
+    #quest .objective-guide-action{position:relative}
+    #quest .objective-guide-action::before{content:"";position:absolute;inset:min(0px, calc((100% - 44px) / 2))}
     /* Tippfläche 44 px, Aussehen bleibt */
     #quest .klapp-knopf svg{width:14px;height:14px;transition:transform .15s}
     #quest .klapp-knopf[aria-expanded="true"] svg{transform:rotate(180deg)}
@@ -17081,6 +17103,12 @@ function gespeicherteMeldungenMarkieren(eintraege){
       /* In den Menüs: nur Kopfzeile («Aufgabe 3/12», «Wissens-Quest 2/6») – Antippen klappt auf */
       #quest.mini{padding:6px 10px;min-height:0}
       #quest.mini > :not(.kopf):not(.klapp-knopf){display:none}
+      /* Titel bleibt sichtbar («Tipp · Verbesserung möglich» statt nur «Tipp», 19.12.2026 E3): eine Zeile neben dem Kopf,
+         bricht bei langen Titeln um statt abzuschneiden; rechts Platz für «Mehr» */
+      #quest.mini{display:flex;align-items:center;gap:7px}
+      #quest.mini.hat-klapp{padding-right:80px}
+      #spiel #quest.mini > .kopf{flex:none;padding-right:0}
+      #quest.mini > #q-titel{display:block;flex:1;min-width:0;margin:0;font-size:var(--f0);line-height:1.2;white-space:normal;text-align:left;overflow-wrap:normal}
       #quest.mini .klapp-knopf{top:50%;transform:translateY(-50%)}
       #quest.mini .kopf{white-space:normal}
       #quest.mini .kopf #q-art{line-height:1.2}
@@ -22776,7 +22804,9 @@ function alteSpielstaendeUebernehmen(){
     // Holz für den Rennofen waren die langen Wartezeiten. Das allein brachte nichts Messbares, darum (Matty «A»):
     // Bauen wie auf Einfach – Brücke 30 → 20 Holz, Feuerholz wie Einfach (feuer .7; vorher verbrauch 1 auch fürs Feuer:
     // 43 % mehr Holz verbrannt). Essen (verbrauch × essen), Winter (× 2 statt × 1.5) und Verderb bleiben schwerer.
-    mittel:{start:15, verbrauch:1, feuer:.7, essen:.8, wachsenS:15, winter:2, vorrat:30, verderb:1, einladen:20, kunde:{n:10, s:5, felder:3}, bruecke:20, wald:3},
+    // 19.12.2026 (Matty, E2 aus docs/ANALYSE-2026-12-19.md): essen .8 → .7 – auch nach «A» dauerte das Dorf 62 Min.,
+    // Nahrung 0 in 20 % der Eisenzeit, Kundschafter wartete 4 Min. auf Proviant. Weniger Leute fürs Essen = mehr fürs Holz.
+    mittel:{start:15, verbrauch:1, feuer:.7, essen:.7, wachsenS:15, winter:2, vorrat:30, verderb:1, einladen:20, kunde:{n:10, s:5, felder:3}, bruecke:20, wald:3},
     // Schwer = Mittel (Matty, 7.12.2026: einfacher zu pflegen). Bis 9.12. kosteten Bauwerke auf Schwer 10 % mehr Holz
     // (bauHolz 1.1); mit «A» kostet Bauen auf Mittel und Schwer wie auf Einfach. Schwer ist im Dorf jetzt gleich wie
     // Mittel, in der Firma bleibt es schwerer.
@@ -24556,7 +24586,8 @@ window.__erzweltSiedlungPruefen = function(k){
     const stand = neuAktuell() + "|" + z.epoche + "|" + nr + "|" + z.maxLeute + "|" + (id === "axt" && z.holz >= WERTE.axtKosten[1]) + "|" + (id === "bronzeaxt" && z.bronze >= WERTE.bronzeAxt) + "|" + (id === "bronze" ? Math.floor(z.bronzeGesamt) : "") + "|" + (z.barren || 0) + "|" + (id === "barren" && z.bronze >= WERTE.barrenBronze) + "|" + z.name + "|" + (id === "bronze" ? bronzeGrund() : "") + "|" + (id.startsWith("wachsen") ? wachsGrund() + z.leute : "") + "|" + (id.startsWith("wachsen") || id === "bronze" || id === "eisen" ? nebenTipp() : "")
       + "|" + (id === "eisen" ? Math.floor(z.eisenGesamt || 0) + eisenGrund() : "") + "|" + (id === "eisenaxt" && (z.eisen || 0) >= WERTE.eisenAxt)
       + "|" + (id === "verkaufen" ? Math.floor(z.garn || 0) + "/" + Math.floor(z.frankenGesamt || 0) + "/" + Math.floor(z.baumwolle || 0) : "") + "|" + (id === "spinnerei" || id === "dampf" ? istWinter() : "")
-      + "|" + (bauKosten(id) && z.holz < bauKosten(id) ? Math.ceil(bauKosten(id) - z.holz) : "") + "|" + nebenTipp() + "|" + JSON.stringify(klappOffen) + "|" + aufOffen;
+      + "|" + (bauKosten(id) && z.holz < bauKosten(id) ? Math.ceil(bauKosten(id) - z.holz) : "") + "|" + nebenTipp() + "|" + JSON.stringify(klappOffen) + "|" + aufOffen
+      + "|" + (id === "erkunden" && !z.kunde ? Math.max(0, Math.ceil(stufe().kunde.n - z.nahrung)) : "");
     if (stand === aufgabeStand) return;
     aufgabeStand = stand;
     if (letzteAufgabe && letzteAufgabe[0] === z.epoche && nr > letzteAufgabe[1]) ton("aufgabe", 1);
@@ -24589,7 +24620,9 @@ window.__erzweltSiedlungPruefen = function(k){
         ;
     const wg = id.startsWith("wachsen") && wachsGrund(), was = wg && wg.replace("grund-", "");   // platz, wasser, nahrung, holz
     const fehlt = wg ? `<span class="sd-fehlt">${t("fehlt")} <span class="sd-preise"><span class="abzeichen">${IKON[was === "platz" ? "leute" : was] || ""}<span>${t("fehlt-" + was)}</span></span></span> <span class="sd-fehlt-tun">${t("fehlt-" + was + "-tun")}</span></span>`
-      : bauKosten(id) && z.holz < bauKosten(id) ? `<span class="sd-fehlt">${t("fehlt")} ${kostenText({holz:Math.ceil(bauKosten(id) - z.holz)})}</span>` : "";
+      : bauKosten(id) && z.holz < bauKosten(id) ? `<span class="sd-fehlt">${t("fehlt")} ${kostenText({holz:Math.ceil(bauKosten(id) - z.holz)})}</span>`
+      // Kundschafter braucht Proviant: wie bei Gebäuden auf der Karte zeigen (19.12.2026, E4: Mittel wartete 4 Min. ohne Hinweis)
+      : id === "erkunden" && !z.kunde && z.nahrung < stufe().kunde.n ? `<span class="sd-fehlt">${t("fehlt")} ${kostenText({nahrung:Math.ceil(stufe().kunde.n - z.nahrung)})}</span>` : "";
     const nrText = Math.min(nr + 1, liste.length) + "/" + liste.length;
     // Nebensachen («Neu», Tipp) immer zugeklappt: eine kleine Zeile, antippen klappt auf (Platz für die Karte)
     const tipp = nebenTipp(), auf = k => klappOffen[k] === (k === "neu" ? neuG : tipp);
@@ -25972,9 +26005,14 @@ window.__erzweltSiedlungPruefen = function(k){
     .sd-leute.freude{animation:sdFreude .9s ease-out}
     .sd-einzug{position:fixed;width:max-content;z-index:9001;display:flex;align-items:center;height:16px;padding:0 6px 1px;border-radius:7px;background:#e8f7ee;border:2px solid #2f9e5e;color:#1d5a30;font-weight:800;font-size:calc(11px*var(--fs,1)*var(--sk,1));line-height:1;box-shadow:0 3px 10px #0004;pointer-events:none;white-space:nowrap;opacity:0;transform:translateY(-4px);transition:opacity .25s,transform .25s}
     .sd-einzug.an{opacity:1;transform:none}
-    .sd-kap{font-size:.72em;opacity:.7;font-weight:800;margin-left:1px}
+    .sd-kap{font-size:max(11px, .72em);opacity:.7;font-weight:800;margin-left:1px}
     /* Tippflächen: sichtbar bleibt alles gleich gross, die Fläche zum Antippen wird unsichtbar auf etwa 44 px erweitert */
-    .sd-werte .sd-wert::after,.sd-verlauf-knopf::after,.sd-grafik::after,.sd-leiste .sd-einst::after,.sd-jahreszeit::after{content:"";position:absolute;inset:-5px -2px}
+    /* Trefferfläche mind. 44 px (19.12.2026, E6): «Verlauf» und «3D» waren 30 px hoch – sichtbar bleibt alles gleich gross */
+    .sd-werte .sd-wert::after,.sd-verlauf-knopf::after,.sd-grafik::after,.sd-leiste .sd-einst::after,.sd-jahreszeit::after{content:"";position:absolute;
+      inset:min(-5px, calc((100% - 44px) / 2)) min(-2px, calc((100% - 44px) / 2))}
+    .sd-auf-mehr{position:relative}
+    .sd-auf-mehr::after{content:"";position:absolute;inset:-11px -10px}
+    .sd-zu::after{content:"";position:absolute;inset:min(0px, calc((100% - 44px) / 2))}
     .sd-verlauf-knopf,.sd-grafik,.sd-leiste .sd-einst{position:relative}
     .sd-reuse-marke circle{fill:#e8f7ee;stroke:#2f9e5e;stroke-width:2}
     .sd-reuse-marke text{font:900 9px system-ui,sans-serif;text-anchor:middle;fill:#1d5a30}
@@ -26265,7 +26303,7 @@ window.__erzweltSiedlungPruefen = function(k){
     /* Aufgabe: höchstens 5 Zeilen, sonst scrollen; Nummer klein unten rechts; Nebensachen als zugeklappte Knöpfe */
     .sd-aufgabe{max-height:calc(5 * 1.3 * 13.5px * var(--fs,1) * var(--sk,1) + 12px);overflow-y:auto}
     #siedlung .sd-aufgabe p .sd-auf-nr{position:static;display:inline-grid;vertical-align:1px;margin-left:2px;white-space:nowrap}
-    #siedlung .sd-aufgabe .sd-auf-nr{position:absolute;right:7px;bottom:5px;min-width:0;height:18px;padding:0 6px;border-radius:9px;font-size:calc(10.5px*var(--fs,1)*var(--sk,1));line-height:18px;opacity:.9}
+    #siedlung .sd-aufgabe .sd-auf-nr{position:absolute;right:7px;bottom:5px;min-width:0;height:18px;padding:0 6px;border-radius:9px;font-size:max(11px, calc(10.5px*var(--fs,1)*var(--sk,1)));line-height:18px;opacity:.9}
     #siedlung .sd-aufgabe .sd-auf-nr.sd-nr-zeile{position:static;margin-left:auto;flex:0 0 auto}
     .sd-knopf-zeile{display:flex;align-items:center;gap:8px;margin-top:6px}
     .sd-knopf-zeile .sd-knopf{margin:0;min-width:0;flex:0 1 auto}
@@ -26300,8 +26338,8 @@ window.__erzweltSiedlungPruefen = function(k){
     .sd-bau,.sd-bauen.viele .sd-bau{flex:0 0 74px;min-height:0;padding:5px 3px 4px;gap:0;border-radius:11px;scroll-snap-align:start}
     .sd-bau svg,.sd-bauen.viele .sd-bau svg{width:30px;height:30px}
     .sd-bau b,.sd-bauen.viele .sd-bau b{font-size:calc(11.5px*var(--fs,1)*var(--sk,1));line-height:1.15;text-align:center;max-width:100%;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}   /* «Schmelz-ofen» trennt statt über den Rand */
-    .sd-bau .sd-wozu{font-size:calc(10px*var(--fs,1)*var(--sk,1));text-align:center}
-    .sd-bau small{font-size:calc(10.5px*var(--fs,1)*var(--sk,1))}
+    .sd-bau .sd-wozu{font-size:max(11px, calc(10px*var(--fs,1)*var(--sk,1)));text-align:center}
+    .sd-bau small{font-size:max(11px, calc(10.5px*var(--fs,1)*var(--sk,1)))}
     .sd-bau:disabled small{color:#a3322a}
     .sd-bau .sd-neu{top:-5px;right:-2px;font-size:calc(9.5px*var(--fs,1)*var(--sk,1));padding:0 5px}
     /* Bauliste kompakt: Bild und Preis in einer Zeile, darunter Name und eine Zeile «wozu»; «Neu» als roter Punkt */
@@ -26311,7 +26349,7 @@ window.__erzweltSiedlungPruefen = function(k){
     .sd-bau > .abzeichen{grid-area:preis;margin:0;gap:1px;font-size:calc(11px*var(--fs,1)*var(--sk,1));padding:0 4px 0 1px}
     .sd-bau > .abzeichen svg{width:13px;height:13px}
     .sd-bau > b{grid-area:name;margin-top:1px}
-    .sd-bau > .sd-wozu{grid-area:wozu;white-space:nowrap;font-size:calc(10px*var(--fs,1)*var(--sk,1))}
+    .sd-bau > .sd-wozu{grid-area:wozu;white-space:nowrap;font-size:max(11px, calc(10px*var(--fs,1)*var(--sk,1)))}
     .sd-bau > .sd-neu{top:3px;right:3px;width:9px;height:9px;padding:0;border-radius:50%;font-size:0;box-shadow:0 0 0 2px #fff}
     /* Bauliste lesbar (Matty, 6.12.2026: «verschlimmbessert»): Bild gross oben, darunter Name, was es bringt, Preis zuunterst.
        Farbe des Zeitalters als Rahmen statt als Streifen; der Pfeil der Aufgabe als gelber Ring aussen */

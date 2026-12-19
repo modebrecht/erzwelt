@@ -303,6 +303,9 @@ svg{display:block}
 .wert .wt{min-width:0}
 .wert small{display:block;color:var(--grau);font-size:var(--f0);font-weight:700;letter-spacing:.02em;text-transform:uppercase}
 .wert b{font-family:"Baloo 2",sans-serif;font-size:var(--f3);font-variant-numeric:tabular-nums;display:block;line-height:1.15;overflow-wrap:anywhere}
+/* Schmale Kachel (Team am PC, 151 px): Symbol kleiner und näher, Zahl nie mitten drin umbrechen («CHF 23'60 / 0», 19.12.2026 E3) */
+.werte > .wert{container-type:inline-size}
+@container (max-width:170px){.wert .wi{width:18px;height:18px;margin-right:-4px}.wert b{overflow-wrap:normal}}
 .notiz{background:#fff3d6;border-radius:14px;padding:11px 13px;font-size:var(--f1);font-weight:600;line-height:1.45;margin:11px 0}
 .blatt p.bewilligung,p.bewilligung{font-size:var(--f0);color:#5b6b70;line-height:1.4;margin:6px 2px 10px}
 .notiz.rot{background:#ffe2e0}
@@ -1231,10 +1234,11 @@ IK.fabrik = sv(`<path d="M2.6 21V10.4l6 3.6V10.4l6 3.6V6.6h1.8L18 14l3.4-2v9z"
     fill="currentColor" opacity=".18"/>
   <path d="M2.6 21V10.4l6 3.6V10.4l6 3.6V6.6h1.8L18 14l3.4-2v9z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
   <path d="M2 21h20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`);
+// Münze mit «Fr» statt $ (19.12.2026, E3: Lohn-Kachel zeigte ein Dollarzeichen für Franken)
 IK.muenze = sv(`<circle cx="12" cy="12" r="9" fill="currentColor" opacity=".22"/>
   <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
-  <path d="M12 6.6v10.8M14.9 9.1c-.7-.8-1.8-1.2-2.9-1.2-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.6 0 1.3-1.3 2.3-3 2.3-1.2 0-2.3-.5-3-1.3"
-    stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>`);
+  <path d="M8.3 16.5V7.8h4.4M8.3 12h3.6M14.3 16.5v-4.3c0-1.4.9-2.2 2.3-2.2"
+    stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`);
 IK.person = sv(`<circle cx="12" cy="7.6" r="3.9" fill="currentColor"/>
   <path d="M4.4 21c0-4.2 3.4-7.2 7.6-7.2s7.6 3 7.6 7.2z" fill="currentColor"/>`);
 IK.kalender = sv(`<rect x="3" y="5.2" width="18" height="16" rx="3" stroke="currentColor" stroke-width="1.8"/>
@@ -1558,7 +1562,7 @@ function neuerZustand(){
 
 /* ---------- kleine Helfer ---------- */
 const chf = n => (n<0?"−":"") + textVon("abschlusszerti.chf").replace(/ $/, "\u00a0") + Math.abs(Math.round(n)).toLocaleString("de-CH");   // «CHF» und Betrag nicht trennen
-// Franken-Münze «Fr» (IK.muenze zeigt ein $ – passt zu Dollarkurs, nicht zu CHF)
+// Franken-Münze «Fr» in Gold (IK.muenze ist dieselbe Münze einfarbig)
 const FRANKEN_IKON = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#f3d36b" stroke="#a8842e" stroke-width="1.5"/><text x="12" y="15.6" text-anchor="middle" font-size="9.5" font-weight="900" fill="#6b5212" font-family="sans-serif">Fr</text></svg>`;
 // Geld als Abzeichen (wie Holz in der Siedlung): rot = kostet, grün mit «+» = bringt. Vorlesen: «CHF 60'000».
 // Ein Abzeichen für beide Teile (Siedlung: Holz, Nahrung …; Firma: Franken)
@@ -1678,6 +1682,13 @@ function produktBuchen(produkt, hergestellt, verkauft=0, erloes=0){
 function notiz(text, art){
   S.log.unshift({tag:S.tag, text, art:art||""});
   if (S.log.length > 60) S.log.pop();
+}
+// Einstellen: Meldung nur beim ersten Mal, danach nur im Verlauf (19.12.2026, E3: 16× pro Lauf «… eingestellt ·
+// ab jetzt Lohn jeden Monat» – die Lohnregel kennt man nach dem ersten Mal)
+function einstellNotiz(text){
+  const mal = (+S.erledigt.mal_einstellen || 0) + 1;
+  S.erledigt.mal_einstellen = mal;
+  notiz(text, mal > 1 ? "geld leise" : "geld");
 }
 
 /* ---------- Wissen / Perks ----------
@@ -4737,7 +4748,9 @@ function medaillenLeiste(wert){
   const m = medaillenStufen(), jetzt = medailleFuer(wert);
   const naechste = MEDAILLEN_ARTEN.find(a => wert < m[a]);
   const satz = naechste
-    ? textVon("medaille.bis", {medaille:textVon("medaille." + naechste), betrag:chf(m[naechste] - Math.max(0, wert))})
+    // Gleich gerechnet wie «Bis zum Ziel fehlen noch» auf derselben Seite (19.12.2026, E3: im Minus standen dort
+    // CHF 1'550'000, hier CHF 1'500'000)
+    ? textVon("medaille.bis", {medaille:textVon("medaille." + naechste), betrag:chf(m[naechste] - wert)})
     : textVon("medaille.gold-erreicht");
   const anteil = v => klemm(v / m.gold, 0, 1).toFixed(3);
   const mb = S.monatsBilanz, laufend = mb && mb.letzt !== null && mb.letzt !== undefined ? mb.letzt : null;
@@ -5114,7 +5127,7 @@ document.addEventListener("click", e => {
       const menge = anstellbar(), kosten = menge * LOHN_PRO_KOPF;
       if (menge <= 0 || S.kasse < kosten || S.kasse <= 0) return;
       S.kasse -= kosten; S.ausgegeben += kosten; S.arbeiterGesamt += menge;
-      notiz(textVon("kern.leute-angestellt-fuer", {p1:(menge)}), "geld");
+      einstellNotiz(textVon("kern.leute-angestellt-fuer", {p1:(menge)}));
       funkenAn(t, ["#6fb8e0","#f5b73d","#fff","#2fbe7e"], 26);
       break; }
     case "entlassen":

@@ -167,7 +167,7 @@
     b.dataset.n = n;
     if (neu > 0){
       S.arbeiterGesamt += neu;
-      notiz(textVon("belegschaftreg.eingestellt-einmalig-danach-lohn", {p1:(neu), p2:(textVon(neu === 1 ? "belegschaftreg.person" : "belegschaftreg.personen"))}), "geld");
+      einstellNotiz(textVon("belegschaftreg.eingestellt-einmalig-danach-lohn", {p1:(neu), p2:(textVon(neu === 1 ? "belegschaftreg.person" : "belegschaftreg.personen"))}));
     }
   }, true);
 

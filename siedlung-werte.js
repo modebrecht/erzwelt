@@ -101,7 +101,9 @@
     // Holz für den Rennofen waren die langen Wartezeiten. Das allein brachte nichts Messbares, darum (Matty «A»):
     // Bauen wie auf Einfach – Brücke 30 → 20 Holz, Feuerholz wie Einfach (feuer .7; vorher verbrauch 1 auch fürs Feuer:
     // 43 % mehr Holz verbrannt). Essen (verbrauch × essen), Winter (× 2 statt × 1.5) und Verderb bleiben schwerer.
-    mittel:{start:15, verbrauch:1, feuer:.7, essen:.8, wachsenS:15, winter:2, vorrat:30, verderb:1, einladen:20, kunde:{n:10, s:5, felder:3}, bruecke:20, wald:3},
+    // 19.12.2026 (Matty, E2 aus docs/ANALYSE-2026-12-19.md): essen .8 → .7 – auch nach «A» dauerte das Dorf 62 Min.,
+    // Nahrung 0 in 20 % der Eisenzeit, Kundschafter wartete 4 Min. auf Proviant. Weniger Leute fürs Essen = mehr fürs Holz.
+    mittel:{start:15, verbrauch:1, feuer:.7, essen:.7, wachsenS:15, winter:2, vorrat:30, verderb:1, einladen:20, kunde:{n:10, s:5, felder:3}, bruecke:20, wald:3},
     // Schwer = Mittel (Matty, 7.12.2026: einfacher zu pflegen). Bis 9.12. kosteten Bauwerke auf Schwer 10 % mehr Holz
     // (bauHolz 1.1); mit «A» kostet Bauen auf Mittel und Schwer wie auf Einfach. Schwer ist im Dorf jetzt gleich wie
     // Mittel, in der Firma bleibt es schwerer.

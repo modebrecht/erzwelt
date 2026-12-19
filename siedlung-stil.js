@@ -79,9 +79,14 @@
     .sd-leute.freude{animation:sdFreude .9s ease-out}
     .sd-einzug{position:fixed;width:max-content;z-index:9001;display:flex;align-items:center;height:16px;padding:0 6px 1px;border-radius:7px;background:#e8f7ee;border:2px solid #2f9e5e;color:#1d5a30;font-weight:800;font-size:calc(11px*var(--fs,1)*var(--sk,1));line-height:1;box-shadow:0 3px 10px #0004;pointer-events:none;white-space:nowrap;opacity:0;transform:translateY(-4px);transition:opacity .25s,transform .25s}
     .sd-einzug.an{opacity:1;transform:none}
-    .sd-kap{font-size:.72em;opacity:.7;font-weight:800;margin-left:1px}
+    .sd-kap{font-size:max(11px, .72em);opacity:.7;font-weight:800;margin-left:1px}
     /* Tippflächen: sichtbar bleibt alles gleich gross, die Fläche zum Antippen wird unsichtbar auf etwa 44 px erweitert */
-    .sd-werte .sd-wert::after,.sd-verlauf-knopf::after,.sd-grafik::after,.sd-leiste .sd-einst::after,.sd-jahreszeit::after{content:"";position:absolute;inset:-5px -2px}
+    /* Trefferfläche mind. 44 px (19.12.2026, E6): «Verlauf» und «3D» waren 30 px hoch – sichtbar bleibt alles gleich gross */
+    .sd-werte .sd-wert::after,.sd-verlauf-knopf::after,.sd-grafik::after,.sd-leiste .sd-einst::after,.sd-jahreszeit::after{content:"";position:absolute;
+      inset:min(-5px, calc((100% - 44px) / 2)) min(-2px, calc((100% - 44px) / 2))}
+    .sd-auf-mehr{position:relative}
+    .sd-auf-mehr::after{content:"";position:absolute;inset:-11px -10px}
+    .sd-zu::after{content:"";position:absolute;inset:min(0px, calc((100% - 44px) / 2))}
     .sd-verlauf-knopf,.sd-grafik,.sd-leiste .sd-einst{position:relative}
     .sd-reuse-marke circle{fill:#e8f7ee;stroke:#2f9e5e;stroke-width:2}
     .sd-reuse-marke text{font:900 9px system-ui,sans-serif;text-anchor:middle;fill:#1d5a30}
@@ -372,7 +377,7 @@
     /* Aufgabe: höchstens 5 Zeilen, sonst scrollen; Nummer klein unten rechts; Nebensachen als zugeklappte Knöpfe */
     .sd-aufgabe{max-height:calc(5 * 1.3 * 13.5px * var(--fs,1) * var(--sk,1) + 12px);overflow-y:auto}
     #siedlung .sd-aufgabe p .sd-auf-nr{position:static;display:inline-grid;vertical-align:1px;margin-left:2px;white-space:nowrap}
-    #siedlung .sd-aufgabe .sd-auf-nr{position:absolute;right:7px;bottom:5px;min-width:0;height:18px;padding:0 6px;border-radius:9px;font-size:calc(10.5px*var(--fs,1)*var(--sk,1));line-height:18px;opacity:.9}
+    #siedlung .sd-aufgabe .sd-auf-nr{position:absolute;right:7px;bottom:5px;min-width:0;height:18px;padding:0 6px;border-radius:9px;font-size:max(11px, calc(10.5px*var(--fs,1)*var(--sk,1)));line-height:18px;opacity:.9}
     #siedlung .sd-aufgabe .sd-auf-nr.sd-nr-zeile{position:static;margin-left:auto;flex:0 0 auto}
     .sd-knopf-zeile{display:flex;align-items:center;gap:8px;margin-top:6px}
     .sd-knopf-zeile .sd-knopf{margin:0;min-width:0;flex:0 1 auto}
@@ -407,8 +412,8 @@
     .sd-bau,.sd-bauen.viele .sd-bau{flex:0 0 74px;min-height:0;padding:5px 3px 4px;gap:0;border-radius:11px;scroll-snap-align:start}
     .sd-bau svg,.sd-bauen.viele .sd-bau svg{width:30px;height:30px}
     .sd-bau b,.sd-bauen.viele .sd-bau b{font-size:calc(11.5px*var(--fs,1)*var(--sk,1));line-height:1.15;text-align:center;max-width:100%;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}   /* «Schmelz-ofen» trennt statt über den Rand */
-    .sd-bau .sd-wozu{font-size:calc(10px*var(--fs,1)*var(--sk,1));text-align:center}
-    .sd-bau small{font-size:calc(10.5px*var(--fs,1)*var(--sk,1))}
+    .sd-bau .sd-wozu{font-size:max(11px, calc(10px*var(--fs,1)*var(--sk,1)));text-align:center}
+    .sd-bau small{font-size:max(11px, calc(10.5px*var(--fs,1)*var(--sk,1)))}
     .sd-bau:disabled small{color:#a3322a}
     .sd-bau .sd-neu{top:-5px;right:-2px;font-size:calc(9.5px*var(--fs,1)*var(--sk,1));padding:0 5px}
     /* Bauliste kompakt: Bild und Preis in einer Zeile, darunter Name und eine Zeile «wozu»; «Neu» als roter Punkt */
@@ -418,7 +423,7 @@
     .sd-bau > .abzeichen{grid-area:preis;margin:0;gap:1px;font-size:calc(11px*var(--fs,1)*var(--sk,1));padding:0 4px 0 1px}
     .sd-bau > .abzeichen svg{width:13px;height:13px}
     .sd-bau > b{grid-area:name;margin-top:1px}
-    .sd-bau > .sd-wozu{grid-area:wozu;white-space:nowrap;font-size:calc(10px*var(--fs,1)*var(--sk,1))}
+    .sd-bau > .sd-wozu{grid-area:wozu;white-space:nowrap;font-size:max(11px, calc(10px*var(--fs,1)*var(--sk,1)))}
     .sd-bau > .sd-neu{top:3px;right:3px;width:9px;height:9px;padding:0;border-radius:50%;font-size:0;box-shadow:0 0 0 2px #fff}
     /* Bauliste lesbar (Matty, 6.12.2026: «verschlimmbessert»): Bild gross oben, darunter Name, was es bringt, Preis zuunterst.
        Farbe des Zeitalters als Rahmen statt als Streifen; der Pfeil der Aufgabe als gelber Ring aussen */
