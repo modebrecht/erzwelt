@@ -3,6 +3,8 @@
 Erzwelt ist ein Lernspiel für Sek-B-Klassen (8.–9. Klasse, LP21, Kanton Solothurn) von Matty (Informatiklehrer).
 Live: erzwelt.vercel.app · Repo: modebrecht/erzwelt · Arbeit direkt auf `main`.
 
+**19.12.: Analyse Epoche für Epoche mit Entscheiden E1–E6 → `docs/ANALYSE-2026-12-19.md`.** Bis Matty entscheidet, bleibt der Stand eingefroren.
+
 ## So arbeitet Matty
 
 - Schreibt kurz vom Handy, will **kurze deutsche Antworten**: was geändert, was offen, wo weiter.
