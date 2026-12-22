@@ -979,7 +979,7 @@
         ;
     const wg = id.startsWith("wachsen") && wachsGrund(), was = wg && wg.replace("grund-", "");   // platz, wasser, nahrung, holz
     const fehlt = wg ? `<span class="sd-fehlt">${t("fehlt")} <span class="sd-preise"><span class="abzeichen">${IKON[was === "platz" ? "leute" : was] || ""}<span>${t("fehlt-" + was)}</span></span></span> <span class="sd-fehlt-tun">${t("fehlt-" + was + "-tun")}</span></span>`
-      : bauKosten(id) && z.holz < bauKosten(id) ? `<span class="sd-fehlt">${t("fehlt")} ${kostenText({holz:Math.ceil(bauKosten(id) - z.holz)})}</span>`
+      : bauKosten(id) && z.holz < bauKosten(id) ? `<span class="sd-fehlt">${t("fehlt")} ${kostenText({holz:Math.ceil(bauKosten(id) - z.holz)})}${holzEta(bauKosten(id) - z.holz)}</span>`
       // Kundschafter braucht Proviant: wie bei Gebäuden auf der Karte zeigen (19.12.2026, E4: Mittel wartete 4 Min. ohne Hinweis)
       : id === "erkunden" && !z.kunde && z.nahrung < stufe().kunde.n ? `<span class="sd-fehlt">${t("fehlt")} ${kostenText({nahrung:Math.ceil(stufe().kunde.n - z.nahrung)})}</span>` : "";
     const nrText = Math.min(nr + 1, liste.length) + "/" + liste.length;
@@ -1371,6 +1371,16 @@
       if (geb(i) === "ofen" && (z.erz || 0) > 0 && !(z.bronze >= WERTE.bronzeSpaet)) minus += ertrag(i).n * WERTE.ofenHolz;
     }
     return {plus:Math.round(plus), minus:Math.round(minus * 60)};
+  }
+  /* Warten ohne Ziel ist zäh (Analyse 19.12.: ein Drittel bis die Hälfte der Dorf-Zeit «Fehlt: Holz»): Kommt netto Holz
+     herein, zeigt die Aufgabe, wann es reicht («≈ 30 s»), gerundet, damit die Zahl nicht zappelt (22.12.2026). */
+  function holzEta(fehlt){
+    const r = holzRaten(), netto = r.plus - r.minus;
+    if (netto <= 0 || fehlt <= 0) return "";
+    const s = fehlt / netto * 60;
+    if (s > 600) return "";
+    const text = s < 60 ? t("fehlt-eta-s", {n:Math.max(10, Math.ceil(s / 10) * 10)}) : t("fehlt-eta-min", {n:Math.ceil(s / 60)});
+    return ` <small class="sd-eta">${text}</small>`;
   }
   function raten(art){
     if (art === "holz") return {...holzRaten(), n:0};

@@ -54,6 +54,8 @@ Sortiert nach Wirkung pro Stunde für eine Sek-B-Klasse auf dem Handy; was Matty
    Eisenzeit braucht der Ofen plötzlich eine Köhlerei. → Bronze-Text erklärt, dass der Ofen seine Kohle selbst brennt. ✓ *Pass 9*
 4. **Holz als Dauer-Bremse:** 35 % (Einfach) bis 46 % (Mittel) der Dorf-Zeit steht «Fehlt: …». Warten ist das Gegenteil von
    Premium. Balance → **Entscheid Matty** (z. B. Holzfäller schneller oder Lager voller beim Zeitsprung).
+   ✓ *Pass 9, ohne Balance-Änderung:* Die Aufgabe zeigt, wann das Holz reicht («Fehlt: 17 · reicht in ≈ 30 s», aus
+   Zufluss minus Verbrauch der letzten Minute, auf 10 s gerundet). Das Warten bleibt, hat aber ein Ende.
 5. **Wissen: Reiter Geschichte und Produktentwicklung** sind noch Listen/Tabellen – Zeitstrahl bzw. «Labor» wie Team-Brett und Weg.
    ✓ *Pass 9:* Geschichte am Handy als Zeitstrahl (Linie, Punkt grün/gold/grau); auf Einfach kein leerer Reiter
    «Produktentwicklung» mehr; «Dorf besuchen» sagte «Zurück in die Steinzeit» auch in der Industrialisierung. Offen: «Labor».
@@ -156,7 +158,7 @@ Sortiert nach Wirkung pro Stunde für eine Sek-B-Klasse auf dem Handy; was Matty
   Umgesetzt: Verlauf-Zähler im Dorf und in der Firma zählen nur Verpasstes (Dorf vorher nach 4 Min. 14, nachher leer;
   Firma 17 → 2); Bronze-Ofen/Köhlerei-Texte widerspruchsfrei; Geschichte als Zeitstrahl (Handy), kein leerer Reiter
   Produktentwicklung auf Einfach, «Zurück in die Vergangenheit»; Hörprobe `?hoerprobe=1`; Dorf 3D am PC zeigt die ganze
-  Insel mit Pfeilen (Handy: Randfelder ganz im Bild); «›» (nächster Tipp) trifft 44 × 44. Tests: 25 E2E grün, neu
+  Insel mit Pfeilen (Handy: Randfelder ganz im Bild); «›» (nächster Tipp) trifft 44 × 44; «Fehlt: Holz» mit «reicht in ≈ … s». Tests: 25 E2E grün, neu
   `tests/e2e/premium-2212.mjs` (CI). Offen für Matty: Hörprobe anhören und benoten, Holz-Bremse entscheiden (Punkt 4).
 - Pass 8h (9.12.2026, Matty: «Nebel optimieren, vorher/nachher»): Firma-Karte am PC und Breitbild wirkte wie ein
   Kasten, weil die Wolken am Kartenrand gerade aufhörten. Das Wolkenbild ist jetzt 70 Einheiten grösser als die Karte

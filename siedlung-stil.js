@@ -388,6 +388,7 @@
     .sd-klapp::after{content:"▸";font-size:.9em;transition:transform .15s}
     .sd-klapp.offen::after{transform:rotate(90deg)}
     .sd-aufgabe .sd-fehlt{display:inline-flex;align-items:center;gap:4px;margin-right:3px;color:#a4471f;font-weight:800;font-size:calc(12px*var(--fs,1)*var(--sk,1))}
+    .sd-aufgabe .sd-fehlt .sd-eta{font-size:inherit;font-weight:700;color:#5a6b5e;white-space:nowrap}
     .sd-fehlt .abzeichene{display:inline-flex;gap:4px}
     .sd-fehlt-tun{color:#7a6a55;font-weight:800}
     .sd-panel .sd-mehr{vertical-align:1px;min-height:20px;padding:0 8px 0 7px;margin-left:2px}

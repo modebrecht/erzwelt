@@ -2655,6 +2655,8 @@ const TEXTE_DE = Object.freeze({
   "siedlung.tipp": "Tipp:",
   "siedlung.tipp-nuesse": "Die Haselnüsse sind reif. Tippe auf den Strauch.",
   "siedlung.fehlt": "Fehlt:",
+  "siedlung.fehlt-eta-s": "reicht in ≈ {n} s",
+  "siedlung.fehlt-eta-min": "reicht in ≈ {n} Min.",
   "siedlung.haende-holz": "Holz fehlt: Eine Person fällt jetzt Bäume. {geb} wartet so lange.",
   "karte.geb-vorschau": "nach dem Kauf",
   "karte.geb-stufe-1": "ausgebaut",
