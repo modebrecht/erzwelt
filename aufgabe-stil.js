@@ -196,6 +196,8 @@
       #spiel #quest.tipp.hat-klapp:not(.mini):not(.kompakt) > .kopf{padding-right:0}
       #quest .tipp-weiter{margin:-6px 0 -6px 6px;width:38px;height:32px;border-radius:9px;border:1.5px solid #d9c9a3;background:#fff;
       font:900 18px/1 var(--fs,inherit);color:#5a4a33;display:inline-grid;place-items:center;padding:0 0 2px;cursor:pointer}
+      #quest .tipp-weiter{position:relative}
+      #quest .tipp-weiter::before{content:"";position:absolute;inset:-6px -3px}   /* Treffer 44 × 44, sichtbar 38 × 32 (22.12.2026) */
       /* «Aufgabe 3/13» und Titel in einer Zeile: spart eine Zeile Höhe (Matty, 6.12.2026) */
       #quest .kopf{float:left;margin:0 8px 0 0}
       #quest b#q-titel{min-height:18px;line-height:18px}

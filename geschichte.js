@@ -415,6 +415,16 @@
   stil.textContent = `
     .gs-bereich .unter{margin-bottom:10px}
     .gs-liste{display:grid;gap:8px}
+    /* Zeitstrahl (22.12.2026, Premium-Liste Punkt 5): Linie links, Punkt pro Kapitel – grün gelesen, gold offen, grau zu.
+       Nur einspaltig (Handy); am PC zweispaltig ohne Linie (seiten-breit.js) */
+    .gs-liste{position:relative;padding-left:22px}
+    .gs-liste::before{content:"";position:absolute;left:8px;top:18px;bottom:18px;width:4px;border-radius:2px;background:#dccba6}
+    .gs-liste > .gs-kapitel{position:relative}
+    .gs-liste > .gs-kapitel::after{content:"";position:absolute;left:-21px;top:50%;width:10px;height:10px;margin-top:-8px;border-radius:50%;
+      background:#f5b73d;border:3px solid #fff8e6;box-shadow:0 0 0 2px #dccba6}
+    .gs-liste > .gs-kapitel.fertig::after{background:#2fbe7e}
+    .gs-liste > .gs-kapitel.zu::after{background:#cfc6b4}
+    .gs-liste > .gs-kapitel.sd-besuch-knopf::after{display:none}
     .gs-kapitel{display:grid;grid-template-columns:76px minmax(0,1fr);width:100%;min-width:0;box-sizing:border-box;align-items:center;gap:2px 10px;text-align:left;
       padding:10px 12px;min-height:56px;border-radius:14px;border:2px solid #e3d7bf;background:#fff;color:#192f36;
       box-shadow:0 3px 0 #e3d7bf;cursor:pointer;font:inherit}

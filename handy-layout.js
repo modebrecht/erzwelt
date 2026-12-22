@@ -27,7 +27,7 @@
     #hud #toast-history-control:not(.mit-text) .toast-history-label{display:none}
     #hud #toast-history-control:not(.mit-text) .toast-history-count{position:absolute;top:-4px;right:-3px;min-width:14px;height:14px;padding:0 3px;
       background:#f5b73d;color:#4a3000;font-size:11px;min-width:17px;height:17px;line-height:17px}   /* 9 → 11 px (19.12.2026, E6) */
-    #hud #toast-history-control:disabled .toast-history-count{display:none}
+    #hud #toast-history-control:disabled .toast-history-count,#hud #toast-history-control .toast-history-count:empty{display:none}
     /* Trefferfläche mind. 44 px hoch und seitlich bis in die Lücke (19.12.2026, E6: Tempo, Zahnrad, Verlauf 32–40 px).
        Sichtbar bleibt alles gleich gross – auf 360 px fehlt der Platz für 44 px breite Knöpfe */
     #h-tempo button,#hud #einstauf,#hud .pille.tag,#hud .pille.kasse{position:relative}
@@ -46,6 +46,7 @@
       min-width:24px;height:26px;padding:0 9px;border-radius:999px;display:grid;place-items:center;
       background:#ffffff20;font:800 var(--f1)/1 "Baloo 2",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
     #hud.hud-zeile #h-kasse{white-space:nowrap}
+    #hud #toast-history-control .toast-history-count:empty{display:none}   /* nichts verpasst → nur das Symbol (22.12.2026) */
     #hud.hud-zeile .pille.kasse .kasse-plus{top:calc(50% - .5em);font-size:var(--f1)}
     @media (max-width:540px){
       #hud{gap:4px;padding-left:max(6px,env(safe-area-inset-left));padding-right:max(6px,env(safe-area-inset-right))}

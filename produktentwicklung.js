@@ -167,8 +167,10 @@
     // Zähler für Geschichte und Tiere, damit man den Fortschritt ohne Öffnen sieht
     const gs = window.__erzweltGeschichte?.fortschritt?.(), tiere = window.__erzweltTiere?.fortschritt?.();
     const mitZahl = (text, z) => z ? `${text}<small class="pe-zahl">${z.n}/${z.gesamt}</small>` : text;
-    return `<div class="pe-reiterleiste vier" role="tablist" aria-label="${t("bereiche")}">
-      ${knopf("wissen", t("reiterWissen"))}${knopf("geschichte", mitZahl(t("reiterGeschichte"), gs))}${knopf("tiere", mitZahl(t("reiterTiere"), tiere))}${knopf("forschung", t("reiterForschung"))}</div>`;
+    // Auf Einfach gibt es keine Produktentwicklung: kein leerer Reiter (22.12.2026, vorher Seite mit einem Satz)
+    const mitForschung = S.schwierigkeit === "mittel" || S.schwierigkeit === "schwer";
+    return `<div class="pe-reiterleiste ${mitForschung ? "vier" : "drei"}" role="tablist" aria-label="${t("bereiche")}">
+      ${knopf("wissen", t("reiterWissen"))}${knopf("geschichte", mitZahl(t("reiterGeschichte"), gs))}${knopf("tiere", mitZahl(t("reiterTiere"), tiere))}${mitForschung ? knopf("forschung", t("reiterForschung")) : ""}</div>`;
   }
 
   function stelleKarte(){
@@ -249,6 +251,7 @@
   /* Nach seiteWissen (module/seiten.js): Reiter «Wissen & Verbesserungen» | «Produktentwicklung» */
   /* Bereiche als Reiter: Wissen, Geschichte, Tiere, Forschung (module/seiten.js) */
   (window.__erzweltSeitenTeile ||= {}).wissenReiter = function(teil){
+    if (wahl.reiter === "forschung" && S.schwierigkeit !== "mittel" && S.schwierigkeit !== "schwer") wahl.reiter = "wissen";
     const inhalt = wahl.reiter === "forschung" ? `<div class="pe-bereich" role="tabpanel">${panel()}</div>`
       : `<div role="tabpanel">${teil[wahl.reiter] ?? teil.wissen}</div>`;
     return reiterLeiste() + inhalt;
@@ -279,6 +282,7 @@
   stil.id = "erzwelt-produktentwicklung-style";
   stil.textContent = `
     .pe-reiterleiste{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px;padding:4px;background:#e9dfc9;border-radius:14px}
+    .pe-reiterleiste.drei > :last-child{grid-column:span 2}
     .pe-reiter .pe-zahl{display:inline-block;margin-left:6px;padding:0 7px;border-radius:99px;background:#0000000f;font-size:.82em;font-weight:800;vertical-align:1px}
     .pe-reiter.aktiv .pe-zahl{background:#f4ead2}
     .pe-reiter{border:0;border-radius:11px;padding:10px 8px;min-height:44px;background:transparent;color:var(--tinte);

@@ -2346,7 +2346,8 @@
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
     const rahmen = new Set(s.err); for (const i of s.err) for (const j of A().nachbarn(i)) rahmen.add(j);
     for (const i of rahmen){ const p = pos(i); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
-    kameraZiel = {x:(x0 + x1) / 2, z:(z0 + z1) / 2 + .2, b:(x1 - x0) / 2 + .15, t:(z1 - z0) / 2 + .6};
+    // Rand .6 statt .15 (22.12.2026): Die Mitte der Randfelder lag genau am Bildrand – Pfeile auf dem Handy halb abgeschnitten
+    kameraZiel = {x:(x0 + x1) / 2, z:(z0 + z1) / 2 + .2, b:(x1 - x0) / 2 + .6, t:(z1 - z0) / 2 + .6};
     // Neues Gebäude weit vom Bildmittelpunkt: Kamera schwenkt sanft hin (Wischen bleibt frei)
     if (fokusFeld >= 0){ const p = pos(fokusFeld), dx = p.x - (kameraZiel.x + versatz.x), dz = p.z - (kameraZiel.z + versatz.z);
       if (Math.hypot(dx, dz) > 1.6){ versatz.x = Math.max(-7, Math.min(7, versatz.x + dx * .7)); versatz.z = Math.max(-12, Math.min(8, versatz.z + dz * .7)); }
@@ -2398,7 +2399,10 @@
     // Einpassen in die freie Fläche (nicht in die ganze Leinwand)
     const t0 = Math.tan(THREE.MathUtils.degToRad(kamera.fov / 2));
     const vf = Math.atan(t0 * fenster.h / fenster.H), hf = Math.atan(t0 * fenster.w / fenster.H);
-    const abstand = Math.min(26, Math.max(kameraZiel.b / Math.tan(hf), kameraZiel.t * .78 / Math.tan(vf), 6)) * zoom;
+    // Quer (PC, Schul-Beamer 720p): Höhe ganz einpassen – mit .78 lagen die Pfeile am oberen Rand halb ausserhalb
+    // (22.12.2026, Premium-Liste). Hochkant (Handy) bestimmt die Breite, dort bleibt es wie bisher.
+    const hoch = fenster.w > fenster.h ? .98 : .78;
+    const abstand = Math.min(26, Math.max(kameraZiel.b / Math.tan(hf), kameraZiel.t * hoch / Math.tan(vf), 6)) * zoom;
     const ziel = new THREE.Vector3(kameraZiel.x + versatz.x, 0, kameraZiel.z + versatz.z);
     const ort = ziel.clone().add(richtung.clone().multiplyScalar(abstand));
     const k = sofort ? 1 : Math.min(1, dt * 6);

@@ -4174,6 +4174,12 @@ const MELDUNG_AUSBLENDEN_MS = 760;
 const MELDUNG_STAU = 2;          // höchstens so viele Meldungen warten
 const MELDUNG_MAX_ALTER = 10;    // Spieltage; ältere stehen nur im Verlauf
 const gezeigt = new Set();
+// Wirklich als Meldung erschienen (Objekte aus S.log). Was entschieden, aber nie gezeigt wurde (Stau, «leise»),
+// zählt am Verlauf-Knopf als verpasst (22.12.2026: Zähler zeigte nur die Gesamtzahl 0–60)
+const angezeigteMeldungen = new WeakSet();
+function meldungVerpasst(e){
+  return !angezeigteMeldungen.has(e) && (/\bleise\b/.test(e.art || "") || gezeigt.has(meldungsschluessel(e)));
+}
 let toastSpiel = null;
 let toastUhr = null;
 let toastSeit = 0;
@@ -4228,6 +4234,7 @@ function toastsErneuern(){
   const e = frisch.find(e => e.art === "alarm") || frisch.at(-1);
   if (!e) return;
   gezeigt.add(meldungsschluessel(e));
+  angezeigteMeldungen.add(e);
   const toast = document.createElement("div");
   toast.className = "toast " + (e.art || "");
   toast.innerHTML = e.text;

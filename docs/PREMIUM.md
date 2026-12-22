@@ -18,12 +18,12 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 | Area | Rating | Notes |
 |---|---|---|
 | Didaktik (Erklärung = Rechnung) | 8 | Raffinerie-Engpass echt; Formeln vollständig; Packs; Wissen-Reiter: Begriffe vor Gebrauch erklärt, Quiz-Stand sichtbar |
-| UI | 7 | Zeit steht bei offenen Fenstern; Kopfleiste einzeilig bei Platz; Aufgabe minimiert |
+| UI | 7.5 | Zeit steht bei offenen Fenstern; Kopfleiste einzeilig bei Platz; Aufgabe minimiert; 22.12.: Verlauf zählt nur Verpasstes, Trefferflächen 44 px hoch, Tipp-Titel am Handy |
 | Texte (DE) | 8 | KI-Floskeln, Jargon, «Tier» → «Stufe»; Ortsinfos 28.11. faktengeprüft; Wissen + Quests in texte.de.js |
 | Balance Einfach | 7 | Ziel CHF 1 Mio laufendes Geschäft: Tutorial-Kette allein ≈ 16 von 24 Monaten |
 | GFX readability | 7 | 29.11. Handy 360 px geprüft: volle Karte, Monatsübersicht, Etappenabschluss |
 | Performance | 8 | spätes Spiel (alle Standorte), 4× Drossel: Karte mit laufendem Spiel/Ziehen Median 33 ms statt 83 ms (Lieferpunkte auf eigener Ebene, Pass 3e) |
-| Sound / Musik | 6 | 3 Titel, SFX; Musik startet erst nach Wahl |
+| Sound / Musik | 6? | 19 Lieder, 25 synthetische Töne; nie angehört → Hörprobe `?hoerprobe=1` (22.12.), Note von Matty offen |
 | Language | 3 | nur Deutsch (bewusst) |
 | Siedlung-Grafik | 8 | Pass 5b: Felder mit Tiefe (Seitenkante) und Licht, Varianten pro Feldart (3 Wälder, 2 dichte, 2 Lichtungen, 2 Wiesen), Schnee auf Bäumen/Dächern, glitzerndes Wasser, Vogelschwarm; Leistung gleich (60 fps, 4× Drossel) |
 | Spielmodi | 7 | Start-Wahl Steinzeit / Bronzezeit / Gegenwart (Bronzezeit = fertiges Dorf für die 2. Lektion); Schwierigkeit wirkt in allen Epochen |
@@ -42,6 +42,33 @@ Für Erzwelt zusätzlich als eigener Track: **Didaktik** – stimmt, was das Spi
 | Praxis | – | noch nie mit einer Klasse oder auf echten Schulgeräten gespielt |
 Grösste Lücken: (1) Testlektion und echte Schulgeräte (zeigt das Dorf dort 3D?), (2) Firma-Karte auf Dorf-Niveau
 heben (erledigt: Pins entflechten, Aufgabenkarte deckt keine Pins mehr; offen: Tiefe/Relief), (3) Übersicht für Lehrpersonen.
+
+## Noch nicht Premium – Liste 22.12.2026, nach Priorität
+Grundlage: Analyse 19.12. (`docs/ANALYSE-2026-12-19.md`) nach Umsetzung E1–E6, Noten oben, 3D-Liste (`docs/MODELLE-3D.md`, alle ≥ 4/5).
+Sortiert nach Wirkung pro Stunde für eine Sek-B-Klasse auf dem Handy; was Matty am 9.12. verworfen hat, steht am Schluss.
+
+1. **Dorf-Verlauf: Zähler steht ab Minute 15 dauerhaft auf 40.** Er zählt jede Meldung, auch die, die das Kind gerade
+   gesehen hat. Eine Zahl, die immer 40 zeigt, sagt nichts. → nur zählen, was das Kind verpasst hat. ✓ *Pass 9 (22.12.)*
+2. **Firma-Verlauf: Zähler = Gesamtzahl (0–60), nicht «neu».** Gleiches Problem, wächst nur. → nur verpasste (Stau, «leise») seit dem letzten Öffnen. ✓ *Pass 9*
+3. **Texte mit kleinem Widerspruch** (aus der Analyse): Bronze-Ofen schmilzt «mit Holzkohle (aus Holz)» ohne Köhlerei, in der
+   Eisenzeit braucht der Ofen plötzlich eine Köhlerei. → Bronze-Text erklärt, dass der Ofen seine Kohle selbst brennt. ✓ *Pass 9*
+4. **Holz als Dauer-Bremse:** 35 % (Einfach) bis 46 % (Mittel) der Dorf-Zeit steht «Fehlt: …». Warten ist das Gegenteil von
+   Premium. Balance → **Entscheid Matty** (z. B. Holzfäller schneller oder Lager voller beim Zeitsprung).
+5. **Wissen: Reiter Geschichte und Produktentwicklung** sind noch Listen/Tabellen – Zeitstrahl bzw. «Labor» wie Team-Brett und Weg.
+   ✓ *Pass 9:* Geschichte am Handy als Zeitstrahl (Linie, Punkt grün/gold/grau); auf Einfach kein leerer Reiter
+   «Produktentwicklung» mehr; «Dorf besuchen» sagte «Zurück in die Steinzeit» auch in der Industrialisierung. Offen: «Labor».
+6. **Sound/Musik (Note 6, nie angehört):** Ich kann nicht hören. → Hörprobe-Seite (alle Töne und Lieder, je ein Knopf), damit
+   Matty in 5 Minuten alles anhören und benoten kann. ✓ *Pass 9:* **erzwelt.vercel.app/?hoerprobe=1** (22 Dorf-Töne,
+   3 Feier-Töne, 19 Lieder). → Matty: anhören und Noten geben.
+7. **Dorf in 2D** (Ersatz ohne WebGL / schwaches Gerät): Startinsel klein in der Mitte, rundherum leerer Nebel – näher heranzoomen.
+   Pass 9 angeschaut: am Handy füllt die Insel 60 % der Breite, gut genug → tiefer gestuft.
+   **Neu gefunden, ✓ Pass 9: Dorf 3D am PC** (Schul-Beamer 720p) war so nah, dass die Pfeile oben halb aus dem Bild ragten →
+   quer wird die Höhe ganz eingepasst (`dorf-3d.js`, Faktor .78 → .98 nur quer). Am Handy lag die Mitte der Randfelder
+   genau am Bildrand (Pfeile halb weg) → Rand .15 → .6; die Insel wirkt dadurch am Handy etwa 15 % kleiner.
+8. **Handy 360 px:** Tempo/Zahnrad treffen 44 px hoch, aber nur 35 px breit (Platz). Nur mit neuer Kopfzeile lösbar.
+9. **Lehrpersonen-Übersicht im Spiel** und **Klassen-Code** (gleiche Karte für alle, Vergleich an der Wandtafel) – grössere Funktionen.
+10. **Nur mit Matty:** Testlektion mit einer Klasse, altes Handy/Tablet messen.
+11. *Bewusst offen (Matty 9.12.):* Breitbild/Beamer grösser, Einstellungen kürzer, Dorf am PC breiter.
 
 ## Asset ratings (worst first – a pass replaces from the top)
 | Asset | Kind | Rating | Why |
@@ -125,6 +152,12 @@ heben (erledigt: Pins entflechten, Aufgabenkarte deckt keine Pins mehr; offen: T
 - [ ] Performance: Karte ziehen auf einem echten älteren Handy messen (Chrome Remote-Debugging, Performance-Tab) – die Sandbox zeichnet ohne Grafikchip, ihre Zeichen-Zahlen sind nicht übertragbar. Verdacht: zwei kartengrosse Wellen-Ebenen (`.karten-wellen .welle`, 1150×644 × Zoom × Pixeldichte). Gegenmittel bereit: beim Ziehen pausieren (`#sicht.zieht`). Achtung: Messungen vor 29.11. 11 Uhr hatten einen kaputten Test-Spielstand (Tick brach ab) – nur die Zahlen ab Pass 3d gelten.
 
 ## Done
+- Pass 9 (22.12.2026, Matty: «Liste was nicht Premium ist, nach Priorität, dann 1 h weiter»): Liste oben (11 Punkte).
+  Umgesetzt: Verlauf-Zähler im Dorf und in der Firma zählen nur Verpasstes (Dorf vorher nach 4 Min. 14, nachher leer;
+  Firma 17 → 2); Bronze-Ofen/Köhlerei-Texte widerspruchsfrei; Geschichte als Zeitstrahl (Handy), kein leerer Reiter
+  Produktentwicklung auf Einfach, «Zurück in die Vergangenheit»; Hörprobe `?hoerprobe=1`; Dorf 3D am PC zeigt die ganze
+  Insel mit Pfeilen (Handy: Randfelder ganz im Bild); «›» (nächster Tipp) trifft 44 × 44. Tests: 25 E2E grün, neu
+  `tests/e2e/premium-2212.mjs` (CI). Offen für Matty: Hörprobe anhören und benoten, Holz-Bremse entscheiden (Punkt 4).
 - Pass 8h (9.12.2026, Matty: «Nebel optimieren, vorher/nachher»): Firma-Karte am PC und Breitbild wirkte wie ein
   Kasten, weil die Wolken am Kartenrand gerade aufhörten. Das Wolkenbild ist jetzt 70 Einheiten grösser als die Karte
   (`nebel.js`, `RAND_ZELLEN`, eigene Liste, damit die Nummern in `S.nebel.gesehen` gleich bleiben); draussen werden

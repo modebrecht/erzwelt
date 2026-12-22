@@ -1807,7 +1807,14 @@ const TEXTE_DE = Object.freeze({
   "notificationhi.verlauf.titel": "Meldungsverlauf",
   "notificationhi.verlauf.unter": "Vergangene Meldungen",
   "notificationhi.verlauf.schliessen": "Verlauf schliessen",
-  "notificationhi.meldungsverlauf-oeffnen-meldungen": `Meldungsverlauf öffnen, {p1} Meldungen`,
+  "hoerprobe.titel": "Hörprobe",
+  "hoerprobe.hinweis": "Tippe auf einen Ton. Die Lieder spielst du mit dem Player ab. Ton am Handy laut stellen.",
+  "hoerprobe.toene": "Töne im Dorf",
+  "hoerprobe.feier": "Feier und Kasse",
+  "hoerprobe.musik": "Musik",
+  "hoerprobe.zu": "Schliessen",
+  "notificationhi.meldungsverlauf-oeffnen": "Meldungsverlauf öffnen",
+  "notificationhi.meldungsverlauf-oeffnen-verpasst": `Meldungsverlauf öffnen, {p1} verpasst`,
   "notificationhi.meldungsverlauf-noch-keine-meldungen": "Meldungsverlauf, noch keine Meldungen",
   "notificationhi.vergangene-meldung": "1 vergangene Meldung",
   "notificationhi.vergangene-meldungen": `{p1} vergangene Meldungen`,
@@ -3243,7 +3250,7 @@ const TEXTE_DE = Object.freeze({
   "siedlung.besuch-text": "Du besuchst dein Dorf. Hier hat alles angefangen: Holz, Wasser, Nahrung und dann das erste Metall.",
   "siedlung.besuch-zurueck": "Zur Gegenwart",
   "siedlung.besuch-knopf": "Dorf besuchen",
-  "siedlung.besuch-unter": "Zurück in die Steinzeit: Wie sieht deine Siedlung aus?",
+  "siedlung.besuch-unter": "Zurück in die Vergangenheit: Wie sieht deine Siedlung aus?",
   "siedlung.geb.holzfaeller": "Holzfäller",
   "siedlung.geb.holzfaeller-info": "Fällt Wald bis 2 Felder weit. Ist keiner mehr da, pflanzt er junge Bäume nach. Braucht 1 Person.|So machten es die Menschen schon früh: Wald fällen, nachwachsen lassen, wieder fällen. Heute heisst das nachhaltige Forstwirtschaft.",
   "siedlung.geb.ohne-person": "steht still: keine freie Person",
@@ -3371,7 +3378,7 @@ const TEXTE_DE = Object.freeze({
   "siedlung.schritt.erkunden": "Tippe auf den Nebel am Rand und schicke einen Kundschafter. Im Westtal hinter dem Bach soll rotes Erz im Boden liegen.",
   "siedlung.schritt.uebersetzen": "Mach einen Weg zum Bohnerz: Baue eine Brücke über den Bach oder fälle den Wald dazwischen.",
   "siedlung.schritt.grube": "Baue eine Erzgrube auf dem Bohnerz. Steht dort Wald, fälle ihn zuerst.",
-  "siedlung.schritt.koehler": "Baue eine Köhlerei. Erz allein reicht nicht: Der Ofen braucht Holzkohle.",
+  "siedlung.schritt.koehler": "Baue eine Köhlerei. Der Rennofen braucht viel mehr Holzkohle als der Bronzeofen: Die macht der Köhler aus Holz.",
   "siedlung.schritt.rennofen": "Baue einen Rennofen. Er macht aus Bohnerz und Holzkohle Eisen.",
   "siedlung.schritt.eisen": "Sammle Eisen.",
   "siedlung.schritt.schmiede": "Baue eine Schmiede. Rohes Eisen ist noch kein Werkzeug.",
@@ -3390,7 +3397,7 @@ const TEXTE_DE = Object.freeze({
   "siedlung.bronzezeit-los": "Zum Berg",
   "siedlung.schritt.weg": "Fälle dir einen Weg nach oben bis zum Berg mit dem grünen Erz.",
   "siedlung.schritt.mine": "Tippe auf das grüne Erz im Fels und baue eine Mine.",
-  "siedlung.schritt.ofen": "Baue einen Schmelzofen. Mit Holzkohle (aus Holz) schmilzt er aus dem Erz Kupfer.",
+  "siedlung.schritt.ofen": "Baue einen Schmelzofen. Er brennt aus Holz selbst Holzkohle und schmilzt damit aus dem Erz Kupfer.",
   "siedlung.schritt.handel": "Baue einen Handelsplatz. Zinn gibt es hier kaum: Händler bringen es von weit her und wollen Nahrung dafür.",
   "siedlung.schritt.bronze": "Sammle {ziel} Bronze. Der Ofen mischt von allein: 9 Teile Kupfer und 1 Teil Zinn.",
   "siedlung.tipp": "Tipp:",
@@ -3439,7 +3446,7 @@ const TEXTE_DE = Object.freeze({
   "siedlung.geb.mine": "Mine",
   "siedlung.geb.mine-info": "Holt Kupfererz aus dem Berg. Erz ist Gestein, in dem Metall steckt. Darum muss es danach in den Ofen. Braucht 1 Person.",
   "siedlung.geb.ofen": "Schmelzofen",
-  "siedlung.geb.ofen-info": "Schmilzt Erz mit Holzkohle zu Kupfer. Mit Zinn mischt er Bronze (9 Teile Kupfer, 1 Teil Zinn). Wie heute: Mine (Rohstoff) → Ofen (wie eine Raffinerie) → Metall. Er ruht, sobald {bronzeSpaet} Bronze da sind. Braucht 1 Person.",
+  "siedlung.geb.ofen-info": "Brennt aus Holz selbst Holzkohle und schmilzt damit Erz zu Kupfer. Mit Zinn mischt er Bronze (9 Teile Kupfer, 1 Teil Zinn). Wie heute: Mine (Rohstoff) → Ofen (wie eine Raffinerie) → Metall. Er ruht, sobald {bronzeSpaet} Bronze da sind. Braucht 1 Person.",
   "siedlung.geb.handel": "Handelsplatz",
   "siedlung.geb.handel-info": "Hier halten Händler mit Zinn aus Cornwall, der Bretagne oder Spanien. Sie wollen Nahrung dafür, den Preis handelst du aus. Ab der Eisenzeit kommt keiner mehr, wenn {zinnSpaet} Zinn da sind. Braucht 1 Person.",
   "siedlung.bronze-gegossen": "10 Bronze gegossen: 9 Kupfer + 1 Zinn.",
@@ -7965,6 +7972,12 @@ const MELDUNG_AUSBLENDEN_MS = 760;
 const MELDUNG_STAU = 2;          // höchstens so viele Meldungen warten
 const MELDUNG_MAX_ALTER = 10;    // Spieltage; ältere stehen nur im Verlauf
 const gezeigt = new Set();
+// Wirklich als Meldung erschienen (Objekte aus S.log). Was entschieden, aber nie gezeigt wurde (Stau, «leise»),
+// zählt am Verlauf-Knopf als verpasst (22.12.2026: Zähler zeigte nur die Gesamtzahl 0–60)
+const angezeigteMeldungen = new WeakSet();
+function meldungVerpasst(e){
+  return !angezeigteMeldungen.has(e) && (/\bleise\b/.test(e.art || "") || gezeigt.has(meldungsschluessel(e)));
+}
 let toastSpiel = null;
 let toastUhr = null;
 let toastSeit = 0;
@@ -8019,6 +8032,7 @@ function toastsErneuern(){
   const e = frisch.find(e => e.art === "alarm") || frisch.at(-1);
   if (!e) return;
   gezeigt.add(meldungsschluessel(e));
+  angezeigteMeldungen.add(e);
   const toast = document.createElement("div");
   toast.className = "toast " + (e.art || "");
   toast.innerHTML = e.text;
@@ -11873,14 +11887,19 @@ lieferwegTransportZeichnen();
     updateControl();
   }
 
+  // Zahl = verpasste Meldungen seit dem letzten Öffnen (nie als Meldung erschienen: Stau oder «leise»), nicht die
+  // Gesamtzahl – die wuchs nur und sagte nichts (22.12.2026). Ohne Verpasstes nur das Symbol.
+  const gelesen=new WeakSet();
   function updateControl(){
     const button=document.getElementById("toast-history-control");
     if(!button)return;
-    const count=Math.min(60,S?.log?.length||0);
+    const eintraege=(S?.log||[]).slice(0,60);
+    const neu=eintraege.filter(e=>!gelesen.has(e)&&(typeof meldungVerpasst!=="function"||meldungVerpasst(e))).length;
     const badge=button.querySelector(".toast-history-count");
-    if(badge)badge.textContent=String(count);
-    button.disabled=count===0;
-    button.setAttribute("aria-label",count?textVon("notificationhi.meldungsverlauf-oeffnen-meldungen", {p1:(count)}):textVon("notificationhi.meldungsverlauf-noch-keine-meldungen"));
+    if(badge)badge.textContent=neu?String(neu):"";
+    button.disabled=eintraege.length===0;
+    button.setAttribute("aria-label",!eintraege.length?textVon("notificationhi.meldungsverlauf-noch-keine-meldungen")
+      :neu?textVon("notificationhi.meldungsverlauf-oeffnen-verpasst", {p1:(neu)}):textVon("notificationhi.meldungsverlauf-oeffnen"));
   }
 
   function renderHistory(){
@@ -11908,6 +11927,8 @@ lieferwegTransportZeichnen();
   }
 
   function openHistory(){
+    for(const e of (S?.log||[]))gelesen.add(e);
+    updateControl();
     renderHistory();
     document.body.classList.add("toast-history-open");
     document.getElementById("toast-history-close")?.focus({preventScroll:true});
@@ -11937,7 +11958,7 @@ lieferwegTransportZeichnen();
 function gespeicherteMeldungenMarkieren(eintraege){
   toastSpiel = S;
   toastsZuruecksetzen();
-  for (const eintrag of eintraege) gezeigt.add(meldungsschluessel(eintrag));
+  for (const eintrag of eintraege){ gezeigt.add(meldungsschluessel(eintrag)); angezeigteMeldungen.add(eintrag); }
   window.__erzweltNotificationReloadFix = {version:1, source:"persisted S.log"};
 }
 
@@ -14201,7 +14222,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
     #hud #toast-history-control:not(.mit-text) .toast-history-label{display:none}
     #hud #toast-history-control:not(.mit-text) .toast-history-count{position:absolute;top:-4px;right:-3px;min-width:14px;height:14px;padding:0 3px;
       background:#f5b73d;color:#4a3000;font-size:11px;min-width:17px;height:17px;line-height:17px}   /* 9 → 11 px (19.12.2026, E6) */
-    #hud #toast-history-control:disabled .toast-history-count{display:none}
+    #hud #toast-history-control:disabled .toast-history-count,#hud #toast-history-control .toast-history-count:empty{display:none}
     /* Trefferfläche mind. 44 px hoch und seitlich bis in die Lücke (19.12.2026, E6: Tempo, Zahnrad, Verlauf 32–40 px).
        Sichtbar bleibt alles gleich gross – auf 360 px fehlt der Platz für 44 px breite Knöpfe */
     #h-tempo button,#hud #einstauf,#hud .pille.tag,#hud .pille.kasse{position:relative}
@@ -14220,6 +14241,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
       min-width:24px;height:26px;padding:0 9px;border-radius:999px;display:grid;place-items:center;
       background:#ffffff20;font:800 var(--f1)/1 "Baloo 2",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
     #hud.hud-zeile #h-kasse{white-space:nowrap}
+    #hud #toast-history-control .toast-history-count:empty{display:none}   /* nichts verpasst → nur das Symbol (22.12.2026) */
     #hud.hud-zeile .pille.kasse .kasse-plus{top:calc(50% - .5em);font-size:var(--f1)}
     @media (max-width:540px){
       #hud{gap:4px;padding-left:max(6px,env(safe-area-inset-left));padding-right:max(6px,env(safe-area-inset-right))}
@@ -15015,6 +15037,41 @@ function gespeicherteMeldungenMarkieren(eintraege){
     #spielmenue .musik-wahl .cta.still{background:#fff;color:#192f36;border:1px solid #d8cbb0}`;
   document.head.append(stil);
 
+  /* Hörprobe (22.12.2026, Premium-Liste Punkt 6): erzwelt.vercel.app/?hoerprobe=1 zeigt alle Lieder und Töne zum
+     Anhören und Benoten – Matty hat den Ton nie gehört, ich kann nicht hören. Ohne den Parameter unsichtbar,
+     ändert nichts am Spiel. */
+  if (new URLSearchParams(location.search).has("hoerprobe")) addEventListener("load", () => {
+    const feier = window.__erzweltErfolgFeier || {};
+    const TOENE = ["knistern", "hacken", "baum", "bauen", "abbauen", "wasser", "jagd", "wild", "nuesse", "zuzug", "aufgabe",
+      "warn", "wind", "fruehling", "vogel", "maeh", "pickel", "giessen", "klinge", "schritte", "horn", "tippen"];
+    const box = document.createElement("section");
+    box.id = "hoerprobe"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", textVon("hoerprobe.titel"));
+    const knopf = (daten, name) => `<button type="button" ${daten}>${name}</button>`;
+    box.innerHTML = `<h2>${textVon("hoerprobe.titel")}</h2><p>${textVon("hoerprobe.hinweis")}</p>
+      <h3>${textVon("hoerprobe.toene")}</h3><div class="hp-knoepfe">${TOENE.map(a => knopf(`data-ton="${a}"`, a)).join("")}</div>
+      <h3>${textVon("hoerprobe.feier")}</h3><div class="hp-knoepfe">${["feiern", "kaufTon", "verkaufTon"].map(f => knopf(`data-feier="${f}"`, f)).join("")}</div>
+      <h3>${textVon("hoerprobe.musik")}</h3>${Object.entries(LIED).map(([id, q]) =>
+        `<div class="hp-lied"><b>${id}</b><audio controls preload="none" src="${dateiformat() === "ogg" ? q.ogg : q.mp3}"></audio></div>`).join("")}
+      <button type="button" class="cta" data-hp-zu>${textVon("hoerprobe.zu")}</button>`;
+    const stilHp = document.createElement("style");
+    stilHp.textContent = `#hoerprobe{position:fixed;inset:0;z-index:99999;overflow:auto;background:#f6f1e6;color:#1e2a30;padding:16px 16px 40px;font-family:"Baloo 2",sans-serif}
+      #hoerprobe h3{margin:18px 0 8px}#hoerprobe .hp-knoepfe{display:flex;flex-wrap:wrap;gap:8px}
+      #hoerprobe .hp-knoepfe button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d8cbb0;background:#fff;font:inherit;font-weight:700}
+      #hoerprobe .hp-lied{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:6px 0}#hoerprobe .hp-lied b{min-width:150px}
+      #hoerprobe [data-hp-zu]{margin-top:20px}`;
+    document.head.append(stilHp); document.body.append(box);
+    if (typeof OPT !== "undefined") OPT.ton = true;   // nur für diese Seite, damit die Töne spielen
+    anhalten();
+    box.addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.ton) feier.dorfTon?.(b.dataset.ton);
+      else if (b.dataset.feier) feier[b.dataset.feier]?.(false);
+      else if ("hpZu" in b.dataset) box.remove();
+    });
+    // Nur ein Lied gleichzeitig
+    box.addEventListener("play", e => { for (const a of box.querySelectorAll("audio")) if (a !== e.target) a.pause(); }, true);
+  });
+
   window.__erzweltAudio = {version:VERSION, bereich, bereitMachen, starten, anhalten, sfxFaktor:() => kurve(OPT.sfxLaut),
     element:() => player, liste:() => liste(), zeitBereich,
     zustand:() => ({status, wartet, format:dateiformat(), geladen, laeuft:!!player && !player.paused,
@@ -15194,8 +15251,10 @@ function gespeicherteMeldungenMarkieren(eintraege){
     // Zähler für Geschichte und Tiere, damit man den Fortschritt ohne Öffnen sieht
     const gs = window.__erzweltGeschichte?.fortschritt?.(), tiere = window.__erzweltTiere?.fortschritt?.();
     const mitZahl = (text, z) => z ? `${text}<small class="pe-zahl">${z.n}/${z.gesamt}</small>` : text;
-    return `<div class="pe-reiterleiste vier" role="tablist" aria-label="${t("bereiche")}">
-      ${knopf("wissen", t("reiterWissen"))}${knopf("geschichte", mitZahl(t("reiterGeschichte"), gs))}${knopf("tiere", mitZahl(t("reiterTiere"), tiere))}${knopf("forschung", t("reiterForschung"))}</div>`;
+    // Auf Einfach gibt es keine Produktentwicklung: kein leerer Reiter (22.12.2026, vorher Seite mit einem Satz)
+    const mitForschung = S.schwierigkeit === "mittel" || S.schwierigkeit === "schwer";
+    return `<div class="pe-reiterleiste ${mitForschung ? "vier" : "drei"}" role="tablist" aria-label="${t("bereiche")}">
+      ${knopf("wissen", t("reiterWissen"))}${knopf("geschichte", mitZahl(t("reiterGeschichte"), gs))}${knopf("tiere", mitZahl(t("reiterTiere"), tiere))}${mitForschung ? knopf("forschung", t("reiterForschung")) : ""}</div>`;
   }
 
   function stelleKarte(){
@@ -15276,6 +15335,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
   /* Nach seiteWissen (module/seiten.js): Reiter «Wissen & Verbesserungen» | «Produktentwicklung» */
   /* Bereiche als Reiter: Wissen, Geschichte, Tiere, Forschung (module/seiten.js) */
   (window.__erzweltSeitenTeile ||= {}).wissenReiter = function(teil){
+    if (wahl.reiter === "forschung" && S.schwierigkeit !== "mittel" && S.schwierigkeit !== "schwer") wahl.reiter = "wissen";
     const inhalt = wahl.reiter === "forschung" ? `<div class="pe-bereich" role="tabpanel">${panel()}</div>`
       : `<div role="tabpanel">${teil[wahl.reiter] ?? teil.wissen}</div>`;
     return reiterLeiste() + inhalt;
@@ -15306,6 +15366,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
   stil.id = "erzwelt-produktentwicklung-style";
   stil.textContent = `
     .pe-reiterleiste{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px;padding:4px;background:#e9dfc9;border-radius:14px}
+    .pe-reiterleiste.drei > :last-child{grid-column:span 2}
     .pe-reiter .pe-zahl{display:inline-block;margin-left:6px;padding:0 7px;border-radius:99px;background:#0000000f;font-size:.82em;font-weight:800;vertical-align:1px}
     .pe-reiter.aktiv .pe-zahl{background:#f4ead2}
     .pe-reiter{border:0;border-radius:11px;padding:10px 8px;min-height:44px;background:transparent;color:var(--tinte);
@@ -17136,6 +17197,8 @@ function gespeicherteMeldungenMarkieren(eintraege){
       #spiel #quest.tipp.hat-klapp:not(.mini):not(.kompakt) > .kopf{padding-right:0}
       #quest .tipp-weiter{margin:-6px 0 -6px 6px;width:38px;height:32px;border-radius:9px;border:1.5px solid #d9c9a3;background:#fff;
       font:900 18px/1 var(--fs,inherit);color:#5a4a33;display:inline-grid;place-items:center;padding:0 0 2px;cursor:pointer}
+      #quest .tipp-weiter{position:relative}
+      #quest .tipp-weiter::before{content:"";position:absolute;inset:-6px -3px}   /* Treffer 44 × 44, sichtbar 38 × 32 (22.12.2026) */
       /* «Aufgabe 3/13» und Titel in einer Zeile: spart eine Zeile Höhe (Matty, 6.12.2026) */
       #quest .kopf{float:left;margin:0 8px 0 0}
       #quest b#q-titel{min-height:18px;line-height:18px}
@@ -17259,10 +17322,13 @@ window.__erzweltAufgabeKompakt = {version:1};
       #seite .spalte > :first-child{margin-top:0}
       #seite .spalte table{display:table}   /* sonst bleiben die Zeilen schmal (Block-Tabelle fürs Wischen am Handy) */
       #seite.zweispaltig .pe-reiterleiste.vier{grid-template-columns:repeat(4,1fr)}
+      #seite.zweispaltig .pe-reiterleiste.drei{grid-template-columns:repeat(3,1fr)}
+      #seite.zweispaltig .pe-reiterleiste.drei > :last-child{grid-column:auto}
       #seite.zweispaltig > div:has(> .segkarte){display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
       #seite.zweispaltig > div:has(> .segkarte) > :not(.segkarte){grid-column:1 / -1}
       #seite.zweispaltig > div:has(> .segkarte) > .segkarte{margin:0}
-      #seite.zweispaltig .gs-liste{grid-template-columns:1fr 1fr;gap:8px 14px}
+      #seite.zweispaltig .gs-liste{grid-template-columns:1fr 1fr;gap:8px 14px;padding-left:0}
+      #seite.zweispaltig .gs-liste::before,#seite.zweispaltig .gs-liste > .gs-kapitel::after{display:none}
       #seite.zweispaltig .tieralbum{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;align-items:start}
       #seite.zweispaltig .tieralbum > :not(.album-seite){grid-column:1 / -1}
     }
@@ -22658,6 +22724,16 @@ function alteSpielstaendeUebernehmen(){
   stil.textContent = `
     .gs-bereich .unter{margin-bottom:10px}
     .gs-liste{display:grid;gap:8px}
+    /* Zeitstrahl (22.12.2026, Premium-Liste Punkt 5): Linie links, Punkt pro Kapitel – grün gelesen, gold offen, grau zu.
+       Nur einspaltig (Handy); am PC zweispaltig ohne Linie (seiten-breit.js) */
+    .gs-liste{position:relative;padding-left:22px}
+    .gs-liste::before{content:"";position:absolute;left:8px;top:18px;bottom:18px;width:4px;border-radius:2px;background:#dccba6}
+    .gs-liste > .gs-kapitel{position:relative}
+    .gs-liste > .gs-kapitel::after{content:"";position:absolute;left:-21px;top:50%;width:10px;height:10px;margin-top:-8px;border-radius:50%;
+      background:#f5b73d;border:3px solid #fff8e6;box-shadow:0 0 0 2px #dccba6}
+    .gs-liste > .gs-kapitel.fertig::after{background:#2fbe7e}
+    .gs-liste > .gs-kapitel.zu::after{background:#cfc6b4}
+    .gs-liste > .gs-kapitel.sd-besuch-knopf::after{display:none}
     .gs-kapitel{display:grid;grid-template-columns:76px minmax(0,1fr);width:100%;min-width:0;box-sizing:border-box;align-items:center;gap:2px 10px;text-align:left;
       padding:10px 12px;min-height:56px;border-radius:14px;border:2px solid #e3d7bf;background:#fff;color:#192f36;
       box-shadow:0 3px 0 #e3d7bf;cursor:pointer;font:inherit}
@@ -24897,14 +24973,16 @@ window.__erzweltSiedlungPruefen = function(k){
   const meldeLog = [];   // die letzten Meldungen (auch wartende) – für Tests
   // Verlauf: alle Meldungen dieser Sitzung (neueste zuerst, max. 40) – auch die, die in der Warteschlange weggefallen sind
   const verlauf = [];
-  // Nur in den Verlauf (und das Test-Log), ohne Meldung auf dem Bildschirm
+  // Nur in den Verlauf (und das Test-Log), ohne Meldung auf dem Bildschirm. Zählt nicht als «neu»: Bau-Animation,
+  // Schild unter dem Leute-Zähler oder Symbol auf der Karte zeigen es schon (22.12.2026: Zähler stand ab Minute 15 auf 40)
   function stillMelden(text, art = "", plus = null){
     meldeLog.push(text); if (meldeLog.length > 8) meldeLog.shift();
-    if (verlauf[0]?.text !== text){ verlauf.unshift({text, art, plus, wann:performance.now()}); if (verlauf.length > 40) verlauf.pop(); verlaufNeu++; verlaufZahl(); }
+    if (verlauf[0]?.text !== text){ verlauf.unshift({text, art, plus, wann:performance.now()}); if (verlauf.length > 40) verlauf.pop(); }
   }
+  // Zahl am Verlauf = nur Meldungen, die das Kind NICHT gesehen hat (in der vollen Warteschlange weggefallen)
   function melden(text, art = "", plus = null){
     meldeLog.push(text); if (meldeLog.length > 8) meldeLog.shift();
-    if (verlauf[0]?.text !== text){ verlauf.unshift({text, art, plus, wann:performance.now()}); if (verlauf.length > 40) verlauf.pop(); verlaufNeu++; verlaufZahl(); }
+    if (verlauf[0]?.text !== text){ verlauf.unshift({text, art, plus, wann:performance.now()}); if (verlauf.length > 40) verlauf.pop(); }
     const m = ebene.querySelector(".sd-meldung");
     const jetzt = m.dataset.text ?? m.textContent;
     const offen = !m.hidden && performance.now() - meldungSeit < meldeMin(jetzt.length);
@@ -24913,12 +24991,12 @@ window.__erzweltSiedlungPruefen = function(k){
     if (meldeSchlange.some(([x]) => x === text)) return;
     if (art === "warn") meldeSchlange.unshift([text, art, plus]); else meldeSchlange.push([text, art, plus]);
     // Voll: die älteste gewöhnliche Meldung fällt weg, nicht die neue (Warnungen bleiben)
-    if (meldeSchlange.length > 3){ const alt = meldeSchlange.findIndex(([, a]) => a !== "warn"); meldeSchlange.splice(alt >= 0 ? alt : 0, 1); }
+    if (meldeSchlange.length > 3){ const alt = meldeSchlange.findIndex(([, a]) => a !== "warn"); meldeSchlange.splice(alt >= 0 ? alt : 0, 1); verlaufNeu++; verlaufZahl(); }
     clearTimeout(meldungUhr);
     meldungUhr = setTimeout(meldungWeiter, Math.max(0, meldeMin(jetzt.length) - (performance.now() - meldungSeit)));
   }
 
-  // Zahl nur für ungelesene Einträge (seit dem letzten Öffnen); sonst nur das Symbol – keine «Pflicht»-Zahl
+  // Zahl nur für verpasste Meldungen (seit dem letzten Öffnen); sonst nur das Symbol – keine «Pflicht»-Zahl
   let verlaufNeu = 0;
   function verlaufZahl(){ const b = ebene?.querySelector(".sd-verlauf-zahl"); if (!b) return; const neu = Math.min(verlaufNeu, 40); b.textContent = neu ? String(neu) : ""; b.hidden = !neu; }
   function verlaufZeigen(auf){
@@ -28832,7 +28910,8 @@ window.__erzweltSiedlungPruefen = function(k){
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
     const rahmen = new Set(s.err); for (const i of s.err) for (const j of A().nachbarn(i)) rahmen.add(j);
     for (const i of rahmen){ const p = pos(i); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
-    kameraZiel = {x:(x0 + x1) / 2, z:(z0 + z1) / 2 + .2, b:(x1 - x0) / 2 + .15, t:(z1 - z0) / 2 + .6};
+    // Rand .6 statt .15 (22.12.2026): Die Mitte der Randfelder lag genau am Bildrand – Pfeile auf dem Handy halb abgeschnitten
+    kameraZiel = {x:(x0 + x1) / 2, z:(z0 + z1) / 2 + .2, b:(x1 - x0) / 2 + .6, t:(z1 - z0) / 2 + .6};
     // Neues Gebäude weit vom Bildmittelpunkt: Kamera schwenkt sanft hin (Wischen bleibt frei)
     if (fokusFeld >= 0){ const p = pos(fokusFeld), dx = p.x - (kameraZiel.x + versatz.x), dz = p.z - (kameraZiel.z + versatz.z);
       if (Math.hypot(dx, dz) > 1.6){ versatz.x = Math.max(-7, Math.min(7, versatz.x + dx * .7)); versatz.z = Math.max(-12, Math.min(8, versatz.z + dz * .7)); }
@@ -28884,7 +28963,10 @@ window.__erzweltSiedlungPruefen = function(k){
     // Einpassen in die freie Fläche (nicht in die ganze Leinwand)
     const t0 = Math.tan(THREE.MathUtils.degToRad(kamera.fov / 2));
     const vf = Math.atan(t0 * fenster.h / fenster.H), hf = Math.atan(t0 * fenster.w / fenster.H);
-    const abstand = Math.min(26, Math.max(kameraZiel.b / Math.tan(hf), kameraZiel.t * .78 / Math.tan(vf), 6)) * zoom;
+    // Quer (PC, Schul-Beamer 720p): Höhe ganz einpassen – mit .78 lagen die Pfeile am oberen Rand halb ausserhalb
+    // (22.12.2026, Premium-Liste). Hochkant (Handy) bestimmt die Breite, dort bleibt es wie bisher.
+    const hoch = fenster.w > fenster.h ? .98 : .78;
+    const abstand = Math.min(26, Math.max(kameraZiel.b / Math.tan(hf), kameraZiel.t * hoch / Math.tan(vf), 6)) * zoom;
     const ziel = new THREE.Vector3(kameraZiel.x + versatz.x, 0, kameraZiel.z + versatz.z);
     const ort = ziel.clone().add(richtung.clone().multiplyScalar(abstand));
     const k = sofort ? 1 : Math.min(1, dt * 6);

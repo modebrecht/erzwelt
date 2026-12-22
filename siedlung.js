@@ -1254,14 +1254,16 @@
   const meldeLog = [];   // die letzten Meldungen (auch wartende) – für Tests
   // Verlauf: alle Meldungen dieser Sitzung (neueste zuerst, max. 40) – auch die, die in der Warteschlange weggefallen sind
   const verlauf = [];
-  // Nur in den Verlauf (und das Test-Log), ohne Meldung auf dem Bildschirm
+  // Nur in den Verlauf (und das Test-Log), ohne Meldung auf dem Bildschirm. Zählt nicht als «neu»: Bau-Animation,
+  // Schild unter dem Leute-Zähler oder Symbol auf der Karte zeigen es schon (22.12.2026: Zähler stand ab Minute 15 auf 40)
   function stillMelden(text, art = "", plus = null){
     meldeLog.push(text); if (meldeLog.length > 8) meldeLog.shift();
-    if (verlauf[0]?.text !== text){ verlauf.unshift({text, art, plus, wann:performance.now()}); if (verlauf.length > 40) verlauf.pop(); verlaufNeu++; verlaufZahl(); }
+    if (verlauf[0]?.text !== text){ verlauf.unshift({text, art, plus, wann:performance.now()}); if (verlauf.length > 40) verlauf.pop(); }
   }
+  // Zahl am Verlauf = nur Meldungen, die das Kind NICHT gesehen hat (in der vollen Warteschlange weggefallen)
   function melden(text, art = "", plus = null){
     meldeLog.push(text); if (meldeLog.length > 8) meldeLog.shift();
-    if (verlauf[0]?.text !== text){ verlauf.unshift({text, art, plus, wann:performance.now()}); if (verlauf.length > 40) verlauf.pop(); verlaufNeu++; verlaufZahl(); }
+    if (verlauf[0]?.text !== text){ verlauf.unshift({text, art, plus, wann:performance.now()}); if (verlauf.length > 40) verlauf.pop(); }
     const m = ebene.querySelector(".sd-meldung");
     const jetzt = m.dataset.text ?? m.textContent;
     const offen = !m.hidden && performance.now() - meldungSeit < meldeMin(jetzt.length);
@@ -1270,12 +1272,12 @@
     if (meldeSchlange.some(([x]) => x === text)) return;
     if (art === "warn") meldeSchlange.unshift([text, art, plus]); else meldeSchlange.push([text, art, plus]);
     // Voll: die älteste gewöhnliche Meldung fällt weg, nicht die neue (Warnungen bleiben)
-    if (meldeSchlange.length > 3){ const alt = meldeSchlange.findIndex(([, a]) => a !== "warn"); meldeSchlange.splice(alt >= 0 ? alt : 0, 1); }
+    if (meldeSchlange.length > 3){ const alt = meldeSchlange.findIndex(([, a]) => a !== "warn"); meldeSchlange.splice(alt >= 0 ? alt : 0, 1); verlaufNeu++; verlaufZahl(); }
     clearTimeout(meldungUhr);
     meldungUhr = setTimeout(meldungWeiter, Math.max(0, meldeMin(jetzt.length) - (performance.now() - meldungSeit)));
   }
 
-  // Zahl nur für ungelesene Einträge (seit dem letzten Öffnen); sonst nur das Symbol – keine «Pflicht»-Zahl
+  // Zahl nur für verpasste Meldungen (seit dem letzten Öffnen); sonst nur das Symbol – keine «Pflicht»-Zahl
   let verlaufNeu = 0;
   function verlaufZahl(){ const b = ebene?.querySelector(".sd-verlauf-zahl"); if (!b) return; const neu = Math.min(verlaufNeu, 40); b.textContent = neu ? String(neu) : ""; b.hidden = !neu; }
   function verlaufZeigen(auf){

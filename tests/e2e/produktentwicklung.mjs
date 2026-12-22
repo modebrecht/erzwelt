@@ -52,8 +52,10 @@ const PE = () => page.evaluate(() => structuredClone(S.produktForschung || null)
 // Einfach: keine Bedienelemente
 await neuesSpiel('Einfach');
 await page.evaluate(() => { S.tutorial = TUTORIAL.length; });
-await wissenForschung();
-assert.match(await page.locator('.pe-bereich').textContent(), /gibt es auf Mittel und Schwer/);
+await page.evaluate(() => seiteWechseln('wissen'));
+// 22.12.2026: kein leerer Reiter «Produktentwicklung» mehr auf Einfach – drei Reiter
+assert.equal(await page.locator('[data-pe-reiter="forschung"]').count(), 0);
+assert.equal(await page.locator('[data-pe-reiter]').count(), 3);
 assert.equal(await page.locator('[data-pe-einstellen]').count(), 0);
 
 // Mittel, noch in der Einführung: noch zu; Wissen & Verbesserungen unverändert

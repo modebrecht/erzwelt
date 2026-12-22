@@ -65,10 +65,13 @@
       #seite .spalte > :first-child{margin-top:0}
       #seite .spalte table{display:table}   /* sonst bleiben die Zeilen schmal (Block-Tabelle fürs Wischen am Handy) */
       #seite.zweispaltig .pe-reiterleiste.vier{grid-template-columns:repeat(4,1fr)}
+      #seite.zweispaltig .pe-reiterleiste.drei{grid-template-columns:repeat(3,1fr)}
+      #seite.zweispaltig .pe-reiterleiste.drei > :last-child{grid-column:auto}
       #seite.zweispaltig > div:has(> .segkarte){display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
       #seite.zweispaltig > div:has(> .segkarte) > :not(.segkarte){grid-column:1 / -1}
       #seite.zweispaltig > div:has(> .segkarte) > .segkarte{margin:0}
-      #seite.zweispaltig .gs-liste{grid-template-columns:1fr 1fr;gap:8px 14px}
+      #seite.zweispaltig .gs-liste{grid-template-columns:1fr 1fr;gap:8px 14px;padding-left:0}
+      #seite.zweispaltig .gs-liste::before,#seite.zweispaltig .gs-liste > .gs-kapitel::after{display:none}
       #seite.zweispaltig .tieralbum{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;align-items:start}
       #seite.zweispaltig .tieralbum > :not(.album-seite){grid-column:1 / -1}
     }

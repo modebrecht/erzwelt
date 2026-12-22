@@ -137,14 +137,19 @@
     updateControl();
   }
 
+  // Zahl = verpasste Meldungen seit dem letzten Öffnen (nie als Meldung erschienen: Stau oder «leise»), nicht die
+  // Gesamtzahl – die wuchs nur und sagte nichts (22.12.2026). Ohne Verpasstes nur das Symbol.
+  const gelesen=new WeakSet();
   function updateControl(){
     const button=document.getElementById("toast-history-control");
     if(!button)return;
-    const count=Math.min(60,S?.log?.length||0);
+    const eintraege=(S?.log||[]).slice(0,60);
+    const neu=eintraege.filter(e=>!gelesen.has(e)&&(typeof meldungVerpasst!=="function"||meldungVerpasst(e))).length;
     const badge=button.querySelector(".toast-history-count");
-    if(badge)badge.textContent=String(count);
-    button.disabled=count===0;
-    button.setAttribute("aria-label",count?textVon("notificationhi.meldungsverlauf-oeffnen-meldungen", {p1:(count)}):textVon("notificationhi.meldungsverlauf-noch-keine-meldungen"));
+    if(badge)badge.textContent=neu?String(neu):"";
+    button.disabled=eintraege.length===0;
+    button.setAttribute("aria-label",!eintraege.length?textVon("notificationhi.meldungsverlauf-noch-keine-meldungen")
+      :neu?textVon("notificationhi.meldungsverlauf-oeffnen-verpasst", {p1:(neu)}):textVon("notificationhi.meldungsverlauf-oeffnen"));
   }
 
   function renderHistory(){
@@ -172,6 +177,8 @@
   }
 
   function openHistory(){
+    for(const e of (S?.log||[]))gelesen.add(e);
+    updateControl();
     renderHistory();
     document.body.classList.add("toast-history-open");
     document.getElementById("toast-history-close")?.focus({preventScroll:true});
@@ -201,6 +208,6 @@
 function gespeicherteMeldungenMarkieren(eintraege){
   toastSpiel = S;
   toastsZuruecksetzen();
-  for (const eintrag of eintraege) gezeigt.add(meldungsschluessel(eintrag));
+  for (const eintrag of eintraege){ gezeigt.add(meldungsschluessel(eintrag)); angezeigteMeldungen.add(eintrag); }
   window.__erzweltNotificationReloadFix = {version:1, source:"persisted S.log"};
 }

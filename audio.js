@@ -340,6 +340,41 @@
     #spielmenue .musik-wahl .cta.still{background:#fff;color:#192f36;border:1px solid #d8cbb0}`;
   document.head.append(stil);
 
+  /* Hörprobe (22.12.2026, Premium-Liste Punkt 6): erzwelt.vercel.app/?hoerprobe=1 zeigt alle Lieder und Töne zum
+     Anhören und Benoten – Matty hat den Ton nie gehört, ich kann nicht hören. Ohne den Parameter unsichtbar,
+     ändert nichts am Spiel. */
+  if (new URLSearchParams(location.search).has("hoerprobe")) addEventListener("load", () => {
+    const feier = window.__erzweltErfolgFeier || {};
+    const TOENE = ["knistern", "hacken", "baum", "bauen", "abbauen", "wasser", "jagd", "wild", "nuesse", "zuzug", "aufgabe",
+      "warn", "wind", "fruehling", "vogel", "maeh", "pickel", "giessen", "klinge", "schritte", "horn", "tippen"];
+    const box = document.createElement("section");
+    box.id = "hoerprobe"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", textVon("hoerprobe.titel"));
+    const knopf = (daten, name) => `<button type="button" ${daten}>${name}</button>`;
+    box.innerHTML = `<h2>${textVon("hoerprobe.titel")}</h2><p>${textVon("hoerprobe.hinweis")}</p>
+      <h3>${textVon("hoerprobe.toene")}</h3><div class="hp-knoepfe">${TOENE.map(a => knopf(`data-ton="${a}"`, a)).join("")}</div>
+      <h3>${textVon("hoerprobe.feier")}</h3><div class="hp-knoepfe">${["feiern", "kaufTon", "verkaufTon"].map(f => knopf(`data-feier="${f}"`, f)).join("")}</div>
+      <h3>${textVon("hoerprobe.musik")}</h3>${Object.entries(LIED).map(([id, q]) =>
+        `<div class="hp-lied"><b>${id}</b><audio controls preload="none" src="${dateiformat() === "ogg" ? q.ogg : q.mp3}"></audio></div>`).join("")}
+      <button type="button" class="cta" data-hp-zu>${textVon("hoerprobe.zu")}</button>`;
+    const stilHp = document.createElement("style");
+    stilHp.textContent = `#hoerprobe{position:fixed;inset:0;z-index:99999;overflow:auto;background:#f6f1e6;color:#1e2a30;padding:16px 16px 40px;font-family:"Baloo 2",sans-serif}
+      #hoerprobe h3{margin:18px 0 8px}#hoerprobe .hp-knoepfe{display:flex;flex-wrap:wrap;gap:8px}
+      #hoerprobe .hp-knoepfe button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #d8cbb0;background:#fff;font:inherit;font-weight:700}
+      #hoerprobe .hp-lied{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:6px 0}#hoerprobe .hp-lied b{min-width:150px}
+      #hoerprobe [data-hp-zu]{margin-top:20px}`;
+    document.head.append(stilHp); document.body.append(box);
+    if (typeof OPT !== "undefined") OPT.ton = true;   // nur für diese Seite, damit die Töne spielen
+    anhalten();
+    box.addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.ton) feier.dorfTon?.(b.dataset.ton);
+      else if (b.dataset.feier) feier[b.dataset.feier]?.(false);
+      else if ("hpZu" in b.dataset) box.remove();
+    });
+    // Nur ein Lied gleichzeitig
+    box.addEventListener("play", e => { for (const a of box.querySelectorAll("audio")) if (a !== e.target) a.pause(); }, true);
+  });
+
   window.__erzweltAudio = {version:VERSION, bereich, bereitMachen, starten, anhalten, sfxFaktor:() => kurve(OPT.sfxLaut),
     element:() => player, liste:() => liste(), zeitBereich,
     zustand:() => ({status, wartet, format:dateiformat(), geladen, laeuft:!!player && !player.paused,

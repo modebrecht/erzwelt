@@ -4,7 +4,8 @@ Erzwelt ist ein Lernspiel für Sek-B-Klassen (8.–9. Klasse, LP21, Kanton Solot
 Live: erzwelt.vercel.app · Repo: modebrecht/erzwelt · Arbeit direkt auf `main`.
 
 **19.12.: Analyse Epoche für Epoche → `docs/ANALYSE-2026-12-19.md`; E1–E6 am selben Tag umgesetzt (Matty: «Fix all»),
-Abschnitt «Umsetzung» dort.** Neu: Build-Prüfung «Dorf-Aufgabe beginnt mit der Handlung», `einstellNotiz()` im Kern,
+Abschnitt «Umsetzung» dort.**
+**22.12.: Premium-Liste nach Priorität in `docs/PREMIUM.md` («Noch nicht Premium»), Pass 9 erledigt. Hörprobe: `?hoerprobe=1`.** Neu: Build-Prüfung «Dorf-Aufgabe beginnt mit der Handlung», `einstellNotiz()` im Kern,
 Test `tests/e2e/analyse-1912.mjs` (CI). Mittel/Schwer im Dorf: `essen` 0.7, 22.12. `winter` 1.75 (Einfach 1.5).
 
 ## So arbeitet Matty
