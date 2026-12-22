@@ -13,13 +13,13 @@ Zwischen den Zeiten erklären kurze Geschichtskapitel (Ötzi, Bronze, Eisen …)
 | Teil | Inhalt | Zeit (geschätzt) |
 |---|---|---|
 | Start | «Geschichte starten» → Bildergeschichte → Schwierigkeit wählen | 3–5 min |
-| 1 Steinzeit | Feuer, Brunnen, Feld, Hütten, Holzfäller, Holzlager, Speicher, eine Verbesserung; Wald ist endlich, Winter braucht Vorrat; Ziel 13 Leute (Hütte = Familienhaus für 5) | 12–16 min (Testlauf 19.12.: Einfach 13, Mittel 12 min) |
+| 1 Steinzeit | Feuer, Brunnen, Feld, Hütten, Holzfäller, Holzlager, Speicher, eine Verbesserung; Wald ist endlich, Winter braucht Vorrat; Ziel 13 Leute (Hütte = Familienhaus für 5) | 12–16 min (Testläufe 19./22.12.: Einfach 13, Mittel 12–14 min) |
 | Zeitreise | Zeitstrahl bis zur Bronzezeit, Kapitel «Ötzi und das erste Kupfer» | 2 min |
-| 2 Bronzezeit | Weg zum Kupfererz fällen, Mine, Schmelzofen, Handelsplatz (Zinn von weit her), Bronze giessen, Barren als Zahlungsmittel, Dorf auf 27 Leute (Blockhaus für 8) | 12–16 min (Testlauf 19.12.: Einfach 12, Mittel 13 min) |
+| 2 Bronzezeit | Weg zum Kupfererz fällen, Mine, Schmelzofen, Handelsplatz (Zinn von weit her), Bronze giessen, Barren als Zahlungsmittel, Dorf auf 27 Leute (Blockhaus für 8) | 12–16 min (Testläufe 19./22.12.: Einfach 12, Mittel 11–13 min) |
 | Zeitreise | Zeitstrahl bis zur Eisenzeit (Salz aus Hallstatt, Eisen) | 2 min |
-| 3 Eisenzeit | Kelten: Bohnerz im Westtal finden (Kundschafter, Brücke), Erzgrube, Köhlerei (Holzkohle frisst Wald), Rennofen, Schmiede, Eisenaxt, Niederwald, Dorf auf 45 Leute (Pfostenhaus für 10), Kapitel «Eisen» | 12–16 min (Testlauf 19.12.: Einfach 12, Mittel 13 min) |
+| 3 Eisenzeit | Kelten: Bohnerz im Westtal finden (Kundschafter, Brücke), Erzgrube, Köhlerei (Holzkohle frisst Wald), Rennofen, Schmiede, Eisenaxt, Niederwald, Dorf auf 45 Leute (Pfostenhaus für 10), Kapitel «Eisen» | 12–16 min (Testläufe 19./22.12.: Einfach 12, Mittel 13–17 min) |
 | Zeitreise | Zeitstrahl bis 1850 (Kelten, Römer, Buchdruck, Dampfmaschine, erste Eisenbahn) | 2 min |
-| 4 Industrialisierung | Schweiz um 1850–1880: Wasserrad am Bach (friert im Winter), Spinnerei (Baumwolle → Garn), Garn verkaufen (zum ersten Mal Geld: Franken), Kontor (kauft Baumwolle aus Übersee, Nahrung, Holz), Bahnhof, Dampfmaschine mit Kohle, Schule (Fabrikgesetz 1877 gegen Kinderarbeit), Dorf auf 80 Leute (Arbeiterhaus für 15) | 12–16 min (Testlauf 19.12.: Einfach 13, Mittel 17 min) |
+| 4 Industrialisierung | Schweiz um 1850–1880: Wasserrad am Bach (friert im Winter), Spinnerei (Baumwolle → Garn), Garn verkaufen (zum ersten Mal Geld: Franken), Kontor (kauft Baumwolle aus Übersee, Nahrung, Holz), Bahnhof, Dampfmaschine mit Kohle, Schule (Fabrikgesetz 1877 gegen Kinderarbeit), Dorf auf 80 Leute (Arbeiterhaus für 15) | 12–16 min (Testläufe 19./22.12.: Einfach 13, Mittel 16–17 min) |
 | Zeitreise | Zeitstrahl bis heute (Gotthardbahn, Mondlandung, Smartphone) | 2 min |
 | 5 Gegenwart | Firma mit Startkapital; Schiff zu einem Kontinent schicken, Minen und Fabrik aufbauen, Ladekabel verkaufen; eine Etappe = 720 Spieltage | 1 Etappe ≈ 30 min (Testlauf 19.12.), danach offen |
 
