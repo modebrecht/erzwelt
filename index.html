@@ -28923,8 +28923,9 @@ window.__erzweltSiedlungPruefen = function(k){
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
     const rahmen = new Set(s.err); for (const i of s.err) for (const j of A().nachbarn(i)) rahmen.add(j);
     for (const i of rahmen){ const p = pos(i); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
-    // Rand .6 statt .15 (22.12.2026): Die Mitte der Randfelder lag genau am Bildrand – Pfeile auf dem Handy halb abgeschnitten
-    kameraZiel = {x:(x0 + x1) / 2, z:(z0 + z1) / 2 + .2, b:(x1 - x0) / 2 + .6, t:(z1 - z0) / 2 + .6};
+    // Rand .4 statt .15 (22.12.2026): Die Mitte der Randfelder lag fast am Bildrand – Pfeile auf dem Handy halb abgeschnitten;
+    // .6 zeigte alles, machte die Insel am Handy aber 15 % kleiner
+    kameraZiel = {x:(x0 + x1) / 2, z:(z0 + z1) / 2 + .2, b:(x1 - x0) / 2 + .4, t:(z1 - z0) / 2 + .6};
     // Neues Gebäude weit vom Bildmittelpunkt: Kamera schwenkt sanft hin (Wischen bleibt frei)
     if (fokusFeld >= 0){ const p = pos(fokusFeld), dx = p.x - (kameraZiel.x + versatz.x), dz = p.z - (kameraZiel.z + versatz.z);
       if (Math.hypot(dx, dz) > 1.6){ versatz.x = Math.max(-7, Math.min(7, versatz.x + dx * .7)); versatz.z = Math.max(-12, Math.min(8, versatz.z + dz * .7)); }

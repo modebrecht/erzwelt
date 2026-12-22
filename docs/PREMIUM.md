@@ -66,7 +66,8 @@ Sortiert nach Wirkung pro Stunde für eine Sek-B-Klasse auf dem Handy; was Matty
    Pass 9 angeschaut: am Handy füllt die Insel 60 % der Breite, gut genug → tiefer gestuft.
    **Neu gefunden, ✓ Pass 9: Dorf 3D am PC** (Schul-Beamer 720p) war so nah, dass die Pfeile oben halb aus dem Bild ragten →
    quer wird die Höhe ganz eingepasst (`dorf-3d.js`, Faktor .78 → .98 nur quer). Am Handy lag die Mitte der Randfelder
-   genau am Bildrand (Pfeile halb weg) → Rand .15 → .6; die Insel wirkt dadurch am Handy etwa 15 % kleiner.
+   fast am Bildrand (Pfeile halb weg) → Rand .15 → .4; die Insel wirkt dadurch am Handy etwa 8 % kleiner (.6 zeigte
+   noch mehr Rand, war aber 15 % kleiner – zu viel fürs Handy).
 8. **Handy 360 px:** Tempo/Zahnrad treffen 44 px hoch, aber nur 35 px breit (Platz). Nur mit neuer Kopfzeile lösbar.
 9. **Lehrpersonen-Übersicht im Spiel** und **Klassen-Code** (gleiche Karte für alle, Vergleich an der Wandtafel) – grössere Funktionen.
 10. **Nur mit Matty:** Testlektion mit einer Klasse, altes Handy/Tablet messen.
