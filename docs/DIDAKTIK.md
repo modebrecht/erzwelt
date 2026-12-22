@@ -386,3 +386,4 @@ Weitere Listen: [EINHEITLICH.md](EINHEITLICH.md) (Abzeichen, Sprache), [UI-OPTIM
   - Breitbild, Einstellungen und Dorf am PC bleiben offen (am 9.12. verworfen).
 - Test `tests/e2e/analyse-1912.mjs` (CI). Er fällt auf dem alten Stand durch.
 - **Offen:** Die Industrialisierung auf Mittel dauert 17 Minuten. Nächster Hebel wäre Winter × 1.75. Entscheid Matty.
+- **22.12.:** Winter auf Mittel × 2 → × 1.75 (Matty: «solange schwieriger als Einfach»; Einfach × 1.5). Messung: Industrialisierung 17.1 → 15.5 Min., Dorf gesamt 57.6 Min. (Streuung bis 4 Min. pro Epoche). Tests siedlung, siedlung-modi, dorf-schwer, dorf-warnung, analyse-1912 grün.
