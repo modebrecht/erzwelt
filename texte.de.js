@@ -814,6 +814,8 @@ const TEXTE_DE = Object.freeze({
   "forschung.zielErklaerung": "Woran soll geforscht werden? Ist eine Stufe fertig, geht es automatisch mit der nächsten weiter.",
   "forschung.zielWaehlen": "Forschungsziel wählen",
   "forschung.tier": "Stufe {tier}",
+  "forschung.ohneFabrik": "Noch ohne Fabrik ({n})",
+  "forschung.kopfLaeuft": "Im Labor: {name} forscht an {produkt}. Noch {tage} Tage bis {tier}.",
   "forschung.naechstes": "Nächste: Stufe {tier}, +{prozent} % Verkaufspreis",
   "forschung.wirdErforscht": "Wird erforscht: Stufe {tier}",
   "forschung.hoechstesTier": "Höchste Stufe erreicht",

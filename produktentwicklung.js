@@ -200,18 +200,32 @@
       <div class="pe-forscherwahl">${karten}</div></div>`;
   }
 
+  /* Labor-Ansicht (23.12.2026, Premium-Liste Punkt 9): Stufen als Leiter mit 5 Sprossen, die laufende füllt sich;
+     Produkte ohne Fabrik zugeklappt statt sieben graue Zeilen; Fortschritt als Reagenzglas. Regeln unverändert. */
+  function leiter(p){
+    const s = stufe(p), laeuft = ziel() === p && forscher() && s < MAX_STUFE;
+    let html = "";
+    for (let i = 1; i <= MAX_STUFE; i++){
+      const voll = i <= s, jetzt = laeuft && i === s + 1;
+      html += `<i class="${voll ? "voll" : jetzt ? "jetzt" : ""}">${jetzt ? `<b style="width:${(fortschritt(p) * 100).toFixed(1)}%"></b>` : ""}</i>`;
+    }
+    return `<span class="pe-leiter" aria-hidden="true">${html}</span>`;
+  }
   function produktListe(){
     const z = ziel();
-    return `<div class="pe-produkte" role="radiogroup" aria-label="${t("zielWaehlen")}">` + Object.keys(PRODUKT).map(p => {
+    const knopf = p => {
       const s = stufe(p), fabrik = hatFabrik(p), gewaehlt = z === p;
       const hinweis = s >= MAX_STUFE ? t("hoechstesTier") : !fabrik ? t("zuerstFabrik")
         : gewaehlt ? t("wirdErforscht", {tier:s + 1}) : t("naechstes", {tier:s + 1, prozent:prozent(s + 1)});
       return `<button type="button" role="radio" class="pe-produkt${gewaehlt ? " gewaehlt" : ""}" aria-checked="${gewaehlt}"
         data-pe-ziel="${p}"${!fabrik || s >= MAX_STUFE ? ' aria-disabled="true"' : ""}>
-        <span><b>${PRODUKT[p].name}</b><small>${hinweis}</small></span>
+        <span class="pe-produkt-text"><b>${PRODUKT[p].name}</b><small>${hinweis}</small>${fabrik ? leiter(p) : ""}</span>
         <span class="pe-marke${s > 1 ? " gut" : ""}">${tierText(s)}${s > 1 ? " · +" + prozent(s) + " %" : ""}</span>
       </button>`;
-    }).join("") + `</div>`;
+    };
+    const mit = Object.keys(PRODUKT).filter(hatFabrik), ohne = Object.keys(PRODUKT).filter(p => !hatFabrik(p));
+    return `<div class="pe-produkte" role="radiogroup" aria-label="${t("zielWaehlen")}">${mit.map(knopf).join("")}
+      ${ohne.length ? `<details class="pe-ohne"${wahl.ohneOffen ? " open" : ""}><summary>${t("ohneFabrik", {n:ohne.length})}</summary>${ohne.map(knopf).join("")}</details>` : ""}</div>`;
   }
 
   function zielKarte(p){
@@ -221,8 +235,8 @@
     const tageGesamt = id ? FORSCHER[id].tage : null;
     const geschafft = tageGesamt ? Math.round(fortschritt(p) * tageGesamt) : 0;
     const fortschrittZeile = id
-      ? `<div class="leiste" role="progressbar" aria-valuemin="0" aria-valuemax="${tageGesamt}" aria-valuenow="${geschafft}"
-          aria-label="${t("fortschritt")}"><i style="width:${(fortschritt(p) * 100).toFixed(1)}%;background:var(--gruen)"></i></div>
+      ? `<div class="pe-roehre" role="progressbar" aria-valuemin="0" aria-valuemax="${tageGesamt}" aria-valuenow="${geschafft}"
+          aria-label="${t("fortschritt")}"><i style="width:${(fortschritt(p) * 100).toFixed(1)}%"></i><span>${tierText(tier)}</span></div>
         <div class="zeile"><span>${t("tage", {tage:geschafft, dauer:tageGesamt})}</span><span>${t("nochTage", {tage:tageGesamt - geschafft})}</span></div>`
       : `<div class="karte notiz">${t("ohneForscher")}</div>`;
     return `<div class="karte pe-plan">
@@ -237,8 +251,25 @@
     </div>`;
   }
 
+  const LABOR = `<svg class="pe-labor" viewBox="0 0 120 92" aria-hidden="true" focusable="false">
+    <rect x="4" y="80" width="112" height="7" rx="3" fill="#c9a979"/><rect x="10" y="87" width="6" height="5" fill="#a98a5c"/><rect x="104" y="87" width="6" height="5" fill="#a98a5c"/>
+    <g class="pe-blasen" fill="#bdf0d6"><circle cx="40" cy="44" r="3"/><circle cx="47" cy="36" r="2.2"/><circle cx="36" cy="30" r="1.8"/></g>
+    <path d="M36 20h14M38 20v18L24 74a5 5 0 0 0 4.6 6.4h28.8A5 5 0 0 0 62 74L48 38V20" fill="#eaf6fb" stroke="#5f8796" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M30.6 60h24.8L60 72.6a4 4 0 0 1-3.7 5.4H29.7a4 4 0 0 1-3.7-5.4z" fill="#3cc48a"/>
+    <path d="M33 66h8" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+    <g stroke="#5f8796" stroke-width="2"><rect x="70" y="52" width="38" height="5" rx="2" fill="#d9c49c"/>
+      <rect x="74" y="34" width="7" height="36" rx="3.5" fill="#eaf6fb"/><rect x="86" y="30" width="7" height="40" rx="3.5" fill="#eaf6fb"/><rect x="98" y="38" width="7" height="32" rx="3.5" fill="#eaf6fb"/></g>
+    <rect x="75.2" y="54" width="4.6" height="14.6" rx="2.3" fill="#f5b73d"/><rect x="87.2" y="46" width="4.6" height="22.6" rx="2.3" fill="#e0607e"/><rect x="99.2" y="58" width="4.6" height="10.6" rx="2.3" fill="#5aa9e6"/>
+  </svg>`;
+  function kopfStand(){
+    const p = ziel(), id = forscher();
+    if (!id || !p || !PRODUKT[p] || stufe(p) >= MAX_STUFE) return "";
+    const tage = FORSCHER[id].tage, rest = tage - Math.round(fortschritt(p) * tage);
+    return `<p class="pe-stand">${t("kopfLaeuft", {name:t("forscher." + id), produkt:PRODUKT[p].name, tage:rest, tier:tierText(stufe(p) + 1)})}</p>`;
+  }
   function panel(){
-    const kopf = `<div class="karte pe-kopf"><h2>${t("titel")}</h2><p>${t("einleitung")}</p></div>`;
+    const laeuft = kopfStand();
+    const kopf = `<div class="karte pe-kopf${laeuft ? " laeuft" : ""}">${LABOR}<div><h2>${t("titel")}</h2><p>${t("einleitung")}</p>${laeuft}</div></div>`;
     if (S.schwierigkeit !== "mittel" && S.schwierigkeit !== "schwer") return kopf + `<div class="karte notiz">${t("nurMittelSchwer")}</div>`;
     if (tutorialLaeuft()) return kopf + `<div class="karte notiz">${t("nachEinfuehrung")}</div>`;
     const z = ziel();
@@ -263,6 +294,8 @@
       if (fokus) document.querySelector(fokus)?.focus();
     }
   }
+  // Auf/zu von «Noch ohne Fabrik» merken: Die Seite wird jeden Spieltag neu gezeichnet
+  document.addEventListener("toggle", e => { if (e.target.matches?.(".pe-ohne")) wahl.ohneOffen = e.target.open; }, true);
   document.addEventListener("click", e => {
     const el = e.target.closest?.("[data-pe-reiter], [data-pe-ziel], [data-pe-einstellen], [data-pe-kuendigen]");
     if (!el) return;
@@ -289,6 +322,33 @@
       font:800 var(--f2)/1.15 "Baloo 2",sans-serif;cursor:pointer}
     .pe-reiter.aktiv{background:#fff;box-shadow:0 2px 6px #0001}
     .pe-kopf h2{margin:0 0 4px;font:800 var(--f4)/1.15 "Baloo 2",sans-serif}
+    .pe-kopf{display:flex;gap:12px;align-items:flex-start}
+    .pe-kopf > div{min-width:0}
+    .pe-labor{flex:none;width:96px;height:74px;order:2;margin:-2px -4px 0 0}
+    .pe-stand{margin:8px 0 0;padding:7px 10px;border-radius:12px;background:#d8f3e6;color:#11603d;font-weight:800;font-size:var(--f1)}
+    .pe-labor .pe-blasen{opacity:0}
+    .pe-kopf.laeuft .pe-labor .pe-blasen{opacity:1;animation:pe-blubb 2.4s ease-in infinite}
+    @keyframes pe-blubb{0%{transform:translateY(8px);opacity:0}30%{opacity:1}100%{transform:translateY(-10px);opacity:0}}
+    body[data-anim="0"] .pe-kopf.laeuft .pe-labor .pe-blasen{animation:none;opacity:1}
+    .pe-produkt-text{display:grid;gap:3px;min-width:0}
+    .pe-leiter{display:flex;gap:4px;margin-top:3px}
+    .pe-leiter i{position:relative;display:block;width:22px;height:9px;border-radius:5px;background:#e9dfc9;overflow:hidden}
+    .pe-leiter i.voll{background:#2fbe7e}
+    .pe-leiter i.jetzt{background:#e9dfc9;box-shadow:inset 0 0 0 1.5px #f5b73d}
+    .pe-leiter i b{position:absolute;inset:0 auto 0 0;background:#f5b73d;border-radius:5px}
+    .pe-ohne{margin-top:2px}
+    .pe-ohne summary{min-height:44px;display:flex;align-items:center;gap:6px;padding:0 12px;border-radius:12px;background:#efe5d0;
+      font-weight:800;font-size:var(--f1);color:var(--tinte);cursor:pointer}
+    .pe-ohne summary::-webkit-details-marker{display:none}
+    .pe-ohne summary::before{content:"▸";display:inline-block;transition:transform .15s}
+    .pe-ohne[open] summary::before{transform:rotate(90deg)}
+    .pe-ohne[open] summary{margin-bottom:6px}
+    .pe-ohne > .pe-produkt + .pe-produkt{margin-top:6px}
+    .pe-roehre{position:relative;height:22px;margin:10px 0 4px;border:2px solid #7fa3b0;border-radius:12px;
+      background:linear-gradient(#ffffff 0 30%, #eaf6fb 30%);overflow:hidden}
+    .pe-roehre i{position:absolute;inset:0 auto 0 0;border-radius:10px 4px 4px 10px;
+      background:radial-gradient(circle at 20% 60%, #ffffff66 0 2px, transparent 3px) 0 0/14px 14px, linear-gradient(#5fd6a2, #2fbe7e)}
+    .pe-roehre span{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:var(--f0);font-weight:800;color:#3d6270}
     .pe-kopf p,.pe-plan p,.pe-laeuft p{margin:4px 0;font-size:var(--f1)}
     .pe-zwischentitel{margin:14px 2px 6px;font:800 var(--f3)/1.2 "Baloo 2",sans-serif}
     .pe-produkte{display:grid;gap:6px;margin-bottom:12px}

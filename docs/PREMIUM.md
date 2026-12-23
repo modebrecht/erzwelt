@@ -58,7 +58,11 @@ Sortiert nach Wirkung pro Stunde für eine Sek-B-Klasse auf dem Handy; was Matty
    Zufluss minus Verbrauch der letzten Minute, auf 10 s gerundet). Das Warten bleibt, hat aber ein Ende.
 5. **Wissen: Reiter Geschichte und Produktentwicklung** sind noch Listen/Tabellen – Zeitstrahl bzw. «Labor» wie Team-Brett und Weg.
    ✓ *Pass 9:* Geschichte am Handy als Zeitstrahl (Linie, Punkt grün/gold/grau); auf Einfach kein leerer Reiter
-   «Produktentwicklung» mehr; «Dorf besuchen» sagte «Zurück in die Steinzeit» auch in der Industrialisierung. Offen: «Labor».
+   «Produktentwicklung» mehr; «Dorf besuchen» sagte «Zurück in die Steinzeit» auch in der Industrialisierung.
+   ✓ *23.12.:* Produktentwicklung (Mittel/Schwer) als **Labor**: Bild (Kolben blubbert, solange geforscht wird), Stand im
+   Kopf («Im Labor: Experte forscht an … Noch 18 Tage bis Stufe 2.»), Stufen als Leiter mit 5 Sprossen (die laufende füllt
+   sich gold), Fortschritt als Reagenzglas, Produkte ohne Fabrik zugeklappt («Noch ohne Fabrik (5)», bleibt offen, wenn
+   geöffnet). Regeln, Lohn, Preise unverändert.
 6. **Sound/Musik (Note 6, nie angehört):** Ich kann nicht hören. → Hörprobe-Seite (alle Töne und Lieder, je ein Knopf), damit
    Matty in 5 Minuten alles anhören und benoten kann. ✓ *Pass 9:* **erzwelt.vercel.app/?hoerprobe=1** (22 Dorf-Töne,
    3 Feier-Töne, 19 Lieder). → Matty: anhören und Noten geben.

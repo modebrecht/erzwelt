@@ -87,6 +87,13 @@ await wissenForschung();
 await page.locator('[data-pe-ziel="board"]').click();
 await page.locator('[data-pe-einstellen="experte"]').click();
 assert.equal((await PE()).forscher, 'experte');
+// Labor-Ansicht (23.12.2026): Bild, Stand im Kopf, Leiter mit 5 Sprossen, Reagenzglas, «Noch ohne Fabrik» bleibt offen
+assert.equal(await page.locator('.pe-kopf.laeuft .pe-labor').count(), 1);
+assert.equal(await page.locator('[data-pe-ziel="board"] .pe-leiter i').count(), 5);
+assert.equal(await page.locator('.pe-roehre[role="progressbar"]').count(), 1);
+await page.locator('.pe-ohne summary').click();
+await page.evaluate(() => { seitenStand = ''; seiteFuellen('wissen'); });
+assert.equal(await page.locator('.pe-ohne').evaluate(d => d.open), true, 'bleibt nach Neuzeichnen offen');
 const lohn = 18000 / 30;
 const kosten60 = await tagesKosten(60);
 assert.ok(kosten60.every(x => Math.abs(x - lohn) < 0.01), 'Lohn jeden Tag: ' + kosten60.join(', '));
