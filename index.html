@@ -3338,21 +3338,25 @@ const TEXTE_DE = Object.freeze({
   "siedlung.geb.schule": "Schule",
   "siedlung.geb.schule-info": "Familien ziehen lieber in ein Dorf mit Schule. Braucht 1 Person (Lehrerin oder Lehrer).|Seit 1874 müssen in der Schweiz alle Kinder zur Schule, gratis.",
   "siedlung.wozu.schule": "lernen",
+  "siedlung.produktion.garn": "Verkaufe Garn.",
+  "siedlung.produktion.eisen": "Sammle Eisen.",
+  "siedlung.produktion.bronze": "Sammle Bronze.",
+  "siedlung.bronze-rezept": "9 Kupfer und 1 Zinn ergeben 10 Bronze",
   "siedlung.industrie-spinnereien": "Spinnereien: {n}/{max} aktiv",
   "siedlung.industrie-baumwollstand": "Baumwolle: {n}",
   "siedlung.industrie-garnstand": "Garn: {n}/{max}",
-  "siedlung.industrie-kraftstand": "Kraft für Spinnereien: Wasser {wasser}, Dampf {dampf}",
+  "siedlung.industrie-kraftstand": "Kraft: Wasser {wasser}, Dampf {dampf}",
   "siedlung.industrie-laeuft": "Die Spinnerei stellt Garn her.",
-  "siedlung.industrie-verkaufsbereit": "Genug Garn vorhanden. Jetzt verkaufen!",
+  "siedlung.industrie-verkaufsbereit": "Genug Garn. Jetzt verkaufen!",
   "siedlung.industrie-keine-spinnerei": "Baue eine Spinnerei.",
-  "siedlung.industrie-person": "Es fehlen Arbeiter. Lass dein Dorf wachsen.",
+  "siedlung.industrie-person": "Arbeiter fehlen: Dorf wachsen lassen.",
   "siedlung.industrie-garn-voll": "Garnlager voll. Verkaufe Garn.",
-  "siedlung.industrie-baumwolle": "Baumwolle fehlt. Du brauchst Baumwolle, um Garn herzustellen.",
+  "siedlung.industrie-baumwolle": "Baumwolle fehlt.",
   "siedlung.industrie-baumwolle-kontor": "Baumwolle fehlt. Kaufe neue beim Händler.",
   "siedlung.industrie-dampf-person": "Die Dampfmaschine braucht einen Arbeiter.",
   "siedlung.industrie-kohle": "Kohle fehlt. Die Dampfmaschine steht still.",
   "siedlung.industrie-winter-dampf": "Zu wenig Kraft im Winter. Baue eine Dampfmaschine.",
-  "siedlung.industrie-winter-warten": "Der Bach ist gefroren. Im Frühling dreht sich das Wasserrad wieder.",
+  "siedlung.industrie-winter-warten": "Bach gefroren. Im Frühling dreht sich das Wasserrad wieder.",
   "siedlung.industrie-wasserkraft": "Zu wenig Kraft. Baue ein weiteres Wasserrad am Bach.",
   "siedlung.garn-verkaufen": "Verkaufen",
   "siedlung.garn-verkauft": "{n} Garn verkauft",
@@ -24872,9 +24876,9 @@ window.__erzweltSiedlungPruefen = function(k){
     const neuG = neuAktuell();
     const zielL = id === "wachsen4" ? WERTE.ziel4 : id === "wachsen3" ? WERTE.ziel3 : id === "wachsen2" ? WERTE.ziel2 : WERTE.ziel;
     let text = id.startsWith("wachsen") ? t("schritt." + id, {ziel:zielL, platz:hausPlatz()}) + ` <b>${t("leute-ziel", {n:z.leute, ziel:zielL})}</b>`
-      : id === "bronze" ? t("schritt.bronze", {ziel:WERTE.bronzeZiel}) + ` <b>${Math.min(WERTE.bronzeZiel, Math.floor(z.bronzeGesamt))}/${WERTE.bronzeZiel}</b>`
-      : id === "eisen" ? t("schritt.eisen") + ` <b>${Math.min(WERTE.eisenZiel, Math.floor(z.eisenGesamt || 0))}/${WERTE.eisenZiel}</b>`
-      : id === "verkaufen" ? t("schritt.verkaufen", {n:WERTE.garnVerkauf}) + ` <b>${Math.min(WERTE.verkaufZiel, Math.floor(z.frankenGesamt || 0))}/${WERTE.verkaufZiel} ${t("franken-kurz")}</b>`
+      : id === "bronze" ? t("produktion.bronze") + ` <b>${Math.min(WERTE.bronzeZiel, Math.floor(z.bronzeGesamt))}/${WERTE.bronzeZiel}</b>`
+      : id === "eisen" ? t("produktion.eisen") + ` <b>${Math.min(WERTE.eisenZiel, Math.floor(z.eisenGesamt || 0))}/${WERTE.eisenZiel}</b>`
+      : id === "verkaufen" ? t("produktion.garn") + ` <b>${Math.min(WERTE.verkaufZiel, Math.floor(z.frankenGesamt || 0))}/${WERTE.verkaufZiel} ${t("franken-kurz")}</b>`
       : t("schritt." + id + (id === "verbessern" && verbessernGeb() === "jaeger" ? "-jaeger" : ""), {bronze:WERTE.barrenBronze, eisen:id === "schar" ? UPG.find(u => u.id === "schar").kosten.eisen : WERTE.eisenAxt, holz:WERTE.kosten.grube})
         // Bauaufgabe und zu wenig Holz: sagen, wie viel fehlt (und wer helfen kann)
         ;
@@ -24894,11 +24898,13 @@ window.__erzweltSiedlungPruefen = function(k){
     // Nummer unten rechts; ein unsichtbarer Platzhalter am Ende der letzten Zeile hält ihr den Platz frei
     // (in der Zeile mit «Fehlt / Neu / Tipp» steht sie als letztes Element ganz rechts)
     const nrB = `<b class="sd-auf-nr" title="${nrTitel}">${nrText}</b>`;
-    text = aufgabeKurz(text);
+    const produktion = ["bronze", "eisen", "verkaufen"].includes(id);
+    if (!produktion) text = aufgabeKurz(text);
     const nrZeile = `<b class="sd-auf-nr sd-nr-zeile" title="${nrTitel}">${nrText}</b>`;
-    const html = id === "bronze" ? `<p>${text}</p>${bronzeFortschritt()}${extraZeile(nrZeile)}`
-      : id === "eisen" ? `<p>${text}</p>${eisenFortschritt()}${extraZeile(nrZeile)}`
-      : knopf ? `<p>${text}</p>${industrie}${hatExtra ? extraZeile() : ""}<div class="sd-knopf-zeile">${knopf}${nrZeile}</div>`
+    const kopf = produktion ? `<div class="sd-produktions-kopf"><p>${text}</p>${nrZeile}</div>` : `<p>${text}</p>`;
+    const html = id === "bronze" ? `${kopf}${bronzeFortschritt()}${hatExtra ? extraZeile() : ""}`
+      : id === "eisen" ? `${kopf}${eisenFortschritt()}${hatExtra ? extraZeile() : ""}`
+      : knopf ? `${kopf}${industrie}${hatExtra ? extraZeile() : ""}<div class="sd-knopf-zeile">${knopf}${produktion ? "" : nrZeile}</div>`
       : hatExtra ? `<p>${text}</p>${extraZeile(nrZeile)}` : `<p>${text} ${nrB}</p>`;   // Nummer fliesst wie ein Wort am Textende mit – überdeckt nie Text
     ebene.querySelector(".sd-aufgabe").innerHTML = `<div class="sd-auf">${html}</div>`;
     const ort = ebene.querySelector(".sd-ort");   // kurz in der Leiste («Haselberg · Jungsteinzeit»), ganz als Hinweis
@@ -24933,7 +24939,7 @@ window.__erzweltSiedlungPruefen = function(k){
     const chips = chip("spinnereien", "leute", t("industrie-spinnereien", {n:aktiv, max:gesamt}), aktiv > 0 && aktiv === gesamt)
       + chip("baumwolle", "baumwolle", t("industrie-baumwollstand", {n:zahl(bw)}), bw > 0)
       + (verkauf ? chip("garn", "garn", t("industrie-garnstand", {n:zahl(Math.min(garn, WERTE.garnVerkauf)), max:WERTE.garnVerkauf}), garn >= WERTE.garnVerkauf) : "");
-    return `<div class="sd-bronze-fortschritt sd-industrie-fortschritt">${chips}</div><small class="sd-bronze-hinweis">${t("industrie-kraftstand", {wasser, dampf})}</small><small class="${warn ? "sd-grund" : "sd-bronze-hinweis"}">${t(art)}</small>`;
+    return `<div class="sd-produktionsfluss"><div class="sd-bronze-fortschritt sd-industrie-fortschritt">${chips}</div><small class="sd-bronze-hinweis">${t("industrie-kraftstand", {wasser, dampf})}</small><small class="${warn ? "sd-grund" : "sd-bronze-hinweis"}">${t(art)}</small></div>`;
   }
 
   // Eisen entsteht kontinuierlich, auch wenn die Zutaten in derselben Sekunde direkt
@@ -24956,7 +24962,7 @@ window.__erzweltSiedlungPruefen = function(k){
     else hinweis = !erzBereit || !kohleBereit ? t("eisen-direkt") : t("eisen-bereit");
     const anteil = (v, max) => String(Math.floor(Math.min(max, v + eps)*10)/10).replace(".", ",");
     const zutat = (art, v, max) => `<span class="sd-bronze-zutat${v + eps >= max ? " bereit" : ""}" data-eisen-zutat="${art}">${IKON[art]}${t("eisen-zutat", {art:t(art), n:anteil(v,max), max})}</span>`;
-    return `<div class="sd-bronze-fortschritt sd-eisen-fortschritt" aria-label="${t("eisen-rezept")}">${zutat("bohnerz", erz, WERTE.rennErz)}${zutat("kohle", kohle, WERTE.rennKohle)}</div><small class="${warnung ? "sd-grund" : "sd-bronze-hinweis"}">${hinweis}</small>`;
+    return `<div class="sd-produktionsfluss"><div class="sd-bronze-fortschritt sd-eisen-fortschritt" aria-label="${t("eisen-rezept")}">${zutat("bohnerz", erz, WERTE.rennErz)}${zutat("kohle", kohle, WERTE.rennKohle)}</div><small class="${warnung ? "sd-grund" : "sd-bronze-hinweis"}">${hinweis}</small></div>`;
   }
   // Warum gerade keine Bronze entsteht (für die Aufgabe «Sammle Bronze»): erst Personen, dann Holz, dann Nahrung für den Händler
   function bronzeGrund(){
@@ -24973,7 +24979,7 @@ window.__erzweltSiedlungPruefen = function(k){
     const hinweis = angekommen ? t("bronze-grund-haendler") : unterwegs ? t("bronze-haendler-unterwegs") : grund || (zinn < 1 ? t("bronze-haendler-warten") : kupfer < 9 ? t("bronze-kupfer-warten") : t("bronze-bereit"));
     const punkte = unterwegs ? '<span class="sd-haendler-punkte" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span>' : "";
     const warnung = grund && grund !== hinweis ? `<small class="sd-grund">${grund}</small>` : "";
-    return `<div class="sd-bronze-fortschritt"><span class="sd-bronze-zutat${kupfer >= 9 ? " bereit" : ""}">${IKON.kupfer}${t("bronze-kupfer-stand", {n:kupfer})}</span><span class="sd-bronze-zutat${zinn >= 1 ? " bereit" : ""}">${IKON.zinn}${t("bronze-zinn-stand", {n:zinn})}</span></div><small class="${angekommen ? "sd-haendler-angekommen" : grund && grund === hinweis && !unterwegs ? "sd-grund" : "sd-bronze-hinweis"}">${hinweis}${punkte}</small>${warnung}`;
+    return `<div class="sd-produktionsfluss"><div class="sd-bronze-fortschritt" role="group" aria-label="${t("bronze-rezept")}"><span class="sd-bronze-zutat${kupfer >= 9 ? " bereit" : ""}">${IKON.kupfer}${t("bronze-kupfer-stand", {n:kupfer})}</span><span class="sd-bronze-zutat${zinn >= 1 ? " bereit" : ""}">${IKON.zinn}${t("bronze-zinn-stand", {n:zinn})}</span></div><small class="${angekommen ? "sd-haendler-angekommen" : grund && grund === hinweis && !unterwegs ? "sd-grund" : "sd-bronze-hinweis"}">${hinweis}${punkte}</small>${warnung}</div>`;
   }
   // Nebenziel für Wartezeiten (Aufgaben «10 Leute», «30 Bronze»): eine Sache, die man jetzt tun kann
   /* Tipps (zugeklappt unter der Aufgabe) – weniger ist mehr:
@@ -26734,6 +26740,18 @@ window.__erzweltSiedlungPruefen = function(k){
     body[data-anim="0"] .sd-haendler-punkte span,body[data-anim="0"] .sd-zeiger.haendler .sd-zeiger-rand{animation:none}
 
     .sd-aufgabe .sd-grund{display:block;margin-top:3px;color:#a4471f;font-weight:800;font-size:calc(12.5px*var(--fs,1)*var(--sk,1))}
+    /* Produktionsaufgaben: eigene Info-Zeilen nur, wenn sie wirklich gebraucht werden.
+       Chips, Kraft und Engpass dürfen nebeneinander umbrechen; nichts wird abgeschnitten. */
+    .sd-produktions-kopf{display:flex;align-items:center;gap:6px}
+    .sd-produktions-kopf p{flex:1;min-width:0}
+    .sd-produktionsfluss{display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px;margin-top:3px;min-width:0}
+    .sd-produktionsfluss .sd-bronze-fortschritt{display:contents}
+    .sd-produktionsfluss .sd-bronze-zutat{padding:1px 5px;gap:3px;max-width:100%;min-width:0;font-size:calc(12px*var(--fs,1)*var(--sk,1))}
+    .sd-produktionsfluss .sd-bronze-zutat svg{width:15px;height:15px}
+    .sd-aufgabe .sd-produktionsfluss small,.sd-panel .sd-produktionsfluss small{display:inline-block;margin:0;max-width:100%;min-width:0;line-height:1.2;font-size:calc(12px*var(--fs,1)*var(--sk,1));overflow-wrap:anywhere}
+    .sd-aufgabe:has(.sd-produktions-kopf) .sd-knopf-zeile{margin-top:3px}
+    .sd-aufgabe:has(.sd-produktions-kopf) .sd-knopf-zeile .sd-knopf{margin-top:0}
+    .sd-aufgabe:has(.sd-produktions-kopf) .sd-extra{margin-top:3px}
     .sd-aufgabe .sd-knopf{margin:6px 0 0 0;min-height:36px;padding:6px 14px;font-size:calc(13.5px*var(--fs,1)*var(--sk,1))}
     .sd-ort{flex:0 1 auto;min-width:0;display:block;line-height:22px;padding:2px 10px;border-radius:999px;background:#0b231bcc;color:#fff;font-size:calc(11.5px*var(--fs,1)*var(--sk,1));font-weight:700;pointer-events:none;white-space:nowrap}
     .sd-ort:empty{display:none}

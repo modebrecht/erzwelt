@@ -419,6 +419,18 @@
     body[data-anim="0"] .sd-haendler-punkte span,body[data-anim="0"] .sd-zeiger.haendler .sd-zeiger-rand{animation:none}
 
     .sd-aufgabe .sd-grund{display:block;margin-top:3px;color:#a4471f;font-weight:800;font-size:calc(12.5px*var(--fs,1)*var(--sk,1))}
+    /* Produktionsaufgaben: eigene Info-Zeilen nur, wenn sie wirklich gebraucht werden.
+       Chips, Kraft und Engpass dürfen nebeneinander umbrechen; nichts wird abgeschnitten. */
+    .sd-produktions-kopf{display:flex;align-items:center;gap:6px}
+    .sd-produktions-kopf p{flex:1;min-width:0}
+    .sd-produktionsfluss{display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px;margin-top:3px;min-width:0}
+    .sd-produktionsfluss .sd-bronze-fortschritt{display:contents}
+    .sd-produktionsfluss .sd-bronze-zutat{padding:1px 5px;gap:3px;max-width:100%;min-width:0;font-size:calc(12px*var(--fs,1)*var(--sk,1))}
+    .sd-produktionsfluss .sd-bronze-zutat svg{width:15px;height:15px}
+    .sd-aufgabe .sd-produktionsfluss small,.sd-panel .sd-produktionsfluss small{display:inline-block;margin:0;max-width:100%;min-width:0;line-height:1.2;font-size:calc(12px*var(--fs,1)*var(--sk,1));overflow-wrap:anywhere}
+    .sd-aufgabe:has(.sd-produktions-kopf) .sd-knopf-zeile{margin-top:3px}
+    .sd-aufgabe:has(.sd-produktions-kopf) .sd-knopf-zeile .sd-knopf{margin-top:0}
+    .sd-aufgabe:has(.sd-produktions-kopf) .sd-extra{margin-top:3px}
     .sd-aufgabe .sd-knopf{margin:6px 0 0 0;min-height:36px;padding:6px 14px;font-size:calc(13.5px*var(--fs,1)*var(--sk,1))}
     .sd-ort{flex:0 1 auto;min-width:0;display:block;line-height:22px;padding:2px 10px;border-radius:999px;background:#0b231bcc;color:#fff;font-size:calc(11.5px*var(--fs,1)*var(--sk,1));font-weight:700;pointer-events:none;white-space:nowrap}
     .sd-ort:empty{display:none}

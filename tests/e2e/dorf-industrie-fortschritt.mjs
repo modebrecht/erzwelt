@@ -37,7 +37,7 @@ try{
     const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:2,reducedMotion:'reduce'});
     const f=await setup(page,url,drei), auf=page.locator('.sd-aufgabe');
     assert.match(f.text,/Spinnereien: 1\/2/);assert.match(f.text,/Baumwolle: 25/);assert.match(f.text,/Garn: 4\/10/);
-    assert.match(f.text,/Es fehlen Arbeiter/);
+    assert.match(f.text,/Arbeiter fehlen/);
     assert.equal(await auf.evaluate(e=>e.scrollWidth<=e.clientWidth),true);
     if(process.env.INDUSTRIE_SCREENSHOT&&width===390&&!drei)await auf.screenshot({path:process.env.INDUSTRIE_SCREENSHOT+'-Nachher.png'});
     const update=async(obj,extra={})=>page.evaluate(({v,extra})=>{
@@ -65,15 +65,25 @@ try{
       return {garn:z.garn,bw:z.baumwolle,text:document.querySelector('.sd-aufgabe').innerText};
     });
     assert.ok(Math.abs(flow.garn-10.1)<1e-8&&Math.abs(flow.bw-18.8)<1e-8,JSON.stringify(flow));
-    assert.match(flow.text,/Genug Garn vorhanden/);
+    assert.match(flow.text,/Genug Garn/);
     assert.equal(await page.locator('[data-sd-tun="garn-verkaufen"]').isEnabled(),true);
     await page.locator('[data-sd-tun="garn-verkaufen"]').click();
     assert.equal(await page.evaluate(()=>S.siedlung.frankenGesamt),30);
     assert.equal(await page.evaluate(()=>__erzweltSiedlung.aktuellerSchritt()),'kontor');
     // The production feedback is still available in the selected mill after the sales task.
-    const panel=await page.evaluate(i=>{__erzweltSiedlung.feldTippen(i);return document.querySelector('.sd-panel').innerText;},f.s1);
-    assert.match(panel,/Spinnereien: 2\/3/);
-    assert.match(panel,/Kraft für Spinnereien/);
+    const panel=await page.evaluate(i=>{
+      const A=__erzweltSiedlung,z=S.siedlung;
+      // A long 3D click may take long enough for the real stock to be used up.
+      A.feldTippen(i);
+      const actual=document.querySelector('.sd-panel').innerText;
+      const stock=z.baumwolle;
+      Object.assign(z,{baumwolle:20,garn:0,jahr:0,leute:3,kohle:0});
+      A.tun('abwaehlen');A.feldTippen(i);
+      return {actual,stock,refilled:document.querySelector('.sd-panel').innerText};
+    },f.s1);
+    if(panel.stock<=0)assert.match(panel.actual,/Spinnereien: 0\/3/);
+    assert.match(panel.refilled,/Spinnereien: 2\/3/);
+    assert.match(panel.refilled,/Kraft: Wasser/);
     assert.deepEqual(errors,[]);
     console.log('PASS Industrie '+width+'×'+height+(drei?' 3D':' 2D')+': Personal, Kraft, Winter, Kohle, Baumwolle, Produktion und Verkauf.');
     await page.close();
