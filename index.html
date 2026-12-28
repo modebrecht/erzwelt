@@ -8411,7 +8411,7 @@ function blattMine(id, teile = {}){
 
     ${tutorialLaeuft() ? "" : ausbauKarte("mine", id, m.ausbau, def.erschliessung, textVon("sekbklarheit.foerderung"))}
 
-    <div class="karte">
+    <div class="karte lohn-karte">
       <h3>${T("lohnstufe")}</h3>
       <div class="ort">${T("lohn-zufrieden")}</div>
       <div class="segment">${lohnKnoepfe}</div>
@@ -11975,19 +11975,20 @@ lieferwegTransportZeichnen();
       background:linear-gradient(135deg,#0b3648,#154e66);color:#fff;border-bottom:1px solid #ffffff20}
     .toast-history-head .hist-icon{width:34px;height:34px;border-radius:11px;background:#ffffff16;display:grid;place-items:center;flex:none}
     .toast-history-head .hist-icon svg{width:19px;height:19px}
+    .toast-history-head > div{flex:1;min-width:0;overflow-wrap:anywhere}
     .toast-history-head h2{font-size:var(--f3);margin:0}
     .toast-history-head small{display:block;font-size:var(--f0);opacity:.72;font-weight:700;margin-top:1px}
     #toast-history-close{margin-left:auto;flex:none;width:36px;height:36px;border-radius:11px;background:#fff;border:2px solid var(--alarm);color:var(--alarm);box-shadow:0 2px 0 #b83c37;
       display:grid;place-items:center;font-size:22px;font-weight:800;line-height:1}
     #toast-history-list{overflow:auto;padding:9px 10px 16px;display:flex;flex-direction:column;gap:7px;overscroll-behavior:contain}
     .toast-history-empty{padding:28px 12px;text-align:center;color:var(--grau);font-size:var(--f1)}
-    .toast-history-item{position:relative;padding:10px 11px 10px 15px;border-radius:14px;background:#fffaf0;
+    .toast-history-item{position:relative;min-width:0;overflow-wrap:anywhere;padding:10px 11px 10px 15px;border-radius:14px;background:#fffaf0;
       border:1px solid #e4d8c1;box-shadow:0 2px 7px #4b38200d}
     .toast-history-item::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:4px;border-radius:0 5px 5px 0;background:#8c806e}
     .toast-history-item.gut::before{background:var(--gruen)}
     .toast-history-item.warn::before{background:var(--warn)}
     .toast-history-item.alarm::before{background:var(--alarm)}
-    .toast-history-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:3px;
+    .toast-history-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;margin-bottom:3px;
       color:var(--grau);font-size:var(--f0);font-weight:800}
     .toast-history-message{font-size:var(--f1);font-weight:700;line-height:1.38;user-select:text;-webkit-user-select:text}
 
@@ -17622,13 +17623,13 @@ window.__erzweltAufgabeKompakt = {version:1};
 
   const stil = document.createElement("style");
   stil.textContent = `
-    .markt-stand{display:grid;grid-template-columns:1fr 1.5fr 1fr;align-items:end;gap:8px;margin:10px 0 12px;
+    .markt-stand{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);align-items:end;gap:8px;margin:10px 0 12px;
       padding:10px 8px 8px;border-radius:14px;background:linear-gradient(#e7f3f8,#fdf6e6 70%);box-shadow:inset 0 -6px 0 #e9dcbc}
     .ms-teil{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
-    .ms-teil b{font-size:var(--f1);line-height:1.15;margin-top:5px;white-space:nowrap}
+    .ms-teil b{font-size:var(--f1);line-height:1.15;margin-top:5px;max-width:100%;overflow-wrap:anywhere}
     .ms-teil b.voll{color:var(--alarm)}
-    .ms-teil small{font-size:12px;color:var(--grau);font-weight:700;line-height:1.15}
-    .ms-kisten{display:flex;flex-wrap:wrap-reverse;justify-content:center;gap:2px;width:66px;min-height:20px}
+    .ms-teil small{max-width:100%;overflow-wrap:anywhere;font-size:var(--f0);color:var(--grau);font-weight:700;line-height:1.15}
+    .ms-kisten{display:flex;flex-wrap:wrap-reverse;justify-content:center;gap:2px;width:66px;max-width:100%;min-height:20px}
     .ms-kisten i{width:20px;height:15px;border-radius:2px;background:
       linear-gradient(90deg,transparent 45%,#00000026 45% 55%,transparent 55%),
       linear-gradient(#c48a4a,#a9733a);box-shadow:inset 0 0 0 1.5px #7c5228}
@@ -17641,7 +17642,7 @@ window.__erzweltAufgabeKompakt = {version:1};
     .ms-dach::before{content:"";position:absolute;left:6px;right:6px;top:20px;height:44px;
       background:linear-gradient(90deg,#8b5a2b 0 4px,transparent 4px calc(100% - 4px),#8b5a2b calc(100% - 4px))}
     .ms-leute{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;align-items:flex-end;gap:2px}
-    .ms-leute svg{width:23px;height:35px;flex:none}
+    .ms-leute svg{width:23px;min-width:0;height:35px;flex:0 1 23px}
     .ms-mehr-schmal{display:none}
     @media (max-width:819.98px){
       .ms-leute svg:nth-of-type(n+5),.ms-mehr-breit{display:none}
@@ -21661,9 +21662,22 @@ function alteSpielstaendeUebernehmen(){
   const style = document.createElement("style");
   style.id = "erzwelt-blatt-ordnung-style";
   style.textContent = `
-    #blattinhalt .segment button .lohn-vorschau{display:block;margin-top:3px;font-size:10.5px;font-weight:700;line-height:1.25;
-      color:var(--grau);font-family:system-ui,sans-serif;white-space:nowrap}
+    #blattinhalt .lohn-karte{container-type:inline-size;font-size:var(--f0)}
+    #blattinhalt .lohn-karte .segment{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+    #blattinhalt .lohn-karte .segment button{min-width:0;overflow-wrap:anywhere}
+    #blattinhalt .segment button .lohn-vorschau{display:block;margin-top:3px;font-size:var(--f0);font-weight:700;line-height:1.25;
+      color:var(--grau);font-family:system-ui,sans-serif;min-width:0;max-width:100%;overflow-wrap:anywhere}
     #blattinhalt .segment button .lohn-vorschau span{display:block}
+    @container (max-width:27em){
+      #blattinhalt .lohn-karte .segment{grid-template-columns:minmax(0,1fr)}
+      #blattinhalt .lohn-karte .segment button{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,1.6fr);
+        gap:6px;text-align:left;padding:6px 8px;min-height:44px}
+      #blattinhalt .segment button .lohn-vorschau{margin:0;text-align:right}
+    }
+    @container (max-width:14em){
+      #blattinhalt .lohn-karte .segment button{grid-template-columns:30px minmax(0,1fr)}
+      #blattinhalt .segment button .lohn-vorschau{grid-column:1/-1;text-align:left}
+    }
     #blattinhalt .segment button[aria-pressed="true"] .lohn-vorschau{color:inherit;opacity:.85}
     #delta-ebene{position:fixed;inset:0;z-index:60;pointer-events:none}
     .delta-chip{position:absolute;transform:translateX(-100%);white-space:nowrap;padding:4px 9px;border-radius:99px;
@@ -26455,7 +26469,7 @@ window.__erzweltSiedlungPruefen = function(k){
     @keyframes sdFlamme{0%,100%{transform:scale(1,1)}40%{transform:scale(.92,1.08)}70%{transform:scale(1.05,.95)}}
     body[data-anim="0"] .sd-flamme,body[data-anim="0"] .sd-wild{animation:none}
     .sd-panel{position:relative;background:var(--papier,#fffaf0);color:#192f36;border-radius:16px;padding:10px 12px;min-height:92px;box-shadow:0 4px 12px #0004}
-    .sd-panel h3{margin:0 34px 6px 0;font-family:"Baloo 2",sans-serif;font-size:calc(16px*var(--fs,1)*var(--sk,1));line-height:1.2}
+    .sd-panel h3{overflow-wrap:anywhere;margin:0 34px 6px 0;font-family:"Baloo 2",sans-serif;font-size:calc(16px*var(--fs,1)*var(--sk,1));line-height:1.2}
     .sd-panel p{margin:0 0 6px;font-weight:700;font-size:calc(14px*var(--fs,1)*var(--sk,1));line-height:1.35}
     .sd-panel .sd-klein{font-size:calc(12.5px*var(--fs,1)*var(--sk,1));color:#5f5547}
     .sd-panel .sd-warn{color:#a3322a}
@@ -26502,8 +26516,8 @@ window.__erzweltSiedlungPruefen = function(k){
     .sd-zeitwahl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 2px}
     .sd-zeitwahl button{min-height:40px;border-radius:12px;border:2px solid #e3d7bf;background:#fff;color:#192f36;font:inherit;font-weight:800}
     .sd-zeitwahl button[aria-checked="true"]{border-color:#f5b73d;background:#fff6dc}
-    .sd-namen{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 8px}
-    .sd-namen button{min-height:44px;border-radius:12px;border:2px solid #e3d7bf;background:#fff;color:#192f36;font:inherit;font-weight:800}
+    .sd-namen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:4px 0 8px}
+    .sd-namen button{min-width:0;overflow-wrap:anywhere;min-height:44px;border-radius:12px;border:2px solid #e3d7bf;background:#fff;color:#192f36;font:inherit;font-weight:800}
     .sd-namen button[aria-checked="true"]{border-color:#f5b73d;background:#fff6dc;box-shadow:0 0 0 2px #f5b73d55}
     .sd-namen .sd-eigen{grid-column:1/-1;border-style:dashed}
     .sd-name input[hidden]{display:none}
@@ -26601,7 +26615,7 @@ window.__erzweltSiedlungPruefen = function(k){
     .sd-wert.eng-rot{background:#8f2c26e6;border-color:#ffb4ad}
     .sd-blase.gelb{border-left-color:#e5a01a}
     .sd-info-knopf{margin-left:4px;vertical-align:2px}
-    .sd-name-knopf{border:0;background:none;padding:0 2px;font:inherit;color:inherit;text-decoration:underline dotted 2px;text-underline-offset:3px;cursor:pointer}
+    .sd-name-knopf{max-width:100%;overflow-wrap:anywhere;border:0;background:none;padding:0 2px;font:inherit;color:inherit;text-decoration:underline dotted 2px;text-underline-offset:3px;cursor:pointer}
     .sd-name-knopf span{font-size:.8em;opacity:.6}
     .sd-winterkarte{position:absolute;inset:0;z-index:7;display:grid;place-items:center;padding:16px;background:#06202ecc}
     .sd-winterkarte[hidden]{display:none}
@@ -26668,11 +26682,11 @@ window.__erzweltSiedlungPruefen = function(k){
     @keyframes sd-toast{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
     #siedlung p.sd-check-titel{margin:2px 0 4px;   /* schlägt «.sd-panel p» */
       font-size:calc(12px*var(--fs,1)*var(--sk,1));color:#5f5547}
-    .sd-checks{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:6px}
-    .sd-check{display:grid;justify-items:center;gap:0;padding:5px 2px 4px;border-radius:10px;background:#e3f2e6;border:1.5px solid #9fd3ab;position:relative}
+    .sd-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(57px * var(--fs,1) * var(--sk,1))),1fr));gap:5px;margin-bottom:6px}
+    .sd-check{display:grid;min-width:0;justify-items:center;gap:0;padding:5px 2px 4px;border-radius:10px;background:#e3f2e6;border:1.5px solid #9fd3ab;position:relative}
     .sd-check svg{width:20px;height:20px}
     .sd-check b{position:absolute;top:-6px;right:-4px;width:17px;height:17px;border-radius:50%;background:#2fbe7e;color:#fff;font-size:11px;line-height:17px;text-align:center}
-    .sd-check small{font-size:calc(10.5px*var(--fs,1)*var(--sk,1));font-weight:800;color:#1d5a30;text-align:center;line-height:1.15}
+    .sd-check small{max-width:100%;overflow-wrap:anywhere;font-size:calc(10.5px*var(--fs,1)*var(--sk,1));font-weight:800;color:#1d5a30;text-align:center;line-height:1.15}
     .sd-check.nein{background:#fbe6e3;border-color:#eaa69e}
     .sd-checks.alle-ok{display:flex;flex-wrap:wrap;gap:4px}
     .sd-checks.alle-ok .sd-check{display:inline-flex;align-items:center;gap:3px;padding:2px 8px 2px 3px;border-radius:999px}
@@ -26730,7 +26744,7 @@ window.__erzweltSiedlungPruefen = function(k){
     .sd-hd-pm{min-width:44px;min-height:44px;padding:0;font-size:1.3em}
     .sd-hd-info{color:#5b5348;line-height:1.3}
     .sd-geb-bild.sd-still{filter:grayscale(1) brightness(.85);opacity:.75}
-    .sd-zs-karte{max-width:420px;background:var(--papier,#fffaf0);color:#192f36;border-radius:20px;padding:20px;text-align:center;animation:sdZeit .8s ease-out both}
+    .sd-zs-karte{width:100%;max-width:420px;min-width:0;overflow-wrap:anywhere;background:var(--papier,#fffaf0);color:#192f36;border-radius:20px;padding:20px;text-align:center;animation:sdZeit .8s ease-out both}
     .sd-zs-karte h2{font-family:"Baloo 2",sans-serif;margin:4px 0 8px}
     .sd-zs-bild{display:block;width:calc(100% + 40px);height:auto;max-height:140px;margin:-20px -20px 12px;border-radius:20px 20px 0 0}
     .sd-zs-rauch circle{animation:sdZsRauch 3.2s ease-out infinite;animation-play-state:var(--bewegung,running);transform-box:fill-box;transform-origin:center}

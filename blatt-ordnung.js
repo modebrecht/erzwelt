@@ -19,9 +19,22 @@
   const style = document.createElement("style");
   style.id = "erzwelt-blatt-ordnung-style";
   style.textContent = `
-    #blattinhalt .segment button .lohn-vorschau{display:block;margin-top:3px;font-size:10.5px;font-weight:700;line-height:1.25;
-      color:var(--grau);font-family:system-ui,sans-serif;white-space:nowrap}
+    #blattinhalt .lohn-karte{container-type:inline-size;font-size:var(--f0)}
+    #blattinhalt .lohn-karte .segment{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+    #blattinhalt .lohn-karte .segment button{min-width:0;overflow-wrap:anywhere}
+    #blattinhalt .segment button .lohn-vorschau{display:block;margin-top:3px;font-size:var(--f0);font-weight:700;line-height:1.25;
+      color:var(--grau);font-family:system-ui,sans-serif;min-width:0;max-width:100%;overflow-wrap:anywhere}
     #blattinhalt .segment button .lohn-vorschau span{display:block}
+    @container (max-width:27em){
+      #blattinhalt .lohn-karte .segment{grid-template-columns:minmax(0,1fr)}
+      #blattinhalt .lohn-karte .segment button{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,1.6fr);
+        gap:6px;text-align:left;padding:6px 8px;min-height:44px}
+      #blattinhalt .segment button .lohn-vorschau{margin:0;text-align:right}
+    }
+    @container (max-width:14em){
+      #blattinhalt .lohn-karte .segment button{grid-template-columns:30px minmax(0,1fr)}
+      #blattinhalt .segment button .lohn-vorschau{grid-column:1/-1;text-align:left}
+    }
     #blattinhalt .segment button[aria-pressed="true"] .lohn-vorschau{color:inherit;opacity:.85}
     #delta-ebene{position:fixed;inset:0;z-index:60;pointer-events:none}
     .delta-chip{position:absolute;transform:translateX(-100%);white-space:nowrap;padding:4px 9px;border-radius:99px;

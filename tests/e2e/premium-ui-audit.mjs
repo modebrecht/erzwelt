@@ -9,22 +9,22 @@ const dir=process.env.PREMIUM_SCREENSHOT_DIR;
 const screenshots = process.env.PREMIUM_SCREENSHOT_ALL === '1' ? null : new Set(['markt','markt-weitere','wissen-geologie-details','wissen-leute-details','wissen-modell','einstellungen','audio','dorf-verlauf','meldungsverlauf','reiter-wissen','kapitel-schweiz','monate']);
 if(dir)await mkdir(dir,{recursive:true});
 const audit=[];
-const widths=process.env.PREMIUM_LARGE==='1'?[[360,800,175]]:process.env.PREMIUM_WIDE==='1'?[[320,700,106],[390,844,106],[1280,800,106],[360,800,175]]:[[390,844,106]];
+const widths=process.env.PREMIUM_MATRIX?JSON.parse(process.env.PREMIUM_MATRIX):process.env.PREMIUM_LARGE==='1'?[[360,800,175]]:process.env.PREMIUM_WIDE==='1'?[[320,700,106],[390,844,106],[768,1024,106],[1280,800,106],[360,800,175],[320,700,175]]:[[390,844,106]];
 async function inspect(page, label, selector){
  const loc=page.locator(selector).first();await loc.waitFor({state:'visible',timeout:5000});
  await page.waitForTimeout(120);
  const res=await loc.evaluate(el=>{
   const rect=el.getBoundingClientRect();
   const visible=e=>e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';
-  const overflow=[el,...el.querySelectorAll('#lupeinhalt,#einstinhalt,table,.karte,.daten-karte,.daten-raster,.zeile,.reglerzeile,.titelzeile,.sd-bau,.sd-panel,.sd-aufgabe,.sd-vorrat,.sd-zs-karte,.sd-wahl button,.wahl,.segkarte,.pe-produkt,.toast-history-item,.slot-karte')].filter(visible).filter(e=>e.clientWidth>0&&e.scrollWidth>e.clientWidth+2).map(e=>({class:e.className,tag:e.tagName,delta:e.scrollWidth-e.clientWidth,text:e.innerText?.slice(0,90)}));
+  const overflow=[el,...el.querySelectorAll('#lupeinhalt,#einstinhalt,table,.karte,.daten-karte,.daten-raster,.zeile,.reglerzeile,.titelzeile,.sd-bau,.sd-panel,.sd-aufgabe,.sd-vorrat,.sd-zs-karte,.sd-wahl button,.wahl,.segkarte,.pe-produkt,.toast-history-item,.slot-karte,.segment,.segment button,.lohn-vorschau,.lohn-vorschau span,.werte,.wert,.daten-zeile,.daten-metrik,.ausbaukopf,.pe-reiterleiste,.pe-reiter,.tafel-kopf,.besetzung,.wahlgruppe,.wahlgruppe button,.crewzeile,.sd-bau button')].filter(visible).filter(e=>e.clientWidth>0&&e.scrollWidth>e.clientWidth+2).map(e=>({class:e.className,tag:e.tagName,delta:e.scrollWidth-e.clientWidth,text:e.innerText?.slice(0,90)}));
   return {w:Math.round(rect.width),h:Math.round(rect.height),overflow,tables:[...el.querySelectorAll('table')].filter(visible).length,buttons:[...el.querySelectorAll('button')].filter(visible).length,text:el.innerText?.slice(0,200)};
  });
- audit.push({viewport:page.viewportSize().width,label,...res});
+ audit.push({viewport:page.viewportSize().width,schrift:await page.evaluate(()=>OPT.schrift),label,...res});
  if(dir&&page.viewportSize().width===390&&(!screenshots||screenshots.has(label)))await loc.screenshot({path:dir+'/'+label+'.png',timeout:10000}).catch(()=>{});
 }
-async function setup(page){
+async function setup(page,schrift){
  await page.goto(url);await page.evaluate(f=>{localStorage.clear();for(const [k,v] of Object.entries(f))localStorage.setItem(k,v);},fixture);
- await page.reload();await inspect(page,'startmenu','#spielmenue');
+ await page.reload();await page.evaluate(s=>{OPT.schrift=s;optAnwenden();},schrift);await inspect(page,'startmenu','#spielmenue');
  await page.locator('#spielmenue-slots').click();await inspect(page,'spielstaende','#spielmenue');await page.locator('.sm-zurueck').click();
  if(await page.locator('#spielmenue-audio').isVisible()){await page.locator('#spielmenue-audio').click();await inspect(page,'audio','#spielmenue');await page.locator('.sm-zurueck').click();}
  await page.locator('#spielmenue-weiter').click();
@@ -34,7 +34,7 @@ try{
  for(const [w,h,schrift] of widths){
   const page=await browser.newPage({viewport:{width:w,height:h},reducedMotion:'reduce'});
   const errors=[];page.on('pageerror',e=>errors.push(String(e)));
-  await setup(page);await page.evaluate(s=>{OPT.schrift=s;optAnwenden();},schrift);
+  await setup(page,schrift);
   for(const name of ['markt','team','ziel','wissen']){
    await page.evaluate(n=>seiteWechseln(n),name);
    await inspect(page,name,'#seite');
@@ -96,6 +96,16 @@ try{
     await page.evaluate(()=>blattZu());
    }
   }
+  // Worst actual staffing and monthly wage per location, including multi-digit CHF totals.
+  const teuer=await page.evaluate(()=>{const d=[...MINEN].sort((a,b)=>b.plaetze*LAND[b.land].lohn-a.plaetze*LAND[a.land].lohn)[0];S.minen[d.id]={arbeiter:d.plaetze,stufe:1,zufriedenheit:80,stillBis:0,malus:1,malusBis:0,ausbau:0};blattFuellen('mine',d.id);return d.id;});
+  await inspect(page,'lohn-max-'+teuer,'#blattinhalt');
+  const wage=page.locator('.lohn-karte');if(dir&&w===320)await wage.screenshot({path:dir+'/lohn-max-'+schrift+'.png'});
+  for(const i of [0,1,2]){
+   await page.locator('.lohn-karte button[data-stufe="'+i+'"]').click();
+   assert.equal(await page.evaluate(id=>S.minen[id].stufe,teuer),i);
+   await inspect(page,'lohn-stufe-'+i,'#blattinhalt');
+  }
+  await page.evaluate(()=>blattZu());
   if(await page.locator('#filterknopf').isVisible()){await page.locator('#filterknopf').click();await inspect(page,'kartenansicht','#ebenen');await page.locator('#filterknopf').click();}
   if(await page.locator('#toast-history-control').isVisible()&&await page.locator('#toast-history-control').isEnabled()){await page.locator('#toast-history-control').click();await inspect(page,'meldungsverlauf','#toast-history-panel');}
   assert.deepEqual(errors,[]);await page.close();
@@ -103,7 +113,7 @@ try{
   const village=await browser.newPage({viewport:{width:w,height:h},reducedMotion:'reduce'});
   const vErrors=[];village.on('pageerror',e=>vErrors.push(String(e)));
   await village.addInitScript(()=>window.__ohneWinterkarte=true);
-  await village.goto(url);await village.locator('#spielmenue-neu').click();
+  await village.goto(url);await village.evaluate(s=>{OPT.schrift=s;optAnwenden();},schrift);await village.locator('#spielmenue-neu').click();
   if(await village.locator('#bilder-intro').isVisible())await village.keyboard.press('Escape');
   await inspect(village,'schwierigkeit','#schleier .dialog');
   await village.getByRole('button',{name:/Einfach/}).filter({visible:true}).first().click();
@@ -145,7 +155,7 @@ try{
  console.log("Checked "+audit.length+" menu/panel views across "+widths.length+" screen configurations.");
  if(dir)await writeFile(dir+'/audit.json',JSON.stringify(audit,null,2));
  if(!process.env.PREMIUM_BASELINE){
-  const overflow=audit.flatMap(x=>x.overflow.map(o=>({viewport:x.viewport,label:x.label,...o})));console.log('Overflow:',JSON.stringify(overflow));assert.deepEqual(overflow,[],'No horizontal overflow in inspected UI');
+  const overflow=audit.flatMap(x=>x.overflow.map(o=>({viewport:x.viewport,schrift:x.schrift,label:x.label,...o})));console.log('Overflow:',JSON.stringify(overflow));assert.deepEqual(overflow,[],'No horizontal overflow in inspected UI');
   const tables=audit.filter(x=>x.tables>0);assert.deepEqual(tables,[],'No active horizontal tables left');
  }
 }finally{await browser.close();}
