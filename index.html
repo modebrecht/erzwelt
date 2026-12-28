@@ -1760,7 +1760,7 @@ const TEXTE_DE = Object.freeze({
   "didacticshould.eine-rohstoffquelle-steht-still": "Eine Rohstoffquelle steht still",
   "didacticshould.hat-kein-personal-pruefe": `{p1} hat kein Personal. Öffne die Rohstoffquelle und setze Leute ein.`,
   "didacticshould.niedrige-zufriedenheit-in": "Niedrige Zufriedenheit in ",
-  "didacticshould.die-zufriedenheit-ist-niedrig": "Die Zufriedenheit ist niedrig, es droht ein Streik. Erhöhe dort die Lohnstufe.",
+  "didacticshould.die-zufriedenheit-ist-niedrig": "Die Zufriedenheit ist niedrig, es droht ein Streik. Erhöhe dort den Lohn.",
   "didacticshould.noch-keine-raffinerie-vorhanden": "Noch keine Raffinerie vorhanden",
   "didacticshould.die-verarbeitung-steht-still": "Die Verarbeitung steht still",
   "didacticshould.du-hast-eine-raffinerie": "Deine Raffinerie verarbeitet gerade nichts. Es fehlt Personal oder Rohstoff.",
@@ -1961,9 +1961,9 @@ const TEXTE_DE = Object.freeze({
   "knowledgequest.deine-lieferkette-steht": "Deine Lieferkette steht",
   "knowledgequest.du-hast-rohstoffquelle-raffinerie": "Du hast Rohstoffquelle → Raffinerie → Fabrik → Verkauf einmal vollständig erlebt.",
   "knowledgequest.lohn-zufriedenheit-beobachten": "Lohn & Zufriedenheit beobachten",
-  "knowledgequest.aendere-die-lohnstufe-in": "Ändere in einer Rohstoffquelle die Lohnstufe und schau, wie sich die Zufriedenheit ändert.",
+  "knowledgequest.aendere-die-lohnstufe-in": "Ändere in einer Rohstoffquelle den Lohn und schau, wie sich die Zufriedenheit ändert.",
   "knowledgequest.eroeffne-eine-eigene-rohstoffquelle": "Eröffne zuerst eine eigene Rohstoffquelle.",
-  "knowledgequest.du-hast-die-lohnstufe": "Du hast die Lohnstufe verändert. Im Spiel wirkt der Lohn auf die Zufriedenheit.",
+  "knowledgequest.du-hast-die-lohnstufe": "Du hast den Lohn verändert. Im Spiel wirkt der Lohn auf die Zufriedenheit.",
   "knowledgequest.markt-selbst-ausprobieren": "Markt selbst ausprobieren",
   "knowledgequest.du-hast-selbst-verkauft": "Du hast verglichen. Stellt die Fabrik mehr her, als gekauft wird, füllt sich das Lager und der Preis sinkt.",
   "knowledgequest.rohstoffstandorte-vergleichen": "Rohstoffstandorte vergleichen",
@@ -1973,7 +1973,7 @@ const TEXTE_DE = Object.freeze({
   "knowledgequest.oeffne-ziel-vergleiche-dort": "Öffne unten «Ziel»: Ruf und Herkunftsnachweise stehen nebeneinander.",
   "knowledgequest.das-spielmodell-einordnen": "Das Spielmodell einordnen",
   "knowledgequest.du-hast-die-wichtigsten": "Lies jetzt, was im Spiel vereinfacht ist.",
-  "knowledgequest.aendere-nach-dem-tutorial": "Ändere nach dem Tutorial einmal die Lohnstufe einer Rohstoffquelle.",
+  "knowledgequest.aendere-nach-dem-tutorial": "Ändere nach dem Tutorial einmal den Lohn einer Rohstoffquelle.",
   "knowledgequest.oeffne-zwei-verschiedene-rohstoffstandorte-2": "Tippe auf der Karte zwei verschiedene Rohstoffquellen an.",
   "knowledgequest.oeffne-ziel-und-vergleiche": "Öffne unten den Reiter «Ziel» und schau dir Ruf und Herkunftsnachweise an.",
   "knowledgequest.wissen-freigeschaltet": "Wissen freigeschaltet",
@@ -2366,7 +2366,7 @@ const TEXTE_DE = Object.freeze({
 
   /* ---------- blatt-ordnung.js ---------- */
   "blattordnung.belegschaft": "Belegschaft",
-  "blattordnung.lohnstufe": "Lohnstufe",
+  "blattordnung.lohnstufe": "Lohn",
   "blattordnung.zufriedenheit": "Zufriedenheit",
   "blattordnung.kosten-fuer-deine-belegschaft": "Kosten für deine Belegschaft · Förderung, sobald sich die Zufriedenheit eingependelt hat.",
   "blattordnung.ausbau": "Ausbau",
@@ -2604,7 +2604,7 @@ const TEXTE_DE = Object.freeze({
   "kern.etappe-gestartet-naechste-abrechnung": `<b>Etappe {p1}</b> gestartet. Nächste Abrechnung nach weiteren {p2} Tagen.`,
   "kern.streik-in": `Streik in {p1}, {p2}`,
   "kern.die-arbeiterinnen-und-arbeiter": `Die Arbeiterinnen und Arbeiter deiner {p1}-Mine legen die Arbeit nieder. Sie sagen: die Löhne reichen nicht zum Leben, und die Ausrüstung ist zu gefährlich. Die Förderung steht still. <b>Du musst entscheiden.</b>`,
-  "kern.loehne-um-erhoehen": "Löhne eine Stufe erhöhen",
+  "kern.loehne-um-erhoehen": "Löhne erhöhen",
   "kern.kostet-dauerhaft-mehr-zufriedenheit": "Kostet dauerhaft mehr, Zufriedenheit steigt sofort",
   "kern.loehne-in-erhoeht-die": `Löhne in {p1} erhöht. Die Arbeit läuft wieder.`,
   "kern.verhandeln-und-sicherheitsausruestung-stellen": "Verhandeln und Sicherheitsausrüstung stellen",
@@ -2690,7 +2690,15 @@ const TEXTE_DE = Object.freeze({
   "kern.mine.pro-monat": "pro Monat",
   "kern.mine.belegschaft": "Belegschaft",
   "kern.mine.plaetze": "{a} von {p} Plätzen · {frei} Personen frei im Team",
-  "kern.mine.lohnstufe": "Lohnstufe",
+  "kern.mine.lohnstufe": "Lohn",
+  "kern.mine.lohn-basis": "Landesüblich (100 %): {betrag}/Mt. pro Person",
+  "kern.mine.lohn-regler": "Lohn in Prozent des landesüblichen Lohns",
+  "kern.mine.lohn-person": "Pro Person/Monat",
+  "kern.mine.lohn-gesamt": "Lohnkosten/Monat",
+  "kern.mine.lohn-foerderung": "Erwartete Förderung",
+  "kern.mine.lohn-verlauf": "Die Zufriedenheit und Förderung ändern sich im Laufe der Spieltage.",
+  "kern.mine.lohn-rabatt": "Lohnkosten berücksichtigen deine Verbesserungen.",
+  "kern.mine.lohn-aenderung": "Lohn in {ort}: {prozent} % des landesüblichen Lohns.",
   "kern.mine.lohn-zufrieden": "Der Lohn beeinflusst die Zufriedenheit",
   "kern.mine.pro-person": "{betrag} pro Person und Monat",
   "kern.mine.zielwert": "Zielwert Zufriedenheit",
@@ -4864,12 +4872,37 @@ const VERKAUF_PLAETZE = 40;
    verhindert, dass jemand das Startkapital im Personalbüro verbrennt. */
 const TUTORIAL_MAX_LEUTE = 60;
 
-/* Lohnstufen: Faktor auf den Landeslohn, Zielwert der Zufriedenheit, Risikofaktor. */
+/* Lohnregler: Altspeicher 0/1/2 bleiben 70/100/145 %. Neue Spielstände speichern
+   die frei gewählte Prozentzahl. Die alten Zielwerte bleiben exakt erhalten. */
 const LOHNSTUFE = [
-  {label:"knapp",  faktor:0.7, ziel:22, name:textVon("kern.unter-ueblichem-lohn")},
-  {label:textVon("kern.ueblich"), faktor:1.0, ziel:56, name:textVon("kern.landesueblicher-lohn")},
-  {label:"fair",   faktor:1.45,ziel:86, name:textVon("kern.deutlich-ueber-ueblich-mit")}
+  {faktor:0.7, ziel:22}, {faktor:1.0, ziel:56}, {faktor:1.45,ziel:86}
 ];
+const LOHN_MIN=70, LOHN_MAX=180, LOHN_SCHRITT=5;
+const lohnGueltig = p => Number.isInteger(p) && p >= LOHN_MIN && p <= LOHN_MAX && p % LOHN_SCHRITT === 0;
+const lohnProzent = m => lohnGueltig(m.lohnProzent) ? m.lohnProzent : Math.round((LOHNSTUFE[m.stufe]?.faktor ?? 1)*100);
+function lohnDaten(m, p=lohnProzent(m)){
+  const anker=[[70,22],[100,56],[145,86],[180,95]];
+  const i=anker.findIndex(a=>a[0]>=p);
+  const [x,y]=anker[Math.max(0,i)], [a,b]=anker[Math.max(0,i-1)];
+  return {faktor:p/100,ziel:x===a?y:b+(y-b)*(p-a)/(x-a)};
+}
+function lohnSetzen(m,p){
+  if(!lohnGueltig(p)) return false;
+  m.lohnProzent=p;
+  m.stufe=p<100?0:p<145?1:2; // Rückwärtskompatibler Anker; Abrechnung nutzt Prozentzahl.
+  return true;
+}
+function lohnNaechster(m){
+  return [100,145,180].find(p=>p>lohnProzent(m)) ?? LOHN_MAX;
+}
+function lohnZiel(id,p=lohnProzent(S.minen[id])){
+  const def=MINEN.find(x=>x.id===id);
+  return Math.max(0,Math.min(100,lohnDaten(S.minen[id],p).ziel-(LAND[def.land].risiko-1)*8+perkPlus("zufrieden")));
+}
+function lohnVorschau(id,p=lohnProzent(S.minen[id])){
+  const m=S.minen[id],def=MINEN.find(x=>x.id===id), person=LAND[def.land].lohn*p/100, ziel=lohnZiel(id,p);
+  return {person, kosten:m.arbeiter*person*perkMult("lohn"), ziel, menge:m.arbeiter*def.ergiebigkeit*perkMult("foerderung")*ausbauFaktor(m.ausbau)*(0.55+ziel/100*0.6)};
+}
 
 /* ============================================================
    3. FLAGGEN — jedes Land als echte SVG-Flagge (statt Emoji,
@@ -5687,7 +5720,7 @@ function lohnsumme(){
   let summe = 0;
   for (const id in S.minen){
     const m = S.minen[id], def = MINEN.find(x=>x.id===id);
-    summe += m.arbeiter * LAND[def.land].lohn * LOHNSTUFE[m.stufe].faktor;
+    summe += m.arbeiter * LAND[def.land].lohn * lohnDaten(m).faktor;
   }
   for (const id in S.raff){
     const def = RAFF_ORTE.find(x=>x.id===id);
@@ -5794,10 +5827,9 @@ function warenPreis(p){
 function tagVor(){
   if(S.ende||modalOffen)return;
   S.tag++;letzteFoerderung={};
-  const zufBonus=perkPlus("zufrieden");
   for(const id in S.minen){
     const m=S.minen[id],def=MINEN.find(x=>x.id===id);
-    const ziel=LOHNSTUFE[m.stufe].ziel-(LAND[def.land].risiko-1)*8+zufBonus;
+    const ziel=lohnZiel(id);
     m.zufriedenheit+=(ziel-m.zufriedenheit)*0.04;m.zufriedenheit=klemm(m.zufriedenheit,0,100);
   }
   const foerderBonus=perkMult("foerderung");
@@ -5878,7 +5910,7 @@ const EREIGNISSE = [
         text:textVon("kern.die-arbeiterinnen-und-arbeiter", {p1:(MATERIAL[def.mat].name)}),
         wahlen:[
           {text:textVon("kern.loehne-um-erhoehen"), klein:textVon("kern.kostet-dauerhaft-mehr-zufriedenheit"),
-           tun(){ S.minen[id].stufe = Math.min(2, S.minen[id].stufe+1); S.minen[id].zufriedenheit = 62; S.minen[id].stillBis = S.tag+2; rufAendern(6);
+           tun(){ lohnSetzen(S.minen[id],lohnNaechster(S.minen[id])); S.minen[id].zufriedenheit = 62; S.minen[id].stillBis = S.tag+2; rufAendern(6);
                   notiz(textVon("kern.loehne-in-erhoeht-die", {p1:(def.ort)}), "gut"); }},
           {text:textVon("kern.verhandeln-und-sicherheitsausruestung-stellen"), kosten:60000, klein:textVon("kern.einmalig-chf-ruf-steigt"),
            tun(){ S.kasse -= 60000; S.ausgegeben += 60000; S.minen[id].zufriedenheit = 55; S.minen[id].stillBis = S.tag+5; rufAendern(10);
@@ -5892,16 +5924,16 @@ const EREIGNISSE = [
   },
   {
     id:"kinderarbeit", gewicht:0, einmalig:true,
-    passt(){ return offeneMinen().some(id => S.minen[id].stufe === 0 && LAND[MINEN.find(x=>x.id===id).land].risiko >= 1.3) && S.tag > 90; },
+    passt(){ return offeneMinen().some(id => lohnProzent(S.minen[id]) < 100 && LAND[MINEN.find(x=>x.id===id).land].risiko >= 1.3) && S.tag > 90; },
     bau(){
-      const id = offeneMinen().find(i => S.minen[i].stufe === 0);
+      const id = offeneMinen().find(i => lohnProzent(S.minen[i]) < 100);
       const def = MINEN.find(x=>x.id===id);
       return {
         art:textVon("didacticevents.recherche"), titel:textVon("kern.reportage-ueber-deine-lieferkette"), land:def.land,
         text:textVon("kern.ein-recherche-team-veroeffentlicht", {p1:(def.ort)}),
         wahlen:[
           {text:textVon("kern.unabhaengiges-audit-bezahlen-und"), kosten:90000, klein:textVon("kern.chf-ruf-steigt-deutlich"),
-           tun(){ S.kasse -= 90000; S.ausgegeben += 90000; S.minen[id].stufe = 2; rufAendern(14); notiz(textVon("kern.audit-beauftragt-loehne-angehoben"), "gut"); }},
+           tun(){ S.kasse -= 90000; S.ausgegeben += 90000; lohnSetzen(S.minen[id],Math.max(145,lohnProzent(S.minen[id]))); rufAendern(14); notiz(textVon("kern.audit-beauftragt-loehne-angehoben"), "gut"); }},
           {text:textVon("kern.erklaeren-das-sei-ein"), klein:textVon("kern.kostet-nichts-ruf-faellt"),
            tun(){ rufAendern(-22); S.nachfrageMod.phone = {faktor:.7, bis:S.tag+60}; notiz(textVon("kern.dementi-veroeffentlicht-die-nachfrage"), "alarm"); }}
         ]
@@ -5910,9 +5942,9 @@ const EREIGNISSE = [
   },
   {
     id:"unglueck", gewicht:0, wiederholbar:true,
-    passt(){ return offeneMinen().some(id => S.minen[id].stufe === 0 && S.minen[id].arbeiter > 20) && Math.random() < .5; },
+    passt(){ return offeneMinen().some(id => lohnProzent(S.minen[id]) < 100 && S.minen[id].arbeiter > 20) && Math.random() < .5; },
     bau(){
-      const id = offeneMinen().find(i => S.minen[i].stufe === 0 && S.minen[i].arbeiter > 20);
+      const id = offeneMinen().find(i => lohnProzent(S.minen[i]) < 100 && S.minen[i].arbeiter > 20);
       const def = MINEN.find(x=>x.id===id);
       S.minen[id].stillBis = S.tag + 999;
       return {
@@ -5920,7 +5952,7 @@ const EREIGNISSE = [
         text:textVon("kern.in-der-nacht-ist"),
         wahlen:[
           {text:textVon("kern.entschaedigung-zahlen-und-stollen"), kosten:140000, klein:textVon("kern.chf-mine-laeuft-in"),
-           tun(){ S.kasse -= 140000; S.ausgegeben += 140000; S.minen[id].stillBis = S.tag+10; S.minen[id].stufe = Math.max(1, S.minen[id].stufe); rufAendern(4);
+           tun(){ S.kasse -= 140000; S.ausgegeben += 140000; S.minen[id].stillBis = S.tag+10; lohnSetzen(S.minen[id],Math.max(100,lohnProzent(S.minen[id]))); rufAendern(4);
                   notiz(textVon("kern.gesichert-entschaedigung-bezahlt", {p1:(def.ort)}), "warn"); }},
           {text:textVon("kern.nur-das-noetigste-reparieren"), kosten:30000, klein:textVon("kern.chf-mine-laeuft-in-2"),
            tun(){ S.kasse -= 30000; S.ausgegeben += 30000; S.minen[id].stillBis = S.tag+25; rufAendern(-15); S.minen[id].zufriedenheit = 15;
@@ -5975,7 +6007,7 @@ const EREIGNISSE = [
       return {passiv:true, text:textVon("kern.neues-lieferkettengesetz-deine-nachweise"), art:"gut"};
   }},
   { id:"gewerkschaft", gewicht:5, einmalig:true, passt:()=> offeneMinen().length>2 && S.tag>150, bau(){
-      offeneMinen().forEach(i => { if (S.minen[i].stufe===0) S.minen[i].stufe = 1; });
+      offeneMinen().forEach(i => { if (lohnProzent(S.minen[i])<100) lohnSetzen(S.minen[i],100); });
       return {passiv:true, text:textVon("kern.gewerkschaft-gegruendet-in-allen"), art:"gut"};
   }},
   { id:"recycling", gewicht:5, wiederholbar:true, passt:()=> S.tag>120, bau(){
@@ -8372,7 +8404,7 @@ function blattMine(id, teile = {}){
         ${geht?IK.hacke:""}${zu ? SPERRTEXT : geht ? textVon("kern.rohstoffquelle-eroeffnen") + chf(def.erschliessung) : textVon("didacticshould.zu-wenig-geld") + chf(def.erschliessung)}</button>`;
   }
 
-  const st = LOHNSTUFE[m.stufe], zuf = Math.round(m.zufriedenheit);
+  const zuf = Math.round(m.zufriedenheit);
   const farbe = zuf < 32 ? "var(--alarm)" : zuf < 60 ? "var(--warn)" : "var(--gruen)";
   const still = m.stillBis > S.tag;
   const ertrag = still ? 0 : m.arbeiter * def.ergiebigkeit * (0.55 + zuf/100*0.6)
@@ -8394,12 +8426,10 @@ function blattMine(id, teile = {}){
     + (() => {
       // Gerüst hier, Sätze in texte.de.js (kern.mine.*)
       const T = (k, w) => textVon("kern.mine." + k, w);
-      const lohnKnoepfe = LOHNSTUFE.map((s,i)=>
-        `<button data-tun="lohn" data-id="${id}" data-stufe="${i}" aria-pressed="${i===m.stufe}">
-           ${ikonLohn(i, i===m.stufe)}${s.label}</button>`).join("");
+      const prozent=lohnProzent(m), v=lohnVorschau(id,prozent);
       return `<div class="werte">
       <div class="wert"><span class="wi">${IK.berg}</span><span class="wt"><small>${T("foerderung")}</small><b>${T("pro-tag", {n:Math.round(ertrag)})}</b></span></div>
-      <div class="wert"><span class="wi">${IK.muenze}</span><span class="wt"><small>${T("lohnkosten")}</small><b>${chf(m.arbeiter*land.lohn*st.faktor)}</b><small class="einheit">${T("pro-monat")}</small></span></div>
+      <div class="wert"><span class="wi">${IK.muenze}</span><span class="wt"><small>${T("lohnkosten")}</small><b>${chf(v.kosten)}</b><small class="einheit">${T("pro-monat")}</small></span></div>
     </div>
 
     <div class="karte">
@@ -8414,9 +8444,17 @@ function blattMine(id, teile = {}){
     <div class="karte lohn-karte">
       <h3>${T("lohnstufe")}</h3>
       <div class="ort">${T("lohn-zufrieden")}</div>
-      <div class="segment">${lohnKnoepfe}</div>
-      <div class="zeile"><span>${st.name}</span><b>${T("pro-person", {betrag:chf(land.lohn*st.faktor)})}</b></div>
-      <div class="zeile"><span>${T("zielwert")}</span><b>${T("prozent", {n:Math.round(st.ziel - (land.risiko-1)*8 + perkPlus("zufrieden"))})}</b></div>
+      <div class="lohn-regler-kopf"><span>${T("lohn-basis", {betrag:chf(land.lohn)})}</span><b data-lohn-wert>${prozent} %</b></div>
+      <input type="range" class="regler lohn-regler" data-tun="lohn" data-id="${id}" min="${LOHN_MIN}" max="${LOHN_MAX}" step="${LOHN_SCHRITT}" value="${prozent}" style="--p:${(prozent-LOHN_MIN)/(LOHN_MAX-LOHN_MIN)*100}%;--c:#c99125" aria-label="${T("lohn-regler")}" aria-valuetext="${prozent} %">
+      <div class="lohn-skala"><span>70 %</span><span>100 %</span><span>180 %</span></div>
+      <div class="daten-liste lohn-kennzahlen">
+        <div class="daten-zeile"><span>${T("lohn-person")}</span><b data-lohn-person>${chf(v.person)}</b></div>
+        <div class="daten-zeile"><span>${T("lohn-gesamt")}</span><b data-lohn-kosten>${chf(v.kosten)}</b></div>
+        <div class="daten-zeile"><span>${T("zielwert")}</span><b data-lohn-ziel>${Math.round(v.ziel)} %</b></div>
+        <div class="daten-zeile"><span>${T("lohn-foerderung")}</span><b data-lohn-menge>${T("pro-tag",{n:Math.round(v.menge)})}</b></div>
+      </div>
+      <div class="ort lohn-hinweis">${T("lohn-verlauf")}</div>
+      ${perkMult("lohn")!==1?`<div class="ort">${T("lohn-rabatt")}</div>`:""}
     </div>
 
     ${sicherheitsKarte}
@@ -8614,7 +8652,7 @@ function seiteMarkt(){}   // Platzhalter: Fassung in module/seiten.js
 function seiteTeam(teile = {}){
   const rows = [];
   for (const id in S.minen){ const d = MINEN.find(x=>x.id===id);
-    if (S.minen[id].arbeiter) rows.push([d.land, textVon("kern.rohstoffquelle-2") + d.ort, S.minen[id].arbeiter, LAND[d.land].lohn*LOHNSTUFE[S.minen[id].stufe].faktor]); }
+    if (S.minen[id].arbeiter) rows.push([d.land, textVon("kern.rohstoffquelle-2") + d.ort, S.minen[id].arbeiter, LAND[d.land].lohn*lohnDaten(S.minen[id]).faktor]); }
   for (const id in S.raff){ const d = RAFF_ORTE.find(x=>x.id===id);
     if (S.raff[id].arbeiter) rows.push([d.land, textVon("kern.raffinerie-2") + d.ort, S.raff[id].arbeiter, LAND[d.land].lohn]); }
   S.fabriken.forEach(f => { if (f.arbeiter) rows.push([f.land, textVon("kern.fabrik") + PRODUKT[f.produkt].name, f.arbeiter, LAND[f.land].lohn]); });
@@ -9011,17 +9049,7 @@ document.addEventListener("click", e => {
       m.arbeiter = Math.max(0, Math.min(def.plaetze, m.arbeiter + Math.min(n, n>0?freieArbeiter():n)));
       if (m.arbeiter > vorher) funkenAn(t, ["#6fb8e0","#fff","#f5b73d"], 8);
       break; }
-    case "lohn": {
-      const neu = +t.dataset.stufe, m = S.minen[id];
-      if (neu === m.stufe) return;
-      // Senken kostet immer Zufriedenheit (sonst bringt Hin- und Herschalten gratis +6)
-      if (neu < m.stufe) m.zufriedenheit = Math.max(0, m.zufriedenheit - (m.zufriedenheit > 70 ? 12 : 6));
-      if (neu > m.stufe){
-        funkenAn(t, ["#f5b73d","#ffe9a8","#2fbe7e"], 18);
-        m.zufriedenheit = Math.min(100, m.zufriedenheit + 6);
-        notiz(textVon("kern.lohnstufe-in-auf-erhoeht", {p1:(MINEN.find(x=>x.id===id).ort), p2:(LOHNSTUFE[neu].label)}), "gut");
-      }
-      m.stufe = neu; break; }
+    case "lohn": return; // Schieberegler übernimmt erst bei change (blatt-ordnung.js).
     case "raff-bau": {
       const def = RAFF_ORTE.find(x=>x.id===id);
       if (S.kasse < def.bau || gesperrt("raff")) return;
@@ -9761,7 +9789,7 @@ Object.entries(ROHSTOFF_STANDARD).forEach(([id, rohstoff]) => {
 Object.values(LAND).forEach(land => { land.risiko = 1; });
 
 /* Lohn ist Lohn. Schutzhelm und Gefahrensymbol gehören nicht in die Lohnwahl. */
-LOHNSTUFE[2].name = textVon("didacticmodel.deutlich-ueber-ueblichem-lohn");
+
 /* ikonLohn: Münzen statt Helm, steht jetzt im Kern */
 
 /* Sicherheit ist eine sichtbare Entscheidung pro Mine.
@@ -9915,8 +9943,8 @@ if (protestEv){
       art:textVon("didacticevents.protest"), titel:textVon("didacticevents.streik-in", {p1:(def.ort)}), land:def.land,
       text:textVon("didacticevents.die-belegschaft-streikt-die"),
       wahlen:[
-        {text:textVon("didacticevents.lohn-erhoehen"), klein:textVon("didacticevents.dauerhaft-hoehere-kosten-zufriedenheit"),
-         tun(){ S.minen[id].stufe=Math.min(2,S.minen[id].stufe+1); S.minen[id].zufriedenheit=62; S.minen[id].stillBis=S.tag+2; notiz(textVon("didacticevents.lohn-in-erhoeht", {p1:(def.ort)}),"gut"); }},
+        ...(lohnProzent(S.minen[id])<LOHN_MAX?[{text:textVon("didacticevents.lohn-erhoehen"), klein:textVon("didacticevents.dauerhaft-hoehere-kosten-zufriedenheit"),
+         tun(){ lohnSetzen(S.minen[id],lohnNaechster(S.minen[id])); S.minen[id].zufriedenheit=62; S.minen[id].stillBis=S.tag+2; notiz(textVon("didacticevents.lohn-in-erhoeht", {p1:(def.ort)}),"gut"); }}]:[]),
         {text:textVon("didacticevents.verhandeln-und-praemie-zahlen"), kosten:60000, klein:textVon("didacticevents.chf-zufriedenheit-steigt-tage"),
          tun(){ S.kasse-=60000; S.ausgegeben+=60000; S.minen[id].zufriedenheit=52; S.minen[id].stillBis=S.tag+5; notiz(textVon("didacticevents.einigung-in-praemie-bezahlt", {p1:(def.ort)}),"gut"); }},
         {text:textVon("didacticevents.keine-einigung-suchen"), klein:textVon("didacticevents.tage-stillstand-zufriedenheit-bleibt"),
@@ -12445,7 +12473,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
       if(oeffnen){
         pin.querySelector(".knopf")?.click();
         if(steuerung){
-          const feld = document.querySelector(`#blatt.auf [data-tun="${esc(steuerung)}"][aria-pressed="true"]`);
+          const feld = document.querySelector(`#blatt.auf [data-tun="${esc(steuerung)}"][aria-pressed="true"],#blatt.auf input[data-tun="${esc(steuerung)}"]`);
           feld?.scrollIntoView({block:"nearest"});
           feld?.focus({preventScroll:true});
         }
@@ -13109,7 +13137,6 @@ function gespeicherteMeldungenMarkieren(eintraege){
     if(minePin?.dataset.id) geologieBesuch(minePin.dataset.id);
 
     const t=e.target.closest("[data-tun]");
-    if(t?.dataset.tun==="lohn"&&t.getAttribute("aria-pressed")!=="true") markieren("lohn");
     if(t?.dataset.tun==="handverkauf") markieren("markt");
     const s=e.target.closest("[data-seite]");
     if(s?.dataset.seite==="ziel") markieren("ruf");
@@ -13122,7 +13149,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
     version:FLOW_VERSION,
     quests:QUESTS.map(q=>q.id),
     active:()=>aktiveQuest()?.id||null,
-    ziel:questZiel
+    ziel:questZiel, lohnGeaendert:()=>markieren("lohn")
   };
   flowState();
   if(typeof questZeichnen==="function") questZeichnen();
@@ -16039,7 +16066,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
   /* Lohn pro Person und Monat an dieser Station */
   function lohnProKopf(tun, ref){
     let l = 0;
-    if (tun === "crew"){ const d = MINEN.find(x => x.id === ref), m = S.minen[ref]; if (d && m) l = LAND[d.land].lohn * LOHNSTUFE[m.stufe].faktor; }
+    if (tun === "crew"){ const d = MINEN.find(x => x.id === ref), m = S.minen[ref]; if (d && m) l = LAND[d.land].lohn * lohnDaten(m).faktor; }
     else if (tun === "rcrew"){ const d = RAFF_ORTE.find(x => x.id === ref); if (d) l = LAND[d.land].lohn; }
     else if (tun === "fcrew"){ const f = S.fabriken[+ref]; if (f) l = LAND[f.land].lohn; }
     else l = VERKAUF_LOHN;
@@ -17703,7 +17730,7 @@ window.__erzweltAufgabeKompakt = {version:1};
   function brett(){
     const lf = perkMult("lohn"), zeilen = [];
     for (const id in S.minen){ const d = MINEN.find(x => x.id === id), m = S.minen[id]; if (!d) continue;
-      zeilen.push(zeile({tun:"crew", ref:`data-id="${id}"`, flaggeHtml:flagge(d.land), ort:d.ort, art:T("quelle"), leute:m.arbeiter, max:d.plaetze, lohn:LAND[d.land].lohn * LOHNSTUFE[m.stufe].faktor * lf})); }
+      zeilen.push(zeile({tun:"crew", ref:`data-id="${id}"`, flaggeHtml:flagge(d.land), ort:d.ort, art:T("quelle"), leute:m.arbeiter, max:d.plaetze, lohn:LAND[d.land].lohn * lohnDaten(m).faktor * lf})); }
     for (const id in S.raff){ const d = RAFF_ORTE.find(x => x.id === id), r = S.raff[id]; if (!d) continue;
       zeilen.push(zeile({tun:"rcrew", ref:`data-id="${id}"`, flaggeHtml:flagge(d.land), ort:d.ort, art:T("raffinerie"), leute:r.arbeiter, max:d.plaetze, lohn:LAND[d.land].lohn * lf})); }
     S.fabriken.forEach((f, i) => zeilen.push(zeile({tun:"fcrew", ref:`data-i="${i}"`, flaggeHtml:flagge(f.land), ort:PRODUKT[f.produkt].name, art:T("fabrik"),
@@ -20662,7 +20689,7 @@ const spielstandMenge = wert => spielstandZahl(wert, -1e-7);
 const spielstandMine = wert => spielstandFelder(wert, {
   arbeiter:spielstandGanzzahl, stufe:n => spielstandGanzzahl(n, 0, 2), zufriedenheit:spielstandRuf,
   stillBis:spielstandGanzzahl, malus:n => spielstandZahl(n, 0, 100), malusBis:spielstandGanzzahl
-}, {ausbau:n => spielstandGanzzahl(n, 0, 10), sicherheit:spielstandBoolean, nachweis:spielstandBoolean});
+}, {ausbau:n => spielstandGanzzahl(n, 0, 10), sicherheit:spielstandBoolean, nachweis:spielstandBoolean, lohnProzent:lohnGueltig});
 const spielstandRaff = wert => spielstandFelder(wert, {arbeiter:spielstandGanzzahl},
   {ausbau:n => spielstandGanzzahl(n, 0, 10)});
 const spielstandFabrik = wert => spielstandFelder(wert, {
@@ -21646,9 +21673,8 @@ function alteSpielstaendeUebernehmen(){
    - Reihenfolge: Werte → Belegschaft → Lohnstufe → Zufriedenheit → Ausbau →
      Sicherheit → Herkunftsnachweis. So sieht man Personal, Lohn und ihre
      Wirkung zusammen, statt drei Bildschirme auseinander.
-   - Jede Lohnstufe zeigt, was sie bewirkt: Lohnkosten pro Monat für die
-     aktuelle Belegschaft und die Förderung pro Tag, sobald sich die
-     Zufriedenheit eingependelt hat.
+   - Der Lohnregler zeigt live Lohnkosten und erwartete Förderung.
+     Übernommen wird die Wahl beim Loslassen.
    - Ändert sich Lohn, Belegschaft oder Ausbau, steigen kurz rote/grüne
      Zeichen mit echten Zahlen auf (z. B. «Förderung +12 pro Tag», «Lohn +CHF 1'900
      pro Monat») und verschwinden nach 6 Sekunden. Auch bei Raffinerie
@@ -21658,27 +21684,19 @@ function alteSpielstaendeUebernehmen(){
      «Sicherheit → Unfallrisiko» entfallen (stehen in den Karten selbst).
    Nur Darstellung, keine Spiellogik. */
 (function(){
-  const VERSION = 1;
+  const VERSION = 2;
   const style = document.createElement("style");
   style.id = "erzwelt-blatt-ordnung-style";
   style.textContent = `
-    #blattinhalt .lohn-karte{container-type:inline-size;font-size:var(--f0)}
-    #blattinhalt .lohn-karte .segment{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-    #blattinhalt .lohn-karte .segment button{min-width:0;overflow-wrap:anywhere}
-    #blattinhalt .segment button .lohn-vorschau{display:block;margin-top:3px;font-size:var(--f0);font-weight:700;line-height:1.25;
-      color:var(--grau);font-family:system-ui,sans-serif;min-width:0;max-width:100%;overflow-wrap:anywhere}
-    #blattinhalt .segment button .lohn-vorschau span{display:block}
-    @container (max-width:27em){
-      #blattinhalt .lohn-karte .segment{grid-template-columns:minmax(0,1fr)}
-      #blattinhalt .lohn-karte .segment button{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,1.6fr);
-        gap:6px;text-align:left;padding:6px 8px;min-height:44px}
-      #blattinhalt .segment button .lohn-vorschau{margin:0;text-align:right}
-    }
-    @container (max-width:14em){
-      #blattinhalt .lohn-karte .segment button{grid-template-columns:30px minmax(0,1fr)}
-      #blattinhalt .segment button .lohn-vorschau{grid-column:1/-1;text-align:left}
-    }
-    #blattinhalt .segment button[aria-pressed="true"] .lohn-vorschau{color:inherit;opacity:.85}
+    #blattinhalt .lohn-karte{min-width:0;overflow-wrap:anywhere}
+    .lohn-regler-kopf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
+    .lohn-regler-kopf span{font-size:var(--f0);font-weight:700;color:var(--grau);flex:1;min-width:0}
+    .lohn-regler-kopf b{font-size:var(--f3);color:#8a5a0c;background:#fff3d3;border-radius:10px;padding:3px 9px;font-variant-numeric:tabular-nums}
+    #blattinhalt .lohn-regler{display:block;margin:0;width:100%;max-width:100%;touch-action:pan-y}
+    .lohn-skala{position:relative;display:flex;justify-content:space-between;font-size:var(--f0);font-weight:700;color:var(--grau);margin:-2px 0 8px}
+    .lohn-skala span:nth-child(2){position:absolute;left:27.2727%;transform:translateX(-15%)}
+    .lohn-kennzahlen{margin-bottom:6px}
+    .lohn-kennzahlen b{font-variant-numeric:tabular-nums}
     #delta-ebene{position:fixed;inset:0;z-index:60;pointer-events:none}
     .delta-chip{position:absolute;transform:translateX(-100%);white-space:nowrap;padding:4px 9px;border-radius:99px;
       font:800 13px/1.2 "Baloo 2",sans-serif;box-shadow:0 4px 12px #0003;animation:deltaSteigt 6s ease-out forwards}
@@ -21694,11 +21712,45 @@ function alteSpielstaendeUebernehmen(){
 
   const karte = (inhalt, titel) => [...inhalt.children].find(k => k.querySelector(":scope > h3")?.textContent.trim().startsWith(titel));
 
-  function foerderung(id, stufe){
-    const m = S.minen[id], def = MINEN.find(x => x.id === id);
-    const zuf = Math.max(0, Math.min(100, LOHNSTUFE[stufe].ziel - (LAND[def.land].risiko - 1) * 8 + perkPlus("zufrieden")));
-    return m.arbeiter * def.ergiebigkeit * perkMult("foerderung") * ausbauFaktor(m.ausbau) * (0.55 + zuf / 100 * 0.6);
+  const foerderung = id => lohnVorschau(id).menge;
+  let lohnGezogen=null;
+  function vorschau(r){
+    const id=r.dataset.id, p=+r.value;
+    if(!S.minen[id]||!lohnGueltig(p)) return;
+    const v=lohnVorschau(id,p), box=r.closest(".lohn-karte");
+    if(!box) return;
+    box.querySelector("[data-lohn-wert]").textContent=p+" %";
+    box.querySelector("[data-lohn-person]").textContent=chf(v.person);
+    box.querySelector("[data-lohn-kosten]").textContent=chf(v.kosten);
+    box.querySelector("[data-lohn-ziel]").textContent=Math.round(v.ziel)+" %";
+    box.querySelector("[data-lohn-menge]").textContent=textVon("kern.mine.pro-tag",{n:Math.round(v.menge)});
+    r.style.setProperty("--p",(p-LOHN_MIN)/(LOHN_MAX-LOHN_MIN)*100+"%");
+    r.setAttribute("aria-valuetext",p+" % · "+chf(v.person));
   }
+  function uebernehmen(r){
+    if(lohnGezogen===r) lohnGezogen=null;
+    reglerAktiv=false;
+    const id=r.dataset.id, m=S.minen[id], p=+r.value;
+    if(!r.isConnected||!m||!lohnGueltig(p)||p===lohnProzent(m)) return;
+    const fokus=document.activeElement===r;
+    // Keine Gratis-Zufriedenheit durch Hin- und Herschieben: nur das Ziel ändert sich.
+    lohnSetzen(m,p);
+    notiz(textVon("kern.mine.lohn-aenderung",{ort:MINEN.find(d=>d.id===id).ort,prozent:p}),"gut");
+    window.__erzweltKnowledgeQuestFlow?.lohnGeaendert?.();
+    speichern();blattStand="";seitenStand="";zeichnen();
+    if(fokus)requestAnimationFrame(()=>document.querySelector('.lohn-regler[data-id="'+id+'"]')?.focus({preventScroll:true}));
+  }
+  const greifen=e=>{const r=e.target.closest?.(".lohn-regler");if(r){lohnGezogen=r;reglerAktiv=true;}};
+  document.addEventListener("pointerdown",greifen,true);
+  document.addEventListener("touchstart",greifen,{capture:true,passive:true});
+  document.addEventListener("input",e=>{const r=e.target.closest?.(".lohn-regler");if(r){lohnGezogen=r;reglerAktiv=true;vorschau(r);}});
+  document.addEventListener("change",e=>{const r=e.target.closest?.(".lohn-regler");if(r)uebernehmen(r);});
+  const loslassen=()=>{const r=lohnGezogen;if(r)setTimeout(()=>{if(lohnGezogen===r)uebernehmen(r);},40);};
+  document.addEventListener("pointerup",loslassen,true);
+  document.addEventListener("pointercancel",loslassen,true);
+  document.addEventListener("touchend",loslassen,true);
+  const teile=window.__erzweltBlattTeile ||= {}, vorherGezogen=teile.reglerGezogen;
+  teile.reglerGezogen=(art,id)=>!!(lohnGezogen?.isConnected&&art==="mine"&&lohnGezogen.dataset.id===String(id))||vorherGezogen?.(art,id);
 
   function ordnen(id){
     const inhalt = document.getElementById("blattinhalt");
@@ -21709,27 +21761,12 @@ function alteSpielstaendeUebernehmen(){
     if (lohn && zuf && lohn.nextElementSibling !== zuf) lohn.after(zuf);
     inhalt.querySelector(":scope > .mine-ursachen")?.remove();
 
-    if (!lohn) return;
-    const m = S.minen[id], def = MINEN.find(x => x.id === id);
-    for (const b of lohn.querySelectorAll('.segment button[data-tun="lohn"]')){
-      const st = +b.dataset.stufe;
-      const kosten = Math.round(m.arbeiter * LAND[def.land].lohn * LOHNSTUFE[st].faktor);
-      const html = `<span>${textVon("blattordnung.lohn-vorschau", {kosten:chf(kosten)})}</span><span>${textVon("blattordnung.lohn-vorschau-menge", {menge:Math.round(foerderung(id, st))})}</span>`;
-      let v = b.querySelector(".lohn-vorschau");
-      if (!v){ v = document.createElement("small"); v.className = "lohn-vorschau"; b.appendChild(v); }
-      if (v.innerHTML !== html) v.innerHTML = html;
-    }
-    if (!lohn.querySelector(".lohn-hinweis")){
-      const h = document.createElement("div");
-      h.className = "lohn-hinweis";
-      h.textContent = textVon("blattordnung.kosten-fuer-deine-belegschaft");
-      lohn.querySelector(".segment")?.after(h);
-    }
+
   }
 
   /* ---------- Delta-Anzeige ---------- */
   let letzter = null;
-  const kostenVon = id => { const m = S.minen[id], def = MINEN.find(x => x.id === id); return m.arbeiter * LAND[def.land].lohn * LOHNSTUFE[m.stufe].faktor; };
+  const kostenVon = id => { const m = S.minen[id], def = MINEN.find(x => x.id === id); return lohnVorschau(id).kosten; };
   // Änderung als Zahl mit Vorzeichen: Menge pro Tag (eine Stelle unter 10) oder CHF pro Monat
   function plusMinus(d, geld){
     const a = Math.abs(d), v = d > 0 ? "+" : "−";
@@ -21749,7 +21786,7 @@ function alteSpielstaendeUebernehmen(){
   // Stand eines Blatts: was es pro Tag liefert und was das Personal pro Monat kostet
   function stand(art, id){
     if (art === "mine"){ const m = S.minen[id];
-      return {schluessel:[m.stufe, m.arbeiter, m.ausbau || 0].join(), menge:foerderung(id, m.stufe), lohn:kostenVon(id), wort:"foerderung"}; }
+      return {schluessel:[lohnProzent(m), m.arbeiter, m.ausbau || 0].join(), menge:foerderung(id), lohn:kostenVon(id), wort:"foerderung"}; }
     if (art === "raff"){ const r = S.raff[id], d = RAFF_ORTE.find(x => x.id === id);
       return {schluessel:[r.arbeiter, r.ausbau || 0].join(), wort:"verarbeitung",
         menge:d.kapazitaet * ausbauFaktor(r.ausbau) * (r.arbeiter / d.plaetze) * globalWert("hafen") * perkMult("durchsatz"),

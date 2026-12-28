@@ -34,7 +34,7 @@ try {
     await page.evaluate(()=>{OPT.anim=1;document.body.dataset.anim='1';});
     assert.deepEqual(await dots.evaluateAll(es=>es.map(e=>getComputedStyle(e).animationDelay)),['0s','0.4s','0.8s']);
     await page.evaluate(()=>{OPT.anim=0;document.body.dataset.anim='0';});
-    const update=async(obj)=>page.evaluate(v=>{Object.assign(S.siedlung,v);__erzweltSiedlung.tun('abwaehlen');},obj);
+    const update=async(obj)=>page.evaluate(v=>{Object.assign(S.siedlung,v);__erzweltSiedlung.tun('abwaehlen');return document.querySelector('.sd-aufgabe').innerText;},obj);
     await update({kupfer:9,zinn:0,haendler:{da:true,n:3,preis:6,min:5,geduld:3,gebot:5,her:0,art:'fuss',uhr:0,weg:0,rede:''}});assert.match(await aufgabe.innerText(),/Kupfer: 9\/9/);assert.match(await aufgabe.innerText(),/Händler angekommen/);
     assert.equal(await dots.count(),0);
     const marke=page.locator('.sd-zeiger.haendler');
@@ -55,7 +55,9 @@ try {
     assert.equal(await marke.count(),0);
     if(drei)await page.waitForFunction(()=>__erzweltDorf3d.info().handelsplatzMarkiert===0);
     await update({kupfer:4,zinn:1,haendler:{da:false,weg:0,uhr:1}});assert.match(await aufgabe.innerText(),/Zinn: 1\/1/);assert.match(await aufgabe.innerText(),/braucht noch Kupfer/);
-    await update({kupfer:9,zinn:1,erz:0});assert.match(await aufgabe.innerText(),/Bronze wird gegossen/);
+    // Die Produktion kann im nächsten Animationsframe bereits beide Materialien verbrauchen.
+    // Prüfe den tatsächlich gerenderten Zustand synchron mit dem Setzen der Zutaten.
+    const bereit=await update({kupfer:9,zinn:1,erz:0});assert.match(bereit,/Bronze wird gegossen/);
   }
   assert.deepEqual(errors,[]);await page.close();
  }

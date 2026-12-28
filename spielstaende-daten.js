@@ -73,7 +73,7 @@ const spielstandMenge = wert => spielstandZahl(wert, -1e-7);
 const spielstandMine = wert => spielstandFelder(wert, {
   arbeiter:spielstandGanzzahl, stufe:n => spielstandGanzzahl(n, 0, 2), zufriedenheit:spielstandRuf,
   stillBis:spielstandGanzzahl, malus:n => spielstandZahl(n, 0, 100), malusBis:spielstandGanzzahl
-}, {ausbau:n => spielstandGanzzahl(n, 0, 10), sicherheit:spielstandBoolean, nachweis:spielstandBoolean});
+}, {ausbau:n => spielstandGanzzahl(n, 0, 10), sicherheit:spielstandBoolean, nachweis:spielstandBoolean, lohnProzent:lohnGueltig});
 const spielstandRaff = wert => spielstandFelder(wert, {arbeiter:spielstandGanzzahl},
   {ausbau:n => spielstandGanzzahl(n, 0, 10)});
 const spielstandFabrik = wert => spielstandFelder(wert, {

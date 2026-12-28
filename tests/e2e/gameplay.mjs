@@ -306,7 +306,7 @@ const firstMine = Object.keys(s.minen)[0];
 await page.evaluate(() => { ebenen.mine = false; zeichnen(); });
 await zielZeigen();
 await page.waitForFunction(id => offenesBlatt?.id === id && ebenen.mine && document.activeElement.dataset.tun === 'lohn', firstMine);
-await clickVisible('button[data-tun="lohn"][aria-pressed="false"]');
+await page.locator('input[data-tun="lohn"]').press('ArrowRight');
 await goMap();
 await collectKnowledge('lohn');
 await checkpoint('knowledge-lohn');

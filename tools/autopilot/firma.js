@@ -94,7 +94,7 @@ window.__fa = {
     const q = window.__faModus === "ignore" ? null : window.__erzweltKnowledgeQuestFlow?.active?.();
     const qs = S.wissenQuestFlow || {};
     if (q === "lohn" && !qs.flags?.lohn){ const m = Object.keys(S.minen)[0]; this.pin("mine", m);
-      const b = [...document.querySelectorAll('#blatt [data-tun="lohn"][aria-pressed="false"]')].pop(); b?.click(); this.zu(); return this.notiz("Quest Lohn: " + (b?.textContent.trim().slice(0, 20))); }
+      const b = document.querySelector('#blatt input[data-tun="lohn"]'); if(b){b.value=+b.value<180?+b.value+5:175;b.dispatchEvent(new Event("input",{bubbles:true}));b.dispatchEvent(new Event("change",{bubbles:true}));} this.zu(); return this.notiz("Quest Lohn: " + (b?.value+" %")); }
     if (q === "markt" && !qs.flags?.markt){ document.querySelector("#dock button[data-seite=markt]")?.click(); setTimeout(() => this.zu(), 300); return this.notiz("Quest Markt: Markt geöffnet"); }
     if (q === "geologie" && (qs.geologieBesucht || []).length < 2){ const offen = [...document.querySelectorAll('#welt .pin[data-pin="mine"]')].filter(p => !p.classList.contains("im-nebel") && !(qs.geologieBesucht || []).includes(p.dataset.id));
       if (offen[0]){ (offen[0].querySelector(".knopf") || offen[0]).click(); this.zu(); return "quest geologie"; } }

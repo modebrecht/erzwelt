@@ -87,6 +87,9 @@ jobs:
       - name: Verify company income breakdown
         run: node tests/e2e/firma-einnahmen.mjs
 
+      - name: Verify configurable wages, accounting and legacy saves
+        run: node tests/e2e/lohn-regler.mjs && node tests/e2e/lohn-umschalten.mjs
+
       - name: Verify consistent menus and cards at six screen configurations
         run: PREMIUM_WIDE=1 PREMIUM_SCREENSHOT_DIR=artifacts/premium-ui node tests/e2e/premium-ui-audit.mjs
 

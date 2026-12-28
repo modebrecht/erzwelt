@@ -16,7 +16,7 @@ async function inspect(page, label, selector){
  const res=await loc.evaluate(el=>{
   const rect=el.getBoundingClientRect();
   const visible=e=>e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';
-  const overflow=[el,...el.querySelectorAll('#lupeinhalt,#einstinhalt,table,.karte,.daten-karte,.daten-raster,.zeile,.reglerzeile,.titelzeile,.sd-bau,.sd-panel,.sd-aufgabe,.sd-vorrat,.sd-zs-karte,.sd-wahl button,.wahl,.segkarte,.pe-produkt,.toast-history-item,.slot-karte,.segment,.segment button,.lohn-vorschau,.lohn-vorschau span,.werte,.wert,.daten-zeile,.daten-metrik,.ausbaukopf,.pe-reiterleiste,.pe-reiter,.tafel-kopf,.besetzung,.wahlgruppe,.wahlgruppe button,.crewzeile,.sd-bau button')].filter(visible).filter(e=>e.clientWidth>0&&e.scrollWidth>e.clientWidth+2).map(e=>({class:e.className,tag:e.tagName,delta:e.scrollWidth-e.clientWidth,text:e.innerText?.slice(0,90)}));
+  const overflow=[el,...el.querySelectorAll('#lupeinhalt,#einstinhalt,table,.karte,.daten-karte,.daten-raster,.zeile,.reglerzeile,.titelzeile,.sd-bau,.sd-panel,.sd-aufgabe,.sd-vorrat,.sd-zs-karte,.sd-wahl button,.wahl,.segkarte,.pe-produkt,.toast-history-item,.slot-karte,.segment,.segment button,.lohn-regler-kopf,.lohn-kennzahlen,.lohn-skala,.werte,.wert,.daten-zeile,.daten-metrik,.ausbaukopf,.pe-reiterleiste,.pe-reiter,.tafel-kopf,.besetzung,.wahlgruppe,.wahlgruppe button,.crewzeile,.sd-bau button')].filter(visible).filter(e=>e.clientWidth>0&&e.scrollWidth>e.clientWidth+2).map(e=>({class:e.className,tag:e.tagName,delta:e.scrollWidth-e.clientWidth,text:e.innerText?.slice(0,90)}));
   return {w:Math.round(rect.width),h:Math.round(rect.height),overflow,tables:[...el.querySelectorAll('table')].filter(visible).length,buttons:[...el.querySelectorAll('button')].filter(visible).length,text:el.innerText?.slice(0,200)};
  });
  audit.push({viewport:page.viewportSize().width,schrift:await page.evaluate(()=>OPT.schrift),label,...res});
@@ -85,7 +85,7 @@ try{
   await page.locator('#hud .pille.kasse').click();await inspect(page,'monate','#lupe .tafel');await page.locator('#lupe .xzu').click();
   // The three decision events use the same dialog but different buttons, icon and text lengths.
   for(const id of ['protest','kinderarbeit','unglueck']){
-   await page.evaluate(id=>{const m=S.minen[Object.keys(S.minen)[0]]; m.stufe=0;m.zufriedenheit=10;m.arbeiter=25;const e=EREIGNISSE.find(e=>e.id===id).bau();dialogZeigen(e);},id);
+   await page.evaluate(id=>{const m=S.minen[Object.keys(S.minen)[0]]; lohnSetzen(m,70);m.zufriedenheit=10;m.arbeiter=25;const e=EREIGNISSE.find(e=>e.id===id).bau();dialogZeigen(e);},id);
    await inspect(page,'ereignis-'+id,'#schleier .dialog');
    await page.locator('#d-wahlen .wahl').first().click();
   }
@@ -100,9 +100,9 @@ try{
   const teuer=await page.evaluate(()=>{const d=[...MINEN].sort((a,b)=>b.plaetze*LAND[b.land].lohn-a.plaetze*LAND[a.land].lohn)[0];S.minen[d.id]={arbeiter:d.plaetze,stufe:1,zufriedenheit:80,stillBis:0,malus:1,malusBis:0,ausbau:0};blattFuellen('mine',d.id);return d.id;});
   await inspect(page,'lohn-max-'+teuer,'#blattinhalt');
   const wage=page.locator('.lohn-karte');if(dir&&w===320)await wage.screenshot({path:dir+'/lohn-max-'+schrift+'.png'});
-  for(const i of [0,1,2]){
-   await page.locator('.lohn-karte button[data-stufe="'+i+'"]').click();
-   assert.equal(await page.evaluate(id=>S.minen[id].stufe,teuer),i);
+  for(const i of [70,100,145,180]){
+   const r=page.locator('.lohn-regler');await r.fill(String(i));await r.dispatchEvent('change');
+   assert.equal(await page.evaluate(id=>lohnProzent(S.minen[id]),teuer),i);
    await inspect(page,'lohn-stufe-'+i,'#blattinhalt');
   }
   await page.evaluate(()=>blattZu());

@@ -3,9 +3,8 @@
    - Reihenfolge: Werte → Belegschaft → Lohnstufe → Zufriedenheit → Ausbau →
      Sicherheit → Herkunftsnachweis. So sieht man Personal, Lohn und ihre
      Wirkung zusammen, statt drei Bildschirme auseinander.
-   - Jede Lohnstufe zeigt, was sie bewirkt: Lohnkosten pro Monat für die
-     aktuelle Belegschaft und die Förderung pro Tag, sobald sich die
-     Zufriedenheit eingependelt hat.
+   - Der Lohnregler zeigt live Lohnkosten und erwartete Förderung.
+     Übernommen wird die Wahl beim Loslassen.
    - Ändert sich Lohn, Belegschaft oder Ausbau, steigen kurz rote/grüne
      Zeichen mit echten Zahlen auf (z. B. «Förderung +12 pro Tag», «Lohn +CHF 1'900
      pro Monat») und verschwinden nach 6 Sekunden. Auch bei Raffinerie
@@ -15,27 +14,19 @@
      «Sicherheit → Unfallrisiko» entfallen (stehen in den Karten selbst).
    Nur Darstellung, keine Spiellogik. */
 (function(){
-  const VERSION = 1;
+  const VERSION = 2;
   const style = document.createElement("style");
   style.id = "erzwelt-blatt-ordnung-style";
   style.textContent = `
-    #blattinhalt .lohn-karte{container-type:inline-size;font-size:var(--f0)}
-    #blattinhalt .lohn-karte .segment{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-    #blattinhalt .lohn-karte .segment button{min-width:0;overflow-wrap:anywhere}
-    #blattinhalt .segment button .lohn-vorschau{display:block;margin-top:3px;font-size:var(--f0);font-weight:700;line-height:1.25;
-      color:var(--grau);font-family:system-ui,sans-serif;min-width:0;max-width:100%;overflow-wrap:anywhere}
-    #blattinhalt .segment button .lohn-vorschau span{display:block}
-    @container (max-width:27em){
-      #blattinhalt .lohn-karte .segment{grid-template-columns:minmax(0,1fr)}
-      #blattinhalt .lohn-karte .segment button{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,1.6fr);
-        gap:6px;text-align:left;padding:6px 8px;min-height:44px}
-      #blattinhalt .segment button .lohn-vorschau{margin:0;text-align:right}
-    }
-    @container (max-width:14em){
-      #blattinhalt .lohn-karte .segment button{grid-template-columns:30px minmax(0,1fr)}
-      #blattinhalt .segment button .lohn-vorschau{grid-column:1/-1;text-align:left}
-    }
-    #blattinhalt .segment button[aria-pressed="true"] .lohn-vorschau{color:inherit;opacity:.85}
+    #blattinhalt .lohn-karte{min-width:0;overflow-wrap:anywhere}
+    .lohn-regler-kopf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
+    .lohn-regler-kopf span{font-size:var(--f0);font-weight:700;color:var(--grau);flex:1;min-width:0}
+    .lohn-regler-kopf b{font-size:var(--f3);color:#8a5a0c;background:#fff3d3;border-radius:10px;padding:3px 9px;font-variant-numeric:tabular-nums}
+    #blattinhalt .lohn-regler{display:block;margin:0;width:100%;max-width:100%;touch-action:pan-y}
+    .lohn-skala{position:relative;display:flex;justify-content:space-between;font-size:var(--f0);font-weight:700;color:var(--grau);margin:-2px 0 8px}
+    .lohn-skala span:nth-child(2){position:absolute;left:27.2727%;transform:translateX(-15%)}
+    .lohn-kennzahlen{margin-bottom:6px}
+    .lohn-kennzahlen b{font-variant-numeric:tabular-nums}
     #delta-ebene{position:fixed;inset:0;z-index:60;pointer-events:none}
     .delta-chip{position:absolute;transform:translateX(-100%);white-space:nowrap;padding:4px 9px;border-radius:99px;
       font:800 13px/1.2 "Baloo 2",sans-serif;box-shadow:0 4px 12px #0003;animation:deltaSteigt 6s ease-out forwards}
@@ -51,11 +42,45 @@
 
   const karte = (inhalt, titel) => [...inhalt.children].find(k => k.querySelector(":scope > h3")?.textContent.trim().startsWith(titel));
 
-  function foerderung(id, stufe){
-    const m = S.minen[id], def = MINEN.find(x => x.id === id);
-    const zuf = Math.max(0, Math.min(100, LOHNSTUFE[stufe].ziel - (LAND[def.land].risiko - 1) * 8 + perkPlus("zufrieden")));
-    return m.arbeiter * def.ergiebigkeit * perkMult("foerderung") * ausbauFaktor(m.ausbau) * (0.55 + zuf / 100 * 0.6);
+  const foerderung = id => lohnVorschau(id).menge;
+  let lohnGezogen=null;
+  function vorschau(r){
+    const id=r.dataset.id, p=+r.value;
+    if(!S.minen[id]||!lohnGueltig(p)) return;
+    const v=lohnVorschau(id,p), box=r.closest(".lohn-karte");
+    if(!box) return;
+    box.querySelector("[data-lohn-wert]").textContent=p+" %";
+    box.querySelector("[data-lohn-person]").textContent=chf(v.person);
+    box.querySelector("[data-lohn-kosten]").textContent=chf(v.kosten);
+    box.querySelector("[data-lohn-ziel]").textContent=Math.round(v.ziel)+" %";
+    box.querySelector("[data-lohn-menge]").textContent=textVon("kern.mine.pro-tag",{n:Math.round(v.menge)});
+    r.style.setProperty("--p",(p-LOHN_MIN)/(LOHN_MAX-LOHN_MIN)*100+"%");
+    r.setAttribute("aria-valuetext",p+" % · "+chf(v.person));
   }
+  function uebernehmen(r){
+    if(lohnGezogen===r) lohnGezogen=null;
+    reglerAktiv=false;
+    const id=r.dataset.id, m=S.minen[id], p=+r.value;
+    if(!r.isConnected||!m||!lohnGueltig(p)||p===lohnProzent(m)) return;
+    const fokus=document.activeElement===r;
+    // Keine Gratis-Zufriedenheit durch Hin- und Herschieben: nur das Ziel ändert sich.
+    lohnSetzen(m,p);
+    notiz(textVon("kern.mine.lohn-aenderung",{ort:MINEN.find(d=>d.id===id).ort,prozent:p}),"gut");
+    window.__erzweltKnowledgeQuestFlow?.lohnGeaendert?.();
+    speichern();blattStand="";seitenStand="";zeichnen();
+    if(fokus)requestAnimationFrame(()=>document.querySelector('.lohn-regler[data-id="'+id+'"]')?.focus({preventScroll:true}));
+  }
+  const greifen=e=>{const r=e.target.closest?.(".lohn-regler");if(r){lohnGezogen=r;reglerAktiv=true;}};
+  document.addEventListener("pointerdown",greifen,true);
+  document.addEventListener("touchstart",greifen,{capture:true,passive:true});
+  document.addEventListener("input",e=>{const r=e.target.closest?.(".lohn-regler");if(r){lohnGezogen=r;reglerAktiv=true;vorschau(r);}});
+  document.addEventListener("change",e=>{const r=e.target.closest?.(".lohn-regler");if(r)uebernehmen(r);});
+  const loslassen=()=>{const r=lohnGezogen;if(r)setTimeout(()=>{if(lohnGezogen===r)uebernehmen(r);},40);};
+  document.addEventListener("pointerup",loslassen,true);
+  document.addEventListener("pointercancel",loslassen,true);
+  document.addEventListener("touchend",loslassen,true);
+  const teile=window.__erzweltBlattTeile ||= {}, vorherGezogen=teile.reglerGezogen;
+  teile.reglerGezogen=(art,id)=>!!(lohnGezogen?.isConnected&&art==="mine"&&lohnGezogen.dataset.id===String(id))||vorherGezogen?.(art,id);
 
   function ordnen(id){
     const inhalt = document.getElementById("blattinhalt");
@@ -66,27 +91,12 @@
     if (lohn && zuf && lohn.nextElementSibling !== zuf) lohn.after(zuf);
     inhalt.querySelector(":scope > .mine-ursachen")?.remove();
 
-    if (!lohn) return;
-    const m = S.minen[id], def = MINEN.find(x => x.id === id);
-    for (const b of lohn.querySelectorAll('.segment button[data-tun="lohn"]')){
-      const st = +b.dataset.stufe;
-      const kosten = Math.round(m.arbeiter * LAND[def.land].lohn * LOHNSTUFE[st].faktor);
-      const html = `<span>${textVon("blattordnung.lohn-vorschau", {kosten:chf(kosten)})}</span><span>${textVon("blattordnung.lohn-vorschau-menge", {menge:Math.round(foerderung(id, st))})}</span>`;
-      let v = b.querySelector(".lohn-vorschau");
-      if (!v){ v = document.createElement("small"); v.className = "lohn-vorschau"; b.appendChild(v); }
-      if (v.innerHTML !== html) v.innerHTML = html;
-    }
-    if (!lohn.querySelector(".lohn-hinweis")){
-      const h = document.createElement("div");
-      h.className = "lohn-hinweis";
-      h.textContent = textVon("blattordnung.kosten-fuer-deine-belegschaft");
-      lohn.querySelector(".segment")?.after(h);
-    }
+
   }
 
   /* ---------- Delta-Anzeige ---------- */
   let letzter = null;
-  const kostenVon = id => { const m = S.minen[id], def = MINEN.find(x => x.id === id); return m.arbeiter * LAND[def.land].lohn * LOHNSTUFE[m.stufe].faktor; };
+  const kostenVon = id => { const m = S.minen[id], def = MINEN.find(x => x.id === id); return lohnVorschau(id).kosten; };
   // Änderung als Zahl mit Vorzeichen: Menge pro Tag (eine Stelle unter 10) oder CHF pro Monat
   function plusMinus(d, geld){
     const a = Math.abs(d), v = d > 0 ? "+" : "−";
@@ -106,7 +116,7 @@
   // Stand eines Blatts: was es pro Tag liefert und was das Personal pro Monat kostet
   function stand(art, id){
     if (art === "mine"){ const m = S.minen[id];
-      return {schluessel:[m.stufe, m.arbeiter, m.ausbau || 0].join(), menge:foerderung(id, m.stufe), lohn:kostenVon(id), wort:"foerderung"}; }
+      return {schluessel:[lohnProzent(m), m.arbeiter, m.ausbau || 0].join(), menge:foerderung(id), lohn:kostenVon(id), wort:"foerderung"}; }
     if (art === "raff"){ const r = S.raff[id], d = RAFF_ORTE.find(x => x.id === id);
       return {schluessel:[r.arbeiter, r.ausbau || 0].join(), wort:"verarbeitung",
         menge:d.kapazitaet * ausbauFaktor(r.ausbau) * (r.arbeiter / d.plaetze) * globalWert("hafen") * perkMult("durchsatz"),

@@ -27,7 +27,7 @@ run(await readFile('texte.de.js','utf8'));
 run(`
 const MATERIAL={kupfer:{preis:1,ausbeute:1},alu:{preis:1,ausbeute:1},zinn:{preis:1,ausbeute:1}};
 const MINEN=[],RAFF_ORTE=[],PERK_INDEX={},WISSEN=[{id:'kette'}];
-const LOHNSTUFE=[{ziel:50,faktor:1}],LAND={china:{lohn:0,risiko:1}};
+const LAND={china:{lohn:0,risiko:1}};
 let anstellMenge=1,seitenStand='';
 const ausbauFaktor=()=>1;
 function tutorialLaeuft(){return false;}
@@ -39,7 +39,7 @@ function speichern(){SPEICHER.schreib(SCHLUESSEL,JSON.stringify(S));}
 function seiteWechseln(){}
 function dialogZeigen(){}
 `);
-run(product+script.slice(script.indexOf('const VERKAUF_LOHN'),script.indexOf('/* Lohnstufen'))+model);
+run(product+script.slice(script.indexOf('const VERKAUF_LOHN'),script.indexOf('/* Lohnregler:'))+script.slice(script.indexOf('const LOHNSTUFE'),script.indexOf('/* ============================================================',script.indexOf('const LOHNSTUFE')))+model);
 // Test the real load/migration code, not a reimplementation.
 const aufbauStart=script.indexOf('function spielzustandAufbauen(g){');
 run(script.slice(aufbauStart,script.indexOf('window.addEventListener("pagehide"',aufbauStart)));
