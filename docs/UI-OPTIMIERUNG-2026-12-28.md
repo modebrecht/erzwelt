@@ -67,3 +67,9 @@ Tests: `tests/e2e/dorf-bronze-plan.mjs` prüft Ziele und Lieferungen, tatsächli
 - Bei fehlendem Brennstoff wird die bestehende Reserve von 25 Holz erklärt; Anzeige des fehlenden Holzes für eine ganze Holzkohle. Unbesetzte Erzgruben, Köhlereien, Rennöfen und Schmieden sind antippbar (direkte Gebäudeauswahl), ohne doppelte Warnzeile.
 - Keine Änderung an Rezepten, Produktion, Personalverteilung oder Spielbalance.
 - `dorf-eisen-plan.mjs`: echte Aufgaben, Rohstoffbestände, Werkzeugkauf, Reserve, Personalnavigation sowie 320/390/1280 px und 175 % Schriftgrösse; Vorher-/Nachher-Bilder mit identischen Testzuständen.
+
+### Industrialisierung – Kraft, Kontor und Firmenstart
+- Kraftanzeige erklärt, für wie viele gebaute Spinnereien Wasser und Dampf ausreichen (unabhängig von Rohstoff- und Personalengpässen).
+- Kontor: kompakte Übersicht der echten automatischen Verkaufs-/Kaufregeln, Personalstatus sowie Baumwollreserve. Baumwolle bleibt ein manueller Händlerkauf; kein geändertes Kaufverhalten. Kopfzeile verhindert Überschneidung mit Schliessen-Knopf.
+- Übergang zur Firma: nachvollziehbare Aufschlüsselung von Grundkapital, Schwierigkeitszuschlag und gedeckeltem Hortfund. Vorschau und tatsächliche Gutschrift nutzen dieselben Beträge; Dorf-Franken bleiben zurück.
+- `dorf-industrie-kontor.mjs`: Kraft im Sommer/Winter, tatsächlicher Kontor-Handel sowie Firmenübergang, vier Bildschirmgrössen (inkl. 175 % Schrift); echte Vorher-/Nachher-Bilder. Bestehende 2D-/3D-Industrie- und Kompaktprüfungen bestanden.

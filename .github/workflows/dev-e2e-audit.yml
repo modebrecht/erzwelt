@@ -80,6 +80,7 @@ jobs:
           HOLZ_BRUECKE_3D=1 node tests/e2e/dorf-holz-bruecken.mjs
           node tests/e2e/dorf-bronze-plan.mjs
           node tests/e2e/dorf-eisen-plan.mjs
+          node tests/e2e/dorf-industrie-kontor.mjs
           node tests/e2e/dorf-bronze-fortschritt.mjs
           BRONZE_3D=1 node tests/e2e/dorf-bronze-fortschritt.mjs
           EISEN_3D=1 node tests/e2e/dorf-eisen-fortschritt.mjs

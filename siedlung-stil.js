@@ -344,6 +344,12 @@
     .sd-bronze-plan-kopf span{color:#5b5348;font-weight:700}
     .sd-bronze-plan small,.sd-bronze-personal small{display:block;font-size:inherit;color:#5b5348;margin-top:2px}
     .sd-bronze-personal{border-color:#e7b5a2;background:#fff4ed}
+    .sd-startkapital{text-align:left;margin:0 0 10px;padding:8px 10px}
+    .sd-startkapital-zeile{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;align-items:baseline}
+    .sd-startkapital-zeile b{white-space:normal;min-width:0}
+    .sd-startkapital-total{margin-top:5px;padding-top:5px;border-top:1px solid #e1d2b9;color:#23562b;font-weight:800}
+    .sd-kontor-plan .sd-grund{color:#8d3a13}
+    .sd-panel:has(.sd-kontor-plan)>h3{min-height:32px;display:flex;align-items:center}
     .sd-personal-chips{display:flex;flex-wrap:wrap;gap:3px;margin:3px 0 0}
     .sd-personal-chip{display:inline-flex;align-items:center;min-width:0;max-width:100%;padding:2px 6px;border-radius:7px;background:#e3f0df;color:#23562b;font:inherit;font-weight:800;overflow-wrap:anywhere}
     button.sd-personal-chip.offen{border:1px solid #cf7862;color:#8f3326;background:#ffe1d9;min-height:28px;text-decoration:underline;text-underline-offset:2px}

@@ -479,7 +479,7 @@ await page.locator('.sd-aufgabe [data-sd-tun="zeitsprung"]').click();
 await fragen(3);
 assert.deepEqual(await page.evaluate(() => S.siedlung.fragen), {1:[false, true, true], 2:[true, true, true], 3:[true, true, true], 4:[true, true, true]});
 // Hortfund: übrige Barren werden in der Gegenwart zu Geld (je CHF 5000)
-assert.match(await page.locator('.sd-hort').textContent(), /4 übrigen Barren.*20.000/s);
+assert.match(await page.locator('.sd-startkapital').textContent(), /Hortfund \(4 Barren\).*20.000/s);
 const kasseVor = await page.evaluate(() => S.kasse);
 assert.match(await page.locator('.sd-zeitsprung .sd-code-karte').textContent(), /GW4XR/);
 await page.locator('[data-sd-tun="gegenwart"]').click();

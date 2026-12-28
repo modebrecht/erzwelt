@@ -1108,7 +1108,7 @@
     const chips = chip("spinnereien", "leute", t("industrie-spinnereien", {n:aktiv, max:gesamt}), aktiv > 0 && aktiv === gesamt)
       + chip("baumwolle", "baumwolle", t("industrie-baumwollstand", {n:zahl(bw)}), bw > 0)
       + (verkauf ? chip("garn", "garn", t("industrie-garnstand", {n:zahl(Math.min(garn, WERTE.garnVerkauf)), max:WERTE.garnVerkauf}), garn >= WERTE.garnVerkauf) : "");
-    return `<div class="sd-produktionsfluss"><div class="sd-bronze-fortschritt sd-industrie-fortschritt">${chips}</div><small class="sd-bronze-hinweis">${t("industrie-kraftstand", {wasser, dampf})}</small><small class="${warn ? "sd-grund" : "sd-bronze-hinweis"}">${t(art)}</small></div>`;
+    return `<div class="sd-produktionsfluss"><div class="sd-bronze-fortschritt sd-industrie-fortschritt">${chips}</div><small class="sd-bronze-hinweis">${t("industrie-kraftstand", {wasser, dampf, n:Math.min(gesamt,wasser+dampf), max:gesamt})}</small><small class="${warn ? "sd-grund" : "sd-bronze-hinweis"}">${t(art)}</small></div>`;
   }
 
   // Eisen entsteht kontinuierlich, auch wenn die Zutaten in derselben Sekunde direkt
@@ -1312,6 +1312,7 @@
           ${u.nachbar ? "" : `<button type="button" class="sd-knopf" data-sd-tun="upg" data-wert="${u.id}" ${leisten(u.kosten) && !fehlt ? "" : "disabled"}>${kostenText(u.kosten)}</button>`}</div>`;
       }
       if (g === "spinnerei") status += industrieFortschritt(false, i);
+      if (g === "kontor") status += kontorUebersicht(i);
       if (g === "wasserrad") status += `<p class="sd-klein">${t(istWinter() ? "wasserrad-winter" : "wasserrad-stand", {n:WERTE.kraftJe})}</p>`;
       if (g === "schmiede" && z.axt < 4) status += `<div class="sd-upg"><div><b>${t("eisenaxt-titel")}</b><small>${t("eisenaxt-info")}</small></div>
           <button type="button" class="sd-knopf" data-sd-tun="eisenaxt" ${(z.eisen || 0) >= WERTE.eisenAxt ? "" : "disabled"}>${kostenText({eisen:WERTE.eisenAxt})}</button></div>`;
@@ -1887,6 +1888,17 @@
   // Kontor (Industrialisierung): verkauft Garn, kauft Kohle (mit Bahnhof und Dampfmaschine), Nahrung und Holz; Baumwolle bringt der Händler
   let kontorUhr = 0;
   function frankenDazu(n){ const z = Z(); z.franken = (z.franken || 0) + n; z.frankenGesamt = (z.frankenGesamt || 0) + n; }
+  const kontorReserve = z => (z.baumwolle || 0) < 10 ? Math.ceil(10 * WERTE.baumwollPreis * WERTE.preisSpanne[1]) : 0;
+  function kontorUebersicht(i){
+    const z=Z(), p=personal(), reserve=kontorReserve(z);
+    const aktiv=p.besetzt.has(i), kohle=anzahl("bahnhof")&&anzahl("dampf");
+    const kauf = (art,k,grenze) => t("kontor-kauf-zeile",{art:t(art),n:k.n,preis:chf(k.fr),grenze});
+    return `<div class="sd-bronze-plan sd-kontor-plan"><div class="sd-bronze-plan-kopf"><b>${t("kontor-automatik")}</b><span class="${aktiv?"":"sd-grund"}">${t(aktiv?"kontor-aktiv":"kontor-pausiert")}</span></div>
+      <small>${t("kontor-verkauf-zeile",{n:WERTE.garnVerkauf,preis:chf(WERTE.garnPreis)})}</small>
+      <small>${kauf("nahrung",WERTE.kontorNahrung,20)}</small><small>${kauf("holz",WERTE.kontorHolz,20)}</small>
+      <small>${kohle?kauf("steinkohle",WERTE.kontorKohle,10):t("kontor-kohle-spaeter")}</small>
+      ${reserve?`<small>${t("kontor-reserve",{preis:chf(reserve)})}</small>`:""}</div>`;
+  }
   function kontorZeit(dt){
     const z = Z();
     kontorUhr += dt * (anzahl("bahnhof") ? 2 : 1);
@@ -1896,7 +1908,7 @@
     const keineBw = (z.baumwolle || 0) < 1;
     if ((z.garn || 0) >= WERTE.garnVerkauf || (keineBw && (z.garn || 0) >= 1)){ const n = Math.floor(z.garn); z.garn -= n; frankenDazu(n * WERTE.garnPreis); }
     // Wenig Baumwolle: für Kohle und Holz nur ausgeben, was über dem Preis von 10 Baumwolle liegt (Nahrung geht vor)
-    const reserve = (z.baumwolle || 0) < 10 ? Math.ceil(10 * WERTE.baumwollPreis * WERTE.preisSpanne[1]) : 0;
+    const reserve = kontorReserve(z);
     const kauf = (k, r, rest = 0) => { if ((z.franken || 0) - k.fr < rest) return; z.franken -= k.fr; z[r] = Math.min(WERTE.max, (z[r] || 0) + k.n); };
     if (anzahl("bahnhof") && anzahl("dampf") && (z.kohle || 0) < 10) kauf(WERTE.kontorKohle, "kohle", reserve);
     if (z.nahrung < 20) kauf(WERTE.kontorNahrung, "nahrung");
@@ -2403,11 +2415,26 @@
       ? `<div class="sd-zs-karte">${ZS_BILD.bronzezeit}<small>${t("zeit.2")}</small><h2>${t("bronzezeit-titel")}</h2><p>${t("bronzezeit-text")}</p>
         ${codeKarte("bronzezeit")}<button type="button" class="sd-knopf" data-sd-tun="bronzezeit-los">${t("bronzezeit-los")}</button></div>`
       : `<div class="sd-zs-karte">${ZS_BILD.gegenwart}<small>${t("zeit.heute")}</small><h2>${t("zeitsprung-titel")}</h2><p class="sd-vergleich">${t("zeitsprung-text")}</p>
-        ${hortBarren() ? `<p class="sd-hort">${IKON.barren}<span>${t(hortBarren() === 1 ? "hortfund-1" : "hortfund", {n:hortBarren(), betrag:chf(hortBarren() * WERTE.hortCHF)})}</span></p>` : ""}
+        ${firmenStartkapitalHtml()}
         ${codeKarte("gegenwart")}<button type="button" class="sd-knopf" data-sd-tun="gegenwart">${t("zeitsprung-los")}</button></div>`;
     el.hidden = false;
   }
   const hortBarren = () => Math.min(WERTE.hortMax, Z().barren || 0);
+  // Dieselben Beträge wie in beenden(): das Geld der Fabrikzeit geht nicht in die Firmenkasse über.
+  function firmenStartkapital(){
+    const hort=hortBarren(), bonus=hort*WERTE.hortCHF, zuschlag=CODE_STARTZUSCHLAG[S.schwierigkeit]||0;
+    return {grund:S.kasse,hort,bonus,zuschlag,total:S.kasse+bonus+zuschlag};
+  }
+  function firmenStartkapitalHtml(){
+    const v=firmenStartkapital(), zeile=(label,betrag)=>`<div class="sd-startkapital-zeile"><span>${label}</span><b>${chf(betrag)}</b></div>`;
+    return `<div class="sd-bronze-plan sd-startkapital" data-startkapital="${v.total}">
+      ${zeile(t("firma-kapital-grund"),v.grund)}${v.zuschlag?zeile(t("firma-kapital-zuschlag"),v.zuschlag):""}
+      ${v.bonus?zeile(t("firma-kapital-hort",{n:v.hort}),v.bonus):""}
+      <div class="sd-startkapital-total">${zeile(t("firma-kapital-total"),v.total)}</div>
+      <small>${t("firma-kapital-dorf")}${v.bonus?" "+t("firma-kapital-museum"):""}</small>
+    </div>`;
+  }
+
   // Zeitsprung in die Eisenzeit: Blockhäuser werden keltische Pfostenhäuser. Kupfermine, Bronze-Ofen und Handel
   // bleiben und arbeiten weiter (Bronze für Schmuck, Gefässe, Barren); neu kommt Eisen aus dem Bohnerz im Westtal
   function eisenzeitBeginnen(){
@@ -2424,12 +2451,11 @@
     if (wald) melden(t("wald-zurueck", {n:wald}), "gut");
   }
   function beenden(){
-    const z = Z(), hort = hortBarren();
+    const z = Z(), {hort,bonus,zuschlag} = firmenStartkapital();
     // Hortfund: übrige Barren vergraben, Jahrtausende später verkauft ein Museum sie für die Firma
-    if (hort){ S.kasse += hort * WERTE.hortCHF; z.hort = hort; z.barren = 0; }
+    if (hort){ S.kasse += bonus; z.hort = hort; z.barren = 0; }
     // Startzuschlag wie beim Code-Start, der Hort kommt obendrauf (Matty, 7.12.2026: ohne ihn rutschten
     // Dorf-Firmen auf Mittel nach der Motorfabrik oft ins Minus)
-    const zuschlag = CODE_STARTZUSCHLAG[S.schwierigkeit] || 0;
     if (zuschlag){ S.kasse += zuschlag; S.startkapital = STARTKAPITAL + zuschlag; }
     z.fertig = true; z.aktiv = false;
     S.nebel = {offen:["europa"], unterwegs:null};   // Epoche 3: Start in Europa, Rest unter Nebel (nebel.js)
