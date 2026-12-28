@@ -15,9 +15,9 @@ try {
   const result=await page.evaluate(version=>{
    tempoSetzen(0);ereignisPruefen=()=>{};S.engpassKarte=true;
    S.tutorial=TUTORIAL.length;S.ende=null;S.schwierigkeit='mittel';
-   S.produktEntdeckungen={};S.tag=1;S.eingenommen=0;S.ausgegeben=0;S.kasse=S.startkapital??STARTKAPITAL;S.monatsBuch=[];S.monatsBilanz={ein:0,aus:0,letzt:null};S.monatsVerlauf=[];
+   S.produktEntdeckungen={};S.tag=1;S.eingenommen=0;S.ausgegeben=0;S.kasse=S.startkapital??STARTKAPITAL;S.monatsBuch=[];S.monatsBilanz={ein:0,aus:0,letzt:null};S.monatsVerlauf=[];S.lohnLauf=0;S.betriebLauf=0;
    S.leistungsdaten={version:1,abTag:1,vollstaendig:true,produkte:{}};
-   if(version==='nachher')S.einnahmenQuellen={abTag:1,verbesserungen:0,tiere:0};
+   if(typeof einnahmenAufteilung==='function')S.einnahmenQuellen={abTag:1,verbesserungen:0,tiere:0};
    S.perks={[Object.keys(PERK_INDEX)[0]]:true};S.fabriken=[];S.verkaeufer=0;
    S.ware={kabel:100};S.minen={};S.raff={};
    const verkauft=wareVerkaufen(5).erloes;const rate=perkSicherSumme();
@@ -56,19 +56,41 @@ try {
    assert.ok(Math.abs(data.wieder.tiere-praemie)<1e-6);assert.equal(data.alt.tiere,0);assert.ok(data.abgelehnt);
    assert.ok(Math.abs(data.total-data.q.produkte-data.q.verbesserungen-data.q.tiere)<1e-6);
   }
+  // Complete the first month through the real day loop, including the wage bill.
+  const monatDaten=await page.evaluate(()=>{
+   for(let i=0;i<30;i++)tagVor();
+   const z=S.monatsBuch.at(-1);
+   return {tag:S.tag,buch:S.monatsBuch.length,ein:chf(z.ein),betrieb:chf(-z.betrieb),invest:chf(-Math.max(0,z.aus-z.betrieb)),erg:chf(z.ein-z.aus)};
+  });
+  assert.equal(monatDaten.tag,32);assert.equal(monatDaten.buch,1);
   for(const [width,height,schrift] of [[320,700,106],[390,844,106],[1280,800,106],[360,800,175]]){
    await page.setViewportSize({width,height});await page.evaluate(s=>{OPT.schrift=s;optAnwenden();},schrift);
    await page.locator('#hud .pille.kasse').click();
    const tafel=page.locator('#lupe .tafel');await tafel.waitFor();
    if(version==='nachher'){
-    const card=page.locator('.mu-quellen');await card.waitFor();
+    const card=page.locator('.mu-quellen:not(.mu-monat)');await card.waitFor();
     for(const text of ['Produktverkäufe','Verbesserungen','Tierprämien','Total','Übrige Kassenbewegungen'])assert.match(await card.innerText(),new RegExp(text));
     assert.ok(await card.evaluate(el=>el.scrollWidth<=el.clientWidth+1 && [...el.querySelectorAll('.mu-quelle')].every(r=>r.scrollWidth<=r.clientWidth+1)));
+    assert.equal(await page.locator('.mu-monat').count(),2);
+    assert.equal(await page.locator('.mu-tabelle').count(),0);
+    assert.equal(await page.locator('.mu-jetzt .mu-monat-kopf b').innerText(),'Monat 2');
+    assert.match(await page.locator('.mu-jetzt').innerText(),/Noch offen/);
+    const geschlossen=page.locator('.mu-monat').last();
+    assert.equal(await geschlossen.locator('.mu-monat-kopf b').innerText(),'Monat 1');
+    assert.deepEqual(await geschlossen.locator('.mu-quelle b').allTextContents(),[monatDaten.ein,monatDaten.betrieb,monatDaten.invest,monatDaten.erg]);
+    assert.ok(await page.locator('.mu-monate').evaluate(el=>el.scrollWidth<=el.clientWidth+1&&[...el.querySelectorAll('.mu-monat,.mu-quelle')].every(r=>r.scrollWidth<=r.clientWidth+1)));
+
    }
-   if(width===390&&process.env.EINNAHMEN_SCREENSHOT)await tafel.screenshot({path:process.env.EINNAHMEN_SCREENSHOT+'-'+version+'.png'});
+   if(width===390&&process.env.EINNAHMEN_SCREENSHOT){
+    await tafel.screenshot({path:process.env.EINNAHMEN_SCREENSHOT+'-'+version+'.png'});
+    if(version==='nachher'){
+     await page.locator('.mu-monate').scrollIntoViewIfNeeded();
+     await page.locator('.mu-monate').screenshot({path:process.env.EINNAHMEN_SCREENSHOT+'-monate.png'});
+    }
+   }
    await page.locator('#lupe .xzu').click();
   }
   assert.deepEqual(errors,[]);await page.close();
  }
- console.log('PASS: actual sales, automatic perk income, animal click, separate cash bonus, save import, 320/390/1280 and large font overview');
+ console.log('PASS: actual sales, automatic perk income, animal click, separate cash bonus, save import, real monthly settlement, card values, 320/390/1280 and large font overview');
 }finally{await browser.close()}

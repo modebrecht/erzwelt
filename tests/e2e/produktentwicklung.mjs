@@ -224,7 +224,7 @@ for (const [pr, [sichtbar, rezept, ueber]] of Object.entries(chips)){
   assert.ok(!ueber, `Fabrik-Ablauf ${pr}: Chips überdecken die Statuszeile nicht`);
 }
 
-// Monatsübersicht: bei 360 px nie seitlich scrollen; mit grösster Schrift Karten statt Tabelle
+// Monatsübersicht: einheitliche Karten bei normaler und grösster Schrift
 const mu = await page.evaluate(async () => {
   document.querySelectorAll('#blatt.auf').forEach(e => e.classList.remove('auf'));
   S.monatsBuch = [{tag:31, ein:2.35e6, betrieb:1.28e6, aus:3.9e6}, {tag:61, ein:4.87e6, betrieb:1.64e6, aus:2.2e6}];
@@ -232,15 +232,16 @@ const mu = await page.evaluate(async () => {
     OPT.schrift = schrift; optAnwenden();
     window.__erzweltMonatsuebersicht.oeffnen();
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-    const r = document.querySelector('#lupeinhalt .mu-rahmen');
-    const out = {gestapelt:r.classList.contains('mu-gestapelt'), passt:r.querySelector('table').scrollWidth <= r.clientWidth + 1, kurz:kurz(999999)};
+    const r = document.querySelector('#lupeinhalt .mu-monate');
+    const cards = [...r.querySelectorAll('.mu-monat')];
+    const out = {karten:cards.length, passt:r.scrollWidth<=r.clientWidth+1&&cards.every(c=>c.scrollWidth<=c.clientWidth+1), kurz:kurz(999999)};
     document.querySelector('#lupe .xzu')?.click();
     return out;
   };
   return {normal:await messen(106), gross:await messen(175)};
 });
-assert.ok(mu.normal.passt && !mu.normal.gestapelt, 'Monatsübersicht passt als Tabelle: ' + JSON.stringify(mu));
-assert.ok(mu.gross.passt && mu.gross.gestapelt, 'Monatsübersicht mit grosser Schrift als Karten: ' + JSON.stringify(mu));
+assert.ok(mu.normal.passt && mu.normal.karten===3, 'Monatskarten passen: ' + JSON.stringify(mu));
+assert.ok(mu.gross.passt && mu.gross.karten===3, 'Monatskarten mit grosser Schrift: ' + JSON.stringify(mu));
 assert.equal(mu.normal.kurz, '1.00' + await page.evaluate(() => textVon('kern.mio')));
 
 assert.deepEqual(errors, []);
