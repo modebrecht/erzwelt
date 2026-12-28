@@ -3266,7 +3266,11 @@ const TEXTE_DE = Object.freeze({
   "siedlung.besuch-knopf": "Dorf besuchen",
   "siedlung.besuch-unter": "Zurück in die Vergangenheit: Wie sieht deine Siedlung aus?",
   "siedlung.geb.holzfaeller": "Holzfäller",
-  "siedlung.geb.holzfaeller-info": "Fällt Wald bis 4 Felder weit. Ist keiner mehr da, pflanzt er junge Bäume nach. Braucht 1 Person.|So machten es die Menschen schon früh: Wald fällen, nachwachsen lassen, wieder fällen. Heute heisst das nachhaltige Forstwirtschaft.",
+  "siedlung.geb.holzfaeller-info": "Fällt Wald bis 4 Felder weit, mit Holztransport bis 5. Ist keiner mehr da, pflanzt er junge Bäume nach. Braucht 1 Person.|So machten es die Menschen schon früh: Wald fällen, nachwachsen lassen, wieder fällen. Heute heisst das nachhaltige Forstwirtschaft.",
+  "siedlung.geb.holzfaeller-reichweite": "Reichweite: {n} Felder.",
+  "siedlung.upg.holztransport": "Tragegestell",
+  "siedlung.upg.holztransport-info": "Mit einem Tragegestell transportieren Holzfäller Holz von weiter her.",
+  "siedlung.upg.holztransport-wirkung": "Reichweite aller Holzfäller: 4 → 5 Felder.",
   "siedlung.geb.ohne-person": "steht still: keine freie Person",
   "siedlung.geb.kein-wald": "Kein Wald und kein Platz zum Pflanzen. Baue ihn näher am Wald.",
   "siedlung.geb.holzfaeller-pflanzt": "Kein Wald mehr in der Nähe: Er pflanzt junge Bäume (etwa alle {s} s).",
@@ -3444,6 +3448,12 @@ const TEXTE_DE = Object.freeze({
   "siedlung.fenster.0": "Normal",
   "siedlung.fenster.1": "Kompakt",
   "siedlung.tipp-kundschafter": "Schick einen Kundschafter in den Nebel. Was liegt dort?",
+  "siedlung.bronze-kupfer-stand": "Kupfer: {n}/9",
+  "siedlung.bronze-zinn-stand": "Zinn: {n}/1",
+  "siedlung.bronze-haendler-unterwegs": "Händler unterwegs.",
+  "siedlung.bronze-haendler-warten": "Warte auf den Händler.",
+  "siedlung.bronze-kupfer-warten": "Der Ofen braucht noch Kupfer.",
+  "siedlung.bronze-bereit": "Bronze wird gegossen.",
   "siedlung.bronze-grund-person": "{geb} ohne Arbeiter. Dein Dorf braucht mehr Leute.",
   "siedlung.bronze-grund-holz": "Dem Ofen fehlt Holz für die Holzkohle. Lass Bäume fällen.",
   "siedlung.bronze-grund-nahrung": "Händler wollen Nahrung für ihr Zinn. Sammle etwas Vorrat.",
@@ -22881,7 +22891,7 @@ function alteSpielstaendeUebernehmen(){
     kosten:{huette:30, brunnen:24, feld:30, jaeger:24, stall:50, holzfaeller:40, lager:30, speicher:40, raeucher:50, mine:60, ofen:50, handel:40, steg:36, grube:30, koehler:40, rennofen:50, schmiede:40, wasserrad:40, spinnerei:60, kontor:50, bahnhof:70, dampf:60, schule:50},
     lagerBasis:60, lagerPlus:100,
     arbeit:{w:14, d:22}, ertrag:{w:8, d:13}, proBaum:2,
-    brunnen:.55, brunnenBach:1.5, feld:.45, holzfaellerArbeit:.6, holzfaellerReichweite:4, pflanzS:25,
+    brunnen:.55, brunnenBach:1.5, feld:.45, holzfaellerArbeit:.6, holzfaellerReichweite:4, holzfaellerReichweitePlus:1, pflanzS:25,
     verbrauch:{wasser:.12, nahrung:.10, feuer:.06},
     // Hütte = Familienhaus (Jungsteinzeit 5–8 Leute), Blockhaus grösser; Ziel Steinzeit 13 (Feuer 3 + 2 Hütten), Bronzezeit 27 Leute – je Epoche 12–16 min (Matty, 30.11.)
     platzFeuer:3, platzHuette:5, platzBlockhaus:8, wachsenS:25, ziel:13, ziel2:27, max:999,
@@ -22927,6 +22937,7 @@ function alteSpielstaendeUebernehmen(){
   const NAMEN_M = ["Adalbert", "Bertold", "Eberhard", "Gottfried", "Hildebrand", "Kunibert", "Leopold", "Meinrad", "Notker", "Ortwin", "Rupert", "Siegfried", "Theobald", "Ulrich", "Wolfram", "Arnold", "Burkhard", "Dietrich", "Engelbert", "Fridolin", "Gebhard", "Hartmut", "Ingolf", "Konrad", "Lambert", "Gerold", "Oswald", "Pankraz", "Reinhold", "Sebald", "Traugott", "Volkmar", "Walther", "Wendelin", "Wigbert", "Alois", "Benedikt", "Eusebius", "Gallus", "Hermann", "Isidor", "Jodok", "Kasimir", "Ludwig", "Magnus", "Otmar", "Rochus", "Severin", "Vinzenz", "Xaver"];
   // Verbesserungen je Gebäudeart (gelten für alle Gebäude dieser Art). Kosten in Holz, Nahrung oder Bronze.
   const UPG = [
+    {id:"holztransport", geb:"holzfaeller", ep:1, kosten:{holz:25}},
     {id:"eimer", geb:"brunnen", ep:1, kosten:{holz:15}},
     {id:"pflug", geb:"feld", ep:1, kosten:{holz:25}, braucht:"rind"},
     {id:"rind", geb:"stall", ep:1, kosten:{holz:15, nahrung:20}, nachbar:true},   // nur beim Nachbardorf
@@ -24400,7 +24411,8 @@ window.__erzweltSiedlungPruefen = function(k){
   // Standort-Vorschau: nur Anzeige, keine Änderungen an Baukosten, Produktion oder den
   // logischen Aufgabenzeigern (die auch beim Nachwachsen des Waldes verwendet werden).
   const standortGebaeude = ["brunnen", "jaeger", "holzfaeller"];
-  const holzfaellerWald = i => [...Array(N).keys()].filter(j => "wd".includes(typ(j)) && !Z().liste.includes(j) && abstand(i, j) <= WERTE.holzfaellerReichweite);
+  const holzfaellerReichweite = () => WERTE.holzfaellerReichweite + (hat("holztransport") ? WERTE.holzfaellerReichweitePlus : 0);
+  const holzfaellerWald = i => [...Array(N).keys()].filter(j => "wd".includes(typ(j)) && !Z().liste.includes(j) && abstand(i, j) <= holzfaellerReichweite());
   function standortWert(i, g){
     return g === "holzfaeller" ? holzfaellerWald(i).length : ertragAls(i, g)?.n || 0;
   }
@@ -24784,7 +24796,7 @@ window.__erzweltSiedlungPruefen = function(k){
     const aufId = z.epoche + "/" + nr;
     if (aufId !== aufZuletzt){ aufZuletzt = aufId; aufOffen = true; clearTimeout(aufUhr); aufUhr = setTimeout(aufZuklappen, 8000); }
     const fehlHolz = Math.max(0, bauKosten(id) - z.holz), holzHinweis = fehlHolz ? holzEta(fehlHolz) : "";
-    const stand = neuAktuell() + "|" + z.epoche + "|" + nr + "|" + z.maxLeute + "|" + (id === "axt" && z.holz >= WERTE.axtKosten[1]) + "|" + (id === "bronzeaxt" && z.bronze >= WERTE.bronzeAxt) + "|" + (id === "bronze" ? Math.floor(z.bronzeGesamt) : "") + "|" + (z.barren || 0) + "|" + (id === "barren" && z.bronze >= WERTE.barrenBronze) + "|" + z.name + "|" + (id === "bronze" ? bronzeGrund() : "") + "|" + (id.startsWith("wachsen") ? wachsGrund() + z.leute : "") + "|" + (id.startsWith("wachsen") || id === "bronze" || id === "eisen" ? nebenTipp() : "")
+    const stand = neuAktuell() + "|" + z.epoche + "|" + nr + "|" + z.maxLeute + "|" + (id === "axt" && z.holz >= WERTE.axtKosten[1]) + "|" + (id === "bronzeaxt" && z.bronze >= WERTE.bronzeAxt) + "|" + (id === "bronze" ? Math.floor(z.bronzeGesamt) : "") + "|" + (z.barren || 0) + "|" + (id === "barren" && z.bronze >= WERTE.barrenBronze) + "|" + z.name + "|" + (id === "bronze" ? bronzeFortschritt() : "") + "|" + (id.startsWith("wachsen") ? wachsGrund() + z.leute : "") + "|" + (id.startsWith("wachsen") || id === "bronze" || id === "eisen" ? nebenTipp() : "")
       + "|" + (id === "eisen" ? Math.floor(z.eisenGesamt || 0) + eisenGrund() : "") + "|" + (id === "eisenaxt" && (z.eisen || 0) >= WERTE.eisenAxt)
       + "|" + (id === "verkaufen" ? Math.floor(z.garn || 0) + "/" + Math.floor(z.frankenGesamt || 0) + "/" + Math.floor(z.baumwolle || 0) : "") + "|" + (id === "spinnerei" || id === "dampf" ? istWinter() : "")
       + "|" + (fehlHolz ? Math.ceil(fehlHolz) + holzHinweis : "") + "|" + nebenTipp() + "|" + JSON.stringify(klappOffen) + "|" + aufOffen
@@ -24813,7 +24825,7 @@ window.__erzweltSiedlungPruefen = function(k){
     const tippZeile = () => "";   // Tipps stehen zugeklappt unter der Aufgabe (siehe extra)
     const zielL = id === "wachsen4" ? WERTE.ziel4 : id === "wachsen3" ? WERTE.ziel3 : id === "wachsen2" ? WERTE.ziel2 : WERTE.ziel;
     let text = id.startsWith("wachsen") ? t("schritt." + id, {ziel:zielL, platz:hausPlatz()}) + ` <b>${t("leute-ziel", {n:z.leute, ziel:zielL})}</b>`
-      : id === "bronze" ? t("schritt.bronze", {ziel:WERTE.bronzeZiel}) + ` <b>${Math.min(WERTE.bronzeZiel, Math.floor(z.bronzeGesamt))}/${WERTE.bronzeZiel}</b>` + (bronzeGrund() ? `<small class="sd-grund">${bronzeGrund()}</small>` : tippZeile())
+      : id === "bronze" ? t("schritt.bronze", {ziel:WERTE.bronzeZiel}) + ` <b>${Math.min(WERTE.bronzeZiel, Math.floor(z.bronzeGesamt))}/${WERTE.bronzeZiel}</b>`
       : id === "eisen" ? t("schritt.eisen") + ` <b>${Math.min(WERTE.eisenZiel, Math.floor(z.eisenGesamt || 0))}/${WERTE.eisenZiel}</b>` + (eisenGrund() ? `<small class="sd-grund">${eisenGrund()}</small>` : tippZeile())
       : id === "verkaufen" ? t("schritt.verkaufen", {n:WERTE.garnVerkauf}) + ` <b>${Math.min(WERTE.verkaufZiel, Math.floor(z.frankenGesamt || 0))}/${WERTE.verkaufZiel} ${t("franken-kurz")}</b>` + ((z.baumwolle || 0) < 1 && (z.garn || 0) < WERTE.garnVerkauf ? `<small class="sd-grund">${t("baumwolle-leer")}</small>` : "")
       : t("schritt." + id + (id === "verbessern" && verbessernGeb() === "jaeger" ? "-jaeger" : ""), {bronze:WERTE.barrenBronze, eisen:id === "schar" ? UPG.find(u => u.id === "schar").kosten.eisen : WERTE.eisenAxt, holz:WERTE.kosten.grube})
@@ -24837,7 +24849,8 @@ window.__erzweltSiedlungPruefen = function(k){
     const nrB = `<b class="sd-auf-nr" title="${nrTitel}">${nrText}</b>`;
     text = aufgabeKurz(text);
     const nrZeile = `<b class="sd-auf-nr sd-nr-zeile" title="${nrTitel}">${nrText}</b>`;
-    const html = knopf ? `<p>${text}</p>${hatExtra ? extraZeile() : ""}<div class="sd-knopf-zeile">${knopf}${nrZeile}</div>`
+    const html = id === "bronze" ? `<p>${text}</p>${bronzeFortschritt()}${extraZeile(nrZeile)}`
+      : knopf ? `<p>${text}</p>${hatExtra ? extraZeile() : ""}<div class="sd-knopf-zeile">${knopf}${nrZeile}</div>`
       : hatExtra ? `<p>${text}</p>${extraZeile(nrZeile)}` : `<p>${text} ${nrB}</p>`;   // Nummer fliesst wie ein Wort am Textende mit – überdeckt nie Text
     ebene.querySelector(".sd-aufgabe").innerHTML = `<div class="sd-auf">${html}</div>`;
     const ort = ebene.querySelector(".sd-ort");   // kurz in der Leiste («Haselberg · Jungsteinzeit»), ganz als Hinweis
@@ -24860,6 +24873,11 @@ window.__erzweltSiedlungPruefen = function(k){
     if (anzahl("handel") && z.zinn < 1 && z.haendler?.da) return t("bronze-grund-haendler");
     if (anzahl("handel") && z.zinn < 1 && z.nahrung < WERTE.haendlerZinn * WERTE.handelNahrung * 1.4) return t("bronze-grund-nahrung");
     return "";
+  }
+  function bronzeFortschritt(){
+    const z = Z(), kupfer = Math.min(9, Math.floor(z.kupfer || 0)), zinn = Math.min(1, Math.floor(z.zinn || 0));
+    const grund = bronzeGrund(), hinweis = grund || (zinn < 1 ? t(z.haendler?.weg > 0 ? "bronze-haendler-unterwegs" : "bronze-haendler-warten") : kupfer < 9 ? t("bronze-kupfer-warten") : t("bronze-bereit"));
+    return `<div class="sd-bronze-fortschritt"><span class="sd-bronze-zutat${kupfer >= 9 ? " bereit" : ""}">${IKON.kupfer}${t("bronze-kupfer-stand", {n:kupfer})}</span><span class="sd-bronze-zutat${zinn >= 1 ? " bereit" : ""}">${IKON.zinn}${t("bronze-zinn-stand", {n:zinn})}</span></div><small class="${grund ? "sd-grund" : "sd-bronze-hinweis"}">${hinweis}</small>`;
   }
   // Nebenziel für Wartezeiten (Aufgaben «10 Leute», «30 Bronze»): eine Sache, die man jetzt tun kann
   /* Tipps (zugeklappt unter der Aufgabe) – weniger ist mehr:
@@ -24944,6 +24962,7 @@ window.__erzweltSiedlungPruefen = function(k){
       const g = geb(i);
       let status = "", fuss = "";
       if (arbeitsplatz(g)) status = p.besetzt.has(i) ? "" : `<p class="sd-warn">${t("geb.ohne-person")}</p>`;
+      if (g === "holzfaeller") status += `<p class="sd-klein">${t("geb.holzfaeller-reichweite", {n:holzfaellerReichweite()})}</p>`;
       if (g === "holzfaeller" && holzfaellerZiel(i) === undefined) status += pflanzOrt(i) !== undefined ? `<p class="sd-klein">${t("geb.holzfaeller-pflanzt", {s:WERTE.pflanzS})}</p>` : `<p class="sd-warn">${t("geb.kein-wald")}</p>`;
       if (g === "jaeger") status += `<p class="sd-klein">${t("geb.jaeger-wald", {wald:waldUm(i), prozent:Math.round(jagdAnteil(i) * 100)})}</p>`;
       if (g === "lager") status += `<p class="sd-klein">${t("lager-stand", {holz:Math.floor(z.holz), platz:holzPlatz()})}</p>`;
@@ -24961,7 +24980,7 @@ window.__erzweltSiedlungPruefen = function(k){
       const u = naechstesUpg(g);
       if (u){
         const fehlt = (u.braucht && !hat(u.braucht)) || u.nachbar;
-        const wirkung = u.nachbar ? t(z.nachbarGefunden ? "upg-beim-nachbar" : "upg-beim-nachbar-suchen") : fehlt ? t("upg-braucht." + u.braucht) : ["hund", "salz", "niederwald", "wagen", "boot"].includes(u.id) ? t("upg." + u.id + "-wirkung") : e ? t("upg-wirkung", {vorher:gewinn({[e.art]:proMinute(undefined, true)}, "/min"), nachher:gewinn({[e.art]:proMinute(u.id, true)}, "/min")}) : "";
+        const wirkung = u.nachbar ? t(z.nachbarGefunden ? "upg-beim-nachbar" : "upg-beim-nachbar-suchen") : fehlt ? t("upg-braucht." + u.braucht) : ["hund", "salz", "niederwald", "wagen", "boot", "holztransport"].includes(u.id) ? t("upg." + u.id + "-wirkung") : e ? t("upg-wirkung", {vorher:gewinn({[e.art]:proMinute(undefined, true)}, "/min"), nachher:gewinn({[e.art]:proMinute(u.id, true)}, "/min")}) : "";
         status += `<div class="sd-upg"><div><b>${t("upg-titel", {name:t("upg." + u.id)})}</b><small>${t("upg." + u.id + "-info")}</small><small class="sd-upg-wirkung">${wirkung}</small></div>
           ${u.nachbar ? "" : `<button type="button" class="sd-knopf" data-sd-tun="upg" data-wert="${u.id}" ${leisten(u.kosten) && !fehlt ? "" : "disabled"}>${kostenText(u.kosten)}</button>`}</div>`;
       }
@@ -25596,7 +25615,7 @@ window.__erzweltSiedlungPruefen = function(k){
     holzPruefUhr = 0;
     if (Z().holz + holzImWald() < holzBedarf()) waldDoppelt = true;
   }
-  // Holzfäller: Reichweite 4, nächstes Waldfeld zuerst (angefangene bevorzugt)
+  // Holzfäller: Reichweite 4 (mit Holztransport 5), nächstes Waldfeld zuerst (angefangene bevorzugt)
   const pflanzUhr = {};
   const holzfaellerZiel = i => holzfaellerWald(i)
     .sort((a, b) => abstand(i, a) - abstand(i, b) || (Z().arbeit[b] || 0) - (Z().arbeit[a] || 0) || a - b)[0];
@@ -25755,7 +25774,7 @@ window.__erzweltSiedlungPruefen = function(k){
       if (g === "brunnen") z.wasser += ertrag(i).n * dt;
       if (g === "feld" || g === "jaeger" || g === "stall") z.nahrung += ertrag(i).n * dt;
       if (g === "holzfaeller"){
-        // Fällt Wald bis 4 Felder weit (nächster zuerst); ist keiner mehr da, pflanzt er junge Bäume auf leere Lichtungen daneben
+        // Fällt Wald bis 4 bzw. 5 Felder weit (nächster zuerst); ist keiner mehr da, pflanzt er junge Bäume auf leere Lichtungen daneben
         const ziel = holzfaellerZiel(i);
         if (ziel !== undefined){
           z.arbeit[ziel] = (z.arbeit[ziel] || 0) + WERTE.holzfaellerArbeit * tempoArbeit * dt;
@@ -26598,6 +26617,11 @@ window.__erzweltSiedlungPruefen = function(k){
     .sd-panel .sd-mehr-text{color:#5f5547;font-size:calc(12.5px*var(--fs,1)*var(--sk,1));margin-top:-2px}
     .sd-klapp-tipp{color:#1f6b46;border-color:#bfe0c8;background:#e8f5ec}
     .sd-klapp .sd-neu{position:static;font-style:normal;font-weight:900;font-size:.9em;background:#e2553f;color:#fff;border-radius:8px;padding:0 5px}
+    .sd-bronze-fortschritt{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+    .sd-bronze-zutat{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border:1px solid #d7c8b2;border-radius:8px;background:#f5eddf;color:#574436;font-weight:800;font-size:calc(12.5px*var(--fs,1)*var(--sk,1));font-variant-numeric:tabular-nums}
+    .sd-bronze-zutat svg{width:18px;height:18px;flex:none}
+    .sd-bronze-zutat.bereit{background:#e3f0df;border-color:#81ad78;color:#23562b}
+    .sd-aufgabe .sd-bronze-hinweis{margin-top:3px;color:#5a6b5e;font-size:calc(12.5px*var(--fs,1)*var(--sk,1))}
     .sd-aufgabe .sd-grund{display:block;margin-top:3px;color:#a4471f;font-weight:800;font-size:calc(12.5px*var(--fs,1)*var(--sk,1))}
     .sd-aufgabe .sd-knopf{margin:6px 0 0 0;min-height:36px;padding:6px 14px;font-size:calc(13.5px*var(--fs,1)*var(--sk,1))}
     .sd-ort{flex:0 1 auto;min-width:0;display:block;line-height:22px;padding:2px 10px;border-radius:999px;background:#0b231bcc;color:#fff;font-size:calc(11.5px*var(--fs,1)*var(--sk,1));font-weight:700;pointer-events:none;white-space:nowrap}
