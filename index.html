@@ -1029,6 +1029,18 @@ const TEXTE_DE = Object.freeze({
   "monatsuebersicht.monat": "{monat}",
   "monatsuebersicht.hinweisAb": "Die Tabelle wird seit Monat {monat} geführt. Frühere Monate sind nicht aufgezeichnet.",
   "monatsuebersicht.erklaerung": "Ergebnis = Einnahmen − Löhne und Betrieb − Investiert. Löhne und Betrieb bezahlst du am Monatsende. Investiert: Bauen, Ausbauen, Wissen, Forschung und Entscheide.",
+  "monatsuebersicht.einnahmenTitel": "Einnahmen seit Spielstart",
+  "monatsuebersicht.verkauf": "Produktverkäufe",
+  "monatsuebersicht.verbesserungen": "Verbesserungen",
+  "monatsuebersicht.tiere": "Tierprämien",
+  "monatsuebersicht.frueher": "Nicht aufgeteilt",
+  "monatsuebersicht.frueherHinweis": "Ältere Einnahmen lassen sich nicht vollständig zuordnen. Neue Buchungen ab Tag {tag}.",
+  "monatsuebersicht.einGesamt": "Total Einnahmen",
+  "monatsuebersicht.ausGesamt": "Ausgaben",
+  "monatsuebersicht.gewinnGesamt": "Gewinn / Verlust",
+  "monatsuebersicht.verbesserungenRate": "Aktuell {betrag}/Monat aus Verbesserungen.",
+  "monatsuebersicht.kassenBonus": "Übrige Kassenbewegungen",
+  "monatsuebersicht.kassenBonusHinweis": "Z. B. Lernprämien, Goldvorrat oder Geschichtskosten; nicht im Gewinn enthalten.",
   "monatsuebersicht.gesamtTitel": "Seit Spielstart",
   "monatsuebersicht.gesamt": "Einnahmen {ein} · Ausgaben {aus} · Gewinn {gewinn}",
   /* ---------- Ortsinfos (Stand USGS MCS 2026, Jahr 2025) ---------- */
@@ -1987,7 +1999,7 @@ const TEXTE_DE = Object.freeze({
   "abschlusszerti.einnahmen-gesamt": "Einnahmen gesamt",
   "abschlusszerti.ausgaben-gesamt": "Ausgaben gesamt",
   "abschlusszerti.gewinn-verlust-einnahmen-minus": "Gewinn / Verlust (Einnahmen minus Ausgaben)",
-  "abschlusszerti.weitere-kassenbewegungen": "Weitere Einnahmen und Ausgaben",
+  "abschlusszerti.weitere-kassenbewegungen": "Übrige Kassenbewegungen",
   "abschlusszerti.schlusskasse-inklusive-startkapital": "Schlusskasse (inklusive Startkapital)",
   "abschlusszerti.gewinn-verlust-nur-etappe": `Gewinn / Verlust nur Etappe {p1}`,
   "abschlusszerti.verkaufserloese-sind-einnahmen-vor": "Verkaufserlöse sind Einnahmen vor Kosten. Unverkaufte Ware ist nicht als Einnahme verbucht.",
@@ -5412,7 +5424,8 @@ function neuerZustand(){
     preisMod:{}, nachfrageMod:{},   // material/produkt -> {faktor, bis}
     globalMod:[],                   // {art, wert, bis, text}
     log:[], erledigt:{}, ende:null,
-    leistungsdaten:{version:1, abTag:1, vollstaendig:true, produkte:{}}
+    leistungsdaten:{version:1, abTag:1, vollstaendig:true, produkte:{}},
+    einnahmenQuellen:{abTag:1, verbesserungen:0, tiere:0}
   };
 }
 
@@ -5526,6 +5539,24 @@ function leistungsdatenSichern(){
     S.leistungsdaten = {version:1, abTag:S.tag, vollstaendig:false, produkte:{}};
   }
   return S.leistungsdaten;
+}
+/* Tatsächlich gebuchte Einnahmen. Alte Spielstände behalten ihre Gesamtsumme;
+   nicht rekonstruierbare Beträge werden ausdrücklich als früher/nicht aufgeteilt angezeigt. */
+function einnahmenQuellenSichern(){
+  return S.einnahmenQuellen ||= {abTag:S.tag, verbesserungen:0, tiere:0};
+}
+function sonstigeEinnahme(quelle, betrag){
+  const daten = einnahmenQuellenSichern();
+  daten[quelle] += betrag;
+  S.kasse += betrag;
+  S.eingenommen += betrag;
+}
+function einnahmenAufteilung(){
+  const q = einnahmenQuellenSichern();
+  const produkte = Object.values(leistungsdatenSichern().produkte).reduce((sum,p) => sum + p.erloes, 0);
+  const rest = S.eingenommen - produkte - q.verbesserungen - q.tiere;
+  return {produkte, verbesserungen:q.verbesserungen, tiere:q.tiere,
+    frueher:Math.abs(rest)<1e-6 ? 0 : rest, abTag:q.abTag};
 }
 function produktBuchen(produkt, hergestellt, verkauft=0, erloes=0){
   const daten = leistungsdatenSichern();
@@ -5770,7 +5801,7 @@ function tagVor(){
   }
   const kraft=verkaufsKraft();if(kraft>0)wareVerkaufen(kraft);
   // Verbesserungen auf Einfach/Mittel: fester Betrag pro Monat, jeden Tag 1/30 (perkSicherMonat)
-  const perkTag=perkSicherSumme()/30;if(perkTag>0){S.kasse+=perkTag;S.eingenommen+=perkTag;}
+  const perkTag=perkSicherSumme()/30;if(perkTag>0)sonstigeEinnahme("verbesserungen", perkTag);
   /* Löhne und Betrieb laufen jeden Tag auf (1/30 der Monatskosten) und werden am Monatsende abgerechnet.
      Vorher zählte nur der Stand am Abrechnungstag: Wer an Tag 30 alle Leute abzog, zahlte fast nichts (5.12.2026). */
   S.lohnLauf=(S.lohnLauf||0)+lohnsumme()/30;S.betriebLauf=(S.betriebLauf||0)+betriebskostenMonat()/30;
@@ -9177,6 +9208,7 @@ function spielzustandAufbauen(g){
   if (typeof fabrikenZusammenlegen === "function") zustand.fabriken = fabrikenZusammenlegen(zustand.fabriken);
   zustand.startTeam = g.startTeam ?? 10;
   if (!g.leistungsdaten) zustand.leistungsdaten = {version:1, abTag:g.tag, vollstaendig:false, produkte:{}};
+  if (!g.einnahmenQuellen) zustand.einnahmenQuellen = {abTag:g.tag, verbesserungen:0, tiere:0};
   if (g.schwierigkeit === undefined) zustand.schwierigkeit = "mittel";
   // Ältere Firmen mit einer Fabrik erhalten das bisherige kleine Verkaufsteam.
   if (g.verkaeufer === undefined){
@@ -13132,6 +13164,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
 
   function report(){
     const daten = leistungsdatenSichern();
+    const quellen = einnahmenAufteilung();
     const produkte = Object.entries(PRODUKT).map(([id,p]) => {
       const z = daten.produkte[id] || {hergestellt:0, verkauft:0, erloes:0};
       return {id, name:p.name, ...z, lager:S.ware[id] || 0};
@@ -13151,7 +13184,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
       schwierigkeit:schwierigkeitInfo().name, bonus:S.verkaufsBonus || (S.hilfsBonus ? 50 : 0),
       abTag:daten.abTag, vollstaendig:daten.vollstaendig,
       produkte, hergestellt:total("hergestellt"), verkauft:total("verkauft"), erloes:total("erloes"), lager:total("lager"),
-      startkapital:S.startkapital ?? STARTKAPITAL, einnahmen:S.eingenommen, ausgaben:S.ausgegeben,
+      startkapital:S.startkapital ?? STARTKAPITAL, einnahmen:S.eingenommen, ausgaben:S.ausgegeben, quellen,
       bilanz:gesamtGewinn(), kasse:S.kasse, etappengewinn:etappenGewinn(),
       einfach:ohneInvestitionen(), investiert:investitionswert(),
       weitereKasse:S.kasse - ((S.startkapital ?? STARTKAPITAL) + gesamtGewinn()),
@@ -13290,6 +13323,15 @@ function gespeicherteMeldungenMarkieren(eintraege){
     });
     heading(textVon("abschlusszerti.finanzbilanz-seit-spielstart"),180);
     row(textVon("abschlusszerti.startkapital"),money(r.startkapital));
+    if(r.quellen){
+      row(textVon("monatsuebersicht.verkauf"),money(r.quellen.produkte));
+      row(textVon("monatsuebersicht.verbesserungen"),money(r.quellen.verbesserungen));
+      row(textVon("monatsuebersicht.tiere"),money(r.quellen.tiere));
+      if(Math.abs(r.quellen.frueher)>.005){
+        row(textVon("monatsuebersicht.frueher"),money(r.quellen.frueher));
+        paragraph(textVon("monatsuebersicht.frueherHinweis",{tag:r.quellen.abTag}),8);
+      }
+    }
     row(textVon("abschlusszerti.einnahmen-gesamt"),money(r.einnahmen));
     row(textVon("abschlusszerti.ausgaben-gesamt"),money(-r.ausgaben));
     // Einfach: Investitionen zählen nicht fürs Ziel. Darum das laufende Geschäft hervorheben, nicht den Verlust durch den Aufbau
@@ -13299,7 +13341,10 @@ function gespeicherteMeldungenMarkieren(eintraege){
       row(textVon("abschlusszerti.davon-investiert"),money(-r.investiert));
       row(textVon("abschlusszerti.laufend-gesamt"),money(r.bilanz+r.investiert,true),true,r.bilanz+r.investiert);
     }
-    if(Math.abs(r.weitereKasse)>.005)row(textVon("abschlusszerti.weitere-kassenbewegungen"),money(r.weitereKasse,true));
+    if(Math.abs(r.weitereKasse)>.005){
+      row(textVon("abschlusszerti.weitere-kassenbewegungen"),money(r.weitereKasse,true));
+      paragraph(textVon("monatsuebersicht.kassenBonusHinweis"),8);
+    }
     row(textVon("abschlusszerti.schlusskasse-inklusive-startkapital"),money(r.kasse));
     if(r.etappe>1)row(textVon("abschlusszerti.gewinn-verlust-nur-etappe", {p1:(r.etappe)}),money(r.etappengewinn,true));
     paragraph(textVon("abschlusszerti.verkaufserloese-sind-einnahmen-vor"),8);
@@ -15424,6 +15469,9 @@ function gespeicherteMeldungenMarkieren(eintraege){
   /* Nach seiteWissen (module/seiten.js): Reiter «Wissen & Verbesserungen» | «Produktentwicklung» */
   /* Bereiche als Reiter: Wissen, Geschichte, Tiere, Forschung (module/seiten.js) */
   (window.__erzweltSeitenTeile ||= {}).wissenReiter = function(teil){
+    // Der toggle-Event kommt asynchron; vor dem Ersetzen den echten Zustand lesen.
+    const details = document.querySelector("#seite .pe-ohne");
+    if (details) wahl.ohneOffen = details.open;
     if (wahl.reiter === "forschung" && S.schwierigkeit !== "mittel" && S.schwierigkeit !== "schwer") wahl.reiter = "wissen";
     const inhalt = wahl.reiter === "forschung" ? `<div class="pe-bereich" role="tabpanel">${panel()}</div>`
       : `<div role="tabpanel">${teil[wahl.reiter] ?? teil.wissen}</div>`;
@@ -15437,7 +15485,7 @@ function gespeicherteMeldungenMarkieren(eintraege){
     }
   }
   // Auf/zu von «Noch ohne Fabrik» merken: Die Seite wird jeden Spieltag neu gezeichnet
-  document.addEventListener("toggle", e => { if (e.target.matches?.(".pe-ohne")) wahl.ohneOffen = e.target.open; }, true);
+  document.addEventListener("toggle", e => { if (e.target.isConnected && e.target.matches?.(".pe-ohne")) wahl.ohneOffen = e.target.open; }, true);
   document.addEventListener("click", e => {
     const el = e.target.closest?.("[data-pe-reiter], [data-pe-ziel], [data-pe-einstellen], [data-pe-kuendigen]");
     if (!el) return;
@@ -19847,8 +19895,7 @@ window.ERZWELT_PINS = {
     if (!tier) return;
     const {zeichen, id, name, ort, x, y} = tier;
     const betrag = BETRAEGE[Math.floor(Math.random() * BETRAEGE.length)];
-    S.kasse += betrag;
-    S.eingenommen += betrag;
+    sonstigeEinnahme("tiere", betrag);
     const bonus = document.createElement("div");
     bonus.className = "tier-bonus";
     bonus.style.left = x + "px";
@@ -20659,6 +20706,7 @@ function spielstandZustand(daten, alt = false){
     ende:spielstandEnde, leistungsdaten:spielstandLeistungsdaten
   };
   const optional = {
+    einnahmenQuellen:q => spielstandFelder(q, {abTag:n => spielstandTag(n) && n <= daten.tag, verbesserungen:spielstandZahl, tiere:spielstandZahl}),
     startTeam:spielstandGanzzahl, einfuehrung:spielstandGanzzahl, investStartWert:spielstandZahl,
     lohnLauf:spielstandZahl, betriebLauf:spielstandZahl,   // seit 5.12.2026: Löhne und Betrieb laufen täglich auf
     verkaufsBonus:n => [40, 60].includes(n),
@@ -22033,16 +22081,29 @@ function alteSpielstaendeUebernehmen(){
     const erster = buch.length ? monatVon(buch[0].tag) : monat();
     const hinweis = erster > 1 ? `<p class="mu-hinweis">${t("hinweisAb", {monat:erster})}</p>` : "";
     const gewinn = S.eingenommen - S.ausgegeben;
+    const quellen = einnahmenAufteilung();
+    const quelle = (k, v, farbe="") => `<div class="mu-quelle"><span>${t(k)}</span><b class="${farbe}">${chf(v)}</b></div>`;
+    const kassenDiff = S.kasse - ((S.startkapital ?? STARTKAPITAL) + gewinn);
+    const aufteilung = `<div class="karte mu-gesamt mu-quellen">
+      <b>${t("einnahmenTitel")}</b>
+      ${quelle("verkauf",quellen.produkte)}
+      ${quelle("verbesserungen",quellen.verbesserungen)}
+      ${quelle("tiere",quellen.tiere)}
+      ${Math.abs(quellen.frueher)>.005 ? quelle("frueher",quellen.frueher)+`<small>${t("frueherHinweis",{tag:quellen.abTag})}</small>` : ""}
+      <div class="mu-quelle mu-summe"><span>${t("einGesamt")}</span><b>${chf(S.eingenommen)}</b></div>
+      <small>${t("verbesserungenRate",{betrag:chf(perkSicherSumme())})}</small>
+      <div class="mu-bilanz">${quelle("ausGesamt",-S.ausgegeben,"mu-minus")}${quelle("gewinnGesamt",gewinn,gewinn<0?"mu-minus":"mu-plus")}</div>
+      ${Math.abs(kassenDiff)>.005 ? `<div class="mu-kasse-extra">${quelle("kassenBonus",kassenDiff)}<small>${t("kassenBonusHinweis")}</small></div>` : ""}
+      </div>`;
     inhalt.innerHTML = `<h2>${t("titel")}</h2>
       <div class="unter">${t("stand", {tag:S.tag, monat:monat(), imMonat})}</div>
+      ${aufteilung}
       <div class="mu-rahmen"><table class="mu-tabelle">
         <thead><tr><th scope="col">${t("spMonat")}</th><th scope="col">${t("spEin")}</th>
           <th scope="col">${t("spBetrieb")}</th><th scope="col">${t("spInvest")}</th><th scope="col">${t("spErgebnis")}</th></tr></thead>
         <tbody>${zeilen.join("")}</tbody></table></div>
       ${hinweis}
-      <p class="mu-erklaerung">${t("erklaerung")}</p>
-      <div class="karte mu-gesamt"><b>${t("gesamtTitel")}</b>
-        <span>${t("gesamt", {ein:betrag(S.eingenommen), aus:betrag(-S.ausgegeben), gewinn:betrag(gewinn, true)})}</span></div>`;
+      <p class="mu-erklaerung">${t("erklaerung")}</p>`;
   }
 
   /* Passt die Tabelle nicht in die Breite (Handy + grosse Schrift), wird jeder Monat
@@ -22121,6 +22182,12 @@ function alteSpielstaendeUebernehmen(){
     .mu-minus{color:#b23a2f}
     .ueberlage p.mu-hinweis,.ueberlage p.mu-erklaerung{font-size:var(--f0);color:var(--grau);margin-bottom:8px}
     .mu-gesamt{display:flex;flex-direction:column;gap:3px;font-size:var(--f1)}
+    .mu-quellen{margin:4px 0 10px;padding:9px 10px;gap:4px}
+    .mu-quelle{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:var(--f0)}
+    .mu-quelle b{white-space:nowrap;font-variant-numeric:tabular-nums;margin-left:auto}
+    .mu-summe,.mu-kasse-extra,.mu-bilanz{border-top:1px solid #00000018;padding-top:4px}
+    .mu-summe{font-weight:800}
+    .mu-quellen small{font-size:var(--f0);color:var(--grau);line-height:1.2}
   `;
   document.head.append(stil);
 

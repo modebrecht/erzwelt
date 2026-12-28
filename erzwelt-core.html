@@ -1556,7 +1556,8 @@ function neuerZustand(){
     preisMod:{}, nachfrageMod:{},   // material/produkt -> {faktor, bis}
     globalMod:[],                   // {art, wert, bis, text}
     log:[], erledigt:{}, ende:null,
-    leistungsdaten:{version:1, abTag:1, vollstaendig:true, produkte:{}}
+    leistungsdaten:{version:1, abTag:1, vollstaendig:true, produkte:{}},
+    einnahmenQuellen:{abTag:1, verbesserungen:0, tiere:0}
   };
 }
 
@@ -1670,6 +1671,24 @@ function leistungsdatenSichern(){
     S.leistungsdaten = {version:1, abTag:S.tag, vollstaendig:false, produkte:{}};
   }
   return S.leistungsdaten;
+}
+/* Tatsächlich gebuchte Einnahmen. Alte Spielstände behalten ihre Gesamtsumme;
+   nicht rekonstruierbare Beträge werden ausdrücklich als früher/nicht aufgeteilt angezeigt. */
+function einnahmenQuellenSichern(){
+  return S.einnahmenQuellen ||= {abTag:S.tag, verbesserungen:0, tiere:0};
+}
+function sonstigeEinnahme(quelle, betrag){
+  const daten = einnahmenQuellenSichern();
+  daten[quelle] += betrag;
+  S.kasse += betrag;
+  S.eingenommen += betrag;
+}
+function einnahmenAufteilung(){
+  const q = einnahmenQuellenSichern();
+  const produkte = Object.values(leistungsdatenSichern().produkte).reduce((sum,p) => sum + p.erloes, 0);
+  const rest = S.eingenommen - produkte - q.verbesserungen - q.tiere;
+  return {produkte, verbesserungen:q.verbesserungen, tiere:q.tiere,
+    frueher:Math.abs(rest)<1e-6 ? 0 : rest, abTag:q.abTag};
 }
 function produktBuchen(produkt, hergestellt, verkauft=0, erloes=0){
   const daten = leistungsdatenSichern();
@@ -1914,7 +1933,7 @@ function tagVor(){
   }
   const kraft=verkaufsKraft();if(kraft>0)wareVerkaufen(kraft);
   // Verbesserungen auf Einfach/Mittel: fester Betrag pro Monat, jeden Tag 1/30 (perkSicherMonat)
-  const perkTag=perkSicherSumme()/30;if(perkTag>0){S.kasse+=perkTag;S.eingenommen+=perkTag;}
+  const perkTag=perkSicherSumme()/30;if(perkTag>0)sonstigeEinnahme("verbesserungen", perkTag);
   /* Löhne und Betrieb laufen jeden Tag auf (1/30 der Monatskosten) und werden am Monatsende abgerechnet.
      Vorher zählte nur der Stand am Abrechnungstag: Wer an Tag 30 alle Leute abzog, zahlte fast nichts (5.12.2026). */
   S.lohnLauf=(S.lohnLauf||0)+lohnsumme()/30;S.betriebLauf=(S.betriebLauf||0)+betriebskostenMonat()/30;
@@ -5321,6 +5340,7 @@ function spielzustandAufbauen(g){
   if (typeof fabrikenZusammenlegen === "function") zustand.fabriken = fabrikenZusammenlegen(zustand.fabriken);
   zustand.startTeam = g.startTeam ?? 10;
   if (!g.leistungsdaten) zustand.leistungsdaten = {version:1, abTag:g.tag, vollstaendig:false, produkte:{}};
+  if (!g.einnahmenQuellen) zustand.einnahmenQuellen = {abTag:g.tag, verbesserungen:0, tiere:0};
   if (g.schwierigkeit === undefined) zustand.schwierigkeit = "mittel";
   // Ältere Firmen mit einer Fabrik erhalten das bisherige kleine Verkaufsteam.
   if (g.verkaeufer === undefined){

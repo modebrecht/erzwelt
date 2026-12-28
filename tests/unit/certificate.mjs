@@ -74,6 +74,28 @@ assert.ok(second.erloes>first.erloes);
 assert.equal(second.bilanz,second.einnahmen-second.ausgaben);
 assert.ok(Math.abs(second.kasse-second.startkapital-second.bilanz)<1e-7);
 
+// Exact additional revenue from actual day step and animal booking; no balance change.
+run(`PERK_INDEX.test={perk:{kosten:120000}};S.perks.test=true;
+ S.ware={};S.fabriken=[];S.verkaeufer=0;
+ const income0=S.eingenommen, cash0=S.kasse;tagVor();
+ const income1=S.eingenommen-income0, cash1=S.kasse-cash0;
+ sonstigeEinnahme("tiere",2000);`);
+assert.ok(Math.abs(run('income1')-10000/30)<1e-7);
+assert.ok(Math.abs(run('cash1')-10000/30)<1e-7);
+assert.equal(get().quellen.tiere,2000);
+assert.ok(Math.abs(get().quellen.verbesserungen-10000/30)<1e-7);
+assert.equal(get().quellen.frueher,0);
+assert.ok(Math.abs(Object.entries(get().quellen).filter(([k])=>k!=="abTag").reduce((a,[,v])=>a+v,0)-get().einnahmen)<1e-7);
+run('speichern(); S=null; testSpeicherLaden();');
+assert.equal(get().quellen.tiere,2000);
+const altQuelle = run(`const alterStand=JSON.parse(JSON.stringify(S));delete alterStand.einnahmenQuellen;
+ laden(alterStand);JSON.stringify(einnahmenAufteilung())`);
+assert.equal(JSON.parse(altQuelle).tiere,0);
+assert.ok(Math.abs(JSON.parse(altQuelle).frueher-(2000+10000/30))<1e-7);
+run('S.schwierigkeit="schwer"; const vorher= S.eingenommen; tagVor();');
+assert.equal(run('S.eingenommen-vorher'),0);
+assert.equal(get().quellen.verbesserungen,0);
+run('delete PERK_INDEX.test;');
 // Saved totals survive load and stage continuation; new game resets them.
 run('speichern(); S=null; testSpeicherLaden();');
 assert.equal(get().verkauft,9);
@@ -84,9 +106,11 @@ run('S=neuerZustand();S.schwierigkeit="mittel";');
 assert.equal(get().hergestellt,0);
 
 // Old save: never invent historical output from inventory or total income.
-run('const old=neuerZustand();delete old.leistungsdaten;old.tag=200;old.eingenommen=9000;old.ware={kabel:50};laden(old);');
+run('const old=neuerZustand();delete old.leistungsdaten;delete old.einnahmenQuellen;old.tag=200;old.eingenommen=9000;old.ware={kabel:50};laden(old);');
 assert.equal(get().vollstaendig,false);
 assert.equal(get().abTag,200);
+assert.equal(get().quellen.frueher,9000);
+assert.equal(get().quellen.abTag,200);
 assert.equal(get().hergestellt,0);
 assert.equal(get().verkauft,0);
 assert.equal(get().lager,50);
@@ -111,10 +135,13 @@ await mkdir('artifacts/certificate',{recursive:true});
 run(`S=neuerZustand();S.schwierigkeit='mittel';S.tag=721;
  S.ende={grund:'etappe',geschafft:false};S.zertifikatProfil={vorname:'Zoë'};
  S.leistungsdaten.produkte={kabel:{hergestellt:50,verkauft:33,erloes:9000},phone:{hergestellt:24,verkauft:20,erloes:2000}};
- S.ware={kabel:17,phone:4};S.eingenommen=11000;S.ausgegeben=10099.50;S.kasse=STARTKAPITAL+900.50;`);
+ S.ware={kabel:17,phone:4};S.eingenommen=11000;S.ausgegeben=10099.50;S.kasse=STARTKAPITAL+900.50;
+ sonstigeEinnahme('verbesserungen',6000);sonstigeEinnahme('tiere',2000);S.kasse+=5000;`);
 const sample=get();
 await writeFile('artifacts/certificate/sample-state.json',run('JSON.stringify(S)'));
-assert.equal(sample.bilanz,900.5);
+assert.equal(sample.bilanz,8900.5);
+assert.deepEqual(sample.quellen,{produkte:11000,verbesserungen:6000,tiere:2000,frueher:0,abTag:1});
+assert.equal(sample.weitereKasse,5000);
 assert.equal(sample.hergestellt,74);
 assert.equal(sample.verkauft,53);
 assert.equal(sample.erloes,11000);

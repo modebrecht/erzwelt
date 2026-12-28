@@ -59,16 +59,29 @@
     const erster = buch.length ? monatVon(buch[0].tag) : monat();
     const hinweis = erster > 1 ? `<p class="mu-hinweis">${t("hinweisAb", {monat:erster})}</p>` : "";
     const gewinn = S.eingenommen - S.ausgegeben;
+    const quellen = einnahmenAufteilung();
+    const quelle = (k, v, farbe="") => `<div class="mu-quelle"><span>${t(k)}</span><b class="${farbe}">${chf(v)}</b></div>`;
+    const kassenDiff = S.kasse - ((S.startkapital ?? STARTKAPITAL) + gewinn);
+    const aufteilung = `<div class="karte mu-gesamt mu-quellen">
+      <b>${t("einnahmenTitel")}</b>
+      ${quelle("verkauf",quellen.produkte)}
+      ${quelle("verbesserungen",quellen.verbesserungen)}
+      ${quelle("tiere",quellen.tiere)}
+      ${Math.abs(quellen.frueher)>.005 ? quelle("frueher",quellen.frueher)+`<small>${t("frueherHinweis",{tag:quellen.abTag})}</small>` : ""}
+      <div class="mu-quelle mu-summe"><span>${t("einGesamt")}</span><b>${chf(S.eingenommen)}</b></div>
+      <small>${t("verbesserungenRate",{betrag:chf(perkSicherSumme())})}</small>
+      <div class="mu-bilanz">${quelle("ausGesamt",-S.ausgegeben,"mu-minus")}${quelle("gewinnGesamt",gewinn,gewinn<0?"mu-minus":"mu-plus")}</div>
+      ${Math.abs(kassenDiff)>.005 ? `<div class="mu-kasse-extra">${quelle("kassenBonus",kassenDiff)}<small>${t("kassenBonusHinweis")}</small></div>` : ""}
+      </div>`;
     inhalt.innerHTML = `<h2>${t("titel")}</h2>
       <div class="unter">${t("stand", {tag:S.tag, monat:monat(), imMonat})}</div>
+      ${aufteilung}
       <div class="mu-rahmen"><table class="mu-tabelle">
         <thead><tr><th scope="col">${t("spMonat")}</th><th scope="col">${t("spEin")}</th>
           <th scope="col">${t("spBetrieb")}</th><th scope="col">${t("spInvest")}</th><th scope="col">${t("spErgebnis")}</th></tr></thead>
         <tbody>${zeilen.join("")}</tbody></table></div>
       ${hinweis}
-      <p class="mu-erklaerung">${t("erklaerung")}</p>
-      <div class="karte mu-gesamt"><b>${t("gesamtTitel")}</b>
-        <span>${t("gesamt", {ein:betrag(S.eingenommen), aus:betrag(-S.ausgegeben), gewinn:betrag(gewinn, true)})}</span></div>`;
+      <p class="mu-erklaerung">${t("erklaerung")}</p>`;
   }
 
   /* Passt die Tabelle nicht in die Breite (Handy + grosse Schrift), wird jeder Monat
@@ -147,6 +160,12 @@
     .mu-minus{color:#b23a2f}
     .ueberlage p.mu-hinweis,.ueberlage p.mu-erklaerung{font-size:var(--f0);color:var(--grau);margin-bottom:8px}
     .mu-gesamt{display:flex;flex-direction:column;gap:3px;font-size:var(--f1)}
+    .mu-quellen{margin:4px 0 10px;padding:9px 10px;gap:4px}
+    .mu-quelle{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:var(--f0)}
+    .mu-quelle b{white-space:nowrap;font-variant-numeric:tabular-nums;margin-left:auto}
+    .mu-summe,.mu-kasse-extra,.mu-bilanz{border-top:1px solid #00000018;padding-top:4px}
+    .mu-summe{font-weight:800}
+    .mu-quellen small{font-size:var(--f0);color:var(--grau);line-height:1.2}
   `;
   document.head.append(stil);
 

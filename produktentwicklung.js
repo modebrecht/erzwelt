@@ -282,6 +282,9 @@
   /* Nach seiteWissen (module/seiten.js): Reiter «Wissen & Verbesserungen» | «Produktentwicklung» */
   /* Bereiche als Reiter: Wissen, Geschichte, Tiere, Forschung (module/seiten.js) */
   (window.__erzweltSeitenTeile ||= {}).wissenReiter = function(teil){
+    // Der toggle-Event kommt asynchron; vor dem Ersetzen den echten Zustand lesen.
+    const details = document.querySelector("#seite .pe-ohne");
+    if (details) wahl.ohneOffen = details.open;
     if (wahl.reiter === "forschung" && S.schwierigkeit !== "mittel" && S.schwierigkeit !== "schwer") wahl.reiter = "wissen";
     const inhalt = wahl.reiter === "forschung" ? `<div class="pe-bereich" role="tabpanel">${panel()}</div>`
       : `<div role="tabpanel">${teil[wahl.reiter] ?? teil.wissen}</div>`;
@@ -295,7 +298,7 @@
     }
   }
   // Auf/zu von «Noch ohne Fabrik» merken: Die Seite wird jeden Spieltag neu gezeichnet
-  document.addEventListener("toggle", e => { if (e.target.matches?.(".pe-ohne")) wahl.ohneOffen = e.target.open; }, true);
+  document.addEventListener("toggle", e => { if (e.target.isConnected && e.target.matches?.(".pe-ohne")) wahl.ohneOffen = e.target.open; }, true);
   document.addEventListener("click", e => {
     const el = e.target.closest?.("[data-pe-reiter], [data-pe-ziel], [data-pe-einstellen], [data-pe-kuendigen]");
     if (!el) return;

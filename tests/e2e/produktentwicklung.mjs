@@ -5,8 +5,8 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
-const browser = await chromium.launch({ headless: true });
-const url = 'http://127.0.0.1:4173/index.html';
+const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH,args:["--no-sandbox","--no-proxy-server"]} : {}) });
+const url = process.env.ERZWELT_URL || 'http://127.0.0.1:4173/index.html';
 const errors = [];
 const context = await browser.newContext({ viewport:{width:360, height:800}, reducedMotion:'reduce' });
 const page = await context.newPage();
@@ -94,6 +94,9 @@ assert.equal(await page.locator('.pe-roehre[role="progressbar"]').count(), 1);
 await page.locator('.pe-ohne summary').click();
 await page.evaluate(() => { seitenStand = ''; seiteFuellen('wissen'); });
 assert.equal(await page.locator('.pe-ohne').evaluate(d => d.open), true, 'bleibt nach Neuzeichnen offen');
+// Simuliere ein Neuzeichnen im gleichen Event-Loop, noch vor dem asynchronen toggle-Event.
+assert.equal(await page.evaluate(() => {const d=document.querySelector('.pe-ohne');d.open=false;seitenStand='';seiteFuellen('wissen');return document.querySelector('.pe-ohne').open;}),false);
+assert.equal(await page.evaluate(() => {const d=document.querySelector('.pe-ohne');d.open=true;seitenStand='';seiteFuellen('wissen');return document.querySelector('.pe-ohne').open;}),true);
 const lohn = 18000 / 30;
 const kosten60 = await tagesKosten(60);
 assert.ok(kosten60.every(x => Math.abs(x - lohn) < 0.01), 'Lohn jeden Tag: ' + kosten60.join(', '));

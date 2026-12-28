@@ -84,6 +84,9 @@ jobs:
           INDUSTRIE_3D=1 node tests/e2e/dorf-industrie-fortschritt.mjs
           node tests/e2e/dorf-kompakt-produktion.mjs
 
+      - name: Verify company income breakdown
+        run: node tests/e2e/firma-einnahmen.mjs
+
       - name: Verify product research (Produktentwicklung)
         run: |
           node tests/e2e/produktentwicklung.mjs

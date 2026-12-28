@@ -150,6 +150,7 @@ function spielstandZustand(daten, alt = false){
     ende:spielstandEnde, leistungsdaten:spielstandLeistungsdaten
   };
   const optional = {
+    einnahmenQuellen:q => spielstandFelder(q, {abTag:n => spielstandTag(n) && n <= daten.tag, verbesserungen:spielstandZahl, tiere:spielstandZahl}),
     startTeam:spielstandGanzzahl, einfuehrung:spielstandGanzzahl, investStartWert:spielstandZahl,
     lohnLauf:spielstandZahl, betriebLauf:spielstandZahl,   // seit 5.12.2026: Löhne und Betrieb laufen täglich auf
     verkaufsBonus:n => [40, 60].includes(n),
