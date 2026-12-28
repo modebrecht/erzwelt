@@ -73,3 +73,11 @@ Tests: `tests/e2e/dorf-bronze-plan.mjs` prüft Ziele und Lieferungen, tatsächli
 - Kontor: kompakte Übersicht der echten automatischen Verkaufs-/Kaufregeln, Personalstatus sowie Baumwollreserve. Baumwolle bleibt ein manueller Händlerkauf; kein geändertes Kaufverhalten. Kopfzeile verhindert Überschneidung mit Schliessen-Knopf.
 - Übergang zur Firma: nachvollziehbare Aufschlüsselung von Grundkapital, Schwierigkeitszuschlag und gedeckeltem Hortfund. Vorschau und tatsächliche Gutschrift nutzen dieselben Beträge; Dorf-Franken bleiben zurück.
 - `dorf-industrie-kontor.mjs`: Kraft im Sommer/Winter, tatsächlicher Kontor-Handel sowie Firmenübergang, vier Bildschirmgrössen (inkl. 175 % Schrift); echte Vorher-/Nachher-Bilder. Bestehende 2D-/3D-Industrie- und Kompaktprüfungen bestanden.
+
+## Firmenstart: Kaufentscheidungen und Expedition
+
+- Rohstoffquelle, Raffinerie, Fabrik und Expedition zeigen vor dem Kauf die verbleibende Kasse oder den fehlenden Betrag. Fehlbeträge werden bei Frankenbruchteilen aufgerundet.
+- Raffinerien zeigen die tatsächlich verrechneten Fixkosten (Einfach: CHF 4'500 statt bisher angezeigten CHF 9'000). Fabrikangebote zeigen die monatlichen Fixkosten ohne Personal ab Baubeginn. Beide verwenden dieselben Schwierigkeits- und Verbesserungsfaktoren wie die Monatsabrechnung.
+- Die Asien-Aufgabe vergleicht Reise plus Bau mit dem günstigsten bereits sichtbaren Raffineriestandort und die Lohnsumme für die fünf vorgesehenen Personen. Guangzhou: CHF 260'000 inkl. Reise, CHF 4'750 Löhne/Monat; Pori: CHF 390'000, CHF 19'500. Bei bereits erkundetem Südamerika kann der Vergleich stattdessen Antofagasta anzeigen.
+- Die Expedition nutzt den einheitlichen Fenstertitel samt separatem X und scrollbarem Inhalt. Lernfeedback verdeckt das Fenster nicht mehr.
+- Lokal geprüft: vier Bildschirmkonfigurationen (320 px mit 175 % Schrift eingeschlossen), echte Käufe und Abzüge, fehlendes Geld, alle drei Schwierigkeitsgrade und Kostenrabatte, Asien-Tutorial sowie Dorf-Firmen-Übergang. Keine Änderungen an Preisen, Produktion, Handel oder Spielregeln.

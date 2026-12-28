@@ -418,6 +418,10 @@ body[data-anim="0"] .bau-hammer svg{animation:none;transform:rotate(-10deg)}
 .daten-metrik b.zu-wenig{color:var(--alarm)}
 .daten-zeile{display:flex;justify-content:space-between;align-items:baseline;gap:4px 8px;flex-wrap:wrap;font-size:var(--f0);padding:5px 0;border-bottom:1px solid var(--linie)}
 .daten-zeile:last-child{border:0}
+.kaufbudget{margin:7px 0;padding:3px 10px;background:var(--papier2,#fff);box-shadow:none}
+.kaufbudget .daten-zeile{padding:4px 0}
+.kaufbudget b.zu-wenig{color:var(--alarm,#c0352b)}
+
 .daten-zeile b{margin-left:auto;text-align:right;max-width:100%}
 .daten-laender{display:flex;gap:4px 8px;flex-wrap:wrap;margin-top:4px}
 .daten-laender .flz,.daten-zeile .flz{max-width:100%;white-space:normal;min-width:0}
@@ -1849,10 +1853,22 @@ function lohnsumme(){
   summe += freieArbeiter() * LOHN_OHNE_EINSATZ;
   return summe * perkMult("lohn");
 }
-function betriebskostenMonat(){
+const RAFF_BETRIEB = 9000, FAB_BETRIEB = 14000;
+function betriebskostenFaktor(){
   // «Einfach»: Betriebskosten halb so hoch
-  const leicht = S.schwierigkeit === "einfach" ? 0.5 : 1;
-  return (Object.keys(S.raff).length * 9000 + S.fabriken.reduce((a, f) => a + 1 + (f.ausbau || 0), 0) * 14000) * perkMult("betrieb") * leicht;
+  return perkMult("betrieb") * (S.schwierigkeit === "einfach" ? 0.5 : 1);
+}
+function betriebskostenMonat(){
+  return (Object.keys(S.raff).length * RAFF_BETRIEB + S.fabriken.reduce((a, f) => a + 1 + (f.ausbau || 0), 0) * FAB_BETRIEB) * betriebskostenFaktor();
+}
+/* Gemeinsame Vorschau für Standortkauf, Fabrikbau und Expedition.
+   Die Vorschau zieht nichts ab; die echten Kaufaktionen bleiben unverändert. */
+function kaufBudget(kosten, fixkosten = null){
+  const rest = S.kasse - kosten, fehlt = rest < 0;
+  const T = (k, w) => textVon("kern.kaufbudget." + k, w);
+  return `<div class="daten-karte kaufbudget" data-kaufpreis="${kosten}">
+    <div class="daten-zeile"><span>${T(fehlt ? "fehlt" : "rest")}</span><b data-kauf-rest="${rest}" class="${fehlt ? "zu-wenig" : ""}">${chf(fehlt ? Math.ceil(-rest) : rest)}</b></div>
+    ${fixkosten === null ? "" : `<div class="daten-zeile"><span>${T("fixkosten")}</span><b data-kauf-fix="${fixkosten}">${chf(fixkosten)}</b></div>`}</div>`;
 }
 
 /* Wie viele Leute lassen sich gerade wirklich anstellen? */
@@ -4517,6 +4533,7 @@ function blattMine(id, teile = {}){
       </div>
       <div class="notiz">${def.info}</div>
       <p class="bewilligung">${textVon("kern.bewilligung")}</p>
+      ${zu ? "" : kaufBudget(def.erschliessung)}
       <button class="cta ${geht?"puls":""}" data-tun="mine-auf" data-id="${id}" ${geht?"":"disabled"}>
         ${geht?IK.hacke:""}${zu ? SPERRTEXT : geht ? textVon("kern.rohstoffquelle-eroeffnen") + chf(def.erschliessung) : textVon("didacticshould.zu-wenig-geld") + chf(def.erschliessung)}</button>`;
   }
@@ -4617,10 +4634,11 @@ function blattRaff(id, teile = {}){
         ${wertKachel(IK.kolben, textVon("kern.raff.verarbeitet-bis"), def.kapazitaet, textVon("kern.raff.rohstoff-voll"))}
         ${wertKachel(IK.person, textVon("kern.ort.arbeitsplaetze"), def.plaetze)}
         ${wertKachel(IK.muenze, textVon("kern.ort.lohn"), chf(land.lohn), textVon("kern.ort.pro-person-monat"))}
-        ${wertKachel(IK.kalender, textVon("kern.ort.betriebskosten"), chf(9000), textVon("kern.ort.pro-monat"))}
+        ${wertKachel(IK.kalender, textVon("kern.ort.betriebskosten"), chf(RAFF_BETRIEB * betriebskostenFaktor()), textVon("kern.ort.pro-monat"))}
       </div>
       ${spezialKarte}
       <div class="notiz">${def.info}</div>
+      ${zu ? "" : kaufBudget(def.bau)}
       <button class="cta ${geht?"puls":""}" data-tun="raff-bau" data-id="${id}" ${geht?"":"disabled"}>
         ${geht?IK.kolben:""}${zu ? SPERRTEXT : geht ? textVon("kern.raffinerie-bauen") + chf(def.bau) : textVon("didacticshould.zu-wenig-geld") + chf(def.bau)}</button>`;
   }
@@ -4689,6 +4707,7 @@ function blattFab(land, teile = {}){
         `<span style="background:${MATERIAL[k].farbe}">${MATERIAL[k].sym} ${def.rezept[k]}</span>`).join("")}</div>
       <div class="notiz">${def.info}</div>
       ${teile.expedition?.(p) || ""}
+      ${zu ? "" : kaufBudget(def.kosten, FAB_BETRIEB * betriebskostenFaktor())}
       <button class="cta gruen" data-tun="fab-bau" data-p="${p}" data-l="${land}" ${geht?"":"disabled"}>
         ${geht?IK.fabrik:""}${zu ? SPERRTEXT : schon ? textVon("kern.fab-laeuft-schon") : geht ? textVon("kern.hier-bauen") + chf(def.kosten) : textVon("didacticshould.zu-wenig-geld") + chf(def.kosten)}</button></div>`;
   }).join("");

@@ -169,9 +169,11 @@
       get text(){
         const n = raffRegionFehlt() || "asien", u = S.nebel?.unterwegs, g = guenstigsteRaff(), eu = raffDef(raffId());
         if (u && u.region === n) return textVon("einfuehrung.raffinerie-suchen-unterwegs", {region:textVon("nebel.region." + n), tage:u.rest});
-        return textVon("einfuehrung.raffinerie-suchen-text", {ort:fett(ortName("raff", g.id)), land:LAND[g.land].name, bau:chf(g.bau), lohn:chf(LAND[g.land].lohn),
-          ort2:ortName("raff", eu.id), bau2:chf(eu.bau), lohn2:chf(LAND[eu.land].lohn), region:textVon("nebel.region." + n),
-          kosten:chf(window.__erzweltNebel?.reiseKosten?.(n) ?? 0)});
+        const reise = window.__erzweltNebel?.reiseKosten?.(n) ?? 0;
+        return textVon("einfuehrung.raffinerie-suchen-text", {ort:fett(ortName("raff", g.id)), land:LAND[g.land].name,
+          gesamt:chf(g.bau+reise), lohn:chf(LAND[g.land].lohn*BEDARF.raff*perkMult("lohn")),
+          ort2:ortName("raff", eu.id), bau2:chf(eu.bau), lohn2:chf(LAND[eu.land].lohn*BEDARF.raff*perkMult("lohn")),
+          region:textVon("nebel.region." + n), n:BEDARF.raff, kosten:chf(reise)});
       },
       zusammenhang:textVon("einfuehrung.raffinerie-suchen-zusammenhang"),
       ziel: () => "expedition:" + (raffRegionFehlt() || "asien"),

@@ -426,6 +426,10 @@ body[data-anim="0"] .bau-hammer svg{animation:none;transform:rotate(-10deg)}
 .daten-metrik b.zu-wenig{color:var(--alarm)}
 .daten-zeile{display:flex;justify-content:space-between;align-items:baseline;gap:4px 8px;flex-wrap:wrap;font-size:var(--f0);padding:5px 0;border-bottom:1px solid var(--linie)}
 .daten-zeile:last-child{border:0}
+.kaufbudget{margin:7px 0;padding:3px 10px;background:var(--papier2,#fff);box-shadow:none}
+.kaufbudget .daten-zeile{padding:4px 0}
+.kaufbudget b.zu-wenig{color:var(--alarm,#c0352b)}
+
 .daten-zeile b{margin-left:auto;text-align:right;max-width:100%}
 .daten-laender{display:flex;gap:4px 8px;flex-wrap:wrap;margin-top:4px}
 .daten-laender .flz,.daten-zeile .flz{max-width:100%;white-space:normal;min-width:0}
@@ -2248,7 +2252,7 @@ const TEXTE_DE = Object.freeze({
   "einfuehrung.zinnerz-wird-spaeter-zu": "Zinnerz wird später zu Zinn. Jetzt hast du alle drei Rohstoffe.",
   "einfuehrung.zinnerz-enthaelt-wenig-zinn": "Zinnerz enthält wenig Zinn. Darum braucht es hier mehr Leute als in Boké.",
   "einfuehrung.raffinerie-suchen": "Raffinerie in Asien suchen",
-  "einfuehrung.raffinerie-suchen-text": "Die günstigste Raffinerie steht in {ort} ({land}): Bau {bau}, Lohn {lohn} pro Person und Monat. In {ort2} wären es {bau2} und {lohn2}. Schick zuerst ein Schiff nach {region} ({kosten}).",
+  "einfuehrung.raffinerie-suchen-text": "{ort} ({land}): Reise und Bau {gesamt}, {ort2}: Bau {bau2}. Lohn für {n} Personen pro Monat: {lohn} statt {lohn2}. Schick ein Schiff nach {region} ({kosten}).",
   "einfuehrung.raffinerie-suchen-unterwegs": "Das Schiff ist unterwegs nach {region}. Noch {tage} Tage, dann kannst du die Raffinerie bauen.",
   "einfuehrung.raffinerie-suchen-zusammenhang": "Viele Rohstoffe werden in China verarbeitet. Dort stehen grosse Raffinerien, und die Löhne sind tiefer als in Europa.",
   "einfuehrung.raffinerie-bauen": "Raffinerie bauen",
@@ -2718,6 +2722,9 @@ const TEXTE_DE = Object.freeze({
   "kern.ort.ueblicher-lohn": "Üblicher Lohn",
   "kern.ort.pro-person-monat": "pro Person und Monat",
   "kern.ort.betriebskosten": "Betriebskosten",
+  "kern.kaufbudget.rest": "Kasse danach",
+  "kern.kaufbudget.fehlt": "Es fehlen",
+  "kern.kaufbudget.fixkosten": "Fixkosten/Monat (ohne Löhne)",
   "kern.ort.pro-monat": "pro Monat",
   "kern.ort.frei-im-team": "{n} Personen frei im Team",
   "kern.mine.pro-person-tag": "Förderung pro Person",
@@ -5776,10 +5783,22 @@ function lohnsumme(){
   summe += freieArbeiter() * LOHN_OHNE_EINSATZ;
   return summe * perkMult("lohn");
 }
-function betriebskostenMonat(){
+const RAFF_BETRIEB = 9000, FAB_BETRIEB = 14000;
+function betriebskostenFaktor(){
   // «Einfach»: Betriebskosten halb so hoch
-  const leicht = S.schwierigkeit === "einfach" ? 0.5 : 1;
-  return (Object.keys(S.raff).length * 9000 + S.fabriken.reduce((a, f) => a + 1 + (f.ausbau || 0), 0) * 14000) * perkMult("betrieb") * leicht;
+  return perkMult("betrieb") * (S.schwierigkeit === "einfach" ? 0.5 : 1);
+}
+function betriebskostenMonat(){
+  return (Object.keys(S.raff).length * RAFF_BETRIEB + S.fabriken.reduce((a, f) => a + 1 + (f.ausbau || 0), 0) * FAB_BETRIEB) * betriebskostenFaktor();
+}
+/* Gemeinsame Vorschau für Standortkauf, Fabrikbau und Expedition.
+   Die Vorschau zieht nichts ab; die echten Kaufaktionen bleiben unverändert. */
+function kaufBudget(kosten, fixkosten = null){
+  const rest = S.kasse - kosten, fehlt = rest < 0;
+  const T = (k, w) => textVon("kern.kaufbudget." + k, w);
+  return `<div class="daten-karte kaufbudget" data-kaufpreis="${kosten}">
+    <div class="daten-zeile"><span>${T(fehlt ? "fehlt" : "rest")}</span><b data-kauf-rest="${rest}" class="${fehlt ? "zu-wenig" : ""}">${chf(fehlt ? Math.ceil(-rest) : rest)}</b></div>
+    ${fixkosten === null ? "" : `<div class="daten-zeile"><span>${T("fixkosten")}</span><b data-kauf-fix="${fixkosten}">${chf(fixkosten)}</b></div>`}</div>`;
 }
 
 /* Wie viele Leute lassen sich gerade wirklich anstellen? */
@@ -8444,6 +8463,7 @@ function blattMine(id, teile = {}){
       </div>
       <div class="notiz">${def.info}</div>
       <p class="bewilligung">${textVon("kern.bewilligung")}</p>
+      ${zu ? "" : kaufBudget(def.erschliessung)}
       <button class="cta ${geht?"puls":""}" data-tun="mine-auf" data-id="${id}" ${geht?"":"disabled"}>
         ${geht?IK.hacke:""}${zu ? SPERRTEXT : geht ? textVon("kern.rohstoffquelle-eroeffnen") + chf(def.erschliessung) : textVon("didacticshould.zu-wenig-geld") + chf(def.erschliessung)}</button>`;
   }
@@ -8544,10 +8564,11 @@ function blattRaff(id, teile = {}){
         ${wertKachel(IK.kolben, textVon("kern.raff.verarbeitet-bis"), def.kapazitaet, textVon("kern.raff.rohstoff-voll"))}
         ${wertKachel(IK.person, textVon("kern.ort.arbeitsplaetze"), def.plaetze)}
         ${wertKachel(IK.muenze, textVon("kern.ort.lohn"), chf(land.lohn), textVon("kern.ort.pro-person-monat"))}
-        ${wertKachel(IK.kalender, textVon("kern.ort.betriebskosten"), chf(9000), textVon("kern.ort.pro-monat"))}
+        ${wertKachel(IK.kalender, textVon("kern.ort.betriebskosten"), chf(RAFF_BETRIEB * betriebskostenFaktor()), textVon("kern.ort.pro-monat"))}
       </div>
       ${spezialKarte}
       <div class="notiz">${def.info}</div>
+      ${zu ? "" : kaufBudget(def.bau)}
       <button class="cta ${geht?"puls":""}" data-tun="raff-bau" data-id="${id}" ${geht?"":"disabled"}>
         ${geht?IK.kolben:""}${zu ? SPERRTEXT : geht ? textVon("kern.raffinerie-bauen") + chf(def.bau) : textVon("didacticshould.zu-wenig-geld") + chf(def.bau)}</button>`;
   }
@@ -8616,6 +8637,7 @@ function blattFab(land, teile = {}){
         `<span style="background:${MATERIAL[k].farbe}">${MATERIAL[k].sym} ${def.rezept[k]}</span>`).join("")}</div>
       <div class="notiz">${def.info}</div>
       ${teile.expedition?.(p) || ""}
+      ${zu ? "" : kaufBudget(def.kosten, FAB_BETRIEB * betriebskostenFaktor())}
       <button class="cta gruen" data-tun="fab-bau" data-p="${p}" data-l="${land}" ${geht?"":"disabled"}>
         ${geht?IK.fabrik:""}${zu ? SPERRTEXT : schon ? textVon("kern.fab-laeuft-schon") : geht ? textVon("kern.hier-bauen") + chf(def.kosten) : textVon("didacticshould.zu-wenig-geld") + chf(def.kosten)}</button></div>`;
   }).join("");
@@ -16510,9 +16532,11 @@ function gespeicherteMeldungenMarkieren(eintraege){
       get text(){
         const n = raffRegionFehlt() || "asien", u = S.nebel?.unterwegs, g = guenstigsteRaff(), eu = raffDef(raffId());
         if (u && u.region === n) return textVon("einfuehrung.raffinerie-suchen-unterwegs", {region:textVon("nebel.region." + n), tage:u.rest});
-        return textVon("einfuehrung.raffinerie-suchen-text", {ort:fett(ortName("raff", g.id)), land:LAND[g.land].name, bau:chf(g.bau), lohn:chf(LAND[g.land].lohn),
-          ort2:ortName("raff", eu.id), bau2:chf(eu.bau), lohn2:chf(LAND[eu.land].lohn), region:textVon("nebel.region." + n),
-          kosten:chf(window.__erzweltNebel?.reiseKosten?.(n) ?? 0)});
+        const reise = window.__erzweltNebel?.reiseKosten?.(n) ?? 0;
+        return textVon("einfuehrung.raffinerie-suchen-text", {ort:fett(ortName("raff", g.id)), land:LAND[g.land].name,
+          gesamt:chf(g.bau+reise), lohn:chf(LAND[g.land].lohn*BEDARF.raff*perkMult("lohn")),
+          ort2:ortName("raff", eu.id), bau2:chf(eu.bau), lohn2:chf(LAND[eu.land].lohn*BEDARF.raff*perkMult("lohn")),
+          region:textVon("nebel.region." + n), n:BEDARF.raff, kosten:chf(reise)});
       },
       zusammenhang:textVon("einfuehrung.raffinerie-suchen-zusammenhang"),
       ziel: () => "expedition:" + (raffRegionFehlt() || "asien"),
@@ -30714,11 +30738,11 @@ window.__erzweltSiedlungPruefen = function(k){
       });
     }
     const kosten = reiseKosten(n), zuWenig = S.kasse < kosten;
-    fenster.innerHTML = `<div class="tafel"><button type="button" class="xzu" data-nb="zu" aria-label="${textVon("html.aria.schliessen")}">${typeof IK !== "undefined" ? IK.x : "×"}</button>
-      <h2>${t("titel", {region:t("region." + n)})}</h2><p>${t("text." + n)}</p><p class="nb-sicht">${t("sicht." + n)}</p>
+    fenster.innerHTML = `<div class="tafel"><header class="tafel-kopf"><div class="tafel-titel"><h2>${t("titel", {region:t("region." + n)})}</h2></div>
+      <button type="button" class="xzu" data-nb="zu" aria-label="${textVon("html.aria.schliessen")}">${typeof IK !== "undefined" ? IK.x : "×"}</button></header>
+      <div class="nb-inhalt"><p>${t("text." + n)}</p><p class="nb-sicht">${t("sicht." + n)}</p>
       ${u ? `<p class="nb-hinweis">${t("schon-unterwegs", {region:t("region." + u.region), tage:u.rest})}</p>`
-        : `<button type="button" class="nb-los" data-nb="los" data-region="${n}" ${zuWenig ? "disabled" : ""}>${t("starten", {kosten:geldMarke(kosten), tage:r.tage})}</button>
-           ${zuWenig ? `<p class="nb-hinweis">${t("zu-wenig-geld")}</p>` : ""}`}</div>`;
+        : `${kaufBudget(kosten)}<button type="button" class="nb-los" data-nb="los" data-region="${n}" ${zuWenig ? "disabled" : ""}>${t("starten", {kosten:geldMarke(kosten), tage:r.tage})}</button>`}</div></div>`;
     fenster.hidden = false; fensterKlasse?.();
   }
   function starten(n){
@@ -30935,6 +30959,9 @@ window.__erzweltSiedlungPruefen = function(k){
     .expedition-chip.unterwegs{border-color:#6fb8e0}
     .expedition-chip.winkt{animation:nbWinkt .7s ease-in-out 3}
     @keyframes nbWinkt{50%{box-shadow:0 0 0 8px #f5b73d88,0 4px 12px #0006}}
+    .expedition-fenster .nb-inhalt{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 16px calc(env(safe-area-inset-bottom) + 16px);overflow-wrap:anywhere}
+    .expedition-fenster .nb-inhalt > p{margin:0 0 10px}
+    body:has(.expedition-fenster:not([hidden])) > #tutorial-lernfeedback{z-index:63}
     .expedition-fenster .nb-los,.expedition-karte .nb-los{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin-top:6px;
       border:0;border-radius:12px;background:#f5b73d;color:#3d2a00;font:800 var(--f1,15px)/1.2 "Baloo 2",sans-serif;box-shadow:0 3px 0 #b8841f}
     .nb-los:disabled{opacity:.5}
