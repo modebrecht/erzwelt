@@ -79,7 +79,11 @@ try {
     });
     daten=await check('holzfaeller');
     const holz=await page.evaluate(()=>{const A=__erzweltSiedlung,z=S.siedlung,d=A.zustand3d().bauplatzAnzeige;
-      const n=i=>[...Array(A.N).keys()].filter(j=>'wd'.includes(z.typ[j])&&!z.liste.includes(j)&&A.abstand(i,j)<=4).length;
+      const n=i=>{let front=[i],seen=new Set(front);
+        for(let d=0;d<4;d++){const next=[];for(const k of front)for(const j of A.nachbarn(k))
+          if(!seen.has(j)&&('lgwdh'.includes(z.typ[j])||(z.typ[j]==='b'&&z.geb[j]==='bruecke'))){seen.add(j);next.push(j);}
+          front=next;}
+        return [...seen].filter(j=>'wd'.includes(z.typ[j])&&!z.liste.includes(j)).length;};
       const max=Math.max(...d.felder.map(f=>n(f.i)));return d.felder.every(f=>f.gut===(max>0&&n(f.i)===max));});
     assert.ok(holz);
     await page.evaluate(i=>__erzweltSiedlung.feldTippen(i),daten.beste[0]);
@@ -91,7 +95,7 @@ try {
       const A=__erzweltSiedlung,z=S.siedlung;
       z.geb[i]='holzfaeller';z.leute=10;z.liste=[];z.arbeit={};z.holz=10;z.wasser=200;z.nahrung=200;
       const t=z.typ.split('');
-      for(let j=0;j<A.N;j++) if('wd'.includes(t[j])&&A.abstand(i,j)<=4)t[j]='l';
+      for(let j=0;j<A.N;j++) if(!z.geb[j]&&A.abstand(i,j)<=5)t[j]='l';
       const bei=d=>[...Array(A.N).keys()].find(j=>A.abstand(i,j)===d&&!z.geb[j]);
       const vier=bei(4),fuenf=bei(5);
       t[vier]='w';t[fuenf]='w';z.typ=t.join('');
@@ -120,7 +124,7 @@ try {
     assert.equal(await upgrade.count(),0);
     assert.match(await page.locator('.sd-panel').innerText(),/Reichweite: 5 Felder/);
     const gekauft=await page.evaluate(i=>{const A=__erzweltSiedlung,z=S.siedlung;const t=z.typ.split('');
-      for(let j=0;j<A.N;j++)if('wd'.includes(t[j])&&A.abstand(i,j)<=5)t[j]='l';
+      for(let j=0;j<A.N;j++)if(!z.geb[j]&&A.abstand(i,j)<=6)t[j]='l';
       const bei=d=>[...Array(A.N).keys()].find(j=>A.abstand(i,j)===d&&!z.geb[j]),fuenf=bei(5),sechs=bei(6);
       t[fuenf]='w';t[sechs]='w';z.typ=t.join('');z.arbeit={};z.liste=[];
       const vor=z.holz, ziel=A.holzfaellerZiel(i); A.tun('upg','holztransport');const erneut=vor-z.holz;

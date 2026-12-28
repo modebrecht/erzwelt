@@ -588,7 +588,7 @@
     if (!bau || !bau.length) return leer;
     if (z.holz < Math.min(...bau.map(g => WERTE.kosten[g]))) return {felder:wald(), bau, holz:true};
     if (auswahl >= 0 && baubar(auswahl, err)) return {felder:[], bau};
-    const amWald = i => nachbarn(i).some(j => "wd".includes(typ(j)));
+    const amWald = i => holzfaellerWald(i).length > 0;
     const f = nahe(i => baubar(i, err) && (id !== "holzfaeller" || amWald(i)), 3);
     const irgendwo = f.length ? f : nahe(i => baubar(i, err), 3);
     return {felder:irgendwo.length ? irgendwo : wald(), bau};   // kein Platz mehr: zuerst Wald fällen
@@ -597,7 +597,32 @@
   // logischen Aufgabenzeigern (die auch beim Nachwachsen des Waldes verwendet werden).
   const standortGebaeude = ["brunnen", "jaeger", "holzfaeller"];
   const holzfaellerReichweite = () => WERTE.holzfaellerReichweite + (hat("holztransport") ? WERTE.holzfaellerReichweitePlus : 0);
-  const holzfaellerWald = i => [...Array(N).keys()].filter(j => "wd".includes(typ(j)) && !Z().liste.includes(j) && abstand(i, j) <= holzfaellerReichweite());
+  // Holzfäller gehen zu Fuss: Wald und Hasel sind begehbar, Fels und Erz nicht.
+  // Wasser zählt ausschliesslich mit einer gebauten Brücke, nicht mit einem Einbaum.
+  const holzFussFeld = (i, bruecken = true) => i >= 0 && i < N && ("lgwdh".includes(typ(i)) || (bruecken && typ(i) === "b" && geb(i) === "bruecke"));
+  function holzFussWege(start, weite = N, bruecken = true){
+    const wege = new Map();
+    if (!holzFussFeld(start, bruecken)) return wege;
+    wege.set(start, [start]);
+    const rand = [start];
+    for (let k = 0; k < rand.length; k++){
+      const i = rand[k], weg = wege.get(i);
+      if (weg.length - 1 >= weite) continue;
+      for (const j of nachbarn(i)) if (!wege.has(j) && holzFussFeld(j, bruecken)){
+        wege.set(j, [...weg, j]); rand.push(j);
+      }
+    }
+    return wege;
+  }
+  function holzfaellerWald(i){
+    const z = Z(), weite = holzfaellerReichweite(),
+      nah = holzFussWege(i, weite, false), alle = holzFussWege(i, weite);
+    // Zuerst auf dem eigenen Ufer arbeiten; erst danach die Brücke nehmen.
+    return [...alle].filter(([j]) => "wd".includes(typ(j)) && !z.liste.includes(j))
+      .map(([j, weg]) => ({j, weg:nah.get(j) || weg, nah:nah.has(j)}))
+      .sort((a, b) => Number(b.nah) - Number(a.nah) || a.weg.length - b.weg.length ||
+        (z.arbeit[b.j] || 0) - (z.arbeit[a.j] || 0) || a.j - b.j);
+  }
   function standortWert(i, g){
     return g === "holzfaeller" ? holzfaellerWald(i).length : ertragAls(i, g)?.n || 0;
   }
@@ -1803,18 +1828,17 @@
     holzPruefUhr = 0;
     if (Z().holz + holzImWald() < holzBedarf()) waldDoppelt = true;
   }
-  // Holzfäller: Reichweite 4 (mit Holztransport 5), nächstes Waldfeld zuerst (angefangene bevorzugt)
+  // Holzfäller: Reichweite 4 (mit Holztransport 5) begehbare Schritte.
   const pflanzUhr = {};
-  const holzfaellerZiel = i => holzfaellerWald(i)
-    .sort((a, b) => abstand(i, a) - abstand(i, b) || (Z().arbeit[b] || 0) - (Z().arbeit[a] || 0) || a - b)[0];
+  const holzfaellerZiel = i => holzfaellerWald(i)[0]?.j;
   // Wo er pflanzen kann: leere Lichtung direkt daneben, nicht auf einem Feld, auf das die Aufgabe gerade zeigt
   // Holzfäller pflanzt neben sich; ist dort alles bebaut, auch ein Feld weiter (Kontrolllauf Schwer: mitten im Dorf
   // pflanzte er nie, «Kein Wald» blieb stehen)
   const pflanzOrt = i => {
     const frei = j => typ(j) === "l" && !geb(j) && !Z().liste.includes(j) && !zeiger().felder.includes(j);
-    const nah = nachbarn(i).filter(frei).sort((a, b) => a - b);
-    if (nah.length) return nah[0];
-    return [...new Set(nachbarn(i).flatMap(j => nachbarn(j)))].filter(j => j !== i && frei(j)).sort((a, b) => a - b)[0];
+    const wege = holzFussWege(i, 2);
+    return [...wege.keys()].filter(j => j !== i && frei(j))
+      .sort((a, b) => wege.get(a).length - wege.get(b).length || a - b)[0];
   };
   function nachwachsen(){
     const z = Z();
@@ -2390,7 +2414,10 @@
     return {err, typ:z.typ, geb:z.geb, sicht:heute ? new Set(Array.from({length:N}, (_, k) => k)) : sichtbar(err), epoche:z.epoche, axt:z.axt || 0, heute, besuch,
       wild, kunde:z.kunde, auswahl, liste:z.liste, arbeit:z.arbeit, winter:istWinter(), leute:z.leute, seed:z.seed, holz:z.holz, holzPlatz:holzPlatz(),
       sammelbar:i => sammelbar(i, err) && nussBereit(i), kann:i => faellbar(i, err) || baubar(i, err) || minebar(i, err), zeiger:anzeigeZeiger, bauplatzAnzeige, nachbar:z.nachbarGefunden && z.epoche < 4 ? z.nachbar : -1, reuse:i => fischtAmWasser(i) ? reuseStand(i) / WERTE.reuseMax : -1, bohnerz:z.bohnerz || [], upg:z.upg || {}, jahr:jahrLaeuft() ? imJahr() / WERTE.sommerS : -1,
-      ...(() => { const p = personal(); return {besetzt:[...p.besetzt], frei:p.frei}; })(),
+      ...(() => { const p = personal(), holzwege = {};
+        for (const i of p.besetzt) if (geb(i) === "holzfaeller") holzwege[i] = holzfaellerWald(i)[0]?.weg || [];
+        return {besetzt:[...p.besetzt], frei:p.frei, holzwege}; })(),
+      holzFussWeg:(von, nach) => holzFussWege(von).get(nach),
       haendler:(() => { const h = z.haendler, st = h && (h.da || h.weg > 0) ? haendlerStand() : -1;   // Händler im 3D-Dorf
         return st >= 0 ? {art:h.art || haendlerArt(), da:!!h.da, stand:st, geduld:h.geduld ?? 3, neu:haendlerNeu()} : null; })()};
   }

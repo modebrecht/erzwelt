@@ -2764,6 +2764,26 @@
     m.rotation.y = Math.atan2(dx, dz);
     return false;
   }
+  // Holzfäller: die Spiellogik wählt Wald und Fussweg; die Figur folgt den Feldmitten.
+  // Kein Ausweichsprung und kein Luftlinien-Fallback über unbebautes Wasser.
+  function holzfaellerLaufen(m, s, haus, ziel, dt){
+    const u = m.userData, von = feldBeiPunkt(m.position.x, m.position.z);
+    const signatur = s.typ + JSON.stringify(s.geb);
+    let w = u.holzWeg;
+    if (!w || w.ziel !== ziel || w.haus !== haus || w.signatur !== signatur){
+      const route = von === haus && s.holzwege[haus]?.at(-1) === ziel ? s.holzwege[haus] : s.holzFussWeg(von, ziel);
+      if (!route){ u.holzWeg = null; return null; }  // z. B. eine inzwischen abgerissene Brücke
+      const punkte = route.map(i => { const p = pos(i); return [p.x, p.z]; });
+      u.holzWeg = w = {ziel, haus, signatur, punkte};
+    }
+    if (!w.punkte.length) return true;
+    const [x,z] = w.punkte[0], dx = x - m.position.x, dz = z - m.position.z, d = Math.hypot(dx,dz);
+    if (d < .025){ w.punkte.shift(); return !w.punkte.length; }
+    const schritt = Math.min(d, 1.15 * dt);
+    m.position.x += dx / d * schritt; m.position.z += dz / d * schritt;
+    m.rotation.y = Math.atan2(dx,dz);
+    return false;
+  }
   let laufZustand = null;   // Zustand des Dorfs für laufen() (gesetzt in leuteFuehren)
   const _sitz = new THREE.Vector3();
   function sitzPlaetze(){
@@ -2791,7 +2811,7 @@
     hindernisse = Object.keys(s.geb).map(Number).filter(i => s.sicht.has(i) && !["bruecke", "steg"].includes(s.geb[i])).map(i => { const p = pos(i); return [p.x, p.z, i === START() ? .45 : .5]; });
     leute.forEach((m, k) => {
       const u = m.userData, rolle = rollen[k] || "feuer";
-      if (u.rolle !== rolle){ u.rolle = rolle; u.warDa = false; u.phase = "hin"; u.uhr = 0; u.scheit.visible = false; u.boot.visible = false; figurZeigen(u, ""); }
+      if (u.rolle !== rolle){ u.rolle = rolle; u.warDa = false; u.phase = "hin"; u.uhr = 0; u.scheit.visible = false; u.boot.visible = false; u.holzWeg = null; figurZeigen(u, ""); }
       if (u.winter !== winter){ u.winter = winter; u.kleid.sommer.visible = !winter; u.kleid.winter.visible = winter;
         for (const a of u.arme){ a.userData.so.visible = !winter; a.userData.wi.visible = winter; } }
       const [art, nr] = rolle.split(":"), i = +nr, tk = t + u.k * .61;
@@ -2819,6 +2839,15 @@
           m.rotation.y = Math.atan2(-Math.sin(u.bootW) * .42, Math.cos(u.bootW) * .3);
           m.position.x = x; m.position.z = z; pose = "paddeln";
         }
+      } else if (art === "geb" && s.geb[i] === "holzfaeller"){
+        const weg = s.holzwege[i] || [], sichtbar = weg.findIndex(j => !s.sicht.has(j));
+        const ziel = (sichtbar < 0 ? weg.at(-1) : weg[sichtbar - 1]) ?? i;
+        const p = pos(ziel);
+        figurZeigen(u, "axt");
+        let angekommen = true;
+        if (still){ m.position.x = p.x; m.position.z = p.z; u.holzWeg = null; }
+        else { angekommen = holzfaellerLaufen(m, s, i, ziel, dt); gehend = angekommen === false; }
+        if (angekommen && weg.at(-1) === ziel && ziel !== i) pose = "hacken";
       } else if (art === "geb"){
         const [x, z] = zielPunkt(i, u.k, .48), g = s.geb[i];
         if (still){ m.position.x = x; m.position.z = z; }
