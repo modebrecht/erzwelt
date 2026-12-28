@@ -325,16 +325,29 @@
     .sd-haendler-marke.da .sd-hd-blase{animation:sd-hd-hups 1.4s ease-in-out infinite}
     @keyframes sd-hd-hups{0%,100%{transform:translate(0px,-30px)}50%{transform:translate(0px,-34px)}}
     .sd-hd-wolke.aus{opacity:.25}
-    .sd-handel-box{margin:4px 0 10px;padding:10px 12px;border-radius:14px;background:#fff7e3;border:2px solid #f5b73d;display:grid;gap:8px}
+    .sd-handel-box{margin:4px 0 10px;padding:10px 12px;border-radius:14px;background:#fff7e3;border:2px solid #f5b73d;display:grid;grid-template-columns:minmax(0,1fr);min-width:0;overflow-wrap:anywhere;gap:8px}
     .sd-hd-kopf{display:flex;align-items:center;justify-content:space-between;gap:8px}
-    .sd-hd-geduld{display:inline-flex;gap:3px}.sd-hd-geduld svg{width:24px;height:16px}
+    .sd-hd-kopf b{min-width:0;overflow-wrap:anywhere}
+    .sd-hd-geduld{display:inline-flex;flex:none;gap:3px}.sd-hd-geduld svg{width:24px;height:16px}
     .sd-hd-rede{margin:0;font-style:italic}
     .sd-hd-antwort{margin:0;font-weight:800;color:#8a3b12}
     .sd-hd-gegen{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
     .sd-hd-gegen small{flex:1 0 100%}
-    .sd-hd-gegen b{min-width:96px;text-align:center}
+    .sd-hd-gegen b{min-width:min(96px,100%);max-width:100%;text-align:center;overflow-wrap:anywhere}
+    .sd-handel-box > .sd-knopf{min-width:0;max-width:100%;flex-wrap:wrap;gap:4px;overflow-wrap:anywhere}
     .sd-hd-pm{min-width:44px;min-height:44px;padding:0;font-size:1.3em}
     .sd-hd-info{color:#5b5348;line-height:1.3}
+    .sd-hd-rest{display:block;margin:-4px 0 0;padding:3px 7px;border-radius:8px;background:#edf5e9;color:#23562b;font-size:calc(12px*var(--fs,1)*var(--sk,1));font-weight:800;overflow-wrap:anywhere}
+    .sd-hd-rest.warn{background:#fde8d9;color:#8d3a13}
+    .sd-bronze-plan,.sd-bronze-personal{margin-top:4px;padding:5px 7px;border:1px solid #e1d2b9;border-radius:9px;background:#fffdf7;min-width:0;overflow-wrap:anywhere;font-size:calc(12px*var(--fs,1)*var(--sk,1));line-height:1.25}
+    .sd-bronze-plan-kopf{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 6px}
+    .sd-bronze-plan-kopf span{color:#5b5348;font-weight:700}
+    .sd-bronze-plan small,.sd-bronze-personal small{display:block;font-size:inherit;color:#5b5348;margin-top:2px}
+    .sd-bronze-personal{border-color:#e7b5a2;background:#fff4ed}
+    .sd-personal-chips{display:flex;flex-wrap:wrap;gap:3px;margin:3px 0 0}
+    .sd-personal-chip{display:inline-flex;align-items:center;min-width:0;max-width:100%;padding:2px 6px;border-radius:7px;background:#e3f0df;color:#23562b;font:inherit;font-weight:800;overflow-wrap:anywhere}
+    button.sd-personal-chip.offen{border:1px solid #cf7862;color:#8f3326;background:#ffe1d9;min-height:28px;text-decoration:underline;text-underline-offset:2px}
+
     .sd-geb-bild.sd-still{filter:grayscale(1) brightness(.85);opacity:.75}
     .sd-zs-karte{width:100%;max-width:420px;min-width:0;overflow-wrap:anywhere;background:var(--papier,#fffaf0);color:#192f36;border-radius:20px;padding:20px;text-align:center;animation:sdZeit .8s ease-out both}
     .sd-zs-karte h2{font-family:"Baloo 2",sans-serif;margin:4px 0 8px}
@@ -427,6 +440,7 @@
     .sd-produktionsfluss .sd-bronze-fortschritt{display:contents}
     .sd-produktionsfluss .sd-bronze-zutat{padding:1px 5px;gap:3px;max-width:100%;min-width:0;font-size:calc(12px*var(--fs,1)*var(--sk,1))}
     .sd-produktionsfluss .sd-bronze-zutat svg{width:15px;height:15px}
+    .sd-produktionsfluss small:empty{display:none}
     .sd-aufgabe .sd-produktionsfluss small,.sd-panel .sd-produktionsfluss small{display:inline-block;margin:0;max-width:100%;min-width:0;line-height:1.2;font-size:calc(12px*var(--fs,1)*var(--sk,1));overflow-wrap:anywhere}
     .sd-aufgabe:has(.sd-produktions-kopf) .sd-knopf-zeile{margin-top:3px}
     .sd-aufgabe:has(.sd-produktions-kopf) .sd-knopf-zeile .sd-knopf{margin-top:0}

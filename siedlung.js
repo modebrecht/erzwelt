@@ -1007,8 +1007,14 @@
     if (aufId !== aufZuletzt){ aufZuletzt = aufId; aufOffen = true; clearTimeout(aufUhr); aufUhr = setTimeout(aufZuklappen, 8000); }
     const fehlHolz = Math.max(0, bauKosten(id) - z.holz), holzHinweis = fehlHolz ? holzEta(fehlHolz) : "";
     const industrie = id === "verkaufen" ? industrieFortschritt(true) : "";
+    const bronzePhase = z.epoche === 2 && ["handel","bronze","bronzeaxt","barren"].includes(id);
+    const bronzePlan = bronzePhase ? bronzePlanHtml() : "";
+    const bronzePersonal = z.epoche === 2 ? bronzePersonalHtml() : "";
+    const bronzeHilfe = bronzePhase && id !== "bronze" && ["bronzeaxt","barren"].includes(id)
+      && z.bronze < (id === "bronzeaxt" ? WERTE.bronzeAxt : WERTE.barrenBronze) ? bronzeFortschritt() : "";
     const stand = neuAktuell() + "|" + z.epoche + "|" + nr + "|" + z.maxLeute + "|" + (id === "axt" && z.holz >= WERTE.axtKosten[1]) + "|" + (id === "bronzeaxt" && z.bronze >= WERTE.bronzeAxt) + "|" + (id === "bronze" ? Math.floor(z.bronzeGesamt) : "") + "|" + (z.barren || 0) + "|" + (id === "barren" && z.bronze >= WERTE.barrenBronze) + "|" + z.name + "|" + (id === "bronze" ? bronzeFortschritt() : "") + "|" + (id.startsWith("wachsen") ? wachsGrund() + z.leute : "") + "|" + (id.startsWith("wachsen") || id === "bronze" || id === "eisen" ? nebenTipp() : "")
       + "|" + (id === "eisen" ? Math.floor(z.eisenGesamt || 0) + eisenFortschritt() : "") + "|" + (id === "eisenaxt" && (z.eisen || 0) >= WERTE.eisenAxt)
+      + "|" + bronzePlan + "|" + bronzePersonal + "|" + bronzeHilfe
       + "|" + (id === "verkaufen" ? Math.floor(z.garn || 0) + "/" + Math.floor(z.frankenGesamt || 0) + "/" + Math.floor(z.baumwolle || 0) + industrie : "") + "|" + (id === "spinnerei" || id === "dampf" ? istWinter() : "")
       + "|" + (fehlHolz ? Math.ceil(fehlHolz) + holzHinweis : "") + "|" + nebenTipp() + "|" + JSON.stringify(klappOffen) + "|" + aufOffen
       + "|" + (id === "erkunden" && !z.kunde ? Math.max(0, Math.ceil(stufe().kunde.n - z.nahrung)) : "");
@@ -1061,10 +1067,10 @@
     if (!produktion) text = aufgabeKurz(text);
     const nrZeile = `<b class="sd-auf-nr sd-nr-zeile" title="${nrTitel}">${nrText}</b>`;
     const kopf = produktion ? `<div class="sd-produktions-kopf"><p>${text}</p>${nrZeile}</div>` : `<p>${text}</p>`;
-    const html = id === "bronze" ? `${kopf}${bronzeFortschritt()}${hatExtra ? extraZeile() : ""}`
+    const html = id === "bronze" ? `${kopf}${bronzePersonal}${bronzeFortschritt()}${bronzePlan}${hatExtra ? extraZeile() : ""}`
       : id === "eisen" ? `${kopf}${eisenFortschritt()}${hatExtra ? extraZeile() : ""}`
-      : knopf ? `${kopf}${industrie}${hatExtra ? extraZeile() : ""}<div class="sd-knopf-zeile">${knopf}${produktion ? "" : nrZeile}</div>`
-      : hatExtra ? `<p>${text}</p>${extraZeile(nrZeile)}` : `<p>${text} ${nrB}</p>`;   // Nummer fliesst wie ein Wort am Textende mit – überdeckt nie Text
+      : knopf ? `${kopf}${industrie}${bronzePersonal}${bronzeHilfe}${hatExtra ? extraZeile() : ""}<div class="sd-knopf-zeile">${knopf}${produktion ? "" : nrZeile}</div>${bronzePlan}`
+      : hatExtra ? `<p>${text}</p>${bronzePersonal}${bronzePlan}${extraZeile(nrZeile)}` : `<p>${text} ${nrB}</p>${bronzePersonal}${bronzePlan}`;   // Nummer fliesst wie ein Wort am Textende mit – überdeckt nie Text
     ebene.querySelector(".sd-aufgabe").innerHTML = `<div class="sd-auf">${html}</div>`;
     const ort = ebene.querySelector(".sd-ort");   // kurz in der Leiste («Haselberg · Jungsteinzeit»), ganz als Hinweis
     ort.className = "sd-ort z" + Math.min(4, z.epoche || 1);
@@ -1123,10 +1129,43 @@
     const zutat = (art, v, max) => `<span class="sd-bronze-zutat${v + eps >= max ? " bereit" : ""}" data-eisen-zutat="${art}">${IKON[art]}${t("eisen-zutat", {art:t(art), n:anteil(v,max), max})}</span>`;
     return `<div class="sd-produktionsfluss"><div class="sd-bronze-fortschritt sd-eisen-fortschritt" aria-label="${t("eisen-rezept")}">${zutat("bohnerz", erz, WERTE.rennErz)}${zutat("kohle", kohle, WERTE.rennKohle)}</div><small class="${warnung ? "sd-grund" : "sd-bronze-hinweis"}">${hinweis}</small></div>`;
   }
+  // Ausstehende Pflichtausgaben berücksichtigen vorhandene Bronze und bereits erfüllte Ziele.
+  // Ein Guss erzeugt 10 Bronze aus 9 Kupfer und 1 Zinn, auch wenn nur 5 Bronze fehlen.
+  function bronzePlanDaten(){
+    const z=Z(), axt=z.axt<3?WERTE.bronzeAxt:0, barren=(z.barrenGesamt||0)<1&&!kapitel("bronze")?WERTE.barrenBronze:0;
+    const bedarf=axt+barren, vorrat=Math.floor(z.bronze||0);
+    const guss=Math.ceil(Math.max(0,bedarf-vorrat,axt?WERTE.bronzeZiel-(z.bronzeGesamt||0):0)/10);
+    const zinn=Math.max(0,guss-Math.floor(z.zinn||0)), kupfer=Math.max(0,9*guss-Math.floor(z.kupfer||0));
+    const proLieferung=haendlerMenge(), unterwegs=z.haendler?.da?Math.max(1,z.haendler.n||proLieferung):proLieferung;
+    const lieferungen=zinn?1+Math.ceil(Math.max(0,zinn-unterwegs)/proLieferung):0;
+    return {axt,barren,bedarf,vorrat,guss,zinn,kupfer,lieferungen,proLieferung,unterwegs};
+  }
+  function bronzePlanHtml(){
+    const v=bronzePlanDaten();
+    if(!v.bedarf)return "";
+    const ziel=v.axt&&v.barren?t("bronze-plan-beide",{axt:v.axt,barren:v.barren,bedarf:v.bedarf}):t(v.axt?"bronze-plan-axt":"bronze-plan-barren",{bedarf:v.bedarf});
+    const lager=t("bronze-plan-vorrat",{n:v.vorrat,bedarf:v.bedarf});
+    const guss=v.guss?t("bronze-plan-guss",{n:v.guss*10}):t("bronze-plan-bereit");
+    const kupfer=v.kupfer?t(v.kupfer===1?"bronze-plan-kupfer-eins":"bronze-plan-kupfer",{n:v.kupfer}):"";
+    const zinn=v.zinn?t(v.zinn===1?"bronze-plan-zinn-eins":"bronze-plan-zinn",{n:v.zinn,lieferungen:t(v.lieferungen===1?"bronze-plan-lieferung":"bronze-plan-lieferungen",{n:v.lieferungen})}):"";
+    return `<div class="sd-bronze-plan" data-bronze-guss="${v.guss}" data-bronze-zinn="${v.zinn}" data-bronze-lieferungen="${v.lieferungen}"><div class="sd-bronze-plan-kopf"><b>${ziel}</b><span>${lager}</span></div><small>${guss}${kupfer?" · "+kupfer:""}</small>${zinn?`<small>${zinn}</small>`:""}</div>`;
+  }
+  function bronzePersonalHtml(){
+    const z=Z(),p=personal(),arten=["mine","ofen","handel"].map(g=>{
+      const orte=Object.keys(z.geb).map(Number).filter(i=>geb(i)===g), offen=orte.filter(i=>!p.besetzt.has(i));
+      return {g,orte,offen};
+    }).filter(r=>r.orte.length);
+    if(!arten.some(r=>r.offen.length))return "";
+    const chips=arten.map(({g,orte,offen})=>{
+      const label=t("bronze-personal-stand",{geb:t("geb."+g),besetzt:orte.length-offen.length,gesamt:orte.length});
+      return offen.length?`<button type="button" class="sd-personal-chip offen" data-sd-tun="bronze-person-zeigen" data-wert="${offen[0]}" aria-label="${t("bronze-personal-zeigen",{geb:t("geb."+g)})}">${label}</button>`:`<span class="sd-personal-chip">${label}</span>`;
+    }).join("");
+    const hinweis=p.fuersHolz?t("bronze-personal-holz"):z.leute<platz()?t("bronze-personal-einladen"):t("bronze-personal-huette");
+    return `<div class="sd-bronze-personal"><b>${t("bronze-personal-titel")}</b><div class="sd-personal-chips">${chips}</div><small>${hinweis}</small></div>`;
+  }
   // Warum gerade keine Bronze entsteht (für die Aufgabe «Sammle Bronze»): erst Personen, dann Holz, dann Nahrung für den Händler
   function bronzeGrund(){
-    const z = Z(), p = personal();
-    for (const g of ["mine", "ofen", "handel"]) if (anzahl(g) && ![...p.besetzt].some(i => geb(i) === g)) return t("bronze-grund-person", {geb:t("geb." + g)});
+    const z = Z();
     if (anzahl("ofen") && z.holz < 1) return t("bronze-grund-holz");
     if (anzahl("handel") && z.zinn < 1 && z.haendler?.da) return t("bronze-grund-haendler");
     if (anzahl("handel") && z.zinn < 1 && z.nahrung < WERTE.haendlerZinn * WERTE.handelNahrung * 1.4) return t("bronze-grund-nahrung");
@@ -1134,10 +1173,11 @@
   }
   function bronzeFortschritt(){
     const z = Z(), kupfer = Math.min(9, Math.floor(z.kupfer || 0)), zinn = Math.min(1, Math.floor(z.zinn || 0));
-    const grund = bronzeGrund(), unterwegs = !z.haendler?.da && z.haendler?.weg > 0, angekommen = !!z.haendler?.da;
-    const hinweis = angekommen ? t("bronze-grund-haendler") : unterwegs ? t("bronze-haendler-unterwegs") : grund || (zinn < 1 ? t("bronze-haendler-warten") : kupfer < 9 ? t("bronze-kupfer-warten") : t("bronze-bereit"));
+    const grund = bronzeGrund(), handelAktiv=haendlerStand()>=0, unterwegs = handelAktiv && !z.haendler?.da && z.haendler?.weg > 0, angekommen = handelAktiv && !!z.haendler?.da;
+    const p=personal(), personalFehlt=["mine","ofen","handel"].some(g=>anzahl(g)&&![...p.besetzt].some(i=>geb(i)===g));
+    const hinweis = angekommen ? t("bronze-grund-haendler") : unterwegs ? t("bronze-haendler-unterwegs") : personalFehlt ? "" : grund || (zinn < 1 ? t("bronze-haendler-warten") : kupfer < 9 ? t("bronze-kupfer-warten") : t("bronze-bereit"));
     const punkte = unterwegs ? '<span class="sd-haendler-punkte" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span>' : "";
-    const warnung = grund && grund !== hinweis ? `<small class="sd-grund">${grund}</small>` : "";
+    const warnung = !personalFehlt && grund && grund !== hinweis ? `<small class="sd-grund">${grund}</small>` : "";
     return `<div class="sd-produktionsfluss"><div class="sd-bronze-fortschritt" role="group" aria-label="${t("bronze-rezept")}"><span class="sd-bronze-zutat${kupfer >= 9 ? " bereit" : ""}">${IKON.kupfer}${t("bronze-kupfer-stand", {n:kupfer})}</span><span class="sd-bronze-zutat${zinn >= 1 ? " bereit" : ""}">${IKON.zinn}${t("bronze-zinn-stand", {n:zinn})}</span></div><small class="${angekommen ? "sd-haendler-angekommen" : grund && grund === hinweis && !unterwegs ? "sd-grund" : "sd-bronze-hinweis"}">${hinweis}${punkte}</small>${warnung}</div>`;
   }
   // Nebenziel für Wartezeiten (Aufgaben «10 Leute», «30 Bronze»): eine Sache, die man jetzt tun kann
@@ -1314,10 +1354,11 @@
     else if (i >= 0) html = `<p>${t(zuWeit(i, err))}</p>`;
     // Nichts ausgewählt: kein zweites Feld unten – die Aufgabe oben reicht (Überblick beim Feuer)
     const stand = i + "|" + html;
-    if (stand === panelStand) return;
+    if (stand === panelStand){ haendlerRestAktualisieren(); return; }
     panelStand = stand;
     ebene.classList.toggle("sd-gewaehlt", i >= 0);   // Feld gewählt: Aufgabe oben kürzer, damit die Karte sichtbar bleibt
     ebene.querySelector(".sd-panel").innerHTML = html + (i >= 0 ? `<button type="button" class="sd-zu" data-sd-tun="abwaehlen" aria-label="${t("schliessen")}">×</button>` : "");
+    haendlerRestAktualisieren();
     bauListeRollen(i);
   }
   // Bauliste: Neu gewähltes Feld rollt zum Gebäude, das die Aufgabe verlangt. Zeichnet die Liste nur neu
@@ -1604,6 +1645,10 @@
     if (was === "verlauf" || was === "verlauf-zu"){ verlaufZeigen(was === "verlauf"); if (was === "verlauf"){ verlaufNeu = 0; verlaufZahl(); } return; }
     const z = Z();
     if (was === "abwaehlen"){ auswahl = -1; abbauFrage = -1; wunschBau = []; alles(); return; }
+    if (was === "bronze-person-zeigen"){
+      const i=Number(wert);if(z.epoche!==2||!Number.isInteger(i)||!["mine","ofen","handel"].includes(geb(i)))return;
+      auswahl=-1;feldTippen(i);return;
+    }
     if (was === "blase-zu"){ ebene.querySelector(".sd-blase").hidden = true; return; }
     if (was === "aufgabe-auf"){ aufOffen = true; clearTimeout(aufUhr); aufgabeZeichnen(); return; }
     if (was === "chip"){ blaseZeigen(wert, engpaesse()[wert] || null); return; }
@@ -1809,7 +1854,7 @@
     if (was === "gegenwart"){ beenden(); return; }
   }
   /* ---------- Händler: siedlung-haendler.js (davor geladen) ---------- */
-  const {zufallZw, haendlerArt, haendlerStand, haendlerWare, haendlerZahl, haendlerTakt, haendlerMenge, haendlerNoetig, haendlerAngebot, haendlerSchritt, haendlerZeit, haendlerFort, haendlerHandel, haendlerTun, haendlerBlock, haendlerOrt, haendlerMarke, haendlerBewegen} = window.__erzweltSiedlungHaendler({R, W3, WERTE, Z, alles, anzahl, ertragZeigen, geb, hat, istWinter, mal, melden, mitte, personal, stillMelden, t, tausch,
+  const {zufallZw, haendlerArt, haendlerStand, haendlerWare, haendlerZahl, haendlerTakt, haendlerMenge, haendlerNoetig, haendlerAngebot, haendlerSchritt, haendlerZeit, haendlerFort, haendlerHandel, haendlerTun, haendlerBlock, haendlerRestAktualisieren, haendlerOrt, haendlerMarke, haendlerBewegen} = window.__erzweltSiedlungHaendler({R, W3, WERTE, Z, alles, anzahl, ertragZeigen, geb, hat, istWinter, mal, melden, mitte, personal, stillMelden, t, tausch,
     ebene:() => ebene, neuBis:ms => { haendlerNeuBis = ms; },
     frisch:(...was) => { if (was.includes("brett")) gezeichnet = ""; if (was.includes("panel")) panelStand = ""; if (was.includes("aufgabe")) aufgabeStand = ""; }});
   // Kontor (Industrialisierung): verkauft Garn, kauft Kohle (mit Bahnhof und Dampfmaschine), Nahrung und Holz; Baumwolle bringt der Händler

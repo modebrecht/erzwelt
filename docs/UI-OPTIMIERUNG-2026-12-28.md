@@ -52,3 +52,12 @@ Die drei Lohnknöpfe wurden durch einen Regler mit 23 Werten (70–180 %, Schrit
 Die Bronze-CI-Prüfung hatte unabhängig davon einen Timing-Fehler: Zwischen dem Setzen vollständiger Zutaten und dem Lesen der Anzeige konnte ein Produktionsframe die Zutaten bereits aufbrauchen. Der Test prüft das unmittelbar gerenderte Ergebnis im selben Browser-Aufruf, ohne Spielregeln anzupassen.
 
 **Lokal geprüft:** 23/23 Lohnwerte, tatsächliches Ziehen mit der Maus ohne Neuzeichnen, Tastatur, Vorschau und Übernahme, Kostenberechnung pro Tag, alte Spielstände und Importvalidierung, Streikgrenze, Wissensaufgabe und vier Layouts. Komplettes Gameplay, Wechseltest ohne Gratis-Zufriedenheit, Bronze-Fortschritt in 2D/3D, PDF-Unit und Build grün. Erweiterte Premium-Matrix: 111 Ansichten × 6 = 666/666 ohne horizontale Überläufe oder Tabellen.
+
+## Bronzezeit: Übersicht und Planung
+
+- Die Aufgabe zeigt die noch offenen Pflichtausgaben für Axt und ersten Barren, den vorhandenen Vorrat sowie die Anzahl Güsse und fehlende Mengen. 35 Bronze Bedarf bedeutet ohne Vorrat vier Güsse (40 Bronze, 36 Kupfer, vier Zinn). Anzahl Lieferungen berücksichtigt Zinnvorrat, bereits angekommenen Händler und Wagen-Upgrade; nach der Axt bleibt die Planung bis zum Barren sichtbar.
+- Der Handelsdialog zeigt bei Annahme und Gegenangebot den verbleibenden Vorrat (bzw. Franken in der Industrie). Unter der bisherigen 15er-Nahrungsreserve erscheint eine Warnung, jedoch keine zusätzliche Sperre. Der Restwert aktualisiert sich ohne Ersetzen der Handelsbuttons.
+- Falls ein Arbeitsplatz in der Bronzekette unbesetzt ist, zeigen kompakte Chips die tatsächlichen Beschäftigten je Gebäudetyp. Antippen eines roten Chips wählt das konkrete unbesetzte Gebäude. Ein Hinweis unterscheidet freigehaltene Holzarbeiter, freie Wohnplätze und fehlende Häuser.
+- Keine Änderung an Baukosten, Produktionsraten, Händlerpreisen oder Aufgabenbedingungen.
+
+Tests: `tests/e2e/dorf-bronze-plan.mjs` prüft Ziele und Lieferungen, tatsächliche Annahme/Gegenangebot und Restvorrat, fehlenden Vorrat, Warnung ohne Sperre, stabil bleibende Buttons, Personalauswahl und 320/390/1280 px inklusive 175 % Schrift. Bestehende kompakte Produktionskarten und Bronze-Fortschritt (2D/3D) zusätzlich geprüft. Standalone-Build und PDF-Unit bestanden.

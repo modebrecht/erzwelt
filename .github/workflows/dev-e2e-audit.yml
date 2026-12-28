@@ -78,6 +78,7 @@ jobs:
           node tests/e2e/dorf-fenster-holz.mjs
           node tests/e2e/dorf-bauplaetze.mjs
           HOLZ_BRUECKE_3D=1 node tests/e2e/dorf-holz-bruecken.mjs
+          node tests/e2e/dorf-bronze-plan.mjs
           node tests/e2e/dorf-bronze-fortschritt.mjs
           BRONZE_3D=1 node tests/e2e/dorf-bronze-fortschritt.mjs
           EISEN_3D=1 node tests/e2e/dorf-eisen-fortschritt.mjs
