@@ -406,6 +406,9 @@
     .sd-bronze-zutat{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border:1px solid #d7c8b2;border-radius:8px;background:#f5eddf;color:#574436;font-weight:800;font-size:calc(12.5px*var(--fs,1)*var(--sk,1));font-variant-numeric:tabular-nums}
     .sd-bronze-zutat svg{width:18px;height:18px;flex:none}
     .sd-bronze-zutat.bereit{background:#e3f0df;border-color:#81ad78;color:#23562b}
+    .sd-panel .sd-industrie-fortschritt{margin:5px 0 2px}
+    .sd-panel .sd-bronze-hinweis,.sd-panel .sd-grund{display:block;margin-top:3px;font-size:calc(12.5px*var(--fs,1)*var(--sk,1));color:#5a6b5e}
+    .sd-panel .sd-grund{color:#a4471f;font-weight:800}
     .sd-aufgabe .sd-bronze-hinweis{margin-top:3px;color:#5a6b5e;font-size:calc(12.5px*var(--fs,1)*var(--sk,1))}
     .sd-aufgabe .sd-haendler-angekommen{margin-top:4px;color:#1f6b46;font-size:calc(12.5px*var(--fs,1)*var(--sk,1));font-weight:900}
     .sd-haendler-punkte{display:inline-flex;gap:1px}

@@ -1006,9 +1006,10 @@
     const aufId = z.epoche + "/" + nr;
     if (aufId !== aufZuletzt){ aufZuletzt = aufId; aufOffen = true; clearTimeout(aufUhr); aufUhr = setTimeout(aufZuklappen, 8000); }
     const fehlHolz = Math.max(0, bauKosten(id) - z.holz), holzHinweis = fehlHolz ? holzEta(fehlHolz) : "";
+    const industrie = id === "verkaufen" ? industrieFortschritt(true) : "";
     const stand = neuAktuell() + "|" + z.epoche + "|" + nr + "|" + z.maxLeute + "|" + (id === "axt" && z.holz >= WERTE.axtKosten[1]) + "|" + (id === "bronzeaxt" && z.bronze >= WERTE.bronzeAxt) + "|" + (id === "bronze" ? Math.floor(z.bronzeGesamt) : "") + "|" + (z.barren || 0) + "|" + (id === "barren" && z.bronze >= WERTE.barrenBronze) + "|" + z.name + "|" + (id === "bronze" ? bronzeFortschritt() : "") + "|" + (id.startsWith("wachsen") ? wachsGrund() + z.leute : "") + "|" + (id.startsWith("wachsen") || id === "bronze" || id === "eisen" ? nebenTipp() : "")
       + "|" + (id === "eisen" ? Math.floor(z.eisenGesamt || 0) + eisenFortschritt() : "") + "|" + (id === "eisenaxt" && (z.eisen || 0) >= WERTE.eisenAxt)
-      + "|" + (id === "verkaufen" ? Math.floor(z.garn || 0) + "/" + Math.floor(z.frankenGesamt || 0) + "/" + Math.floor(z.baumwolle || 0) : "") + "|" + (id === "spinnerei" || id === "dampf" ? istWinter() : "")
+      + "|" + (id === "verkaufen" ? Math.floor(z.garn || 0) + "/" + Math.floor(z.frankenGesamt || 0) + "/" + Math.floor(z.baumwolle || 0) + industrie : "") + "|" + (id === "spinnerei" || id === "dampf" ? istWinter() : "")
       + "|" + (fehlHolz ? Math.ceil(fehlHolz) + holzHinweis : "") + "|" + nebenTipp() + "|" + JSON.stringify(klappOffen) + "|" + aufOffen
       + "|" + (id === "erkunden" && !z.kunde ? Math.max(0, Math.ceil(stufe().kunde.n - z.nahrung)) : "");
     if (stand === aufgabeStand) return;
@@ -1036,7 +1037,7 @@
     let text = id.startsWith("wachsen") ? t("schritt." + id, {ziel:zielL, platz:hausPlatz()}) + ` <b>${t("leute-ziel", {n:z.leute, ziel:zielL})}</b>`
       : id === "bronze" ? t("schritt.bronze", {ziel:WERTE.bronzeZiel}) + ` <b>${Math.min(WERTE.bronzeZiel, Math.floor(z.bronzeGesamt))}/${WERTE.bronzeZiel}</b>`
       : id === "eisen" ? t("schritt.eisen") + ` <b>${Math.min(WERTE.eisenZiel, Math.floor(z.eisenGesamt || 0))}/${WERTE.eisenZiel}</b>`
-      : id === "verkaufen" ? t("schritt.verkaufen", {n:WERTE.garnVerkauf}) + ` <b>${Math.min(WERTE.verkaufZiel, Math.floor(z.frankenGesamt || 0))}/${WERTE.verkaufZiel} ${t("franken-kurz")}</b>` + ((z.baumwolle || 0) < 1 && (z.garn || 0) < WERTE.garnVerkauf ? `<small class="sd-grund">${t("baumwolle-leer")}</small>` : "")
+      : id === "verkaufen" ? t("schritt.verkaufen", {n:WERTE.garnVerkauf}) + ` <b>${Math.min(WERTE.verkaufZiel, Math.floor(z.frankenGesamt || 0))}/${WERTE.verkaufZiel} ${t("franken-kurz")}</b>`
       : t("schritt." + id + (id === "verbessern" && verbessernGeb() === "jaeger" ? "-jaeger" : ""), {bronze:WERTE.barrenBronze, eisen:id === "schar" ? UPG.find(u => u.id === "schar").kosten.eisen : WERTE.eisenAxt, holz:WERTE.kosten.grube})
         // Bauaufgabe und zu wenig Holz: sagen, wie viel fehlt (und wer helfen kann)
         ;
@@ -1060,12 +1061,42 @@
     const nrZeile = `<b class="sd-auf-nr sd-nr-zeile" title="${nrTitel}">${nrText}</b>`;
     const html = id === "bronze" ? `<p>${text}</p>${bronzeFortschritt()}${extraZeile(nrZeile)}`
       : id === "eisen" ? `<p>${text}</p>${eisenFortschritt()}${extraZeile(nrZeile)}`
-      : knopf ? `<p>${text}</p>${hatExtra ? extraZeile() : ""}<div class="sd-knopf-zeile">${knopf}${nrZeile}</div>`
+      : knopf ? `<p>${text}</p>${industrie}${hatExtra ? extraZeile() : ""}<div class="sd-knopf-zeile">${knopf}${nrZeile}</div>`
       : hatExtra ? `<p>${text}</p>${extraZeile(nrZeile)}` : `<p>${text} ${nrB}</p>`;   // Nummer fliesst wie ein Wort am Textende mit – überdeckt nie Text
     ebene.querySelector(".sd-aufgabe").innerHTML = `<div class="sd-auf">${html}</div>`;
     const ort = ebene.querySelector(".sd-ort");   // kurz in der Leiste («Haselberg · Jungsteinzeit»), ganz als Hinweis
     ort.className = "sd-ort z" + Math.min(4, z.epoche || 1);
     ort.innerHTML = `<b class="sd-dorfname">${dorf()}</b><span class="sd-ort-zeit">${epocheText().split(" · ")[0]}</span>`; ort.title = dorf() + " · " + epocheText();
+  }
+
+  // Dieselben Arbeitsplätze und Kraftregeln wie in schritt(): keine eigene Produktionsberechnung für die UI.
+  function industrieFortschritt(verkauf = false, ort = null){
+    const z = Z(), p = personal(), an = g => [...p.besetzt].filter(i => geb(i) === g).length;
+    const gesamt = anzahl("spinnerei"), besetzt = an("spinnerei"), laufen = laufendeSpinnereien();
+    const wasser = istWinter() ? 0 : anzahl("wasserrad") * WERTE.kraftJe;
+    const dampf = dampfLaeuft() ? an("dampf") * WERTE.kraftJe : 0;
+    const bw = Math.max(0, z.baumwolle || 0), garn = Math.max(0, z.garn || 0);
+    const aktiv = bw > 0 && garn < WERTE.max ? laufen.length : 0;
+    const zahl = v => v > 0 && v < 1 ? "&lt; 1" : String(Math.floor(v));
+    const dampfBau = bauListe().includes("dampf") || anzahl("dampf") > 0;
+    let art = "industrie-laeuft", warn = false;
+    if (verkauf && garn >= WERTE.garnVerkauf) art = "industrie-verkaufsbereit";
+    else if (!gesamt) { art = "industrie-keine-spinnerei"; warn = true; }
+    else if (!besetzt || (ort !== null && !p.besetzt.has(ort))) { art = "industrie-person"; warn = true; }
+    else if (garn >= WERTE.max) { art = "industrie-garn-voll"; warn = true; }
+    else if (!bw) { art = anzahl("kontor") ? "industrie-baumwolle-kontor" : "industrie-baumwolle"; warn = true; }
+    else if (laufen.length < besetzt && (ort === null || !laufen.includes(ort))){
+      warn = true;
+      if (anzahl("dampf") && !an("dampf")) art = "industrie-dampf-person";
+      else if (anzahl("dampf") && !dampfLaeuft()) art = "industrie-kohle";
+      else if (istWinter()) art = dampfBau ? "industrie-winter-dampf" : "industrie-winter-warten";
+      else art = "industrie-wasserkraft";
+    } else if (besetzt < gesamt && ort === null) { art = "industrie-person"; warn = true; }
+    const chip = (id, icon, label, ok) => `<span class="sd-bronze-zutat${ok ? " bereit" : ""}" data-industrie="${id}">${IKON[icon] || ""}${label}</span>`;
+    const chips = chip("spinnereien", "leute", t("industrie-spinnereien", {n:aktiv, max:gesamt}), aktiv > 0 && aktiv === gesamt)
+      + chip("baumwolle", "baumwolle", t("industrie-baumwollstand", {n:zahl(bw)}), bw > 0)
+      + (verkauf ? chip("garn", "garn", t("industrie-garnstand", {n:zahl(Math.min(garn, WERTE.garnVerkauf)), max:WERTE.garnVerkauf}), garn >= WERTE.garnVerkauf) : "");
+    return `<div class="sd-bronze-fortschritt sd-industrie-fortschritt">${chips}</div><small class="sd-bronze-hinweis">${t("industrie-kraftstand", {wasser, dampf})}</small><small class="${warn ? "sd-grund" : "sd-bronze-hinweis"}">${t(art)}</small>`;
   }
 
   // Eisen entsteht kontinuierlich, auch wenn die Zutaten in derselben Sekunde direkt
@@ -1212,8 +1243,7 @@
         status += `<div class="sd-upg"><div><b>${t("upg-titel", {name:t("upg." + u.id)})}</b><small>${t("upg." + u.id + "-info")}</small><small class="sd-upg-wirkung">${wirkung}</small></div>
           ${u.nachbar ? "" : `<button type="button" class="sd-knopf" data-sd-tun="upg" data-wert="${u.id}" ${leisten(u.kosten) && !fehlt ? "" : "disabled"}>${kostenText(u.kosten)}</button>`}</div>`;
       }
-      if (g === "spinnerei" && p.besetzt.has(i) && !laufendeSpinnereien().includes(i)) status += `<p class="sd-warn">${t(istWinter() && anzahl("wasserrad") && !anzahl("dampf") ? "spinnerei-winter" : "spinnerei-kraft")}</p>`;
-      if (g === "spinnerei" && (z.baumwolle || 0) < 1) status += `<p class="sd-warn">${t("baumwolle-leer")}</p>`;
+      if (g === "spinnerei") status += industrieFortschritt(false, i);
       if (g === "wasserrad") status += `<p class="sd-klein">${t(istWinter() ? "wasserrad-winter" : "wasserrad-stand", {n:WERTE.kraftJe})}</p>`;
       if (g === "schmiede" && z.axt < 4) status += `<div class="sd-upg"><div><b>${t("eisenaxt-titel")}</b><small>${t("eisenaxt-info")}</small></div>
           <button type="button" class="sd-knopf" data-sd-tun="eisenaxt" ${(z.eisen || 0) >= WERTE.eisenAxt ? "" : "disabled"}>${kostenText({eisen:WERTE.eisenAxt})}</button></div>`;

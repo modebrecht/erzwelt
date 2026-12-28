@@ -81,6 +81,7 @@ jobs:
           node tests/e2e/dorf-bronze-fortschritt.mjs
           BRONZE_3D=1 node tests/e2e/dorf-bronze-fortschritt.mjs
           EISEN_3D=1 node tests/e2e/dorf-eisen-fortschritt.mjs
+          INDUSTRIE_3D=1 node tests/e2e/dorf-industrie-fortschritt.mjs
 
       - name: Verify product research (Produktentwicklung)
         run: |
