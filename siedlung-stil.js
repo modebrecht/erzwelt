@@ -158,6 +158,9 @@
     .sd-zeiger.neu .sd-zeiger-pfeil{animation:sd-zeig-hops-neu .32s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
     @keyframes sd-zeig-hops-neu{from{transform:translateY(-14px) scale(1.3)}to{transform:translateY(0) scale(1.1)}}
     .sd-zeiger.neu .sd-zeiger-rand{animation-duration:.4s;stroke-width:6}
+    .sd-zeiger.haendler .sd-zeiger-rand{stroke-width:5;fill:#8dffcb;fill-opacity:.10;animation:sd-haendler-leuchten 1.3s ease-in-out infinite;animation-play-state:var(--bewegung,running)}
+    @keyframes sd-haendler-leuchten{0%,100%{opacity:.75}50%{opacity:1;fill-opacity:.24}}
+
     .sd-bau{display:grid;justify-items:center;gap:1px;padding:6px 2px;border-radius:12px;border:2px solid #e3d7bf;background:#fff;color:#192f36;font:inherit;min-height:84px}
     .sd-bau svg{width:36px;height:36px}
     .sd-bau b{font-size:calc(12.5px*var(--fs,1)*var(--sk,1));line-height:1.1}
@@ -404,6 +407,14 @@
     .sd-bronze-zutat svg{width:18px;height:18px;flex:none}
     .sd-bronze-zutat.bereit{background:#e3f0df;border-color:#81ad78;color:#23562b}
     .sd-aufgabe .sd-bronze-hinweis{margin-top:3px;color:#5a6b5e;font-size:calc(12.5px*var(--fs,1)*var(--sk,1))}
+    .sd-aufgabe .sd-haendler-angekommen{margin-top:4px;color:#1f6b46;font-size:calc(12.5px*var(--fs,1)*var(--sk,1));font-weight:900}
+    .sd-haendler-punkte{display:inline-flex;gap:1px}
+    .sd-haendler-punkte span{animation:sd-haendler-punkt 1.2s steps(1,end) infinite;animation-play-state:var(--bewegung,running)}
+    .sd-haendler-punkte span:nth-child(2){animation-delay:.4s}
+    .sd-haendler-punkte span:nth-child(3){animation-delay:.8s}
+    @keyframes sd-haendler-punkt{0%,32%{opacity:.12}33%,100%{opacity:1}}
+    body[data-anim="0"] .sd-haendler-punkte span,body[data-anim="0"] .sd-zeiger.haendler .sd-zeiger-rand{animation:none}
+
     .sd-aufgabe .sd-grund{display:block;margin-top:3px;color:#a4471f;font-weight:800;font-size:calc(12.5px*var(--fs,1)*var(--sk,1))}
     .sd-aufgabe .sd-knopf{margin:6px 0 0 0;min-height:36px;padding:6px 14px;font-size:calc(13.5px*var(--fs,1)*var(--sk,1))}
     .sd-ort{flex:0 1 auto;min-width:0;display:block;line-height:22px;padding:2px 10px;border-radius:999px;background:#0b231bcc;color:#fff;font-size:calc(11.5px*var(--fs,1)*var(--sk,1));font-weight:700;pointer-events:none;white-space:nowrap}

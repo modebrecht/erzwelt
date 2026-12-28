@@ -78,6 +78,7 @@ jobs:
           node tests/e2e/dorf-fenster-holz.mjs
           node tests/e2e/dorf-bauplaetze.mjs
           node tests/e2e/dorf-bronze-fortschritt.mjs
+          BRONZE_3D=1 node tests/e2e/dorf-bronze-fortschritt.mjs
 
       - name: Verify product research (Produktentwicklung)
         run: |

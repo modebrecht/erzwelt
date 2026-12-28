@@ -792,8 +792,8 @@
     }
     // Zeiger der Anleitung: blinkender Rand und hüpfender Pfeil über den passenden Feldern
     for (const i of anzeigeZeiger){   // Wildtiere ohne Pfeil: sie bleiben dafür länger (wildDa)
-      const [x, y] = mitte(i), amHaendler = z.haendler?.da && i === haendlerStand(), hoch = amHaendler ? -44 : 0, farbe = !amHaendler && standorte.get(i)?.gut ? "#77ed9b" : "#ffd23f";   // beim Händler über Sprechblase und Wolken
-      zeigerHtml += `<g class="sd-zeiger${amHaendler && haendlerNeu() ? " neu" : ""}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" pointer-events="none"><polygon class="sd-zeiger-rand" points="${HEX}" fill="none" stroke="${farbe}" stroke-width="4"/>
+      const [x, y] = mitte(i), amHaendler = z.haendler?.da && i === haendlerStand(), hoch = amHaendler ? -44 : 0, farbe = amHaendler ? "#8dffcb" : standorte.get(i)?.gut ? "#77ed9b" : "#ffd23f";   // beim Händler über Sprechblase und Wolken
+      zeigerHtml += `<g class="sd-zeiger${amHaendler ? " haendler" : ""}${amHaendler && haendlerNeu() ? " neu" : ""}" data-i="${i}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" pointer-events="none"><polygon class="sd-zeiger-rand" points="${HEX}" fill="none" stroke="${farbe}" stroke-width="4"/>
         <g class="sd-zeiger-pfeil"><path transform="translate(0 ${hoch})" d="M-5 -36 h10 v9 h6 l-11 12 l-11 -12 h6z" fill="${farbe}" stroke="#3a2a00" stroke-width="1.6" stroke-linejoin="round"/></g></g>`;
     }
     html += `<g class="sd-nebelwand" filter="url(#sd-weich)">${nebel}</g><g class="sd-wolken" pointer-events="none">${wolken}</g>${oben}`;
@@ -1061,8 +1061,11 @@
   }
   function bronzeFortschritt(){
     const z = Z(), kupfer = Math.min(9, Math.floor(z.kupfer || 0)), zinn = Math.min(1, Math.floor(z.zinn || 0));
-    const grund = bronzeGrund(), hinweis = grund || (zinn < 1 ? t(z.haendler?.weg > 0 ? "bronze-haendler-unterwegs" : "bronze-haendler-warten") : kupfer < 9 ? t("bronze-kupfer-warten") : t("bronze-bereit"));
-    return `<div class="sd-bronze-fortschritt"><span class="sd-bronze-zutat${kupfer >= 9 ? " bereit" : ""}">${IKON.kupfer}${t("bronze-kupfer-stand", {n:kupfer})}</span><span class="sd-bronze-zutat${zinn >= 1 ? " bereit" : ""}">${IKON.zinn}${t("bronze-zinn-stand", {n:zinn})}</span></div><small class="${grund ? "sd-grund" : "sd-bronze-hinweis"}">${hinweis}</small>`;
+    const grund = bronzeGrund(), unterwegs = !z.haendler?.da && z.haendler?.weg > 0, angekommen = !!z.haendler?.da;
+    const hinweis = angekommen ? t("bronze-grund-haendler") : unterwegs ? t("bronze-haendler-unterwegs") : grund || (zinn < 1 ? t("bronze-haendler-warten") : kupfer < 9 ? t("bronze-kupfer-warten") : t("bronze-bereit"));
+    const punkte = unterwegs ? '<span class="sd-haendler-punkte" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span>' : "";
+    const warnung = grund && grund !== hinweis ? `<small class="sd-grund">${grund}</small>` : "";
+    return `<div class="sd-bronze-fortschritt"><span class="sd-bronze-zutat${kupfer >= 9 ? " bereit" : ""}">${IKON.kupfer}${t("bronze-kupfer-stand", {n:kupfer})}</span><span class="sd-bronze-zutat${zinn >= 1 ? " bereit" : ""}">${IKON.zinn}${t("bronze-zinn-stand", {n:zinn})}</span></div><small class="${angekommen ? "sd-haendler-angekommen" : grund && grund === hinweis && !unterwegs ? "sd-grund" : "sd-bronze-hinweis"}">${hinweis}${punkte}</small>${warnung}`;
   }
   // Nebenziel für Wartezeiten (Aufgaben «10 Leute», «30 Bronze»): eine Sache, die man jetzt tun kann
   /* Tipps (zugeklappt unter der Aufgabe) – weniger ist mehr:
