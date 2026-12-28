@@ -95,7 +95,7 @@
     return wolkenTexturen;
   }
   let welt, gelaende = [], baumGruppe, dekoGruppe, wolkenGruppe, gebGruppe, bergGruppe, wasser, wasserGeo, wasserBasis;
-  let zeigerObj = [], zeigerMat = null;
+  let zeigerObj = [], zeigerMat = null, bauplatzObj = [], bauplatzMat, bauplatzGeo;
   let ring, letzteTyp = "", letzteArbeit = {}, spanUhr = 0, leute = [], rauch = [], voegel, rauchTex, kameraZiel = null, blickZiel = new THREE.Vector3();
   const versatz = {x:0, z:0}; let zoom = 1;   // vom Kind verschoben/gezoomt
   const gebaut = new Map();   // Feld → {art, obj}
@@ -141,8 +141,12 @@
     ring = new THREE.Mesh(new THREE.RingGeometry(.84, .98, 6, 1), mat.ring); ring.rotation.set(-Math.PI / 2, 0, Math.PI / 6); ring.renderOrder = 5; ring.visible = false; szene.add(ring);
     // Zeiger der Anleitung: blinkender Rand + hüpfender Pfeil (immer sichtbar, auch hinter Bäumen)
     zeigerMat = {gelb:new THREE.MeshBasicMaterial({color:lin("#ffd23f"), transparent:true, opacity:.9, depthTest:false}),
+      handel:new THREE.MeshBasicMaterial({color:lin("#8dffcb"),transparent:true,opacity:.9,depthTest:false}),
       dunkel:new THREE.MeshBasicMaterial({color:lin("#5a3a00"), transparent:true, opacity:.9, depthTest:false}),
 };
+    bauplatzMat = {gut:new THREE.MeshBasicMaterial({color:lin("#77ed9b"),transparent:true,opacity:.98,depthTest:false}),
+      normal:new THREE.MeshBasicMaterial({color:lin("#fff3c4"),transparent:true,opacity:.42,depthTest:false})};
+    bauplatzGeo = {gut:new THREE.RingGeometry(.81,.98,6,1),normal:new THREE.RingGeometry(.94,.98,6,1)};
     rauchTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d");
       const gr = x.createRadialGradient(32, 32, 2, 32, 32, 30); gr.addColorStop(0, "rgba(255,255,255,.95)"); gr.addColorStop(1, "rgba(255,255,255,0)");
       x.fillStyle = gr; x.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); return t; })();
@@ -2429,9 +2433,40 @@
     pfeil.scale.set(.6, .8, 1); pfeil.center.set(.5, 0);
     g.add(innen, rand, pfeil);
     g.traverse(o => { o.renderOrder = 9; });
-    g.userData = {pfeil};
+    g.userData = {pfeil,rand};
     szene.add(g);
     return g;
+  }
+
+  // Bauplatzqualität: dünne Ränder für alle möglichen Orte, grüne Ränder und
+  // kurze Ertragsangaben für die besten. Geometrien und Sprites werden wiederverwendet.
+  function bauplatzNeu(){
+    const ring = new THREE.Mesh(bauplatzGeo.normal, bauplatzMat.normal);
+    ring.rotation.set(-Math.PI/2,0,Math.PI/6); ring.renderOrder=8;
+    const label = new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthTest:false,depthWrite:false}));
+    label.renderOrder=10; label.scale.set(1.40,.42,1);
+    szene.add(ring,label); return {ring,label,text:""};
+  }
+  function bauplatzTextur(text){
+    const c=document.createElement("canvas"); c.width=256;c.height=64; const x=c.getContext("2d");
+    x.fillStyle="#183a27"; x.strokeStyle="#77ed9b"; x.lineWidth=4;
+    x.beginPath(); x.roundRect(3,3,250,58,14); x.fill(); x.stroke();
+    x.font="800 29px sans-serif"; x.textAlign="center"; x.textBaseline="middle"; x.fillStyle="#fff"; x.fillText(text,128,32,239);
+    const tex=new THREE.CanvasTexture(c); tex.encoding=THREE.sRGBEncoding; return tex;
+  }
+  function bauplaetzeZeigen(s){
+    const felder=fest ? [] : (s.bauplatzAnzeige?.felder || []).filter(f=>s.sicht.has(f.i));
+    while(bauplatzObj.length<felder.length) bauplatzObj.push(bauplatzNeu());
+    bauplatzObj.forEach((o,k)=>{
+      const f=felder[k]; o.ring.visible=!!f && f.i!==s.auswahl;
+      o.label.visible=!!f?.label;
+      if(!f) return;
+      const p=pos(f.i), y=hoehe[f.i]||.34;
+      o.ring.geometry=f.gut?bauplatzGeo.gut:bauplatzGeo.normal;
+      o.ring.material=f.gut?bauplatzMat.gut:bauplatzMat.normal; o.ring.position.set(p.x,y+.028,p.z);
+      if(f.label!==o.text){o.label.material.map?.dispose();o.label.material.map=f.label?bauplatzTextur(f.label):null;o.label.material.needsUpdate=true;o.text=f.label;}
+      if(f.label) o.label.position.set(p.x,y+.26,p.z);
+    });
   }
 
   // Geräusche: das Hacken kommt hier aus den Figuren (im Takt der Arme); Umgebung und Ereignisse macht siedlung.js für 2D und 3D
@@ -2729,6 +2764,26 @@
     m.rotation.y = Math.atan2(dx, dz);
     return false;
   }
+  // Holzfäller: die Spiellogik wählt Wald und Fussweg; die Figur folgt den Feldmitten.
+  // Kein Ausweichsprung und kein Luftlinien-Fallback über unbebautes Wasser.
+  function holzfaellerLaufen(m, s, haus, ziel, dt){
+    const u = m.userData, von = feldBeiPunkt(m.position.x, m.position.z);
+    const signatur = s.typ + JSON.stringify(s.geb);
+    let w = u.holzWeg;
+    if (!w || w.ziel !== ziel || w.haus !== haus || w.signatur !== signatur){
+      const route = von === haus && s.holzwege[haus]?.at(-1) === ziel ? s.holzwege[haus] : s.holzFussWeg(von, ziel);
+      if (!route){ u.holzWeg = null; return null; }  // z. B. eine inzwischen abgerissene Brücke
+      const punkte = route.map(i => { const p = pos(i); return [p.x, p.z]; });
+      u.holzWeg = w = {ziel, haus, signatur, punkte};
+    }
+    if (!w.punkte.length) return true;
+    const [x,z] = w.punkte[0], dx = x - m.position.x, dz = z - m.position.z, d = Math.hypot(dx,dz);
+    if (d < .025){ w.punkte.shift(); return !w.punkte.length; }
+    const schritt = Math.min(d, 1.15 * dt);
+    m.position.x += dx / d * schritt; m.position.z += dz / d * schritt;
+    m.rotation.y = Math.atan2(dx,dz);
+    return false;
+  }
   let laufZustand = null;   // Zustand des Dorfs für laufen() (gesetzt in leuteFuehren)
   const _sitz = new THREE.Vector3();
   function sitzPlaetze(){
@@ -2756,7 +2811,7 @@
     hindernisse = Object.keys(s.geb).map(Number).filter(i => s.sicht.has(i) && !["bruecke", "steg"].includes(s.geb[i])).map(i => { const p = pos(i); return [p.x, p.z, i === START() ? .45 : .5]; });
     leute.forEach((m, k) => {
       const u = m.userData, rolle = rollen[k] || "feuer";
-      if (u.rolle !== rolle){ u.rolle = rolle; u.warDa = false; u.phase = "hin"; u.uhr = 0; u.scheit.visible = false; u.boot.visible = false; figurZeigen(u, ""); }
+      if (u.rolle !== rolle){ u.rolle = rolle; u.warDa = false; u.phase = "hin"; u.uhr = 0; u.scheit.visible = false; u.boot.visible = false; u.holzWeg = null; figurZeigen(u, ""); }
       if (u.winter !== winter){ u.winter = winter; u.kleid.sommer.visible = !winter; u.kleid.winter.visible = winter;
         for (const a of u.arme){ a.userData.so.visible = !winter; a.userData.wi.visible = winter; } }
       const [art, nr] = rolle.split(":"), i = +nr, tk = t + u.k * .61;
@@ -2784,6 +2839,15 @@
           m.rotation.y = Math.atan2(-Math.sin(u.bootW) * .42, Math.cos(u.bootW) * .3);
           m.position.x = x; m.position.z = z; pose = "paddeln";
         }
+      } else if (art === "geb" && s.geb[i] === "holzfaeller"){
+        const weg = s.holzwege[i] || [], sichtbar = weg.findIndex(j => !s.sicht.has(j));
+        const ziel = (sichtbar < 0 ? weg.at(-1) : weg[sichtbar - 1]) ?? i;
+        const p = pos(ziel);
+        figurZeigen(u, "axt");
+        let angekommen = true;
+        if (still){ m.position.x = p.x; m.position.z = p.z; u.holzWeg = null; }
+        else { angekommen = holzfaellerLaufen(m, s, i, ziel, dt); gehend = angekommen === false; }
+        if (angekommen && weg.at(-1) === ziel && ziel !== i) pose = "hacken";
       } else if (art === "geb"){
         const [x, z] = zielPunkt(i, u.k, .48), g = s.geb[i];
         if (still){ m.position.x = x; m.position.z = z; }
@@ -2966,13 +3030,16 @@
     kameraFuehren(dt);
     // Auswahl
     if (s.auswahl >= 0){ const p = pos(s.auswahl); ring.position.set(p.x, (hoehe[s.auswahl] || .34) + .015, p.z); ring.visible = true; } else ring.visible = false;
+    bauplaetzeZeigen(s);
     // Zeiger der Anleitung
     const zf = fest ? [] : (s.zeiger || []).filter(i => s.sicht.has(i));
     while (zeigerObj.length < zf.length) zeigerObj.push(zeigerNeu());
     const puls = ruhig() ? 1 : .5 + .5 * Math.sin(t * 5.7);
     zeigerMat.gelb.opacity = .55 + .45 * puls;
+    zeigerMat.handel.opacity = .75 + .25 * puls;
     zeigerObj.forEach((g, k) => { const i = zf[k]; g.visible = i !== undefined; if (!g.visible) return;
       const p = pos(i); g.position.set(p.x, hoehe[i] || .34, p.z);
+      g.userData.rand.material = s.haendler?.da && i === s.haendler.stand ? zeigerMat.handel : s.bauplatzAnzeige?.felder.some(f=>f.i===i&&f.gut) ? bauplatzMat.gut : zeigerMat.gelb;
       const neu = s.haendler?.neu && i === s.haendler.stand;   /* Händler gerade angekommen: grösser, hüpft stärker */
       g.userData.pfeil.scale.set(neu ? .8 : .6, neu ? 1.05 : .8, 1);
       g.userData.pfeil.position.y = (s.haendler?.da && i === s.haendler.stand ? 1.2 : .55) + (ruhig() ? 0 : Math.abs(Math.sin(t * (neu ? 9 : 5.7))) * (neu ? .5 : .25)); });
@@ -3118,7 +3185,7 @@
     feldPos:i => { const p = pos(i); return [p.x, p.z, hoehe[i]]; },
     weg:(von, nach) => { const p = pos(von), q = pos(nach), w = feldWeg(p.x, p.z, q.x, q.z); return w && w.map(([x, z]) => feldBeiPunkt(x, z)); },
     // Steht schon jemand am Baum? null = keine Figuren (2D, ruhig, Tab weg) → die Spiellogik nimmt die Wegzeit
-    amBaum:i => !aktiv || ruhig() || document.hidden || !leute.length ? null : leute.some(m => m.userData.rolle === "fall:" + i && m.userData.warDa), zoom:z => { zoom = Math.min(1.8, Math.max(.45, z)); }, schwenk:(x, z) => { versatz.x = x; versatz.z = z; }, info:() => ({aktiv, stufe, webgl, leuteEp:leute[0]?.userData.ep, leuteAxt:leute[0]?.userData.axt, herbst:Math.round(herbstAnteil * 100) / 100, laub:"#" + (laubMat?.color.clone().convertLinearToSRGB().getHexString() || ""), calls:renderer?.info.render.calls || 0, dreiecke:renderer?.info.render.triangles || 0, effekte:effekte.length, wolken:wolken.size, rollen:leute.map(m => m.userData.rolle.split(":")[0] + (m.userData.phase ? "/" + m.userData.phase : "")), figuren:leute.map(m => [m.userData.rolle, m.userData.gehend ? "geht" : m.userData.phase, +m.position.x.toFixed(3), +m.position.z.toFixed(3)]), zeiger:zeigerObj.filter(g => g.visible).length, gelaende:gelaende.length, gebaeude:gebaut.size, scheite:(() => { const n = {feuer:0, lager:0}; gebGruppe?.traverse(o => { const b = o.userData.beige; if (b) n[b.art] += Math.max(0, b.n); }); return n; })(), winter:!!istWinter, schnee:!!schneeKappen?.visible, aehren:(() => { let n = 0; gebGruppe?.traverse(o => { if (o.userData.sommer && o.visible) n++; }); return n; })()}),
+    amBaum:i => !aktiv || ruhig() || document.hidden || !leute.length ? null : leute.some(m => m.userData.rolle === "fall:" + i && m.userData.warDa), zoom:z => { zoom = Math.min(1.8, Math.max(.45, z)); }, schwenk:(x, z) => { versatz.x = x; versatz.z = z; }, info:() => ({aktiv, stufe, webgl, leuteEp:leute[0]?.userData.ep, leuteAxt:leute[0]?.userData.axt, herbst:Math.round(herbstAnteil * 100) / 100, laub:"#" + (laubMat?.color.clone().convertLinearToSRGB().getHexString() || ""), calls:renderer?.info.render.calls || 0, dreiecke:renderer?.info.render.triangles || 0, effekte:effekte.length, wolken:wolken.size, rollen:leute.map(m => m.userData.rolle.split(":")[0] + (m.userData.phase ? "/" + m.userData.phase : "")), figuren:leute.map(m => [m.userData.rolle, m.userData.gehend ? "geht" : m.userData.phase, +m.position.x.toFixed(3), +m.position.z.toFixed(3)]), zeiger:zeigerObj.filter(g => g.visible).length, handelsplatzMarkiert:zeigerObj.filter(g=>g.visible&&g.userData.rand.material===zeigerMat?.handel).length, bauplaetze:bauplatzObj.filter(o=>o.ring.visible).length, bauplatzLabels:bauplatzObj.filter(o=>o.label.visible).length, gelaende:gelaende.length, gebaeude:gebaut.size, scheite:(() => { const n = {feuer:0, lager:0}; gebGruppe?.traverse(o => { const b = o.userData.beige; if (b) n[b.art] += Math.max(0, b.n); }); return n; })(), winter:!!istWinter, schnee:!!schneeKappen?.visible, aehren:(() => { let n = 0; gebGruppe?.traverse(o => { if (o.userData.sommer && o.visible) n++; }); return n; })()}),
     feldBei, bildschirmVon:i => { if (!renderer) return null; const p = pos(i); p.y = hoehe[i] || .34; p.project(kamera); const r = leinwand.getBoundingClientRect();
       return [r.left + (p.x + 1) / 2 * r.width, r.top + (1 - p.y) / 2 * r.height]; }};
 })();

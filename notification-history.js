@@ -72,19 +72,20 @@
       background:linear-gradient(135deg,#0b3648,#154e66);color:#fff;border-bottom:1px solid #ffffff20}
     .toast-history-head .hist-icon{width:34px;height:34px;border-radius:11px;background:#ffffff16;display:grid;place-items:center;flex:none}
     .toast-history-head .hist-icon svg{width:19px;height:19px}
+    .toast-history-head > div{flex:1;min-width:0;overflow-wrap:anywhere}
     .toast-history-head h2{font-size:var(--f3);margin:0}
     .toast-history-head small{display:block;font-size:var(--f0);opacity:.72;font-weight:700;margin-top:1px}
-    #toast-history-close{margin-left:auto;width:36px;height:36px;border-radius:11px;background:#ffffff13;color:#fff;
-      display:grid;place-items:center;font-size:22px;line-height:1}
+    #toast-history-close{margin-left:auto;flex:none;width:36px;height:36px;border-radius:11px;background:#fff;border:2px solid var(--alarm);color:var(--alarm);box-shadow:0 2px 0 #b83c37;
+      display:grid;place-items:center;font-size:22px;font-weight:800;line-height:1}
     #toast-history-list{overflow:auto;padding:9px 10px 16px;display:flex;flex-direction:column;gap:7px;overscroll-behavior:contain}
     .toast-history-empty{padding:28px 12px;text-align:center;color:var(--grau);font-size:var(--f1)}
-    .toast-history-item{position:relative;padding:10px 11px 10px 15px;border-radius:14px;background:#fffaf0;
+    .toast-history-item{position:relative;min-width:0;overflow-wrap:anywhere;padding:10px 11px 10px 15px;border-radius:14px;background:#fffaf0;
       border:1px solid #e4d8c1;box-shadow:0 2px 7px #4b38200d}
     .toast-history-item::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:4px;border-radius:0 5px 5px 0;background:#8c806e}
     .toast-history-item.gut::before{background:var(--gruen)}
     .toast-history-item.warn::before{background:var(--warn)}
     .toast-history-item.alarm::before{background:var(--alarm)}
-    .toast-history-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:3px;
+    .toast-history-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;margin-bottom:3px;
       color:var(--grau);font-size:var(--f0);font-weight:800}
     .toast-history-message{font-size:var(--f1);font-weight:700;line-height:1.38;user-select:text;-webkit-user-select:text}
 

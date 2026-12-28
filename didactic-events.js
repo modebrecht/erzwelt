@@ -36,8 +36,8 @@ if (protestEv){
       art:textVon("didacticevents.protest"), titel:textVon("didacticevents.streik-in", {p1:(def.ort)}), land:def.land,
       text:textVon("didacticevents.die-belegschaft-streikt-die"),
       wahlen:[
-        {text:textVon("didacticevents.lohn-erhoehen"), klein:textVon("didacticevents.dauerhaft-hoehere-kosten-zufriedenheit"),
-         tun(){ S.minen[id].stufe=Math.min(2,S.minen[id].stufe+1); S.minen[id].zufriedenheit=62; S.minen[id].stillBis=S.tag+2; notiz(textVon("didacticevents.lohn-in-erhoeht", {p1:(def.ort)}),"gut"); }},
+        ...(lohnProzent(S.minen[id])<LOHN_MAX?[{text:textVon("didacticevents.lohn-erhoehen"), klein:textVon("didacticevents.dauerhaft-hoehere-kosten-zufriedenheit"),
+         tun(){ lohnSetzen(S.minen[id],lohnNaechster(S.minen[id])); S.minen[id].zufriedenheit=62; S.minen[id].stillBis=S.tag+2; notiz(textVon("didacticevents.lohn-in-erhoeht", {p1:(def.ort)}),"gut"); }}]:[]),
         {text:textVon("didacticevents.verhandeln-und-praemie-zahlen"), kosten:60000, klein:textVon("didacticevents.chf-zufriedenheit-steigt-tage"),
          tun(){ S.kasse-=60000; S.ausgegeben+=60000; S.minen[id].zufriedenheit=52; S.minen[id].stillBis=S.tag+5; notiz(textVon("didacticevents.einigung-in-praemie-bezahlt", {p1:(def.ort)}),"gut"); }},
         {text:textVon("didacticevents.keine-einigung-suchen"), klein:textVon("didacticevents.tage-stillstand-zufriedenheit-bleibt"),

@@ -398,14 +398,36 @@ body[data-anim="0"] .bau-hammer svg{animation:none;transform:rotate(-10deg)}
 .zeile{display:flex;justify-content:space-between;align-items:center;gap:4px 10px;flex-wrap:wrap;
   padding:8px 0;border-bottom:1px solid var(--linie);font-size:var(--f1)}
 .zeile:last-child{border:none}
-.zeile b{font-variant-numeric:tabular-nums;font-family:"Baloo 2",sans-serif;font-size:var(--f2);white-space:nowrap}
-.zeile b.zu-wenig,td.n.zu-wenig{color:var(--alarm,#c0352b);font-weight:800}
+.zeile b{font-variant-numeric:tabular-nums;font-family:"Baloo 2",sans-serif;font-size:var(--f2);max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:right;margin-left:auto}
+.zeile b.zu-wenig{color:var(--alarm,#c0352b);font-weight:800}
 #team-einsaetze .n{text-align:right}
-#team-einsaetze td:last-child{white-space:nowrap}
 #team-einsaetze .team-ausgaben-summe{margin-top:8px;border-top:2px solid var(--linie)}
 .karte{background:#fff;border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px #00000012}
 .karte h3{font-size:var(--f3);margin-bottom:3px}
 .karte .ort{color:var(--grau);font-size:var(--f0);font-weight:700;margin-bottom:7px}
+/* Einheitliche, kompakte Datenkarten statt seitlich scrollbarer Tabellen. */
+.daten-liste{display:grid;gap:6px;margin:6px 0}
+.daten-karte{min-width:0;border:1px solid var(--linie);border-radius:12px;background:#fff;padding:9px 10px;overflow-wrap:anywhere}
+.daten-kopf{display:flex;align-items:center;gap:6px;min-width:0;font-weight:800;font-size:var(--f1);line-height:1.25}
+.daten-kopf .pb-klein{flex:none}
+.daten-text{font-size:var(--f0);font-weight:600;line-height:1.35;margin-top:4px;color:var(--grau)}
+.daten-raster{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(110px * var(--fs,1))),1fr));gap:4px 10px;margin-top:6px;border-top:1px solid var(--linie);padding-top:5px}
+.daten-metrik{display:flex;flex-direction:column;min-width:0;font-size:var(--f0);line-height:1.25}
+.daten-metrik span{color:var(--grau);font-weight:700}
+.daten-metrik b,.daten-zeile b{font-variant-numeric:tabular-nums;font-weight:800;overflow-wrap:anywhere}
+.daten-metrik b.zu-wenig{color:var(--alarm)}
+.daten-zeile{display:flex;justify-content:space-between;align-items:baseline;gap:4px 8px;flex-wrap:wrap;font-size:var(--f0);padding:5px 0;border-bottom:1px solid var(--linie)}
+.daten-zeile:last-child{border:0}
+.kaufbudget{margin:7px 0;padding:3px 10px;background:var(--papier2,#fff);box-shadow:none}
+.kaufbudget .daten-zeile{padding:4px 0}
+.kaufbudget b.zu-wenig{color:var(--alarm,#c0352b)}
+
+.daten-zeile b{margin-left:auto;text-align:right;max-width:100%}
+.daten-laender{display:flex;gap:4px 8px;flex-wrap:wrap;margin-top:4px}
+.daten-laender .flz,.daten-zeile .flz{max-width:100%;white-space:normal;min-width:0}
+.daten-laender .flz span,.daten-zeile .flz span{min-width:0;overflow-wrap:anywhere}
+.daten-karte code{white-space:normal;overflow-wrap:anywhere}
+.daten-leer{color:var(--grau);font-size:var(--f0);font-weight:700;padding:5px 0}
 .stueck{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
 .stueck span{font-size:var(--f0);font-weight:800;padding:4px 9px;border-radius:99px;color:#fff}
 .stueck span.fehlt{opacity:.4;text-decoration:line-through}
@@ -476,7 +498,8 @@ body[data-anim="2"] .wandern{animation:wandern 5s ease-in-out infinite alternate
 
 /* ---------- Regler ---------- */
 .reglerzeile{margin:16px 0}
-.reglerzeile .kopf{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:2px}
+.reglerzeile .kopf{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap;margin-bottom:2px}
+.reglerzeile .kopf>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
 .reglerzeile .kopf b{font-family:"Baloo 2",sans-serif;font-size:var(--f2)}
 .reglerzeile .kopf span{font-family:"Baloo 2",sans-serif;font-size:var(--f2);color:var(--gold2);font-variant-numeric:tabular-nums}
 .reglerzeile small{color:var(--grau);font-size:var(--f0);font-weight:600;display:block;line-height:1.35}
@@ -495,9 +518,18 @@ body[data-anim="2"] .wandern{animation:wandern 5s ease-in-out infinite alternate
   display:flex;align-items:flex-end;justify-content:center;padding:0}
 .ueberlage[hidden]{display:none}
 .ueberlage .tafel{position:relative;background:var(--papier);width:100%;max-width:520px;
-  border-radius:26px 26px 0 0;max-height:92vh;overflow-y:auto;
-  padding:18px 16px calc(env(safe-area-inset-bottom) + 20px);
+  border-radius:26px 26px 0 0;max-height:92vh;overflow:hidden;display:flex;flex-direction:column;
+  padding:0;
   box-shadow:0 -8px 40px #0009;animation:hochrein .34s cubic-bezier(.22,1,.3,1)}
+#seite,#blattinhalt,#lupeinhalt,#einstinhalt{overflow-wrap:anywhere}
+#lupeinhalt,#einstinhalt{min-height:0;overflow-y:auto;overscroll-behavior:contain;flex:1 1 auto;padding:10px 16px calc(env(safe-area-inset-bottom) + 20px)}
+.tafel-kopf{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex:none;padding:12px 12px 8px 16px;border-bottom:1px solid var(--linie)}
+.tafel-kopf .tafel-titel{flex:1;min-width:0;overflow-wrap:anywhere}
+.tafel-kopf .xzu{position:static;flex:none}
+.ueberlage .tafel-kopf h2{padding:0;margin:0;overflow-wrap:anywhere}
+.tafel-kopf .titelzeile{margin:0;align-items:flex-start}
+.tafel-kopf .titelzeile > div{min-width:0;flex:1}
+
 @keyframes hochrein{from{transform:translateY(60px);opacity:.4}}
 .ueberlage h2{font-size:var(--f5);padding-right:52px}
 .ueberlage .unter{color:var(--grau);font-size:var(--f1);margin-bottom:12px}
@@ -534,7 +566,7 @@ body[data-anim="2"] .wandern{animation:wandern 5s ease-in-out infinite alternate
 .wirkung span{background:#e9f7f0;color:#126b47;border-radius:99px;padding:4px 10px;font-size:var(--f0);font-weight:800}
 .perkkarte h3:first-child{margin-top:0}
 .perkkarte .wirkung{margin:7px 0 6px}
-.perkkarte .cta{font-size:var(--f2);padding:12px 10px;gap:6px;white-space:nowrap;margin-top:6px}
+.perkkarte .cta{font-size:var(--f2);padding:12px 10px;gap:6px;white-space:normal;overflow-wrap:anywhere;margin-top:6px}
 .perkkarte .cta svg{width:20px;height:20px}
 @media (max-width:400px){.perkkarte .cta svg{display:none}}
 .perkkarte .notiz.didaktik-praxis{padding:6px 10px;margin:4px 0 8px;font-size:var(--f0);line-height:1.35}
@@ -547,17 +579,19 @@ body[data-anim="2"] .wandern{animation:wandern 5s ease-in-out infinite alternate
 #schleier{position:fixed;inset:0;z-index:60;background:#06202ecc;backdrop-filter:blur(4px);
   display:grid;place-items:center;padding:18px}
 #schleier[hidden]{display:none}
-.dialog{background:var(--papier);border-radius:26px;width:100%;max-width:440px;
+.dialog{background:var(--papier);border-radius:26px;width:100%;max-width:440px;min-width:0;overflow-wrap:anywhere;
   padding:22px;box-shadow:0 20px 50px #0009;max-height:86vh;overflow-y:auto;
   animation:hochrein .34s cubic-bezier(.22,1,.3,1)}
 .dialog .art{display:inline-block;background:var(--alarm);color:#fff;border-radius:99px;
   padding:4px 13px;font-size:var(--f0);font-weight:800;letter-spacing:.08em;text-transform:uppercase}
-.dialog h2{font-size:var(--f5);margin:10px 0 8px}
+.dialog h2{font-size:var(--f5);margin:10px 0 8px;overflow-wrap:anywhere}
+.dialog h2 .flz{max-width:100%}
+.dialog h2 .flz span{min-width:0;overflow-wrap:anywhere}
 .dialog #d-text,.dialog p{font-size:var(--f2);font-weight:600;line-height:1.5;margin-bottom:16px}
-.wahl{display:block;width:100%;text-align:left;background:#fff;border-radius:17px;
+.wahl{display:block;width:100%;max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:left;background:#fff;border-radius:17px;
   padding:14px 16px;margin-bottom:10px;box-shadow:0 3px 0 #e0d3b8}
 .wahl:active{transform:translateY(2px);box-shadow:0 1px 0 #e0d3b8}
-.wahl b{display:block;font-family:"Baloo 2",sans-serif;font-size:var(--f2)}
+.wahl b{display:block;overflow-wrap:anywhere;font-family:"Baloo 2",sans-serif;font-size:var(--f2)}
 .wahl small{color:var(--grau);font-size:var(--f0);font-weight:600;line-height:1.4}
 .wahl-reihe{display:flex;gap:8px;margin-bottom:10px}
 .wahl-reihe>.wahl{flex:1 1 0;min-width:0;margin:0;padding:10px 6px;text-align:center}
@@ -620,12 +654,6 @@ body.fensterauf #toasts{opacity:0}
 .toast.geld{border-left:5px solid var(--gold)}
 @keyframes rein{from{opacity:0;transform:translateY(-10px)}}
 
-/* Tabellen scrollen bei Bedarf in sich selbst – nie die ganze Seite */
-table{width:100%;border-collapse:collapse;font-size:var(--f1);
-  display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
-th,td{text-align:left;padding:8px 4px;border-bottom:1px solid var(--linie);vertical-align:middle}
-th{font-size:var(--f0);text-transform:uppercase;letter-spacing:.04em;color:var(--grau)}
-td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
 code{background:var(--papier2);padding:2px 7px;border-radius:7px;font-size:var(--f0)}
 #seite p,.ueberlage p{font-size:var(--f1);font-weight:600;line-height:1.55;margin-bottom:11px}
 .leise{color:var(--grau)}
@@ -723,14 +751,14 @@ html:not(.erzwelt-bereit) body{background:radial-gradient(130% 120% at 50% 0%,#1
 
 <div id="einst" class="ueberlage" hidden>
   <div class="tafel" role="dialog" aria-modal="true" data-t-aria="html.aria.einstellungen">
-    <button class="xzu" data-schliessen="einst" data-t-aria="html.aria.schliessen"></button>
+    <div class="tafel-kopf"><div class="tafel-titel"></div><button class="xzu" data-schliessen="einst" data-t-aria="html.aria.schliessen"></button></div>
     <div id="einstinhalt"></div>
   </div>
 </div>
 
 <div id="lupe" class="ueberlage" hidden>
   <div class="tafel" role="dialog" aria-modal="true" data-t-aria="html.aria.wissensfeld">
-    <button class="xzu" data-schliessen="lupe" data-t-aria="html.aria.schliessen"></button>
+    <div class="tafel-kopf"><div class="tafel-titel"></div><button class="xzu" data-schliessen="lupe" data-t-aria="html.aria.schliessen"></button></div>
     <div id="lupeinhalt"></div>
   </div>
 </div>
@@ -965,12 +993,37 @@ const VERKAUF_PLAETZE = 40;
    verhindert, dass jemand das Startkapital im Personalbüro verbrennt. */
 const TUTORIAL_MAX_LEUTE = 60;
 
-/* Lohnstufen: Faktor auf den Landeslohn, Zielwert der Zufriedenheit, Risikofaktor. */
+/* Lohnregler: Altspeicher 0/1/2 bleiben 70/100/145 %. Neue Spielstände speichern
+   die frei gewählte Prozentzahl. Die alten Zielwerte bleiben exakt erhalten. */
 const LOHNSTUFE = [
-  {label:"knapp",  faktor:0.7, ziel:22, name:textVon("kern.unter-ueblichem-lohn")},
-  {label:textVon("kern.ueblich"), faktor:1.0, ziel:56, name:textVon("kern.landesueblicher-lohn")},
-  {label:"fair",   faktor:1.45,ziel:86, name:textVon("kern.deutlich-ueber-ueblich-mit")}
+  {faktor:0.7, ziel:22}, {faktor:1.0, ziel:56}, {faktor:1.45,ziel:86}
 ];
+const LOHN_MIN=70, LOHN_MAX=180, LOHN_SCHRITT=5;
+const lohnGueltig = p => Number.isInteger(p) && p >= LOHN_MIN && p <= LOHN_MAX && p % LOHN_SCHRITT === 0;
+const lohnProzent = m => lohnGueltig(m.lohnProzent) ? m.lohnProzent : Math.round((LOHNSTUFE[m.stufe]?.faktor ?? 1)*100);
+function lohnDaten(m, p=lohnProzent(m)){
+  const anker=[[70,22],[100,56],[145,86],[180,95]];
+  const i=anker.findIndex(a=>a[0]>=p);
+  const [x,y]=anker[Math.max(0,i)], [a,b]=anker[Math.max(0,i-1)];
+  return {faktor:p/100,ziel:x===a?y:b+(y-b)*(p-a)/(x-a)};
+}
+function lohnSetzen(m,p){
+  if(!lohnGueltig(p)) return false;
+  m.lohnProzent=p;
+  m.stufe=p<100?0:p<145?1:2; // Rückwärtskompatibler Anker; Abrechnung nutzt Prozentzahl.
+  return true;
+}
+function lohnNaechster(m){
+  return [100,145,180].find(p=>p>lohnProzent(m)) ?? LOHN_MAX;
+}
+function lohnZiel(id,p=lohnProzent(S.minen[id])){
+  const def=MINEN.find(x=>x.id===id);
+  return Math.max(0,Math.min(100,lohnDaten(S.minen[id],p).ziel-(LAND[def.land].risiko-1)*8+perkPlus("zufrieden")));
+}
+function lohnVorschau(id,p=lohnProzent(S.minen[id])){
+  const m=S.minen[id],def=MINEN.find(x=>x.id===id), person=LAND[def.land].lohn*p/100, ziel=lohnZiel(id,p);
+  return {person, kosten:m.arbeiter*person*perkMult("lohn"), ziel, menge:m.arbeiter*def.ergiebigkeit*perkMult("foerderung")*ausbauFaktor(m.ausbau)*(0.55+ziel/100*0.6)};
+}
 
 /* ============================================================
    3. FLAGGEN — jedes Land als echte SVG-Flagge (statt Emoji,
@@ -1556,7 +1609,8 @@ function neuerZustand(){
     preisMod:{}, nachfrageMod:{},   // material/produkt -> {faktor, bis}
     globalMod:[],                   // {art, wert, bis, text}
     log:[], erledigt:{}, ende:null,
-    leistungsdaten:{version:1, abTag:1, vollstaendig:true, produkte:{}}
+    leistungsdaten:{version:1, abTag:1, vollstaendig:true, produkte:{}},
+    einnahmenQuellen:{abTag:1, verbesserungen:0, tiere:0}
   };
 }
 
@@ -1671,6 +1725,24 @@ function leistungsdatenSichern(){
   }
   return S.leistungsdaten;
 }
+/* Tatsächlich gebuchte Einnahmen. Alte Spielstände behalten ihre Gesamtsumme;
+   nicht rekonstruierbare Beträge werden ausdrücklich als früher/nicht aufgeteilt angezeigt. */
+function einnahmenQuellenSichern(){
+  return S.einnahmenQuellen ||= {abTag:S.tag, verbesserungen:0, tiere:0};
+}
+function sonstigeEinnahme(quelle, betrag){
+  const daten = einnahmenQuellenSichern();
+  daten[quelle] += betrag;
+  S.kasse += betrag;
+  S.eingenommen += betrag;
+}
+function einnahmenAufteilung(){
+  const q = einnahmenQuellenSichern();
+  const produkte = Object.values(leistungsdatenSichern().produkte).reduce((sum,p) => sum + p.erloes, 0);
+  const rest = S.eingenommen - produkte - q.verbesserungen - q.tiere;
+  return {produkte, verbesserungen:q.verbesserungen, tiere:q.tiere,
+    frueher:Math.abs(rest)<1e-6 ? 0 : rest, abTag:q.abTag};
+}
 function produktBuchen(produkt, hergestellt, verkauft=0, erloes=0){
   const daten = leistungsdatenSichern();
   const zeile = daten.produkte[produkt] || (daten.produkte[produkt] = {hergestellt:0, verkauft:0, erloes:0});
@@ -1769,7 +1841,7 @@ function lohnsumme(){
   let summe = 0;
   for (const id in S.minen){
     const m = S.minen[id], def = MINEN.find(x=>x.id===id);
-    summe += m.arbeiter * LAND[def.land].lohn * LOHNSTUFE[m.stufe].faktor;
+    summe += m.arbeiter * LAND[def.land].lohn * lohnDaten(m).faktor;
   }
   for (const id in S.raff){
     const def = RAFF_ORTE.find(x=>x.id===id);
@@ -1781,10 +1853,22 @@ function lohnsumme(){
   summe += freieArbeiter() * LOHN_OHNE_EINSATZ;
   return summe * perkMult("lohn");
 }
-function betriebskostenMonat(){
+const RAFF_BETRIEB = 9000, FAB_BETRIEB = 14000;
+function betriebskostenFaktor(){
   // «Einfach»: Betriebskosten halb so hoch
-  const leicht = S.schwierigkeit === "einfach" ? 0.5 : 1;
-  return (Object.keys(S.raff).length * 9000 + S.fabriken.reduce((a, f) => a + 1 + (f.ausbau || 0), 0) * 14000) * perkMult("betrieb") * leicht;
+  return perkMult("betrieb") * (S.schwierigkeit === "einfach" ? 0.5 : 1);
+}
+function betriebskostenMonat(){
+  return (Object.keys(S.raff).length * RAFF_BETRIEB + S.fabriken.reduce((a, f) => a + 1 + (f.ausbau || 0), 0) * FAB_BETRIEB) * betriebskostenFaktor();
+}
+/* Gemeinsame Vorschau für Standortkauf, Fabrikbau und Expedition.
+   Die Vorschau zieht nichts ab; die echten Kaufaktionen bleiben unverändert. */
+function kaufBudget(kosten, fixkosten = null){
+  const rest = S.kasse - kosten, fehlt = rest < 0;
+  const T = (k, w) => textVon("kern.kaufbudget." + k, w);
+  return `<div class="daten-karte kaufbudget" data-kaufpreis="${kosten}">
+    <div class="daten-zeile"><span>${T(fehlt ? "fehlt" : "rest")}</span><b data-kauf-rest="${rest}" class="${fehlt ? "zu-wenig" : ""}">${chf(fehlt ? Math.ceil(-rest) : rest)}</b></div>
+    ${fixkosten === null ? "" : `<div class="daten-zeile"><span>${T("fixkosten")}</span><b data-kauf-fix="${fixkosten}">${chf(fixkosten)}</b></div>`}</div>`;
 }
 
 /* Wie viele Leute lassen sich gerade wirklich anstellen? */
@@ -1876,10 +1960,9 @@ function warenPreis(p){
 function tagVor(){
   if(S.ende||modalOffen)return;
   S.tag++;letzteFoerderung={};
-  const zufBonus=perkPlus("zufrieden");
   for(const id in S.minen){
     const m=S.minen[id],def=MINEN.find(x=>x.id===id);
-    const ziel=LOHNSTUFE[m.stufe].ziel-(LAND[def.land].risiko-1)*8+zufBonus;
+    const ziel=lohnZiel(id);
     m.zufriedenheit+=(ziel-m.zufriedenheit)*0.04;m.zufriedenheit=klemm(m.zufriedenheit,0,100);
   }
   const foerderBonus=perkMult("foerderung");
@@ -1914,7 +1997,7 @@ function tagVor(){
   }
   const kraft=verkaufsKraft();if(kraft>0)wareVerkaufen(kraft);
   // Verbesserungen auf Einfach/Mittel: fester Betrag pro Monat, jeden Tag 1/30 (perkSicherMonat)
-  const perkTag=perkSicherSumme()/30;if(perkTag>0){S.kasse+=perkTag;S.eingenommen+=perkTag;}
+  const perkTag=perkSicherSumme()/30;if(perkTag>0)sonstigeEinnahme("verbesserungen", perkTag);
   /* Löhne und Betrieb laufen jeden Tag auf (1/30 der Monatskosten) und werden am Monatsende abgerechnet.
      Vorher zählte nur der Stand am Abrechnungstag: Wer an Tag 30 alle Leute abzog, zahlte fast nichts (5.12.2026). */
   S.lohnLauf=(S.lohnLauf||0)+lohnsumme()/30;S.betriebLauf=(S.betriebLauf||0)+betriebskostenMonat()/30;
@@ -1960,7 +2043,7 @@ const EREIGNISSE = [
         text:textVon("kern.die-arbeiterinnen-und-arbeiter", {p1:(MATERIAL[def.mat].name)}),
         wahlen:[
           {text:textVon("kern.loehne-um-erhoehen"), klein:textVon("kern.kostet-dauerhaft-mehr-zufriedenheit"),
-           tun(){ S.minen[id].stufe = Math.min(2, S.minen[id].stufe+1); S.minen[id].zufriedenheit = 62; S.minen[id].stillBis = S.tag+2; rufAendern(6);
+           tun(){ lohnSetzen(S.minen[id],lohnNaechster(S.minen[id])); S.minen[id].zufriedenheit = 62; S.minen[id].stillBis = S.tag+2; rufAendern(6);
                   notiz(textVon("kern.loehne-in-erhoeht-die", {p1:(def.ort)}), "gut"); }},
           {text:textVon("kern.verhandeln-und-sicherheitsausruestung-stellen"), kosten:60000, klein:textVon("kern.einmalig-chf-ruf-steigt"),
            tun(){ S.kasse -= 60000; S.ausgegeben += 60000; S.minen[id].zufriedenheit = 55; S.minen[id].stillBis = S.tag+5; rufAendern(10);
@@ -1974,16 +2057,16 @@ const EREIGNISSE = [
   },
   {
     id:"kinderarbeit", gewicht:0, einmalig:true,
-    passt(){ return offeneMinen().some(id => S.minen[id].stufe === 0 && LAND[MINEN.find(x=>x.id===id).land].risiko >= 1.3) && S.tag > 90; },
+    passt(){ return offeneMinen().some(id => lohnProzent(S.minen[id]) < 100 && LAND[MINEN.find(x=>x.id===id).land].risiko >= 1.3) && S.tag > 90; },
     bau(){
-      const id = offeneMinen().find(i => S.minen[i].stufe === 0);
+      const id = offeneMinen().find(i => lohnProzent(S.minen[i]) < 100);
       const def = MINEN.find(x=>x.id===id);
       return {
         art:textVon("didacticevents.recherche"), titel:textVon("kern.reportage-ueber-deine-lieferkette"), land:def.land,
         text:textVon("kern.ein-recherche-team-veroeffentlicht", {p1:(def.ort)}),
         wahlen:[
           {text:textVon("kern.unabhaengiges-audit-bezahlen-und"), kosten:90000, klein:textVon("kern.chf-ruf-steigt-deutlich"),
-           tun(){ S.kasse -= 90000; S.ausgegeben += 90000; S.minen[id].stufe = 2; rufAendern(14); notiz(textVon("kern.audit-beauftragt-loehne-angehoben"), "gut"); }},
+           tun(){ S.kasse -= 90000; S.ausgegeben += 90000; lohnSetzen(S.minen[id],Math.max(145,lohnProzent(S.minen[id]))); rufAendern(14); notiz(textVon("kern.audit-beauftragt-loehne-angehoben"), "gut"); }},
           {text:textVon("kern.erklaeren-das-sei-ein"), klein:textVon("kern.kostet-nichts-ruf-faellt"),
            tun(){ rufAendern(-22); S.nachfrageMod.phone = {faktor:.7, bis:S.tag+60}; notiz(textVon("kern.dementi-veroeffentlicht-die-nachfrage"), "alarm"); }}
         ]
@@ -1992,9 +2075,9 @@ const EREIGNISSE = [
   },
   {
     id:"unglueck", gewicht:0, wiederholbar:true,
-    passt(){ return offeneMinen().some(id => S.minen[id].stufe === 0 && S.minen[id].arbeiter > 20) && Math.random() < .5; },
+    passt(){ return offeneMinen().some(id => lohnProzent(S.minen[id]) < 100 && S.minen[id].arbeiter > 20) && Math.random() < .5; },
     bau(){
-      const id = offeneMinen().find(i => S.minen[i].stufe === 0 && S.minen[i].arbeiter > 20);
+      const id = offeneMinen().find(i => lohnProzent(S.minen[i]) < 100 && S.minen[i].arbeiter > 20);
       const def = MINEN.find(x=>x.id===id);
       S.minen[id].stillBis = S.tag + 999;
       return {
@@ -2002,7 +2085,7 @@ const EREIGNISSE = [
         text:textVon("kern.in-der-nacht-ist"),
         wahlen:[
           {text:textVon("kern.entschaedigung-zahlen-und-stollen"), kosten:140000, klein:textVon("kern.chf-mine-laeuft-in"),
-           tun(){ S.kasse -= 140000; S.ausgegeben += 140000; S.minen[id].stillBis = S.tag+10; S.minen[id].stufe = Math.max(1, S.minen[id].stufe); rufAendern(4);
+           tun(){ S.kasse -= 140000; S.ausgegeben += 140000; S.minen[id].stillBis = S.tag+10; lohnSetzen(S.minen[id],Math.max(100,lohnProzent(S.minen[id]))); rufAendern(4);
                   notiz(textVon("kern.gesichert-entschaedigung-bezahlt", {p1:(def.ort)}), "warn"); }},
           {text:textVon("kern.nur-das-noetigste-reparieren"), kosten:30000, klein:textVon("kern.chf-mine-laeuft-in-2"),
            tun(){ S.kasse -= 30000; S.ausgegeben += 30000; S.minen[id].stillBis = S.tag+25; rufAendern(-15); S.minen[id].zufriedenheit = 15;
@@ -2057,7 +2140,7 @@ const EREIGNISSE = [
       return {passiv:true, text:textVon("kern.neues-lieferkettengesetz-deine-nachweise"), art:"gut"};
   }},
   { id:"gewerkschaft", gewicht:5, einmalig:true, passt:()=> offeneMinen().length>2 && S.tag>150, bau(){
-      offeneMinen().forEach(i => { if (S.minen[i].stufe===0) S.minen[i].stufe = 1; });
+      offeneMinen().forEach(i => { if (lohnProzent(S.minen[i])<100) lohnSetzen(S.minen[i],100); });
       return {passiv:true, text:textVon("kern.gewerkschaft-gegruendet-in-allen"), art:"gut"};
   }},
   { id:"recycling", gewicht:5, wiederholbar:true, passt:()=> S.tag>120, bau(){
@@ -4450,11 +4533,12 @@ function blattMine(id, teile = {}){
       </div>
       <div class="notiz">${def.info}</div>
       <p class="bewilligung">${textVon("kern.bewilligung")}</p>
+      ${zu ? "" : kaufBudget(def.erschliessung)}
       <button class="cta ${geht?"puls":""}" data-tun="mine-auf" data-id="${id}" ${geht?"":"disabled"}>
         ${geht?IK.hacke:""}${zu ? SPERRTEXT : geht ? textVon("kern.rohstoffquelle-eroeffnen") + chf(def.erschliessung) : textVon("didacticshould.zu-wenig-geld") + chf(def.erschliessung)}</button>`;
   }
 
-  const st = LOHNSTUFE[m.stufe], zuf = Math.round(m.zufriedenheit);
+  const zuf = Math.round(m.zufriedenheit);
   const farbe = zuf < 32 ? "var(--alarm)" : zuf < 60 ? "var(--warn)" : "var(--gruen)";
   const still = m.stillBis > S.tag;
   const ertrag = still ? 0 : m.arbeiter * def.ergiebigkeit * (0.55 + zuf/100*0.6)
@@ -4476,12 +4560,10 @@ function blattMine(id, teile = {}){
     + (() => {
       // Gerüst hier, Sätze in texte.de.js (kern.mine.*)
       const T = (k, w) => textVon("kern.mine." + k, w);
-      const lohnKnoepfe = LOHNSTUFE.map((s,i)=>
-        `<button data-tun="lohn" data-id="${id}" data-stufe="${i}" aria-pressed="${i===m.stufe}">
-           ${ikonLohn(i, i===m.stufe)}${s.label}</button>`).join("");
+      const prozent=lohnProzent(m), v=lohnVorschau(id,prozent);
       return `<div class="werte">
       <div class="wert"><span class="wi">${IK.berg}</span><span class="wt"><small>${T("foerderung")}</small><b>${T("pro-tag", {n:Math.round(ertrag)})}</b></span></div>
-      <div class="wert"><span class="wi">${IK.muenze}</span><span class="wt"><small>${T("lohnkosten")}</small><b>${chf(m.arbeiter*land.lohn*st.faktor)}</b><small class="einheit">${T("pro-monat")}</small></span></div>
+      <div class="wert"><span class="wi">${IK.muenze}</span><span class="wt"><small>${T("lohnkosten")}</small><b>${chf(v.kosten)}</b><small class="einheit">${T("pro-monat")}</small></span></div>
     </div>
 
     <div class="karte">
@@ -4493,12 +4575,20 @@ function blattMine(id, teile = {}){
 
     ${tutorialLaeuft() ? "" : ausbauKarte("mine", id, m.ausbau, def.erschliessung, textVon("sekbklarheit.foerderung"))}
 
-    <div class="karte">
+    <div class="karte lohn-karte">
       <h3>${T("lohnstufe")}</h3>
       <div class="ort">${T("lohn-zufrieden")}</div>
-      <div class="segment">${lohnKnoepfe}</div>
-      <div class="zeile"><span>${st.name}</span><b>${T("pro-person", {betrag:chf(land.lohn*st.faktor)})}</b></div>
-      <div class="zeile"><span>${T("zielwert")}</span><b>${T("prozent", {n:Math.round(st.ziel - (land.risiko-1)*8 + perkPlus("zufrieden"))})}</b></div>
+      <div class="lohn-regler-kopf"><span>${T("lohn-basis", {betrag:chf(land.lohn)})}</span><b data-lohn-wert>${prozent} %</b></div>
+      <input type="range" class="regler lohn-regler" data-tun="lohn" data-id="${id}" min="${LOHN_MIN}" max="${LOHN_MAX}" step="${LOHN_SCHRITT}" value="${prozent}" style="--p:${(prozent-LOHN_MIN)/(LOHN_MAX-LOHN_MIN)*100}%;--c:#c99125" aria-label="${T("lohn-regler")}" aria-valuetext="${prozent} %">
+      <div class="lohn-skala"><span>70 %</span><span>100 %</span><span>180 %</span></div>
+      <div class="daten-liste lohn-kennzahlen">
+        <div class="daten-zeile"><span>${T("lohn-person")}</span><b data-lohn-person>${chf(v.person)}</b></div>
+        <div class="daten-zeile"><span>${T("lohn-gesamt")}</span><b data-lohn-kosten>${chf(v.kosten)}</b></div>
+        <div class="daten-zeile"><span>${T("zielwert")}</span><b data-lohn-ziel>${Math.round(v.ziel)} %</b></div>
+        <div class="daten-zeile"><span>${T("lohn-foerderung")}</span><b data-lohn-menge>${T("pro-tag",{n:Math.round(v.menge)})}</b></div>
+      </div>
+      <div class="ort lohn-hinweis">${T("lohn-verlauf")}</div>
+      ${perkMult("lohn")!==1?`<div class="ort">${T("lohn-rabatt")}</div>`:""}
     </div>
 
     ${sicherheitsKarte}
@@ -4544,10 +4634,11 @@ function blattRaff(id, teile = {}){
         ${wertKachel(IK.kolben, textVon("kern.raff.verarbeitet-bis"), def.kapazitaet, textVon("kern.raff.rohstoff-voll"))}
         ${wertKachel(IK.person, textVon("kern.ort.arbeitsplaetze"), def.plaetze)}
         ${wertKachel(IK.muenze, textVon("kern.ort.lohn"), chf(land.lohn), textVon("kern.ort.pro-person-monat"))}
-        ${wertKachel(IK.kalender, textVon("kern.ort.betriebskosten"), chf(9000), textVon("kern.ort.pro-monat"))}
+        ${wertKachel(IK.kalender, textVon("kern.ort.betriebskosten"), chf(RAFF_BETRIEB * betriebskostenFaktor()), textVon("kern.ort.pro-monat"))}
       </div>
       ${spezialKarte}
       <div class="notiz">${def.info}</div>
+      ${zu ? "" : kaufBudget(def.bau)}
       <button class="cta ${geht?"puls":""}" data-tun="raff-bau" data-id="${id}" ${geht?"":"disabled"}>
         ${geht?IK.kolben:""}${zu ? SPERRTEXT : geht ? textVon("kern.raffinerie-bauen") + chf(def.bau) : textVon("didacticshould.zu-wenig-geld") + chf(def.bau)}</button>`;
   }
@@ -4616,11 +4707,16 @@ function blattFab(land, teile = {}){
         `<span style="background:${MATERIAL[k].farbe}">${MATERIAL[k].sym} ${def.rezept[k]}</span>`).join("")}</div>
       <div class="notiz">${def.info}</div>
       ${teile.expedition?.(p) || ""}
+      ${zu ? "" : kaufBudget(def.kosten, FAB_BETRIEB * betriebskostenFaktor())}
       <button class="cta gruen" data-tun="fab-bau" data-p="${p}" data-l="${land}" ${geht?"":"disabled"}>
         ${geht?IK.fabrik:""}${zu ? SPERRTEXT : schon ? textVon("kern.fab-laeuft-schon") : geht ? textVon("kern.hier-bauen") + chf(def.kosten) : textVon("didacticshould.zu-wenig-geld") + chf(def.kosten)}</button></div>`;
   }).join("");
 
   // Läuft hier schon eine Produktlinie, ist der Katalog zugeklappt (sonst 7 Produkte unter den eigenen Linien)
+  const bisherOffen = document.querySelector("#blattinhalt details.neue-linie");
+  if (bisherOffen && bisherOffen.dataset.land === land){
+    bisherOffen.open ? neueLinieOffen.add(land) : neueLinieOffen.delete(land);
+  }
   const hatLinie = !tutorialLaeuft() && S.fabriken.some(f => f.land === land);
   const katalog = !auswahl.length ? "" : hatLinie
     ? `<details class="neue-linie" data-land="${land}"${neueLinieOffen.has(land) ? " open" : ""}><summary><h3>${textVon("kern.neue-produktlinie-n", {n:auswahl.length})}</h3><span class="klapp-hinweis">${textVon(neueLinieOffen.has(land) ? "quiz.klappAus" : "quiz.klappZeigen")}</span></summary>${neu}</details>`
@@ -4632,7 +4728,7 @@ function blattFab(land, teile = {}){
 const neueLinieOffen = new Set();
 document.addEventListener("toggle", e => {
   const d = e.target;
-  if (!d.matches?.("details.neue-linie")) return;
+  if (!d.isConnected || !d.matches?.("details.neue-linie")) return;
   d.open ? neueLinieOffen.add(d.dataset.land) : neueLinieOffen.delete(d.dataset.land);
   const h = d.querySelector(".klapp-hinweis"); if (h) h.textContent = textVon(d.open ? "quiz.klappAus" : "quiz.klappZeigen");
 }, true);
@@ -4692,7 +4788,7 @@ function seiteMarkt(){}   // Platzhalter: Fassung in module/seiten.js
 function seiteTeam(teile = {}){
   const rows = [];
   for (const id in S.minen){ const d = MINEN.find(x=>x.id===id);
-    if (S.minen[id].arbeiter) rows.push([d.land, textVon("kern.rohstoffquelle-2") + d.ort, S.minen[id].arbeiter, LAND[d.land].lohn*LOHNSTUFE[S.minen[id].stufe].faktor]); }
+    if (S.minen[id].arbeiter) rows.push([d.land, textVon("kern.rohstoffquelle-2") + d.ort, S.minen[id].arbeiter, LAND[d.land].lohn*lohnDaten(S.minen[id]).faktor]); }
   for (const id in S.raff){ const d = RAFF_ORTE.find(x=>x.id===id);
     if (S.raff[id].arbeiter) rows.push([d.land, textVon("kern.raffinerie-2") + d.ort, S.raff[id].arbeiter, LAND[d.land].lohn]); }
   S.fabriken.forEach(f => { if (f.arbeiter) rows.push([f.land, textVon("kern.fabrik") + PRODUKT[f.produkt].name, f.arbeiter, LAND[f.land].lohn]); });
@@ -4714,9 +4810,8 @@ function seiteTeam(teile = {}){
           : geht ? textVon("kern.personen-einstellen", {n:menge}) : textVon("kern.zu-wenig-geld-anstellen"))}</button>` + (teile.nachAnstellen || ""));
   const T = (k, w) => textVon("kern.team." + k, w);
   // teile.einsaetze: Stellenbrett (team-brett.js) statt der Tabelle
-  const einsaetze = teile.einsaetze || (rows.length ? `<table><thead><tr><th scope="col">${T("spalte-ort")}</th><th scope="col" class="n">${T("spalte-leute")}</th><th scope="col" class="n">${T("spalte-lohn")}</th></tr></thead><tbody>
-        ${rows.map(r=>`<tr><td><span class="flz">${r[0]?flagge(r[0]):`<span style="width:1.7em;display:inline-block">${IK.muenze}</span>`}<span>${r[1]}</span></span></td>
-          <td class="n">${r[2]}</td><td class="n">${chf(r[2] * r[3] * lohnFaktor)}</td></tr>`).join("")}</tbody></table>`
+  const einsaetze = teile.einsaetze || (rows.length ? `<div class="daten-liste">${rows.map(r=>`<article class="daten-karte"><div class="daten-kopf"><span class="flz">${r[0]?flagge(r[0]):IK.muenze}<span>${r[1]}</span></span></div>
+    <div class="daten-raster"><div class="daten-metrik"><span>${T("spalte-leute")}</span><b>${r[2]}</b></div><div class="daten-metrik"><span>${T("spalte-lohn")}</span><b>${chf(r[2] * r[3] * lohnFaktor)}</b></div></div></article>`).join("")}</div>`
       : `<p class="leise">${textVon("kern.noch-niemand-angestellt")}</p>`);
   // Gerüst hier, Sätze in texte.de.js (kern.team.*): Texte ändern bricht kein Layout
   return `<h1>${T("kopf")}</h1><div class="unter">${T("unter")}</div>
@@ -4857,6 +4952,7 @@ function seiteWissen(teile = {}){ return wissenKopf(teile) + wissenFelder(teile)
 function lupeFuellen(segId){
   const seg = WISSEN.find(s => s.id === segId);
   if (!seg) return;
+  const neueLupe = offeneLupe !== segId || $("#lupe").hidden;
   offeneLupe = segId;
   const naechst = naechsterPerk(seg);
   const idx = naechst ? seg.perks.indexOf(naechst) : -1;
@@ -4879,18 +4975,17 @@ function lupeFuellen(segId){
     : `<div class="perkkarte fertig"><span class="marke">${L("vollstaendig")}</span>
         <h3>${L("alle-titel")}</h3><p>${L("alle-text", {feld:seg.titel})}</p></div>`;
 
-  const formeln = seg.formeln ? `<div class="karte"><h3>${L("formeln")}</h3><table>${seg.formeln.map(f=>`<tr><td>${f[0]}</td><td><code>${f[1]}</code></td></tr>`).join("")}</table></div>` : "";
+  const formeln = seg.formeln ? `<div class="karte"><h3>${L("formeln")}</h3><div class="daten-liste">${seg.formeln.map(f=>`<article class="daten-karte"><b class="daten-kopf">${f[0]}</b><div class="daten-text"><code>${f[1]}</code></div></article>`).join("")}</div></div>` : "";
 
-  const materialTabelle = seg.id === "geologie" ? `<div class="karte"><h3>${L("woher-titel")}</h3>
-    <table><tr><th>${L("woher-spalte-1")}</th><th>${L("woher-spalte-2")}</th></tr>
+  const materialTabelle = seg.id === "geologie" ? `<div class="karte"><h3>${L("woher-titel")}</h3><div class="daten-liste">
     ${Object.keys(MATERIAL).map(k => {
       const laender = [...new Set(MINEN.filter(m=>m.mat===k).map(m=>m.land))];
       const quellen = [...new Set(MINEN.filter(m=>m.mat===k).map(m=>rohstoffDerMine(m)))];
-      return `<tr><td><i class="punkt" style="background:${MATERIAL[k].farbe}"></i> <b>${quellen.join(" / ")} → ${MATERIAL[k].name}</b><br>
-        <small style="color:var(--grau);font-weight:600">${MATERIAL[k].wofuer}</small><br>
-        <small style="font-weight:800">${textVon("kern.ausbeute-zeile", {p1:(MATERIAL[k].ausbeute*100).toFixed(0)})}</small></td>
-        <td>${laender.map(l=>`<span class="flz" style="margin-right:6px">${flagge(l,"mini")}<span style="font-size:var(--f0)">${LAND[l].name}</span></span>`).join("")}</td></tr>`;
-    }).join("")}</table>
+      return `<article class="daten-karte geo-material"><div class="daten-kopf"><i class="punkt" style="background:${MATERIAL[k].farbe}"></i><b>${quellen.join(" / ")} → ${MATERIAL[k].name}</b></div>
+        <div class="daten-text">${MATERIAL[k].wofuer} · ${textVon("kern.ausbeute-zeile", {p1:(MATERIAL[k].ausbeute*100).toFixed(0)})}</div>
+        <div class="daten-text"><b>${L("woher-spalte-2")}</b></div>
+        <div class="daten-laender">${laender.map(l=>`<span class="flz">${flagge(l,"mini")}<span style="font-size:var(--f0)">${LAND[l].name}</span></span>`).join("")}</div></article>`;
+    }).join("")}</div>
     <div class="notiz blau">${L("woher-notiz")}</div></div>` : "";
 
   const rezepte = seg.id === "fabrik" ? `<div class="karte"><h3>${L("geraet-titel")}</h3>
@@ -4900,13 +4995,13 @@ function lupeFuellen(segId){
         .map(k => `${MATERIAL[k].sym} = ${MATERIAL[k].name}`).join(" · ")})}</div></div>` : "";
 
   const loehne = seg.id === "leute" ? `<div class="karte"><h3>${L("loehne-titel")}</h3>
-    <table><tr><th>${L("loehne-spalte-1")}</th><th class="n">${L("loehne-spalte-2")}</th></tr>${Object.keys(LAND).sort((a,b)=>LAND[a].lohn-LAND[b].lohn).map(l =>
-      `<tr><td><span class="flz">${flagge(l)}<span>${LAND[l].name}</span></span></td>
-        <td class="n">${chf(LAND[l].lohn)}</td></tr>`).join("")}</table>
+    <div class="daten-text">${L("loehne-spalte-2")}</div>
+    <div class="daten-liste daten-loehne">${Object.keys(LAND).sort((a,b)=>LAND[a].lohn-LAND[b].lohn).map(l =>
+      `<div class="daten-zeile"><span class="flz">${flagge(l)}<span>${LAND[l].name}</span></span><b>${chf(LAND[l].lohn)}</b></div>`).join("")}</div>
     <div class="notiz">${L("loehne-notiz")}</div></div>` : "";
 
   $("#lupeinhalt").innerHTML = `
-    <div class="titelzeile" style="padding-right:52px">
+    <div class="titelzeile">
       <span class="sicon" style="background:${seg.farbe}22;color:${seg.farbe};width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:none">${IK[seg.ikon]||IK.wissen}</span>
       <div><h2>${seg.titel}</h2><div class="ort">${seg.kurz}</div></div></div>
     ${seg.text.map(t=>`<p>${t}</p>`).join("")}
@@ -4914,9 +5009,17 @@ function lupeFuellen(segId){
     <div class="karte zum-merken"><h3>${L("zum-merken")}</h3>
       ${seg.fakten.map((f,i)=>`<div class="fakt"><span class="nr">${i+1}</span><span>${f}</span></div>`).join("")}</div>
     ${erforscht}${angebot}`;
+  if(neueLupe)$("#lupeinhalt").scrollTop=0;
   einzug($("#lupeinhalt"));
   $("#lupe").hidden = false;
   fensterKlasse();
+}
+
+/* Fester Fensterkopf: Titel und Kreuz bleiben sichtbar, nur der Inhalt scrollt. */
+function tafelKopfSetzen(id){
+  const inhalt = $("#"+id+"inhalt"), titel = $("#"+id+" .tafel-titel");
+  const kopf = inhalt?.firstElementChild;
+  if(titel && kopf?.matches("h2,.titelzeile")) titel.replaceChildren(kopf);
 }
 
 /* ---------- Einstellungen ---------- */
@@ -4935,6 +5038,7 @@ function meldungsdauerAnzeige(prozent = OPT.meldungsdauer){
   return sekunden(meldungBasis(false)) + " / " + sekunden(meldungBasis(true)) + " s";
 }
 function einstFuellen(){
+  const neu = $("#einst").hidden;
   // Gerüst hier, Sätze in texte.de.js (kern.einst.*)
   const E = k => textVon("kern.einst." + k);
   $("#einstinhalt").innerHTML = `
@@ -4970,6 +5074,8 @@ function einstFuellen(){
       <button class="cta" data-spielstand="menue">${E("speichern-menue")}</button>
       <button class="cta still" data-spielstand="export">${E("exportieren")}</button>
     </div>`;
+  tafelKopfSetzen("einst");
+  if(neu)$("#einstinhalt").scrollTop=0;
   $("#einst").hidden = false;
   fensterKlasse();
 }
@@ -5079,17 +5185,7 @@ document.addEventListener("click", e => {
       m.arbeiter = Math.max(0, Math.min(def.plaetze, m.arbeiter + Math.min(n, n>0?freieArbeiter():n)));
       if (m.arbeiter > vorher) funkenAn(t, ["#6fb8e0","#fff","#f5b73d"], 8);
       break; }
-    case "lohn": {
-      const neu = +t.dataset.stufe, m = S.minen[id];
-      if (neu === m.stufe) return;
-      // Senken kostet immer Zufriedenheit (sonst bringt Hin- und Herschalten gratis +6)
-      if (neu < m.stufe) m.zufriedenheit = Math.max(0, m.zufriedenheit - (m.zufriedenheit > 70 ? 12 : 6));
-      if (neu > m.stufe){
-        funkenAn(t, ["#f5b73d","#ffe9a8","#2fbe7e"], 18);
-        m.zufriedenheit = Math.min(100, m.zufriedenheit + 6);
-        notiz(textVon("kern.lohnstufe-in-auf-erhoeht", {p1:(MINEN.find(x=>x.id===id).ort), p2:(LOHNSTUFE[neu].label)}), "gut");
-      }
-      m.stufe = neu; break; }
+    case "lohn": return; // Schieberegler übernimmt erst bei change (blatt-ordnung.js).
     case "raff-bau": {
       const def = RAFF_ORTE.find(x=>x.id===id);
       if (S.kasse < def.bau || gesperrt("raff")) return;
@@ -5321,6 +5417,7 @@ function spielzustandAufbauen(g){
   if (typeof fabrikenZusammenlegen === "function") zustand.fabriken = fabrikenZusammenlegen(zustand.fabriken);
   zustand.startTeam = g.startTeam ?? 10;
   if (!g.leistungsdaten) zustand.leistungsdaten = {version:1, abTag:g.tag, vollstaendig:false, produkte:{}};
+  if (!g.einnahmenQuellen) zustand.einnahmenQuellen = {abTag:g.tag, verbesserungen:0, tiere:0};
   if (g.schwierigkeit === undefined) zustand.schwierigkeit = "mittel";
   // Ältere Firmen mit einer Fabrik erhalten das bisherige kleine Verkaufsteam.
   if (g.verkaeufer === undefined){

@@ -73,7 +73,7 @@ const spielstandMenge = wert => spielstandZahl(wert, -1e-7);
 const spielstandMine = wert => spielstandFelder(wert, {
   arbeiter:spielstandGanzzahl, stufe:n => spielstandGanzzahl(n, 0, 2), zufriedenheit:spielstandRuf,
   stillBis:spielstandGanzzahl, malus:n => spielstandZahl(n, 0, 100), malusBis:spielstandGanzzahl
-}, {ausbau:n => spielstandGanzzahl(n, 0, 10), sicherheit:spielstandBoolean, nachweis:spielstandBoolean});
+}, {ausbau:n => spielstandGanzzahl(n, 0, 10), sicherheit:spielstandBoolean, nachweis:spielstandBoolean, lohnProzent:lohnGueltig});
 const spielstandRaff = wert => spielstandFelder(wert, {arbeiter:spielstandGanzzahl},
   {ausbau:n => spielstandGanzzahl(n, 0, 10)});
 const spielstandFabrik = wert => spielstandFelder(wert, {
@@ -150,6 +150,7 @@ function spielstandZustand(daten, alt = false){
     ende:spielstandEnde, leistungsdaten:spielstandLeistungsdaten
   };
   const optional = {
+    einnahmenQuellen:q => spielstandFelder(q, {abTag:n => spielstandTag(n) && n <= daten.tag, verbesserungen:spielstandZahl, tiere:spielstandZahl}),
     startTeam:spielstandGanzzahl, einfuehrung:spielstandGanzzahl, investStartWert:spielstandZahl,
     lohnLauf:spielstandZahl, betriebLauf:spielstandZahl,   // seit 5.12.2026: Löhne und Betrieb laufen täglich auf
     verkaufsBonus:n => [40, 60].includes(n),

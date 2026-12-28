@@ -5,8 +5,8 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
-const browser = await chromium.launch({ headless: true });
-const url = 'http://127.0.0.1:4173/index.html';
+const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH,args:["--no-sandbox","--no-proxy-server"]} : {}) });
+const url = process.env.ERZWELT_URL || 'http://127.0.0.1:4173/index.html';
 const errors = [];
 const context = await browser.newContext({ viewport:{width:360, height:800}, reducedMotion:'reduce' });
 const page = await context.newPage();
@@ -94,6 +94,9 @@ assert.equal(await page.locator('.pe-roehre[role="progressbar"]').count(), 1);
 await page.locator('.pe-ohne summary').click();
 await page.evaluate(() => { seitenStand = ''; seiteFuellen('wissen'); });
 assert.equal(await page.locator('.pe-ohne').evaluate(d => d.open), true, 'bleibt nach Neuzeichnen offen');
+// Simuliere ein Neuzeichnen im gleichen Event-Loop, noch vor dem asynchronen toggle-Event.
+assert.equal(await page.evaluate(() => {const d=document.querySelector('.pe-ohne');d.open=false;seitenStand='';seiteFuellen('wissen');return document.querySelector('.pe-ohne').open;}),false);
+assert.equal(await page.evaluate(() => {const d=document.querySelector('.pe-ohne');d.open=true;seitenStand='';seiteFuellen('wissen');return document.querySelector('.pe-ohne').open;}),true);
 const lohn = 18000 / 30;
 const kosten60 = await tagesKosten(60);
 assert.ok(kosten60.every(x => Math.abs(x - lohn) < 0.01), 'Lohn jeden Tag: ' + kosten60.join(', '));
@@ -221,7 +224,7 @@ for (const [pr, [sichtbar, rezept, ueber]] of Object.entries(chips)){
   assert.ok(!ueber, `Fabrik-Ablauf ${pr}: Chips überdecken die Statuszeile nicht`);
 }
 
-// Monatsübersicht: bei 360 px nie seitlich scrollen; mit grösster Schrift Karten statt Tabelle
+// Monatsübersicht: einheitliche Karten bei normaler und grösster Schrift
 const mu = await page.evaluate(async () => {
   document.querySelectorAll('#blatt.auf').forEach(e => e.classList.remove('auf'));
   S.monatsBuch = [{tag:31, ein:2.35e6, betrieb:1.28e6, aus:3.9e6}, {tag:61, ein:4.87e6, betrieb:1.64e6, aus:2.2e6}];
@@ -229,15 +232,16 @@ const mu = await page.evaluate(async () => {
     OPT.schrift = schrift; optAnwenden();
     window.__erzweltMonatsuebersicht.oeffnen();
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-    const r = document.querySelector('#lupeinhalt .mu-rahmen');
-    const out = {gestapelt:r.classList.contains('mu-gestapelt'), passt:r.querySelector('table').scrollWidth <= r.clientWidth + 1, kurz:kurz(999999)};
+    const r = document.querySelector('#lupeinhalt .mu-monate');
+    const cards = [...r.querySelectorAll('.mu-monat')];
+    const out = {karten:cards.length, passt:r.scrollWidth<=r.clientWidth+1&&cards.every(c=>c.scrollWidth<=c.clientWidth+1), kurz:kurz(999999)};
     document.querySelector('#lupe .xzu')?.click();
     return out;
   };
   return {normal:await messen(106), gross:await messen(175)};
 });
-assert.ok(mu.normal.passt && !mu.normal.gestapelt, 'Monatsübersicht passt als Tabelle: ' + JSON.stringify(mu));
-assert.ok(mu.gross.passt && mu.gross.gestapelt, 'Monatsübersicht mit grosser Schrift als Karten: ' + JSON.stringify(mu));
+assert.ok(mu.normal.passt && mu.normal.karten===3, 'Monatskarten passen: ' + JSON.stringify(mu));
+assert.ok(mu.gross.passt && mu.gross.karten===3, 'Monatskarten mit grosser Schrift: ' + JSON.stringify(mu));
 assert.equal(mu.normal.kurz, '1.00' + await page.evaluate(() => textVon('kern.mio')));
 
 assert.deepEqual(errors, []);

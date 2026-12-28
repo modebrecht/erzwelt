@@ -282,6 +282,9 @@
   /* Nach seiteWissen (module/seiten.js): Reiter «Wissen & Verbesserungen» | «Produktentwicklung» */
   /* Bereiche als Reiter: Wissen, Geschichte, Tiere, Forschung (module/seiten.js) */
   (window.__erzweltSeitenTeile ||= {}).wissenReiter = function(teil){
+    // Der toggle-Event kommt asynchron; vor dem Ersetzen den echten Zustand lesen.
+    const details = document.querySelector("#seite .pe-ohne");
+    if (details) wahl.ohneOffen = details.open;
     if (wahl.reiter === "forschung" && S.schwierigkeit !== "mittel" && S.schwierigkeit !== "schwer") wahl.reiter = "wissen";
     const inhalt = wahl.reiter === "forschung" ? `<div class="pe-bereich" role="tabpanel">${panel()}</div>`
       : `<div role="tabpanel">${teil[wahl.reiter] ?? teil.wissen}</div>`;
@@ -295,7 +298,7 @@
     }
   }
   // Auf/zu von «Noch ohne Fabrik» merken: Die Seite wird jeden Spieltag neu gezeichnet
-  document.addEventListener("toggle", e => { if (e.target.matches?.(".pe-ohne")) wahl.ohneOffen = e.target.open; }, true);
+  document.addEventListener("toggle", e => { if (e.target.isConnected && e.target.matches?.(".pe-ohne")) wahl.ohneOffen = e.target.open; }, true);
   document.addEventListener("click", e => {
     const el = e.target.closest?.("[data-pe-reiter], [data-pe-ziel], [data-pe-einstellen], [data-pe-kuendigen]");
     if (!el) return;
@@ -315,10 +318,12 @@
   stil.id = "erzwelt-produktentwicklung-style";
   stil.textContent = `
     .pe-reiterleiste{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px;padding:4px;background:#e9dfc9;border-radius:14px}
-    .pe-reiterleiste.drei > :last-child{grid-column:span 2}
+    .pe-reiterleiste.drei{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .pe-reiterleiste.drei .pe-reiter{padding:7px 3px;min-width:0;overflow-wrap:anywhere;font-size:var(--f1)}
+    .pe-reiterleiste.drei .pe-zahl{display:table;margin:3px auto 0}
     .pe-reiter .pe-zahl{display:inline-block;margin-left:6px;padding:0 7px;border-radius:99px;background:#0000000f;font-size:.82em;font-weight:800;vertical-align:1px}
     .pe-reiter.aktiv .pe-zahl{background:#f4ead2}
-    .pe-reiter{border:0;border-radius:11px;padding:10px 8px;min-height:44px;background:transparent;color:var(--tinte);
+    .pe-reiter{border:0;border-radius:11px;padding:10px 8px;min-width:0;overflow-wrap:anywhere;min-height:44px;background:transparent;color:var(--tinte);
       font:800 var(--f2)/1.15 "Baloo 2",sans-serif;cursor:pointer}
     .pe-reiter.aktiv{background:#fff;box-shadow:0 2px 6px #0001}
     .pe-kopf h2{margin:0 0 4px;font:800 var(--f4)/1.15 "Baloo 2",sans-serif}

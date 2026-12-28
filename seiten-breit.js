@@ -63,7 +63,6 @@
       #seite .seiten-spalten{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}
       #seite .spalte{min-width:0}
       #seite .spalte > :first-child{margin-top:0}
-      #seite .spalte table{display:table}   /* sonst bleiben die Zeilen schmal (Block-Tabelle fürs Wischen am Handy) */
       #seite.zweispaltig .pe-reiterleiste.vier{grid-template-columns:repeat(4,1fr)}
       #seite.zweispaltig .pe-reiterleiste.drei{grid-template-columns:repeat(3,1fr)}
       #seite.zweispaltig .pe-reiterleiste.drei > :last-child{grid-column:auto}

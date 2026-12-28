@@ -171,8 +171,7 @@
     if (!tier) return;
     const {zeichen, id, name, ort, x, y} = tier;
     const betrag = BETRAEGE[Math.floor(Math.random() * BETRAEGE.length)];
-    S.kasse += betrag;
-    S.eingenommen += betrag;
+    sonstigeEinnahme("tiere", betrag);
     const bonus = document.createElement("div");
     bonus.className = "tier-bonus";
     bonus.style.left = x + "px";

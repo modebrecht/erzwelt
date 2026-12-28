@@ -96,7 +96,7 @@
       if(oeffnen){
         pin.querySelector(".knopf")?.click();
         if(steuerung){
-          const feld = document.querySelector(`#blatt.auf [data-tun="${esc(steuerung)}"][aria-pressed="true"]`);
+          const feld = document.querySelector(`#blatt.auf [data-tun="${esc(steuerung)}"][aria-pressed="true"],#blatt.auf input[data-tun="${esc(steuerung)}"]`);
           feld?.scrollIntoView({block:"nearest"});
           feld?.focus({preventScroll:true});
         }

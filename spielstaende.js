@@ -226,7 +226,7 @@
     inhalt.replaceChildren();
     const slots = alleSlots();
     if (modus === "start"){
-      // Startbildschirm: ein grosser Knopf (Weiter oder Geschichte starten), darunter «Spielstand laden»
+      // Startbildschirm: Weiter bzw. Geschichte starten; bei einem Spielstand auch direkt Neues Spiel.
       titel.textContent = textVon("menue.titel");
       const aktionen = document.createElement("div");
       aktionen.className = "sm-menuaktionen";
@@ -234,8 +234,10 @@
       const unter = document.createElement("p");
       unter.className = "sm-unterzeile";
       unter.textContent = zuletzt ? textVon("menue.zuletzt", {stand:kurzStand(zuletzt)}) : textVon("menue.unterzeile");
-      if (zuletzt) aktionen.append(knopf(textVon("menue.weiter"), () => fortsetzen(zuletzt.id), {id:"spielmenue-weiter"}));
-      else aktionen.append(knopf(textVon("menue.story"), () => neuStarten(), {id:"spielmenue-neu"}));
+      if (zuletzt){
+        aktionen.append(knopf(textVon("menue.weiter"), () => fortsetzen(zuletzt.id), {id:"spielmenue-weiter"}));
+        aktionen.append(knopf(textVon("menue.neu"), () => neuStarten(), {still:true, id:"spielmenue-neu"}));
+      } else aktionen.append(knopf(textVon("menue.story"), () => neuStarten(), {id:"spielmenue-neu"}));
       aktionen.append(knopf(textVon("menue.laden"), () => menueZeigen("verwalten"), {still:true, id:"spielmenue-slots"}));
       inhalt.append(unter, aktionen);
     } else if (modus === "audio"){

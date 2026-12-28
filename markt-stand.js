@@ -79,13 +79,13 @@
 
   const stil = document.createElement("style");
   stil.textContent = `
-    .markt-stand{display:grid;grid-template-columns:1fr 1.5fr 1fr;align-items:end;gap:8px;margin:10px 0 12px;
+    .markt-stand{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);align-items:end;gap:8px;margin:10px 0 12px;
       padding:10px 8px 8px;border-radius:14px;background:linear-gradient(#e7f3f8,#fdf6e6 70%);box-shadow:inset 0 -6px 0 #e9dcbc}
     .ms-teil{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
-    .ms-teil b{font-size:var(--f1);line-height:1.15;margin-top:5px;white-space:nowrap}
+    .ms-teil b{font-size:var(--f1);line-height:1.15;margin-top:5px;max-width:100%;overflow-wrap:anywhere}
     .ms-teil b.voll{color:var(--alarm)}
-    .ms-teil small{font-size:12px;color:var(--grau);font-weight:700;line-height:1.15}
-    .ms-kisten{display:flex;flex-wrap:wrap-reverse;justify-content:center;gap:2px;width:66px;min-height:20px}
+    .ms-teil small{max-width:100%;overflow-wrap:anywhere;font-size:var(--f0);color:var(--grau);font-weight:700;line-height:1.15}
+    .ms-kisten{display:flex;flex-wrap:wrap-reverse;justify-content:center;gap:2px;width:66px;max-width:100%;min-height:20px}
     .ms-kisten i{width:20px;height:15px;border-radius:2px;background:
       linear-gradient(90deg,transparent 45%,#00000026 45% 55%,transparent 55%),
       linear-gradient(#c48a4a,#a9733a);box-shadow:inset 0 0 0 1.5px #7c5228}
@@ -98,7 +98,7 @@
     .ms-dach::before{content:"";position:absolute;left:6px;right:6px;top:20px;height:44px;
       background:linear-gradient(90deg,#8b5a2b 0 4px,transparent 4px calc(100% - 4px),#8b5a2b calc(100% - 4px))}
     .ms-leute{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;align-items:flex-end;gap:2px}
-    .ms-leute svg{width:23px;height:35px;flex:none}
+    .ms-leute svg{width:23px;min-width:0;height:35px;flex:0 1 23px}
     .ms-mehr-schmal{display:none}
     @media (max-width:819.98px){
       .ms-leute svg:nth-of-type(n+5),.ms-mehr-breit{display:none}

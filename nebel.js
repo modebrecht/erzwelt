@@ -294,11 +294,11 @@
       });
     }
     const kosten = reiseKosten(n), zuWenig = S.kasse < kosten;
-    fenster.innerHTML = `<div class="tafel"><button type="button" class="xzu" data-nb="zu" aria-label="${textVon("html.aria.schliessen")}">${typeof IK !== "undefined" ? IK.x : "×"}</button>
-      <h2>${t("titel", {region:t("region." + n)})}</h2><p>${t("text." + n)}</p><p class="nb-sicht">${t("sicht." + n)}</p>
+    fenster.innerHTML = `<div class="tafel"><header class="tafel-kopf"><div class="tafel-titel"><h2>${t("titel", {region:t("region." + n)})}</h2></div>
+      <button type="button" class="xzu" data-nb="zu" aria-label="${textVon("html.aria.schliessen")}">${typeof IK !== "undefined" ? IK.x : "×"}</button></header>
+      <div class="nb-inhalt"><p>${t("text." + n)}</p><p class="nb-sicht">${t("sicht." + n)}</p>
       ${u ? `<p class="nb-hinweis">${t("schon-unterwegs", {region:t("region." + u.region), tage:u.rest})}</p>`
-        : `<button type="button" class="nb-los" data-nb="los" data-region="${n}" ${zuWenig ? "disabled" : ""}>${t("starten", {kosten:geldMarke(kosten), tage:r.tage})}</button>
-           ${zuWenig ? `<p class="nb-hinweis">${t("zu-wenig-geld")}</p>` : ""}`}</div>`;
+        : `${kaufBudget(kosten)}<button type="button" class="nb-los" data-nb="los" data-region="${n}" ${zuWenig ? "disabled" : ""}>${t("starten", {kosten:geldMarke(kosten), tage:r.tage})}</button>`}</div></div>`;
     fenster.hidden = false; fensterKlasse?.();
   }
   function starten(n){
@@ -515,6 +515,9 @@
     .expedition-chip.unterwegs{border-color:#6fb8e0}
     .expedition-chip.winkt{animation:nbWinkt .7s ease-in-out 3}
     @keyframes nbWinkt{50%{box-shadow:0 0 0 8px #f5b73d88,0 4px 12px #0006}}
+    .expedition-fenster .nb-inhalt{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 16px calc(env(safe-area-inset-bottom) + 16px);overflow-wrap:anywhere}
+    .expedition-fenster .nb-inhalt > p{margin:0 0 10px}
+    body:has(.expedition-fenster:not([hidden])) > #tutorial-lernfeedback{z-index:63}
     .expedition-fenster .nb-los,.expedition-karte .nb-los{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin-top:6px;
       border:0;border-radius:12px;background:#f5b73d;color:#3d2a00;font:800 var(--f1,15px)/1.2 "Baloo 2",sans-serif;box-shadow:0 3px 0 #b8841f}
     .nb-los:disabled{opacity:.5}

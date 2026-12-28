@@ -242,7 +242,6 @@
     if(minePin?.dataset.id) geologieBesuch(minePin.dataset.id);
 
     const t=e.target.closest("[data-tun]");
-    if(t?.dataset.tun==="lohn"&&t.getAttribute("aria-pressed")!=="true") markieren("lohn");
     if(t?.dataset.tun==="handverkauf") markieren("markt");
     const s=e.target.closest("[data-seite]");
     if(s?.dataset.seite==="ziel") markieren("ruf");
@@ -255,7 +254,7 @@
     version:FLOW_VERSION,
     quests:QUESTS.map(q=>q.id),
     active:()=>aktiveQuest()?.id||null,
-    ziel:questZiel
+    ziel:questZiel, lohnGeaendert:()=>markieren("lohn")
   };
   flowState();
   if(typeof questZeichnen==="function") questZeichnen();

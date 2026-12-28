@@ -119,6 +119,20 @@ window.__erzweltSiedlungHaendler = function(k){
         k.frisch("brett", "panel"); speichern(); alles();
       }
     }
+    // Restvorrat zu beiden Optionen. Aktualisierung in place, damit der Knopf beim Ticken nicht springt.
+    function haendlerRestAktualisieren(){
+      const z=Z(),h=z.haendler;if(!h?.da)return;
+      const zahl=haendlerZahl(), hab=Math.floor(z[zahl]||0);
+      for(const el of k.ebene()?.querySelectorAll("[data-hd-rest]")||[]){
+        const preis=el.dataset.hdRest==="preis"?h.preis:h.gebot;
+        const rest=hab-preis, knapp=zahl==="nahrung"&&rest>=0&&rest<WERTE.handelReserve;
+        const text=rest<0?t(rest===-1?"haendler.rest-fehlt-eins":"haendler.rest-fehlt",{n:-rest,zahl:t("haendler.zahl."+zahl)})
+          :t(el.dataset.hdRest==="preis"?"haendler.rest":"haendler.rest-gebot",{n:rest,zahl:t("haendler.zahl."+zahl)})
+            +(knapp?" · "+t("haendler.rest-knapp"):"");
+        if(el.textContent!==text)el.textContent=text;
+        el.classList.toggle("warn",knapp||rest<0);
+      }
+    }
     function haendlerBlock(){
       const z = Z(), h = z.haendler, ware = haendlerWare(), zahl = haendlerZahl(), hab = Math.floor(z[zahl] || 0);
       const her = ware === "zinn" ? t("haendler.her." + h.her) : t("haendler.her.baumwolle");
@@ -128,11 +142,13 @@ window.__erzweltSiedlungHaendler = function(k){
         <div class="sd-hd-kopf"><b>${t("haendler.art." + haendlerArt())}</b><span class="sd-hd-geduld" role="img" aria-label="${t("haendler.geduld", {n:h.geduld})}">${wolken}</span></div>
         <p class="sd-hd-rede">${t("haendler.angebot", {n:h.n, ware:t("haendler.ware." + ware), her, preis:h.preis, zahl:t("haendler.zahl." + zahl)})}</p>
         <button type="button" class="sd-knopf" data-sd-tun="haendler-ja" ${hab >= h.preis ? "" : "disabled"}>${t("haendler.ja")} ${tausch({[zahl]:h.preis}, {[ware]:h.n})}</button>
+        <small class="sd-hd-rest" data-hd-rest="preis"></small>
         <div class="sd-hd-gegen"><small>${t("haendler.gegen")}</small>
           <button type="button" class="sd-knopf zweit sd-hd-pm" data-sd-tun="haendler-minus" aria-label="${t("haendler.weniger")}" ${h.gebot <= 1 ? "disabled" : ""}>−</button>
           <b>${h.gebot} ${t("haendler.zahl." + zahl)}</b>
           <button type="button" class="sd-knopf zweit sd-hd-pm" data-sd-tun="haendler-plus" aria-label="${t("haendler.mehr")}" ${h.gebot >= h.preis - 1 ? "disabled" : ""}>+</button>
           <button type="button" class="sd-knopf" data-sd-tun="haendler-bieten" ${h.gebot <= hab && h.gebot < h.preis ? "" : "disabled"}>${t("haendler.bieten")}</button></div>
+        <small class="sd-hd-rest" data-hd-rest="gebot"></small>
         ${h.rede ? `<p class="sd-hd-antwort">${t(h.rede)}</p>` : ""}
         ${hab < h.gebot ? `<p class="sd-warn">${t("haendler.zu-wenig-vorrat", {zahl:t("haendler.zahl." + zahl)})}</p>` : ""}
         <button type="button" class="sd-knopf zweit" data-sd-tun="haendler-nein">${t("haendler.nein")}</button>
@@ -169,5 +185,5 @@ window.__erzweltSiedlungHaendler = function(k){
       else stillMelden(t("haendler.da", {titel:t("haendler.art." + haendlerArt())}), "");
       haendlerAnkunft = null;
     }
-  return {zufallZw, haendlerArt, haendlerStand, haendlerWare, haendlerZahl, haendlerTakt, haendlerMenge, haendlerNoetig, haendlerAngebot, haendlerSchritt, haendlerZeit, haendlerFort, haendlerHandel, haendlerTun, haendlerBlock, haendlerOrt, haendlerMarke, haendlerBewegen};
+  return {zufallZw, haendlerArt, haendlerStand, haendlerWare, haendlerZahl, haendlerTakt, haendlerMenge, haendlerNoetig, haendlerAngebot, haendlerSchritt, haendlerZeit, haendlerFort, haendlerHandel, haendlerTun, haendlerBlock, haendlerRestAktualisieren, haendlerOrt, haendlerMarke, haendlerBewegen};
 };

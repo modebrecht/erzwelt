@@ -36,7 +36,7 @@
   function brett(){
     const lf = perkMult("lohn"), zeilen = [];
     for (const id in S.minen){ const d = MINEN.find(x => x.id === id), m = S.minen[id]; if (!d) continue;
-      zeilen.push(zeile({tun:"crew", ref:`data-id="${id}"`, flaggeHtml:flagge(d.land), ort:d.ort, art:T("quelle"), leute:m.arbeiter, max:d.plaetze, lohn:LAND[d.land].lohn * LOHNSTUFE[m.stufe].faktor * lf})); }
+      zeilen.push(zeile({tun:"crew", ref:`data-id="${id}"`, flaggeHtml:flagge(d.land), ort:d.ort, art:T("quelle"), leute:m.arbeiter, max:d.plaetze, lohn:LAND[d.land].lohn * lohnDaten(m).faktor * lf})); }
     for (const id in S.raff){ const d = RAFF_ORTE.find(x => x.id === id), r = S.raff[id]; if (!d) continue;
       zeilen.push(zeile({tun:"rcrew", ref:`data-id="${id}"`, flaggeHtml:flagge(d.land), ort:d.ort, art:T("raffinerie"), leute:r.arbeiter, max:d.plaetze, lohn:LAND[d.land].lohn * lf})); }
     S.fabriken.forEach((f, i) => zeilen.push(zeile({tun:"fcrew", ref:`data-i="${i}"`, flaggeHtml:flagge(f.land), ort:PRODUKT[f.produkt].name, art:T("fabrik"),

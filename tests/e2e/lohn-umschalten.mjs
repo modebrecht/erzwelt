@@ -1,8 +1,8 @@
-// Lohn senken und wieder erhöhen bringt keine Gratis-Zufriedenheit mehr.
-// Früher: Senken unter 70 % Zufriedenheit kostete nichts, Erhöhen gab immer +6.
+// Lohnregler: wiederholtes Verstellen erzeugt keine Gratis-Zufriedenheit.
+// Die Zufriedenheit nähert sich dem neuen Ziel erst an Spieltagen.
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
-const browser = await chromium.launch();
+const browser = await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,args:["--no-sandbox","--no-proxy-server"]}:{})});
 const page = await (await browser.newContext({viewport:{width:1280, height:720}})).newPage();
 const fehler = []; page.on('pageerror', e => fehler.push(String(e)));
 try {
@@ -21,11 +21,11 @@ try {
     blattFuellen('mine', id); return id;
   });
   const klick = stufe => page.evaluate(([id, stufe]) => {
-    document.querySelector(`#blatt [data-tun="lohn"][data-id="${id}"][data-stufe="${stufe}"]`).click();
+    const r=document.querySelector(`#blatt input[data-tun="lohn"][data-id="${id}"]`);r.value=stufe;r.dispatchEvent(new Event("input",{bubbles:true}));r.dispatchEvent(new Event("change",{bubbles:true}));
     return S.minen[id].zufriedenheit;
   }, [id, stufe]);
   let z = 50;
-  for (let i = 0; i < 4; i++){ await klick(0); z = await klick(1); }
+  for (let i = 0; i < 4; i++){ await klick(70); z = await klick(100); }
   assert.ok(z <= 50, `Hin- und Herschalten erhöht die Zufriedenheit auf ${z}`);
   assert.deepEqual(fehler, []);
   console.log('PASS Lohn umschalten: 4× senken und erhöhen bringt keine Gratis-Zufriedenheit (' + z + ')');

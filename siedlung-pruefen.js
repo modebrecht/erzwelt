@@ -20,6 +20,7 @@ window.__erzweltSiedlungPruefen = function(k){
       if (!Number.isInteger(x.leute) || x.leute < 0 || x.leute > 200 || !Number.isInteger(x.maxLeute) || x.maxLeute > 200) return false;
       if (!Number.isInteger(x.axt) || x.axt < 0 || x.axt >= WERTE.axt.length) return false;
       if (!zahlOk(x.wachsen, 0, 100) || !zahlOk(x.zeit, 0, 1e7) || !Number.isInteger(x.gefaellt) || x.gefaellt < 0) return false;
+      if (x.holzBauHinweisGesehen !== undefined && typeof x.holzBauHinweisGesehen !== "boolean") return false;
       if (x.jahr !== undefined && !zahlOk(x.jahr, 0, 1e7)) return false;
       if (x.upg !== undefined && (!x.upg || typeof x.upg !== "object" || Array.isArray(x.upg) || Object.entries(x.upg).some(([k, v]) => !UPG.some(u => u.id === k) || v !== true))) return false;
       if (x.erkundet !== undefined && (!Array.isArray(x.erkundet) || x.erkundet.length > N || x.erkundet.some(i => !Number.isInteger(i) || i < 0 || i >= N))) return false;

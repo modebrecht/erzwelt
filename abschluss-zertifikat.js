@@ -8,6 +8,7 @@
 
   function report(){
     const daten = leistungsdatenSichern();
+    const quellen = einnahmenAufteilung();
     const produkte = Object.entries(PRODUKT).map(([id,p]) => {
       const z = daten.produkte[id] || {hergestellt:0, verkauft:0, erloes:0};
       return {id, name:p.name, ...z, lager:S.ware[id] || 0};
@@ -27,7 +28,7 @@
       schwierigkeit:schwierigkeitInfo().name, bonus:S.verkaufsBonus || (S.hilfsBonus ? 50 : 0),
       abTag:daten.abTag, vollstaendig:daten.vollstaendig,
       produkte, hergestellt:total("hergestellt"), verkauft:total("verkauft"), erloes:total("erloes"), lager:total("lager"),
-      startkapital:S.startkapital ?? STARTKAPITAL, einnahmen:S.eingenommen, ausgaben:S.ausgegeben,
+      startkapital:S.startkapital ?? STARTKAPITAL, einnahmen:S.eingenommen, ausgaben:S.ausgegeben, quellen,
       bilanz:gesamtGewinn(), kasse:S.kasse, etappengewinn:etappenGewinn(),
       einfach:ohneInvestitionen(), investiert:investitionswert(),
       weitereKasse:S.kasse - ((S.startkapital ?? STARTKAPITAL) + gesamtGewinn()),
@@ -166,6 +167,15 @@
     });
     heading(textVon("abschlusszerti.finanzbilanz-seit-spielstart"),180);
     row(textVon("abschlusszerti.startkapital"),money(r.startkapital));
+    if(r.quellen){
+      row(textVon("monatsuebersicht.verkauf"),money(r.quellen.produkte));
+      row(textVon("monatsuebersicht.verbesserungen"),money(r.quellen.verbesserungen));
+      row(textVon("monatsuebersicht.tiere"),money(r.quellen.tiere));
+      if(Math.abs(r.quellen.frueher)>.005){
+        row(textVon("monatsuebersicht.frueher"),money(r.quellen.frueher));
+        paragraph(textVon("monatsuebersicht.frueherHinweis",{tag:r.quellen.abTag}),8);
+      }
+    }
     row(textVon("abschlusszerti.einnahmen-gesamt"),money(r.einnahmen));
     row(textVon("abschlusszerti.ausgaben-gesamt"),money(-r.ausgaben));
     // Einfach: Investitionen zählen nicht fürs Ziel. Darum das laufende Geschäft hervorheben, nicht den Verlust durch den Aufbau
@@ -175,7 +185,10 @@
       row(textVon("abschlusszerti.davon-investiert"),money(-r.investiert));
       row(textVon("abschlusszerti.laufend-gesamt"),money(r.bilanz+r.investiert,true),true,r.bilanz+r.investiert);
     }
-    if(Math.abs(r.weitereKasse)>.005)row(textVon("abschlusszerti.weitere-kassenbewegungen"),money(r.weitereKasse,true));
+    if(Math.abs(r.weitereKasse)>.005){
+      row(textVon("abschlusszerti.weitere-kassenbewegungen"),money(r.weitereKasse,true));
+      paragraph(textVon("monatsuebersicht.kassenBonusHinweis"),8);
+    }
     row(textVon("abschlusszerti.schlusskasse-inklusive-startkapital"),money(r.kasse));
     if(r.etappe>1)row(textVon("abschlusszerti.gewinn-verlust-nur-etappe", {p1:(r.etappe)}),money(r.etappengewinn,true));
     paragraph(textVon("abschlusszerti.verkaufserloese-sind-einnahmen-vor"),8);

@@ -64,7 +64,7 @@ Object.entries(ROHSTOFF_STANDARD).forEach(([id, rohstoff]) => {
 Object.values(LAND).forEach(land => { land.risiko = 1; });
 
 /* Lohn ist Lohn. Schutzhelm und Gefahrensymbol gehören nicht in die Lohnwahl. */
-LOHNSTUFE[2].name = textVon("didacticmodel.deutlich-ueber-ueblichem-lohn");
+
 /* ikonLohn: Münzen statt Helm, steht jetzt im Kern */
 
 /* Sicherheit ist eine sichtbare Entscheidung pro Mine.

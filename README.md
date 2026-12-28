@@ -255,7 +255,7 @@ Rohstoffquelle, Raffinerie, Fabrik und Verkaufsteam: statt −10/−/+/+10 eine 
 - Blau: arbeitet hier. Hell: kommt aus dem freien Team. Gelb: wird beim Loslassen
   **neu eingestellt**, soweit das Geld reicht. Schraffiert: geht nicht.
 - Zwei Kacheln zeigen live beim Ziehen, was das kostet: **Einmalig** (CHF 1'800
-  pro neue Person) und **Jeden Monat** (Lohn am Standort, je nach Land und Lohnstufe).
+  pro neue Person) und **Jeden Monat** (Lohn am Standort, je nach Land und gewähltem Lohn).
 - In der Einführung zeigt eine Marke («Ziel 10») die verlangte Zahl.
 - Im Team-Reiter heisst der Knopf «Stelle … Personen ein · CHF … einmalig»;
   darunter steht der monatliche Lohn (je nach Land, Verkauf, ohne Aufgabe).
@@ -353,11 +353,14 @@ die Einstellung «Animationen» im Spiel: Die Browser-Abfrage
 
 ## Blatt-Ordnung (`blatt-ordnung.js`)
 
-Im Blatt einer eigenen Rohstoffquelle steht die Lohnstufe direkt unter der
-Belegschaft, danach die Zufriedenheit. Jede Lohnstufe zeigt Lohnkosten pro
-Monat für die aktuelle Belegschaft und die Förderung pro Tag, sobald sich die
-Zufriedenheit eingependelt hat. Bei jeder Änderung von Lohn, Belegschaft oder
-Ausbau steigen kurz rote/grüne Prozent-Zeichen auf (6 s).
+Im Blatt einer eigenen Rohstoffquelle steht der Lohnregler direkt unter der
+Belegschaft, danach die Zufriedenheit. Der Lohn kann von 70 bis 180 % des
+landesüblichen Spielmodell-Lohnes (5-Prozentpunkt-Schritte) eingestellt werden.
+Beim Ziehen erscheinen der CHF-Lohn pro Person, die monatlichen Lohnkosten,
+erwartete Zufriedenheit und Förderung pro Tag. Erst beim Loslassen wird die
+Wahl übernommen; Zufriedenheit entwickelt sich über die Spieltage. Die drei
+alten Lohnstufen bleiben bei 70/100/145 % exakt kompatibel. Bei jeder Änderung
+von Lohn, Belegschaft oder Ausbau zeigen kurze Chips die Auswirkung (6 s).
 
 ## PDF-Leistungsnachweis
 

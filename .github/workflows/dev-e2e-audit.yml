@@ -73,6 +73,29 @@ jobs:
       - name: Verify money helper on Easy
         run: node tests/e2e/geldhelfer.mjs
 
+      - name: Verify village site and tutorial guidance
+        run: |
+          node tests/e2e/dorf-fenster-holz.mjs
+          node tests/e2e/dorf-bauplaetze.mjs
+          HOLZ_BRUECKE_3D=1 node tests/e2e/dorf-holz-bruecken.mjs
+          node tests/e2e/dorf-bronze-plan.mjs
+          node tests/e2e/dorf-eisen-plan.mjs
+          node tests/e2e/dorf-industrie-kontor.mjs
+          node tests/e2e/dorf-bronze-fortschritt.mjs
+          BRONZE_3D=1 node tests/e2e/dorf-bronze-fortschritt.mjs
+          EISEN_3D=1 node tests/e2e/dorf-eisen-fortschritt.mjs
+          INDUSTRIE_3D=1 node tests/e2e/dorf-industrie-fortschritt.mjs
+          node tests/e2e/dorf-kompakt-produktion.mjs
+
+      - name: Verify company income breakdown
+        run: node tests/e2e/firma-einnahmen.mjs && node tests/e2e/firma-kaufbudget.mjs
+
+      - name: Verify configurable wages, accounting and legacy saves
+        run: node tests/e2e/lohn-regler.mjs && node tests/e2e/lohn-umschalten.mjs
+
+      - name: Verify consistent menus and cards at six screen configurations
+        run: PREMIUM_WIDE=1 PREMIUM_SCREENSHOT_DIR=artifacts/premium-ui node tests/e2e/premium-ui-audit.mjs
+
       - name: Verify product research (Produktentwicklung)
         run: |
           node tests/e2e/produktentwicklung.mjs

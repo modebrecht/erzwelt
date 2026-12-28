@@ -34,7 +34,7 @@
   /* Lohn pro Person und Monat an dieser Station */
   function lohnProKopf(tun, ref){
     let l = 0;
-    if (tun === "crew"){ const d = MINEN.find(x => x.id === ref), m = S.minen[ref]; if (d && m) l = LAND[d.land].lohn * LOHNSTUFE[m.stufe].faktor; }
+    if (tun === "crew"){ const d = MINEN.find(x => x.id === ref), m = S.minen[ref]; if (d && m) l = LAND[d.land].lohn * lohnDaten(m).faktor; }
     else if (tun === "rcrew"){ const d = RAFF_ORTE.find(x => x.id === ref); if (d) l = LAND[d.land].lohn; }
     else if (tun === "fcrew"){ const f = S.fabriken[+ref]; if (f) l = LAND[f.land].lohn; }
     else l = VERKAUF_LOHN;
