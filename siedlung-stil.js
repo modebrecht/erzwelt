@@ -50,6 +50,10 @@
     .sd-feld{cursor:pointer}
     .sd-feld .sd-rand{fill:none;stroke:#00000026;stroke-width:1}
     .sd-feld.kann .sd-rand{stroke:#fff3c4;stroke-width:1.6;stroke-opacity:.75}
+    .sd-feld.sd-standort-normal:not(.gewaehlt) .sd-rand{stroke:#fff3c4;stroke-width:1;stroke-opacity:.45}
+    .sd-feld.sd-standort-gut:not(.gewaehlt) .sd-rand{stroke:#77ed9b;stroke-width:3.8;stroke-opacity:1}
+    .sd-standort-label rect{fill:#183a27;stroke:#77ed9b;stroke-width:1}
+    .sd-standort-label text{fill:#fff;font:800 7px system-ui,sans-serif}
     .sd-feld.gewaehlt .sd-rand{stroke:#f5b73d;stroke-width:3;stroke-opacity:1}
     .sd-wild{animation:sdWild 1s ease-in-out infinite;transform-origin:0 6px}
     @keyframes sdWild{50%{transform:translateY(-2px) scale(1.06)}}
@@ -437,6 +441,8 @@
       justify-items:center;row-gap:2px;padding:5px 3px 6px;border:2.5px solid var(--zf,#e3d7bf)}
     .sd-bau::before{content:none}
     .sd-bau > svg,.sd-bauen.viele .sd-bau > svg{width:36px;height:36px}
+    .sd-bauen .sd-bau:has(.sd-standort-info){grid-template-columns:minmax(0,1fr);grid-template-areas:"bild" "name" "wozu" "standort" "preis"}
+    .sd-bau > .sd-standort-info{grid-area:standort;white-space:normal;max-width:100%;font-size:max(10px,calc(10px*var(--fs,1)*var(--sk,1)));font-weight:800;color:#356344; justify-self:center;text-align:center;overflow-wrap:anywhere;line-height:1.15}
     .sd-bau > .sd-rate{max-width:calc(100% - 10px);display:flex;justify-content:center}
     .sd-bau > .sd-rate .abzeichen{font-size:calc(11px*var(--fs,1)*var(--sk,1));padding:0 5px 0 1px;white-space:nowrap}
     .sd-bau > .sd-rate .abzeichen svg{width:13px;height:13px}

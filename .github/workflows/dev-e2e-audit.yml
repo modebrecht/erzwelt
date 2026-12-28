@@ -73,15 +73,18 @@ jobs:
       - name: Verify money helper on Easy
         run: node tests/e2e/geldhelfer.mjs
 
+      - name: Verify village site and tutorial guidance
+        run: |
+          node tests/e2e/dorf-fenster-holz.mjs
+          node tests/e2e/dorf-bauplaetze.mjs
+
       - name: Verify product research (Produktentwicklung)
         run: |
           node tests/e2e/produktentwicklung.mjs
           node tests/sim/produktentwicklung.mjs >/dev/null
 
       - name: Verify stone-age settlement (Epoche 1)
-        run: |
-          node tests/e2e/dorf-fenster-holz.mjs
-          node tests/e2e/siedlung.mjs
+        run: node tests/e2e/siedlung.mjs
 
       - name: Verify game modes and chapter links
         run: node tests/e2e/siedlung-modi.mjs

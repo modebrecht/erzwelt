@@ -2959,6 +2959,12 @@ const TEXTE_DE = Object.freeze({
   "siedlung.verlauf-jetzt": "gerade eben",
   "siedlung.verlauf-min": "vor {n} Min.",
   "siedlung.wozu.brunnen-bach": "mehr Wasser",
+  "siedlung.standort.brunnengut": "Am Bach: +{n} %",
+  "siedlung.standort.brunnennormal": "Ohne Bach",
+  "siedlung.standort.jaeger": "Jagd: {n} %",
+  "siedlung.standort.holz": "{n} Waldfelder",
+  "siedlung.standort.baeume": "{n} Felder",
+  "siedlung.standort.rate": "{n}/min",
   "siedlung.wozu.feld": "Getreide",
   "siedlung.wozu.jaeger": "jagt Wild",
   "siedlung.wozu.huette": "Wohnplatz",
@@ -24391,6 +24397,37 @@ window.__erzweltSiedlungPruefen = function(k){
     const irgendwo = f.length ? f : nahe(i => baubar(i, err), 3);
     return {felder:irgendwo.length ? irgendwo : wald(), bau};   // kein Platz mehr: zuerst Wald fällen
   }
+  // Standort-Vorschau: nur Anzeige, keine Änderungen an Baukosten, Produktion oder den
+  // logischen Aufgabenzeigern (die auch beim Nachwachsen des Waldes verwendet werden).
+  const standortGebaeude = ["brunnen", "jaeger", "holzfaeller"];
+  const holzfaellerWald = i => [...Array(N).keys()].filter(j => "wd".includes(typ(j)) && !Z().liste.includes(j) && abstand(i, j) <= 2);
+  function standortWert(i, g){
+    return g === "holzfaeller" ? holzfaellerWald(i).length : ertragAls(i, g)?.n || 0;
+  }
+  function standortText(i, g){
+    if (g === "brunnen") return t(nachbarn(i).some(j => typ(j) === "b") ? "standort.brunnengut" : "standort.brunnennormal", {n:Math.round((WERTE.brunnenBach-1)*100)});
+    if (g === "jaeger") return t("standort.jaeger", {n:Math.round(jagdAnteil(i) * 100)});
+    if (g === "holzfaeller") return t("standort.holz", {n:holzfaellerWald(i).length});
+    return "";
+  }
+  let bauplatzAnzeige = null, anzeigeZeiger = [];
+  function bauplatzHinweis(err, ziele){
+    if (heute || besuch) return null;
+    const z = Z(), g = (wunschBau.length ? wunschBau : ziele.bau).find(g => standortGebaeude.includes(g) && bauListe().includes(g) && z.holz >= WERTE.kosten[g]);
+    if (!g) return null;
+    const felder = [...err].filter(i => baubar(i, err)).map(i => ({i, wert:standortWert(i,g)}));
+    if (!felder.length) return null;
+    const max = Math.max(...felder.map(f => f.wert));
+    for (const f of felder){
+      f.gut = g === "brunnen" ? nachbarn(f.i).some(j => typ(j) === "b") : max > 0 && f.wert === max;
+      f.label = g === "holzfaeller" ? t("standort.baeume", {n:f.wert}) : t("standort.rate", {n:Math.round(f.wert*60)});
+    }
+    if (!felder.some(f => f.gut)) return null;
+    // Maximal drei Zahlen, damit die Karte übersichtlich bleibt. Alle geeigneten Plätze behalten den grünen Rand.
+    const beste = felder.filter(f => f.gut).sort((a,b) => abstand(a.i,START)-abstand(b.i,START)||a.i-b.i);
+    const etiketten = new Set(beste.slice(0,3).map(f => f.i));
+    return {g, felder:felder.map(f => ({i:f.i, gut:f.gut, label:etiketten.has(f.i)?f.label:""})), beste:beste.slice(0,3).map(f=>f.i)};
+  }
   // Jahreszeit: läuft erst ab der Aufgabe «Holzlager» (Vorrat für den Winter), damit der Anfang ruhig bleibt
   // und der Winter genau dann kommt, wenn Vorräte das Thema sind
   const jahrLaeuft = () => Z().epoche >= 2 || aktuellerSchritt() >= 6;
@@ -24495,8 +24532,13 @@ window.__erzweltSiedlungPruefen = function(k){
 
   function brettZeichnen(){
     const z = Z(), err = erreicht(), sicht = heute ? new Set(Array.from({length:N}, (_, k) => k)) : sichtbar(err);
+    const aufgabenZeiger = zeiger();
+    bauplatzAnzeige = bauplatzHinweis(err, aufgabenZeiger);
+    const haendler = z.haendler?.da && !besuch && !heute ? haendlerStand() : -1;
+    anzeigeZeiger = bauplatzAnzeige && !baubar(auswahl,err) ? [...bauplatzAnzeige.beste, ...(haendler >= 0 && !bauplatzAnzeige.beste.includes(haendler) ? [haendler] : [])] : aufgabenZeiger.felder;
+    const standorte = new Map((bauplatzAnzeige?.felder || []).map(f=>[f.i,f]));
     const schluessel = (heute ? "heute|" : "") + z.typ + JSON.stringify(z.geb) + z.liste.join(",") + "|" + auswahl + "|" + z.epoche + "|" + (wild ? wild.i + wild.art : "")
-      + "|" + [...sicht].length + "|" + (z.kunde ? z.kunde.ziel : "") + "|" + JSON.stringify(z.nuss || {}) + "|" + zeiger().felder.join(",") + "|" + Object.keys(z.geb).map(k => fischtAmWasser(+k) ? reuseStand(+k) : "").join("")
+      + "|" + [...sicht].length + "|" + (z.kunde ? z.kunde.ziel : "") + "|" + JSON.stringify(z.nuss || {}) + "|" + anzeigeZeiger.join(",") + "|" + JSON.stringify(bauplatzAnzeige) + "|" + Object.keys(z.geb).map(k => fischtAmWasser(+k) ? reuseStand(+k) : "").join("")
       + "|" + (z.haendler ? [z.haendler.da, z.haendler.weg > 0, z.haendler.geduld, z.haendler.art, haendlerNeu()].join(",") : "");
     if (schluessel === gezeichnet) return;
     gezeichnet = schluessel;
@@ -24524,7 +24566,8 @@ window.__erzweltSiedlungPruefen = function(k){
         continue;
       }
       const kann = faellbar(i, err) || baubar(i, err) || minebar(i, err) || (sammelbar(i, err) && nussBereit(i));
-      html += `<g class="sd-feld${kann ? " kann" : ""}${i === auswahl ? " gewaehlt" : ""}" data-i="${i}" ${pos}>
+      const platz = standorte.get(i);
+      html += `<g class="sd-feld${kann ? " kann" : ""}${platz ? platz.gut ? " sd-standort-gut" : " sd-standort-normal" : ""}${i === auswahl ? " gewaehlt" : ""}" data-i="${i}" ${pos}>
         ${(() => { const f = heute && (g || ty === "l") && g !== "bruecke" ? FARBE.g : FARBE[ty];
           return `<polygon points="${HEX_SEITE}" fill="${dunkler(f, .62)}"/><polygon points="${HEX_OBEN}" fill="${f}"/><polygon points="${HEX_OBEN}" fill="url(#sd-licht)"/>`; })()}`;
       {
@@ -24548,13 +24591,13 @@ window.__erzweltSiedlungPruefen = function(k){
         }
         if (wild && wild.i === i) bewegt += `<g ${pos}><g class="sd-wild"><circle r="15" fill="#fff6d6" opacity=".85"/><use href="#sd-wild-${wild.art}" x="-13" y="-13" width="26" height="26"/></g></g>`;
       }
-      html += `<polygon class="sd-rand" points="${HEX_OBEN}"/></g>`;
+      html += `<polygon class="sd-rand" points="${HEX_OBEN}"/>${platz?.label ? `<g class="sd-standort-label" pointer-events="none"><rect x="-20" y="3" width="40" height="14" rx="4"/><text y="13" text-anchor="middle">${platz.label}</text></g>` : ""}</g>`;
     }
     // Zeiger der Anleitung: blinkender Rand und hüpfender Pfeil über den passenden Feldern
-    for (const i of zeiger().felder){   // Wildtiere ohne Pfeil: sie bleiben dafür länger (wildDa)
-      const [x, y] = mitte(i), amHaendler = z.haendler?.da && i === haendlerStand(), hoch = amHaendler ? -44 : 0;   // beim Händler über Sprechblase und Wolken
-      zeigerHtml += `<g class="sd-zeiger${amHaendler && haendlerNeu() ? " neu" : ""}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" pointer-events="none"><polygon class="sd-zeiger-rand" points="${HEX}" fill="none" stroke="#ffd23f" stroke-width="4"/>
-        <g class="sd-zeiger-pfeil"><path transform="translate(0 ${hoch})" d="M-5 -36 h10 v9 h6 l-11 12 l-11 -12 h6z" fill="#ffd23f" stroke="#3a2a00" stroke-width="1.6" stroke-linejoin="round"/></g></g>`;
+    for (const i of anzeigeZeiger){   // Wildtiere ohne Pfeil: sie bleiben dafür länger (wildDa)
+      const [x, y] = mitte(i), amHaendler = z.haendler?.da && i === haendlerStand(), hoch = amHaendler ? -44 : 0, farbe = !amHaendler && standorte.get(i)?.gut ? "#77ed9b" : "#ffd23f";   // beim Händler über Sprechblase und Wolken
+      zeigerHtml += `<g class="sd-zeiger${amHaendler && haendlerNeu() ? " neu" : ""}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" pointer-events="none"><polygon class="sd-zeiger-rand" points="${HEX}" fill="none" stroke="${farbe}" stroke-width="4"/>
+        <g class="sd-zeiger-pfeil"><path transform="translate(0 ${hoch})" d="M-5 -36 h10 v9 h6 l-11 12 l-11 -12 h6z" fill="${farbe}" stroke="#3a2a00" stroke-width="1.6" stroke-linejoin="round"/></g></g>`;
     }
     html += `<g class="sd-nebelwand" filter="url(#sd-weich)">${nebel}</g><g class="sd-wolken" pointer-events="none">${wolken}</g>${oben}`;
     const svg = ebene.querySelector(".sd-brett > svg.sd-feldkarte");
@@ -24969,10 +25012,13 @@ window.__erzweltSiedlungPruefen = function(k){
         const amWasser = nachbarn(i).some(j => typ(j) === "b"), bach = g === "brunnen" && amWasser;
         // Was es hier bringt, als Zahl («+33/min Wasser») statt «mehr Wasser» (Matty, 6.12.2026); sonst ein kurzes Wort
         const e = ertragAls(i, g), rate = e && e.n > 0 ? Math.max(1, Math.round(e.n * 60)) : 0;
-        const wozu = rate ? `<span class="sd-wozu sd-rate">${gewinn({[e.art]:rate}, "/min")}</span>` : `<span class="sd-wozu">${t(bach ? "wozu.brunnen-bach" : "wozu." + g)}</span>`;
+        const zusatz = standortText(i,g), aktuellHolz = g !== "holzfaeller" || holzfaellerWald(i).length > 0;
+        const wozu = rate && aktuellHolz ? `<span class="sd-wozu sd-rate">${gewinn({[e.art]:rate}, "/min")}</span>` : "";
+        const standort = zusatz ? `<small class="sd-standort-info">${zusatz}</small>` : "";
+        const info = wozu || (!zusatz ? `<span class="sd-wozu">${t(bach ? "wozu.brunnen-bach" : "wozu." + g)}</span>` : "");
         return `<button type="button" class="sd-bau z${zeitVon(g)}${ziel.includes(g) ? " sd-zeig" : ""}" data-sd-tun="bauen" data-wert="${g}" ${fehlt > 0 ? "disabled" : ""}>
           ${bauNeu(g) ? `<em class="sd-neu">${t("neu")}</em>` : ""}<svg viewBox="-24 -24 48 48" aria-hidden="true"><use href="#sd-${hausBild(g, amWasser)}" x="-24" y="-24" width="48" height="48"/></svg>
-          <b>${t("geb." + hausBild(g, amWasser))}</b>${wozu}${preis({holz:k})}</button>`;
+          <b>${t("geb." + hausBild(g, amWasser))}</b>${info}${standort}${preis({holz:k})}</button>`;
       }).join("") + `</div>`;
     } else if (i >= 0 && typ(i) === "e" && z.epoche >= 4) html = `<h3>${t("erzfels-alt-titel")}</h3><p>${t("erzfels-alt")}</p>`;
     else if (i >= 0 && typ(i) === "e" && z.epoche >= 2){
@@ -25094,7 +25140,7 @@ window.__erzweltSiedlungPruefen = function(k){
   /* ---------- Engpässe: Marke am Zähler statt Meldung ----------
      Rot = passiert gerade (Holz geht verloren, Wasser leer …), gelb = bald (knapp, verdirbt, Winter kommt).
      Antippen → Blase mit Erklärung und Knopf, der direkt zur Lösung führt. Beim ersten Mal öffnet sie sich von selbst. */
-  let wunschBau = [], blaseArt = "", blaseUhr = 0;
+  let wunschBau = [], blaseArt = "", blaseBauZiel = "", blaseUhr = 0;
   const gesehen = new Set();
   const lagerVoll = () => Z().holz >= holzPlatz() - .5;
   // Ohne Wald in Reichweite findet ein Jäger kaum Wild: dann nicht vorschlagen (Kontrolllauf Schwer: 4 Jäger brachten 8/min)
@@ -25113,7 +25159,7 @@ window.__erzweltSiedlungPruefen = function(k){
     const g = liste[0], err = erreicht();
     if (!g) return null;
     const frei = [...err].filter(i => baubar(i, err)).sort((a,b) => abstand(a,START)-abstand(b,START));
-    const ort = g === "holzfaeller" ? frei.find(i => nachbarn(i).some(j => "wd".includes(typ(j)))) ?? frei[0] : frei[0];
+    const ort = standortGebaeude.includes(g) ? frei.sort((a,b)=>standortWert(b,g)-standortWert(a,g)||abstand(a,START)-abstand(b,START)||a-b)[0] : frei[0];
     return ort === undefined ? null : {art:"lager-bau", bild:hausBild(g), g, ort};
   }
   function engpaesse(){
@@ -25170,7 +25216,8 @@ window.__erzweltSiedlungPruefen = function(k){
     }
     // Problem gelöst → Blase zu
     const b = ebene.querySelector(".sd-blase");
-    if (!b.hidden && blaseArt && !Object.values(e).some(x => x.art === blaseArt)) b.hidden = true;
+    if (!b.hidden && blaseArt && (!Object.values(e).some(x => x.art === blaseArt) ||
+      (blaseArt === "lager-bau" && e.holz?.g !== blaseBauZiel))) b.hidden = true;
   }
   // Einmal pro Spiel: Winter erklären, Spiel steht still bis «Verstanden» angekreuzt und «Weiter» getippt
   function winterKarte(){
@@ -25244,6 +25291,7 @@ window.__erzweltSiedlungPruefen = function(k){
     const knopf = x?.knopf;
     if (art === "lager-bau" || art === "lager-axt"){
       werte.ziel = x.g ? t("geb." + x.bild) : "";
+      blaseBauZiel = x.g || "";
       if (!Z().holzBauHinweisGesehen){ Z().holzBauHinweisGesehen = true; speichern(); }
     }
     b.className = "sd-blase " + (x?.stufe || "info") + (k === "jahreszeit" ? " unten" : "");
@@ -25299,7 +25347,9 @@ window.__erzweltSiedlungPruefen = function(k){
       if (!frei.length){ melden(t("lager-kein-platz"), "warn"); return; }
       // Am Bach bauen, wenn ein Steg gewünscht ist und es nur dort geht
       const liste = String(wert).split(","), amBach = i => nachbarn(i).some(j => typ(j) === "b");
-      const ort = frei.find(i => liste.some(g => g !== "steg" || amBach(i))) ?? frei[0];
+      const g = liste.find(g => standortGebaeude.includes(g));
+      const ort = g && liste[0] === g ? frei.sort((a,b)=>standortWert(b,g)-standortWert(a,g)||abstand(a,START)-abstand(b,START)||a-b)[0]
+        : frei.find(i => liste.some(g => g !== "steg" || amBach(i))) ?? frei[0];
       auswahl = ort; abbauFrage = -1; wunschBau = liste; gezeichnet = ""; panelStand = ""; alles();
       return;
     }
@@ -25548,7 +25598,7 @@ window.__erzweltSiedlungPruefen = function(k){
   }
   // Holzfäller: Reichweite 2, nächstes Waldfeld zuerst (angefangene bevorzugt)
   const pflanzUhr = {};
-  const holzfaellerZiel = i => [...Array(N).keys()].filter(j => "wd".includes(typ(j)) && !Z().liste.includes(j) && abstand(i, j) <= 2)
+  const holzfaellerZiel = i => holzfaellerWald(i)
     .sort((a, b) => abstand(i, a) - abstand(i, b) || (Z().arbeit[b] || 0) - (Z().arbeit[a] || 0) || a - b)[0];
   // Wo er pflanzen kann: leere Lichtung direkt daneben, nicht auf einem Feld, auf das die Aufgabe gerade zeigt
   // Holzfäller pflanzt neben sich; ist dort alles bebaut, auch ein Feld weiter (Kontrolllauf Schwer: mitten im Dorf
@@ -26132,7 +26182,7 @@ window.__erzweltSiedlungPruefen = function(k){
     const z = Z(), err = erreicht();
     return {err, typ:z.typ, geb:z.geb, sicht:heute ? new Set(Array.from({length:N}, (_, k) => k)) : sichtbar(err), epoche:z.epoche, axt:z.axt || 0, heute, besuch,
       wild, kunde:z.kunde, auswahl, liste:z.liste, arbeit:z.arbeit, winter:istWinter(), leute:z.leute, seed:z.seed, holz:z.holz, holzPlatz:holzPlatz(),
-      sammelbar:i => sammelbar(i, err) && nussBereit(i), kann:i => faellbar(i, err) || baubar(i, err) || minebar(i, err), zeiger:zeiger().felder, nachbar:z.nachbarGefunden && z.epoche < 4 ? z.nachbar : -1, reuse:i => fischtAmWasser(i) ? reuseStand(i) / WERTE.reuseMax : -1, bohnerz:z.bohnerz || [], upg:z.upg || {}, jahr:jahrLaeuft() ? imJahr() / WERTE.sommerS : -1,
+      sammelbar:i => sammelbar(i, err) && nussBereit(i), kann:i => faellbar(i, err) || baubar(i, err) || minebar(i, err), zeiger:anzeigeZeiger, bauplatzAnzeige, nachbar:z.nachbarGefunden && z.epoche < 4 ? z.nachbar : -1, reuse:i => fischtAmWasser(i) ? reuseStand(i) / WERTE.reuseMax : -1, bohnerz:z.bohnerz || [], upg:z.upg || {}, jahr:jahrLaeuft() ? imJahr() / WERTE.sommerS : -1,
       ...(() => { const p = personal(); return {besetzt:[...p.besetzt], frei:p.frei}; })(),
       haendler:(() => { const h = z.haendler, st = h && (h.da || h.weg > 0) ? haendlerStand() : -1;   // Händler im 3D-Dorf
         return st >= 0 ? {art:h.art || haendlerArt(), da:!!h.da, stand:st, geduld:h.geduld ?? 3, neu:haendlerNeu()} : null; })()};
@@ -26199,6 +26249,10 @@ window.__erzweltSiedlungPruefen = function(k){
     .sd-feld{cursor:pointer}
     .sd-feld .sd-rand{fill:none;stroke:#00000026;stroke-width:1}
     .sd-feld.kann .sd-rand{stroke:#fff3c4;stroke-width:1.6;stroke-opacity:.75}
+    .sd-feld.sd-standort-normal:not(.gewaehlt) .sd-rand{stroke:#fff3c4;stroke-width:1;stroke-opacity:.45}
+    .sd-feld.sd-standort-gut:not(.gewaehlt) .sd-rand{stroke:#77ed9b;stroke-width:3.8;stroke-opacity:1}
+    .sd-standort-label rect{fill:#183a27;stroke:#77ed9b;stroke-width:1}
+    .sd-standort-label text{fill:#fff;font:800 7px system-ui,sans-serif}
     .sd-feld.gewaehlt .sd-rand{stroke:#f5b73d;stroke-width:3;stroke-opacity:1}
     .sd-wild{animation:sdWild 1s ease-in-out infinite;transform-origin:0 6px}
     @keyframes sdWild{50%{transform:translateY(-2px) scale(1.06)}}
@@ -26586,6 +26640,8 @@ window.__erzweltSiedlungPruefen = function(k){
       justify-items:center;row-gap:2px;padding:5px 3px 6px;border:2.5px solid var(--zf,#e3d7bf)}
     .sd-bau::before{content:none}
     .sd-bau > svg,.sd-bauen.viele .sd-bau > svg{width:36px;height:36px}
+    .sd-bauen .sd-bau:has(.sd-standort-info){grid-template-columns:minmax(0,1fr);grid-template-areas:"bild" "name" "wozu" "standort" "preis"}
+    .sd-bau > .sd-standort-info{grid-area:standort;white-space:normal;max-width:100%;font-size:max(10px,calc(10px*var(--fs,1)*var(--sk,1)));font-weight:800;color:#356344; justify-self:center;text-align:center;overflow-wrap:anywhere;line-height:1.15}
     .sd-bau > .sd-rate{max-width:calc(100% - 10px);display:flex;justify-content:center}
     .sd-bau > .sd-rate .abzeichen{font-size:calc(11px*var(--fs,1)*var(--sk,1));padding:0 5px 0 1px;white-space:nowrap}
     .sd-bau > .sd-rate .abzeichen svg{width:13px;height:13px}
@@ -26808,7 +26864,7 @@ window.__erzweltSiedlungPruefen = function(k){
     return wolkenTexturen;
   }
   let welt, gelaende = [], baumGruppe, dekoGruppe, wolkenGruppe, gebGruppe, bergGruppe, wasser, wasserGeo, wasserBasis;
-  let zeigerObj = [], zeigerMat = null;
+  let zeigerObj = [], zeigerMat = null, bauplatzObj = [], bauplatzMat, bauplatzGeo;
   let ring, letzteTyp = "", letzteArbeit = {}, spanUhr = 0, leute = [], rauch = [], voegel, rauchTex, kameraZiel = null, blickZiel = new THREE.Vector3();
   const versatz = {x:0, z:0}; let zoom = 1;   // vom Kind verschoben/gezoomt
   const gebaut = new Map();   // Feld → {art, obj}
@@ -26856,6 +26912,9 @@ window.__erzweltSiedlungPruefen = function(k){
     zeigerMat = {gelb:new THREE.MeshBasicMaterial({color:lin("#ffd23f"), transparent:true, opacity:.9, depthTest:false}),
       dunkel:new THREE.MeshBasicMaterial({color:lin("#5a3a00"), transparent:true, opacity:.9, depthTest:false}),
 };
+    bauplatzMat = {gut:new THREE.MeshBasicMaterial({color:lin("#77ed9b"),transparent:true,opacity:.98,depthTest:false}),
+      normal:new THREE.MeshBasicMaterial({color:lin("#fff3c4"),transparent:true,opacity:.42,depthTest:false})};
+    bauplatzGeo = {gut:new THREE.RingGeometry(.81,.98,6,1),normal:new THREE.RingGeometry(.94,.98,6,1)};
     rauchTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d");
       const gr = x.createRadialGradient(32, 32, 2, 32, 32, 30); gr.addColorStop(0, "rgba(255,255,255,.95)"); gr.addColorStop(1, "rgba(255,255,255,0)");
       x.fillStyle = gr; x.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); return t; })();
@@ -29142,9 +29201,40 @@ window.__erzweltSiedlungPruefen = function(k){
     pfeil.scale.set(.6, .8, 1); pfeil.center.set(.5, 0);
     g.add(innen, rand, pfeil);
     g.traverse(o => { o.renderOrder = 9; });
-    g.userData = {pfeil};
+    g.userData = {pfeil,rand};
     szene.add(g);
     return g;
+  }
+
+  // Bauplatzqualität: dünne Ränder für alle möglichen Orte, grüne Ränder und
+  // kurze Ertragsangaben für die besten. Geometrien und Sprites werden wiederverwendet.
+  function bauplatzNeu(){
+    const ring = new THREE.Mesh(bauplatzGeo.normal, bauplatzMat.normal);
+    ring.rotation.set(-Math.PI/2,0,Math.PI/6); ring.renderOrder=8;
+    const label = new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthTest:false,depthWrite:false}));
+    label.renderOrder=10; label.scale.set(1.40,.42,1);
+    szene.add(ring,label); return {ring,label,text:""};
+  }
+  function bauplatzTextur(text){
+    const c=document.createElement("canvas"); c.width=256;c.height=64; const x=c.getContext("2d");
+    x.fillStyle="#183a27"; x.strokeStyle="#77ed9b"; x.lineWidth=4;
+    x.beginPath(); x.roundRect(3,3,250,58,14); x.fill(); x.stroke();
+    x.font="800 29px sans-serif"; x.textAlign="center"; x.textBaseline="middle"; x.fillStyle="#fff"; x.fillText(text,128,32,239);
+    const tex=new THREE.CanvasTexture(c); tex.encoding=THREE.sRGBEncoding; return tex;
+  }
+  function bauplaetzeZeigen(s){
+    const felder=fest ? [] : (s.bauplatzAnzeige?.felder || []).filter(f=>s.sicht.has(f.i));
+    while(bauplatzObj.length<felder.length) bauplatzObj.push(bauplatzNeu());
+    bauplatzObj.forEach((o,k)=>{
+      const f=felder[k]; o.ring.visible=!!f && f.i!==s.auswahl;
+      o.label.visible=!!f?.label;
+      if(!f) return;
+      const p=pos(f.i), y=hoehe[f.i]||.34;
+      o.ring.geometry=f.gut?bauplatzGeo.gut:bauplatzGeo.normal;
+      o.ring.material=f.gut?bauplatzMat.gut:bauplatzMat.normal; o.ring.position.set(p.x,y+.028,p.z);
+      if(f.label!==o.text){o.label.material.map?.dispose();o.label.material.map=f.label?bauplatzTextur(f.label):null;o.label.material.needsUpdate=true;o.text=f.label;}
+      if(f.label) o.label.position.set(p.x,y+.26,p.z);
+    });
   }
 
   // Geräusche: das Hacken kommt hier aus den Figuren (im Takt der Arme); Umgebung und Ereignisse macht siedlung.js für 2D und 3D
@@ -29679,6 +29769,7 @@ window.__erzweltSiedlungPruefen = function(k){
     kameraFuehren(dt);
     // Auswahl
     if (s.auswahl >= 0){ const p = pos(s.auswahl); ring.position.set(p.x, (hoehe[s.auswahl] || .34) + .015, p.z); ring.visible = true; } else ring.visible = false;
+    bauplaetzeZeigen(s);
     // Zeiger der Anleitung
     const zf = fest ? [] : (s.zeiger || []).filter(i => s.sicht.has(i));
     while (zeigerObj.length < zf.length) zeigerObj.push(zeigerNeu());
@@ -29686,6 +29777,7 @@ window.__erzweltSiedlungPruefen = function(k){
     zeigerMat.gelb.opacity = .55 + .45 * puls;
     zeigerObj.forEach((g, k) => { const i = zf[k]; g.visible = i !== undefined; if (!g.visible) return;
       const p = pos(i); g.position.set(p.x, hoehe[i] || .34, p.z);
+      g.userData.rand.material = s.bauplatzAnzeige?.felder.some(f=>f.i===i&&f.gut) ? bauplatzMat.gut : zeigerMat.gelb;
       const neu = s.haendler?.neu && i === s.haendler.stand;   /* Händler gerade angekommen: grösser, hüpft stärker */
       g.userData.pfeil.scale.set(neu ? .8 : .6, neu ? 1.05 : .8, 1);
       g.userData.pfeil.position.y = (s.haendler?.da && i === s.haendler.stand ? 1.2 : .55) + (ruhig() ? 0 : Math.abs(Math.sin(t * (neu ? 9 : 5.7))) * (neu ? .5 : .25)); });
@@ -29831,7 +29923,7 @@ window.__erzweltSiedlungPruefen = function(k){
     feldPos:i => { const p = pos(i); return [p.x, p.z, hoehe[i]]; },
     weg:(von, nach) => { const p = pos(von), q = pos(nach), w = feldWeg(p.x, p.z, q.x, q.z); return w && w.map(([x, z]) => feldBeiPunkt(x, z)); },
     // Steht schon jemand am Baum? null = keine Figuren (2D, ruhig, Tab weg) → die Spiellogik nimmt die Wegzeit
-    amBaum:i => !aktiv || ruhig() || document.hidden || !leute.length ? null : leute.some(m => m.userData.rolle === "fall:" + i && m.userData.warDa), zoom:z => { zoom = Math.min(1.8, Math.max(.45, z)); }, schwenk:(x, z) => { versatz.x = x; versatz.z = z; }, info:() => ({aktiv, stufe, webgl, leuteEp:leute[0]?.userData.ep, leuteAxt:leute[0]?.userData.axt, herbst:Math.round(herbstAnteil * 100) / 100, laub:"#" + (laubMat?.color.clone().convertLinearToSRGB().getHexString() || ""), calls:renderer?.info.render.calls || 0, dreiecke:renderer?.info.render.triangles || 0, effekte:effekte.length, wolken:wolken.size, rollen:leute.map(m => m.userData.rolle.split(":")[0] + (m.userData.phase ? "/" + m.userData.phase : "")), figuren:leute.map(m => [m.userData.rolle, m.userData.gehend ? "geht" : m.userData.phase, +m.position.x.toFixed(3), +m.position.z.toFixed(3)]), zeiger:zeigerObj.filter(g => g.visible).length, gelaende:gelaende.length, gebaeude:gebaut.size, scheite:(() => { const n = {feuer:0, lager:0}; gebGruppe?.traverse(o => { const b = o.userData.beige; if (b) n[b.art] += Math.max(0, b.n); }); return n; })(), winter:!!istWinter, schnee:!!schneeKappen?.visible, aehren:(() => { let n = 0; gebGruppe?.traverse(o => { if (o.userData.sommer && o.visible) n++; }); return n; })()}),
+    amBaum:i => !aktiv || ruhig() || document.hidden || !leute.length ? null : leute.some(m => m.userData.rolle === "fall:" + i && m.userData.warDa), zoom:z => { zoom = Math.min(1.8, Math.max(.45, z)); }, schwenk:(x, z) => { versatz.x = x; versatz.z = z; }, info:() => ({aktiv, stufe, webgl, leuteEp:leute[0]?.userData.ep, leuteAxt:leute[0]?.userData.axt, herbst:Math.round(herbstAnteil * 100) / 100, laub:"#" + (laubMat?.color.clone().convertLinearToSRGB().getHexString() || ""), calls:renderer?.info.render.calls || 0, dreiecke:renderer?.info.render.triangles || 0, effekte:effekte.length, wolken:wolken.size, rollen:leute.map(m => m.userData.rolle.split(":")[0] + (m.userData.phase ? "/" + m.userData.phase : "")), figuren:leute.map(m => [m.userData.rolle, m.userData.gehend ? "geht" : m.userData.phase, +m.position.x.toFixed(3), +m.position.z.toFixed(3)]), zeiger:zeigerObj.filter(g => g.visible).length, bauplaetze:bauplatzObj.filter(o=>o.ring.visible).length, bauplatzLabels:bauplatzObj.filter(o=>o.label.visible).length, gelaende:gelaende.length, gebaeude:gebaut.size, scheite:(() => { const n = {feuer:0, lager:0}; gebGruppe?.traverse(o => { const b = o.userData.beige; if (b) n[b.art] += Math.max(0, b.n); }); return n; })(), winter:!!istWinter, schnee:!!schneeKappen?.visible, aehren:(() => { let n = 0; gebGruppe?.traverse(o => { if (o.userData.sommer && o.visible) n++; }); return n; })()}),
     feldBei, bildschirmVon:i => { if (!renderer) return null; const p = pos(i); p.y = hoehe[i] || .34; p.project(kamera); const r = leinwand.getBoundingClientRect();
       return [r.left + (p.x + 1) / 2 * r.width, r.top + (1 - p.y) / 2 * r.height]; }};
 })();

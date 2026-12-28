@@ -593,6 +593,37 @@
     const irgendwo = f.length ? f : nahe(i => baubar(i, err), 3);
     return {felder:irgendwo.length ? irgendwo : wald(), bau};   // kein Platz mehr: zuerst Wald fällen
   }
+  // Standort-Vorschau: nur Anzeige, keine Änderungen an Baukosten, Produktion oder den
+  // logischen Aufgabenzeigern (die auch beim Nachwachsen des Waldes verwendet werden).
+  const standortGebaeude = ["brunnen", "jaeger", "holzfaeller"];
+  const holzfaellerWald = i => [...Array(N).keys()].filter(j => "wd".includes(typ(j)) && !Z().liste.includes(j) && abstand(i, j) <= 2);
+  function standortWert(i, g){
+    return g === "holzfaeller" ? holzfaellerWald(i).length : ertragAls(i, g)?.n || 0;
+  }
+  function standortText(i, g){
+    if (g === "brunnen") return t(nachbarn(i).some(j => typ(j) === "b") ? "standort.brunnengut" : "standort.brunnennormal", {n:Math.round((WERTE.brunnenBach-1)*100)});
+    if (g === "jaeger") return t("standort.jaeger", {n:Math.round(jagdAnteil(i) * 100)});
+    if (g === "holzfaeller") return t("standort.holz", {n:holzfaellerWald(i).length});
+    return "";
+  }
+  let bauplatzAnzeige = null, anzeigeZeiger = [];
+  function bauplatzHinweis(err, ziele){
+    if (heute || besuch) return null;
+    const z = Z(), g = (wunschBau.length ? wunschBau : ziele.bau).find(g => standortGebaeude.includes(g) && bauListe().includes(g) && z.holz >= WERTE.kosten[g]);
+    if (!g) return null;
+    const felder = [...err].filter(i => baubar(i, err)).map(i => ({i, wert:standortWert(i,g)}));
+    if (!felder.length) return null;
+    const max = Math.max(...felder.map(f => f.wert));
+    for (const f of felder){
+      f.gut = g === "brunnen" ? nachbarn(f.i).some(j => typ(j) === "b") : max > 0 && f.wert === max;
+      f.label = g === "holzfaeller" ? t("standort.baeume", {n:f.wert}) : t("standort.rate", {n:Math.round(f.wert*60)});
+    }
+    if (!felder.some(f => f.gut)) return null;
+    // Maximal drei Zahlen, damit die Karte übersichtlich bleibt. Alle geeigneten Plätze behalten den grünen Rand.
+    const beste = felder.filter(f => f.gut).sort((a,b) => abstand(a.i,START)-abstand(b.i,START)||a.i-b.i);
+    const etiketten = new Set(beste.slice(0,3).map(f => f.i));
+    return {g, felder:felder.map(f => ({i:f.i, gut:f.gut, label:etiketten.has(f.i)?f.label:""})), beste:beste.slice(0,3).map(f=>f.i)};
+  }
   // Jahreszeit: läuft erst ab der Aufgabe «Holzlager» (Vorrat für den Winter), damit der Anfang ruhig bleibt
   // und der Winter genau dann kommt, wenn Vorräte das Thema sind
   const jahrLaeuft = () => Z().epoche >= 2 || aktuellerSchritt() >= 6;
@@ -697,8 +728,13 @@
 
   function brettZeichnen(){
     const z = Z(), err = erreicht(), sicht = heute ? new Set(Array.from({length:N}, (_, k) => k)) : sichtbar(err);
+    const aufgabenZeiger = zeiger();
+    bauplatzAnzeige = bauplatzHinweis(err, aufgabenZeiger);
+    const haendler = z.haendler?.da && !besuch && !heute ? haendlerStand() : -1;
+    anzeigeZeiger = bauplatzAnzeige && !baubar(auswahl,err) ? [...bauplatzAnzeige.beste, ...(haendler >= 0 && !bauplatzAnzeige.beste.includes(haendler) ? [haendler] : [])] : aufgabenZeiger.felder;
+    const standorte = new Map((bauplatzAnzeige?.felder || []).map(f=>[f.i,f]));
     const schluessel = (heute ? "heute|" : "") + z.typ + JSON.stringify(z.geb) + z.liste.join(",") + "|" + auswahl + "|" + z.epoche + "|" + (wild ? wild.i + wild.art : "")
-      + "|" + [...sicht].length + "|" + (z.kunde ? z.kunde.ziel : "") + "|" + JSON.stringify(z.nuss || {}) + "|" + zeiger().felder.join(",") + "|" + Object.keys(z.geb).map(k => fischtAmWasser(+k) ? reuseStand(+k) : "").join("")
+      + "|" + [...sicht].length + "|" + (z.kunde ? z.kunde.ziel : "") + "|" + JSON.stringify(z.nuss || {}) + "|" + anzeigeZeiger.join(",") + "|" + JSON.stringify(bauplatzAnzeige) + "|" + Object.keys(z.geb).map(k => fischtAmWasser(+k) ? reuseStand(+k) : "").join("")
       + "|" + (z.haendler ? [z.haendler.da, z.haendler.weg > 0, z.haendler.geduld, z.haendler.art, haendlerNeu()].join(",") : "");
     if (schluessel === gezeichnet) return;
     gezeichnet = schluessel;
@@ -726,7 +762,8 @@
         continue;
       }
       const kann = faellbar(i, err) || baubar(i, err) || minebar(i, err) || (sammelbar(i, err) && nussBereit(i));
-      html += `<g class="sd-feld${kann ? " kann" : ""}${i === auswahl ? " gewaehlt" : ""}" data-i="${i}" ${pos}>
+      const platz = standorte.get(i);
+      html += `<g class="sd-feld${kann ? " kann" : ""}${platz ? platz.gut ? " sd-standort-gut" : " sd-standort-normal" : ""}${i === auswahl ? " gewaehlt" : ""}" data-i="${i}" ${pos}>
         ${(() => { const f = heute && (g || ty === "l") && g !== "bruecke" ? FARBE.g : FARBE[ty];
           return `<polygon points="${HEX_SEITE}" fill="${dunkler(f, .62)}"/><polygon points="${HEX_OBEN}" fill="${f}"/><polygon points="${HEX_OBEN}" fill="url(#sd-licht)"/>`; })()}`;
       {
@@ -750,13 +787,13 @@
         }
         if (wild && wild.i === i) bewegt += `<g ${pos}><g class="sd-wild"><circle r="15" fill="#fff6d6" opacity=".85"/><use href="#sd-wild-${wild.art}" x="-13" y="-13" width="26" height="26"/></g></g>`;
       }
-      html += `<polygon class="sd-rand" points="${HEX_OBEN}"/></g>`;
+      html += `<polygon class="sd-rand" points="${HEX_OBEN}"/>${platz?.label ? `<g class="sd-standort-label" pointer-events="none"><rect x="-20" y="3" width="40" height="14" rx="4"/><text y="13" text-anchor="middle">${platz.label}</text></g>` : ""}</g>`;
     }
     // Zeiger der Anleitung: blinkender Rand und hüpfender Pfeil über den passenden Feldern
-    for (const i of zeiger().felder){   // Wildtiere ohne Pfeil: sie bleiben dafür länger (wildDa)
-      const [x, y] = mitte(i), amHaendler = z.haendler?.da && i === haendlerStand(), hoch = amHaendler ? -44 : 0;   // beim Händler über Sprechblase und Wolken
-      zeigerHtml += `<g class="sd-zeiger${amHaendler && haendlerNeu() ? " neu" : ""}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" pointer-events="none"><polygon class="sd-zeiger-rand" points="${HEX}" fill="none" stroke="#ffd23f" stroke-width="4"/>
-        <g class="sd-zeiger-pfeil"><path transform="translate(0 ${hoch})" d="M-5 -36 h10 v9 h6 l-11 12 l-11 -12 h6z" fill="#ffd23f" stroke="#3a2a00" stroke-width="1.6" stroke-linejoin="round"/></g></g>`;
+    for (const i of anzeigeZeiger){   // Wildtiere ohne Pfeil: sie bleiben dafür länger (wildDa)
+      const [x, y] = mitte(i), amHaendler = z.haendler?.da && i === haendlerStand(), hoch = amHaendler ? -44 : 0, farbe = !amHaendler && standorte.get(i)?.gut ? "#77ed9b" : "#ffd23f";   // beim Händler über Sprechblase und Wolken
+      zeigerHtml += `<g class="sd-zeiger${amHaendler && haendlerNeu() ? " neu" : ""}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" pointer-events="none"><polygon class="sd-zeiger-rand" points="${HEX}" fill="none" stroke="${farbe}" stroke-width="4"/>
+        <g class="sd-zeiger-pfeil"><path transform="translate(0 ${hoch})" d="M-5 -36 h10 v9 h6 l-11 12 l-11 -12 h6z" fill="${farbe}" stroke="#3a2a00" stroke-width="1.6" stroke-linejoin="round"/></g></g>`;
     }
     html += `<g class="sd-nebelwand" filter="url(#sd-weich)">${nebel}</g><g class="sd-wolken" pointer-events="none">${wolken}</g>${oben}`;
     const svg = ebene.querySelector(".sd-brett > svg.sd-feldkarte");
@@ -1171,10 +1208,13 @@
         const amWasser = nachbarn(i).some(j => typ(j) === "b"), bach = g === "brunnen" && amWasser;
         // Was es hier bringt, als Zahl («+33/min Wasser») statt «mehr Wasser» (Matty, 6.12.2026); sonst ein kurzes Wort
         const e = ertragAls(i, g), rate = e && e.n > 0 ? Math.max(1, Math.round(e.n * 60)) : 0;
-        const wozu = rate ? `<span class="sd-wozu sd-rate">${gewinn({[e.art]:rate}, "/min")}</span>` : `<span class="sd-wozu">${t(bach ? "wozu.brunnen-bach" : "wozu." + g)}</span>`;
+        const zusatz = standortText(i,g), aktuellHolz = g !== "holzfaeller" || holzfaellerWald(i).length > 0;
+        const wozu = rate && aktuellHolz ? `<span class="sd-wozu sd-rate">${gewinn({[e.art]:rate}, "/min")}</span>` : "";
+        const standort = zusatz ? `<small class="sd-standort-info">${zusatz}</small>` : "";
+        const info = wozu || (!zusatz ? `<span class="sd-wozu">${t(bach ? "wozu.brunnen-bach" : "wozu." + g)}</span>` : "");
         return `<button type="button" class="sd-bau z${zeitVon(g)}${ziel.includes(g) ? " sd-zeig" : ""}" data-sd-tun="bauen" data-wert="${g}" ${fehlt > 0 ? "disabled" : ""}>
           ${bauNeu(g) ? `<em class="sd-neu">${t("neu")}</em>` : ""}<svg viewBox="-24 -24 48 48" aria-hidden="true"><use href="#sd-${hausBild(g, amWasser)}" x="-24" y="-24" width="48" height="48"/></svg>
-          <b>${t("geb." + hausBild(g, amWasser))}</b>${wozu}${preis({holz:k})}</button>`;
+          <b>${t("geb." + hausBild(g, amWasser))}</b>${info}${standort}${preis({holz:k})}</button>`;
       }).join("") + `</div>`;
     } else if (i >= 0 && typ(i) === "e" && z.epoche >= 4) html = `<h3>${t("erzfels-alt-titel")}</h3><p>${t("erzfels-alt")}</p>`;
     else if (i >= 0 && typ(i) === "e" && z.epoche >= 2){
@@ -1296,7 +1336,7 @@
   /* ---------- Engpässe: Marke am Zähler statt Meldung ----------
      Rot = passiert gerade (Holz geht verloren, Wasser leer …), gelb = bald (knapp, verdirbt, Winter kommt).
      Antippen → Blase mit Erklärung und Knopf, der direkt zur Lösung führt. Beim ersten Mal öffnet sie sich von selbst. */
-  let wunschBau = [], blaseArt = "", blaseUhr = 0;
+  let wunschBau = [], blaseArt = "", blaseBauZiel = "", blaseUhr = 0;
   const gesehen = new Set();
   const lagerVoll = () => Z().holz >= holzPlatz() - .5;
   // Ohne Wald in Reichweite findet ein Jäger kaum Wild: dann nicht vorschlagen (Kontrolllauf Schwer: 4 Jäger brachten 8/min)
@@ -1315,7 +1355,7 @@
     const g = liste[0], err = erreicht();
     if (!g) return null;
     const frei = [...err].filter(i => baubar(i, err)).sort((a,b) => abstand(a,START)-abstand(b,START));
-    const ort = g === "holzfaeller" ? frei.find(i => nachbarn(i).some(j => "wd".includes(typ(j)))) ?? frei[0] : frei[0];
+    const ort = standortGebaeude.includes(g) ? frei.sort((a,b)=>standortWert(b,g)-standortWert(a,g)||abstand(a,START)-abstand(b,START)||a-b)[0] : frei[0];
     return ort === undefined ? null : {art:"lager-bau", bild:hausBild(g), g, ort};
   }
   function engpaesse(){
@@ -1372,7 +1412,8 @@
     }
     // Problem gelöst → Blase zu
     const b = ebene.querySelector(".sd-blase");
-    if (!b.hidden && blaseArt && !Object.values(e).some(x => x.art === blaseArt)) b.hidden = true;
+    if (!b.hidden && blaseArt && (!Object.values(e).some(x => x.art === blaseArt) ||
+      (blaseArt === "lager-bau" && e.holz?.g !== blaseBauZiel))) b.hidden = true;
   }
   // Einmal pro Spiel: Winter erklären, Spiel steht still bis «Verstanden» angekreuzt und «Weiter» getippt
   function winterKarte(){
@@ -1446,6 +1487,7 @@
     const knopf = x?.knopf;
     if (art === "lager-bau" || art === "lager-axt"){
       werte.ziel = x.g ? t("geb." + x.bild) : "";
+      blaseBauZiel = x.g || "";
       if (!Z().holzBauHinweisGesehen){ Z().holzBauHinweisGesehen = true; speichern(); }
     }
     b.className = "sd-blase " + (x?.stufe || "info") + (k === "jahreszeit" ? " unten" : "");
@@ -1501,7 +1543,9 @@
       if (!frei.length){ melden(t("lager-kein-platz"), "warn"); return; }
       // Am Bach bauen, wenn ein Steg gewünscht ist und es nur dort geht
       const liste = String(wert).split(","), amBach = i => nachbarn(i).some(j => typ(j) === "b");
-      const ort = frei.find(i => liste.some(g => g !== "steg" || amBach(i))) ?? frei[0];
+      const g = liste.find(g => standortGebaeude.includes(g));
+      const ort = g && liste[0] === g ? frei.sort((a,b)=>standortWert(b,g)-standortWert(a,g)||abstand(a,START)-abstand(b,START)||a-b)[0]
+        : frei.find(i => liste.some(g => g !== "steg" || amBach(i))) ?? frei[0];
       auswahl = ort; abbauFrage = -1; wunschBau = liste; gezeichnet = ""; panelStand = ""; alles();
       return;
     }
@@ -1750,7 +1794,7 @@
   }
   // Holzfäller: Reichweite 2, nächstes Waldfeld zuerst (angefangene bevorzugt)
   const pflanzUhr = {};
-  const holzfaellerZiel = i => [...Array(N).keys()].filter(j => "wd".includes(typ(j)) && !Z().liste.includes(j) && abstand(i, j) <= 2)
+  const holzfaellerZiel = i => holzfaellerWald(i)
     .sort((a, b) => abstand(i, a) - abstand(i, b) || (Z().arbeit[b] || 0) - (Z().arbeit[a] || 0) || a - b)[0];
   // Wo er pflanzen kann: leere Lichtung direkt daneben, nicht auf einem Feld, auf das die Aufgabe gerade zeigt
   // Holzfäller pflanzt neben sich; ist dort alles bebaut, auch ein Feld weiter (Kontrolllauf Schwer: mitten im Dorf
@@ -2334,7 +2378,7 @@
     const z = Z(), err = erreicht();
     return {err, typ:z.typ, geb:z.geb, sicht:heute ? new Set(Array.from({length:N}, (_, k) => k)) : sichtbar(err), epoche:z.epoche, axt:z.axt || 0, heute, besuch,
       wild, kunde:z.kunde, auswahl, liste:z.liste, arbeit:z.arbeit, winter:istWinter(), leute:z.leute, seed:z.seed, holz:z.holz, holzPlatz:holzPlatz(),
-      sammelbar:i => sammelbar(i, err) && nussBereit(i), kann:i => faellbar(i, err) || baubar(i, err) || minebar(i, err), zeiger:zeiger().felder, nachbar:z.nachbarGefunden && z.epoche < 4 ? z.nachbar : -1, reuse:i => fischtAmWasser(i) ? reuseStand(i) / WERTE.reuseMax : -1, bohnerz:z.bohnerz || [], upg:z.upg || {}, jahr:jahrLaeuft() ? imJahr() / WERTE.sommerS : -1,
+      sammelbar:i => sammelbar(i, err) && nussBereit(i), kann:i => faellbar(i, err) || baubar(i, err) || minebar(i, err), zeiger:anzeigeZeiger, bauplatzAnzeige, nachbar:z.nachbarGefunden && z.epoche < 4 ? z.nachbar : -1, reuse:i => fischtAmWasser(i) ? reuseStand(i) / WERTE.reuseMax : -1, bohnerz:z.bohnerz || [], upg:z.upg || {}, jahr:jahrLaeuft() ? imJahr() / WERTE.sommerS : -1,
       ...(() => { const p = personal(); return {besetzt:[...p.besetzt], frei:p.frei}; })(),
       haendler:(() => { const h = z.haendler, st = h && (h.da || h.weg > 0) ? haendlerStand() : -1;   // Händler im 3D-Dorf
         return st >= 0 ? {art:h.art || haendlerArt(), da:!!h.da, stand:st, geduld:h.geduld ?? 3, neu:haendlerNeu()} : null; })()};
