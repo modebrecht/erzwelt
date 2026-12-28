@@ -67,14 +67,14 @@
     </section>`;
   }
 
-  /* Lange Tabellen (Rohstoffe, Löhne, Rezepte) zuklappen, damit Frage und Verbesserung
+  /* Lange Kartenlisten (Rohstoffe, Löhne, Rezepte) zuklappen, damit Frage und Verbesserung
      nicht erst nach drei Bildschirmen kommen. Die Fragen lassen sich aus dem Text beantworten. */
   const offenGeklappt = new Set();
   function langeKartenKlappen(segId, inhalt){
     for (const k of [...inhalt.children]){
       if (!k.matches("div.karte") || k.matches(".quiz-karte, .perkkarte")) continue;
       const h3 = k.querySelector(":scope > h3");
-      const gross = k.querySelectorAll("tr").length > 7 || k.querySelectorAll("span[style*='background']").length > 20;
+      const gross = k.querySelectorAll(".daten-karte,.daten-zeile").length > 7 || k.querySelectorAll("span[style*='background']").length > 20;
       if (!h3 || !gross) continue;
       const titel = h3.textContent.trim(), schluessel = segId + ":" + titel;
       const d = document.createElement("details");
@@ -84,6 +84,7 @@
       h3.remove();
       while (k.firstChild) d.appendChild(k.firstChild);
       d.addEventListener("toggle", () => {
+        if (!d.isConnected) return;
         d.open ? offenGeklappt.add(schluessel) : offenGeklappt.delete(schluessel);
         const h = d.querySelector(".klapp-hinweis"); if (h) h.textContent = t(d.open ? "klappAus" : "klappZeigen");
       });
@@ -145,8 +146,8 @@
     .quiz-karte{border:2px solid #f5b73d66}
     .quiz-karte.geloest{border-color:#2fbe7e66}
     .ueberlage p.quiz-frage{font-weight:800;font-size:var(--f2);margin:4px 0 10px;line-height:1.3}
-    .quiz-antworten{display:grid;gap:8px}
-    .quiz-antwort{min-height:48px;padding:10px 14px;border-radius:12px;border:2px solid #e3d7bf;background:#fff;
+    .quiz-antworten{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+    .quiz-antwort{min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal;min-height:48px;padding:10px 14px;border-radius:12px;border:2px solid #e3d7bf;background:#fff;
       color:#192f36;font:700 var(--f1)/1.3 Nunito,sans-serif;text-align:left;box-shadow:0 3px 0 #e3d7bf;cursor:pointer}
     .quiz-antwort:active{transform:translateY(2px);box-shadow:0 1px 0 #e3d7bf}
     .quiz-antwort:disabled{cursor:default;opacity:.55;box-shadow:none}
@@ -160,9 +161,9 @@
     .quiz-erklaerung{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#fdf0ee;border:2px solid #f0c4be;
       color:#5a1f19;font-size:var(--f1);line-height:1.35}
     .quiz-erklaerung b{color:#b23a2f}
-    .klapp-karte > summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+    .klapp-karte > summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;min-height:44px}
     .klapp-karte > summary::-webkit-details-marker{display:none}
-    .klapp-karte > summary h3{margin:0}
+    .klapp-karte > summary h3{margin:0;min-width:0;overflow-wrap:anywhere}
     .klapp-hinweis{flex:none;padding:6px 12px;border-radius:99px;background:#f1e6cc;font-weight:800;font-size:var(--f0);color:#5b4520}
     .klapp-karte[open] .klapp-hinweis{background:#e8e1d2}
     .klapp-karte[open] > summary{margin-bottom:8px}

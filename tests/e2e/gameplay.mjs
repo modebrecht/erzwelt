@@ -2,7 +2,7 @@ import { chromium } from 'playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 
 await mkdir('artifacts', { recursive: true });
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,args:["--no-sandbox","--no-proxy-server"]}:{}) });
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
 const page = await context.newPage();
 const pageErrors = [];
@@ -88,7 +88,7 @@ const clickMineById = async id => {
   await page.waitForTimeout(120);
 };
 
-await page.goto('http://127.0.0.1:4173/index.html', { waitUntil: 'load' });
+await page.goto(process.env.ERZWELT_URL || 'http://127.0.0.1:4173/index.html', { waitUntil: 'load' });
 await page.waitForFunction(() => window.__erzweltDidacticComplexity?.declarativeCopy && window.__erzweltKnowledgeQuestFlow && window.__erzweltObjectiveGuide, null, { timeout: 15000 });
 await page.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}' });
 
@@ -380,7 +380,7 @@ const sourceOwnedCopy = await page.evaluate(() => {
     .filter(el => el.textContent.includes('Vereinfachte Rezepte:')).length;
 
   lupeFuellen('geologie');
-  const firstGeoCell = document.querySelector('#lupeinhalt table tr:nth-child(2) td')?.textContent.replace(/\s+/g, ' ').trim() || '';
+  const firstGeoCell = document.querySelector('#lupeinhalt .geo-material .daten-kopf')?.textContent.replace(/\s+/g, ' ').trim() || '';
   const geoModelNotes = [...document.querySelectorAll('#lupeinhalt .notiz')]
     .filter(el => el.textContent.includes('Alle Werte sind vereinfachte Spielwerte.')).length;
 
@@ -433,7 +433,7 @@ for (const [w,h] of [[360,800],[412,915]]) {
   const c = await browser.newContext({ viewport: { width:w, height:h } });
   const p = await c.newPage();
   const errs=[]; p.on('pageerror', e=>errs.push(String(e)));
-  await p.goto('http://127.0.0.1:4173/index.html', { waitUntil:'load' });
+  await p.goto(process.env.ERZWELT_URL || 'http://127.0.0.1:4173/index.html', { waitUntil:'load' });
   await p.waitForTimeout(600);
   const m = await p.evaluate(() => ({w:innerWidth,sw:document.documentElement.scrollWidth,title:document.title}));
   if (errs.length || m.sw > m.w + 1 || !m.title.includes('Erzwelt')) throw new Error(`Viewport ${w}x${h} smoke failed: ${JSON.stringify({errs,m})}`);

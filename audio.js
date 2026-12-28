@@ -328,8 +328,8 @@
     .audio-bereich{margin-top:14px}
     .audio-bereich h4{margin:14px 0 2px;font:800 var(--f2)/1.2 "Baloo 2",sans-serif;color:#a56d0c;letter-spacing:.01em}
     .audio-bereich h3 + h4{margin-top:6px}
-    .musik-wahl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 4px}
-    .musik-wahl .cta{margin:0;min-height:44px;padding:6px 6px;font-size:var(--f1);line-height:1.15}
+    .musik-wahl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(85px * var(--fs,1))),1fr));gap:8px;margin:6px 0 4px}
+    .musik-wahl .cta{margin:0;min-width:0;min-height:44px;padding:6px 6px;font-size:var(--f1);line-height:1.15;white-space:normal;overflow-wrap:anywhere;flex-wrap:wrap;gap:3px 5px}
     .musik-wahl .cta small{display:block;font-size:.75em;opacity:.7}
     .spielmenue-audio{text-align:left}
     .spielmenue-audio .audio-bereich{margin:0;background:#faf3e4;color:#192f36;border-radius:16px;padding:14px 16px}

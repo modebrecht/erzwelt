@@ -398,14 +398,32 @@ body[data-anim="0"] .bau-hammer svg{animation:none;transform:rotate(-10deg)}
 .zeile{display:flex;justify-content:space-between;align-items:center;gap:4px 10px;flex-wrap:wrap;
   padding:8px 0;border-bottom:1px solid var(--linie);font-size:var(--f1)}
 .zeile:last-child{border:none}
-.zeile b{font-variant-numeric:tabular-nums;font-family:"Baloo 2",sans-serif;font-size:var(--f2);white-space:nowrap}
-.zeile b.zu-wenig,td.n.zu-wenig{color:var(--alarm,#c0352b);font-weight:800}
+.zeile b{font-variant-numeric:tabular-nums;font-family:"Baloo 2",sans-serif;font-size:var(--f2);max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:right;margin-left:auto}
+.zeile b.zu-wenig{color:var(--alarm,#c0352b);font-weight:800}
 #team-einsaetze .n{text-align:right}
-#team-einsaetze td:last-child{white-space:nowrap}
 #team-einsaetze .team-ausgaben-summe{margin-top:8px;border-top:2px solid var(--linie)}
 .karte{background:#fff;border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px #00000012}
 .karte h3{font-size:var(--f3);margin-bottom:3px}
 .karte .ort{color:var(--grau);font-size:var(--f0);font-weight:700;margin-bottom:7px}
+/* Einheitliche, kompakte Datenkarten statt seitlich scrollbarer Tabellen. */
+.daten-liste{display:grid;gap:6px;margin:6px 0}
+.daten-karte{min-width:0;border:1px solid var(--linie);border-radius:12px;background:#fff;padding:9px 10px;overflow-wrap:anywhere}
+.daten-kopf{display:flex;align-items:center;gap:6px;min-width:0;font-weight:800;font-size:var(--f1);line-height:1.25}
+.daten-kopf .pb-klein{flex:none}
+.daten-text{font-size:var(--f0);font-weight:600;line-height:1.35;margin-top:4px;color:var(--grau)}
+.daten-raster{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(110px * var(--fs,1))),1fr));gap:4px 10px;margin-top:6px;border-top:1px solid var(--linie);padding-top:5px}
+.daten-metrik{display:flex;flex-direction:column;min-width:0;font-size:var(--f0);line-height:1.25}
+.daten-metrik span{color:var(--grau);font-weight:700}
+.daten-metrik b,.daten-zeile b{font-variant-numeric:tabular-nums;font-weight:800;overflow-wrap:anywhere}
+.daten-metrik b.zu-wenig{color:var(--alarm)}
+.daten-zeile{display:flex;justify-content:space-between;align-items:baseline;gap:4px 8px;flex-wrap:wrap;font-size:var(--f0);padding:5px 0;border-bottom:1px solid var(--linie)}
+.daten-zeile:last-child{border:0}
+.daten-zeile b{margin-left:auto;text-align:right;max-width:100%}
+.daten-laender{display:flex;gap:4px 8px;flex-wrap:wrap;margin-top:4px}
+.daten-laender .flz,.daten-zeile .flz{max-width:100%;white-space:normal;min-width:0}
+.daten-laender .flz span,.daten-zeile .flz span{min-width:0;overflow-wrap:anywhere}
+.daten-karte code{white-space:normal;overflow-wrap:anywhere}
+.daten-leer{color:var(--grau);font-size:var(--f0);font-weight:700;padding:5px 0}
 .stueck{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
 .stueck span{font-size:var(--f0);font-weight:800;padding:4px 9px;border-radius:99px;color:#fff}
 .stueck span.fehlt{opacity:.4;text-decoration:line-through}
@@ -476,7 +494,8 @@ body[data-anim="2"] .wandern{animation:wandern 5s ease-in-out infinite alternate
 
 /* ---------- Regler ---------- */
 .reglerzeile{margin:16px 0}
-.reglerzeile .kopf{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:2px}
+.reglerzeile .kopf{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap;margin-bottom:2px}
+.reglerzeile .kopf>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
 .reglerzeile .kopf b{font-family:"Baloo 2",sans-serif;font-size:var(--f2)}
 .reglerzeile .kopf span{font-family:"Baloo 2",sans-serif;font-size:var(--f2);color:var(--gold2);font-variant-numeric:tabular-nums}
 .reglerzeile small{color:var(--grau);font-size:var(--f0);font-weight:600;display:block;line-height:1.35}
@@ -495,9 +514,18 @@ body[data-anim="2"] .wandern{animation:wandern 5s ease-in-out infinite alternate
   display:flex;align-items:flex-end;justify-content:center;padding:0}
 .ueberlage[hidden]{display:none}
 .ueberlage .tafel{position:relative;background:var(--papier);width:100%;max-width:520px;
-  border-radius:26px 26px 0 0;max-height:92vh;overflow-y:auto;
-  padding:18px 16px calc(env(safe-area-inset-bottom) + 20px);
+  border-radius:26px 26px 0 0;max-height:92vh;overflow:hidden;display:flex;flex-direction:column;
+  padding:0;
   box-shadow:0 -8px 40px #0009;animation:hochrein .34s cubic-bezier(.22,1,.3,1)}
+#seite,#blattinhalt,#lupeinhalt,#einstinhalt{overflow-wrap:anywhere}
+#lupeinhalt,#einstinhalt{min-height:0;overflow-y:auto;overscroll-behavior:contain;flex:1 1 auto;padding:10px 16px calc(env(safe-area-inset-bottom) + 20px)}
+.tafel-kopf{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex:none;padding:12px 12px 8px 16px;border-bottom:1px solid var(--linie)}
+.tafel-kopf .tafel-titel{flex:1;min-width:0;overflow-wrap:anywhere}
+.tafel-kopf .xzu{position:static;flex:none}
+.ueberlage .tafel-kopf h2{padding:0;margin:0;overflow-wrap:anywhere}
+.tafel-kopf .titelzeile{margin:0;align-items:flex-start}
+.tafel-kopf .titelzeile > div{min-width:0;flex:1}
+
 @keyframes hochrein{from{transform:translateY(60px);opacity:.4}}
 .ueberlage h2{font-size:var(--f5);padding-right:52px}
 .ueberlage .unter{color:var(--grau);font-size:var(--f1);margin-bottom:12px}
@@ -534,7 +562,7 @@ body[data-anim="2"] .wandern{animation:wandern 5s ease-in-out infinite alternate
 .wirkung span{background:#e9f7f0;color:#126b47;border-radius:99px;padding:4px 10px;font-size:var(--f0);font-weight:800}
 .perkkarte h3:first-child{margin-top:0}
 .perkkarte .wirkung{margin:7px 0 6px}
-.perkkarte .cta{font-size:var(--f2);padding:12px 10px;gap:6px;white-space:nowrap;margin-top:6px}
+.perkkarte .cta{font-size:var(--f2);padding:12px 10px;gap:6px;white-space:normal;overflow-wrap:anywhere;margin-top:6px}
 .perkkarte .cta svg{width:20px;height:20px}
 @media (max-width:400px){.perkkarte .cta svg{display:none}}
 .perkkarte .notiz.didaktik-praxis{padding:6px 10px;margin:4px 0 8px;font-size:var(--f0);line-height:1.35}
@@ -547,17 +575,19 @@ body[data-anim="2"] .wandern{animation:wandern 5s ease-in-out infinite alternate
 #schleier{position:fixed;inset:0;z-index:60;background:#06202ecc;backdrop-filter:blur(4px);
   display:grid;place-items:center;padding:18px}
 #schleier[hidden]{display:none}
-.dialog{background:var(--papier);border-radius:26px;width:100%;max-width:440px;
+.dialog{background:var(--papier);border-radius:26px;width:100%;max-width:440px;min-width:0;overflow-wrap:anywhere;
   padding:22px;box-shadow:0 20px 50px #0009;max-height:86vh;overflow-y:auto;
   animation:hochrein .34s cubic-bezier(.22,1,.3,1)}
 .dialog .art{display:inline-block;background:var(--alarm);color:#fff;border-radius:99px;
   padding:4px 13px;font-size:var(--f0);font-weight:800;letter-spacing:.08em;text-transform:uppercase}
-.dialog h2{font-size:var(--f5);margin:10px 0 8px}
+.dialog h2{font-size:var(--f5);margin:10px 0 8px;overflow-wrap:anywhere}
+.dialog h2 .flz{max-width:100%}
+.dialog h2 .flz span{min-width:0;overflow-wrap:anywhere}
 .dialog #d-text,.dialog p{font-size:var(--f2);font-weight:600;line-height:1.5;margin-bottom:16px}
-.wahl{display:block;width:100%;text-align:left;background:#fff;border-radius:17px;
+.wahl{display:block;width:100%;max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:left;background:#fff;border-radius:17px;
   padding:14px 16px;margin-bottom:10px;box-shadow:0 3px 0 #e0d3b8}
 .wahl:active{transform:translateY(2px);box-shadow:0 1px 0 #e0d3b8}
-.wahl b{display:block;font-family:"Baloo 2",sans-serif;font-size:var(--f2)}
+.wahl b{display:block;overflow-wrap:anywhere;font-family:"Baloo 2",sans-serif;font-size:var(--f2)}
 .wahl small{color:var(--grau);font-size:var(--f0);font-weight:600;line-height:1.4}
 .wahl-reihe{display:flex;gap:8px;margin-bottom:10px}
 .wahl-reihe>.wahl{flex:1 1 0;min-width:0;margin:0;padding:10px 6px;text-align:center}
@@ -620,12 +650,6 @@ body.fensterauf #toasts{opacity:0}
 .toast.geld{border-left:5px solid var(--gold)}
 @keyframes rein{from{opacity:0;transform:translateY(-10px)}}
 
-/* Tabellen scrollen bei Bedarf in sich selbst – nie die ganze Seite */
-table{width:100%;border-collapse:collapse;font-size:var(--f1);
-  display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
-th,td{text-align:left;padding:8px 4px;border-bottom:1px solid var(--linie);vertical-align:middle}
-th{font-size:var(--f0);text-transform:uppercase;letter-spacing:.04em;color:var(--grau)}
-td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
 code{background:var(--papier2);padding:2px 7px;border-radius:7px;font-size:var(--f0)}
 #seite p,.ueberlage p{font-size:var(--f1);font-weight:600;line-height:1.55;margin-bottom:11px}
 .leise{color:var(--grau)}
@@ -723,14 +747,14 @@ html:not(.erzwelt-bereit) body{background:radial-gradient(130% 120% at 50% 0%,#1
 
 <div id="einst" class="ueberlage" hidden>
   <div class="tafel" role="dialog" aria-modal="true" data-t-aria="html.aria.einstellungen">
-    <button class="xzu" data-schliessen="einst" data-t-aria="html.aria.schliessen"></button>
+    <div class="tafel-kopf"><div class="tafel-titel"></div><button class="xzu" data-schliessen="einst" data-t-aria="html.aria.schliessen"></button></div>
     <div id="einstinhalt"></div>
   </div>
 </div>
 
 <div id="lupe" class="ueberlage" hidden>
   <div class="tafel" role="dialog" aria-modal="true" data-t-aria="html.aria.wissensfeld">
-    <button class="xzu" data-schliessen="lupe" data-t-aria="html.aria.schliessen"></button>
+    <div class="tafel-kopf"><div class="tafel-titel"></div><button class="xzu" data-schliessen="lupe" data-t-aria="html.aria.schliessen"></button></div>
     <div id="lupeinhalt"></div>
   </div>
 </div>
@@ -4640,6 +4664,10 @@ function blattFab(land, teile = {}){
   }).join("");
 
   // Läuft hier schon eine Produktlinie, ist der Katalog zugeklappt (sonst 7 Produkte unter den eigenen Linien)
+  const bisherOffen = document.querySelector("#blattinhalt details.neue-linie");
+  if (bisherOffen && bisherOffen.dataset.land === land){
+    bisherOffen.open ? neueLinieOffen.add(land) : neueLinieOffen.delete(land);
+  }
   const hatLinie = !tutorialLaeuft() && S.fabriken.some(f => f.land === land);
   const katalog = !auswahl.length ? "" : hatLinie
     ? `<details class="neue-linie" data-land="${land}"${neueLinieOffen.has(land) ? " open" : ""}><summary><h3>${textVon("kern.neue-produktlinie-n", {n:auswahl.length})}</h3><span class="klapp-hinweis">${textVon(neueLinieOffen.has(land) ? "quiz.klappAus" : "quiz.klappZeigen")}</span></summary>${neu}</details>`
@@ -4651,7 +4679,7 @@ function blattFab(land, teile = {}){
 const neueLinieOffen = new Set();
 document.addEventListener("toggle", e => {
   const d = e.target;
-  if (!d.matches?.("details.neue-linie")) return;
+  if (!d.isConnected || !d.matches?.("details.neue-linie")) return;
   d.open ? neueLinieOffen.add(d.dataset.land) : neueLinieOffen.delete(d.dataset.land);
   const h = d.querySelector(".klapp-hinweis"); if (h) h.textContent = textVon(d.open ? "quiz.klappAus" : "quiz.klappZeigen");
 }, true);
@@ -4733,9 +4761,8 @@ function seiteTeam(teile = {}){
           : geht ? textVon("kern.personen-einstellen", {n:menge}) : textVon("kern.zu-wenig-geld-anstellen"))}</button>` + (teile.nachAnstellen || ""));
   const T = (k, w) => textVon("kern.team." + k, w);
   // teile.einsaetze: Stellenbrett (team-brett.js) statt der Tabelle
-  const einsaetze = teile.einsaetze || (rows.length ? `<table><thead><tr><th scope="col">${T("spalte-ort")}</th><th scope="col" class="n">${T("spalte-leute")}</th><th scope="col" class="n">${T("spalte-lohn")}</th></tr></thead><tbody>
-        ${rows.map(r=>`<tr><td><span class="flz">${r[0]?flagge(r[0]):`<span style="width:1.7em;display:inline-block">${IK.muenze}</span>`}<span>${r[1]}</span></span></td>
-          <td class="n">${r[2]}</td><td class="n">${chf(r[2] * r[3] * lohnFaktor)}</td></tr>`).join("")}</tbody></table>`
+  const einsaetze = teile.einsaetze || (rows.length ? `<div class="daten-liste">${rows.map(r=>`<article class="daten-karte"><div class="daten-kopf"><span class="flz">${r[0]?flagge(r[0]):IK.muenze}<span>${r[1]}</span></span></div>
+    <div class="daten-raster"><div class="daten-metrik"><span>${T("spalte-leute")}</span><b>${r[2]}</b></div><div class="daten-metrik"><span>${T("spalte-lohn")}</span><b>${chf(r[2] * r[3] * lohnFaktor)}</b></div></div></article>`).join("")}</div>`
       : `<p class="leise">${textVon("kern.noch-niemand-angestellt")}</p>`);
   // Gerüst hier, Sätze in texte.de.js (kern.team.*): Texte ändern bricht kein Layout
   return `<h1>${T("kopf")}</h1><div class="unter">${T("unter")}</div>
@@ -4876,6 +4903,7 @@ function seiteWissen(teile = {}){ return wissenKopf(teile) + wissenFelder(teile)
 function lupeFuellen(segId){
   const seg = WISSEN.find(s => s.id === segId);
   if (!seg) return;
+  const neueLupe = offeneLupe !== segId || $("#lupe").hidden;
   offeneLupe = segId;
   const naechst = naechsterPerk(seg);
   const idx = naechst ? seg.perks.indexOf(naechst) : -1;
@@ -4898,18 +4926,17 @@ function lupeFuellen(segId){
     : `<div class="perkkarte fertig"><span class="marke">${L("vollstaendig")}</span>
         <h3>${L("alle-titel")}</h3><p>${L("alle-text", {feld:seg.titel})}</p></div>`;
 
-  const formeln = seg.formeln ? `<div class="karte"><h3>${L("formeln")}</h3><table>${seg.formeln.map(f=>`<tr><td>${f[0]}</td><td><code>${f[1]}</code></td></tr>`).join("")}</table></div>` : "";
+  const formeln = seg.formeln ? `<div class="karte"><h3>${L("formeln")}</h3><div class="daten-liste">${seg.formeln.map(f=>`<article class="daten-karte"><b class="daten-kopf">${f[0]}</b><div class="daten-text"><code>${f[1]}</code></div></article>`).join("")}</div></div>` : "";
 
-  const materialTabelle = seg.id === "geologie" ? `<div class="karte"><h3>${L("woher-titel")}</h3>
-    <table><tr><th>${L("woher-spalte-1")}</th><th>${L("woher-spalte-2")}</th></tr>
+  const materialTabelle = seg.id === "geologie" ? `<div class="karte"><h3>${L("woher-titel")}</h3><div class="daten-liste">
     ${Object.keys(MATERIAL).map(k => {
       const laender = [...new Set(MINEN.filter(m=>m.mat===k).map(m=>m.land))];
       const quellen = [...new Set(MINEN.filter(m=>m.mat===k).map(m=>rohstoffDerMine(m)))];
-      return `<tr><td><i class="punkt" style="background:${MATERIAL[k].farbe}"></i> <b>${quellen.join(" / ")} → ${MATERIAL[k].name}</b><br>
-        <small style="color:var(--grau);font-weight:600">${MATERIAL[k].wofuer}</small><br>
-        <small style="font-weight:800">${textVon("kern.ausbeute-zeile", {p1:(MATERIAL[k].ausbeute*100).toFixed(0)})}</small></td>
-        <td>${laender.map(l=>`<span class="flz" style="margin-right:6px">${flagge(l,"mini")}<span style="font-size:var(--f0)">${LAND[l].name}</span></span>`).join("")}</td></tr>`;
-    }).join("")}</table>
+      return `<article class="daten-karte geo-material"><div class="daten-kopf"><i class="punkt" style="background:${MATERIAL[k].farbe}"></i><b>${quellen.join(" / ")} → ${MATERIAL[k].name}</b></div>
+        <div class="daten-text">${MATERIAL[k].wofuer} · ${textVon("kern.ausbeute-zeile", {p1:(MATERIAL[k].ausbeute*100).toFixed(0)})}</div>
+        <div class="daten-text"><b>${L("woher-spalte-2")}</b></div>
+        <div class="daten-laender">${laender.map(l=>`<span class="flz">${flagge(l,"mini")}<span style="font-size:var(--f0)">${LAND[l].name}</span></span>`).join("")}</div></article>`;
+    }).join("")}</div>
     <div class="notiz blau">${L("woher-notiz")}</div></div>` : "";
 
   const rezepte = seg.id === "fabrik" ? `<div class="karte"><h3>${L("geraet-titel")}</h3>
@@ -4919,13 +4946,13 @@ function lupeFuellen(segId){
         .map(k => `${MATERIAL[k].sym} = ${MATERIAL[k].name}`).join(" · ")})}</div></div>` : "";
 
   const loehne = seg.id === "leute" ? `<div class="karte"><h3>${L("loehne-titel")}</h3>
-    <table><tr><th>${L("loehne-spalte-1")}</th><th class="n">${L("loehne-spalte-2")}</th></tr>${Object.keys(LAND).sort((a,b)=>LAND[a].lohn-LAND[b].lohn).map(l =>
-      `<tr><td><span class="flz">${flagge(l)}<span>${LAND[l].name}</span></span></td>
-        <td class="n">${chf(LAND[l].lohn)}</td></tr>`).join("")}</table>
+    <div class="daten-text">${L("loehne-spalte-2")}</div>
+    <div class="daten-liste daten-loehne">${Object.keys(LAND).sort((a,b)=>LAND[a].lohn-LAND[b].lohn).map(l =>
+      `<div class="daten-zeile"><span class="flz">${flagge(l)}<span>${LAND[l].name}</span></span><b>${chf(LAND[l].lohn)}</b></div>`).join("")}</div>
     <div class="notiz">${L("loehne-notiz")}</div></div>` : "";
 
   $("#lupeinhalt").innerHTML = `
-    <div class="titelzeile" style="padding-right:52px">
+    <div class="titelzeile">
       <span class="sicon" style="background:${seg.farbe}22;color:${seg.farbe};width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:none">${IK[seg.ikon]||IK.wissen}</span>
       <div><h2>${seg.titel}</h2><div class="ort">${seg.kurz}</div></div></div>
     ${seg.text.map(t=>`<p>${t}</p>`).join("")}
@@ -4933,9 +4960,17 @@ function lupeFuellen(segId){
     <div class="karte zum-merken"><h3>${L("zum-merken")}</h3>
       ${seg.fakten.map((f,i)=>`<div class="fakt"><span class="nr">${i+1}</span><span>${f}</span></div>`).join("")}</div>
     ${erforscht}${angebot}`;
+  if(neueLupe)$("#lupeinhalt").scrollTop=0;
   einzug($("#lupeinhalt"));
   $("#lupe").hidden = false;
   fensterKlasse();
+}
+
+/* Fester Fensterkopf: Titel und Kreuz bleiben sichtbar, nur der Inhalt scrollt. */
+function tafelKopfSetzen(id){
+  const inhalt = $("#"+id+"inhalt"), titel = $("#"+id+" .tafel-titel");
+  const kopf = inhalt?.firstElementChild;
+  if(titel && kopf?.matches("h2,.titelzeile")) titel.replaceChildren(kopf);
 }
 
 /* ---------- Einstellungen ---------- */
@@ -4954,6 +4989,7 @@ function meldungsdauerAnzeige(prozent = OPT.meldungsdauer){
   return sekunden(meldungBasis(false)) + " / " + sekunden(meldungBasis(true)) + " s";
 }
 function einstFuellen(){
+  const neu = $("#einst").hidden;
   // Gerüst hier, Sätze in texte.de.js (kern.einst.*)
   const E = k => textVon("kern.einst." + k);
   $("#einstinhalt").innerHTML = `
@@ -4989,6 +5025,8 @@ function einstFuellen(){
       <button class="cta" data-spielstand="menue">${E("speichern-menue")}</button>
       <button class="cta still" data-spielstand="export">${E("exportieren")}</button>
     </div>`;
+  tafelKopfSetzen("einst");
+  if(neu)$("#einstinhalt").scrollTop=0;
   $("#einst").hidden = false;
   fensterKlasse();
 }

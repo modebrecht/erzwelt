@@ -87,6 +87,9 @@ jobs:
       - name: Verify company income breakdown
         run: node tests/e2e/firma-einnahmen.mjs
 
+      - name: Verify consistent menus and cards at four screen configurations
+        run: PREMIUM_WIDE=1 PREMIUM_SCREENSHOT_DIR=artifacts/premium-ui node tests/e2e/premium-ui-audit.mjs
+
       - name: Verify product research (Produktentwicklung)
         run: |
           node tests/e2e/produktentwicklung.mjs

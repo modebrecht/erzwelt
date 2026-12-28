@@ -10,11 +10,11 @@
      lupeVor, lupeVoraussetzung, hinweis   didactic-should.js
      questSchritt          knowledge-quest-flow.js  Aufgabe der Wissens-Quest
      engpassSchritt        engpass.js       Engpass als nächster Schritt
-     modellRegeln          modell-regeln.js «Das Spielmodell» als Tabelle
+     modellRegeln          modell-regeln.js «Das Spielmodell» als Karten
      lupeEinfuehrung       einfuehrung.js   Verbesserungen erst nach der Einführung
      lupeUebersichtZu      monatsuebersicht.js  Fenster wieder als Wissensfeld
      lupeGeschichteZu      geschichte.js    Fenster wieder als Wissensfeld
-     quiz                  wissen-quiz.js   lange Tabellen zuklappen, Frage einfügen
+     quiz                  wissen-quiz.js   lange Kartenlisten zuklappen, Frage einfügen
      perkJetzt             perk-jetzt.js    was die Verbesserung jetzt bringt
      expeditionSchritt     nebel.js         fehlender Rohstoff: Expedition
    ============================================================ */
@@ -32,6 +32,7 @@
     T.lupeEinfuehrung();
     T.quiz?.(segId);
     T.perkJetzt?.(segId);
+    tafelKopfSetzen("lupe");
   };
 
   /* Tipps nach dem Tutorial. Reihenfolge: Expedition → Engpass (ohne Wissens-Quest) → Wissens-Quest → allgemeiner Hinweis.

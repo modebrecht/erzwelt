@@ -77,6 +77,7 @@
       <div class="mu-monate">${karten.join("")}</div>
       ${hinweis}
       <p class="mu-erklaerung">${t("erklaerung")}</p>`;
+    tafelKopfSetzen("lupe");
   }
 
   function oeffnen(){
@@ -86,7 +87,7 @@
     tafel.setAttribute("aria-label", t("titel"));
     lupe.hidden = false;
     fensterKlasse();
-    tafel.scrollTop = 0;
+    inhalt.scrollTop = 0;
     lupe.querySelector(".xzu")?.focus({preventScroll:true});
   }
 

@@ -65,7 +65,7 @@
     .sd-panel p{margin:0 0 6px;font-weight:700;font-size:calc(14px*var(--fs,1)*var(--sk,1));line-height:1.35}
     .sd-panel .sd-klein{font-size:calc(12.5px*var(--fs,1)*var(--sk,1));color:#5f5547}
     .sd-panel .sd-warn{color:#a3322a}
-    .sd-zu{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:10px;border:0;background:#00000010;font-size:22px;line-height:1;color:#192f36}
+    .sd-zu{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:10px;border:2px solid var(--alarm,#c0352b);background:#fff;font-size:22px;line-height:1;color:var(--alarm,#c0352b);box-shadow:0 2px 0 #b83c37;font-weight:800}
     .sd-knopf{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:12px;border:0;background:#f5b73d;color:#3d2a00;
       font:800 calc(14.5px*var(--fs,1)*var(--sk,1))/1.2 "Baloo 2",sans-serif;box-shadow:0 3px 0 #b8841f}
     .sd-knopf.zweit{background:#ece5d6;color:#4f4437;box-shadow:0 3px 0 #cbbfa6}
@@ -146,9 +146,9 @@
     /* Gebäude aus der Aufgabe: goldener Rahmen, auch wenn noch Holz fehlt; baubar: pocht (grösser/kleiner) */
     .sd-bau.sd-zeig{border-color:#f5b73d;border-width:3px;background:#fff6dc}
     .sd-bau.sd-zeig{position:relative}
-    .sd-bau.sd-zeig:not(:disabled)::after{content:"";position:absolute;inset:-3px;border:3px solid #ffd23f;border-radius:inherit;pointer-events:none;
+    .sd-bau.sd-zeig:not(:disabled)::after{content:"";position:absolute;inset:0;border:3px solid #ffd23f;border-radius:inherit;pointer-events:none;
       animation:sd-bau-puls 1.1s ease-in-out infinite;animation-play-state:var(--bewegung,running)}
-    @keyframes sd-bau-puls{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.07);opacity:.25}}
+    @keyframes sd-bau-puls{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1);opacity:.25}}
     body[data-anim="0"] .sd-bau.sd-zeig::after{animation:none}
     @keyframes sd-knopf-puls{0%,100%{box-shadow:0 0 0 0 #ffd23fcc}50%{box-shadow:0 0 0 7px #ffd23f00}}
     .sd-zeiger-rand{animation:sd-zeig-rand 1.1s ease-in-out infinite;animation-play-state:var(--bewegung,running)}
@@ -464,20 +464,20 @@
     .sd-bau > .abzeichen{grid-area:preis;margin:0;gap:1px;font-size:calc(11px*var(--fs,1)*var(--sk,1));padding:0 4px 0 1px}
     .sd-bau > .abzeichen svg{width:13px;height:13px}
     .sd-bau > b{grid-area:name;margin-top:1px}
-    .sd-bau > .sd-wozu{grid-area:wozu;white-space:nowrap;font-size:max(11px, calc(10px*var(--fs,1)*var(--sk,1)))}
+    .sd-bau > .sd-wozu{grid-area:wozu;white-space:normal;max-width:100%;overflow-wrap:anywhere;font-size:max(11px, calc(10px*var(--fs,1)*var(--sk,1)))}
     .sd-bau > .sd-neu{top:3px;right:3px;width:9px;height:9px;padding:0;border-radius:50%;font-size:0;box-shadow:0 0 0 2px #fff}
     /* Bauliste lesbar (Matty, 6.12.2026: «verschlimmbessert»): Bild gross oben, darunter Name, was es bringt, Preis zuunterst.
        Farbe des Zeitalters als Rahmen statt als Streifen; der Pfeil der Aufgabe als gelber Ring aussen */
-    .sd-bau,.sd-bauen.viele .sd-bau{flex:0 0 94px;width:94px;grid-template-columns:1fr;grid-template-areas:"bild" "name" "wozu" "preis";
+    .sd-bau,.sd-bauen.viele .sd-bau{flex:0 0 max(94px,calc(85px*var(--fs,1)*var(--sk,1)));width:max(94px,calc(85px*var(--fs,1)*var(--sk,1)));grid-template-columns:minmax(0,1fr);grid-template-areas:"bild" "name" "wozu" "preis";
       justify-items:center;row-gap:2px;padding:5px 3px 6px;border:2.5px solid var(--zf,#e3d7bf)}
     .sd-bau::before{content:none}
     .sd-bau > svg,.sd-bauen.viele .sd-bau > svg{width:36px;height:36px}
     .sd-bauen .sd-bau:has(.sd-standort-info){grid-template-columns:minmax(0,1fr);grid-template-areas:"bild" "name" "wozu" "standort" "preis"}
     .sd-bau > .sd-standort-info{grid-area:standort;white-space:normal;max-width:100%;font-size:max(10px,calc(10px*var(--fs,1)*var(--sk,1)));font-weight:800;color:#356344; justify-self:center;text-align:center;overflow-wrap:anywhere;line-height:1.15}
-    .sd-bau > .sd-rate{max-width:calc(100% - 10px);display:flex;justify-content:center}
-    .sd-bau > .sd-rate .abzeichen{font-size:calc(11px*var(--fs,1)*var(--sk,1));padding:0 5px 0 1px;white-space:nowrap}
+    .sd-bau > .sd-rate{max-width:100%;min-width:0;display:flex;justify-content:center}
+    .sd-bau > .sd-rate .abzeichen{max-width:100%;font-size:calc(11px*var(--fs,1)*var(--sk,1));padding:0 5px 0 1px;white-space:nowrap}
     .sd-bau > .sd-rate .abzeichen svg{width:13px;height:13px}
-    .sd-bau > .abzeichen{grid-area:preis;margin-top:2px;background:#fde4df;color:#9b2a20;box-shadow:none;border:1.5px solid #e9a79f;
+    .sd-bau > .abzeichen{grid-area:preis;max-width:100%;margin-top:2px;background:#fde4df;color:#9b2a20;box-shadow:none;border:1.5px solid #e9a79f;
       font-size:calc(12.5px*var(--fs,1)*var(--sk,1));font-weight:900;padding:1px 7px 1px 2px}
     .sd-bau > .abzeichen svg{width:15px;height:15px}
     .sd-bau.sd-zeig{border-color:var(--zf,#e3d7bf);border-width:2.5px;box-shadow:0 0 0 3px #f5b73d}

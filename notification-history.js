@@ -74,8 +74,8 @@
     .toast-history-head .hist-icon svg{width:19px;height:19px}
     .toast-history-head h2{font-size:var(--f3);margin:0}
     .toast-history-head small{display:block;font-size:var(--f0);opacity:.72;font-weight:700;margin-top:1px}
-    #toast-history-close{margin-left:auto;width:36px;height:36px;border-radius:11px;background:#ffffff13;color:#fff;
-      display:grid;place-items:center;font-size:22px;line-height:1}
+    #toast-history-close{margin-left:auto;flex:none;width:36px;height:36px;border-radius:11px;background:#fff;border:2px solid var(--alarm);color:var(--alarm);box-shadow:0 2px 0 #b83c37;
+      display:grid;place-items:center;font-size:22px;font-weight:800;line-height:1}
     #toast-history-list{overflow:auto;padding:9px 10px 16px;display:flex;flex-direction:column;gap:7px;overscroll-behavior:contain}
     .toast-history-empty{padding:28px 12px;text-align:center;color:var(--grau);font-size:var(--f1)}
     .toast-history-item{position:relative;padding:10px 11px 10px 15px;border-radius:14px;background:#fffaf0;

@@ -8,24 +8,37 @@
   let handStueck = 0;
   for (const p in PRODUKT) handStueck += Math.min(S.ware[p]||0, Math.round(nachfrage(p)));
 
-  // Eigene Produkte (Fabrik oder Lager) oben; die übrigen aufklappbar – zum Vergleichen vor dem nächsten Fabrikbau
-  // Spalte «Prod.»: was die eigenen Fabriken pro Tag herstellen, direkt neben der Nachfrage (Durchspielen 4.12.2026)
-  const zeile = p => { const hat = (S.fabriken||[]).some(f => f.produkt === p), prod = fabrikProduktion(p), nf = Math.round(nachfrage(p));
-    return `<tr><td>${typeof produktBild === "function" ? produktBild(p, "pb-klein") : ""}${PRODUKT[p].name}</td><td class="n${hat && prod < nf * .85 ? " zu-wenig" : ""}">${hat ? prod : "–"}</td><td class="n">${nf}</td><td class="n">${S.ware[p]||0}</td><td class="n">${Math.round(warenPreis(p))}</td></tr>`; };
-  const eigen = Object.keys(PRODUKT).filter(p => (S.ware[p]||0) > 0 || (S.fabriken||[]).some(f => f.produkt === p));
-  const andere = Object.keys(PRODUKT).filter(p => !eigen.includes(p));
-  const kopfzeile = `<tr><th>${textVon("didacticui.spalte-produkt")}</th>${["prod", "nachfr", "lager", "chf"].map(s => `<th class="n">${textVon("didacticui.spalte-" + s)}</th>`).join("")}</tr>`;
-  const prod = eigen.length ? eigen.map(zeile).join("") : `<tr><td colspan="5" class="leer-zeile">${textVon("didacticui.noch-keine-fabrik")}</td></tr>`;
-  const weitere = andere.length ? `<details class="weitere-produkte"><summary>${textVon("didacticui.weitere-produkte", {n:andere.length})}</summary><table>${kopfzeile}${andere.map(zeile).join("")}</table></details>` : "";
-  const roh = Object.keys(MATERIAL).map(k => {
-    const quellen = MINEN.filter(m=>m.mat===k && S.minen[m.id]);
-    const quelle = quellen.length ? quellen.map(m=>m.ort).join(", ") : "–";
-    return `<tr><td><i class="punkt" style="background:${MATERIAL[k].farbe}"></i> ${MATERIAL[k].name}</td><td>${quelle}</td><td class="n">${Math.round(S.mat[k]||0)}</td><td class="n">${Math.round(S.erz[k]||0)}</td></tr>`;
+  // Eigene Produkte oben, weitere Produkte im gleichen Kartenlayout aufklappbar.
+  const T = (k, w) => textVon("didacticui.markt." + k, w);
+  const metrik = (label, wert, klasse="") => `<div class="daten-metrik"><span>${label}</span><b class="${klasse}">${wert}</b></div>`;
+  const zeile = p => {
+    const hat = (S.fabriken||[]).some(f=>f.produkt===p), prod = fabrikProduktion(p), nf = Math.round(nachfrage(p));
+    return `<article class="daten-karte markt-produkt" data-produkt="${p}"><div class="daten-kopf">${typeof produktBild==="function"?produktBild(p,"pb-klein"):""}<b>${PRODUKT[p].name}</b></div><div class="daten-raster">
+      ${metrik(T("produktion"),hat?prod.toLocaleString("de-CH"):"–",hat && prod < nf*.85?"zu-wenig":"")}
+      ${metrik(T("nachfrage"),nf.toLocaleString("de-CH"))}
+      ${metrik(T("lagerStueck"),Math.round(S.ware[p]||0).toLocaleString("de-CH"))}
+      ${metrik(T("preisStueck"),chf(warenPreis(p)))}</div></article>`;
+  };
+  const eigen = Object.keys(PRODUKT).filter(p=>(S.ware[p]||0)>0||(S.fabriken||[]).some(f=>f.produkt===p));
+  const andere = Object.keys(PRODUKT).filter(p=>!eigen.includes(p));
+  const altDetails = document.querySelector("#seite .weitere-produkte");
+  const offen = altDetails?.open === true;
+  const prod = eigen.length ? `<div class="daten-liste">${eigen.map(zeile).join("")}</div>` : `<div class="daten-leer">${textVon("didacticui.noch-keine-fabrik")}</div>`;
+  const weitere = andere.length ? `<details class="weitere-produkte" ${offen?"open":""}><summary><b>${T("weitereProdukte",{n:andere.length})}</b><span class="klapp-hinweis">${textVon(offen?"quiz.klappAus":"quiz.klappZeigen")}</span></summary><div class="daten-liste">${andere.map(zeile).join("")}</div></details>` : "";
+  let ohne=0;
+  const roh = Object.keys(MATERIAL).map(k=>{
+    const quellen=MINEN.filter(m=>m.mat===k && S.minen[m.id]);
+    const mat=Math.round(S.mat[k]||0), erz=Math.round(S.erz[k]||0);
+    if(!quellen.length && !mat && !erz){ohne++;return "";}
+    const quelle=quellen.length?quellen.map(m=>m.ort).join(", "):"–";
+    return `<article class="daten-karte markt-material" data-material="${k}"><div class="daten-kopf"><i class="punkt" style="background:${MATERIAL[k].farbe}"></i><b>${MATERIAL[k].name}</b></div>
+      <div class="daten-text">${T("spalte-quelle")}: ${quelle}</div>
+      <div class="daten-raster">${metrik(T("spalte-bereit"),mat.toLocaleString("de-CH"))}${metrik(T("spalte-rohstoff"),erz.toLocaleString("de-CH"))}</div></article>`;
   }).join("");
+  const leerRoh = ohne ? `<div class="daten-leer">${textVon("kurztexte.weitere-rohstoffe-noch-keine",{p1:ohne})}</div>` : "";
   const eff = S.globalMod.filter(m => m.bis > S.tag);
 
   // Gerüst hier, Sätze in texte.de.js (didacticui.markt.*): Texte ändern bricht kein Layout
-  const T = (k, w) => textVon("didacticui.markt." + k, w);
   const v = S.verkaeufer || 0;
   const knopfText = handStueck <= 0 ? textVon("didacticui.nichts-zu-verkaufen") : heuteSchon ? textVon("didacticui.heute-schon-verkauft")
     : textVon("didacticui.selbst-verkaufen") + handStueck + textVon("abschlusszerti.stueck");
@@ -41,10 +54,15 @@
       <div class="zeile"><span>${T("kapazitaet")}</span><b>${T("stueck-tag", {n:kraft})}</b></div><div class="zeile"><span>${T("lohnkosten")}</span><b>${T("pro-monat", {betrag:chf(v * VERKAUF_LOHN)})}</b></div>
       <div class="zeile"><span>${T("fabriken")}</span><b>${T("stueck-tag", {n:fabrikProduktion()})}</b></div>
     </div>
-    <div class="karte"><h3>${T("produkte")}</h3><table>${kopfzeile}${prod}</table>${weitere}<div class="notiz">${T("produkte-hinweis")}</div></div>
-    <div class="karte"><h3>${T("lager-titel")}</h3><table><tr><th>${T("spalte-material")}</th><th>${T("spalte-quelle")}</th><th class="n">${T("spalte-bereit")}</th><th class="n">${T("spalte-rohstoff")}</th></tr>${roh}</table><div class="notiz">${T("lager-hinweis")}</div></div>
+    <div class="karte"><h3>${T("produkte")}</h3>${prod}${weitere}<div class="notiz">${T("produkte-hinweis")}</div></div>
+    <div class="karte"><h3>${T("lager-titel")}</h3><div class="daten-liste">${roh}${leerRoh}</div><div class="notiz">${T("lager-hinweis")}</div></div>
     ${einfluesse}`;
 };
+
+document.addEventListener("toggle", e=>{
+  const d=e.target; if(!d.isConnected || !d.matches?.(".weitere-produkte"))return;
+  const h=d.querySelector(".klapp-hinweis");if(h)h.textContent=textVon(d.open?"quiz.klappAus":"quiz.klappZeigen");
+},true);
 
 /* Vor jedem Zeichnen (Reihenfolge: module/karte.js) */
 (window.__erzweltKarteTeile ||= {}).didaktikVor = () => didaktikMigration();

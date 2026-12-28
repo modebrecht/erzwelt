@@ -344,13 +344,16 @@
   }
   function kapitelZeigen(id){
     if (!lupe || !inhalt) return;
+    const neu = offen !== id || lupe.hidden;
     offen = id;
-    inhalt.innerHTML = `<div class="titelzeile" style="padding-right:52px">
+    inhalt.innerHTML = `<div class="titelzeile">
         <span class="sicon gs-icon">${IK.wissen || ""}</span>
         <div><h2>${t(id + ".titel")}</h2><div class="ort">${t("kapitelNr", {nr:KAPITEL.indexOf(id) + 1})} · ${t(id + ".zeit")}</div></div></div>
       ${bild(id)}
       ${erreichbar(id) && bezahlt(id) ? `<div class="karte gs-text">${[1, 2, 3].map(n => `<p>${t(id + ".t" + n)}</p>`).join("")}</div>
       ${fragekarte(id)}${denkkarte(id)}${spielKarte(id)}` : sperrkarte(id)}`;
+    tafelKopfSetzen("lupe");
+    if(neu)inhalt.scrollTop=0;
     tafel?.setAttribute("aria-label", t(id + ".titel"));
     lupe.hidden = false;
     fensterKlasse();
@@ -425,14 +428,14 @@
     .gs-liste > .gs-kapitel.fertig::after{background:#2fbe7e}
     .gs-liste > .gs-kapitel.zu::after{background:#cfc6b4}
     .gs-liste > .gs-kapitel.sd-besuch-knopf::after{display:none}
-    .gs-kapitel{display:grid;grid-template-columns:76px minmax(0,1fr);width:100%;min-width:0;box-sizing:border-box;align-items:center;gap:2px 10px;text-align:left;
+    .gs-kapitel{display:grid;grid-template-columns:min(76px,24%) minmax(0,1fr);width:100%;min-width:0;box-sizing:border-box;align-items:center;gap:2px 10px;text-align:left;
       padding:10px 12px;min-height:56px;border-radius:14px;border:2px solid #e3d7bf;background:#fff;color:#192f36;
       box-shadow:0 3px 0 #e3d7bf;cursor:pointer;font:inherit}
     .gs-kapitel:active{transform:translateY(2px);box-shadow:0 1px 0 #e3d7bf}
-    .gs-kapitel .gs-zeit{grid-column:2;font-size:var(--f0);font-weight:800;color:var(--grau)}
-    .gs-kapitel b{grid-column:2;font-family:"Baloo 2",sans-serif;font-size:var(--f2);line-height:1.2}
+    .gs-kapitel .gs-zeit{grid-column:2;min-width:0;overflow-wrap:anywhere;font-size:var(--f0);font-weight:800;color:var(--grau)}
+    .gs-kapitel b{grid-column:2;min-width:0;overflow-wrap:anywhere;font-family:"Baloo 2",sans-serif;font-size:var(--f2);line-height:1.2}
     .gs-kapitel .gs-marke{grid-column:2;justify-self:start;margin-top:3px;font-size:var(--f0);font-weight:800;padding:3px 9px;border-radius:99px;
-      background:#fff2c9;color:#6b4a0a;white-space:nowrap}
+      background:#fff2c9;color:#6b4a0a;white-space:normal;max-width:100%;overflow-wrap:anywhere}
     .gs-kapitel .gs-marke.ok{background:#e3f6ec;color:#155c3b}
     .gs-kapitel.fertig{border-color:#cfe6d8;box-shadow:0 3px 0 #cfe6d8}
     .gs-kapitel.zu{opacity:.62}
@@ -446,7 +449,7 @@
     .gs-spiel p{margin:0;font-weight:700;line-height:1.45}
     .gs-sperre .cta:disabled{opacity:.5}
     .gs-sperre .gs-fehlt{color:#a3322a;font-size:var(--f0)}
-    .gs-mini{grid-column:1;grid-row:1 / span 3;align-self:center;width:76px;height:34px;border-radius:6px;display:block}
+    .gs-mini{grid-column:1;grid-row:1 / span 3;align-self:center;width:76px;max-width:100%;height:auto;aspect-ratio:320/140;border-radius:6px;display:block}
     .gs-bild{display:block;width:100%;height:auto;border-radius:16px;margin:0 0 12px;box-shadow:0 2px 8px #0001}
     /* Niedrige Bildschirme (Schul-PC 1280×720): Bild kleiner, damit Frage und erste Antworten ohne Scrollen sichtbar sind */
     @media (max-height:820px){ .gs-bild{width:auto;height:min(110px,16vh);max-width:100%;margin-inline:auto} }
