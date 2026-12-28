@@ -61,7 +61,7 @@ try{
     assert.ok(Math.abs(flow.erz-.10)<1e-8&&Math.abs(flow.kohle)<1e-8,JSON.stringify(flow));
     assert.match(flow.text,/Rennofen arbeitet/);
     assert.match(flow.text,/Rohstoffe werden direkt verarbeitet/);
-    assert.match((await update({leute:2})).text,/Rennofen ohne Arbeiter/);
+    assert.match((await update({leute:2})).text,/Rennofen 0\/1/);
     assert.match((await update({leute:3,eisenerz:1,kohle:0,holz:25})).text,/Zu wenig Holz/);
     // Der Fortschritt verschwindet beim Erreichen des echten Ziels, nächste Aufgabe: Schmiede.
     const fertig=await page.evaluate(()=>{const A=__erzweltSiedlung,z=S.siedlung;

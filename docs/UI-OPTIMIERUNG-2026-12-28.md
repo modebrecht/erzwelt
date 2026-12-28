@@ -61,3 +61,9 @@ Die Bronze-CI-Prüfung hatte unabhängig davon einen Timing-Fehler: Zwischen dem
 - Keine Änderung an Baukosten, Produktionsraten, Händlerpreisen oder Aufgabenbedingungen.
 
 Tests: `tests/e2e/dorf-bronze-plan.mjs` prüft Ziele und Lieferungen, tatsächliche Annahme/Gegenangebot und Restvorrat, fehlenden Vorrat, Warnung ohne Sperre, stabil bleibende Buttons, Personalauswahl und 320/390/1280 px inklusive 175 % Schrift. Bestehende kompakte Produktionskarten und Bronze-Fortschritt (2D/3D) zusätzlich geprüft. Standalone-Build und PDF-Unit bestanden.
+
+### Eisenzeit – Produktionsübersicht, Holzreserve und Personal
+- Der Hinweis zeigt die noch erforderliche Eisenmenge aus kumulativem Sammelziel und aktuellem Werkzeugbedarf. 12 Eisen (12 Bohnerz, 24 Holzkohle, 48 Holz) enthalten die fünf für die Eisenaxt und vier für die Pflugschar; vorhandene Bestände und erledigte Aufgaben werden berücksichtigt. Keine doppelte Addition der Kosten.
+- Bei fehlendem Brennstoff wird die bestehende Reserve von 25 Holz erklärt; Anzeige des fehlenden Holzes für eine ganze Holzkohle. Unbesetzte Erzgruben, Köhlereien, Rennöfen und Schmieden sind antippbar (direkte Gebäudeauswahl), ohne doppelte Warnzeile.
+- Keine Änderung an Rezepten, Produktion, Personalverteilung oder Spielbalance.
+- `dorf-eisen-plan.mjs`: echte Aufgaben, Rohstoffbestände, Werkzeugkauf, Reserve, Personalnavigation sowie 320/390/1280 px und 175 % Schriftgrösse; Vorher-/Nachher-Bilder mit identischen Testzuständen.
