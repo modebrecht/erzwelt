@@ -21,7 +21,7 @@ const TEXTE_DE = Object.freeze({
   "menue.audio": "Audio",
   "menue.zurueck": "Zum Hauptmenü",
   "menue.titelNeu": "Speicherplatz wählen",
-  "menue.titelVerwalten": "Spielstand laden",
+  "menue.titelVerwalten": "Meine Spielstände",
   "menue.titelImport": "Spielstand importieren",
   "menue.empfohlen": "Empfohlen · freier Speicherplatz {id}",
   "menue.hierImportieren": "Hier importieren",
@@ -32,7 +32,7 @@ const TEXTE_DE = Object.freeze({
   "menue.zuletzt": "Zuletzt: {stand}",
   "menue.weiter": "Weiter",
   "menue.story": "Geschichte starten",
-  "menue.laden": "Spielstand laden",
+  "menue.laden": "Meine Spielstände",
   "menue.unterzeile": "Vom Steinzeitdorf zur Rohstoff-Firma",
 
   /* ---------- Speicherplätze ---------- */
