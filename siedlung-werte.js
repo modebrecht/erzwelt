@@ -18,7 +18,7 @@
     kosten:{huette:30, brunnen:24, feld:30, jaeger:24, stall:50, holzfaeller:40, lager:30, speicher:40, raeucher:50, mine:60, ofen:50, handel:40, steg:36, grube:30, koehler:40, rennofen:50, schmiede:40, wasserrad:40, spinnerei:60, kontor:50, bahnhof:70, dampf:60, schule:50},
     lagerBasis:60, lagerPlus:100,
     arbeit:{w:14, d:22}, ertrag:{w:8, d:13}, proBaum:2,
-    brunnen:.55, brunnenBach:1.5, feld:.45, holzfaellerArbeit:.6, pflanzS:25,
+    brunnen:.55, brunnenBach:1.5, feld:.45, holzfaellerArbeit:.6, holzfaellerReichweite:4, pflanzS:25,
     verbrauch:{wasser:.12, nahrung:.10, feuer:.06},
     // Hütte = Familienhaus (Jungsteinzeit 5–8 Leute), Blockhaus grösser; Ziel Steinzeit 13 (Feuer 3 + 2 Hütten), Bronzezeit 27 Leute – je Epoche 12–16 min (Matty, 30.11.)
     platzFeuer:3, platzHuette:5, platzBlockhaus:8, wachsenS:25, ziel:13, ziel2:27, max:999,

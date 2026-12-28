@@ -2518,7 +2518,7 @@ const TEXTE_DE = Object.freeze({
   "siedlung.besuch-knopf": "Dorf besuchen",
   "siedlung.besuch-unter": "Zurück in die Vergangenheit: Wie sieht deine Siedlung aus?",
   "siedlung.geb.holzfaeller": "Holzfäller",
-  "siedlung.geb.holzfaeller-info": "Fällt Wald bis 2 Felder weit. Ist keiner mehr da, pflanzt er junge Bäume nach. Braucht 1 Person.|So machten es die Menschen schon früh: Wald fällen, nachwachsen lassen, wieder fällen. Heute heisst das nachhaltige Forstwirtschaft.",
+  "siedlung.geb.holzfaeller-info": "Fällt Wald bis 4 Felder weit. Ist keiner mehr da, pflanzt er junge Bäume nach. Braucht 1 Person.|So machten es die Menschen schon früh: Wald fällen, nachwachsen lassen, wieder fällen. Heute heisst das nachhaltige Forstwirtschaft.",
   "siedlung.geb.ohne-person": "steht still: keine freie Person",
   "siedlung.geb.kein-wald": "Kein Wald und kein Platz zum Pflanzen. Baue ihn näher am Wald.",
   "siedlung.geb.holzfaeller-pflanzt": "Kein Wald mehr in der Nähe: Er pflanzt junge Bäume (etwa alle {s} s).",

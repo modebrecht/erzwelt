@@ -596,7 +596,7 @@
   // Standort-Vorschau: nur Anzeige, keine Änderungen an Baukosten, Produktion oder den
   // logischen Aufgabenzeigern (die auch beim Nachwachsen des Waldes verwendet werden).
   const standortGebaeude = ["brunnen", "jaeger", "holzfaeller"];
-  const holzfaellerWald = i => [...Array(N).keys()].filter(j => "wd".includes(typ(j)) && !Z().liste.includes(j) && abstand(i, j) <= 2);
+  const holzfaellerWald = i => [...Array(N).keys()].filter(j => "wd".includes(typ(j)) && !Z().liste.includes(j) && abstand(i, j) <= WERTE.holzfaellerReichweite);
   function standortWert(i, g){
     return g === "holzfaeller" ? holzfaellerWald(i).length : ertragAls(i, g)?.n || 0;
   }
@@ -1792,7 +1792,7 @@
     holzPruefUhr = 0;
     if (Z().holz + holzImWald() < holzBedarf()) waldDoppelt = true;
   }
-  // Holzfäller: Reichweite 2, nächstes Waldfeld zuerst (angefangene bevorzugt)
+  // Holzfäller: Reichweite 4, nächstes Waldfeld zuerst (angefangene bevorzugt)
   const pflanzUhr = {};
   const holzfaellerZiel = i => holzfaellerWald(i)
     .sort((a, b) => abstand(i, a) - abstand(i, b) || (Z().arbeit[b] || 0) - (Z().arbeit[a] || 0) || a - b)[0];
@@ -1951,7 +1951,7 @@
       if (g === "brunnen") z.wasser += ertrag(i).n * dt;
       if (g === "feld" || g === "jaeger" || g === "stall") z.nahrung += ertrag(i).n * dt;
       if (g === "holzfaeller"){
-        // Fällt Wald bis 2 Felder weit (nächster zuerst); ist keiner mehr da, pflanzt er junge Bäume auf leere Lichtungen daneben
+        // Fällt Wald bis 4 Felder weit (nächster zuerst); ist keiner mehr da, pflanzt er junge Bäume auf leere Lichtungen daneben
         const ziel = holzfaellerZiel(i);
         if (ziel !== undefined){
           z.arbeit[ziel] = (z.arbeit[ziel] || 0) + WERTE.holzfaellerArbeit * tempoArbeit * dt;

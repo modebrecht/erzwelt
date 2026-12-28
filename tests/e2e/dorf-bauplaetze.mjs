@@ -79,13 +79,34 @@ try {
     });
     daten=await check('holzfaeller');
     const holz=await page.evaluate(()=>{const A=__erzweltSiedlung,z=S.siedlung,d=A.zustand3d().bauplatzAnzeige;
-      const n=i=>[...Array(A.N).keys()].filter(j=>'wd'.includes(z.typ[j])&&!z.liste.includes(j)&&A.abstand(i,j)<=2).length;
+      const n=i=>[...Array(A.N).keys()].filter(j=>'wd'.includes(z.typ[j])&&!z.liste.includes(j)&&A.abstand(i,j)<=4).length;
       const max=Math.max(...d.felder.map(f=>n(f.i)));return d.felder.every(f=>f.gut===(max>0&&n(f.i)===max));});
     assert.ok(holz);
     await page.evaluate(i=>__erzweltSiedlung.feldTippen(i),daten.beste[0]);
     assert.match(await page.locator('[data-wert="holzfaeller"] .sd-standort-info').innerText(),/Waldfelder/);
     assert.equal(await page.locator('[data-wert="holzfaeller"]').isEnabled(),true);
     await textInKarte();
+    // Tatsächliche Ernte: vier Felder sind erreichbar, fünf nicht. Normaler Nachwuchs bleibt im Umkreis 2.
+    const reichweite=await page.evaluate(i=>{
+      const A=__erzweltSiedlung,z=S.siedlung;
+      z.geb[i]='holzfaeller';z.leute=10;z.liste=[];z.arbeit={};z.holz=10;z.wasser=200;z.nahrung=200;
+      const t=z.typ.split('');
+      for(let j=0;j<A.N;j++) if('wd'.includes(t[j])&&A.abstand(i,j)<=4)t[j]='l';
+      const bei=d=>[...Array(A.N).keys()].find(j=>A.abstand(i,j)===d&&!z.geb[j]);
+      const vier=bei(4),fuenf=bei(5);
+      t[vier]='w';t[fuenf]='w';z.typ=t.join('');
+      const ziel=A.holzfaellerZiel(i);
+      A.schritt(1);
+      const arbeit=z.arbeit[vier];
+      for(let k=0;k<32;k++)A.schritt(.5);
+      const pflanz=A.pflanzOrt(i);
+      return {ziel,vier,fuenf,arbeit,gefaellt:z.typ[vier]==='l',ausserhalb:z.typ[fuenf]==='w',keinWeiteresZiel:A.holzfaellerZiel(i)===undefined,pflanzNah:pflanz!==undefined&&A.abstand(i,pflanz)<=2,reichweite:A.werte.holzfaellerReichweite,kosten:A.werte.kosten.holzfaeller};
+    },daten.beste[0]);
+    assert.equal(reichweite.reichweite,4);
+    assert.equal(reichweite.kosten,40);
+    assert.equal(reichweite.ziel,reichweite.vier);
+    assert.ok(Math.abs(reichweite.arbeit-.9)<1e-8,'Fälltempo mit Steinbeil bleibt gleich');
+    assert.ok(reichweite.gefaellt&&reichweite.ausserhalb&&reichweite.keinWeiteresZiel&&reichweite.pflanzNah,JSON.stringify(reichweite));
     console.log(width+'×'+height+' '+(drei?'3D':'2D')+': Brunnen, Jäger, Holzfäller OK');
     if(process.env.BAUPLATZ_SCREENSHOT) await page.screenshot({path:process.env.BAUPLATZ_SCREENSHOT+'-'+width+'-'+drei+'.png'});
     await page.close();
