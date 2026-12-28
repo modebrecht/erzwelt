@@ -387,8 +387,8 @@
       font:inherit;font-weight:800;font-size:calc(11.5px*var(--fs,1)*var(--sk,1));cursor:pointer}
     .sd-klapp::after{content:"▸";font-size:.9em;transition:transform .15s}
     .sd-klapp.offen::after{transform:rotate(90deg)}
-    .sd-aufgabe .sd-fehlt{display:inline-flex;align-items:center;gap:4px;margin-right:3px;color:#a4471f;font-weight:800;font-size:calc(12px*var(--fs,1)*var(--sk,1))}
-    .sd-aufgabe .sd-fehlt .sd-eta{font-size:inherit;font-weight:700;color:#5a6b5e;white-space:nowrap}
+    .sd-aufgabe .sd-fehlt{display:inline-flex;align-items:center;flex-wrap:wrap;min-width:0;max-width:100%;gap:4px;margin-right:3px;color:#a4471f;font-weight:800;font-size:calc(12px*var(--fs,1)*var(--sk,1))}
+    .sd-aufgabe .sd-fehlt .sd-eta{font-size:inherit;font-weight:700;color:#5a6b5e;white-space:normal;min-width:0}
     .sd-fehlt .abzeichene{display:inline-flex;gap:4px}
     .sd-fehlt-tun{color:#7a6a55;font-weight:800}
     .sd-panel .sd-mehr{vertical-align:1px;min-height:20px;padding:0 8px 0 7px;margin-left:2px}
@@ -408,6 +408,11 @@
     .sd-panel h3{margin:0 34px 4px 0;font-size:calc(14.5px*var(--fs,1)*var(--sk,1))}
     .sd-panel p{font-size:calc(13.5px*var(--fs,1)*var(--sk,1));margin-bottom:5px}
     .sd-zu{top:4px;right:4px;width:30px;height:30px;font-size:19px}
+    /* 44px-Tippfläche des X bleibt vollständig im Fenster: kein horizontaler Überlauf um 3–4px. */
+    .sd-panel > .sd-zu{top:7px;right:7px}
+    .sd-blase > .sd-zu{top:8px;right:8px}
+    .sd-blase:has([data-sd-tun="holzziel-zeigen"]) .sd-blase-zeile{flex-wrap:wrap;gap:6px}
+    .sd-blase:has([data-sd-tun="holzziel-zeigen"]) .sd-blase-zeile p{flex:1 1 100%}
     .sd-bauen,.sd-bauen.viele{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 2px 2px;margin:0 -2px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
     .sd-bauen::-webkit-scrollbar{display:none}
     .sd-bau,.sd-bauen.viele .sd-bau{flex:0 0 74px;min-height:0;padding:5px 3px 4px;gap:0;border-radius:11px;scroll-snap-align:start}

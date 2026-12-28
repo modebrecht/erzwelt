@@ -79,7 +79,9 @@ jobs:
           node tests/sim/produktentwicklung.mjs >/dev/null
 
       - name: Verify stone-age settlement (Epoche 1)
-        run: node tests/e2e/siedlung.mjs
+        run: |
+          node tests/e2e/dorf-fenster-holz.mjs
+          node tests/e2e/siedlung.mjs
 
       - name: Verify game modes and chapter links
         run: node tests/e2e/siedlung-modi.mjs

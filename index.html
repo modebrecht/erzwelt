@@ -3200,6 +3200,12 @@ const TEXTE_DE = Object.freeze({
   "siedlung.eng.holz-leer.info": "Das Feuer geht aus.",
   "siedlung.eng.lager.titel": "Holzlager voll.",
   "siedlung.eng.lager.info": "Neues Holz geht verloren.",
+  "siedlung.eng.lager-bau.titel": "Holzlager: {n}/{platz}.",
+  "siedlung.eng.lager-bau.info": "Genug Holz! Als Nächstes: {ziel} bauen.",
+  "siedlung.eng.lager-axt.titel": "Holzlager: {n}/{platz}.",
+  "siedlung.eng.lager-axt.info": "Genug Holz! Verbessere jetzt dein Beil.",
+  "siedlung.eng.bauplatz-zeigen": "Bauplatz zeigen",
+  "siedlung.eng.axt-zeigen": "Beil zeigen",
   "siedlung.eng.wasser-leer.titel": "Kein Wasser.",
   "siedlung.eng.wasser-leer.info": "Niemand zieht ins Dorf.",
   "siedlung.eng.wasser-knapp.titel": "Wasser wird knapp.",
@@ -3405,8 +3411,14 @@ const TEXTE_DE = Object.freeze({
   "siedlung.tipp": "Tipp:",
   "siedlung.tipp-nuesse": "Die Haselnüsse sind reif. Tippe auf den Strauch.",
   "siedlung.fehlt": "Fehlt:",
-  "siedlung.fehlt-eta-s": "reicht in ≈ {n} s",
-  "siedlung.fehlt-eta-min": "reicht in ≈ {n} Min.",
+  "siedlung.fehlt-eta-s": "≈ {n} s",
+  "siedlung.fehlt-eta-min": "≈ {n} Min.",
+  "siedlung.fehlt-eta-faellen": "Bei weiterem Fällen: {dauer}",
+  "siedlung.fehlt-eta-ertrag": "Bei gleichem Ertrag: {dauer}",
+  "siedlung.fehlt-holz-aktiv": "Weitere Bäume fällen.",
+  "siedlung.fehlt-holz-weiter": "Weiter Bäume fällen lassen.",
+  "siedlung.fehlt-holz-wald": "Weitere Waldfläche erschliessen.",
+  "siedlung.fehlt-holz-pflanzt": "Holzfäller pflanzt nach.",
   "siedlung.haende-holz": "Holz fehlt: Eine Person fällt jetzt Bäume. {geb} wartet so lange.",
   "karte.geb-vorschau": "nach dem Kauf",
   "karte.geb-stufe-1": "ausgebaut",
@@ -23736,6 +23748,7 @@ window.__erzweltSiedlungPruefen = function(k){
       if (!Number.isInteger(x.leute) || x.leute < 0 || x.leute > 200 || !Number.isInteger(x.maxLeute) || x.maxLeute > 200) return false;
       if (!Number.isInteger(x.axt) || x.axt < 0 || x.axt >= WERTE.axt.length) return false;
       if (!zahlOk(x.wachsen, 0, 100) || !zahlOk(x.zeit, 0, 1e7) || !Number.isInteger(x.gefaellt) || x.gefaellt < 0) return false;
+      if (x.holzBauHinweisGesehen !== undefined && typeof x.holzBauHinweisGesehen !== "boolean") return false;
       if (x.jahr !== undefined && !zahlOk(x.jahr, 0, 1e7)) return false;
       if (x.upg !== undefined && (!x.upg || typeof x.upg !== "object" || Array.isArray(x.upg) || Object.entries(x.upg).some(([k, v]) => !UPG.some(u => u.id === k) || v !== true))) return false;
       if (x.erkundet !== undefined && (!Array.isArray(x.erkundet) || x.erkundet.length > N || x.erkundet.some(i => !Number.isInteger(i) || i < 0 || i >= N))) return false;
@@ -24725,10 +24738,11 @@ window.__erzweltSiedlungPruefen = function(k){
     // kein Feld gewählt ist: Sonst verschiebt sich die Bauliste unter dem Finger (Fehlklick). Quer bleibt sie offen.
     const aufId = z.epoche + "/" + nr;
     if (aufId !== aufZuletzt){ aufZuletzt = aufId; aufOffen = true; clearTimeout(aufUhr); aufUhr = setTimeout(aufZuklappen, 8000); }
+    const fehlHolz = Math.max(0, bauKosten(id) - z.holz), holzHinweis = fehlHolz ? holzEta(fehlHolz) : "";
     const stand = neuAktuell() + "|" + z.epoche + "|" + nr + "|" + z.maxLeute + "|" + (id === "axt" && z.holz >= WERTE.axtKosten[1]) + "|" + (id === "bronzeaxt" && z.bronze >= WERTE.bronzeAxt) + "|" + (id === "bronze" ? Math.floor(z.bronzeGesamt) : "") + "|" + (z.barren || 0) + "|" + (id === "barren" && z.bronze >= WERTE.barrenBronze) + "|" + z.name + "|" + (id === "bronze" ? bronzeGrund() : "") + "|" + (id.startsWith("wachsen") ? wachsGrund() + z.leute : "") + "|" + (id.startsWith("wachsen") || id === "bronze" || id === "eisen" ? nebenTipp() : "")
       + "|" + (id === "eisen" ? Math.floor(z.eisenGesamt || 0) + eisenGrund() : "") + "|" + (id === "eisenaxt" && (z.eisen || 0) >= WERTE.eisenAxt)
       + "|" + (id === "verkaufen" ? Math.floor(z.garn || 0) + "/" + Math.floor(z.frankenGesamt || 0) + "/" + Math.floor(z.baumwolle || 0) : "") + "|" + (id === "spinnerei" || id === "dampf" ? istWinter() : "")
-      + "|" + (bauKosten(id) && z.holz < bauKosten(id) ? Math.ceil(bauKosten(id) - z.holz) : "") + "|" + nebenTipp() + "|" + JSON.stringify(klappOffen) + "|" + aufOffen
+      + "|" + (fehlHolz ? Math.ceil(fehlHolz) + holzHinweis : "") + "|" + nebenTipp() + "|" + JSON.stringify(klappOffen) + "|" + aufOffen
       + "|" + (id === "erkunden" && !z.kunde ? Math.max(0, Math.ceil(stufe().kunde.n - z.nahrung)) : "");
     if (stand === aufgabeStand) return;
     aufgabeStand = stand;
@@ -24762,7 +24776,7 @@ window.__erzweltSiedlungPruefen = function(k){
         ;
     const wg = id.startsWith("wachsen") && wachsGrund(), was = wg && wg.replace("grund-", "");   // platz, wasser, nahrung, holz
     const fehlt = wg ? `<span class="sd-fehlt">${t("fehlt")} <span class="sd-preise"><span class="abzeichen">${IKON[was === "platz" ? "leute" : was] || ""}<span>${t("fehlt-" + was)}</span></span></span> <span class="sd-fehlt-tun">${t("fehlt-" + was + "-tun")}</span></span>`
-      : bauKosten(id) && z.holz < bauKosten(id) ? `<span class="sd-fehlt">${t("fehlt")} ${kostenText({holz:Math.ceil(bauKosten(id) - z.holz)})}${holzEta(bauKosten(id) - z.holz)}</span>`
+      : fehlHolz ? `<span class="sd-fehlt">${t("fehlt")} ${kostenText({holz:Math.ceil(fehlHolz)})}${holzHinweis}</span>`
       // Kundschafter braucht Proviant: wie bei Gebäuden auf der Karte zeigen (19.12.2026, E4: Mittel wartete 4 Min. ohne Hinweis)
       : id === "erkunden" && !z.kunde && z.nahrung < stufe().kunde.n ? `<span class="sd-fehlt">${t("fehlt")} ${kostenText({nahrung:Math.ceil(stufe().kunde.n - z.nahrung)})}</span>` : "";
     const nrText = Math.min(nr + 1, liste.length) + "/" + liste.length;
@@ -25086,6 +25100,20 @@ window.__erzweltSiedlungPruefen = function(k){
   const bauKnopf = (liste, text) => { liste = liste.filter(g => bauListe().includes(g)); if (!liste.length) return null;
     return {tun:"bau-zeigen", wert:liste.join(","), bild:hausBild(liste[0]),
       text:liste.length === 1 ? t("geb." + hausBild(liste[0])) + " " + preis({holz:WERTE.kosten[liste[0]]}) : t("eng.oder", {a:t("geb." + liste[0]), b:t("geb." + liste[1])})}; };
+  // Frühe Bauaufgaben: bei fast vollem Lager zuerst die Aufgabe lösen, statt Platz für noch mehr Holz zu schaffen.
+  // Der Knopf öffnet nur den passenden Bauplatz; Kosten und Bauentscheidung bleiben unverändert.
+  function holzBauZiel(){
+    const z = Z(), [id] = schritte()[aktuellerSchritt()] || [];
+    if (z.epoche !== 1 || besuch || !z.gefaellt) return null;
+    if (id === "axt" && z.holz >= WERTE.axtKosten[1]) return {art:"lager-axt", bild:"axt"};
+    if (!["brunnen", "feld", "huette", "holzfaeller", "lager", "speicher"].includes(id)) return null;
+    const liste = (ZIEL_BAU[id] || []).filter(g => bauListe().includes(g) && z.holz >= WERTE.kosten[g]);
+    const g = liste[0], err = erreicht();
+    if (!g) return null;
+    const frei = [...err].filter(i => baubar(i, err)).sort((a,b) => abstand(a,START)-abstand(b,START));
+    const ort = g === "holzfaeller" ? frei.find(i => nachbarn(i).some(j => "wd".includes(typ(j)))) ?? frei[0] : frei[0];
+    return ort === undefined ? null : {art:"lager-bau", bild:hausBild(g), g, ort};
+  }
   function engpaesse(){
     const z = Z(), e = {};
     if (besuch || !ebene || aktuellerSchritt() === 0 && !z.gefaellt) return e;
@@ -25093,7 +25121,14 @@ window.__erzweltSiedlungPruefen = function(k){
     const nahrung = bauKnopf(nahrungBau(), "eng.nahrung-knopf"), brunnen = bauKnopf(["brunnen"], "eng.brunnen-knopf");
     // Holz
     if (z.holz < 1) e.holz = {stufe:"rot", art:"holz-leer", knopf:wald};
-    else if (lagerVoll() && (z.liste.length || anzahl("holzfaeller"))) e.holz = {stufe:"rot", art:"lager", knopf:bauKnopf(["lager"], "eng.lager-knopf"), bild:"lager"};
+    else {
+      const offen = blaseArt === "lager-bau" || blaseArt === "lager-axt";
+      const blase = ebene.querySelector(".sd-blase");
+      const ziel = z.holz >= holzPlatz() - (offen && !blase.hidden ? 15 : 10) ? holzBauZiel() : null;
+      if (ziel) e.holz = {stufe:lagerVoll() ? "rot" : "gelb", ...ziel,
+        knopf:{tun:"holzziel-zeigen", bild:ziel.bild, text:t(ziel.g ? "eng.bauplatz-zeigen" : "eng.axt-zeigen")}};
+      else if (lagerVoll() && (z.liste.length || anzahl("holzfaeller"))) e.holz = {stufe:"rot", art:"lager", knopf:bauKnopf(["lager"], "eng.lager-knopf"), bild:"lager"};
+    }
     // Gelb, sobald der Vorrat beim jetzigen Verbrauch in weniger als WERTE.warnS Sekunden leer ist (7.12.2026: «unter 10»
     // reichte bei 75 Leuten nur noch 2 Sekunden – langsame Kinder kamen nie rechtzeitig)
     const bald = art => { const r = raten(art), netto = (r.minus - r.plus) / 60; return netto > 0 && z[art] / netto < WERTE.warnS; };
@@ -25124,7 +25159,12 @@ window.__erzweltSiedlungPruefen = function(k){
       if (m.dataset.s !== schluessel){ m.dataset.s = schluessel; m.hidden = !x; m.className = "sd-marke " + (x ? x.stufe : ""); m.innerHTML = x ? markeBild(x.bild || x.knopf?.bild) : ""; }
       chip.classList.toggle("eng-rot", x?.stufe === "rot");
       // Beim ersten Mal von selbst erklären (nur echte Probleme, nicht wenn schon etwas offen ist)
-      if (x && x.stufe === "rot" && !gesehen.has(x.art) && ebene.querySelector(".sd-blase").hidden && ebene.querySelector(".sd-meldung").hidden){ gesehen.add(x.art); blaseZeigen(k, x); }
+      const bauHinweis = x?.art === "lager-bau" || x?.art === "lager-axt";
+      const automatisch = bauHinweis ? k === "holz" && !Z().holzBauHinweisGesehen && !pausiert() && !ebene.querySelector(".sd-bauen .sd-zeig:not(:disabled)")
+        : x?.stufe === "rot" && !gesehen.has(x.art);
+      if (x && automatisch && ebene.querySelector(".sd-blase").hidden && ebene.querySelector(".sd-meldung").hidden){
+        gesehen.add(x.art); blaseZeigen(k, x);
+      }
     }
     // Problem gelöst → Blase zu
     const b = ebene.querySelector(".sd-blase");
@@ -25158,12 +25198,23 @@ window.__erzweltSiedlungPruefen = function(k){
   /* Warten ohne Ziel ist zäh (Analyse 19.12.: ein Drittel bis die Hälfte der Dorf-Zeit «Fehlt: Holz»): Kommt netto Holz
      herein, zeigt die Aufgabe, wann es reicht («≈ 30 s»), gerundet, damit die Zahl nicht zappelt (22.12.2026). */
   function holzEta(fehlt){
+    if (fehlt <= 0) return "";
+    const z = Z(), p = personal();
+    const manuell = z.liste.length > 0 && p.frei > 0;
+    const holzfaeller = [...p.besetzt].filter(i => geb(i) === "holzfaeller");
+    const automatisch = holzfaeller.some(i => holzfaellerZiel(i) !== undefined);
+    const hinweis = text => ` <small class="sd-eta">${text}</small>`;
+    // Die Rate der letzten Minute ist kein laufender Countdown: Ohne Fällauftrag kommt kein neues Holz.
+    if (!manuell && !automatisch){
+      if (z.liste.length) return hinweis(t("wird-gefaellt-niemand"));
+      if (holzfaeller.some(i => pflanzOrt(i) !== undefined)) return hinweis(t("fehlt-holz-pflanzt"));
+      return hinweis(t(waldInReichweite() ? "fehlt-holz-aktiv" : "fehlt-holz-wald"));
+    }
     const r = holzRaten(), netto = r.plus - r.minus;
-    if (netto <= 0 || fehlt <= 0) return "";
-    const s = fehlt / netto * 60;
-    if (s > 600) return "";
-    const text = s < 60 ? t("fehlt-eta-s", {n:Math.max(10, Math.ceil(s / 10) * 10)}) : t("fehlt-eta-min", {n:Math.ceil(s / 60)});
-    return ` <small class="sd-eta">${text}</small>`;
+    const s = netto > 0 ? fehlt / netto * 60 : Infinity;
+    if (s > 600) return manuell ? hinweis(t("fehlt-holz-weiter")) : "";
+    const dauer = s < 60 ? t("fehlt-eta-s", {n:Math.max(10, Math.ceil(s / 10) * 10)}) : t("fehlt-eta-min", {n:Math.ceil(s / 60)});
+    return hinweis(t(manuell ? "fehlt-eta-faellen" : "fehlt-eta-ertrag", {dauer}));
   }
   function raten(art){
     if (art === "holz") return {...holzRaten(), n:0};
@@ -25189,6 +25240,10 @@ window.__erzweltSiedlungPruefen = function(k){
       s:Math.ceil(istWinter() ? WERTE.sommerS + WERTE.winterS - imJahr() : WERTE.sommerS - imJahr()), holz:verbrauch({holz:Math.max(1, Math.round(feuerProS() * 60))}), dorf:dorf(), zeit:epocheText().split(" · ")[0]};
     const art = x ? x.art : k === "jahreszeit" ? (istWinter() ? "winter-info" : "sommer-info") : "info-" + k;
     const knopf = x?.knopf;
+    if (art === "lager-bau" || art === "lager-axt"){
+      werte.ziel = x.g ? t("geb." + x.bild) : "";
+      if (!Z().holzBauHinweisGesehen){ Z().holzBauHinweisGesehen = true; speichern(); }
+    }
     b.className = "sd-blase " + (x?.stufe || "info") + (k === "jahreszeit" ? " unten" : "");
     b.innerHTML = `<button type="button" class="sd-zu" data-sd-tun="blase-zu" aria-label="${t("schliessen")}">×</button>
       <div class="sd-blase-zeile"><p><b>${t("eng." + art + ".titel", werte)}</b> ${t("eng." + art + ".info", werte)}${!knopf && x?.stufe ? " " + t("eng.bald") : ""}</p>`
@@ -25224,6 +25279,18 @@ window.__erzweltSiedlungPruefen = function(k){
     if (was === "aufgabe-auf"){ aufOffen = true; clearTimeout(aufUhr); aufgabeZeichnen(); return; }
     if (was === "chip"){ blaseZeigen(wert, engpaesse()[wert] || null); return; }
     if (was === "winter-ok"){ if (!ebene.querySelector(".sd-winterkarte input").checked) return; z.winterOk = true; ebene.querySelector(".sd-winterkarte").hidden = true; speichern(); return; }
+    if (was === "holzziel-zeigen"){
+      ebene.querySelector(".sd-blase").hidden = true;
+      const ziel = holzBauZiel();
+      if (!ziel) return;
+      if (!ziel.g){
+        aufOffen = true; clearTimeout(aufUhr); aufgabeStand = ""; aufgabeZeichnen();
+        ebene.querySelector('.sd-aufgabe [data-sd-tun="axt"]')?.focus({preventScroll:true});
+        return;
+      }
+      auswahl = ziel.ort; abbauFrage = -1; wunschBau = [ziel.g]; gezeichnet = ""; panelStand = ""; alles();
+      return;
+    }
     if (was === "bau-zeigen"){
       ebene.querySelector(".sd-blase").hidden = true;
       const err = erreicht(), frei = [...err].filter(i => baubar(i, err)).sort((a, b) => abstand(a, START) - abstand(b, START));
@@ -26467,8 +26534,8 @@ window.__erzweltSiedlungPruefen = function(k){
       font:inherit;font-weight:800;font-size:calc(11.5px*var(--fs,1)*var(--sk,1));cursor:pointer}
     .sd-klapp::after{content:"▸";font-size:.9em;transition:transform .15s}
     .sd-klapp.offen::after{transform:rotate(90deg)}
-    .sd-aufgabe .sd-fehlt{display:inline-flex;align-items:center;gap:4px;margin-right:3px;color:#a4471f;font-weight:800;font-size:calc(12px*var(--fs,1)*var(--sk,1))}
-    .sd-aufgabe .sd-fehlt .sd-eta{font-size:inherit;font-weight:700;color:#5a6b5e;white-space:nowrap}
+    .sd-aufgabe .sd-fehlt{display:inline-flex;align-items:center;flex-wrap:wrap;min-width:0;max-width:100%;gap:4px;margin-right:3px;color:#a4471f;font-weight:800;font-size:calc(12px*var(--fs,1)*var(--sk,1))}
+    .sd-aufgabe .sd-fehlt .sd-eta{font-size:inherit;font-weight:700;color:#5a6b5e;white-space:normal;min-width:0}
     .sd-fehlt .abzeichene{display:inline-flex;gap:4px}
     .sd-fehlt-tun{color:#7a6a55;font-weight:800}
     .sd-panel .sd-mehr{vertical-align:1px;min-height:20px;padding:0 8px 0 7px;margin-left:2px}
@@ -26488,6 +26555,11 @@ window.__erzweltSiedlungPruefen = function(k){
     .sd-panel h3{margin:0 34px 4px 0;font-size:calc(14.5px*var(--fs,1)*var(--sk,1))}
     .sd-panel p{font-size:calc(13.5px*var(--fs,1)*var(--sk,1));margin-bottom:5px}
     .sd-zu{top:4px;right:4px;width:30px;height:30px;font-size:19px}
+    /* 44px-Tippfläche des X bleibt vollständig im Fenster: kein horizontaler Überlauf um 3–4px. */
+    .sd-panel > .sd-zu{top:7px;right:7px}
+    .sd-blase > .sd-zu{top:8px;right:8px}
+    .sd-blase:has([data-sd-tun="holzziel-zeigen"]) .sd-blase-zeile{flex-wrap:wrap;gap:6px}
+    .sd-blase:has([data-sd-tun="holzziel-zeigen"]) .sd-blase-zeile p{flex:1 1 100%}
     .sd-bauen,.sd-bauen.viele{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 2px 2px;margin:0 -2px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
     .sd-bauen::-webkit-scrollbar{display:none}
     .sd-bau,.sd-bauen.viele .sd-bau{flex:0 0 74px;min-height:0;padding:5px 3px 4px;gap:0;border-radius:11px;scroll-snap-align:start}
